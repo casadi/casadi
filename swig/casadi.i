@@ -681,7 +681,7 @@ namespace std {
 %fragment("casadi_generictype", "header", fragment=SWIG_Traits_frag(casadi::GenericType),
           fragment="casadi_containers", fragment=SWIG_Traits_frag(bool), fragment=SWIG_Traits_frag(long long),
           fragment=SWIG_Traits_frag(double), fragment=SWIG_Traits_frag(std::string),
-          fragment=SWIG_Traits_frag(casadi::Function)) {
+          fragment=SWIG_Traits_frag(casadi::Function), fragment=SWIG_Traits_frag(casadi::Sparsity)) {
   namespace swig {
     // Try one alternative of GenericType
     template<class T> bool casadi_generic(GUESTOBJECT* p, casadi::GenericType* m) {
@@ -706,7 +706,8 @@ namespace std {
         if (r >= 0) return r;
       }
       // Try to convert to different types
-      return casadi_generic<bool>(p, m)
+      return casadi_generic<casadi::Sparsity>(p, m)
+          || casadi_generic<bool>(p, m)
           || casadi_generic<casadi_int>(p, m)
           || casadi_generic<double>(p, m)
           || casadi_generic<std::string>(p, m)
@@ -750,6 +751,7 @@ namespace std {
       case OT_VECTOR: return swig::from(a.as_vector());
       case OT_FUNCTION: return swig::from(a.as_function());
       case OT_FUNCTIONVECTOR: return swig::from(a.as_function_vector());
+      case OT_SPARSITY: return swig::from(a.as_sparsity());
       default: return casadi_host_from(a);
       }
     }
@@ -1038,7 +1040,7 @@ class _SupportsMX(Protocol):
 
 // GenericType: precise input union, Any output
 // Forward references stay unquoted inside | unions
-%stub_alias_in(GenericType, bool | int | float | str | Function | Sequence[_GenericType] | %arg(Mapping[str, _GenericType]) | None)
+%stub_alias_in(GenericType, bool | int | float | str | Function | Sparsity | Sequence[_GenericType] | %arg(Mapping[str, _GenericType]) | None)
 %stub_alias_out_key(GenericType, Any)
 
 // Matrix index; MX adds MX indices in its own %extend

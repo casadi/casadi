@@ -57,7 +57,7 @@ export type _Slice = Slice | number | bigint;
 // TS 4.1+ permits inline array/object types in recursive aliases, but a
 // bare reference like `_GenericType[]` triggers TS2456 (circular).  Use
 // the inline-array form to break the cycle the compiler can see through.
-export type _GenericType = boolean | bigint | number | string | Function
+export type _GenericType = boolean | bigint | number | string | Function | Sparsity
                          | readonly _GenericType[]
                          | { readonly [k: string]: _GenericType };
 // JS callers regularly pass plain `number` literals where casadi_int
