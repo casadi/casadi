@@ -524,8 +524,8 @@ namespace casadi {
     g << "p.nbu = nu;\n";
     g << "p.ns = zeros;\n";
 
-    g << "p.sp_x = " << g.sparsity(sparsity_in(CONIC_X0)) << ";\n";
-    g << "p.sp_ba = " << g.sparsity(sparsity_in(CONIC_LBA)) << ";\n";
+    g << "p.sp_x = " << g.sparsity(Sparsity::dense(nx_, 1)) << ";\n";
+    g << "p.sp_ba = " << g.sparsity(Sparsity::dense(na_, 1)) << ";\n";
 
     g << "p.Asp = " << g.sparsity(Asp_) << ";\n";
     g << "p.Bsp = " << g.sparsity(Bsp_) << ";\n";
@@ -622,8 +622,8 @@ namespace casadi {
     p_.nbu = get_ptr(nus_);
     p_.ns  = get_ptr(zeros_);
 
-    p_.sp_x = sparsity_in(CONIC_X0);
-    p_.sp_ba = sparsity_in(CONIC_LBA);
+    p_.sp_x = Sparsity::dense(nx_, 1);
+    p_.sp_ba = Sparsity::dense(na_, 1);
 
     p_.Asp = Asp_;
     p_.Bsp = Bsp_;

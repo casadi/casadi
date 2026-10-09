@@ -181,8 +181,8 @@ namespace casadi {
     alloc_w(nx_, true); // ubx
     alloc_w(na_, true); // lba
     alloc_w(na_, true); // uba
-    alloc_w(nnz_in(CONIC_H), true); // H
-    alloc_w(nnz_in(CONIC_A), true); // A
+    alloc_w(H_.nnz(), true); // H
+    alloc_w(A_.nnz(), true); // A
     alloc_w(nx_, true); // x
     alloc_w(nx_, true); // lam_x
     alloc_w(na_, true); // lam_a
@@ -380,10 +380,10 @@ namespace casadi {
     casadi_copy(arg[CONIC_LBA], na_, lba);
     double* uba=w; w += na_;
     casadi_copy(arg[CONIC_UBA], na_, uba);
-    double* H=w; w += nnz_in(CONIC_H);
-    casadi_copy(arg[CONIC_H], nnz_in(CONIC_H), H);
-    double* A=w; w += nnz_in(CONIC_A);
-    casadi_copy(arg[CONIC_A], nnz_in(CONIC_A), A);
+    double* H=w; w += H_.nnz();
+    casadi_copy(arg[CONIC_H], H_.nnz(), H);
+    double* A=w; w += A_.nnz();
+    casadi_copy(arg[CONIC_A], A_.nnz(), A);
     double* x=w; w += nx_;
     casadi_copy(arg[CONIC_X0], nx_, x);
     double* lam_x=w; w += nx_;
@@ -448,7 +448,7 @@ namespace casadi {
       }
     }
 
-    if (nnz_in(CONIC_H) > 0) {
+    if (H_.nnz() > 0) {
       // Preparing coefficient matrix Q
       const CPXNNZ* qmatbeg = get_ptr(m->h_colind);
       const CPXDIM* qmatind = get_ptr(m->h_row);

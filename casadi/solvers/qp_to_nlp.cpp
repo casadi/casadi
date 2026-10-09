@@ -164,7 +164,7 @@ namespace casadi {
     arg1[NLPSOL_P] = w;
 
     // Quadratic term
-    casadi_int nh = nnz_in(CONIC_H);
+    casadi_int nh = H_.nnz();
     if (h_) {
       std::copy_n(h_, nh, w);
     } else {
@@ -173,7 +173,7 @@ namespace casadi {
     w += nh;
 
     // Linear objective term
-    casadi_int ng = nnz_in(CONIC_G);
+    casadi_int ng = nx_;
     if (g_) {
       std::copy_n(g_, ng, w);
     } else {
@@ -182,7 +182,7 @@ namespace casadi {
     w += ng;
 
     // Linear constraints
-    casadi_int na = nnz_in(CONIC_A);
+    casadi_int na = A_.nnz();
     if (a_) {
       std::copy_n(a_, na, w);
     } else {

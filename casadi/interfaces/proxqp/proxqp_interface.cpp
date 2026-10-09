@@ -119,8 +119,8 @@ namespace casadi {
     }
 
     // Allocate memory for problem
-    nA_ = nnz_in(CONIC_A);
-    nH_ = nnz_in(CONIC_H);
+    nA_ = A_.nnz();
+    nH_ = H_.nnz();
 
     // Allocate work vectors
     alloc_w(nx_, true); // g
@@ -177,10 +177,10 @@ namespace casadi {
     casadi_copy(arg[CONIC_LBA], na_, lba);
     double* uba=w; w += na_;
     casadi_copy(arg[CONIC_UBA], na_, uba);
-    double* H=w; w += nnz_in(CONIC_H);
-    casadi_copy(arg[CONIC_H], nnz_in(CONIC_H), H);
-    double* A=w; w += nnz_in(CONIC_A);
-    casadi_copy(arg[CONIC_A], nnz_in(CONIC_A), A);
+    double* H=w; w += H_.nnz();
+    casadi_copy(arg[CONIC_H], H_.nnz(), H);
+    double* A=w; w += A_.nnz();
+    casadi_copy(arg[CONIC_A], A_.nnz(), A);
 
     m->g_vector = Eigen::Map<const Eigen::VectorXd>(g, nx_);
     m->uba_vector = Eigen::Map<Eigen::VectorXd>(uba, na_);

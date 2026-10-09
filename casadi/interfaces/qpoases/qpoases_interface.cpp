@@ -304,8 +304,8 @@ namespace casadi {
 
     // Allocate work vectors
     if (sparse_) {
-      alloc_w(nnz_in(CONIC_H), true); // h
-      alloc_w(nnz_in(CONIC_A), true); // a
+      alloc_w(H_.nnz(), true); // h
+      alloc_w(A_.nnz(), true); // a
     } else {
       alloc_w(nx_*nx_, true); // h
       alloc_w(nx_*na_, true); // a

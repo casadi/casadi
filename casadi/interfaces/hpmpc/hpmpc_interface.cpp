@@ -596,11 +596,11 @@ namespace casadi {
     mproject(0.5, arg[CONIC_H], H_, get_ptr(m->Q), Qsp_, pv);
 
     // Dissect LBA/UBA
-    mproject(-1.0, arg[CONIC_LBA], sparsity_in_.at(CONIC_LBA), get_ptr(m->b), bsp_, pv);
-    mproject(-1.0, arg[CONIC_UBA], sparsity_in_.at(CONIC_UBA), get_ptr(m->b2), bsp_, pv);
+    mproject(-1.0, arg[CONIC_LBA], Sparsity::dense(na_, 1), get_ptr(m->b), bsp_, pv);
+    mproject(-1.0, arg[CONIC_UBA], Sparsity::dense(na_, 1), get_ptr(m->b2), bsp_, pv);
     casadi_assert_dev(std::equal(m->b.begin(), m->b.end(), m->b2.begin()));
-    casadi_project(arg[CONIC_LBA], sparsity_in_.at(CONIC_LBA), get_ptr(m->lg), lugsp_, pv);
-    casadi_project(arg[CONIC_UBA], sparsity_in_.at(CONIC_UBA), get_ptr(m->ug), lugsp_, pv);
+    casadi_project(arg[CONIC_LBA], Sparsity::dense(na_, 1), get_ptr(m->lg), lugsp_, pv);
+    casadi_project(arg[CONIC_UBA], Sparsity::dense(na_, 1), get_ptr(m->ug), lugsp_, pv);
 
     // Dissect LBX/UBX input
     std::fill(m->lb.begin(), m->lb.end(), 0);
@@ -612,12 +612,12 @@ namespace casadi {
     dense_transfer(1.0, arg[CONIC_UBX], usp_, get_ptr(m->ub), theirs_usp_, pv);
 
     // Dissect G
-    mproject(0.5, arg[CONIC_G], sparsity_in_.at(CONIC_G), get_ptr(m->r), usp_, pv);
-    mproject(0.5, arg[CONIC_G], sparsity_in_.at(CONIC_G), get_ptr(m->q), xsp_, pv);
+    mproject(0.5, arg[CONIC_G], Sparsity::dense(nx_, 1), get_ptr(m->r), usp_, pv);
+    mproject(0.5, arg[CONIC_G], Sparsity::dense(nx_, 1), get_ptr(m->q), xsp_, pv);
 
     // Dissect X0
-    casadi_project(arg[CONIC_X0], sparsity_in_.at(CONIC_X0), get_ptr(m->u), usp_, pv);
-    casadi_project(arg[CONIC_X0], sparsity_in_.at(CONIC_X0), get_ptr(m->x), xsp_, pv);
+    casadi_project(arg[CONIC_X0], Sparsity::dense(nx_, 1), get_ptr(m->u), usp_, pv);
+    casadi_project(arg[CONIC_X0], Sparsity::dense(nx_, 1), get_ptr(m->x), xsp_, pv);
 
     m->iter_count = -1;
 
