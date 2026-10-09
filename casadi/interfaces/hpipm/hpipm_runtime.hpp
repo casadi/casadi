@@ -375,7 +375,7 @@ void casadi_hpipm_set_work(casadi_hpipm_data<T1>* d, const T1*** arg, T1*** res,
 // SYMBOL "hpipm_solve"
 template<typename T1>
 int casadi_hpipm_solve(casadi_hpipm_data<T1>* d, const double** arg, double** res, casadi_int* iw, double* w) {
-    casadi_int k, i, j, n_row, offset;
+    casadi_int k, i, j, n_row, offset, nb;
     T1 f;
     const casadi_hpipm_prob<T1>* p = d->prob;
     const casadi_qp_prob<T1>* p_qp = p->qp;
@@ -473,6 +473,28 @@ int casadi_hpipm_solve(casadi_hpipm_data<T1>* d, const double** arg, double** re
       d->hZl, d->hZu, d->hzl,
       d->hzu, d->hidxs, 0,
       d->hlls, d->hlus, &qp);
+
+    // Drop infinite bounds rather than keep them at +-inf: their multipliers
+    // bottom out at lam_min, and so would the complementarity residual
+    for (i=0; i<p->N+1; ++i) {
+      nb = p->nbx[i]+p->nbu[i];
+      for (k=0;k<p->nbu[i];++k) {
+        d->pv[k] = d->hlbu[i][k]>-p->inf;
+        d->pv[nb+k] = d->hubu[i][k]<p->inf;
+      }
+      for (k=0;k<p->nbx[i];++k) {
+        d->pv[p->nbu[i]+k] = d->hlbx[i][k]>-p->inf;
+        d->pv[nb+p->nbu[i]+k] = d->hubx[i][k]<p->inf;
+      }
+      for (k=0;k<p->ng[i];++k) {
+        d->pv[2*nb+k] = d->hlg[i][k]>-p->inf;
+        d->pv[2*nb+p->ng[i]+k] = d->hug[i][k]<p->inf;
+      }
+      d_ocp_qp_set_lb_mask(i, d->pv, &qp);
+      d_ocp_qp_set_ub_mask(i, d->pv+nb, &qp);
+      d_ocp_qp_set_lg_mask(i, d->pv+2*nb, &qp);
+      d_ocp_qp_set_ug_mask(i, d->pv+2*nb+p->ng[i], &qp);
+    }
 
     int qp_sol_size = d_ocp_qp_sol_memsize(&dim);
     void *qp_sol_mem = malloc(qp_sol_size);

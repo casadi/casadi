@@ -1181,6 +1181,52 @@ class ConicTests(casadiTestCase):
 
   @requires_conic("hpipm")
   @requires_conic("qpoases")
+  def test_hpipm_infinite_bounds(self):
+    # Infinite bounds used to be kept as +-'inf' (1e8) inequalities, which floor
+    # the complementarity residual at 1e8*lam_min: tight tolerances never converged
+    N = 4
+    x1 = ca.MX.sym('x1')
+    x2 = ca.MX.sym('x2')
+    x = ca.vertcat(x1, x2)
+    u = ca.MX.sym('u')
+    xdot = ca.vertcat(0.6*x1 - 1.11*x2 + 0.3*u-0.03, 0.7*x1+0.01)
+    L = x1**2 + 3*x2**2 + 7*u**2 -0.4*x1*x2-0.3*x1*u+u -x1-2*x2
+    F = ca.Function('F', [x, u], [x+xdot, L])
+    w, lbw, ubw, g, lbg, ubg = [], [], [], [], [], []
+    J = 0
+    Xs = ca.SX.sym('X', 2, 1, N+1)
+    Us = ca.SX.sym('U', 1, 1, N+1)
+    for k in range(N):
+      w += [Xs[k]]
+      if k==0:
+        lbw += [-inf, 1]; ubw += [inf, 1]
+      elif k==2:
+        lbw += [0, -inf]; ubw += [0, inf]
+      else:
+        lbw += [-inf, -inf]; ubw += [inf, inf]
+      w += [Us[k]]; lbw += [-inf]; ubw += [inf]
+      xplus, l = F(Xs[k], Us[k])
+      J += l
+      g += [3*(xplus-Xs[k+1])]; lbg += [0, 0]; ubg += [0, 0]
+      g += [0.1*Xs[k][1]-0.05*Us[k]]; lbg += [-0.5*k-0.1]; ubg += [2]
+    g += [0.1*Xs[-1][1]]; lbg += [0.1]; ubg += [inf]
+    J += Xs[-1].T @ Xs[-1]
+    w += [Xs[-1]]; lbw += [-inf, -inf]; ubw += [inf, inf]
+    prob = {'f': J, 'x': ca.vertcat(*w), 'g': ca.vertcat(*g)}
+    bounds = dict(lbx=lbw, ubx=ubw, lbg=lbg, ubg=ubg)
+
+    sol_ref = ca.qpsol('solver', 'qpoases', prob, {"printLevel": "none"})(**bounds)
+    options = {"hpipm": {"iter_max": 100, "res_g_max": 1e-10, "res_b_max": 1e-10,
+                         "res_d_max": 1e-10, "res_m_max": 1e-10}}
+    solver = ca.qpsol('solver', 'hpipm', prob, options)
+    sol = solver(**bounds)
+    self.assertTrue(solver.stats()["success"])
+    self.assertTrue(solver.stats()["iter_count"] < 30)
+    for k in ["x", "lam_g", "lam_x", "f"]:
+      self.checkarray(sol_ref[k], sol[k], k, digits=8)
+
+  @requires_conic("hpipm")
+  @requires_conic("qpoases")
   def test_hpipm_timevarying(self):
     def mat(a):
       def fl(a):
