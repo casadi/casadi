@@ -178,6 +178,61 @@ namespace casadi {
     return fcn_.rev(arg, res, iw, w);
   }
 
+  int Call::sp_forward_jump(const bvec_t** arg, const bvec_t** arg_j,
+      bvec_t** res, bvec_t** res_j, casadi_int* iw, bvec_t* w, bvec_t* wj) const {
+    // Jumps inside the callee, of dependencies and of upstream jumps alike
+    const bvec_t** arg1 = arg_j + sz_arg();
+    bvec_t** res1 = res_j + sz_res();
+    for (casadi_int i=0; i<fcn_.n_in(); ++i) {
+      arg1[i] = arg[i] ? wj : nullptr;
+      if (arg[i]) {
+        for (casadi_int el=0; el<fcn_.nnz_in(i); ++el) wj[el] = arg[i][el] | arg_j[i][el];
+      }
+      wj += fcn_.nnz_in(i);
+    }
+    for (casadi_int k=0; k<fcn_.n_out(); ++k) {
+      res1[k] = res_j[k] ? wj : nullptr;
+      wj += fcn_.nnz_out(k);
+    }
+    if (fcn_.jump_fwd(arg1, res1, iw, w)) return 1;
+    // Jumps upstream propagate along dependencies
+    if (fcn_(arg_j, res_j, iw, w)) return 1;
+    for (casadi_int k=0; k<fcn_.n_out(); ++k) {
+      if (!res_j[k]) continue;
+      for (casadi_int el=0; el<fcn_.nnz_out(k); ++el) res_j[k][el] |= res1[k][el];
+    }
+    return fcn_(arg, res, iw, w);
+  }
+
+  int Call::sp_reverse_jump(bvec_t** arg, bvec_t** arg_j,
+      bvec_t** res, bvec_t** res_j, casadi_int* iw, bvec_t* w, bvec_t* wj) const {
+    // Jump seeds through the jumps inside the callee
+    bvec_t** arg1 = arg_j + sz_arg();
+    bvec_t** res1 = res_j + sz_res();
+    for (casadi_int i=0; i<fcn_.n_in(); ++i) {
+      arg1[i] = arg[i] ? wj : nullptr;
+      std::fill_n(wj, fcn_.nnz_in(i), 0);
+      wj += fcn_.nnz_in(i);
+    }
+    for (casadi_int k=0; k<fcn_.n_out(); ++k) {
+      res1[k] = res_j[k] ? wj : nullptr;
+      if (res_j[k]) std::copy_n(res_j[k], fcn_.nnz_out(k), wj);
+      wj += fcn_.nnz_out(k);
+    }
+    if (fcn_.jump_rev(arg1, res1, iw, w)) return 1;
+    // Seeds propagate along dependencies
+    if (fcn_.rev(arg_j, res_j, iw, w)) return 1;
+    if (fcn_.rev(arg, res, iw, w)) return 1;
+    for (casadi_int i=0; i<fcn_.n_in(); ++i) {
+      if (!arg[i]) continue;
+      for (casadi_int el=0; el<fcn_.nnz_in(i); ++el) {
+        arg[i][el] |= arg1[i][el];
+        arg_j[i][el] |= arg1[i][el];
+      }
+    }
+    return 0;
+  }
+
   void Call::add_dependency(CodeGenerator& g) const {
     g.add_dependency(fcn_);
   }

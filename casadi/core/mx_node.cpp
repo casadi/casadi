@@ -442,6 +442,92 @@ namespace casadi {
     return 0;
   }
 
+  int MXNode::sp_forward_jump(const bvec_t** arg, const bvec_t** arg_j,
+      bvec_t** res, bvec_t** res_j, casadi_int* iw, bvec_t* w, bvec_t* wj) const {
+    // Dependencies entering through a jump
+    const bvec_t** arg1 = arg_j + sz_arg();
+    std::copy_n(arg_j, n_dep(), arg1);
+    bvec_t a = 0;
+    for (casadi_int i=0; i<n_dep(); ++i) {
+      if (!has_jump(i) || !arg[i]) continue;
+      casadi_int nnz = dep(i).nnz();
+      if (has_dense_jump()) {
+        a |= bvec_or(arg[i], nnz) | bvec_or(arg_j[i], nnz);
+      } else {
+        for (casadi_int el=0; el<nnz; ++el) wj[el] = arg[i][el] | arg_j[i][el];
+        arg1[i] = wj;
+        wj += nnz;
+      }
+    }
+    // Jumps propagate along dependencies
+    if (sp_forward(arg1, res_j, iw, w)) return 1;
+    if (a) {
+      for (casadi_int k=0; k<nout(); ++k) {
+        if (!res_j[k]) continue;
+        for (casadi_int el=0; el<sparsity(k).nnz(); ++el) res_j[k][el] |= a;
+      }
+    }
+    return sp_forward(arg, res, iw, w);
+  }
+
+  int MXNode::sp_reverse_jump(bvec_t** arg, bvec_t** arg_j,
+      bvec_t** res, bvec_t** res_j, casadi_int* iw, bvec_t* w, bvec_t* wj) const {
+    bool any_jump = false;
+    for (casadi_int i=0; i<n_dep(); ++i) any_jump = any_jump || has_jump(i);
+    if (sp_reverse(arg, res, iw, w)) return 1;
+    if (!any_jump) return sp_reverse(arg_j, res_j, iw, w);
+    if (has_dense_jump()) {
+      // Jump seeds reach every nonzero of the jump arguments
+      bvec_t s = 0;
+      for (casadi_int k=0; k<nout(); ++k) {
+        if (res_j[k]) s |= bvec_or(res_j[k], sparsity(k).nnz());
+      }
+      if (sp_reverse(arg_j, res_j, iw, w)) return 1;
+      for (casadi_int i=0; i<n_dep(); ++i) {
+        if (!has_jump(i) || !arg[i]) continue;
+        for (casadi_int el=0; el<dep(i).nnz(); ++el) {
+          arg[i][el] |= s;
+          arg_j[i][el] |= s;
+        }
+      }
+      return 0;
+    }
+    // Propagate the jump seeds to temporaries
+    bvec_t** arg1 = arg_j + sz_arg();
+    bvec_t** res1 = res_j + sz_res();
+    for (casadi_int i=0; i<n_dep(); ++i) {
+      casadi_int nnz = dep(i).nnz();
+      arg1[i] = arg[i] ? wj : nullptr;
+      std::fill_n(wj, nnz, 0);
+      wj += nnz;
+    }
+    for (casadi_int k=0; k<nout(); ++k) {
+      casadi_int nnz = sparsity(k).nnz();
+      res1[k] = res_j[k] ? wj : nullptr;
+      if (res_j[k]) {
+        std::copy_n(res_j[k], nnz, wj);
+        std::fill_n(res_j[k], nnz, 0);
+      }
+      wj += nnz;
+    }
+    if (sp_reverse(arg1, res1, iw, w)) return 1;
+    for (casadi_int i=0; i<n_dep(); ++i) {
+      if (!arg[i]) continue;
+      for (casadi_int el=0; el<dep(i).nnz(); ++el) {
+        arg_j[i][el] |= arg1[i][el];
+        if (has_jump(i)) arg[i][el] |= arg1[i][el];
+      }
+    }
+    return 0;
+  }
+
+  size_t MXNode::sz_w_jump() const {
+    size_t ret = 0;
+    for (casadi_int i=0; i<n_dep(); ++i) ret += dep(i).nnz();
+    for (casadi_int k=0; k<nout(); ++k) ret += sparsity(k).nnz();
+    return ret;
+  }
+
   MX MXNode::get_output(casadi_int oind) const {
     casadi_assert(oind==0, "Output index out of bounds");
     return shared_from_this<MX>();

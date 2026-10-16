@@ -801,6 +801,126 @@ namespace casadi {
     return 0;
   }
 
+  size_t MXFunction::sz_w_jump() const {
+    size_t ret = 0;
+    for (auto&& e : algorithm_) {
+      if (e.op!=OP_INPUT && e.op!=OP_OUTPUT) ret = std::max(ret, e.data->sz_w_jump());
+    }
+    return ret;
+  }
+
+  int MXFunction::sp_forward_jump(const bvec_t** arg, bvec_t** res,
+      casadi_int* iw, bvec_t* w, void* mem) const {
+    // Dependencies through a jump, same layout as w, followed by node temporaries
+    std::vector<bvec_t> wj_vec(sz_w() + sz_w_jump(), 0);
+    bvec_t* wj = get_ptr(wj_vec);
+    // Temporaries to hold pointers to operation input and outputs
+    std::vector<const bvec_t*> arg_j(2*sz_arg());
+    std::vector<bvec_t*> res_j(2*sz_res());
+    const bvec_t** arg1=arg+n_in_;
+    bvec_t** res1=res+n_out_;
+
+    for (auto&& e : algorithm_) {
+      if (e.op==OP_INPUT) {
+        // Seeds of non-differentiable inputs count as jumps
+        casadi_int nnz=e.data.nnz();
+        casadi_int i=e.data->ind();
+        casadi_int nz_offset=e.data->offset();
+        const bvec_t* argi = arg[i];
+        bvec_t* w1 = w + workloc_[e.res.front()];
+        bvec_t* wj1 = wj + workloc_[e.res.front()];
+        std::fill_n(w1, nnz, 0);
+        std::fill_n(wj1, nnz, 0);
+        if (argi!=nullptr) {
+          std::copy(argi+nz_offset, argi+nz_offset+nnz, is_diff_in_[i] ? w1 : wj1);
+        }
+      } else if (e.op==OP_OUTPUT) {
+        // Dependencies of non-differentiable outputs count as jumps
+        casadi_int nnz=e.data.dep().nnz();
+        casadi_int i=e.data->ind();
+        casadi_int nz_offset=e.data->offset();
+        bvec_t* resi = res[i];
+        bvec_t* w1 = w + workloc_[e.arg.front()];
+        bvec_t* wj1 = wj + workloc_[e.arg.front()];
+        if (resi!=nullptr) {
+          for (casadi_int k=0; k<nnz; ++k) {
+            resi[nz_offset+k] = is_diff_out_[i] ? wj1[k] : wj1[k] | w1[k];
+          }
+        }
+      } else {
+        // Point pointers to the data corresponding to the element
+        for (casadi_int i=0; i<e.arg.size(); ++i) {
+          arg1[i] = e.arg[i]>=0 ? w+workloc_[e.arg[i]] : nullptr;
+          arg_j[i] = e.arg[i]>=0 ? wj+workloc_[e.arg[i]] : nullptr;
+        }
+        for (casadi_int i=0; i<e.res.size(); ++i) {
+          res1[i] = e.res[i]>=0 ? w+workloc_[e.res[i]] : nullptr;
+          res_j[i] = e.res[i]>=0 ? wj+workloc_[e.res[i]] : nullptr;
+        }
+        if (e.data->sp_forward_jump(arg1, get_ptr(arg_j), res1, get_ptr(res_j),
+            iw, w, wj+sz_w())) return 1;
+      }
+    }
+    return 0;
+  }
+
+  int MXFunction::sp_reverse_jump(bvec_t** arg, bvec_t** res,
+      casadi_int* iw, bvec_t* w, void* mem) const {
+    // Adjoints of the jumps, same layout as w, followed by node temporaries
+    std::fill_n(w, sz_w(), 0);
+    std::vector<bvec_t> wj_vec(sz_w() + sz_w_jump(), 0);
+    bvec_t* wj = get_ptr(wj_vec);
+    // Temporaries to hold pointers to operation input and outputs
+    std::vector<bvec_t*> arg_j(2*sz_arg());
+    std::vector<bvec_t*> res_j(2*sz_res());
+    bvec_t** arg1=arg+n_in_;
+    bvec_t** res1=res+n_out_;
+
+    for (auto it=algorithm_.rbegin(); it!=algorithm_.rend(); it++) {
+      if (it->op==OP_INPUT) {
+        casadi_int nnz=it->data.nnz();
+        casadi_int i=it->data->ind();
+        casadi_int nz_offset=it->data->offset();
+        bvec_t* argi = arg[i];
+        bvec_t* w1 = w + workloc_[it->res.front()];
+        bvec_t* wj1 = wj + workloc_[it->res.front()];
+        if (argi!=nullptr) {
+          const bvec_t* s = is_diff_in_[i] ? w1 : wj1;
+          for (casadi_int k=0; k<nnz; ++k) argi[nz_offset+k] |= s[k];
+        }
+        std::fill_n(w1, nnz, 0);
+        std::fill_n(wj1, nnz, 0);
+      } else if (it->op==OP_OUTPUT) {
+        casadi_int nnz=it->data.dep().nnz();
+        casadi_int i=it->data->ind();
+        casadi_int nz_offset=it->data->offset();
+        bvec_t* resi = res[i] ? res[i] + nz_offset : nullptr;
+        bvec_t* w1 = w + workloc_[it->arg.front()];
+        bvec_t* wj1 = wj + workloc_[it->arg.front()];
+        if (resi!=nullptr) {
+          for (casadi_int k=0; k<nnz; ++k) {
+            wj1[k] |= resi[k];
+            if (!is_diff_out_[i]) w1[k] |= resi[k];
+          }
+          std::fill_n(resi, nnz, 0);
+        }
+      } else {
+        // Point pointers to the data corresponding to the element
+        for (casadi_int i=0; i<it->arg.size(); ++i) {
+          arg1[i] = it->arg[i]>=0 ? w+workloc_[it->arg[i]] : nullptr;
+          arg_j[i] = it->arg[i]>=0 ? wj+workloc_[it->arg[i]] : nullptr;
+        }
+        for (casadi_int i=0; i<it->res.size(); ++i) {
+          res1[i] = it->res[i]>=0 ? w+workloc_[it->res[i]] : nullptr;
+          res_j[i] = it->res[i]>=0 ? wj+workloc_[it->res[i]] : nullptr;
+        }
+        if (it->data->sp_reverse_jump(arg1, get_ptr(arg_j), res1, get_ptr(res_j),
+            iw, w, wj+sz_w())) return 1;
+      }
+    }
+    return 0;
+  }
+
   std::vector<MX> MXFunction::symbolic_output(const std::vector<MX>& arg) const {
     // Check if input is given
     const casadi_int checking_depth = 2;
