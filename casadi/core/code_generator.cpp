@@ -403,11 +403,14 @@ namespace casadi {
   void CodeGenerator::add(const Function& f, const Dict& opts) {
     // Default options
     bool with_jac_sparsity = false;
+    bool with_jump_sparsity = false;
 
     // Read options
     for (auto&& op : opts) {
       if (op.first=="with_jac_sparsity") {
         with_jac_sparsity = op.second;
+      } else if (op.first=="with_jump_sparsity") {
+        with_jump_sparsity = op.second;
       } else {
         casadi_error("Unknown option '" + op.first + "'.");
       }
@@ -447,6 +450,20 @@ namespace casadi {
       std::vector<Sparsity> jac = f.jac_sparsity();
       // Code generate the sparsity pattern
       add_io_sparsities("jac_" + f.name(), f->sparsity_in_, jac);
+
+      // Flush buffers
+      flush(this->body);
+    }
+
+    // Generate jump sparsity information
+    if (with_jump_sparsity) {
+      std::vector<Sparsity> jump;
+      for (casadi_int oind=0; oind<f.n_out(); ++oind) {
+        for (casadi_int iind=0; iind<f.n_in(); ++iind) {
+          jump.push_back(f.jump_sparsity(oind, iind));
+        }
+      }
+      add_io_sparsities("jump_" + f.name(), f->sparsity_in_, jump);
 
       // Flush buffers
       flush(this->body);

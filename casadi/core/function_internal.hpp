@@ -647,6 +647,14 @@ namespace casadi {
     virtual Sparsity get_jac_sparsity(casadi_int oind, casadi_int iind, bool symmetric) const;
     ///@}
 
+    ///@{
+    /// Jump sparsity known a priori (same layout as get_jac_sparsity)
+    virtual bool has_jump_sparsity(casadi_int oind, casadi_int iind) const { return false;}
+    virtual Sparsity get_jump_sparsity(casadi_int oind, casadi_int iind) const;
+    /// Cached compact get_jump_sparsity, null if not known a priori
+    const Sparsity& jump_sparsity_cached(casadi_int oind, casadi_int iind) const;
+    ///@}
+
     /// Helper function: Get name of forward derivative function
     static std::string forward_name(const std::string& fcn, casadi_int nfwd) {
       return "fwd" + str(nfwd) + "_" + fcn;
@@ -1409,6 +1417,9 @@ namespace casadi {
 
     /// Cache for sparsities of the Jacobian blocks
     mutable std::vector<Sparsity> jac_sparsity_[2];
+
+    /// Cache for jump sparsities known a priori
+    mutable std::vector<Sparsity> jump_sparsity_;
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
     /// Mutex for thread safety

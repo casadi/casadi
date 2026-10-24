@@ -1462,7 +1462,37 @@ namespace casadi {
     return ret;
   }
 
+  Sparsity FunctionInternal::get_jump_sparsity(casadi_int oind, casadi_int iind) const {
+    casadi_error("'get_jump_sparsity' not defined for " + class_name());
+  }
+
+  const Sparsity& FunctionInternal::
+  jump_sparsity_cached(casadi_int oind, casadi_int iind) const {
+#ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
+    // Safe access to jump_sparsity_
+    std::lock_guard<std::mutex> lock(jac_sparsity_mtx_);
+#endif // CASADI_WITH_THREADSAFE_SYMBOLICS
+    // If first call, populate cache
+    if (jump_sparsity_.empty()) {
+      jump_sparsity_.resize(n_in_ * n_out_);
+      for (casadi_int o=0; o<n_out_; ++o) {
+        for (casadi_int i=0; i<n_in_; ++i) {
+          if (!has_jump_sparsity(o, i)) continue;
+          Sparsity sp = get_jump_sparsity(o, i);
+          // If null, dense
+          if (sp.is_null()) continue;
+          // Is the return the compact pattern?
+          bool sp_is_compact = sp.size1()==nnz_out(o) && sp.size2()==nnz_in(i);
+          jump_sparsity_[i + o * n_in_] = sp_is_compact ? sp : to_compact(o, i, sp);
+        }
+      }
+    }
+    return jump_sparsity_.at(iind + oind * n_in_);
+  }
+
   Sparsity FunctionInternal::jump_sparsity(casadi_int oind, casadi_int iind) const {
+    const Sparsity& known = jump_sparsity_cached(oind, iind);
+    if (!known.is_null()) return known;
     // Fewest sweeps
     if (nnz_in(iind) <= nnz_out(oind)) return get_jac_sparsity_gen<true, true>(oind, iind);
     return get_jac_sparsity_gen<false, true>(oind, iind);
@@ -3184,31 +3214,50 @@ namespace casadi {
 
   int FunctionInternal::
   sp_forward_jump(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w, void* mem) const {
-    // Every seeded input may make every output jump
-    bvec_t a = 0;
-    for (casadi_int i=0; i<n_in_; ++i) {
-      if (arg[i]) a |= bvec_or(arg[i], nnz_in(i));
-    }
-    for (casadi_int i=0; i<n_out_; ++i) {
-      if (res[i]) std::fill_n(res[i], nnz_out(i), a);
+    for (casadi_int oind=0; oind<n_out_; ++oind) {
+      if (res[oind]==nullptr) continue;
+      casadi_clear(res[oind], nnz_out(oind));
+      for (casadi_int iind=0; iind<n_in_; ++iind) {
+        if (arg[iind]==nullptr) continue;
+        const Sparsity& sp = jump_sparsity_cached(oind, iind);
+        if (sp.is_null()) {
+          // Every seeded input nonzero may make every output nonzero jump
+          bvec_t a = bvec_or(arg[iind], nnz_in(iind));
+          for (casadi_int k=0; k<nnz_out(oind); ++k) res[oind][k] |= a;
+          continue;
+        }
+        const casadi_int *colind = sp.colind(), *row = sp.row();
+        for (casadi_int cc=0; cc<sp.size2(); ++cc) {
+          for (casadi_int el=colind[cc]; el<colind[cc+1]; ++el) {
+            res[oind][row[el]] |= arg[iind][cc];
+          }
+        }
+      }
     }
     return 0;
   }
 
   int FunctionInternal::
   sp_reverse_jump(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w, void* mem) const {
-    // Every seeded output may jump in every input
-    bvec_t s = 0;
-    for (casadi_int i=0; i<n_out_; ++i) {
-      if (res[i]) {
-        s |= bvec_or(res[i], nnz_out(i));
-        casadi_clear(res[i], nnz_out(i));
+    for (casadi_int oind=0; oind<n_out_; ++oind) {
+      if (res[oind]==nullptr) continue;
+      for (casadi_int iind=0; iind<n_in_; ++iind) {
+        if (arg[iind]==nullptr) continue;
+        const Sparsity& sp = jump_sparsity_cached(oind, iind);
+        if (sp.is_null()) {
+          // Every seeded output nonzero may jump in every input nonzero
+          bvec_t s = bvec_or(res[oind], nnz_out(oind));
+          for (casadi_int k=0; k<nnz_in(iind); ++k) arg[iind][k] |= s;
+          continue;
+        }
+        const casadi_int *colind = sp.colind(), *row = sp.row();
+        for (casadi_int cc=0; cc<sp.size2(); ++cc) {
+          for (casadi_int el=colind[cc]; el<colind[cc+1]; ++el) {
+            arg[iind][cc] |= res[oind][row[el]];
+          }
+        }
       }
-    }
-    for (casadi_int i=0; i<n_in_; ++i) {
-      if (arg[i]) {
-        for (casadi_int k=0; k<nnz_in(i); ++k) arg[i][k] |= s;
-      }
+      casadi_clear(res[oind], nnz_out(oind));
     }
     return 0;
   }
