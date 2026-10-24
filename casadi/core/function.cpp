@@ -1130,6 +1130,30 @@ namespace casadi {
     }
   }
 
+  Sparsity Function::jump_sparsity(casadi_int oind, casadi_int iind, bool compact) const {
+    try {
+      Sparsity sp = (*this)->jump_sparsity(oind, iind);
+      return compact ? sp : (*this)->from_compact(oind, iind, sp);
+    } catch(std::exception& e) {
+      THROW_ERROR("jump_sparsity", e.what());
+    }
+  }
+
+  std::vector<bool> Function::
+  which_jump(const std::string& s_in, const std::vector<std::string>& s_out, bool tr) const {
+    try {
+      // Evaluate symbolically
+      std::vector<MX> arg = mx_in();
+      std::vector<MX> res = (*this)(arg);
+      // Requested outputs
+      std::vector<MX> r;
+      for (auto&& s : s_out) r.push_back(res.at(index_out(s)));
+      return MX::which_jump(veccat(r), arg.at(index_in(s_in)), tr);
+    } catch(std::exception& e) {
+      THROW_ERROR("which_jump", e.what());
+    }
+  }
+
   const std::vector<std::string>& Function::name_in() const {
     return (*this)->name_in_;
   }
