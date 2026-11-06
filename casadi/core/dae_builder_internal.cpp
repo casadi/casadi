@@ -4128,6 +4128,9 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
       categorize(var.index, Category::NUMEL);
     }
 
+    // A discrete start value is what the FMU has already: not a value to set on instantiation
+    if (!var.is_real()) std::fill(var.value.begin(), var.value.end(), nan);
+
     // Alias names
     var.aliases = aliases;
 
