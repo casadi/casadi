@@ -242,7 +242,9 @@ class CASADI_EXPORT DaeBuilder
       input category: `"ode"` (right-hand sides of the states `x`), `"alg"` (residuals),
       `"quad"` (right-hand sides of `q`), `"zero"` (zero-crossing functions of the when
       equations), `"ddef"` and `"wdef"` (binding expressions of `d` and `w`), `"y"`
-      (expressions of the outputs).
+      (expressions of the outputs). For an imported FMU, these are the variables that hold
+      them, and `"ialg"` gives the residuals of the initial equations (fmi-ls-dae FMU with the
+      OpenModelica initial residuals annotation), the output `"ialg"` of `create`.
 
       \param cat One of the output categories above; an input category is an error
       \return List of expressions, empty when the category is empty
