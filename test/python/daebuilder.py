@@ -331,6 +331,14 @@ class Daebuildertests(casadiTestCase):
     with self.assertRaisesRegex(RuntimeError, "can only come from an imported FMU"):
       ca.DaeBuilder("new").add("n", "structuralParameter")
 
+    # A value set for a variable with an initial value reaches the FMU: here the state x,
+    # which is no input of the function, so the FMU evaluates at its own value of x
+    solve_z = ca.rootfinder("zs", "newton", ca.Function("g", [z, x], [z**3 + z - x]))
+    dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
+    self.checkarray(dae.create("f", ["p"], ["ode"])(2.5), -2.5 * 1 + solve_z(0, 1), digits=10)
+    dae.set("x", 3)
+    self.checkarray(dae.create("f", ["p"], ["ode"])(2.5), -2.5 * 3 + solve_z(0, 3), digits=10)
+
     # Cleanup
     f = None
     dae = None
