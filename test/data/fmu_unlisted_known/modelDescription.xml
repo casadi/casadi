@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- der(a) = 2*b, der(b) = 3*a + 5*b + u, y = a; the dependencies do not list time -->
+<!-- der(a) = 2*b, der(b) = 3*a + 5*b + u, y = a, c = a + 2*u; the dependencies do not list
+     time, c (a local without a ModelStructure entry) is not in the derivatives of the FMU -->
 <fmiModelDescription fmiVersion="3.0" modelName="unlisted_known"
   instantiationToken="{5b0e4c3a-6f1d-4f7e-9a51-2d0c6e9b7a11}" generationTool="handwritten">
   <ModelExchange modelIdentifier="unlisted_known" providesDirectionalDerivatives="true"
@@ -12,6 +13,7 @@
     <Float64 name="der(b)" valueReference="4" causality="local" variability="continuous" derivative="2"/>
     <Float64 name="u" valueReference="5" causality="input" variability="continuous" start="0"/>
     <Float64 name="y" valueReference="6" causality="output" variability="continuous"/>
+    <Float64 name="c" valueReference="7" causality="local" variability="continuous"/>
   </ModelVariables>
   <ModelStructure>
     <Output valueReference="6" dependencies="1" dependenciesKind="dependent"/>
