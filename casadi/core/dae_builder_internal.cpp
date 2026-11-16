@@ -3945,6 +3945,9 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
     // Dimension of the variable
     std::vector<casadi_int> dimension;
 
+    // FMI 3.0 alias names
+    std::vector<std::string> aliases;
+
     // Type specific properties
     Dict opts;
     Type type = Type::NUMEL;
@@ -3963,7 +3966,7 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
           auto dim = c.attribute<casadi_int>("start");
           dimension.push_back(dim);
         } else if (c.name == "Alias") {
-          // Aliases currently ignored
+          aliases.push_back(c.attribute<std::string>("name"));
         } else if (c.name == "Annotations") {
           // Annotations currently ignored
         } else if (c.name == "Start") {
@@ -4093,6 +4096,9 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
     if (variability == Variability::DISCRETE) {
       categorize(var.index, Category::NUMEL);
     }
+
+    // Alias names
+    var.aliases = aliases;
 
     // Derivative attribute
     var.der_of = derivative;

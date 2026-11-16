@@ -104,6 +104,8 @@ struct CASADI_EXPORT Variable {
   unsigned int value_reference;
   std::string description;
   Type type;
+  // Names of the FMI 3.0 <Alias> elements
+  std::vector<std::string> aliases;
   Causality causality;
   Variability variability;
   ///@}

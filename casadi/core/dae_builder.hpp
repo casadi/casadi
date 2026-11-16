@@ -4144,6 +4144,15 @@ class CASADI_EXPORT DaeBuilder
   void set_description(const std::string& name, const std::string& val);
   ///@}
 
+  /** \brief Alias names of a variable
+
+      The names of the `<Alias>` elements of a variable in the `modelDescription.xml` of an
+      imported FMI 3.0 FMU: other names of the same variable (same value reference), with the
+      same value. Empty for a variable without aliases, and for a symbolic instance.
+
+      \sa value_reference, load_fmi_description */
+  std::vector<std::string> aliases(const std::string& name) const;
+
   ///@{
   /** \brief Get/set the type
 

@@ -68,6 +68,34 @@ class Daebuildertests(casadiTestCase):
         self.checkfunction(f,f_ref,inputs=[ca.vertcat(1.1,1.3)],digits=7)
         self.check_serialize(f,inputs=test_point)
 
+  def test_fmi3_aliases(self):
+    # FMI 3.0 <Alias> elements, without a platform-specific FMU binary
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="aliases" instantiationToken="{0}">
+  <ModelExchange modelIdentifier="aliases"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1">
+      <Alias name="a.x" description="x in a"/>
+      <Alias name="b.x"/>
+    </Float64>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+  </ModelVariables>
+  <ModelStructure>
+    <ContinuousStateDerivative valueReference="2" dependencies="1"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    with tempfile.TemporaryDirectory() as folder:
+      with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+      dae = ca.DaeBuilder("aliases", folder)
+      self.assertEqual(dae.aliases("x"), ["a.x", "b.x"])
+      self.assertEqual(dae.aliases("der(x)"), [])
+    dae = ca.DaeBuilder("m")
+    dae.add("y")
+    self.assertEqual(dae.aliases("y"), [])
+
   @memory_heavy() # FMU has a memleak
   def test_fmu_export_compile_pack_roundtrip(self):
     # Roundtrip the three packaging steps: export_fmu -> compile_fmu -> pack_fmu, then
