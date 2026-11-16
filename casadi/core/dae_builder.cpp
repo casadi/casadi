@@ -560,6 +560,10 @@ void DaeBuilder::set_value_reference(const std::string& name, casadi_int val) {
   (*this)->variable(name).value_reference = val;
 }
 
+std::vector<std::string> DaeBuilder::aliases(const std::string& name) const {
+  return (*this)->variable(name).aliases;
+}
+
 std::string DaeBuilder::description(const std::string& name) const {
   return (*this)->variable(name).description;
 }
