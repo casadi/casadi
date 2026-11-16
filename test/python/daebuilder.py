@@ -408,6 +408,15 @@ class Daebuildertests(casadiTestCase):
         self.checkarray(res["adj_x"], ca.DM(adj_x), digits=10)
         self.checkarray(res["adj_u"], adj_u, digits=10)
         self.checkarray(res["adj_t"], 0, digits=10)
+    # The local c, which the derivatives of the FMU refuse: a Jacobian from factory follows
+    # the choice of finite differences of the Function it is made from
+    f = dae.create("f", ["t", "x", "u"], ["y"],
+      {"scheme_out": ["y"], "scheme": {"t": ["time"], "x": ["a", "b"], "u": ["u"], "y": ["c"]},
+       "uses_directional_derivatives": False, "uses_adjoint_derivatives": False})
+    J = f.factory("J", ["t", "x", "u"], ["jac:y:x", "jac:y:u"])
+    dcdx, dcdu = J(*test_point)
+    self.checkarray(dcdx, ca.DM([[1, 0]]), digits=5)
+    self.checkarray(dcdu, 2, digits=5)
 
   def test_fmi2_independent_var_order(self):
     # Check FMI index conversion without a platform-specific FMU binary (#4270).

@@ -1614,6 +1614,14 @@ Function FmuFunction::factory(const std::string& name,
     opts1["parallelization"] = to_string(parallelization_);
     opts1["verbose"] = verbose_;
     opts1["print_progress"] = print_progress_;
+    // Inherit the choice of derivatives (e.g. not the directional derivatives of the FMU)
+    if (opts1.find("uses_directional_derivatives") == opts1.end()
+        && opts1.find("enable_ad") == opts1.end()) {
+      opts1["uses_directional_derivatives"] = uses_directional_derivatives_;
+    }
+    if (opts1.find("uses_adjoint_derivatives") == opts1.end()) {
+      opts1["uses_adjoint_derivatives"] = uses_adjoint_derivatives_;
+    }
     // Replace ':' with '_' in s_in and s_out
     std::vector<std::string> s_in_mod = s_in, s_out_mod = s_out;
     for (std::string& s : s_in_mod) std::replace(s.begin(), s.end(), ':', '_');

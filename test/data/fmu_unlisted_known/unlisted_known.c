@@ -1,11 +1,13 @@
 /* Minimal FMI 3.0 Model Exchange FMU with directional and adjoint derivatives:
-     der(a) = 2*b,  der(b) = 3*a + 5*b + u,  y = a
+     der(a) = 2*b,  der(b) = 3*a + 5*b + u,  y = a,  c = a + 2*u
    Like the FMI 3.0 standard, it accepts a known in a derivative only if one of the unknowns
-   passed lists it in its dependencies: time is listed by none. */
+   passed lists it in its dependencies: time is listed by none. The local c has no
+   ModelStructure entry: the derivatives refuse it as an unknown, like those of OpenModelica
+   do. */
 #include <stdlib.h>
 #include "fmi3Functions.h"
 
-enum {VR_TIME, VR_A, VR_B, VR_DA, VR_DB, VR_U, VR_Y, N_VR};
+enum {VR_TIME, VR_A, VR_B, VR_DA, VR_DB, VR_U, VR_Y, VR_C, N_VR};
 
 typedef struct {
   double v[N_VR];
@@ -15,6 +17,7 @@ static void update(Model* m) {
   m->v[VR_DA] = 2*m->v[VR_B];
   m->v[VR_DB] = 3*m->v[VR_A] + 5*m->v[VR_B] + m->v[VR_U];
   m->v[VR_Y] = m->v[VR_A];
+  m->v[VR_C] = m->v[VR_A] + 2*m->v[VR_U];
 }
 
 /* Partial derivative of a state derivative or the output with respect to a known. A zero is
