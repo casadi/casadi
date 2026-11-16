@@ -509,6 +509,8 @@ protected:
   double fmutol_;
   bool ignore_time_;
   bool enable_ls_dae_, enable_ls_serialization_;
+  // Rewrite the equations of eq() and of a .bmo model into an explicit form where possible
+  bool explicit_equations_;
 
   // FMI attributes
   std::string fmi_version_;
@@ -536,7 +538,8 @@ protected:
   // fmi-ls-dae: value reference of the parameter enabling DAE mode, -1 if none
   casadi_int enable_dae_vr_;
 
-  // Initial equation residuals (OpenModelica fmi-ls-dae annotation), FMU output "ialg"
+  // Initial equation residuals (OpenModelica fmi-ls-dae annotation, or a .bmo model with
+  // explicit_equations false), output "ialg"
   std::vector<size_t> ialg_;
 
   /// Name of instance
@@ -668,6 +671,12 @@ protected:
 
   /// Set a initial equation
   void set_init(const std::string& name, const MX& init_rhs);
+
+  /// Add an equation residual, to outputs("alg"), or to outputs("ialg") if initial
+  Variable& add_residual(const MX& res, bool initial = false);
+
+  /// Fully implicit form (explicit_equations false): what no equation defines is in z
+  void residual_categories();
 
   /// Linear combinations of output expressions
   Function::AuxOut lc_;
