@@ -253,7 +253,8 @@ class CASADI_EXPORT DaeBuilder
       (expressions of the outputs). For an imported FMU, these are the variables that hold
       them, and `"ialg"` gives the residuals of the initial equations (fmi-ls-dae FMU with the
       OpenModelica initial residuals annotation, or a `.bmo` model imported with the option
-      `explicit_equations` false), the output `"ialg"` of `create`.
+      `explicit_equations` false), the output `"ialg"` of `create`. `"delay_expr"` and
+      `"delay_time"` give the arguments of the delays of a `.bmo` model, see `delayed`.
 
       \param cat One of the output categories above; an input category is an error
       \return List of expressions, empty when the category is empty
@@ -1389,6 +1390,16 @@ class CASADI_EXPORT DaeBuilder
   MX attribute_expr(const std::string& a, const std::string& name) const;
   void set_attribute_expr(const std::string& a, const std::string& name, const MX& val);
   ///@}
+
+  /** \brief Variables holding the value of a delay
+
+      For each `delay(expr, time)` of a `.bmo` model, an input variable that holds its value,
+      the value of `expr` time `time` ago. `outputs("delay_expr")` and
+      `outputs("delay_time")` give `expr` and `time`, in the same order. DaeBuilder does not
+      evaluate delays: the history of `expr` is for the user to supply.
+
+      \sa outputs, u */
+  std::vector<std::string> delayed() const;
 
   ///@{
   /** \brief Get/set the annotations of a variable

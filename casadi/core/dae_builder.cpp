@@ -83,6 +83,9 @@ std::vector<MX> DaeBuilder::outputs(const std::string& cat) const {
   try {
     // Initial equation residuals of an FMU: no category
     if (cat == "ialg") return (*this)->var((*this)->ialg_);
+    // Arguments of the delays: no category
+    if (cat == "delay_expr") return (*this)->delay_expr_;
+    if (cat == "delay_time") return (*this)->delay_time_;
     return (*this)->outputs(to_enum<Category>(cat));
   } catch (std::exception& e) {
     THROW_ERROR("outputs", e.what());
@@ -590,6 +593,12 @@ void DaeBuilder::set_attribute_expr(const std::string& a, const std::string& nam
   } catch (std::exception& e) {
     THROW_ERROR("set_attribute_expr", e.what());
   }
+}
+
+std::vector<std::string> DaeBuilder::delayed() const {
+  std::vector<std::string> r;
+  for (casadi_int k : (*this)->delayed_) r.push_back((*this)->variable(k).name);
+  return r;
 }
 
 Dict DaeBuilder::annotations(const std::string& name) const {

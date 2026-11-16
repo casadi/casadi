@@ -1567,6 +1567,21 @@ class Daebuildertests(casadiTestCase):
     self.assertEqual(dae.annotations('z'), {})
 
   @requires_modelicaparser('lacemodelica')
+  def test_basemodelica_delay(self):
+    """y = 2*delay(u, d): the delayed value is an input, with the arguments of delay."""
+    for explicit in [True, False]:
+      dae = ca.DaeBuilder('m', '../data/Delay.bmo', dict(explicit_equations=explicit))
+      self.assertEqual(dae.delayed(), ['__delay_0'])
+      self.assertEqual(dae.u(), ['u', '__delay_0'])
+      [expr] = dae.outputs('delay_expr')
+      [time] = dae.outputs('delay_time')
+      self.assertTrue(ca.is_equal(expr, dae.var('u')))
+      self.assertTrue(ca.is_equal(time, dae.var('d')))
+      eq = dae.var('y') - dae.beq('y') if explicit else dae.alg()[0]
+      f = ca.Function('f', [dae.var('y'), dae.var('__delay_0')], [eq])
+      self.checkarray(f(6, 3), ca.DM(0))
+
+  @requires_modelicaparser('lacemodelica')
   def test_basemodelica(self):
     """Test loading .bmo files via the LaceModelica plugin."""
     # Load from BMO file

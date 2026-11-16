@@ -549,6 +549,10 @@ protected:
   // explicit_equations false), output "ialg"
   std::vector<size_t> ialg_;
 
+  // Variables holding the value of delay(delay_expr, delay_time), ONNX import
+  std::vector<casadi_int> delayed_;
+  std::vector<MX> delay_expr_, delay_time_;
+
   /// Name of instance
   std::string name_;
 
