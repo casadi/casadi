@@ -55,6 +55,9 @@ fmi3Status fmi3UpdateDiscreteStates(fmi3Instance instance,
   return fmi3OK;
 }
 
+fmi3Status fmi3GetNominalsOfContinuousStates(fmi3Instance instance, fmi3Float64 nominals[],
+    size_t nContinuousStates) { return fmi3Error; }
+
 fmi3Status fmi3SetTime(fmi3Instance instance, fmi3Float64 time) {
   ((Model*)instance)->v[VR_TIME] = time;
   return fmi3OK;

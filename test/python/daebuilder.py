@@ -361,6 +361,12 @@ class Daebuildertests(casadiTestCase):
     self.checkfunction(f, f_ref, inputs=[1.1, 2.5], digits=7, hessian=False, sens_der=False,
       evals=1, digits_sens=5)
 
+    # The nominals of the continuous states (x(nominal = p)), with the values set
+    self.assertEqual(dae.nominal("x"), 1)
+    self.assertEqual(dae.get_nominal(["x", "p"]), [2, 1])
+    dae.set("p", 3)
+    self.assertEqual(dae.get_nominal("x"), 3)
+
     # Without the manifest: an ordinary ODE FMU, z solved internally
     dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
     self.assertEqual(dae.z(), [])

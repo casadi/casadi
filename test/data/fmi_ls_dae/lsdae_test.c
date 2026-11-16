@@ -4,7 +4,8 @@
    DAE mode (_D_daeMode = true, settable in Configuration Mode only): der(x) and z
    are inputs and the residuals are returned:
      _D_DAEres0 = z^3 + z - x,  _D_DAEres1 = 2*(der(x) + p*x - z)
-   Initial equation x = p/2, as residual (OpenModelica annotation): _D_INITres0 = x - p/2 */
+   Initial equation x = p/2, as residual (OpenModelica annotation): _D_INITres0 = x - p/2
+   A parameter-dependent nominal x(nominal = p) */
 #include <stdlib.h>
 #include "fmi3Functions.h"
 
@@ -83,6 +84,13 @@ fmi3Status fmi3UpdateDiscreteStates(fmi3Instance instance,
   *nominalsOfContinuousStatesChanged = fmi3False;
   *valuesOfContinuousStatesChanged = fmi3False;
   *nextEventTimeDefined = fmi3False;
+  return fmi3OK;
+}
+
+fmi3Status fmi3GetNominalsOfContinuousStates(fmi3Instance instance, fmi3Float64 nominals[],
+    size_t nContinuousStates) {
+  if (nContinuousStates != 1) return fmi3Error;
+  nominals[0] = ((Model*)instance)->v[VR_P];
   return fmi3OK;
 }
 

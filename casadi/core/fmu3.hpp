@@ -104,6 +104,7 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   fmi3ExitConfigurationModeTYPE* exit_configuration_mode_;
   fmi3EnterInitializationModeTYPE* enter_initialization_mode_;
   fmi3ExitInitializationModeTYPE* exit_initialization_mode_;
+  fmi3GetNominalsOfContinuousStatesTYPE* get_nominals_of_continuous_states_;
   fmi3EnterContinuousTimeModeTYPE* enter_continuous_time_mode_;
   fmi3SetTimeTYPE* set_time_;
   fmi3GetFloat64TYPE* get_float64_;
@@ -155,6 +156,10 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   int update_discrete_states(void* instance, EventMemory* eventmem) const override;
 
   int get_derivatives(void* instance, double* derivatives, size_t nx) const override;
+
+  // Get the nominal values of the continuous states
+  int get_nominals_of_continuous_states(void* instance, double* nominals,
+    size_t nx) const override;
 
   // Set current time
   int set_time(void* instance, double t) const override;

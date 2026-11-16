@@ -1210,6 +1210,19 @@ std::vector<GenericType> DaeBuilder::get(const std::vector<std::string>& name) c
   }
 }
 
+double DaeBuilder::get_nominal(const std::string& name) const {
+  return get_nominal(std::vector<std::string>{name}).front();
+}
+
+std::vector<double> DaeBuilder::get_nominal(const std::vector<std::string>& name) const {
+  try {
+    return (*this)->get_nominal(name);
+  } catch (std::exception& e) {
+    THROW_ERROR("get_nominal", e.what());
+    return {};  // never reached
+  }
+}
+
 bool DaeBuilder::symbolic() const {
   try {
     return (*this)->symbolic_;

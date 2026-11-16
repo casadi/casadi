@@ -98,6 +98,7 @@ class CASADI_EXPORT Fmu2 : public FmuInternal {
   fmi2SetupExperimentTYPE* setup_experiment_;
   fmi2EnterInitializationModeTYPE* enter_initialization_mode_;
   fmi2ExitInitializationModeTYPE* exit_initialization_mode_;
+  fmi2GetNominalsOfContinuousStatesTYPE* get_nominals_of_continuous_states_;
   fmi2EnterContinuousTimeModeTYPE* enter_continuous_time_mode_;
   fmi2GetDerivativesTYPE* get_derivatives_;
   fmi2SetTimeTYPE* set_time_;
@@ -151,6 +152,10 @@ class CASADI_EXPORT Fmu2 : public FmuInternal {
   int update_discrete_states(void* instance, EventMemory* eventmem) const override;
 
   int get_derivatives(void* instance, double* derivatives, size_t nx) const override;
+
+  // Get the nominal values of the continuous states
+  int get_nominals_of_continuous_states(void* instance, double* nominals,
+    size_t nx) const override;
 
   // Set current time
   int set_time(void* instance, double t) const override;

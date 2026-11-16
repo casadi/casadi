@@ -355,6 +355,9 @@ class CASADI_EXPORT DaeBuilderInternal : public SharedObjectInternal {
       const std::vector<std::string>& name_out,
       const Dict& opts) const;
 
+  /// Nominal values, from an imported FMU for the continuous states
+  std::vector<double> get_nominal(const std::vector<std::string>& name) const;
+
   /// Construct a function for evaluating dependent parameters
   Function dependent_fun(const std::string& fname,
       const std::vector<std::string>& s_in,

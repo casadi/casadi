@@ -191,6 +191,8 @@ void Fmu2::load_functions() {
     "fmi2EnterInitializationMode");
   exit_initialization_mode_ = load_function<fmi2ExitInitializationModeTYPE>(
     "fmi2ExitInitializationMode");
+  get_nominals_of_continuous_states_ = load_function<fmi2GetNominalsOfContinuousStatesTYPE>(
+    "fmi2GetNominalsOfContinuousStates");
   enter_continuous_time_mode_ = load_function<fmi2EnterContinuousTimeModeTYPE>(
     "fmi2EnterContinuousTimeMode");
   get_derivatives_ = load_function<fmi2GetDerivativesTYPE>("fmi2GetDerivatives");
@@ -323,6 +325,17 @@ int Fmu2::get_derivatives(void* instance, double* derivatives, size_t nx) const 
   fmi2Status status = get_derivatives_(c, derivatives, nx);
   if (status != fmi2OK) {
     casadi_warning("fmi2GetDerivatives failed");
+    return 1;
+  }
+  return 0;
+}
+
+int Fmu2::get_nominals_of_continuous_states(void* instance, double* nominals,
+    size_t nx) const {
+  auto *c = static_cast<fmi2Component>(instance);
+  fmi2Status status = get_nominals_of_continuous_states_(c, nominals, nx);
+  if (status != fmi2OK) {
+    casadi_warning("fmi2GetNominalsOfContinuousStates failed");
     return 1;
   }
   return 0;
@@ -544,6 +557,7 @@ Fmu2::Fmu2(const std::string& name,
   setup_experiment_ = nullptr;
   enter_initialization_mode_ = nullptr;
   exit_initialization_mode_ = nullptr;
+  get_nominals_of_continuous_states_ = nullptr;
   enter_continuous_time_mode_ = nullptr;
   set_time_ = nullptr;
   set_real_ = nullptr;
@@ -566,6 +580,7 @@ Fmu2::Fmu2(DeserializingStream& s) : FmuInternal(s) {
   setup_experiment_ = nullptr;
   enter_initialization_mode_ = nullptr;
   exit_initialization_mode_ = nullptr;
+  get_nominals_of_continuous_states_ = nullptr;
   enter_continuous_time_mode_ = nullptr;
   set_real_ = nullptr;
   set_boolean_ = nullptr;

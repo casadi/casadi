@@ -192,6 +192,8 @@ void Fmu3::load_functions() {
     "fmi3EnterInitializationMode");
   exit_initialization_mode_ = load_function<fmi3ExitInitializationModeTYPE>(
     "fmi3ExitInitializationMode");
+  get_nominals_of_continuous_states_ = load_function<fmi3GetNominalsOfContinuousStatesTYPE>(
+    "fmi3GetNominalsOfContinuousStates");
   enter_continuous_time_mode_ = load_function<fmi3EnterContinuousTimeModeTYPE>(
     "fmi3EnterContinuousTimeMode");
   set_time_ = load_function<fmi3SetTimeTYPE>("fmi3SetTime");
@@ -317,6 +319,17 @@ int Fmu3::update_discrete_states(void* instance, EventMemory* eventmem) const {
 }
 
 int Fmu3::get_derivatives(void* instance, double* derivatives, size_t nx) const {
+  return 0;
+}
+
+int Fmu3::get_nominals_of_continuous_states(void* instance, double* nominals,
+    size_t nx) const {
+  auto *c = static_cast<fmi3Instance>(instance);
+  fmi3Status status = get_nominals_of_continuous_states_(c, nominals, nx);
+  if (status != fmi3OK) {
+    casadi_warning("fmi3GetNominalsOfContinuousStates failed");
+    return 1;
+  }
   return 0;
 }
 
@@ -532,6 +545,7 @@ Fmu3::Fmu3(const std::string& name,
   exit_configuration_mode_ = nullptr;
   enter_initialization_mode_ = nullptr;
   exit_initialization_mode_ = nullptr;
+  get_nominals_of_continuous_states_ = nullptr;
   enter_continuous_time_mode_ = nullptr;
   set_time_ = nullptr;
   set_float64_ = nullptr;
@@ -557,6 +571,7 @@ Fmu3::Fmu3(DeserializingStream& s) : FmuInternal(s) {
   exit_configuration_mode_ = nullptr;
   enter_initialization_mode_ = nullptr;
   exit_initialization_mode_ = nullptr;
+  get_nominals_of_continuous_states_ = nullptr;
   enter_continuous_time_mode_ = nullptr;
   set_time_ = nullptr;
   set_float64_ = nullptr;
