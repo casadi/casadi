@@ -210,6 +210,14 @@ class Daebuildertests(casadiTestCase):
       sens_der=False, evals=1, digits_sens=5)
     self.check_serialize(f, inputs=test_point)
 
+    # Values in Initialization Mode, with the values set: calculated parameter q = 2*p
+    self.assertEqual(dae.get("q"), 4)
+    dae.set("p", 3)
+    self.assertEqual(dae.get(["q"]), [6])
+    # Also where the FMU cannot leave Initialization Mode (p < 0)
+    dae.set("p", -1)
+    self.assertEqual(dae.get("q"), -2)
+
     # Without the manifest: an ordinary ODE FMU, z solved internally
     dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
     self.assertEqual(dae.z(), [])

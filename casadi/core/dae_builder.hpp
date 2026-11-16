@@ -5448,7 +5448,9 @@ class CASADI_EXPORT DaeBuilder
 
       For a symbolic model the current value (see `set`): a number for a scalar, a list
       for a vector-valued variable, a string for a string variable; nan when unset. For an
-      imported FMU the value is obtained by evaluating the FMU.
+      imported FMU the value is obtained by evaluating the FMU: a new instance (in DAE mode
+      for an fmi-ls-dae FMU) gets the values passed with `set`, enters Initialization Mode
+      and returns the values there, e.g. those of calculated parameters.
 
       \sa set, start
 
