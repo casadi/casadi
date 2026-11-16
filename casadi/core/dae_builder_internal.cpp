@@ -3128,6 +3128,19 @@ Function DaeBuilderInternal::fmu_fun(const std::string& name,
   return Function::create(new FmuFunction(name, fmu, name_in, name_out), opts);
 }
 
+std::vector<GenericType> DaeBuilderInternal::fmu_get(const std::vector<std::string>& name) const {
+  // A new FMU instance reads the variables as auxiliary variables in Initialization Mode, after
+  // the values set by the user: not after leaving it, which may fail at an inconsistent point
+  Fmu fmu(name_ + "_get", fmi_major_ >= 3 ? FmuApi::FMI3 : FmuApi::FMI2, this,
+    {}, {}, {}, name);
+  Dict aux = fmu->initial_aux();
+  // Return in the same order as inputs
+  std::vector<GenericType> ret;
+  ret.reserve(name.size());
+  for (const std::string& n : name) ret.push_back(aux.at(variable(n).name));
+  return ret;
+}
+
 Function DaeBuilderInternal::gather_eq() const {
   // Output expressions
   std::vector<MX> f_out;

@@ -184,6 +184,13 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   // Retrieve auxiliary variables from FMU, implementation
   int get_aux_impl(void* instance, Value& aux_value) const;
 
+  // Collect statistics from auxiliary variables that have been retrieved
+  void collect_stats(const Value& v, Dict* stats,
+    const std::vector<std::string>& name_in, const InputStruct* in) const;
+
+  // Auxiliary variables read in Initialization Mode by finalize
+  Dict initial_aux() const override;
+
   /** \brief Get stats
 
       \identifier{2bc} */

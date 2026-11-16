@@ -496,6 +496,11 @@ void Fmu2::get_stats(FmuMemory* m, Dict* stats,
     const std::vector<std::string>& name_in, const InputStruct* in) const {
   Value& v = static_cast<Fmu2Memory*>(m)->aux_value;
   get_aux_impl(m->instance, v);
+  collect_stats(v, stats, name_in, in);
+}
+
+void Fmu2::collect_stats(const Value& v, Dict* stats,
+    const std::vector<std::string>& name_in, const InputStruct* in) const {
   // Collect auxiliary variables
   Dict aux;
   // Real
@@ -529,6 +534,13 @@ void Fmu2::get_stats(FmuMemory* m, Dict* stats,
       (*stats)[name_in[k]] = v;
     }
   }
+}
+
+Dict Fmu2::initial_aux() const {
+  // The auxiliary variables only: no inputs
+  Dict stats;
+  collect_stats(aux_value_, &stats, {}, nullptr);
+  return stats.at("aux").as_dict();
 }
 
 Fmu2::Fmu2(const std::string& name,

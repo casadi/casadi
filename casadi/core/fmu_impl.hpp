@@ -116,6 +116,10 @@ class CASADI_EXPORT FmuInternal : public SharedObjectInternal {
   // Retrieve auxiliary variables from FMU
   virtual int get_aux(void* instance) = 0;
 
+  // Auxiliary variables, as read in Initialization Mode (after setting the values set in
+  // DaeBuilder) when the instance was finalized
+  virtual Dict initial_aux() const = 0;
+
   // Finalize
   virtual void finalize();
 

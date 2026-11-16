@@ -1194,12 +1194,8 @@ std::vector<GenericType> DaeBuilder::get(const std::vector<std::string>& name) c
         }
       }
     } else {
-      // Create a temporary FmuFunction instance
-      Function f = create(this->name() + "_get", {}, {}, Dict{{"aux", name}});
-      // Get the stats
-      Dict stats = f.stats().at("aux");
-      // Return in the same order as inputs
-      for (const std::string& n : name) ret.push_back(stats.at(n));
+      // Evaluate the FMU
+      ret = (*this)->fmu_get(name);
     }
     return ret;
   } catch (std::exception& e) {
