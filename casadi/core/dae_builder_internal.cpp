@@ -4008,6 +4008,15 @@ static std::vector<double> read_discrete_start(const XmlNode& n) {
   return r;
 }
 
+// The content of an XML element as in DaeBuilder::annotations: its attributes (strings) and,
+// recursively, its child elements (Dicts), by name
+static Dict annotation_content(const XmlNode& n) {
+  Dict r;
+  for (auto& a : n.attributes) r[a.first] = a.second;
+  for (const XmlNode& c : n.children) r[c.name] = annotation_content(c);
+  return r;
+}
+
 void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
   // Mapping from derivative variables to corresponding state variables, FMUX only
   std::vector<std::pair<std::string, std::string>> fmi1_der;
@@ -4053,6 +4062,9 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
     // FMI 3.0 alias names
     std::vector<std::string> aliases;
 
+    // Vendor annotations
+    Dict annotations;
+
     // Type specific properties
     Dict opts;
     Type type = Type::NUMEL;
@@ -4073,7 +4085,12 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
         } else if (c.name == "Alias") {
           aliases.push_back(c.attribute<std::string>("name"));
         } else if (c.name == "Annotations") {
-          // Annotations currently ignored
+          // By type, the child elements of each annotation
+          for (const XmlNode& an : c.children) {
+            Dict content;
+            for (const XmlNode& e : an.children) content[e.name] = annotation_content(e);
+            annotations[an.attribute<std::string>("type")] = content;
+          }
         } else if (c.name == "Start") {
           // Start currently ignored
         } else {
@@ -4209,6 +4226,9 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
 
     // Alias names
     var.aliases = aliases;
+
+    // Vendor annotations
+    var.annotations = annotations;
 
     // Derivative attribute
     var.der_of = derivative;
