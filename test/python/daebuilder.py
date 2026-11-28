@@ -1074,7 +1074,7 @@ class Daebuildertests(casadiTestCase):
     a variable is the vector of its elements in row-major (FMI) order"""
     import tempfile
     import numpy
-    from onnx import helper, numpy_helper, TensorProto
+    from onnx import helper, numpy_helper, TensorProto  # type: ignore
     md = """<?xml version="1.0" encoding="UTF-8"?>
 <fmiModelDescription fmiVersion="3.0" modelName="arrays" instantiationToken="{0}">
   <ModelExchange modelIdentifier="arrays"/>
