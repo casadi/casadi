@@ -410,6 +410,8 @@ namespace std {
         {
           void *sp = 0;
           if (SWIG_IsOK(SWIG_ConvertPtr(p, &sp, $descriptor(casadi::Sparsity*), 0))) {
+            // A null Sparsity is not a valid pattern (#4486)
+            if (!sp || static_cast<Sparsity*>(sp)->is_null()) return false;
             if (m) *m = DM::ones(*static_cast<Sparsity*>(sp));
             return true;
           }
@@ -456,6 +458,8 @@ namespace std {
         {
           void *sp = 0;
           if (SWIG_IsOK(SWIG_ConvertPtr(p, &sp, $descriptor(casadi::Sparsity*), 0))) {
+            // A null Sparsity is not a valid pattern (#4486)
+            if (!sp || static_cast<Sparsity*>(sp)->is_null()) return false;
             if (m) *m = IM::ones(*static_cast<Sparsity*>(sp));
             return true;
           }
