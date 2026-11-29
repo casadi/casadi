@@ -479,6 +479,7 @@ Variable::Variable(casadi_int index, const std::string& name,
   this->nominal = 1.0;
   this->start.resize(numel, 0.0);
   this->der_of = -1;
+  this->has_dependencies = false;
   this->parent = -1;
   this->der = -1;
   this->bind = -1;
@@ -4268,6 +4269,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
         indices(c).begin(), indices(c).end());
     }
     std::sort(default_dependencies.begin(), default_dependencies.end());
+    default_dependencies_ = default_dependencies;
 
     for (casadi_int i = 0; i < ms.size(); ++i) {
       const XmlNode& e = ms[i];
@@ -4280,6 +4282,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           Variable& v = variable(indices(Category::Y).back());
           // Get dependencies
           v.dependencies = read_dependencies(e, default_dependencies);
+          v.has_dependencies = true;
           v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
           // Mark interdependencies
           for (casadi_int d : v.dependencies) variable(d).dependency = true;
@@ -4298,6 +4301,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           variable(v.parent).der = der_.back();
           // Get dependencies
           v.dependencies = read_dependencies(e, default_dependencies);
+          v.has_dependencies = true;
           v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
           // Mark interdependencies
           for (casadi_int d : v.dependencies) variable(d).dependency = true;
@@ -4335,6 +4339,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
               Variable& v = variable(indices(Category::ALG).back());
               // Get dependencies
               v.dependencies = read_dependencies(f, default_dependencies);
+              v.has_dependencies = true;
               v.dependenciesKind = read_dependencies_kind(f, v.dependencies.size());
             }
           }
@@ -4388,6 +4393,12 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
     std::vector<DependenciesKind> additional_dependencies_kind(size(Category::P),
                                                                DependenciesKind::DEPENDENT);
 
+    // The knowns of an unknown with a missing 'dependencies' attribute
+    default_dependencies_ = default_dependencies;
+    default_dependencies_.insert(default_dependencies_.end(),
+      additional_dependencies.begin(), additional_dependencies.end());
+    std::sort(default_dependencies_.begin(), default_dependencies_.end());
+
     // Derivatives
     if (n.has_child("Derivatives")) {
       // Separate pass for dependencies
@@ -4404,6 +4415,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           v.dependencies = default_dependencies;
         }
         v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
+        v.has_dependencies = true;
 
         v.dependencies.insert(v.dependencies.end(),
           additional_dependencies.begin(), additional_dependencies.end());
@@ -4430,6 +4442,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           v.dependencies = default_dependencies;
         }
         v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
+        v.has_dependencies = true;
 
         v.dependencies.insert(v.dependencies.end(),
           additional_dependencies.begin(), additional_dependencies.end());
@@ -4901,7 +4914,8 @@ Sparsity DaeBuilderInternal::jac_sparsity(const std::vector<size_t>& oind,
   std::vector<casadi_int> row, col;
   // Loop over output nonzeros
   for (casadi_int j = 0; j < oind.size(); ++j) {
-    for (casadi_int d : variable(oind[j]).dependencies) {
+    bool all_dependent;
+    for (casadi_int d : dependencies(variable(oind[j]), &all_dependent)) {
       casadi_int i = lookup.at(d);
       if (i >= 0) {
         row.push_back(j);  // Note: May not be sorted in ascending order
@@ -4911,6 +4925,19 @@ Sparsity DaeBuilderInternal::jac_sparsity(const std::vector<size_t>& oind,
   }
   // Assemble sparsity in triplet format
   return Sparsity::triplet(oind.size(), iind.size(), row, col);
+}
+
+const std::vector<casadi_int>& DaeBuilderInternal::dependencies(const Variable& v,
+    bool* all_dependent) const {
+  // Dependencies given, or a known (no dependencies)
+  if (v.has_dependencies || std::binary_search(default_dependencies_.begin(),
+      default_dependencies_.end(), v.index)) {
+    *all_dependent = v.dependenciesKind.empty();
+    return v.dependencies;
+  }
+  // An unknown without dependencies information: dependent on all knowns
+  *all_dependent = true;
+  return default_dependencies_;
 }
 
 Sparsity DaeBuilderInternal::hess_sparsity(const std::vector<size_t>& oind,
@@ -4927,10 +4954,12 @@ Sparsity DaeBuilderInternal::hess_sparsity(const std::vector<size_t>& oind,
   // Loop over output variables
   for (casadi_int j = 0; j < oind.size(); ++j) {
     const Variable& v = variable(oind[j]);
+    bool all_dependent;
+    const std::vector<casadi_int>& dep = dependencies(v, &all_dependent);
     // Loop over dependencies
-    for (size_t k = 0; k < v.dependencies.size(); ++k) {
-      if (v.dependenciesKind.empty() || v.dependenciesKind.at(k) == DependenciesKind::DEPENDENT) {
-        casadi_int i = lookup.at(v.dependencies[k]);
+    for (size_t k = 0; k < dep.size(); ++k) {
+      if (all_dependent || v.dependenciesKind.at(k) == DependenciesKind::DEPENDENT) {
+        casadi_int i = lookup.at(dep[k]);
         if (i >= 0 && !nonlin.at(i)) {
           // Add to list
           nonlin_list.push_back(i);

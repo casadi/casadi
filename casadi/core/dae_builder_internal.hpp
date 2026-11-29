@@ -150,6 +150,9 @@ struct CASADI_EXPORT Variable {
   /// Dependencies
   mutable std::vector<casadi_int> dependencies;
 
+  /// Are the dependencies known, from the FMU's ModelStructure
+  bool has_dependencies;
+
   /// Dependencies
   mutable std::vector<DependenciesKind> dependenciesKind;
 
@@ -493,6 +496,13 @@ class CASADI_EXPORT DaeBuilderInternal : public SharedObjectInternal {
   /// Get what is known of the Hessian sparsity
   Sparsity hess_sparsity(const std::vector<size_t>& oind, const std::vector<size_t>& iind) const;
 
+  /** \brief Dependencies of a variable, i.e. the knowns it depends on
+
+      Those of the FMU's ModelStructure. For an unknown that the FMU gives no dependencies for,
+      e.g. a local variable, all knowns: those of a missing 'dependencies' attribute. Sets
+      *all_dependent to whether each dependency enters nonlinearly (no dependenciesKind). */
+  const std::vector<casadi_int>& dependencies(const Variable& v, bool* all_dependent) const;
+
   // Internal methods
 protected:
 
@@ -527,6 +537,9 @@ protected:
   bool provides_adjoint_derivatives_;
   bool can_be_instantiated_only_once_per_process_;
   std::vector<std::string> source_files_;
+
+  // The knowns of an unknown with a missing 'dependencies' attribute, sorted
+  std::vector<casadi_int> default_dependencies_;
 
   // fmi-ls-dae: value reference of the parameter enabling DAE mode, -1 if none
   casadi_int enable_dae_vr_;
