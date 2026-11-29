@@ -557,6 +557,21 @@ class Sparsitytests(casadiTestCase):
       else:
         self.checkarray(ca.DM(a,1),ca.DM(b,1))
 
+  def test_null_operand(self):
+    # #4486: a null Sparsity where a matrix is expected used to abort the interpreter
+    null = ca.Sparsity()
+    for x in [ca.DM(1), ca.SX.sym("x"), ca.MX.sym("x")]:
+      with self.assertRaises(TypeError):
+        x * null
+      with self.assertRaises(TypeError):
+        null * x
+    with self.assertRaises(NotImplementedError):
+      ca.mtimes(ca.DM(1), null)
+    with self.assertRaises(NotImplementedError):
+      ca.vertcat(ca.DM(1), null)
+    # A non-null pattern still converts to a matrix of ones
+    self.checkarray(ca.DM(2) * ca.Sparsity.dense(2, 2), 2 * ca.DM.ones(2, 2))
+
   def test_is_subset(self):
 
       pairs = [ (ca.Sparsity.lower(3), ca.Sparsity.dense(3,3)),
