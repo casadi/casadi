@@ -4236,10 +4236,12 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
       try {
         // Import replacement ModelStructure
         lsdae_ms = import_ls_dae(lsdae);
-        // Append unchanged elements
+        // Append unchanged elements, unless restated in the manifest
+        std::set<std::string> restated = {"ContinuousStateDerivative", "Output"};
+        for (casadi_int i = 0; i < lsdae_ms.size(); ++i) restated.insert(lsdae_ms[i].name);
         for (casadi_int i = 0; i < n.size(); ++i) {
           const XmlNode& e = n[i];
-          if (e.name != "ContinuousStateDerivative" && e.name != "Output") {
+          if (restated.count(e.name) == 0) {
             lsdae_ms.children.push_back(e);
           }
         }
