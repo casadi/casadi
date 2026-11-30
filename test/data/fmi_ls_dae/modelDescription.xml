@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Minimal fmi-ls-dae test FMU, laid out like an OpenModelica daeMode export:
      der(x) = -p*x + z, 0 = z^3 + z - x,
-     calculated parameter q = 2*p -->
+     calculated parameter q = (b ? 2 : 1)*p -->
 <fmiModelDescription fmiVersion="3.0" modelName="lsdae_test"
   instantiationToken="{8c4e810f-3df3-4a00-8276-176fa3c9f000}" generationTool="handwritten">
   <ModelExchange modelIdentifier="lsdae_test"/>
@@ -15,6 +15,7 @@
     <Float64 name="_D_DAEres0" valueReference="6" causality="local" variability="continuous" initial="calculated"/>
     <Float64 name="_D_DAEres1" valueReference="7" causality="local" variability="continuous" initial="calculated"/>
     <Float64 name="q" valueReference="8" causality="calculatedParameter" variability="tunable"/>
+    <Boolean name="b" valueReference="9" causality="parameter" variability="fixed" start="true"/>
   </ModelVariables>
   <ModelStructure>
     <ContinuousStateDerivative valueReference="2" dependencies="1" dependenciesKind="dependent"/>

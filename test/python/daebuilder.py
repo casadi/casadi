@@ -217,6 +217,13 @@ class Daebuildertests(casadiTestCase):
     # Also where the FMU cannot leave Initialization Mode (p < 0)
     dae.set("p", -1)
     self.assertEqual(dae.get("q"), -2)
+    # A Boolean parameter, b in q = (b ? 2 : 1)*p
+    dae.set("p", 3)
+    self.assertEqual(dae.get("b"), True)
+    dae.set("b", False)
+    self.assertEqual(dae.get(["q", "b"]), [3, False])
+    # Two Booleans, read in one call
+    self.assertEqual(dae.get(["b", "_D_daeMode"]), [False, True])
 
     # Without the manifest: an ordinary ODE FMU, z solved internally
     dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
