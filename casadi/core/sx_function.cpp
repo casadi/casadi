@@ -30,6 +30,7 @@
 #include <sstream>
 #include <iomanip>
 #include <bitset>
+#include <unordered_map>
 #include "sx_node.hpp"
 #include "output_sx.hpp"
 #include "call_sx.hpp"
@@ -1618,6 +1619,189 @@ namespace casadi {
         if (a.is_zero()) a = SX(a.size1(), a.size2());
       }
     }
+  }
+
+  // Second partials {fxx, fxy, fyy} of f = op(x, y), given the first partials d; false if op
+  // has none
+  static bool second_der(unsigned char op, const SXElem& x, const SXElem& y, const SXElem& f,
+                         const SXElem* d, SXElem* dd) {
+    dd[0] = dd[1] = dd[2] = 0;
+    switch (op) {
+    case OP_ASSIGN: case OP_ADD: case OP_SUB: case OP_NEG: case OP_TWICE:
+    case OP_LT: case OP_LE: case OP_EQ: case OP_NE: case OP_NOT: case OP_AND: case OP_OR:
+    case OP_FLOOR: case OP_CEIL: case OP_FMOD: case OP_REMAINDER: case OP_FABS: case OP_SIGN:
+    case OP_COPYSIGN: case OP_FMIN: case OP_FMAX: case OP_IF_ELSE_ZERO: case OP_PRINTME:
+    case OP_LIFT:
+      break;
+    case OP_MUL: dd[1] = 1; break;
+    case OP_DIV:
+      dd[1] = -1/(y*y);
+      dd[2] = 2*f/(y*y);
+      break;
+    case OP_POW: case OP_CONSTPOW:
+      dd[0] = y*(y-1)*pow(x, y-2);
+      dd[1] = pow(x, y-1)*(1 + y*log(x));
+      dd[2] = d[1]*log(x);
+      break;
+    case OP_ATAN2:
+      dd[0] = 2*d[0]*d[1];
+      dd[1] = d[1]*d[1] - d[0]*d[0];
+      dd[2] = -dd[0];
+      break;
+    case OP_HYPOT:
+      dd[0] = d[1]*d[1]/f;
+      dd[1] = -d[0]*d[1]/f;
+      dd[2] = d[0]*d[0]/f;
+      break;
+    case OP_SQ: dd[0] = 2; break;
+    case OP_SQRT: dd[0] = -2*d[0]*d[0]*d[0]; break;
+    case OP_SIN: case OP_COS: dd[0] = -f; break;
+    case OP_EXP: case OP_SINH: case OP_COSH: dd[0] = f; break;
+    case OP_EXPM1: dd[0] = d[0]; break;
+    case OP_LOG: case OP_LOG1P: dd[0] = -d[0]*d[0]; break;
+    case OP_INV: dd[0] = -2*f*d[0]; break;
+    case OP_TAN: dd[0] = 2*f*d[0]; break;
+    case OP_TANH: dd[0] = -2*f*d[0]; break;
+    case OP_ASIN: case OP_ACOS: dd[0] = x*d[0]*d[0]*d[0]; break;
+    case OP_ASINH: case OP_ACOSH: dd[0] = -x*d[0]*d[0]*d[0]; break;
+    case OP_ATAN: dd[0] = -2*x*d[0]*d[0]; break;
+    case OP_ATANH: dd[0] = 2*x*d[0]*d[0]; break;
+    case OP_ERF: dd[0] = -2*x*d[0]; break;
+    case OP_ERFINV: dd[0] = 2*f*d[0]*d[0]; break;
+    default:
+      return false;
+    }
+    return true;
+  }
+
+  bool SXFunction::hessian_ep(SX& H) const {
+    if (nnz_out(0)!=1) return false;
+    casadi_int n = algorithm_.size();
+    // Per instruction: operand instructions, and degree in the input, capped at 2
+    std::vector<casadi_int> node(worksize_, -1), arg0(n, -1), arg1(n, -1);
+    std::vector<int> deg(n, 0);
+    casadi_int out = -1;
+    for (casadi_int k=0; k<n; ++k) {
+      const AlgEl& a = algorithm_[k];
+      switch (a.op) {
+      case OP_INPUT:
+        deg[k] = 1;
+        break;
+      case OP_CONST:
+      case OP_PARAMETER:
+        break;
+      case OP_OUTPUT:
+        out = node[a.i1];
+        continue;
+      case OP_CALL:
+        return false;
+      default:
+        {
+          arg0[k] = node[a.i1];
+          if (casadi_math<double>::ndeps(a.op)==2) arg1[k] = node[a.i2];
+          int d0 = deg[arg0[k]], d1 = arg1[k]>=0 ? deg[arg1[k]] : 0;
+          switch (a.op) {
+          case OP_ADD: case OP_SUB: case OP_NEG: case OP_TWICE: case OP_ASSIGN:
+            deg[k] = std::max(d0, d1);
+            break;
+          case OP_MUL: deg[k] = std::min(d0 + d1, 2); break;
+          case OP_DIV: deg[k] = d1 ? 2 : d0; break;
+          default: deg[k] = d0 || d1 ? 2 : 0;
+          }
+        }
+      }
+      node[a.i0] = k;
+    }
+
+    // Adjoints of the instructions that are not affine in the input
+    std::vector<SXElem> adj(n, 0);
+    if (deg[out]==2) adj[out] = 1;
+    // Live Hessian entries, one per unordered pair of instructions, and each instruction's
+    // partners; a partner whose entry was taken earlier is stale and skipped
+    std::unordered_map<casadi_int, SXElem> h;
+    std::vector<std::vector<casadi_int> > nbr(n);
+    auto key = [n](casadi_int i, casadi_int j) { return i<j ? i*n + j : j*n + i; };
+    // Colouring takes at most one forward sweep per input; give up when edge pushing costs more
+    casadi_int pushes = 0, max_pushes = n*nnz_in(0);
+    auto add_h = [&](casadi_int i, casadi_int j, const SXElem& t) {
+      ++pushes;
+      auto r = h.emplace(key(i, j), t);
+      if (!r.second) {
+        r.first->second += t;
+      } else {
+        nbr[i].push_back(j);
+        if (i!=j) nbr[j].push_back(i);
+      }
+    };
+
+    std::vector<std::pair<casadi_int, SXElem> > row;
+    auto b_it = operations_.end();
+    for (casadi_int i=n-1; i>=0; --i) {
+      if (arg0[i]<0) continue;
+      const SXElem& f = *--b_it;
+      if (!deg[i]) continue;
+      row.clear();
+      SXElem rii = 0;
+      for (casadi_int j : nbr[i]) {
+        auto e = h.find(key(i, j));
+        if (e==h.end()) continue;
+        if (j==i) {
+          rii = e->second;
+        } else {
+          row.emplace_back(j, e->second);
+        }
+        h.erase(e);
+      }
+      const SXElem& w = adj[i];
+      if (w.is_zero() && row.empty() && rii.is_zero()) continue;
+      unsigned char op = algorithm_[i].op;
+      SXElem x = f->dep(0), y = f->dep(1);
+      SXElem d[2], dd[3];
+      casadi_math<SXElem>::der(op, x, y, f, d);
+      if (!w.is_zero() && !second_der(op, x, y, f, d, dd)) return false;
+      casadi_int arg[2] = {arg0[i], arg1[i]};
+      bool a[2] = {deg[arg[0]]>0, arg[1]>=0 && deg[arg[1]]>0};
+      // Chain rule through operand p, masked like ad_reverse for if_else_zero
+      auto scale = [&](casadi_int p, const SXElem& v) {
+        return op==OP_IF_ELSE_ZERO && p==1 ? if_else_zero(d[1], v) : d[p]*v;
+      };
+      // Propagate the adjoint, and push the entries (i, j), j != i, to the operands
+      for (casadi_int p=0; p<2; ++p) {
+        if (!a[p] || d[p].is_zero()) continue;
+        if (!w.is_zero() && deg[arg[p]]==2) adj[arg[p]] += scale(p, w);
+        for (auto& e : row) {
+          SXElem t = scale(p, e.second);
+          add_h(e.first, arg[p], e.first==arg[p] ? 2*t : t);
+        }
+      }
+      // Push the entry (i, i), and add the second partials
+      for (casadi_int p=0; p<2; ++p) {
+        for (casadi_int q=p; q<2; ++q) {
+          if (!a[p] || !a[q]) continue;
+          SXElem t = rii.is_zero() ? SXElem(0) : scale(p, scale(q, rii));
+          if (!w.is_zero()) t += dd[p+q]*w;
+          if (!t.is_zero()) add_h(arg[p], arg[q], p!=q && arg[p]==arg[q] ? 2*t : t);
+        }
+      }
+      if (pushes>max_pushes) return false;
+    }
+
+    // The remaining entries are between inputs
+    std::vector<casadi_int> ind = sparsity_in_[0].find(), row_ind, col_ind;
+    std::vector<SXElem> nz;
+    for (auto& e : h) {
+      casadi_int i = ind[algorithm_[e.first / n].i2], j = ind[algorithm_[e.first % n].i2];
+      row_ind.push_back(i);
+      col_ind.push_back(j);
+      nz.push_back(e.second);
+      if (i!=j) {
+        row_ind.push_back(j);
+        col_ind.push_back(i);
+        nz.push_back(e.second);
+      }
+    }
+    H = SX::triplet(row_ind, col_ind, SX(nz), numel_in(0), numel_in(0));
+    return true;
   }
 
   template<typename T, typename CT>
