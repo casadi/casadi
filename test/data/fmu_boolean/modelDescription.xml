@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- der(x) = (b ? 2 : 1)*u + (c ? 10 : 0) + 100*d[1] + 200*d[2] + 400*d[3], with Boolean
+     parameters b, c and d[3] -->
+<fmiModelDescription fmiVersion="3.0" modelName="booleans"
+  instantiationToken="{0d6a3b7e-52c1-4f0a-8b1e-7c3f9a2d4e15}" generationTool="handwritten">
+  <ModelExchange modelIdentifier="booleans"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="u" valueReference="3" causality="input" variability="continuous" start="0"/>
+    <Boolean name="b" valueReference="4" causality="parameter" variability="fixed" start="true"/>
+    <Boolean name="c" valueReference="5" causality="parameter" variability="fixed" start="false"/>
+    <Boolean name="d" valueReference="6" causality="parameter" variability="fixed" start="false true false">
+      <Dimension start="3"/>
+    </Boolean>
+  </ModelVariables>
+  <ModelStructure>
+    <ContinuousStateDerivative valueReference="2" dependencies="3" dependenciesKind="dependent"/>
+  </ModelStructure>
+</fmiModelDescription>

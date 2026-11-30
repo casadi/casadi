@@ -97,7 +97,7 @@ void Fmu3::init(const DaeBuilderInternal* dae) {
         vr_integer_.push_back(vr);
         break;
       case TypeFmi2::BOOLEAN:
-        init_boolean_.insert(init_boolean_.end(), v.value.begin(), v.value.end());
+        for (double e : v.value) init_boolean_.push_back(e != 0);
         vr_boolean_.push_back(vr);
         break;
       case TypeFmi2::STRING:
@@ -364,10 +364,10 @@ int Fmu3::set_values(void* instance) const {
   }
   // Pass boolean values before initialization
   if (!vr_boolean_.empty()) {
-    casadi_error("Broken");
-    // nullptr -> get_ptr(init_boolean_)
+    static_assert(sizeof(fmi3Boolean) == sizeof(unsigned char),
+      "fmi3Boolean must have the size of unsigned char");
     fmi3Status status = set_boolean_(c, get_ptr(vr_boolean_), vr_boolean_.size(),
-      nullptr, init_boolean_.size());
+      reinterpret_cast<const fmi3Boolean*>(get_ptr(init_boolean_)), init_boolean_.size());
     if (status != fmi3OK) {
       casadi_warning("fmi3SetBoolean failed");
       return 1;
@@ -413,16 +413,15 @@ int Fmu3::get_aux_impl(void* instance, Value& aux_value) const {
   }
 
   // Get boolean auxiliary variables
-  casadi_assert(vr_aux_boolean_.size() == aux_value.v_boolean.size(),
-    "Vector valued variables not supported");
-  for (size_t k = 0; k < vr_aux_boolean_.size(); ++k) {
-    fmi3Boolean value;
-    fmi3Status status = get_boolean_(c, &vr_aux_boolean_[k], 1, &value, 1);
+  if (!vr_aux_boolean_.empty()) {
+    static_assert(sizeof(fmi3Boolean) == sizeof(unsigned char),
+      "fmi3Boolean must have the size of unsigned char");
+    fmi3Status status = get_boolean_(c, get_ptr(vr_aux_boolean_), vr_aux_boolean_.size(),
+      reinterpret_cast<fmi3Boolean*>(get_ptr(aux_value.v_boolean)), off_aux_boolean_.back());
     if (status != fmi3OK) {
-      casadi_warning("fmi3GetBoolean failed for value reference " + str(vr_aux_boolean_[k]));
+      casadi_warning("fmi3GetBoolean failed");
       return 1;
     }
-    aux_value.v_boolean[k] = value;
   }
 
   // Get string auxiliary variables
@@ -466,7 +465,13 @@ void Fmu3::get_stats(FmuMemory* m, Dict* stats,
   }
   // Boolean
   for (size_t k = 0; k < vn_aux_boolean_.size(); ++k) {
-    aux[vn_aux_boolean_[k]] = static_cast<bool>(v.v_boolean[k]);
+    auto& n = vn_aux_boolean_[k];
+    casadi_int begin = off_aux_boolean_[k], end = off_aux_boolean_[k + 1];
+    if (end == begin + 1) {
+      aux[n] = static_cast<bool>(v.v_boolean[begin]);
+    } else {
+      aux[n] = std::vector<bool>(v.v_boolean.begin() + begin, v.v_boolean.begin() + end);
+    }
   }
   // String
   for (size_t k = 0; k < vn_aux_string_.size(); ++k) {
@@ -539,7 +544,9 @@ Fmu3::Fmu3(DeserializingStream& s) : FmuInternal(s) {
   s.unpack("Fmu3::vr_string", vr_string_);
   s.unpack("Fmu3::init_real", init_real_);
   s.unpack("Fmu3::init_integer", init_integer_);
-  s.unpack("Fmu3::init_boolean", init_boolean_);
+  std::vector<bool> init_boolean;
+  s.unpack("Fmu3::init_boolean", init_boolean);
+  assign_vector(init_boolean, init_boolean_);
   s.unpack("Fmu3::init_string", init_string_);
 
   s.unpack("Fmu3::vn_aux_real", vn_aux_real_);
@@ -575,7 +582,9 @@ void Fmu3::serialize_body(SerializingStream &s) const {
   s.pack("Fmu3::vr_string", vr_string_);
   s.pack("Fmu3::init_real", init_real_);
   s.pack("Fmu3::init_integer", init_integer_);
-  s.pack("Fmu3::init_boolean", init_boolean_);
+  std::vector<bool> init_boolean;
+  assign_vector(init_boolean_, init_boolean);
+  s.pack("Fmu3::init_boolean", init_boolean);
   s.pack("Fmu3::init_string", init_string_);
 
   s.pack("Fmu3::vn_aux_real", vn_aux_real_);
