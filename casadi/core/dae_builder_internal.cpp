@@ -4282,7 +4282,8 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           Variable& v = variable(der_.back());
           // Add to list of states and derivative to list of dependent variables
           casadi_assert(v.parent >= 0, "Error processing derivative info for " + v.name);
-          categorize(v.index, Category::W);
+          // Keep as algebraic variable if so classified by the LS-DAE manifest
+          if (v.category != Category::Z) categorize(v.index, Category::W);
           categorize(v.parent, Category::X);
           // Map der field to derivative variable
           variable(v.parent).der = der_.back();
