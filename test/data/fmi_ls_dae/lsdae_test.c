@@ -10,7 +10,7 @@
 #include "fmi3Functions.h"
 
 enum {VR_TIME, VR_X, VR_DX, VR_Z, VR_P, VR_DAEMODE, VR_RES0, VR_RES1, VR_INITRES0, N_VR};
-enum {MODE_INSTANTIATED, MODE_CONFIGURATION, MODE_INITIALIZATION, MODE_CONTINUOUS};
+enum {MODE_INSTANTIATED, MODE_CONFIGURATION, MODE_INITIALIZATION, MODE_EVENT, MODE_CONTINUOUS};
 
 typedef struct {
   double v[N_VR];
@@ -68,7 +68,10 @@ fmi3Status fmi3EnterInitializationMode(fmi3Instance instance, fmi3Boolean tolera
   return fmi3OK;
 }
 
-fmi3Status fmi3ExitInitializationMode(fmi3Instance instance) { return fmi3OK; }
+fmi3Status fmi3ExitInitializationMode(fmi3Instance instance) {
+  ((Model*)instance)->mode = MODE_EVENT;
+  return fmi3OK;
+}
 
 fmi3Status fmi3EnterContinuousTimeMode(fmi3Instance instance) {
   ((Model*)instance)->mode = MODE_CONTINUOUS;
@@ -90,7 +93,9 @@ fmi3Status fmi3UpdateDiscreteStates(fmi3Instance instance,
 fmi3Status fmi3GetNominalsOfContinuousStates(fmi3Instance instance, fmi3Float64 nominals[],
     size_t nContinuousStates) {
   if (nContinuousStates != 1) return fmi3Error;
-  nominals[0] = ((Model*)instance)->v[VR_P];
+  /* As an FMU that evaluates a nominal bound to a parameter when it leaves Initialization Mode */
+  Model* m = (Model*)instance;
+  nominals[0] = m->mode == MODE_INITIALIZATION ? 1 : m->v[VR_P];
   return fmi3OK;
 }
 

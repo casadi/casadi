@@ -93,7 +93,7 @@ class CASADI_EXPORT FmuInternal : public SharedObjectInternal {
   virtual int get_nominals_of_continuous_states(void* instance, double* nominals,
     size_t nx) const = 0;
 
-  // Nominal values of the continuous states of a new instance, in Initialization Mode
+  // Nominal values of the continuous states of a new instance, after Initialization Mode
   std::vector<double> get_nominals_x(size_t nx) const;
 
   // Set current time

@@ -3152,7 +3152,7 @@ std::vector<double> DaeBuilderInternal::get_nominal(const std::vector<std::strin
     }
   }
   if (!any_x) return ret;
-  // Nominals reported by a new FMU instance in Initialization Mode
+  // Nominals reported by a new FMU instance after Initialization Mode
   Fmu fmu(name_ + "_nominal", fmi_major_ >= 3 ? FmuApi::FMI3 : FmuApi::FMI2, this,
     {}, {}, {}, {});
   std::vector<double> nominal_x = fmu->get_nominals_x(nx);

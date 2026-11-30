@@ -1300,8 +1300,9 @@ std::vector<double> FmuInternal::get_nominals_x(size_t nx) const {
   std::vector<double> nominal(nx, nan);
   // New instance, with the values set in DaeBuilder
   void* c = instantiate();
-  // The nominals may depend on parameters: read them in Initialization Mode
-  int flag = set_values(c) || enter_initialization_mode(c);
+  // The nominals may depend on parameters. An FMU may evaluate those only when it leaves
+  // Initialization Mode: read them after it, in Event Mode
+  int flag = set_values(c) || enter_initialization_mode(c) || exit_initialization_mode(c);
   if (!flag && nx > 0) flag = get_nominals_of_continuous_states(c, get_ptr(nominal), nx);
   free_instance(c);
   casadi_assert(!flag, "Cannot get the nominals of the continuous states");

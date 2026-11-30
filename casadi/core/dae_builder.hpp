@@ -1763,7 +1763,8 @@ class CASADI_EXPORT DaeBuilder
       are those that the FMU reports
       (`fmi3GetNominalsOfContinuousStates`, `fmi2GetNominalsOfContinuousStates`): a new
       instance (in DAE mode for an fmi-ls-dae FMU) gets the values passed with `set`, and
-      enters Initialization Mode. These nominals can depend on parameters, while the
+      leaves Initialization Mode, so the FMU solves its initial equations. These nominals can
+      depend on parameters, while the
       `nominal` attribute of a model description is a literal. For other variables, and for
       a symbolic model, the `nominal` attribute.
 
