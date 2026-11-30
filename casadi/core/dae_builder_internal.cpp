@@ -4317,9 +4317,11 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
         } else if (e.name == "Residual") {
           // Loop over formulations
           bool found = false;
-          for (casadi_int form = 0; form < e.size(); ++form) {
-            const XmlNode& f = e[form];
-            auto form_index = f.attribute<size_t>("index");
+          // fmi-ls-dae 1.0.0-alpha.1: attributes given directly in the Residual element
+          bool flat = e.has_attribute("valueReference");
+          for (casadi_int form = 0; form < (flat ? 1 : e.size()); ++form) {
+            const XmlNode& f = flat ? e : e[form];
+            auto form_index = flat ? 1 : f.attribute<size_t>("index");
             if (form_index == 1) {
               // Index-1 formulation
               casadi_assert(!found, "Duplicate index-1 formulations");
@@ -4517,7 +4519,7 @@ XmlNode DaeBuilderInternal::import_ls_dae(const std::string& lsdae) {
 
   // Read attributes
   auto ls_version = ls_manifest.attribute<std::string>("fmi-ls:fmi-ls-version", "");
-  casadi_assert(ls_version.empty() || ls_version == "1.0",
+  casadi_assert(ls_version.empty() || ls_version == "1.0" || ls_version.rfind("1.0.", 0) == 0,
     "Unsupported LS-DAE version: " + ls_version);
 
   // Parameter that enables DAE mode, to be set in Configuration Mode
