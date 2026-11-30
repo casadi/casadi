@@ -4142,9 +4142,9 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
 }
 
 std::vector<casadi_int> DaeBuilderInternal::read_dependencies(const XmlNode& n) {
-  // Default behaviour should be no known structure
-  casadi_assert(n.has_attribute("dependencies"),
-    "Default 'dependencies' not implemented");
+  // A missing attribute means dependent on all knowns: signalled by a single entry -1, which
+  // import_model_structure replaces by the knowns. An empty attribute means no dependencies.
+  if (!n.has_attribute("dependencies")) return {-1};
   // Read list of dependencies
   std::vector<casadi_int> r = n.attribute<std::vector<casadi_int>>("dependencies", {});
   // Get corresponding variable index
@@ -4220,6 +4220,8 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
 
     // Loop over ModelStructure elements
     const XmlNode& ms = has_lsdae ? lsdae_ms : n;
+    // An element that depends on all knowns: marked after the loop, when the states are known
+    bool dependency_all = false, in_rhs_all = false;
     for (casadi_int i = 0; i < ms.size(); ++i) {
       const XmlNode& e = ms[i];
       try {
@@ -4233,8 +4235,12 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           v.dependencies = read_dependencies(e);
           v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
           // Mark interdependencies
-          for (casadi_int d : v.dependencies) variable(d).dependency = true;
-          for (casadi_int d : v.dependencies) variable(d).in_rhs = true;
+          if (all_knowns(v.dependencies)) {
+            dependency_all = in_rhs_all = true;
+          } else {
+            for (casadi_int d : v.dependencies) variable(d).dependency = true;
+            for (casadi_int d : v.dependencies) variable(d).in_rhs = true;
+          }
         } else if (e.name == "ContinuousStateDerivative") {
           // Get index
           der_.push_back(vrmap_.at(e.attribute<size_t>("valueReference")));
@@ -4250,8 +4256,12 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           v.dependencies = read_dependencies(e);
           v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
           // Mark interdependencies
-          for (casadi_int d : v.dependencies) variable(d).dependency = true;
-          for (casadi_int d : v.dependencies) variable(d).in_rhs = true;
+          if (all_knowns(v.dependencies)) {
+            dependency_all = in_rhs_all = true;
+          } else {
+            for (casadi_int d : v.dependencies) variable(d).dependency = true;
+            for (casadi_int d : v.dependencies) variable(d).in_rhs = true;
+          }
         } else if (e.name == "ClockedState") {
           // Clocked state
           casadi_message("ClockedState not implemented, ignoring");
@@ -4259,7 +4269,12 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           // Get index
           initial_unknowns_.push_back(vrmap_.at(e.attribute<size_t>("valueReference")));
           // Get dependencies
-          for (casadi_int d : read_dependencies(e)) variable(d).dependency = true;
+          std::vector<casadi_int> dependencies = read_dependencies(e);
+          if (all_knowns(dependencies)) {
+            dependency_all = true;
+          } else {
+            for (casadi_int d : dependencies) variable(d).dependency = true;
+          }
         } else if (e.name == "EventIndicator") {
           // Event indicator
           indices(Category::ZERO).push_back(vrmap_.at(e.attribute<size_t>("valueReference")));
@@ -4291,6 +4306,20 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
         }
       } catch (const std::exception& ex) {
         casadi_error("Error processing ModelStructure element: " + e.name + ": " + ex.what());
+      }
+    }
+    // Replace the signal for a dependency on all knowns by the knowns themselves
+    std::vector<casadi_int> k = knowns();
+    for (Variable* v : variables_) {
+      if (all_knowns(v->dependencies)) {
+        v->dependencies = k;
+        v->dependenciesKind.assign(k.size(), DependenciesKind::DEPENDENT);
+      }
+    }
+    if (dependency_all) {
+      for (casadi_int d : k) {
+        variable(d).dependency = true;
+        if (in_rhs_all) variable(d).in_rhs = true;
       }
     }
   } else {
@@ -4852,6 +4881,32 @@ Sparsity DaeBuilderInternal::jac_sparsity(const std::vector<size_t>& oind,
   }
   // Assemble sparsity in triplet format
   return Sparsity::triplet(oind.size(), iind.size(), row, col);
+}
+
+bool DaeBuilderInternal::all_knowns(const std::vector<casadi_int>& dependencies) {
+  return dependencies.size() == 1 && dependencies.front() == -1;
+}
+
+std::vector<casadi_int> DaeBuilderInternal::knowns() const {
+  std::vector<casadi_int> r;
+  for (const Variable* v : variables_) {
+    if (is_known(v->category)) r.push_back(v->index);
+  }
+  return r;
+}
+
+bool DaeBuilderInternal::is_known(Category c) {
+  switch (c) {
+    case Category::T:  // Fall-through
+    case Category::X:  // Fall-through
+    case Category::Q:  // Fall-through
+    case Category::U:  // Fall-through
+    case Category::P:  // Fall-through
+    case Category::Z:
+      return true;
+    default:
+      return false;
+  }
 }
 
 Sparsity DaeBuilderInternal::hess_sparsity(const std::vector<size_t>& oind,

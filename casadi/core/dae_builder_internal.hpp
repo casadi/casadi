@@ -686,8 +686,19 @@ protected:
   // Read DefaultExperiment
   void import_default_experiment(const XmlNode& n);
 
-  // Read dependencies node
+  // Read dependencies node. A missing attribute gives the single entry -1: all knowns,
+  // replaced by the knowns at the end of import_model_structure.
   std::vector<casadi_int> read_dependencies(const XmlNode& n);
+
+  // Is a list of dependencies the signal (a single entry -1) for a dependency on all knowns?
+  static bool all_knowns(const std::vector<casadi_int>& dependencies);
+
+  // Is a variable of this category a known: time, states (also quadrature states), inputs,
+  // parameters and algebraic variables
+  static bool is_known(Category c);
+
+  // Indices of the knowns
+  std::vector<casadi_int> knowns() const;
 
   // Read dependenciesKind node
   std::vector<DependenciesKind> read_dependencies_kind(const XmlNode& n, size_t ndep);
