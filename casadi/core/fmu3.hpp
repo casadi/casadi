@@ -82,7 +82,8 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   std::vector<fmi3ValueReference> vr_real_, vr_integer_, vr_boolean_, vr_string_;
   std::vector<fmi3Float64> init_real_;
   std::vector<fmi3Int32> init_integer_;
-  std::vector<fmi3Boolean> init_boolean_;
+  // fmi3Boolean is bool: unsigned char, as std::vector<bool> has no contiguous storage
+  std::vector<unsigned char> init_boolean_;
   std::vector<std::string> init_string_;
 
   // Auxiliary variables, by type
@@ -116,7 +117,8 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   struct Value {
     std::vector<fmi3Float64> v_real;
     std::vector<fmi3Int32> v_integer;
-    std::vector<fmi3Boolean> v_boolean;
+    // fmi3Boolean is bool: unsigned char, as std::vector<bool> has no contiguous storage
+    std::vector<unsigned char> v_boolean;
     std::vector<std::string> v_string;
   };
 

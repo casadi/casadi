@@ -232,6 +232,51 @@ class Daebuildertests(casadiTestCase):
     self.checkfunction(f,f_ref,inputs=test_point,digits=4,hessian=False,evals=1)
     print(f.stats())
       
+  @memory_heavy() # FMU has a memleak
+  def test_fmu_boolean(self):
+    # Boolean parameters of an FMI 3.0 FMU: passed to the FMU before initialization, and read back
+    feats = ca.CasadiMeta.feature_list()
+    if "ghc-filesystem" not in feats or "libzip" not in feats:
+        print("Skipping test_fmu_boolean: ghc-filesystem/libzip not available")
+        return
+    fmi_headers = os.path.abspath("../../external_packages/FMI-Standard-3.0/headers")
+    src = "../data/fmu_boolean/"
+    files = {}
+    for local, arc in [("booleans.c", "sources/booleans.c"),
+                       ("modelDescription.xml", "modelDescription.xml")]:
+        with open(src + local) as f_in, open(local, "w") as f_out: f_out.write(f_in.read())
+        files[local] = arc
+    try:
+        files = ca.DaeBuilder("booleans").compile_fmu(files, {"include_dirs": [fmi_headers]})
+    except Exception as e:
+        for local in files.keys():
+            if os.path.exists(local): os.remove(local)
+        print("Skipping test_fmu_boolean: C compilation unavailable:", e)
+        return
+    fmu_file = ca.DaeBuilder("booleans").pack_fmu(files, {"path": "booleans.fmu"})
+
+    # der(x) = (b ? 2 : 1)*u + (c ? 10 : 0) + 100*d[1] + 200*d[2] + 400*d[3], with the start
+    # values b = true, c = false, d = {false, true, false}
+    dae = ca.DaeBuilder("booleans", fmu_file)
+    self.assertEqual(dae.get(["b", "c", "d"]), [True, False, [False, True, False]])
+    f = dae.create("f", ["x", "u"], ["ode"])
+    self.checkarray(f(1, 3), 206)
+    # Set all: two scalars and an array in one call
+    dae.set("b", False)
+    dae.set("c", True)
+    dae.set(["d"], [1, 0, 1])
+    self.assertEqual(dae.get(["b", "c", "d"]), [False, True, [True, False, True]])
+    f = dae.create("f", ["x", "u"], ["ode"])
+    self.checkarray(f(1, 3), 513)
+    self.check_serialize(f, inputs=[1, 3])
+
+    # Cleanup
+    f = None
+    dae = None
+    gc.collect()
+    if os.path.exists(fmu_file):
+        os.remove(fmu_file)
+
   def test_fmi2_independent_var_order(self):
     # Check FMI index conversion without a platform-specific FMU binary (#4270).
     import tempfile
