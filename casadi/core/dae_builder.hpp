@@ -4150,7 +4150,9 @@ class CASADI_EXPORT DaeBuilder
       imported FMI 3.0 FMU: other names of the same variable (same value reference), with the
       same value. Empty for a variable without aliases, and for a symbolic instance.
 
-      \sa value_reference, load_fmi_description */
+      \sa value_reference, load_fmi_description
+
+      \identifier{2qo} */
   std::vector<std::string> aliases(const std::string& name) const;
 
   ///@{

@@ -15456,7 +15456,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2l6
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2683
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L805-L813
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L809-L817
 ";
 
 %feature("docstring")  casadi::DaeBuilder::add_fun(const Function &f) "
@@ -15523,7 +15523,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2l7
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2740
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L796-L803
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L800-L807
 ";
 
 %feature("docstring")  casadi::DaeBuilder::add_fun(const std::string &name,
@@ -15539,7 +15539,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2l8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2748
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L815-L818
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L819-L822
 ";
 
 %feature("docstring")  casadi::DaeBuilder::has_fun(const std::string &name)
@@ -15559,7 +15559,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2l9
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2758
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L820-L827
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L824-L831
 ";
 
 %feature("docstring")  casadi::DaeBuilder::fun(const std::string &name)
@@ -15634,7 +15634,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2la
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2821
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L829-L836
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L833-L840
 ";
 
 %feature("docstring")  casadi::DaeBuilder::fun() const "
@@ -15644,7 +15644,7 @@ Get all functions.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2824
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L859-L861
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L863-L865
 ";
 
 %feature("docstring")  casadi::DaeBuilder::gather_fun(casadi_int
@@ -15731,7 +15731,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L2896
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L838-L857
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L842-L861
 ";
 
 %feature("docstring")  casadi::DaeBuilder::parse_fmi(const std::string
@@ -15999,7 +15999,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lf
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3064
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L756-L763
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L760-L767
 ";
 
 %feature("docstring")  casadi::DaeBuilder::create(const std::string &fname,
@@ -16017,7 +16017,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lg
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3073
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L765-L774
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L769-L778
 ";
 
 %feature("docstring")  casadi::DaeBuilder::create(const std::string &name,
@@ -16201,7 +16201,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_6e
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3243
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L776-L785
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L780-L789
 ";
 
 %feature("docstring")  casadi::DaeBuilder::create(const std::string &fname,
@@ -16289,7 +16289,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2c0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3320
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L787-L794
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L791-L798
 ";
 
 %feature("docstring")  casadi::DaeBuilder::create() const "
@@ -16526,7 +16526,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ln
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3937
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L913-L920
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L917-L924
 ";
 
 %feature("docstring")  casadi::DaeBuilder::der() const "
@@ -16702,7 +16702,7 @@ for ``x``.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4966
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4977
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L444-L457
 ";
@@ -16913,7 +16913,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lt
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4143
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L563-L565
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L567-L569
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_description(const std::string
@@ -16980,7 +16980,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lt
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4144
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L567-L569
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L571-L573
 ";
 
 %feature("docstring")  casadi::DaeBuilder::type(const std::string &name,
@@ -17069,9 +17069,9 @@ other versions or names are an error.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4224
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4235
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L571-L580
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L575-L584
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_type(const std::string &name,
@@ -17160,9 +17160,9 @@ other versions or names are an error.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4225
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4236
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L582-L589
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L586-L593
 ";
 
 %feature("docstring")  casadi::DaeBuilder::initial(const std::string &name)
@@ -17238,9 +17238,9 @@ variability per the FMI specification; it can be given with the
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4734
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4745
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L656-L658
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L660-L662
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_initial(const std::string
@@ -17316,9 +17316,9 @@ variability per the FMI specification; it can be given with the
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4735
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4746
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L660-L662
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L664-L666
 ";
 
 %feature("docstring")  casadi::DaeBuilder::unit(const std::string &name)
@@ -17383,9 +17383,9 @@ with the ``\"unit\"`` option of ``add``.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m0
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4792
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4803
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L664-L666
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L668-L670
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_unit(const std::string &name,
@@ -17450,9 +17450,9 @@ with the ``\"unit\"`` option of ``add``.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m0
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4793
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4804
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L668-L670
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L672-L674
 ";
 
 %feature("docstring")  casadi::DaeBuilder::display_unit(const std::string
@@ -17466,9 +17466,9 @@ Display unit string of a variable; empty by default. Also settable with the
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4803
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4814
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L672-L674
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L676-L678
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_display_unit(const
@@ -17482,9 +17482,9 @@ Display unit string of a variable; empty by default. Also settable with the
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4804
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4815
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L676-L678
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L680-L682
 ";
 
 %feature("docstring")  casadi::DaeBuilder::type_name() const "
@@ -18033,7 +18033,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lh
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3425
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L872-L881
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L876-L885
 ";
 
 %feature("docstring")  casadi::DaeBuilder::transition(const std::string
@@ -18140,7 +18140,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2li
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3518
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L883-L890
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L887-L894
 ";
 
 %feature("docstring")  casadi::DaeBuilder::transition(const std::string
@@ -18223,7 +18223,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2lj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L3588
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L892-L899
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L896-L903
 ";
 
 %feature("docstring")  casadi::DaeBuilder::transition() const "
@@ -18285,7 +18285,7 @@ const "
 Get the pre-variables of model variables, single variable (not implemented)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4969
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4980
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L459-L472
 ";
@@ -18378,6 +18378,28 @@ Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L520-L529
 ";
 
+%feature("docstring")  casadi::DaeBuilder::aliases(const std::string &name)
+const "
+
+Alias names of a variable.
+
+The names of the ``<Alias>`` elements of a variable in the
+``modelDescription.xml`` of an imported FMI 3.0 FMU: other names of the same
+variable (same value reference), with the same value. Empty for a variable
+without aliases, and for a symbolic instance.
+
+
+
+See also: value_reference, load_fmi_description
+
+Extra doc: https://github.com/casadi/casadi/wiki/L_2qo
+
+Doc source:
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4156
+Implementation:
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L563-L565
+";
+
 %feature("docstring")  casadi::DaeBuilder::causality(const std::string
 &name) const "
 
@@ -18439,9 +18461,9 @@ See also: set_causality, variability, category
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4280
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4291
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L591-L598
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L595-L602
 ";
 
 %feature("docstring")  casadi::DaeBuilder::categories(const std::string
@@ -18516,9 +18538,9 @@ See also: category, set_category
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4345
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4356
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L600-L611
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L604-L615
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_causality(const std::string
@@ -18614,9 +18636,9 @@ See also: causality, set_variability, set_category, set_all
 Extra doc: https://github.com/casadi/casadi/wiki/L_2c2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4431
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4442
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L613-L619
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L617-L623
 ";
 
 %feature("docstring")  casadi::DaeBuilder::variability(const std::string
@@ -18634,9 +18656,9 @@ See also: set_variability, causality
 Extra doc: https://github.com/casadi/casadi/wiki/L_2lx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4440
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4451
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L621-L628
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L625-L632
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_variability(const std::string
@@ -18750,9 +18772,9 @@ See also: variability, set_causality, set_category
 Extra doc: https://github.com/casadi/casadi/wiki/L_2c3
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4543
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4554
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L630-L636
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L634-L640
 ";
 
 %feature("docstring")  casadi::DaeBuilder::category(const std::string &name)
@@ -18771,9 +18793,9 @@ See also: categories, set_category, causality, variability
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ly
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4553
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4564
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L638-L645
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L642-L649
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_category(const std::string
@@ -18902,9 +18924,9 @@ See also: category, categories, set_all
 Extra doc: https://github.com/casadi/casadi/wiki/L_2c4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4668
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4679
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L647-L654
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L651-L658
 ";
 
 %feature("docstring")  casadi::DaeBuilder::numel(const std::string &name)
@@ -18970,9 +18992,9 @@ See also: dimension, var
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4861
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4872
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L680-L682
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L684-L686
 ";
 
 %feature("docstring")  casadi::DaeBuilder::dimension(const std::string
@@ -18990,9 +19012,9 @@ See also: numel
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m3
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4871
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4882
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L684-L686
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L688-L690
 ";
 
 %feature("docstring")  casadi::DaeBuilder::start_time() const "
@@ -19065,9 +19087,9 @@ See also: set_start_time, stop_time
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4935
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4946
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L688-L695
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L692-L699
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_start_time(double val) "
@@ -19075,9 +19097,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L688-L695
 Set the start time of the default experiment.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4938
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4949
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L697-L703
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L701-L707
 ";
 
 %feature("docstring")  casadi::DaeBuilder::stop_time() const "
@@ -19085,9 +19107,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L697-L703
 Get the stop time of the default experiment, nan when unknown.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4941
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4952
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L705-L712
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L709-L716
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_stop_time(double val) "
@@ -19095,9 +19117,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L705-L712
 Set the stop time of the default experiment.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4944
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4955
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L714-L720
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L718-L724
 ";
 
 %feature("docstring")  casadi::DaeBuilder::tolerance() const "
@@ -19105,9 +19127,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L714-L720
 Get the tolerance of the default experiment, nan when unknown.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4947
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4958
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L722-L729
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L726-L733
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_tolerance(double val) "
@@ -19115,9 +19137,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L722-L729
 Set the tolerance of the default experiment.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4950
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4961
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L731-L737
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L735-L741
 ";
 
 %feature("docstring")  casadi::DaeBuilder::step_size() const "
@@ -19125,9 +19147,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L731-L737
 Get the step size of the default experiment, nan when unknown.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4953
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4964
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L739-L746
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L743-L750
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_step_size(double val) "
@@ -19135,9 +19157,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L739-L746
 Set the step size of the default experiment.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4956
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L4967
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L748-L754
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L752-L758
 ";
 
 %feature("docstring")  casadi::DaeBuilder::attribute(const std::string &a,
@@ -19243,9 +19265,9 @@ See also: min, max, nominal, start, get
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5064
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5075
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L931-L938
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L935-L942
 ";
 
 %feature("docstring")  casadi::DaeBuilder::attribute(const std::string &a,
@@ -19255,9 +19277,9 @@ Get an attribute for several variables, concatenated
 (``\"start\"``/``\"value\"`` per element)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5492
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5503
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L940-L948
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L944-L952
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_attribute(const std::string
@@ -19267,9 +19289,9 @@ Set an attribute, single variable (vector-valued variables get all elements
 set)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5067
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5078
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L950-L956
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L954-L960
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_attribute(const std::string
@@ -19279,9 +19301,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L950-L956
 Set an attribute, one value per variable or one value per element.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5495
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5506
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L958-L965
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L962-L969
 ";
 
 %feature("docstring")  casadi::DaeBuilder::min(const std::string &name)
@@ -19362,9 +19384,9 @@ See also: set_min, max, nominal
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5137
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5148
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L967-L974
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L971-L978
 ";
 
 %feature("docstring")  casadi::DaeBuilder::min(const std::vector<
@@ -19373,9 +19395,9 @@ std::string > &name) const "
 Get the lower bound for several (scalar) variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5499
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5510
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L976-L983
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L980-L987
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_min(const std::string &name,
@@ -19384,9 +19406,9 @@ double val) "
 Set the lower bound, single variable.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5140
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L985-L991
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L989-L995
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_min(const std::vector<
@@ -19395,9 +19417,9 @@ std::string > &name, const std::vector< double > &val) "
 Set the lower bound for several variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5502
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5513
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L993-L999
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L997-L1003
 ";
 
 %feature("docstring")  casadi::DaeBuilder::max(const std::string &name)
@@ -19406,9 +19428,9 @@ const "
 Get the upper bound, single variable (``inf`` by default)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5143
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5154
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1001-L1008
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1005-L1012
 ";
 
 %feature("docstring")  casadi::DaeBuilder::max(const std::vector<
@@ -19417,9 +19439,9 @@ std::string > &name) const "
 Get the upper bound for several (scalar) variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5505
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5516
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1010-L1017
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1014-L1021
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_max(const std::string &name,
@@ -19428,9 +19450,9 @@ double val) "
 Set the upper bound, single variable.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5146
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5157
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1019-L1025
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1023-L1029
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_max(const std::vector<
@@ -19439,9 +19461,9 @@ std::string > &name, const std::vector< double > &val) "
 Set the upper bound for several variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5508
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1027-L1033
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1031-L1037
 ";
 
 %feature("docstring")  casadi::DaeBuilder::nominal(const std::string &name)
@@ -19450,9 +19472,9 @@ const "
 Get the nominal value, single variable (1 by default)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5149
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5160
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1035-L1042
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1039-L1046
 ";
 
 %feature("docstring")  casadi::DaeBuilder::nominal(const std::vector<
@@ -19461,9 +19483,9 @@ std::string > &name) const "
 Get the nominal value for several (scalar) variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5511
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5522
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1044-L1051
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1048-L1055
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_nominal(const std::string
@@ -19472,9 +19494,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1044-L10
 Set the nominal value, single variable.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5152
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5163
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1053-L1059
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1057-L1063
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_nominal(const std::vector<
@@ -19483,9 +19505,9 @@ std::string > &name, const std::vector< double > &val) "
 Set the nominal value for several variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5514
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5525
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1061-L1067
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1065-L1071
 ";
 
 %feature("docstring")  casadi::DaeBuilder::start(const std::string &name)
@@ -19600,9 +19622,9 @@ See also: set_start, get
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m8
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5256
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5267
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1069-L1076
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1073-L1080
 ";
 
 %feature("docstring")  casadi::DaeBuilder::start(const std::vector<
@@ -19611,9 +19633,9 @@ std::string > &name) const "
 Get the start attribute for several variables, concatenated.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5517
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5528
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1078-L1085
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1082-L1089
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_start(const std::string
@@ -19623,9 +19645,9 @@ Set the start attribute, single variable (all elements for a vector- valued
 variable)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5259
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1087-L1093
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1091-L1097
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_start(const std::string
@@ -19635,9 +19657,9 @@ Set the start attribute, vector argument (length ``numel``, or 1 to
 broadcast)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5262
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5273
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1095-L1101
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1099-L1105
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set_start(const std::vector<
@@ -19652,9 +19674,9 @@ error.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2md
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5525
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5536
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1103-L1109
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1107-L1113
 ";
 
 %feature("docstring")  casadi::DaeBuilder::reset() "
@@ -19671,9 +19693,9 @@ See also: set, get
 Extra doc: https://github.com/casadi/casadi/wiki/L_2m9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5272
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5283
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1111-L1117
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1115-L1121
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set(const std::string &name,
@@ -19857,9 +19879,9 @@ See also: get, reset, start, c
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ma
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5442
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5453
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1119-L1125
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1123-L1129
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set(const std::string &name,
@@ -19869,9 +19891,9 @@ Set the current value, single value (string), for variables of type
 ``\"String\"``
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5445
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5456
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1127-L1133
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1131-L1137
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set(const std::vector<
@@ -19881,9 +19903,9 @@ Set the current value for several variables (one per variable or one per
 element)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5528
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5539
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1135-L1141
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1139-L1145
 ";
 
 %feature("docstring")  casadi::DaeBuilder::set(const std::vector<
@@ -19892,9 +19914,9 @@ std::string > &name, const std::vector< std::string > &val) "
 Set the current value (string) for several string variables.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5531
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5542
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1143-L1150
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1147-L1154
 ";
 
 %feature("docstring")  casadi::DaeBuilder::get(const std::string &name)
@@ -19914,9 +19936,9 @@ See also: set, start
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mb
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5456
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5467
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1152-L1154
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1156-L1158
 ";
 
 %feature("docstring")  casadi::DaeBuilder::get(const std::vector<
@@ -19926,9 +19948,9 @@ Evaluate the values for a set of variables at the initial time, one entry
 per name.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5534
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5545
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1156-L1197
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1160-L1201
 ";
 
 %feature("docstring")  casadi::DaeBuilder::symbolic() const "
@@ -19967,9 +19989,9 @@ See also: load_fmi_description, oracle
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mc
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5487
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5498
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1199-L1206
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1203-L1210
 ";
 
 %feature("docstring")  casadi::DaeBuilder::has(const std::string &name)
@@ -20032,7 +20054,7 @@ See also: all, var
 Extra doc: https://github.com/casadi/casadi/wiki/L_2me
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5587
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5598
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L254-L261
 ";
@@ -20109,7 +20131,7 @@ See also: has, x, w
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mf
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5652
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5663
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L263-L270
 ";
@@ -20126,7 +20148,7 @@ etc. are shorthands.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5660
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5671
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L272-L279
 ";
@@ -20242,9 +20264,9 @@ See also: create, symbolic
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5762
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5773
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L863-L870
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L867-L874
 ";
 
 %feature("docstring")  casadi::DaeBuilder::jac_sparsity(const std::vector<
@@ -20321,9 +20343,9 @@ See also: load_fmi_description, export_fmu
 Extra doc: https://github.com/casadi/casadi/wiki/L_6g
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5821
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5832
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1208-L1216
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L1212-L1220
 ";
 
 %feature("docstring")  casadi::SharedObject::class_name() const "
@@ -20391,9 +20413,9 @@ SharedObjectInternal *ptr) "
 Check if a particular cast is allowed.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5832
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.hpp#L5843
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L901-L903
+https://github.com/casadi/casadi/blob/main/casadi/core/dae_builder.cpp#L905-L907
 ";
 
 
