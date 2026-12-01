@@ -265,6 +265,12 @@ class CASADI_EXPORT FmuFunction : public FunctionInternal {
   int eval_all(FmuMemory* m, casadi_int n_task,
     bool need_nondiff, bool need_jac, bool need_fwd, bool need_adj, bool need_hess) const;
 
+  // Does a forward sensitivity that is requested depend on a reduced-space input of the FMU?
+  bool fwd_dependency(FmuMemory* m, size_t id) const;
+
+  // Does an output with an adjoint seed depend on a reduced-space input of the FMU?
+  bool adj_dependency(FmuMemory* m, size_t id) const;
+
   // Evaluate numerically, single thread
   int eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
     bool need_nondiff, bool need_jac, bool need_fwd, bool need_adj, bool need_hess) const;
