@@ -170,6 +170,14 @@ const std::vector<size_t>& Fmu::ored(size_t ind) const {
   }
 }
 
+bool Fmu::dependency(size_t oind, size_t id_in) const {
+  try {
+    return (*this)->dep_.at(oind).at(id_in);
+  } catch(std::exception& e) {
+    THROW_ERROR("dependency", e.what());
+  }
+}
+
 double Fmu::nominal_in(size_t ind) const {
   try {
     return (*this)->nominal_in_.at(ind);
@@ -570,6 +578,7 @@ void FmuInternal::init(const DaeBuilderInternal* dae) {
 
   // Get Jacobian sparsity information
   jac_sp_ = dae->jac_sparsity(oind_, iind_);
+  init_dependencies();
 
   // Get Hessian sparsity information
   hess_sp_ = dae->hess_sparsity(oind_, iind_);
@@ -860,6 +869,26 @@ std::string FmuInternal::desc_in(FmuMemory* m, size_t id, bool more) const {
   }
 }
 
+void FmuInternal::init_dependencies() {
+  const casadi_int* colind = jac_sp_.colind();
+  const casadi_int* row = jac_sp_.row();
+  // Which reduced-space outputs belong to the output
+  std::vector<bool> in_output(jac_sp_.size1());
+  dep_.assign(ored_.size(), std::vector<bool>(jac_sp_.size2(), false));
+  for (size_t l = 0; l < ored_.size(); ++l) {
+    std::fill(in_output.begin(), in_output.end(), false);
+    for (size_t id : ored_[l]) in_output.at(id) = true;
+    for (casadi_int c = 0; c < jac_sp_.size2(); ++c) {
+      for (casadi_int k = colind[c]; k < colind[c + 1]; ++k) {
+        if (in_output[row[k]]) {
+          dep_[l][c] = true;
+          break;
+        }
+      }
+    }
+  }
+}
+
 int FmuInternal::eval_fwd(FmuMemory* m, bool independent_seeds) const {
   // Gather input and output indices
   gather_fwd(m);
@@ -881,9 +910,16 @@ int FmuInternal::eval_adj(FmuMemory* m) const {
   gather_adj(m);
   // Quick return if nothing to be calculated
   if (m->id_in_.size() == 0) return 0;
-  // Check if no seeds
+  // Check if no seeds, or zero seeds only
+  bool no_seeds = true;
+  for (double v : m->d_out_) {
+    if (v != 0) {
+      no_seeds = false;
+      break;
+    }
+  }
   int flag;
-  if (m->id_out_.size() == 0) {
+  if (no_seeds) {
     // Sensitivities are zero, trivially
     std::fill(m->d_in_.begin(), m->d_in_.end(), 0);
     flag = 0;
@@ -918,6 +954,7 @@ int FmuInternal::eval_ad(FmuMemory* m) const {
   // Quick return if no seeds
   if (n_known == 0) {
     std::fill(m->d_out_.begin(), m->d_out_.end(), 0);
+    for (size_t id : m->id_out_) m->osens_[id] = 0;
     return 0;
   }
   // Evaluate (should not be necessary)
@@ -1204,10 +1241,11 @@ void FmuInternal::set_adj(FmuMemory* m, casadi_int nseed,
 void FmuInternal::set_adj(FmuMemory* m, size_t ind, const double* v) const {
   // If seeds are zero, no need to add to seed buffers
   if (!v) return;
-  // Pass all seeds FIXME(@jaeandersson): should use compatible types
+  // Pass all seeds, also the zero ones: the caller requests the knowns that the output depends
+  // on, and FMI allows a known only if one of the unknowns passed depends on it
   for (size_t id : ored_[ind]) {
-    casadi_int id2 = id;
-    set_adj(m, 1, &id2, v++);
+    m->osens_.at(id) = *v++;
+    m->omarked_.at(id) = true;
   }
 }
 
@@ -1627,6 +1665,7 @@ FmuInternal::FmuInternal(DeserializingStream& s) {
   s.unpack("FmuInternal::ired", ired_);
   s.unpack("FmuInternal::ored", ored_);
   s.unpack("FmuInternal::jac_sp", jac_sp_);
+  init_dependencies();
   s.unpack("FmuInternal::hess_sp", hess_sp_);
 
   s.unpack("FmuInternal::resource", resource_);
