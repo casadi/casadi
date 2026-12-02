@@ -1540,6 +1540,24 @@ namespace casadi {
       return true;
     }
 
+    if (op_type == "Trilu") {
+      // The upper or lower triangle of a matrix, from diagonal k on: structural zeros elsewhere
+      casadi_assert(s[0].size() == 2, "Trilu: only a matrix is supported, got shape "
+        + shape_str(s[0]));
+      casadi_int k = node_inputs.size() > 1 && !node.input(1).empty() ? ints(1).at(0) : 0;
+      bool upper = get_int_attribute(node, "upper", 1) != 0;
+      std::vector<double> mask(s[0][0] * s[0][1], 0.0);
+      for (casadi_int i = 0; i < s[0][0]; ++i) {
+        for (casadi_int j = 0; j < s[0][1]; ++j) {
+          if (upper ? j - i >= k : j - i <= k) mask[i * s[0][1] + j] = 1;
+        }
+      }
+      out_shape = s[0];
+      output = project(as_shape(node_inputs[0], out_shape),
+                       as_shape(MX(sparsify(DM(mask))), out_shape).sparsity());
+      return true;
+    }
+
     if (op_type == "Range") {
       // The numbers start, start + delta, ... up to limit, limit not included: rank 1
       casadi_assert(node_inputs.size() == 3 && is_known(node_inputs[0])
