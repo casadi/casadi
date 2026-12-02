@@ -516,7 +516,9 @@ std::unique_ptr<std::istream> ifstream_compat(const std::string& utf8_path,
         return {};
     }
     auto owned = std::make_shared<OwnedIStream>(fd);
-    return std::unique_ptr<StreamWithOwnedBuffer>(new StreamWithOwnedBuffer(std::move(owned)));
+    auto ret = std::unique_ptr<StreamWithOwnedBuffer>(new StreamWithOwnedBuffer(std::move(owned)));
+    if (mode & std::ios::ate) ret->seekg(0, std::ios::end);
+    return ret;
 #else
     auto ifs = std::unique_ptr<std::ifstream>(new std::ifstream(utf8_path, mode));
     if (!*ifs) return {};
