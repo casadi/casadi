@@ -3496,6 +3496,29 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.check_tensor_model(path, [x, M, B, a], results, [o.name for o in outputs])
 
   @unittest.skipUnless(have_onnx, "needs the onnx python package")
+  def test_import_eyelike(self):
+    self.message("EyeLike: ones on a diagonal of a matrix with the shape of the input")
+    double = TensorProto.DOUBLE
+    vi = lambda n, s: helper.make_tensor_value_info(n, double, s)
+    rng = numpy.random.default_rng(10)
+    M, S = rng.normal(size=(3, 4)), rng.normal(size=(3, 3))
+    # input, diagonal (None: not given)
+    cases = [("M", None), ("M", 1), ("M", -1), ("S", 0), ("S", 2)]
+    values = {"M": M, "S": S}
+    nodes, outputs, results = [], [], []
+    for k, (v, diagonal) in enumerate(cases):
+      attrs = {} if diagonal is None else {"k": diagonal}
+      nodes += [helper.make_node("EyeLike", [v], ["e%d" % k], **attrs),
+                helper.make_node("Mul", ["e%d" % k, v], ["y%d" % k])]
+      outputs.append(vi("y%d" % k, list(values[v].shape)))
+      results.append(numpy.eye(*values[v].shape, k=diagonal or 0) * values[v])
+    path = self.save_tensor_model(nodes, [vi("M", [3, 4]), vi("S", [3, 3])], outputs,
+                                  "eyelike.onnx")
+    f = self.check_tensor_model(path, [M, S], results, [o.name for o in outputs])
+    # The zeros are structural: three elements of the 3-by-4 matrix remain
+    self.assertEqual(f.nnz_out(0), 3)
+
+  @unittest.skipUnless(have_onnx, "needs the onnx python package")
   def test_import_range(self):
     self.message("Range: the numbers from start up to limit, a step delta apart")
     double = TensorProto.DOUBLE
