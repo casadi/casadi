@@ -1527,6 +1527,19 @@ namespace casadi {
       return true;
     }
 
+    if (op_type == "EyeLike") {
+      // Ones on diagonal k of a matrix with the shape of the input, structural zeros elsewhere
+      casadi_assert(s[0].size() == 2, "EyeLike requires a matrix, got shape " + shape_str(s[0]));
+      casadi_int k = get_int_attribute(node, "k", 0);
+      std::vector<double> values(s[0][0] * s[0][1], 0.0);
+      for (casadi_int i = 0; i < s[0][0]; ++i) {
+        if (i + k >= 0 && i + k < s[0][1]) values[i * s[0][1] + i + k] = 1;
+      }
+      out_shape = s[0];
+      output = as_shape(MX(sparsify(DM(values))), out_shape);
+      return true;
+    }
+
     if (op_type == "Range") {
       // The numbers start, start + delta, ... up to limit, limit not included: rank 1
       casadi_assert(node_inputs.size() == 3 && is_known(node_inputs[0])
