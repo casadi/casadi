@@ -3472,6 +3472,32 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.checkarray(J(B.reshape(2, 4)), ca.DM(ref), "jacobian")
 
   @unittest.skipUnless(have_onnx, "needs the onnx python package")
+  def test_import_range(self):
+    self.message("Range: the numbers from start up to limit, a step delta apart")
+    double = TensorProto.DOUBLE
+    vi = lambda n, s: helper.make_tensor_value_info(n, double, s)
+    x = 0.7
+    # start, limit, delta, as integers and as doubles
+    cases = [(0, 4, 1), (2, 11, 3), (5, 0, -2), (3, 3, 1), (0.5, 2.0, 0.25)]
+    nodes, outputs, results = [], [], []
+    for k, (start, limit, delta) in enumerate(cases):
+      r = numpy.arange(start, limit, delta)
+      for n, v in zip("sld", (start, limit, delta)):
+        if isinstance(v, int):
+          nodes.append(helper.make_node("Constant", [], ["%s%d" % (n, k)],
+            value=helper.make_tensor("%s%d" % (n, k), TensorProto.INT64, [], [v])))
+        else:
+          nodes.append(helper.make_node("Constant", [], ["%s%d" % (n, k)],
+            value=helper.make_tensor("%s%d" % (n, k), double, [], [v])))
+      nodes += [helper.make_node("Range", ["s%d" % k, "l%d" % k, "d%d" % k], ["r%d" % k]),
+                helper.make_node("Cast", ["r%d" % k], ["c%d" % k], to=double),
+                helper.make_node("Mul", ["c%d" % k, "x"], ["y%d" % k])]
+      outputs.append(vi("y%d" % k, list(r.shape)))
+      results.append(r * x)
+    path = self.save_tensor_model(nodes, [vi("x", [])], outputs, "range.onnx")
+    self.check_tensor_model(path, [x], results, [o.name for o in outputs])
+
+  @unittest.skipUnless(have_onnx, "needs the onnx python package")
   def test_import_tile(self):
     self.message("Tile: repeats along each axis, any rank")
     double = TensorProto.DOUBLE
