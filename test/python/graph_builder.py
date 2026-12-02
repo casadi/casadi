@@ -3519,6 +3519,34 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.assertEqual(f.nnz_out(0), 3)
 
   @unittest.skipUnless(have_onnx, "needs the onnx python package")
+  def test_import_trilu(self):
+    self.message("Trilu: the upper or lower triangle of a matrix")
+    double = TensorProto.DOUBLE
+    vi = lambda n, s: helper.make_tensor_value_info(n, double, s)
+    rng = numpy.random.default_rng(11)
+    M, S = rng.normal(size=(3, 4)), rng.normal(size=(3, 3))
+    # input, upper (None: not given), diagonal (None: not given)
+    cases = [("M", None, None), ("M", 1, 1), ("M", 1, -1), ("M", 0, None), ("M", 0, 1),
+             ("S", 0, -1), ("S", 1, 0)]
+    values = {"M": M, "S": S}
+    nodes, outputs, results = [], [], []
+    for k, (v, upper, diagonal) in enumerate(cases):
+      inputs, attrs = [v], {} if upper is None else {"upper": upper}
+      if diagonal is not None:
+        nodes.append(helper.make_node("Constant", [], ["k%d" % k],
+          value=helper.make_tensor("k%d" % k, TensorProto.INT64, [], [diagonal])))
+        inputs.append("k%d" % k)
+      nodes.append(helper.make_node("Trilu", inputs, ["y%d" % k], **attrs))
+      outputs.append(vi("y%d" % k, list(values[v].shape)))
+      triangle = numpy.tril if upper == 0 else numpy.triu
+      results.append(triangle(values[v], diagonal or 0))
+    path = self.save_tensor_model(nodes, [vi("M", [3, 4]), vi("S", [3, 3])], outputs,
+                                  "trilu.onnx", opset=14)
+    f = self.check_tensor_model(path, [M, S], results, [o.name for o in outputs])
+    # The zeros are structural: the upper triangle of the 3-by-4 matrix has nine elements
+    self.assertEqual(f.nnz_out(0), 9)
+
+  @unittest.skipUnless(have_onnx, "needs the onnx python package")
   def test_import_range(self):
     self.message("Range: the numbers from start up to limit, a step delta apart")
     double = TensorProto.DOUBLE
