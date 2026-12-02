@@ -1518,6 +1518,15 @@ namespace casadi {
       return true;
     }
 
+    if (op_type == "Shape") {
+      // The shape of the input is known at import: a constant vector
+      casadi_assert(node.attribute_size() == 0, "Shape: start and end are not supported");
+      std::vector<double> values(s[0].begin(), s[0].end());
+      out_shape = {static_cast<casadi_int>(values.size())};
+      output = as_shape(MX(DM(values)), out_shape);
+      return true;
+    }
+
     if (op_type == "Range") {
       // The numbers start, start + delta, ... up to limit, limit not included: rank 1
       casadi_assert(node_inputs.size() == 3 && is_known(node_inputs[0])

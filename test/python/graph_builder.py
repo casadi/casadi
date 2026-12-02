@@ -3472,6 +3472,30 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.checkarray(J(B.reshape(2, 4)), ca.DM(ref), "jacobian")
 
   @unittest.skipUnless(have_onnx, "needs the onnx python package")
+  def test_import_shape(self):
+    self.message("Shape: the shape of a tensor, a constant of the import")
+    double = TensorProto.DOUBLE
+    vi = lambda n, s: helper.make_tensor_value_info(n, double, s)
+    rng = numpy.random.default_rng(9)
+    x, M, B, a = rng.normal(size=3), rng.normal(size=(2, 4)), rng.normal(size=(2, 1, 4)), 0.3
+    nodes, outputs, results = [], [], []
+    for k, (v, value) in enumerate([("x", x), ("M", M), ("B", B)]):
+      nodes += [helper.make_node("Shape", [v], ["s%d" % k]),
+                helper.make_node("Cast", ["s%d" % k], ["c%d" % k], to=double),
+                helper.make_node("Mul", ["c%d" % k, "a"], ["y%d" % k])]
+      outputs.append(vi("y%d" % k, [value.ndim]))
+      results.append(numpy.array(value.shape) * a)
+    # The number of dimensions: the shape of the shape
+    nodes += [helper.make_node("Shape", ["s2"], ["r"]),
+              helper.make_node("Cast", ["r"], ["rc"], to=double),
+              helper.make_node("Mul", ["rc", "a"], ["y3"])]
+    outputs.append(vi("y3", [1]))
+    results.append(numpy.array([3]) * a)
+    path = self.save_tensor_model(nodes,
+      [vi("x", [3]), vi("M", [2, 4]), vi("B", [2, 1, 4]), vi("a", [])], outputs, "shape.onnx")
+    self.check_tensor_model(path, [x, M, B, a], results, [o.name for o in outputs])
+
+  @unittest.skipUnless(have_onnx, "needs the onnx python package")
   def test_import_range(self):
     self.message("Range: the numbers from start up to limit, a step delta apart")
     double = TensorProto.DOUBLE
