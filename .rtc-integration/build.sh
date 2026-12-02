@@ -10,12 +10,10 @@
 set -euxo pipefail
 WT=$(cd "$(dirname "$0")/.." && pwd)
 SWIG=${SWIG:-/home/yacoda/programs/swig/install/bin/swig3.0}
-# lacemodelica (the Base Modelica translator of the lacemodelica ModelicaParser plugin): its
-# rtc-integration branch on yacoda/lacemodelica (main, with transpose, the RPATH fix that lets the
-# plugin find the ANTLR runtime in CasADi's flat install folder and the FMI initial attribute from
-# fixed; the branch fixed-initial-equation, which writes fixed = true as an initial equation for an
-# expression start; and its build script)
-LACEMODELICA=${LACEMODELICA:-87119c5b3ae2034ea7821645475a89cf789cff0d}
+# lacemodelica (the Base Modelica translator of the lacemodelica ModelicaParser plugin): main of
+# yacoda/lacemodelica, which has range bounds and fill() sizes that read a parameter, cat(),
+# linspace() and the arithmetic, array and linear algebra built-in functions
+LACEMODELICA=${LACEMODELICA:-40dfa6cf7b76f133081f5adfeb7f29873ad8caf9}
 LACEMODELICA_REPO=${LACEMODELICA_REPO:-https://github.com/yacoda/lacemodelica.git}
 PYTHON=${PYTHON:-$(cd "$WT/.." && pwd)/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11}
 ${CLEAN:+rm -rf "$WT/build"}
