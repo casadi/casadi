@@ -1518,6 +1518,24 @@ namespace casadi {
       return true;
     }
 
+    if (op_type == "Range") {
+      // The numbers start, start + delta, ... up to limit, limit not included: rank 1
+      casadi_assert(node_inputs.size() == 3 && is_known(node_inputs[0])
+                    && is_known(node_inputs[1]) && is_known(node_inputs[2]),
+                    "Range requires a constant start, limit and delta");
+      double start = static_cast<double>(evalf(node_inputs[0]));
+      double limit = static_cast<double>(evalf(node_inputs[1]));
+      double delta = static_cast<double>(evalf(node_inputs[2]));
+      casadi_assert(delta != 0, "Range: delta must not be zero");
+      casadi_int n = std::max(static_cast<casadi_int>(std::ceil((limit - start) / delta)),
+                              casadi_int(0));
+      std::vector<double> values(n);
+      for (casadi_int i = 0; i < n; ++i) values[i] = start + i * delta;
+      out_shape = {n};
+      output = as_shape(MX(DM(values)), out_shape);
+      return true;
+    }
+
     if (op_type == "Tile") {
       // Repeat along each axis, one entry of repeats per axis (rank 2 is left to
       // process_node_operation)
