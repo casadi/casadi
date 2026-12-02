@@ -3472,6 +3472,26 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.checkarray(J(B.reshape(2, 4)), ca.DM(ref), "jacobian")
 
   @unittest.skipUnless(have_onnx, "needs the onnx python package")
+  def test_import_broadcast_column_row(self):
+    self.message("Elementwise: a column [n, 1] and a row [1, n] broadcast to a matrix")
+    double = TensorProto.DOUBLE
+    vi = lambda n, s: helper.make_tensor_value_info(n, double, s)
+    rng = numpy.random.default_rng(12)
+    x, y, z = rng.normal(size=3), rng.normal(size=3), rng.normal(size=4)
+    nodes = [self.int_constant("a0", [0]), self.int_constant("a1", [1]),
+             helper.make_node("Unsqueeze", ["x", "a1"], ["xc"]),
+             helper.make_node("Unsqueeze", ["y", "a0"], ["yr"]),
+             helper.make_node("Unsqueeze", ["z", "a0"], ["zr"]),
+             helper.make_node("Mul", ["xc", "yr"], ["o0"]),
+             helper.make_node("Add", ["yr", "xc"], ["o1"]),
+             helper.make_node("Mul", ["xc", "zr"], ["o2"])]
+    outputs = [vi("o0", [3, 3]), vi("o1", [3, 3]), vi("o2", [3, 4])]
+    path = self.save_tensor_model(nodes, [vi("x", [3]), vi("y", [3]), vi("z", [4])], outputs,
+                                  "column_row.onnx")
+    self.check_tensor_model(path, [x, y, z],
+      [numpy.outer(x, y), x[:, None] + y[None, :], numpy.outer(x, z)], ["o0", "o1", "o2"])
+
+  @unittest.skipUnless(have_onnx, "needs the onnx python package")
   def test_import_shape(self):
     self.message("Shape: the shape of a tensor, a constant of the import")
     double = TensorProto.DOUBLE

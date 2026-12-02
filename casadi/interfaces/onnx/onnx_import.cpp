@@ -1619,7 +1619,15 @@ namespace casadi {
       return true;
     }
 
-    if (!nd) return false;
+    // Elementwise on matrices and scalars of recorded shape: numpy broadcasting applies as it
+    // is, with no guess about the orientation of a vector. [3, 1] times [1, 3] is 3-by-3.
+    bool matrices = is_elementwise(op_type);
+    for (size_t j = 0; j < s.size() && matrices; ++j) {
+      if (node.input(j).empty() || (op_type == "Clip" && j > 0)) continue;
+      matrices = shapes_.count(node.input(j)) && (s[j].size() == 2 || shape_numel(s[j]) == 1);
+    }
+
+    if (!nd && !matrices) return false;
 
     if (is_elementwise(op_type)) {
       // Broadcast the tensor operands to a common shape, then the 2-D op applies as is
