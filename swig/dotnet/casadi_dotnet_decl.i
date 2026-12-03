@@ -92,7 +92,22 @@ extern "C" SWIGEXPORT void casadi_dotnet_logger(casadi::dotnet_write_t write, ca
   if(!($result = swig::from< casadi::DM >($1))) SWIG_exception_fail(SWIG_TypeError,"Failed to convert output to type 'DM'.");
 }
 
-// The free functions live in the module class (static class ca): using static CasADi.ca;
+// Factories of the array constructors, next to the generated ones of the C++ constructors (in the base
+// class of ca, so that using static CasADi.ca leaves DM.zeros and SX.sym alone):
+// ca.DM([1, 2, 3]) is a column, ca.DM([[1, 2], [3, 4]]) a matrix from its rows
+%insert("dotnetfactories") %{
+  public static DM DM(double[] x) => new DM(x);
+  public static DM DM(double[][] rows) => new DM(rows);
+  public static DM DM(double[,] x) => new DM(x);
+  public static SX SX(double[] x) => new SX(x);
+  public static SX SX(double[][] rows) => new SX(rows);
+  public static SX SX(double[,] x) => new SX(x);
+  public static MX MX(double[] x) => new MX(x);
+  public static MX MX(double[][] rows) => new MX(rows);
+  public static MX MX(double[,] x) => new MX(x);
+%}
+
+// The free functions live in the module class ca: using static CasADi.ca; then sin(x), vertcat(a, b)
 %insert("dotnetmodule") %{
   public const double inf = double.PositiveInfinity;
   public const double nan = double.NaN;
@@ -103,18 +118,6 @@ extern "C" SWIGEXPORT void casadi_dotnet_logger(casadi::dotnet_write_t write, ca
   public static DM pow(DM x, DM n) => power(x, n);
   public static SX pow(SX x, SX n) => power(x, n);
   public static MX pow(MX x, MX n) => power(x, n);
-
-  // Factories of the array constructors, as the generated ones of the C++ constructors:
-  // DM([1, 2, 3]) is a column, DM([[1, 2], [3, 4]]) a matrix from its rows
-  public static DM DM(double[] x) => new DM(x);
-  public static DM DM(double[][] rows) => new DM(rows);
-  public static DM DM(double[,] x) => new DM(x);
-  public static SX SX(double[] x) => new SX(x);
-  public static SX SX(double[][] rows) => new SX(rows);
-  public static SX SX(double[,] x) => new SX(x);
-  public static MX MX(double[] x) => new MX(x);
-  public static MX MX(double[][] rows) => new MX(rows);
-  public static MX MX(double[,] x) => new MX(x);
 
   // Python's names
   public static double fabs(double x) => System.Math.Abs(x);
