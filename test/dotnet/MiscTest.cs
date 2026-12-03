@@ -95,12 +95,7 @@ public class MiscTest : CasadiTestCase {
     var f = ca.Function("f", new[] { x }, new[] { v });
     Console.WriteLine(f);
     f.Call(-6.0);
-    try {
-      f.Call(1.0);
-    } catch (SwigException e) {
-      Console.WriteLine(e.Message);
-      assertTrue(e.Message.Contains("x must be larger than 3"));
-    }
+    assertInException("x must be larger than 3", () => f.Call(1.0));
   }
 
   // test_doc: python-only
