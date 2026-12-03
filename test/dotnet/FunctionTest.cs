@@ -462,11 +462,8 @@ public class FunctionTest : CasadiTestCase {
     MX x = MX.sym("x");
     MX y = foo.Call(x);
     var f = ca.Function("f", new[] { x }, new[] { y });
-    try {
-      f.Call(3);
-    } catch (Exception e) when (!(e is AssertFailed)) {
-      assertTrue(e.Message.Contains("foobar"), e.Message);
-    }
+    assertInException("foobar", () => f.Call(3));
+    GC.KeepAlive(foo);
   }
 
   class MySVD : Callback {

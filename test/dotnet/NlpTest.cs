@@ -1433,11 +1433,7 @@ public class NlpTest : CasadiTestCase {
 
     var mycallback2 = new IterCallback(2, 1, 0, true);
     var opts2 = d("iteration_callback", mycallback2, "ipopt.tol", 1e-8, "ipopt.max_iter", 50);
-    try {
-      ca.nlpsol("solver", "ipopt", nlp, opts2);
-    } catch (SwigException e) {
-      Check.True(e.Message.Contains("Callback function input size mismatch"), e.Message);
-    }
+    assertInException("Callback function input size mismatch", () => ca.nlpsol("solver", "ipopt", nlp, opts2));
     keep.Add(mycallback);
     keep.Add(mycallback2);
   }
