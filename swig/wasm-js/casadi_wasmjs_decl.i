@@ -91,35 +91,50 @@ export type VariableType   = number;
 export type DomainType     = number;
 
 // ---------------------------------------------------------------------
-// JS-side concat aliases.  At runtime, casadi.i's %insert("js")
-// block adds variadic + list-form aliases to the concat family:
-//   vertcat(a, b, c)  -- variadic
-//   vcat([a, b, c])   -- list form
-//   (analogous hcat / dcat).
-// The auto-generated d.ts only declares the C++-direct names
-// (vertcat / horzcat / diagcat).  Re-export the list-form aliases
-// so JS-test code calling `M.vcat([...])` typechecks.
-export declare const vcat: typeof vertcat;
-export declare const hcat: typeof horzcat;
-export declare const dcat: typeof diagcat;
+// Declarations of the JS-side shims below (%insert("js")), whose calling
+// convention differs from the wrapped C++; their generated stubs are
+// suppressed with %feature("wasmjs:nostub").
+//
+// Concat family, as in Python: vertcat(a, b, c) takes the parts as
+// arguments, vcat([a, b, c]) takes a list (same for hcat, dcat).
+export function vertcat(...v: Sparsity[]): Sparsity;
+export function vertcat(...v: _DM[]): DM;
+export function vertcat(...v: _SX[]): SX;
+export function vertcat(...v: _MX[]): MX;
+export function horzcat(...v: Sparsity[]): Sparsity;
+export function horzcat(...v: _DM[]): DM;
+export function horzcat(...v: _SX[]): SX;
+export function horzcat(...v: _MX[]): MX;
+export function diagcat(...v: Sparsity[]): Sparsity;
+export function diagcat(...v: _DM[]): DM;
+export function diagcat(...v: _SX[]): SX;
+export function diagcat(...v: _MX[]): MX;
+export function vcat(v: Sparsity[]): Sparsity;
+export function vcat(v: _DM[]): DM;
+export function vcat(v: _SX[]): SX;
+export function vcat(v: _MX[]): MX;
+export function hcat(v: Sparsity[]): Sparsity;
+export function hcat(v: _DM[]): DM;
+export function hcat(v: _SX[]): SX;
+export function hcat(v: _MX[]): MX;
+export function dcat(v: Sparsity[]): Sparsity;
+export function dcat(v: _DM[]): DM;
+export function dcat(v: _SX[]): SX;
+export function dcat(v: _MX[]): MX;
 
-// Make Function instances callable at the type level.  At runtime,
-// casadi.js wraps Function instances so `f(arg)` evaluates as
-// shorthand for `f.call(arg)`.  The auto-generated class body only
-// has `.call(...)` so without this merge, `f([3, 7])` would
-// typecheck as "instance has no call signature".  This is a
-// casadi-specific runtime convention that the wasm_js.cxx emitter
-// has no business knowing about.
+// x.T is a getter, as in Python.
+export interface DM__class { readonly T: DM; }
+export interface SX__class { readonly T: SX; }
+export interface MX__class { readonly T: MX; }
+export interface Sparsity__class { readonly T: Sparsity; }
+
+// Function instances are callable, as in Python: f(a, b, ...) takes the
+// inputs as arguments and returns null, the output, or the list of
+// outputs, depending on n_out; f({name: value}) returns a dict.
 export interface Function__class {
-  (arg: _DM[]): DM[];
-  (arg: _SX[]): SX[];
-  (arg: _MX[]): MX[];
   (arg: Record<string, _DM>): Record<string, DM>;
   (arg: Record<string, _SX>): Record<string, SX>;
   (arg: Record<string, _MX>): Record<string, MX>;
-  // Positional varargs (the runtime accepts `f(x, y, z)` as
-  // shorthand for `f([x, y, z])`).  Loose return type since the
-  // input flavor is heterogeneous in this form.
   (...args: any[]): any;
 }
 
@@ -149,6 +164,12 @@ export default createcasadi;
 %}
 
 // d.ts: inputs widen to _<name>, outputs stay bare (GenericType unwraps)
+// Declared by hand in the stubs block above
+%feature("wasmjs:nostub") casadi::casadi_vertcat;
+%feature("wasmjs:nostub") casadi::casadi_horzcat;
+%feature("wasmjs:nostub") casadi::casadi_diagcat;
+%feature("wasmjs:nostub") T;
+
 %ts_alias_in(DM)
 %ts_alias_in(SX)
 %ts_alias_in(MX)
@@ -165,6 +186,11 @@ export default createcasadi;
 %insert("js") %{
   /* Coerce bare numbers/arrays into matrix proxies (jsarg typemaps),
      so `plus(x, 2)` works. */
+  /* A JS value that converts to a matrix: a number, or an array (of
+     arrays) of numbers.  An array of matrices does not -- it belongs to
+     the std::vector overloads. */
+  const __numlike = (v) => typeof v === "number" || typeof v === "bigint" ||
+    (Array.isArray(v) && v.every(__numlike));
   const __coerce = (v, Cls) =>
     (v === null || v === undefined ||
      (typeof v === "object" && v._swig_type !== undefined)) ? v : new Cls(v);
@@ -291,15 +317,15 @@ export default createcasadi;
 
 // Accept a bare JS number/array where SX/MX/DM is expected
 %typemap(jstypecheck) casadi::Matrix<casadi::SXElem>, const casadi::Matrix<casadi::SXElem>&, casadi::Matrix<casadi::SXElem>&
-  "(M._swig_can_SX(__unwrap($input)) || typeof $input === 'number' || typeof $input === 'bigint' || Array.isArray($input))";
+  "(M._swig_can_SX(__unwrap($input)) || __numlike($input))";
 %typemap(jsarg) casadi::Matrix<casadi::SXElem>, const casadi::Matrix<casadi::SXElem>&, casadi::Matrix<casadi::SXElem>&
   "__unwrap(__coerce($input, SX))";
 %typemap(jstypecheck) casadi::MX, const casadi::MX&, casadi::MX&
-  "(M._swig_can_MX(__unwrap($input)) || typeof $input === 'number' || typeof $input === 'bigint' || Array.isArray($input))";
+  "(M._swig_can_MX(__unwrap($input)) || __numlike($input))";
 %typemap(jsarg) casadi::MX, const casadi::MX&, casadi::MX&
   "__unwrap(__coerce($input, MX))";
 %typemap(jstypecheck) casadi::Matrix<double>, const casadi::Matrix<double>&, casadi::Matrix<double>&
-  "(M._swig_can_DM(__unwrap($input)) || typeof $input === 'number' || typeof $input === 'bigint' || Array.isArray($input))";
+  "(M._swig_can_DM(__unwrap($input)) || __numlike($input))";
 %typemap(jsarg) casadi::Matrix<double>, const casadi::Matrix<double>&, casadi::Matrix<double>&
   "__unwrap(__coerce($input, DM))";
 

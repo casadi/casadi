@@ -6,3 +6,8 @@
     };
   %}
 }
+
+// unpack() returns whatever the stream holds next
+%insert("stubs") %{
+export interface DeserializerBase__class { unpack(): any; }
+%}
