@@ -154,20 +154,14 @@ function test_SX_jacobian(M) {
 
 function test_SX_hessian(M) {
   // M.hessian(scalar, var) returns [H, g].
-  if (typeof M.hessian !== "function") {
-    console.log("    (skip -- hessian not exposed)");
-    return;
-  }
   const x = M.SX.sym("x", 2);
   const f = M.dot(x, x);  // x0^2 + x1^2
-  // Use jacobian-of-gradient as a proxy (hessian's dual-output marshalling
-  // is known-flaky; exercise the simpler path).
-  const g = M.gradient(f, x);
-  const H = M.jacobian(g, x);
-  const fn = M.Function("H", [x], [H]);
-  const r = fn(M.DM([3, 5]));
+  const [H, g] = M.hessian(f, x);
+  const fn = M.Function("H", [x], [H, g]);
+  const [Hv, gv] = fn.call([M.DM([3, 5])]);
   // H = 2*I -- sparse diagonal, nonzeros are [2, 2].
-  assertArrayAlmostEqual(r.nonzeros(), [2, 2], 8, "Hessian diagonal = 2*I");
+  assertArrayAlmostEqual(Hv.nonzeros(), [2, 2], 8, "Hessian diagonal = 2*I");
+  assertArrayAlmostEqual(gv.nonzeros(), [6, 10], 8, "gradient = 2*x");
 }
 
 function test_SX_n_nodes(M) {

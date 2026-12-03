@@ -61,6 +61,10 @@ echo "==> node ad.js (ports test/python/ad.py subset)"
 node "$HERE/ad.js"
 echo
 
+echo "==> node output_args.js (functions with output arguments, issue #4525)"
+node "$HERE/output_args.js"
+echo
+
 # Phase 0.2 audit: dispatch divergence cases.  Phase 3.1-3.4 land the
 # wasm-side `swig_can_<X>` probe wrappers + fuzzy coercion + arity
 # dispatch for default args; all 6 cases now pass.
