@@ -1141,6 +1141,20 @@ class Matrixtests(casadiTestCase):
       self.checkarray(ca.evalf(ca.norm_2(M(a))),r)
       self.checkarray(ca.evalf(ca.norm_2(M(a).T)),r)
 
+  def test_norm_inf_nan(self):
+    self.assertTrue(np.isnan(float(ca.norm_inf(ca.DM.nan()))))
+    cases = [([np.nan, -2], np.nan), ([-2, np.nan], np.nan),
+             ([np.inf, np.nan], np.nan), ([-2, np.inf], np.inf), ([-2, 1], 2)]
+    for values, expected in cases:
+      self.checkarray(ca.norm_inf(ca.DM(values)), expected)
+
+    for kind in (ca.SX, ca.MX):
+      x = kind.sym("x", 2)
+      f = ca.Function("f", [x], [ca.norm_inf(x)])
+      for values, expected in cases:
+        self.checkarray(f(ca.DM(values)), expected)
+      self.check_codegen(f, [ca.DM([np.nan, -2])])
+
   def test_ldl(self):
     numpy.random.seed(1)
     ca.DM.rng(1)

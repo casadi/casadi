@@ -1679,6 +1679,9 @@ namespace casadi {
     case AUX_NORM_INF:
       add_auxiliary(AUX_FMAX);
       add_auxiliary(AUX_FABS);
+      add_auxiliary(AUX_IF_ELSE);
+      add_auxiliary(AUX_INF);
+      add_auxiliary(AUX_NAN);
       this->auxiliaries << sanitize_source(casadi_norm_inf_str, inst);
       break;
     case AUX_VECTOR_FMAX:

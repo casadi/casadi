@@ -19,12 +19,21 @@
 
 // C-REPLACE "fmax" "casadi_fmax"
 // C-REPLACE "fabs" "casadi_fabs"
+// C-REPLACE "if_else" "casadi_if_else"
+// C-REPLACE "std::numeric_limits<double>::infinity()" "casadi_inf"
+// C-REPLACE "std::numeric_limits<T1>::quiet_NaN()" "casadi_nan"
 
 // SYMBOL "norm_inf"
 template<typename T1>
 T1 casadi_norm_inf(casadi_int n, const T1* x) {
   casadi_int i;
   T1 ret = 0;
-  for (i=0; i<n; ++i) ret = fmax(ret, fabs(*x++));
-  return ret;
+  T1 all_ordered = 1;
+  for (i=0; i<n; ++i) {
+    T1 magnitude = fabs(*x++);
+    // fmax ignores NaNs. Only NaN fails this comparison, even in SX.
+    all_ordered = all_ordered && magnitude <= std::numeric_limits<double>::infinity();
+    ret = fmax(ret, magnitude);
+  }
+  return if_else(all_ordered, ret, std::numeric_limits<T1>::quiet_NaN());
 }

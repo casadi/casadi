@@ -2211,12 +2211,7 @@ namespace casadi {
 
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::norm_inf(const Matrix<Scalar>& x) {
-    // Get largest element by absolute value
-    Matrix<Scalar> s = 0;
-    for (auto i=x.nonzeros().begin(); i!=x.nonzeros().end(); ++i) {
-      s = fmax(s, fabs(Matrix<Scalar>(*i)));
-    }
-    return s;
+    return casadi_norm_inf(x.nnz(), x.ptr());
   }
 
   template<typename Scalar>
