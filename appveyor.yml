@@ -11,6 +11,17 @@ configuration:
 - Debug
 - Release
 
+install:
+  - appveyor DownloadFile https://github.com/Kitware/CMake/releases/download/v3.16.9/cmake-3.16.9-win64-x64.zip -FileName "%TEMP%\cmake-3.16.9-win64-x64.zip"
+  - ps: |
+      $archive = "$env:TEMP\cmake-3.16.9-win64-x64.zip"
+      if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '60f2296c241b1188c4a5870bbdebf01a2a25a87d21b6f95c1bba924adb94c62f') {
+        throw 'CMake archive checksum mismatch'
+      }
+  - 7z x "%TEMP%\cmake-3.16.9-win64-x64.zip" -o"%TEMP%" -y
+  - set "PATH=%TEMP%\cmake-3.16.9-win64-x64\bin;%PATH%"
+  - cmake --version
+
 build_script:
   - set arch= Win64
   - set bitness=64
