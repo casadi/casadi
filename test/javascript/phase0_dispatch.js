@@ -36,6 +36,7 @@ function assertAlmostEqual(actual, expected, places, msg) {
 // 1. MX(string) — no ctor accepts string; should TypeError, currently
 //    silently routes to MX(double) → garbage.
 function test_mx_from_string_should_throw(M) {
+  // @ts-expect-error -- deliberately the wrong type
   assertThrows(() => { new M.MX("hello"); },
     "MX(string) must reject");
 }

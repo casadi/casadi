@@ -275,7 +275,7 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - run: npm install -g typescript@5  # TS6 errors on tsconfig's deprecated moduleResolution:node
+      - run: npm install -g typescript@5 @types/node@22  # TS6 errors on tsconfig's deprecated moduleResolution:node; @types/node for tsc_stubs.js
       - name: Run JS/TS test suite (tsc typecheck + node runtime ports)
         run: bash test/javascript/run_tests.sh
       - name: Test cross-origin browser plugin loading

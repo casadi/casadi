@@ -1,9 +1,8 @@
 // superscs_smoke.js -- smoke test for the SuperSCS Conic plugin.
 //
-// Until the SuperSCS source's Fortran-77 hidden CHARACTER-length args
-// trap is patched, this test verifies the plugin only registers.  With
-// the patch applied to {linAlg.c, cones.c}, the test actually solves a
-// 2-D SOCP and verifies the optimum analytically.
+// The plugin is excluded from the wasm build until the SuperSCS sources'
+// Fortran CHARACTER-length ABI is fixed (swig/wasm-js/CMakeLists.txt);
+// the tests skip while it is absent.
 //
 // SOCP:
 //   min  2x + y
@@ -15,16 +14,8 @@
 const { assertAlmost, assertArrayAlmostEqual, runTests } =
   require("./_helpers");
 
-function test_superscs_register(M) {
-  if (!M.has_conic("superscs")) {
-    throw new Error("superscs plugin not registered");
-  }
-}
-
 function test_superscs_socp_basic(M) {
-  if (!M.has_conic("superscs")) {
-    throw new Error("superscs plugin not registered");
-  }
+  if (!M.has_conic("superscs")) { console.log("    (skip -- superscs not built)"); return; }
   // min 2x + y  s.t. ||x-5, y-7||_2 <= 4
   // Build h = soc([x-5, y-7], 4) at MX level then assemble qpsol input.
   const x = M.MX.sym("x");
@@ -51,6 +42,5 @@ function test_superscs_socp_basic(M) {
 }
 
 runTests([
-  ["test_superscs_register",   test_superscs_register],
   ["test_superscs_socp_basic", test_superscs_socp_basic],
 ]);

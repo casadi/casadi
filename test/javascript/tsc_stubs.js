@@ -148,26 +148,9 @@ function test_types_suite() {
 // Helper / non-test files (filename starting with `_`) are also
 // skipped: they have no `M = await create()` line to annotate.
 //
-// Per-target ratchet via JS_TIER3_BUDGET because the .js suite was
-// not written with TS-correctness in mind -- expect a non-zero
-// initial count.  Ratchet DOWN as files get cleaned up.
-// Tier-3 budget is non-zero because expanding to runTests-style files
-// (integration.js, sx.js, matrix.js, etc.) surfaced ~44 d.ts↔runtime
-// mismatches that need separate cleanup:
-//
-//   * `.T` is a getter at runtime (casadi.js %insert("js") block) but
-//     the d.ts declares `T(): DM` as a method.  Tests do `a.T` not `a.T()`.
-//   * StringDeserializer's `unpack` is added dynamically at runtime
-//     (JS dispatcher on pop_type()).  Not in the d.ts.
-//   * Custom GenericType field access (e.g. `stats.bar`) needs narrowing
-//     in the test code; could be improved with type guards.
-//   * A couple of test-code bugs: passing function references instead of
-//     calling them, treating returned arrays as scalars.
-//   * Director subclass internal `_ptr` access.
-//
-// All real issues, none structural to the d.ts shape.  Ratchet down as
-// each category is addressed; never raise silently.
-const JS_TIER3_BUDGET = 44;
+// The suite type-checks clean: a tier-3 error is a d.ts/runtime mismatch
+// (or a test bug) to fix, not to budget.
+const JS_TIER3_BUDGET = 0;
 const JS_TYPECHECK_SKIP = new Set([
   "tsc_stubs.js",      // this harness itself
   "_helpers.js",       // helper module
@@ -175,13 +158,16 @@ const JS_TYPECHECK_SKIP = new Set([
 ]);
 
 function getNodeTypeRoots() {
-  // Locate @types/node on the system.  Debian/Ubuntu uses
-  // /usr/share/nodejs/@types; node_modules/@types is the usual local
-  // path.  Fall back to skipping if neither is found.
-  const candidates = [
-    "/usr/share/nodejs/@types",
-    path.join(process.cwd(), "node_modules/@types"),
-  ];
+  // Locate @types/node: NODE_PATH, ./node_modules and the global npm root
+  // (CI installs it with `npm install -g`) first; Debian/Ubuntu's
+  // /usr/share/nodejs/@types last, as its other packages bring their own
+  // type errors.
+  const roots = (process.env.NODE_PATH || "").split(path.delimiter).filter(Boolean);
+  roots.push(path.join(process.cwd(), "node_modules"));
+  const g = cp.spawnSync("npm", ["root", "-g"], { encoding: "utf8" });
+  if (g.status === 0 && g.stdout.trim()) roots.push(g.stdout.trim());
+  const candidates = roots.map((r) => path.join(r, "@types"));
+  candidates.push("/usr/share/nodejs/@types");
   for (const c of candidates) {
     if (fs.existsSync(path.join(c, "node"))) return c;
   }

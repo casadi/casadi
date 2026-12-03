@@ -153,14 +153,11 @@ function test_triplet(M) {
 }
 
 function test_serialize_roundtrip(M) {
-  // Phase-3.4 ctor default-arg fill: `new M.Sparsity()` (the
-  // null-Sparsity case) now works.  Smoke-test that serialize()
-  // doesn't crash; deserialize() round-trip is currently broken
-  // (memory access OOB inside the wasm wrapper) -- separate
-  // followup.
-  const a = M.Sparsity.dense(4n, 5n);
+  const a = M.Sparsity.lower(4n);
   const blob = a.serialize();
   assertTrue(typeof blob === 'string' && blob.length > 0, "serialize returns nonempty string");
+  const b = M.Sparsity.deserialize(blob);
+  assertTrue(b.is_equal(a), "deserialize(serialize(sp)) == sp");
   const empty = new M.Sparsity();
   assertTrue(empty.is_null(), "Sparsity() is null");
 }

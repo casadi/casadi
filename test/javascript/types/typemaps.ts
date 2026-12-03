@@ -114,10 +114,10 @@ expectType<DM>(blockcat([[A, B], [A, B]]));              // 2D array form
 // ============================================================
 // vertcat / horzcat across types
 // ============================================================
-expectType<DM>(vertcat([A, A]));
-expectType<DM>(vertcat([A, A]));
-expectType<MX>(vertcat([x, x]));
-expectType<Sparsity>(vertcat([Sparsity.dense(2n), Sparsity.dense(2n)]));
+expectType<DM>(vertcat(A, A));
+expectType<DM>(vertcat(A, A));
+expectType<MX>(vertcat(x, x));
+expectType<Sparsity>(vertcat(Sparsity.dense(2n), Sparsity.dense(2n)));
 
 // ============================================================
 // Function eval with mixed-type inputs

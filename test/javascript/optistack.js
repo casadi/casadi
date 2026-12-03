@@ -7,7 +7,6 @@
 // Source/Modules/wasm_js.cxx.)
 //
 // Skipped:
-//   test_conic           -- needs qrqp solver (not in wasm build)
 //   test_callback        -- OptiCallback subclassing
 //   test_print           -- capture_stdout
 //   test_to_function     -- Opti::to_function
@@ -17,7 +16,7 @@
 //   test_subject_to_list, test_sol_opti -- variations on the same
 //   ipopt-driven theme; the basic cases below prove the integration.
 
-const { assertAlmost, assertTrue, runTests } = require("./_helpers");
+const { assertAlmost, assertArrayAlmostEqual, assertTrue, runTests } = require("./_helpers");
 
 function test_basic_unconstrained(M) {
   // Minimize (x-1)^2 + (y-2)^2 -> x=1, y=2.
@@ -95,10 +94,27 @@ function test_bounded(M) {
   assertTrue(M.Opti.bounded(0, x, 1) instanceof M.MX, "static bounded returns MX");
 }
 
+function test_conic(M) {
+  // optistack.py:test_conic -- Opti('conic') with a QP solver.
+  if (!M.has_conic("qrqp")) { console.log("    (skip -- qrqp not loaded)"); return; }
+  const opti = new M.Opti("conic");
+  const x = opti.variable(2);
+  opti.minimize(M.dot(x, x));
+  opti.subject_to(M.ge(x[0], 2));
+  opti.subject_to(M.ge(x[1], 3));
+  opti.solver("qrqp", { print_header: false, print_iter: false, print_info: false });
+  const sol = opti.solve();
+  assertArrayAlmostEqual(sol.value(x).nonzeros(), [2, 3], 8, "x*");
+  let msg = "";
+  try { new M.Opti("foo"); } catch (e) { msg = String(e.message || e); }
+  assertTrue(msg.includes("conic"), `Opti('foo') names the valid problem types (got "${msg.slice(0, 80)}")`);
+}
+
 runTests([
   ["test_basic_unconstrained",   test_basic_unconstrained],
   ["test_inequality_constraint", test_inequality_constraint],
   ["test_equality_constraint",   test_equality_constraint],
   ["test_variable_vector",       test_variable_vector],
   ["test_bounded",               test_bounded],
+  ["test_conic",                 test_conic],
 ]);

@@ -160,8 +160,8 @@ class MyCb extends Callback {
   // declares them as overridable virtuals.
   override get_n_in(): bigint { return 1n; }
   override get_n_out(): bigint { return 1n; }
-  override eval(arg: any[]): DM[] {
-    const x = arg[0] as DM;
+  override eval(arg: DM[]): DM[] {
+    const x: DM = arg[0];
     return [x];  // identity
   }
 }

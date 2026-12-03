@@ -42,8 +42,8 @@ expectType<SX>(times(sx, sy));
 expectType<SX>(minus(sx, sy));
 expectType<SX>(sin(sx));
 expectType<SX>(cos(sx));
-expectType<SX>(vertcat([sx, sy]));
-expectType<SX>(mtimes(sx, sy.T()));
+expectType<SX>(vertcat(sx, sy));
+expectType<SX>(mtimes(sx, sy.T));
 
 // ============================================================
 // SX-only DAG introspection

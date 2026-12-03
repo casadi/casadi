@@ -36,13 +36,13 @@ function test_SXbinary(M) {
   // Binary operations on SX scalars compute correctly via Function.
   const x = M.SX.sym("x");
   const y = M.SX.sym("y");
-  for (const [op, fn, ref] of [
+  for (const [op, fn, ref] of /** @type {Array<[string, (a: any, b?: any) => any, (a: number, b?: number) => number]>} */ ([
     ["plus",  (a, b) => M.plus(a, b),  (a, b) => a + b],
     ["minus", (a, b) => M.minus(a, b), (a, b) => a - b],
     ["times", (a, b) => M.times(a, b), (a, b) => a * b],
     ["rdivide", (a, b) => M.rdivide(a, b), (a, b) => a / b],
     ["power", (a, b) => M.power(a, b), (a, b) => Math.pow(a, b)],
-  ]) {
+  ])) {
     const f = M.Function("f_" + op, [x, y], [fn(x, y)]);
     const actual = Number(f(0.7, 0.3).nonzeros()[0]);
     const expected = ref(0.7, 0.3);
@@ -53,13 +53,13 @@ function test_SXbinary(M) {
 function test_SXunary(M) {
   // Common unary ops: sin, cos, exp, log, sqrt, fabs.
   const x = M.SX.sym("x");
-  for (const [op, fn, ref] of [
+  for (const [op, fn, ref] of /** @type {Array<[string, (a: any, b?: any) => any, (a: number, b?: number) => number]>} */ ([
     ["sin",  (a) => M.sin(a),  Math.sin],
     ["cos",  (a) => M.cos(a),  Math.cos],
     ["exp",  (a) => M.exp(a),  Math.exp],
     ["log",  (a) => M.log(a),  Math.log],
     ["sqrt", (a) => M.sqrt(a), Math.sqrt],
-  ]) {
+  ])) {
     const f = M.Function("f_" + op, [x], [fn(x)]);
     const actual = Number(f(0.7).nonzeros()[0]);
     assertAlmost(actual, ref(0.7), 10, `SX ${op}(0.7)`);
@@ -165,14 +165,10 @@ function test_SX_hessian(M) {
 }
 
 function test_SX_n_nodes(M) {
-  // n_nodes counts internal SX nodes for an expression.
-  if (typeof M.SX.sym("x").n_nodes !== "function") {
-    console.log("    (skip -- n_nodes not exposed)");
-    return;
-  }
+  // n_nodes counts the nodes of an expression: x, sq(x), 1 and the sum.
   const x = M.SX.sym("x");
   const e = M.plus(M.times(x, x), M.SX(1));
-  assertTrue(Number(e.n_nodes()) > 0, "n_nodes > 0");
+  assertEqual(M.n_nodes(e), 4, "n_nodes(x*x + 1)");
 }
 
 function test_SX_constpool(M) {
@@ -185,12 +181,12 @@ function test_SX_constpool(M) {
 function test_SX_logical(M) {
   // Logical ops on SX: lt, le, gt, ge, eq, ne.
   const x = M.SX.sym("x");
-  for (const [name, op, ref] of [
+  for (const [name, op, ref] of /** @type {Array<[string, (a: any, b: any) => any, (a: number, b: number) => number]>} */ ([
     ["lt", (a, b) => M.lt(a, b), (a, b) => (a < b) ? 1 : 0],
     ["le", (a, b) => M.le(a, b), (a, b) => (a <= b) ? 1 : 0],
     ["gt", (a, b) => M.gt(a, b), (a, b) => (a > b) ? 1 : 0],
     ["ge", (a, b) => M.ge(a, b), (a, b) => (a >= b) ? 1 : 0],
-  ]) {
+  ])) {
     const f = M.Function("f_" + name, [x], [op(x, M.SX(0))]);
     for (const v of [-1, 0, 1]) {
       assertAlmost(Number(f(v).nonzeros()[0]), ref(v, 0), 10, `${name}(${v}, 0)`);
@@ -199,15 +195,10 @@ function test_SX_logical(M) {
 }
 
 function test_SX_simplify(M) {
-  // simplify on a constant expression is a no-op identity.
-  if (typeof M.simplify !== "function") {
-    console.log("    (skip -- simplify not exposed)");
-    return;
-  }
   const x = M.SX.sym("x");
   const e = M.times(x, x);
   const s = M.simplify(e);
-  assertTrue(s != null, "simplify result non-null");
+  assertEqual(String(s), "sq(x)", "simplify(x*x)");
   // simplify should not break the function.
   const fe = M.Function("fe", [x], [e]);
   const fs = M.Function("fs", [x], [s]);

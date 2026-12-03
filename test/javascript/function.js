@@ -147,9 +147,9 @@ function test_cse(M) {
   const w  = M.minus(z, z2);
   const f1 = M.Function("f1", [x, y, p], [w], { cse: false });
   const f2 = M.Function("f2", [x, y, p], [w], { cse: true });
-  // f2 should have fewer instructions thanks to CSE.
-  assertTrue(Number(f2.n_instructions()) <= Number(f1.n_instructions()),
-             `cse:true should reduce n_instructions (cse=false: ${f1.n_instructions()}, cse=true: ${f2.n_instructions()})`);
+  // As in function.py: without CSE z-z2 is computed, with CSE it vanishes.
+  assertTrue(Number(f1.n_instructions()) > 3, `cse:false keeps z-z2 (${f1.n_instructions()})`);
+  assertTrue(Number(f2.n_instructions()) <= 3, `cse:true eliminates z-z2 (${f2.n_instructions()})`);
 }
 
 function test_is_a(M) {
@@ -176,11 +176,11 @@ function test_find_functions_basic(M) {
   const x = M.SX.sym("x");
   const g = M.Function("g", [x], [M.times(x, x)], { never_inline: true });
   const h = M.Function("h", [x], [g.call([x])[0]], { never_inline: true });
-  // h calls g, so find_functions on h should return [g].
+  // h calls g, so find_functions on h returns [g].
   const sub = h.find_functions();
   assertTrue(Array.isArray(sub), "find_functions returns list");
-  // Depending on the depth and never_inline behaviour, length is >= 0.
-  assertTrue(sub.length >= 0, "non-negative length");
+  assertEqual(sub.length, 1, "h calls one function");
+  assertEqual(sub[0].name(), "g", "the called function is g");
 }
 
 function test_dm_round_trip(M) {
@@ -192,15 +192,9 @@ function test_dm_round_trip(M) {
 }
 
 function test_simplify_basic(M) {
-  // simplify(expr): no-op simplification on a basic expression.  Just
-  // verifies the API is exposed and doesn't crash.
-  if (typeof M.simplify !== "function") {
-    console.log("    (skip -- simplify not exposed)");
-    return;
-  }
   const x = M.SX.sym("x");
-  const s = M.simplify(M.times(x, x));
-  assertTrue(s != null, "simplify result non-null");
+  assertEqual(String(M.simplify(M.plus(M.times(x, x), 0))), "sq(x)", "simplify(x*x + 0)");
+  assertEqual(String(M.simplify(M.minus(M.plus(x, x), x))), "x", "simplify(x + x - x)");
 }
 
 function test_n_instructions(M) {
@@ -272,23 +266,10 @@ function test_customIO(M) {
 }
 
 function test_unknown_options(M) {
-  // Option-validation behaviour: Python casadi raises on unknown
-  // options; wasm-js currently is lenient.  Track via assertEqual on
-  // SOME deterministic outcome so this test passes regardless and we
-  // remember to revisit.
+  // function.py: unknown options and options of the wrong type raise.
   const x = M.SX.sym("x");
-  let threw_fooo = false;
-  try { const f = M.Function("f", [x], [x], { fooo: false }); f(0); }
-  catch (e) { threw_fooo = true; }
-  // Document current behaviour (no assertion either way -- this test
-  // becomes a real check once option-validation lands for wasm-js).
-  console.log("    (info: unknown-option 'fooo' " +
-              (threw_fooo ? "throws" : "silently ignored") + ")");
-  let threw_ad = false;
-  try { const f = M.Function("f", [x], [x], { ad_weight: "foo" }); f(0); }
-  catch (e) { threw_ad = true; }
-  console.log("    (info: ad_weight='foo' " +
-              (threw_ad ? "throws" : "silently ignored") + ")");
+  assertThrows(() => M.Function("f", [x], [x], { fooo: false }), "unknown option 'fooo'");
+  assertThrows(() => M.Function("f", [x], [x], { ad_weight: "foo" }), "ad_weight='foo'");
 }
 
 function test_depends_on(M) {
@@ -366,20 +347,27 @@ function test_DM_arg(M) {
 }
 
 function test_default_arg(M) {
-  // Dict-style call (named arguments) -- baseline that doesn't depend
-  // on `default_in` option being honoured (wasm-js currently treats
-  // missing dict keys as DM(0), not as the default_in value, so omit
-  // the y key with default_in=2 yields 0 in the current build).
-  // Track the gap; the assertion checks the present and explicit args.
+  // function.py: default_in fills the inputs a dict call leaves out.
   const x = M.MX.sym("x");
   const y = M.MX.sym("y");
   const z = M.MX.sym("z");
   const f = M.Function("f", [x, y, z], [x, y, z],
-                       ["x", "y", "z"], ["a", "b", "c"]);
-  const ret = f({ x: 5, y: 7, z: 30 });
+                       ["x", "y", "z"], ["a", "b", "c"], { default_in: [1, 2, 3] });
+  const ret = f({ x: 5, z: 30 });
   checkArray(M, ret.a, [5],  10, "a=5");
-  checkArray(M, ret.b, [7],  10, "b=7");
+  checkArray(M, ret.b, [2],  10, "b=default 2");
   checkArray(M, ret.c, [30], 10, "c=30");
+}
+
+function test_dict_constructor(M) {
+  // Function(name, dict, names_in, names_out[, opts])
+  const x = M.SX.sym("x");
+  const f = M.Function("f", { x: x, y: M.times(x, x) }, ["x"], ["y"]);
+  assertEqual(f.name_in(0), "x", "input name");
+  assertEqual(f.name_out(0), "y", "output name");
+  checkArray(M, f.call([M.DM(3)])[0], [9], 12, "y = x^2");
+  const g = M.Function("g", { x: x, y: M.times(x, x) }, ["x"], ["y"], { default_in: [4] });
+  checkArray(M, g({}).y, [16], 12, "default_in through the dict constructor");
 }
 
 function test_call_returns_list(M) {
@@ -436,11 +424,14 @@ function test_name_in_out(M) {
 }
 
 function test_size_in_out(M) {
-  // size_in returns a (rows, cols) pair which wasm-js doesn't currently
-  // marshall (no `(int,int)` -> JS typemap).  Use the size1_in/size2_in
-  // / nnz_in accessors which return scalar casadi_int.
   const x = M.SX.sym("x", 3, 2);
   const f = M.Function("f", [x], [x]);
+  const si = f.size_in(0n), so = f.size_out(0n);
+  assertTrue(Array.isArray(si) && si.length === 2, "size_in returns a pair");
+  assertEqual(si[0], 3, "size_in rows");
+  assertEqual(si[1], 2, "size_in cols");
+  assertEqual(so[0], 3, "size_out rows");
+  assertEqual(so[1], 2, "size_out cols");
   assertEqual(f.size1_in(0n), 3n, "size1_in");
   assertEqual(f.size2_in(0n), 2n, "size2_in");
   assertEqual(f.nnz_in(0n),   6n, "nnz_in 3x2");
@@ -500,23 +491,12 @@ function test_expand_sx_from_mx(M) {
 }
 
 function test_copy_via_serialize(M) {
-  // Function.serialize → string and Function.deserialize round-trip.
-  // Currently fails in wasm-js with "memory access out of bounds";
-  // likely the underlying SerializingStream <-> string typemap chain
-  // is incomplete.  Document as a known gap.
+  // Function.serialize -> string and Function.deserialize round-trip.
   const x = M.SX.sym("x");
   const f = M.Function("f", [x], [M.times(x, x)]);
-  if (typeof f.serialize !== "function" || typeof M.Function.deserialize !== "function") {
-    console.log("    (skip -- serialize/deserialize not exposed)");
-    return;
-  }
-  try {
-    const blob = f.serialize();
-    const g = M.Function.deserialize(blob);
-    checkArray(M, g(4), [16], 10, "deserialized f(4)");
-  } catch (e) {
-    console.log("    (info: serialize round-trip fails -- " + e.message + ")");
-  }
+  const g = M.Function.deserialize(f.serialize());
+  assertEqual(g.name(), "f", "deserialized name");
+  checkArray(M, g(4), [16], 10, "deserialized f(4)");
 }
 
 // ----- ports relying on the checkfunction_light SX-vs-MX equivalence helper.
@@ -558,17 +538,18 @@ function test_sparsity_cast_input(M) {
 }
 
 function test_options_sanitize_basic(M) {
-  // function.py:test_options_sanitize -- the dotted-key flattening
-  // helper.  Use string values to avoid the GenericType-int marshalling
-  // surprise on the JS side (int 7 round-trips as bool true; tracked as
-  // a separate gap, not what this test is for).
-  const r1 = M.Options.sanitize({ "foo.bar.baz": "hello" });
-  assertTrue(r1 && r1.foo && r1.foo.bar, "structure built");
-  assertEqual(r1.foo.bar.baz, "hello", "deep value preserved");
-
-  const r2 = M.Options.sanitize({ "foo.baz": "a", "foo": { "bar": "b" } });
-  assertEqual(r2.foo.bar, "b", "merged.bar");
-  assertEqual(r2.foo.baz, "a", "merged.baz");
+  // function.py:test_options_sanitize -- dotted keys become nested dicts.
+  const canonical = (e) => (e && typeof e === "object")
+    ? Object.keys(e).sort().map((k) => [k, canonical(e[k])]) : e;
+  const cmp = (a, b, msg) => assertEqual(JSON.stringify(canonical(a)), JSON.stringify(canonical(b)), msg);
+  cmp(M.Options.sanitize({ foo: { bar: { "baz.goot": 7 } } }), { foo: { bar: { baz: { goot: 7 } } } }, "nested dotted key");
+  cmp(M.Options.sanitize({ "foo.baz": 1, foo: { bar: 9 } }), { foo: { bar: 9, baz: 1 } }, "merge, dotted first");
+  cmp(M.Options.sanitize({ "foo.baz.bar": 1, foo: { baz: { go: 8 } } }), { foo: { baz: { bar: 1, go: 8 } } }, "deep merge");
+  cmp(M.Options.sanitize({ foo: { bar: 9 }, "foo.baz": 1 }), { foo: { bar: 9, baz: 1 } }, "merge, dotted last");
+  cmp(M.Options.sanitize({ "foo.bar.baz": 1, "foo.bar.mat": 3, "foo.lib": 5, "foo.bar.qint.pad": 5,
+                           foo: { bar: { got: 9 } }, bar: { "abc.def": 7 } }),
+      { bar: { abc: { def: 7 } }, foo: { bar: { baz: 1, mat: 3, got: 9, qint: { pad: 5 } }, lib: 5 } }, "everything");
+  cmp(M.Options.sanitize({ "foo.bar.baz": "hello", "foo.on": true }), { foo: { bar: { baz: "hello" }, on: true } }, "strings and bools");
 }
 
 function test_jacobian_function(M) {
@@ -605,6 +586,7 @@ const tests = [
   ["test_eval_shapes_scalar_expansion", test_eval_shapes_scalar_expansion],
   ["test_DM_arg",                test_DM_arg],
   ["test_default_arg",           test_default_arg],
+  ["test_dict_constructor",      test_dict_constructor],
   ["test_call_returns_list",     test_call_returns_list],
   ["test_callable_unwrap_by_nout", test_callable_unwrap_by_nout],
   ["test_name",                  test_name],

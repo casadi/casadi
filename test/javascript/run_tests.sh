@@ -41,61 +41,23 @@ echo "==> node runtime test (test_runtime.cjs)"
 node "$HERE/test_runtime.cjs"
 echo
 
-echo "==> node mx.js (ports test/python/mx.py)"
-node "$HERE/mx.js"
-echo
+# Every test file, so that none can be left out by accident.  Modules
+# shared with other tests (_helpers.js, wasm_plugins.js) are not tests.
+failed=()
+for f in "$HERE"/*.js; do
+  name=$(basename "$f")
+  case "$name" in _*.js|wasm_plugins.js|tsc_stubs.js) continue ;; esac
+  echo "==> node $name"
+  node "$f" || failed+=("$name")
+  echo
+done
 
-echo "==> node sparsity.js (ports test/python/sparsity.py subset)"
-node "$HERE/sparsity.js"
-echo
+# casadi.d.ts against tsc: the bare declarations, the types/ fixtures,
+# and the .js suite above with --checkJs.
+echo "==> node tsc_stubs.js"
+node "$HERE/tsc_stubs.js" || failed+=("tsc_stubs.js")
 
-echo "==> node matrix.js (ports test/python/matrix.py subset)"
-node "$HERE/matrix.js"
-echo
-
-echo "==> node multiplication.js (ports test/python/multiplication.py subset)"
-node "$HERE/multiplication.js"
-echo
-
-echo "==> node ad.js (ports test/python/ad.py subset)"
-node "$HERE/ad.js"
-echo
-
-echo "==> node output_args.js (functions with output arguments, issue #4525)"
-node "$HERE/output_args.js"
-echo
-
-# Phase 0.2 audit: dispatch divergence cases.  Phase 3.1-3.4 land the
-# wasm-side `swig_can_<X>` probe wrappers + fuzzy coercion + arity
-# dispatch for default args; all 6 cases now pass.
-echo "==> node phase0_dispatch.js"
-node "$HERE/phase0_dispatch.js"
-echo
-
-# Phase 4.3: director / Callback subclass support (full end-to-end).
-echo "==> node director.js (Phase 4.3 directors)"
-node "$HERE/director.js"
-echo
-
-# Conic / qpsol across all loaded plugins (HiGHS, qrqp, ipqp, qpoases,
-# daqp, nlpsol).  Subset port of test/python/conic.py.
-echo "==> node conic.js (ports test/python/conic.py subset, multi-plugin)"
-node "$HERE/conic.js"
-echo
-
-# Linsol across all loaded plugins (qr, ldl, lsqr, symbolicqr, csparse,
-# lapacklu, lapackqr).  Subset port of test/python/linearsolver.py.
-echo "==> node linsol.js (ports test/python/linearsolver.py subset)"
-node "$HERE/linsol.js"
-echo
-
-# Rootfinder across all loaded plugins (newton, fast_newton, nlpsol,
-# kinsol).  Subset port of test/python/implicitfunction.py.
-echo "==> node rootfinder.js (ports test/python/implicitfunction.py subset)"
-node "$HERE/rootfinder.js"
-echo
-
-# SuperSCS is not built in the wasm job (WITH_SUPERSCS defaults OFF; its
-# sources still need the F77 hidden CHARACTER-length patch the vendored
-# qpOASES got).  Excluded from the suite until patched -- see
-# superscs_smoke.js for the intended SOCP smoke.
+if (( ${#failed[@]} )); then
+  echo "FAILED: ${failed[*]}"
+  exit 1
+fi
