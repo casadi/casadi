@@ -195,8 +195,7 @@ public static class callback_lazyconstraint_gurobi {
       }
     }
 
-    public override List<DM> eval(IEnumerable<DM> arg) {
-      var args = arg.ToList();
+    public override List<DM> eval(IReadOnlyList<DM> args) {
       // Extract solution data
       List<double> x_solution = args[0].nonzeros();  // Vector of all variable values
       double obj_val = (double)args[1];

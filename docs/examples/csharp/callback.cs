@@ -19,7 +19,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using CasADi;
 
 public static class callback {
@@ -44,8 +43,8 @@ public static class callback {
     }
 
     // Evaluate numerically
-    public override List<DM> eval(IEnumerable<DM> arg) {
-      DM x = arg.First();
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
+      DM x = arg[0];
       DM f = ca.sin(d * x);
       return new List<DM> { f };
     }
@@ -73,8 +72,8 @@ public static class callback {
     }
 
     // Evaluate numerically
-    public override List<DM> eval(IEnumerable<DM> arg) {
-      List<DM> v = ca.vertsplit(arg.First());
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
+      List<DM> v = ca.vertsplit(arg[0]);
       DM a = v[0], b = v[1], c = v[2], d = v[3];
       DM ret = ca.vertcat(ca.sin(c) * d + ca.pow(d, 2), 2 * a + c, ca.pow(b, 2) + 5 * c);
       return new List<DM> { ret };
@@ -118,8 +117,7 @@ public static class callback {
       }
 
       // Evaluate numerically
-      public override List<DM> eval(IEnumerable<DM> arg) {
-        var args = arg.ToList();
+      public override List<DM> eval(IReadOnlyList<DM> args) {
         List<DM> v = ca.vertsplit(args[0]);
         DM a = v[0], b = v[1], c = v[2], d = v[3];
         List<DM> s = ca.vertsplit(args[2]);
@@ -148,7 +146,7 @@ public static class callback {
       }
     }
 
-    public override Function get_forward(long nfwd, string name, IEnumerable<string> inames, IEnumerable<string> onames,
+    public override Function get_forward(long nfwd, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames,
         IDictionary<string, object> opts) {
       // You are required to keep a reference alive to the returned Callback object
       fwd_callback = new ForwardFun(name);
@@ -195,8 +193,7 @@ public static class callback {
       }
 
       // Evaluate numerically
-      public override List<DM> eval(IEnumerable<DM> arg) {
-        var args = arg.ToList();
+      public override List<DM> eval(IReadOnlyList<DM> args) {
         List<DM> v = ca.vertsplit(args[0]);
         DM a = v[0], b = v[1], c = v[2], d = v[3];
         List<DM> s = ca.vertsplit(args[2]);
@@ -229,7 +226,7 @@ public static class callback {
       }
     }
 
-    public override Function get_reverse(long nadj, string name, IEnumerable<string> inames, IEnumerable<string> onames,
+    public override Function get_reverse(long nadj, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames,
         IDictionary<string, object> opts) {
       // You are required to keep a reference alive to the returned Callback object
       rev_callback = new ReverseFun(name);
@@ -269,8 +266,8 @@ public static class callback {
       }
 
       // Evaluate numerically
-      public override List<DM> eval(IEnumerable<DM> arg) {
-        List<DM> v = ca.vertsplit(arg.First());
+      public override List<DM> eval(IReadOnlyList<DM> arg) {
+        List<DM> v = ca.vertsplit(arg[0]);
         DM b = v[1], c = v[2], d = v[3];
         DM ret = ca.DM(3, 4);
         ret[0, 2] = d * ca.cos(c);
@@ -283,7 +280,7 @@ public static class callback {
       }
     }
 
-    public override Function get_jacobian(string name, IEnumerable<string> inames, IEnumerable<string> onames,
+    public override Function get_jacobian(string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames,
         IDictionary<string, object> opts) {
       // You are required to keep a reference alive to the returned Callback object
       jac_callback = new JacFun(name);
