@@ -79,7 +79,6 @@ export type DMVectorDict = Record<string, DM[]>;
 export type MXVectorDict = Record<string, MX[]>;
 export type SXVectorDict = Record<string, SX[]>;
 export type IM           = any;  // casadi::Matrix<casadi_int>: no JS-side class today
-export type casadi_index = [bigint, bigint];
 export type native_DM    = Float64Array;
 // Serialization + internal-impl classes -- not exposed to JS.
 export type SerializingStream    = any;

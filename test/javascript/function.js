@@ -428,10 +428,8 @@ function test_size_in_out(M) {
   const f = M.Function("f", [x], [x]);
   const si = f.size_in(0n), so = f.size_out(0n);
   assertTrue(Array.isArray(si) && si.length === 2, "size_in returns a pair");
-  assertEqual(si[0], 3, "size_in rows");
-  assertEqual(si[1], 2, "size_in cols");
-  assertEqual(so[0], 3, "size_out rows");
-  assertEqual(so[1], 2, "size_out cols");
+  assertTrue(si[0] === 3n && si[1] === 2n, `size_in is [3n, 2n] (got [${si}])`);
+  assertTrue(so[0] === 3n && so[1] === 2n, `size_out is [3n, 2n] (got [${so}])`);
   assertEqual(f.size1_in(0n), 3n, "size1_in");
   assertEqual(f.size2_in(0n), 2n, "size2_in");
   assertEqual(f.nnz_in(0n),   6n, "nnz_in 3x2");
@@ -539,16 +537,18 @@ function test_sparsity_cast_input(M) {
 
 function test_options_sanitize_basic(M) {
   // function.py:test_options_sanitize -- dotted keys become nested dicts.
+  // Integers come back as BigInt, like every casadi_int.
   const canonical = (e) => (e && typeof e === "object")
     ? Object.keys(e).sort().map((k) => [k, canonical(e[k])]) : e;
-  const cmp = (a, b, msg) => assertEqual(JSON.stringify(canonical(a)), JSON.stringify(canonical(b)), msg);
-  cmp(M.Options.sanitize({ foo: { bar: { "baz.goot": 7 } } }), { foo: { bar: { baz: { goot: 7 } } } }, "nested dotted key");
-  cmp(M.Options.sanitize({ "foo.baz": 1, foo: { bar: 9 } }), { foo: { bar: 9, baz: 1 } }, "merge, dotted first");
-  cmp(M.Options.sanitize({ "foo.baz.bar": 1, foo: { baz: { go: 8 } } }), { foo: { baz: { bar: 1, go: 8 } } }, "deep merge");
-  cmp(M.Options.sanitize({ foo: { bar: 9 }, "foo.baz": 1 }), { foo: { bar: 9, baz: 1 } }, "merge, dotted last");
+  const str = (e) => JSON.stringify(canonical(e), (k, v) => typeof v === "bigint" ? `${v}n` : v);
+  const cmp = (a, b, msg) => assertEqual(str(a), str(b), msg);
+  cmp(M.Options.sanitize({ foo: { bar: { "baz.goot": 7 } } }), { foo: { bar: { baz: { goot: 7n } } } }, "nested dotted key");
+  cmp(M.Options.sanitize({ "foo.baz": 1, foo: { bar: 9 } }), { foo: { bar: 9n, baz: 1n } }, "merge, dotted first");
+  cmp(M.Options.sanitize({ "foo.baz.bar": 1, foo: { baz: { go: 8 } } }), { foo: { baz: { bar: 1n, go: 8n } } }, "deep merge");
+  cmp(M.Options.sanitize({ foo: { bar: 9 }, "foo.baz": 1 }), { foo: { bar: 9n, baz: 1n } }, "merge, dotted last");
   cmp(M.Options.sanitize({ "foo.bar.baz": 1, "foo.bar.mat": 3, "foo.lib": 5, "foo.bar.qint.pad": 5,
                            foo: { bar: { got: 9 } }, bar: { "abc.def": 7 } }),
-      { bar: { abc: { def: 7 } }, foo: { bar: { baz: 1, mat: 3, got: 9, qint: { pad: 5 } }, lib: 5 } }, "everything");
+      { bar: { abc: { def: 7n } }, foo: { bar: { baz: 1n, mat: 3n, got: 9n, qint: { pad: 5n } }, lib: 5n } }, "everything");
   cmp(M.Options.sanitize({ "foo.bar.baz": "hello", "foo.on": true }), { foo: { bar: { baz: "hello" }, on: true } }, "strings and bools");
 }
 

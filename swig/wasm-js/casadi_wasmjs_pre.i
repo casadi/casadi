@@ -16,8 +16,9 @@
     emscripten::val __r = emscripten::val::take_ownership($input);
     EM_VAL __h = __r.release_ownership();
     void *__p = 0;
-    (void)SWIG_WASMJS_ConvertPtr(__h, &__p, 0, 0);
-    $result = __p ? *static_cast< xType *>(__p) : xType();
+    if (!SWIG_IsOK(SWIG_WASMJS_ConvertPtr(__h, &__p, $descriptor(xType *), 0)) || !__p)
+      %dirout_fail(SWIG_TypeError, #xType);
+    $result = *static_cast< xType *>(__p);
   }
 }
 %enddef
@@ -40,14 +41,16 @@
 %typemap(directorout, noblock=1) std::vector< xElemType > {
   {
     emscripten::val __r = emscripten::val::take_ownership($input);
+    if (!__r.isArray()) %dirout_fail(SWIG_TypeError, "std::vector< " #xElemType " >");
     std::vector< xElemType > __v;
     size_t __n = __r["length"].as<size_t>();
     for (size_t __i = 0; __i < __n; ++__i) {
       emscripten::val __it = __r[__i];
       EM_VAL __h = __it.release_ownership();
       void *__p = 0;
-      (void)SWIG_WASMJS_ConvertPtr(__h, &__p, 0, 0);
-      if (__p) __v.push_back(*static_cast< xElemType *>(__p));
+      if (!SWIG_IsOK(SWIG_WASMJS_ConvertPtr(__h, &__p, $descriptor(xElemType *), 0)) || !__p)
+        %dirout_fail(SWIG_TypeError, "std::vector< " #xElemType " >");
+      __v.push_back(*static_cast< xElemType *>(__p));
     }
     $result = __v;
   }

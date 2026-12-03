@@ -90,7 +90,7 @@ const create = require(modulePath);
     if (Object.keys(s).length === 0) throw new Error("stats empty");
     if (typeof s.return_status !== "string") throw new Error("return_status not string");
     if (typeof s.success !== "boolean") throw new Error("success not boolean");
-    if (typeof s.iter_count !== "number") throw new Error("iter_count not number");
+    if (typeof s.iter_count !== "bigint") throw new Error("iter_count not bigint (casadi_int)");
     console.log("ok -- Function.stats() returns native JS object with typed primitive values");
     pass++;
   } catch (e) {

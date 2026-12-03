@@ -74,12 +74,30 @@ function test_director_eval_override(M) {
   assertAlmost(F(M.DM(5)).nonzeros()[0], 30, 8, "3*cb(5) should be 30");
 }
 
+function test_director_bad_result(M) {
+  // A result that does not convert (a non-list, a list with a non-DM) is
+  // an error naming the override -- not silently dropped elements.
+  for (const ret of ["not a list", [M.DM(1), 5]]) {
+    class BadCB extends M.Callback {
+      constructor() { super(); this.construct("BadCB", {}); }
+      get_n_in() { return 1n; }
+      get_n_out() { return 1n; }
+      eval(arg) { return ret; }
+    }
+    let msg = "";
+    try { new BadCB().call([M.DM(1)]); } catch (e) { msg = String(e.message || e); }
+    if (!msg.includes("override of 'eval'") || !msg.includes("type mismatch"))
+      throw new Error(`eval returning ${typeof ret === "string" ? ret : "[DM, 5]"}: got "${msg.slice(0, 120)}"`);
+  }
+}
+
 // ----- driver -----
 
 const tests = [
   ["test_director_construct",     test_director_construct],
   ["test_director_is_null",       test_director_is_null],
   ["test_director_eval_override", test_director_eval_override],
+  ["test_director_bad_result",    test_director_bad_result],
 ];
 
 (async () => {
