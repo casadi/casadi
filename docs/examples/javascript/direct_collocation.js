@@ -22,7 +22,7 @@
 // Direct collocation transcription of a Van der Pol OCP, building the
 // collocation coefficients by hand (no integrator plugin) -> fully portable.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * numpy poly1d/polyder/polyint are replaced by small array-based helpers.
 //   * ca.collocation_points(d, ...) returns a plain JS number[] here.
 //   * matplotlib output is dropped; we log the optimum instead.

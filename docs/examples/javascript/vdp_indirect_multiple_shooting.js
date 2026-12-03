@@ -24,16 +24,7 @@
 // augmented (state, costate) ODE so all shooting gaps close and the
 // state/costate boundary conditions hold.
 //
-// JS notes (see README.md):
-//   * The Python "cvodes" integrator aborts the wasm runtime; we substitute
-//     "rk". Because each shooting interval is short (tf/num_nodes = 0.5s),
-//     explicit RK integrates the augmented ODE stably here.
-//   * The root-finding problem uses the "nlpsol"/"ipopt" plugin exactly as
-//     the Python original (its globalization is needed; the plain "newton"
-//     root-finder lands on spurious roots, and "kinsol" aborts the runtime).
-//   * For the trajectory plot the Python code re-integrates the full 10s in
-//     one shot; under explicit RK that blows up on the unstable costate ODE,
-//     so we instead re-integrate per shooting interval (each stable).
+// JS notes:
 //   * matplotlib output is dropped; we log the optimum instead.
 
 async function example(ca, log) {
@@ -65,12 +56,12 @@ async function example(ca, log) {
 
   // H is convex quadratic in u: H = u*u + p*u + q; extract p
   let p = ca.gradient(H, u);
-  p = ca.substitute(p, u, ca.SX(0));
+  p = ca.substitute(p, u, 0);
 
   // Unconstrained minimizer u = -p/2, clipped to [-0.75, 1.0]
   let u_opt = ca.times(-0.5, p);
-  u_opt = ca.fmin(u_opt, ca.SX(1.0));
-  u_opt = ca.fmax(u_opt, ca.SX(-0.75));
+  u_opt = ca.fmin(u_opt, 1.0);
+  u_opt = ca.fmax(u_opt, -0.75);
   log("optimal control: " + u_opt.str());
 
   // Augment f with ldot and substitute the optimal control
@@ -88,28 +79,26 @@ async function example(ca, log) {
   const tf = 10.0;          // end time
   const num_nodes = 20;     // shooting nodes
 
-  // Integrator over one interval -- "rk" stands in for "cvodes"
-  const I = ca.integrator("I", "rk", dae, 0, tf / num_nodes, { number_of_finite_elements: 50 });
+  // Create an integrator (CVodes)
+  const iopts = { abstol: 1e-8, reltol: 1e-8 };
+  const I = ca.integrator("I", "cvodes", dae, 0, tf / num_nodes, iopts);
 
-  // States at each shooting node (4 x (num_nodes+1))
+  // Variables for the states at each shooting node
   const X = ca.MX.sym("X", nX, num_nodes + 1);
-  const Xc = ca.horzsplit(X); // columns X[:,k]
 
-  // Root finding problem
+  // Formulate the root finding problem
   const G = [];
-  // states fixed, costates free at initial time
-  G.push(ca.minus(ca.vcat(ca.vertsplit(Xc[0]).slice(0, 2)), ca.MX([0, 1])));
+  G.push(ca.minus(X[":2,0"], ca.vertcat(0, 1)));  // states fixed, costates free at initial time
   for (let k = 0; k < num_nodes; k++) {
-    const XF = I.call({ x0: Xc[k] })["xf"];
-    G.push(ca.minus(XF, Xc[k + 1]));
+    const XF = I({ x0: X[`:,${k}`] }).xf;
+    G.push(ca.minus(XF, X[`:,${k + 1}`]));
   }
-  // costates fixed, states free at final time
-  G.push(ca.minus(ca.vcat(ca.vertsplit(Xc[num_nodes]).slice(2, 4)), ca.MX([0, 0])));
+  G.push(ca.minus(X[`2:,${num_nodes}`], ca.vertcat(0, 0)));  // costates fixed, states free at final time
 
-  // Root-finding problem (vectorize X)
-  const rfp = ca.Function("rfp", [ca.vec(X)], [ca.vcat(G)]);
+  const rfp = { x: ca.vec(X), g: ca.vcat(G) };
 
-  // Solver: "nlpsol"/"ipopt" exactly as in the Python original
+  // Root-finding solver (nlpsol; "newton" and "kinsol" are the alternatives
+  // the Python original lists)
   const solver = ca.rootfinder("solver", "nlpsol", rfp, {
     nlpsol: "ipopt",
     nlpsol_options: {
@@ -119,24 +108,20 @@ async function example(ca, log) {
     },
   });
 
-  // Solve
-  const X_sol = solver(ca.DM.zeros(nX * (num_nodes + 1)));
-  log("node-state solution (4 x " + (num_nodes + 1) + "):");
+  // Solve the problem
+  const X_sol = solver({ x0: 0 }).x;
   log("X_sol = " + X_sol);
 
-  // Visualize per-node (each 0.5s interval is stable under explicit RK; a
-  // single 10s re-integration would blow up on the unstable costate ODE).
-  const per = 5; // sub-samples per shooting interval
-  const tgrid_node = [];
-  for (let i = 0; i <= per; i++) tgrid_node.push((tf / num_nodes) * i / per);
-  const vis = ca.integrator("vis", "rk", dae, 0, tgrid_node, { number_of_finite_elements: 20 });
-  const segs = [];
-  for (let k = 0; k < num_nodes; k++) {
-    const xk = X_sol[`${k * nX}:${(k + 1) * nX}`];        // node k costate/state
-    segs.push(vis.call({ x0: xk })["xf"][":,:" + per]);   // first `per` sub-samples
-  }
-  const sol = ca.hcat(segs);   // 4 x (num_nodes*per)
-  const u_traj = u_fcn(sol);   // columnwise evaluation, as in the Python original
+  // Time grid for visualization
+  const tgrid = [];
+  for (let i = 0; i < 100; i++) tgrid.push(tf * i / 99);
+
+  // Simulator to get optimal state and control trajectories
+  const simulator = ca.integrator("simulator", "cvodes", dae, 0, tgrid);
+  const sol = simulator({ x0: X_sol["0:4"] }).xf;
+
+  // Calculate the optimal control
+  const u_traj = u_fcn(sol);
 
   log("-----");
   log("x trajectory = " + sol["0,:"]);

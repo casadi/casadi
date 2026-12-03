@@ -21,13 +21,8 @@
 //
 // Build a fixed-step implicit Runge-Kutta integrator by hand: a collocation
 // system solved with a rootfinder, iterated over finite elements, then
-// forward/adjoint directional derivatives via Function.factory.
-//
-// JS notes (see README.md):
-//   * The Python example also builds a 'cvodes' reference integrator and runs
-//     the same sensitivity checks on it.  cvodes is not in the wasm build, so
-//     we keep only the hand-built IRK integrator.
-//   * The rootfinder uses 'newton' (kinsol is not available in wasm).
+// forward/adjoint directional derivatives via Function.factory, checked
+// against a cvodes reference integrator.
 
 async function example(ca, log) {
   // End time
@@ -40,13 +35,13 @@ async function example(ca, log) {
   // Declare variables
   const x = ca.SX.sym("x", nx);  // state
   const p = ca.SX.sym("u", np);  // control
-  const [xa, xb] = ca.vertsplit(x); // x[0], x[1]
 
   // ODE right hand side
   const ode = ca.vertcat(
-    ca.plus(ca.minus(ca.times(ca.minus(1, ca.times(xb, xb)), xa), xb), p),
-    xa,
-    ca.plus(ca.plus(ca.times(xa, xa), ca.times(xb, xb)), ca.times(p, p)));
+    ca.plus(ca.minus(ca.times(ca.minus(1, ca.times(x[1], x[1])), x[0]), x[1]), p),
+    x[0],
+    ca.plus(ca.plus(ca.times(x[0], x[0]), ca.times(x[1], x[1])), ca.times(p, p)));
+  const dae = { x: x, p: p, ode: ode };
   const f = ca.Function("f", [x, p], [ode]);
 
   // Number of finite elements
@@ -120,32 +115,39 @@ async function example(ca, log) {
   let Xacc = X0;
   for (let i = 0; i < n; i++) Xacc = F(Xacc, Pm);
 
-  // Fixed-step integrator (as a plain Function over x0, p -> xf)
-  const irk = ca.Function("irk_integrator", [X0, Pm], [Xacc], ["x0", "p"], ["xf"]);
+  // Fixed-step integrator
+  const irk_integrator = ca.Function("irk_integrator", { x0: X0, p: Pm, xf: Xacc },
+                                     ca.integrator_in(), ca.integrator_out());
+
+  // Create a conventional integrator for reference
+  const ref_integrator = ca.integrator("ref_integrator", "cvodes", dae, 0, tf);
 
   // Test values
   const x0_val = ca.DM([0, 1, 0]);
-  const p_val = ca.DM(0.2);
+  const p_val = 0.2;
 
-  log("-------");
-  log("Testing " + irk.name());
-  log("-------");
+  // Make sure that both integrators give consistent results
+  for (const F of [irk_integrator, ref_integrator]) {
+    log("-------");
+    log("Testing " + F.name());
+    log("-------");
 
-  // Forward and reverse directional derivatives
-  const dF = irk.factory("dF",
-    ["x0", "p", "fwd:x0", "fwd:p", "adj:xf"],
-    ["xf", "fwd:xf", "adj:x0", "adj:p"]);
+    // Generate a new function that calculates forward and reverse directional derivatives
+    const dF = F.factory("dF",
+      ["x0", "p", "fwd:x0", "fwd:p", "adj:xf"],
+      ["xf", "fwd:xf", "adj:x0", "adj:p"]);
 
-  const res = dF.call({
-    x0: x0_val, p: p_val,
-    fwd_x0: ca.DM([1, 0, 0]), fwd_p: ca.DM(1),
-    adj_xf: ca.DM([0, 0, 1]),
-  });
+    const res = dF({
+      x0: x0_val, p: p_val,
+      fwd_x0: ca.DM([1, 0, 0]), fwd_p: 1,  // forward: seed p and x0[0]
+      adj_xf: ca.DM([0, 0, 1]),            // adjoint: seed xf[2]
+    });
 
-  log("xf = " + res["xf"]);
-  log("d(xf)/d(p)+d(xf)/d(x0[0]) = " + res["fwd_xf"]);
-  log("d(xf[2])/d(x0) = " + res["adj_x0"]);
-  log("d(xf[2])/d(p) = " + res["adj_p"]);
+    log("xf = " + res.xf);
+    log("d(xf)/d(p)+d(xf)/d(x0[0]) = " + res.fwd_xf);
+    log("d(xf[2])/d(x0) = " + res.adj_x0);
+    log("d(xf[2])/d(p) = " + res.adj_p);
+  }
 }
 
 if (typeof require !== "undefined" && typeof module !== "undefined" && require.main === module) {

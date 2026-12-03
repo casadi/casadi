@@ -22,7 +22,7 @@
 // Demonstrates how the algorithm of an SX Function can be accessed and
 // its atomic operations traversed, re-evaluating it by hand.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * Opcode enums (ca.Operation.OP_*) and instruction_id() are both
 //     bigint, so compare them directly with `===`.
 //   * instruction_output(k) / instruction_input(k) return number[].
@@ -34,7 +34,7 @@ async function example(ca, log) {
   // Create a function
   const a = ca.SX.sym("a");
   const b = ca.SX.sym("b", 2);
-  const f = ca.Function("f", [a, b], [ca.plus(ca.times(ca.SX(2), a), b)], ["a", "b"], ["r"]);
+  const f = ca.Function("f", [a, b], [ca.plus(ca.times(2, a), b)], ["a", "b"], ["r"]);
 
   // Input / output values of matching dimensions
   const input_val = [[2.0], [3.0, 4.0]];

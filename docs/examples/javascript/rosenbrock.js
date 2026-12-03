@@ -24,16 +24,16 @@
 //   minimize     x^2 + 100*z^2
 //   subject to   z + (1-x)^2 - y == 0
 //
-// CasADi-in-JS notes (see README.md for the full list):
+// CasADi-in-JS notes:
 //   * No operator overloading.  Use free-function forms:
-//       x*x   -> ca.times(x, x)        1 - x -> ca.minus(ca.SX(1), x)
-//       a + b -> ca.plus(a, b)         x**2  -> ca.power(x, ca.SX(2))
-//     Number literals in binary ops must be wrapped explicitly
-//     (ca.SX/ca.MX/ca.DM) -- there is no Python-style __radd__ coercion.
+//       x*x   -> ca.times(x, x)        1 - x -> ca.minus(1, x)
+//       a + b -> ca.plus(a, b)         x**2  -> ca.power(x, 2)
+//     Plain numbers (and arrays of numbers) are accepted wherever a matrix
+//     is expected.
 //   * Concat: ca.vertcat(x, y, z) is variadic; ca.vcat([x, y, z]) takes
-//     a list.  (Bare ca.vertcat([x, y, z]) is a 1-arg list call.)
-//   * Solver IO are name-keyed objects (x0/lbg/ubg... -> x/f/g/...),
-//     same as Python dicts.
+//     a list.
+//   * Functions are callable, with name-keyed objects for solver IO
+//     (x0/lbg/ubg... -> x/f/g/...), same as Python dicts.
 //   * Print casadi values via string concat: "x = " + dm (toString).
 //     Pull a scalar into JS with Number(dm); element/slice access uses
 //     Python-style indexing: x[0], x["1:3"], x["0::2"], x["0,:"].
@@ -49,20 +49,18 @@ async function example(ca, log) {
   const z = ca.SX.sym("z");
 
   // Formulate the NLP
-  const one = ca.SX(1), c100 = ca.SX(100);
-  const f = ca.plus(ca.times(x, x), ca.times(c100, ca.times(z, z)));
-  const oneMinusX = ca.minus(one, x);
-  const g = ca.minus(ca.plus(z, ca.times(oneMinusX, oneMinusX)), y);
+  const f = ca.plus(ca.power(x, 2), ca.times(100, ca.power(z, 2)));
+  const g = ca.minus(ca.plus(z, ca.power(ca.minus(1, x), 2)), y);
   const nlp = { x: ca.vertcat(x, y, z), f: f, g: g };
 
   // Create an NLP solver
   const solver = ca.nlpsol("solver", "ipopt", nlp);
 
   // Solve the Rosenbrock problem
-  const res = solver.call({
-    x0:  ca.DM([2.5, 3.0, 0.75]),
-    ubg: ca.DM(0),
-    lbg: ca.DM(0),
+  const res = solver({
+    x0:  [2.5, 3.0, 0.75],
+    ubg: 0,
+    lbg: 0,
   });
 
   // Print solution

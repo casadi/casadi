@@ -82,6 +82,7 @@ function test_director_bad_result(M) {
       constructor() { super(); this.construct("BadCB", {}); }
       get_n_in() { return 1n; }
       get_n_out() { return 1n; }
+      // @ts-expect-error -- deliberately returns the wrong type
       eval(arg) { return ret; }
     }
     let msg = "";

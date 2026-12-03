@@ -23,7 +23,7 @@
 // Pol problem. The Python original is pure numpy (no casadi symbolics); this
 // port keeps it as plain JS array math.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * numpy meshgrid/linspace become flat Float64Array grids.
 //   * matplotlib output is dropped; we log the optimal cost and trajectory.
 

@@ -21,7 +21,7 @@
 //
 // Solve a tiny NLP and generate self-contained C code for its functions.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * The Python example JIT-compiles the NLP and reloads it as an
 //     external() shared library.  The wasm build ships no C compiler, so
 //     we cannot compile+load.  Instead we show the portable half: emit the
@@ -39,7 +39,7 @@ async function example(ca, log) {
   const solver = ca.nlpsol("solver", "ipopt", nlp);
 
   // Solve the NLP
-  const res = solver.call({ lbx: ca.DM(-Infinity), ubx: ca.DM(Infinity), lbg: ca.DM(0), ubg: ca.DM(0), x0: ca.DM(0) });
+  const res = solver.call({ lbx: -Infinity, ubx: Infinity, lbg: 0, ubg: 0, x0: 0 });
 
   log("-----");
   log("objective at solution = " + res["f"]);

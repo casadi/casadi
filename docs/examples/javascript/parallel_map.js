@@ -22,7 +22,7 @@
 // Evaluate a function over many inputs, comparing a hand-written vertcat
 // of N calls against Function.map(N).
 //
-// JS notes (see README.md):
+// JS notes:
 //   * The Python example also tries f.map(N, "openmp"); the wasm build is
 //     single-threaded, so we use only the default (serial) map and note it.
 //   * The expensive function uses 2000 nested sin() here (vs 100000) to keep
@@ -45,8 +45,7 @@ async function example(ca, log) {
 
   // Evaluate serially, the old-fashioned way (vertcat of N scalar calls)
   const X = ca.MX.sym("x", N);
-  const [...Xs] = ca.vertsplit(X);
-  const Y = ca.vcat(Xs.map((xk) => f0(xk)));
+  const Y = ca.vcat(Array.from({ length: N }, (_, k) => f0(X[k])));
   const fNaiveParallel = ca.Function("fParallel", [X], [Y]);
 
   log("evaluating naive parallel function...");
