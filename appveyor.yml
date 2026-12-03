@@ -39,4 +39,4 @@ build_script:
   - set generator="-GVisual Studio %vsver% %vsyear%%arch%"
   - echo %generator%
   - cmake "-GVisual Studio %vsver% %vsyear%%arch%" -H. -B_builds
-  - cmake --build _builds
+  - cmake --build _builds --config %CONFIGURATION%
