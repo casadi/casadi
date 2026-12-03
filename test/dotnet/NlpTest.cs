@@ -540,7 +540,7 @@ public class NlpTest : CasadiTestCase {
       construct(name, d("enable_fd", true));
     }
 
-    public override List<DM> eval(IEnumerable<DM> argin) => throw new Exception("KeyboardInterrupt");
+    public override List<DM> eval(IReadOnlyList<DM> argin) => throw new Exception("KeyboardInterrupt");
   }
 
 
@@ -1412,7 +1412,7 @@ public class NlpTest : CasadiTestCase {
       return ca.Sparsity(0, 0);
     }
 
-    public override List<DM> eval(IEnumerable<DM> arg) {
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
       foo.Add(arg.ToList());
       return new List<DM> { ca.DM(0.0) };
     }
