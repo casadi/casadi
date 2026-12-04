@@ -36,12 +36,6 @@ public static class propagating_sparsity {
   }
 
   public static void Main() {
-    // BINDING GAP: bit-vector (bvec_t) propagation f(arg, res) / f.rev(arg, res) is not wrapped in the C# binding (as in Java)
-    Console.WriteLine("SKIP: not wrapped in the C# binding (as in Java): no forward/reverse bit-vector (bvec_t) dependency propagation on Function");
-  }
-
-  // The example proper, to be called from Main once the propagation calls below exist
-  static void run() {
     // Test both SX and MX
     for (int test = 0; test < 2; ++test) {
 
@@ -78,7 +72,7 @@ public static class propagating_sparsity {
       f_out[0] = 0;
 
       // Propagate dependencies
-      // BINDING GAP (not wrapped in the C# binding, as in Java): should read  f.sp_forward([f_in], [f_out]);
+      f.sp_forward([f_in], [f_out]);
 
       // Print the result
       print_binary(f_out[0]);
@@ -98,7 +92,7 @@ public static class propagating_sparsity {
       f_in[2] = 0;
 
       // Propagate dependencies
-      // BINDING GAP (not wrapped in the C# binding, as in Java): should read  f.sp_reverse([f_in], [f_out]);
+      f.sp_reverse([f_in], [f_out]);
 
       // Print the result
       print_binary(f_in[0]);

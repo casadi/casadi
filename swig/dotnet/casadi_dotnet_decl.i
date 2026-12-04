@@ -596,6 +596,87 @@ namespace casadi {
 %dotnet_buffers(const double** arg, const std::vector<casadi_int>& sizes_arg, "System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<double>>")
 %dotnet_buffers(double** res, const std::vector<casadi_int>& sizes_res, "System.Collections.Generic.IReadOnlyList<System.Memory<double>>")
 
+// Bit-vector dependency propagation (C++'s f(arg, res) and f.rev(arg, res) on bvec_t): each bit of
+// a ulong is one direction, 64 at once; f.sp_forward(arg, res) and f.sp_reverse(arg, res) work on
+// one ulong[] per input/output (null: not propagated), in place as in C++
+%feature("dotnet:internal") casadi::Function::swig_sp_forward;
+%feature("dotnet:internal") casadi::Function::swig_sp_reverse;
+%extend casadi::Function {
+  std::vector< std::vector<casadi_int> > swig_sp_forward(const std::vector< std::vector<casadi_int> >& arg) const {
+    casadi_assert(arg.size()==$self->n_in(), "sp_forward: expected " + casadi::str($self->n_in()) + " inputs, got " + casadi::str(arg.size()));
+    std::vector< std::vector<casadi::bvec_t> > a(arg.size()), r($self->n_out());
+    std::vector<const casadi::bvec_t*> ap(arg.size(), 0);
+    std::vector<casadi::bvec_t*> rp(r.size(), 0);
+    for (casadi_int i=0; i<$self->n_in(); ++i) {
+      if (arg[i].empty() && $self->nnz_in(i)>0) continue;
+      casadi_assert(arg[i].size()==$self->nnz_in(i), "sp_forward: input " + casadi::str(i) + " has "
+        + casadi::str($self->nnz_in(i)) + " nonzeros, got " + casadi::str(arg[i].size()) + " seeds");
+      a[i].assign(arg[i].begin(), arg[i].end());
+      ap[i] = casadi::get_ptr(a[i]);
+    }
+    for (casadi_int i=0; i<$self->n_out(); ++i) {
+      r[i].assign($self->nnz_out(i), 0);
+      rp[i] = casadi::get_ptr(r[i]);
+    }
+    (*$self)(ap, rp);
+    std::vector< std::vector<casadi_int> > ret(r.size());
+    for (size_t i=0; i<r.size(); ++i) ret[i].assign(r[i].begin(), r[i].end());
+    return ret;
+  }
+  std::vector< std::vector<casadi_int> > swig_sp_reverse(const std::vector< std::vector<casadi_int> >& arg,
+                                                         const std::vector< std::vector<casadi_int> >& res) const {
+    casadi_assert(arg.size()==$self->n_in(), "sp_reverse: expected " + casadi::str($self->n_in()) + " inputs, got " + casadi::str(arg.size()));
+    casadi_assert(res.size()==$self->n_out(), "sp_reverse: expected " + casadi::str($self->n_out()) + " outputs, got " + casadi::str(res.size()));
+    std::vector< std::vector<casadi::bvec_t> > a(arg.size()), r(res.size());
+    std::vector<casadi::bvec_t*> ap(arg.size(), 0), rp(res.size(), 0);
+    for (casadi_int i=0; i<$self->n_in(); ++i) {
+      if (arg[i].empty() && $self->nnz_in(i)>0) continue;
+      casadi_assert(arg[i].size()==$self->nnz_in(i), "sp_reverse: input " + casadi::str(i) + " has "
+        + casadi::str($self->nnz_in(i)) + " nonzeros, got " + casadi::str(arg[i].size()) + " seeds");
+      a[i].assign(arg[i].begin(), arg[i].end());
+      ap[i] = casadi::get_ptr(a[i]);
+    }
+    for (casadi_int i=0; i<$self->n_out(); ++i) {
+      if (res[i].empty() && $self->nnz_out(i)>0) continue;
+      casadi_assert(res[i].size()==$self->nnz_out(i), "sp_reverse: output " + casadi::str(i) + " has "
+        + casadi::str($self->nnz_out(i)) + " nonzeros, got " + casadi::str(res[i].size()) + " seeds");
+      r[i].assign(res[i].begin(), res[i].end());
+      rp[i] = casadi::get_ptr(r[i]);
+    }
+    casadi_assert($self->rev(ap, rp)==0, "sp_reverse: propagation failed");
+    // the inputs, then the outputs (cleared by the propagation)
+    std::vector< std::vector<casadi_int> > ret(a.size() + r.size());
+    for (size_t i=0; i<a.size(); ++i) ret[i].assign(a[i].begin(), a[i].end());
+    for (size_t i=0; i<r.size(); ++i) ret[a.size()+i].assign(r[i].begin(), r[i].end());
+    return ret;
+  }
+  %proxycode %{
+  static System.Collections.Generic.List<long[]> SwigSeeds(System.Collections.Generic.IReadOnlyList<ulong[]> x) {
+    var r = new System.Collections.Generic.List<long[]>();
+    foreach (ulong[] a in x) r.Add(a == null ? new long[0] : System.Array.ConvertAll(a, v => unchecked((long)v)));
+    return r;
+  }
+  static void SwigSeedsBack(System.Collections.Generic.List<long> from, ulong[] to) {
+    if (to == null) return;
+    for (int k = 0; k < to.Length; ++k) to[k] = unchecked((ulong)from[k]);
+  }
+  /// <summary>Forward dependency propagation, as C++'s f(arg, res) on bvec_t: res[i][k] gets the
+  /// bits of all input seeds output nonzero k depends on (64 directions per ulong); one array per
+  /// input/output, holding its nonzeros (null: none)</summary>
+  public void sp_forward(System.Collections.Generic.IReadOnlyList<ulong[]> arg, System.Collections.Generic.IReadOnlyList<ulong[]> res) {
+    var r = swig_sp_forward(SwigSeeds(arg));
+    for (int i = 0; i < r.Count && i < res.Count; ++i) SwigSeedsBack(r[i], res[i]);
+  }
+  /// <summary>Reverse dependency propagation, as C++'s f.rev(arg, res) on bvec_t: the bits of
+  /// res[i][k] are added to the inputs it depends on, and res is cleared</summary>
+  public void sp_reverse(System.Collections.Generic.IReadOnlyList<ulong[]> arg, System.Collections.Generic.IReadOnlyList<ulong[]> res) {
+    var r = swig_sp_reverse(SwigSeeds(arg), SwigSeeds(res));
+    for (int i = 0; i < arg.Count; ++i) SwigSeedsBack(r[i], arg[i]);
+    for (int i = 0; i < res.Count; ++i) SwigSeedsBack(r[arg.Count + i], res[i]);
+  }
+  %}
+}
+
 // Generic unpack, as Python's and Java's: the next item, whatever its type
 %extend casadi::DeserializerBase {
   %proxycode %{
