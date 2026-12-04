@@ -51,7 +51,7 @@ fn main() {
     let d = 3;
 
     // Choose collocation points
-    let tau_root: Vec<f64> = std::iter::once(0.0).chain(ca::collocation_points_with(d as i64, "radau")).collect();
+    let tau_root: Vec<f64> = std::iter::once(0.0).chain(ca::collocation_points_with(d, "radau")).collect();
 
     // Coefficients of the collocation equation
     let mut c = vec![vec![0.0; d + 1]; d + 1];
@@ -134,7 +134,7 @@ fn main() {
     let nv = n_x + n_u + n_xf;
 
     // NLP variable vector
-    let v = ca::MX::sym_with("V", nv as i64, None);
+    let v = ca::MX::sym_with("V", nv, None);
 
     // All variables with bounds and initial guess
     let mut vars_lb = vec![0.0; nv];

@@ -78,15 +78,14 @@ fn main() {
         .status()
         .expect("gcc failed");
     println!("Compiled {}", sofile);
-    fmu_files.insert(sofile.clone(), ca::rt::Value::Str(format!("binaries/x86_64-linux/{}", sofile)));
+    fmu_files.insert(sofile.clone(), format!("binaries/x86_64-linux/{}", sofile).into());
 
     // Package into an FMU: stage the files under their archive names, then zip
     let fmuname = dae.name() + ".fmu";
     let stage = std::env::temp_dir().join(format!("{}_fmu", dae.name()));
     let _ = std::fs::remove_dir_all(&stage);
     for (f, arcname) in &fmu_files {
-        let ca::rt::Value::Str(arcname) = arcname else { panic!("archive name expected") };
-        let dest = stage.join(arcname);
+        let dest = stage.join(arcname.as_str().unwrap());
         std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
         std::fs::copy(f, &dest).unwrap();
         std::fs::remove_file(f).unwrap();

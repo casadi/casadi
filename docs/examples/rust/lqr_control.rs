@@ -44,7 +44,7 @@ fn main() {
     // (numpy's linalg.eig: casadi has no numeric non-symmetric eigensolver, so
     //  take the roots of the characteristic polynomial det(A - l*I))
     let l = ca::SX::sym("l");
-    let charpoly = ca::det(&(ca::SX::new(&a) - &l * ca::SX::eye(ns)));
+    let charpoly = ca::det(&(&a - &l * ca::SX::eye(ns)));
     let coeff = ca::evalf(&ca::poly_coeff(&charpoly, &l)).nonzeros();
     let d = cubic_roots(&coeff);
     println!("Open-loop eigenvalues:  {:?}", d);

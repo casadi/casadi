@@ -59,7 +59,7 @@ fn main() {
 
     // All collocation time points
     let mut tau_root = vec![0.0];
-    tau_root.extend(ca::collocation_points_with(deg as i64, cp));
+    tau_root.extend(ca::collocation_points_with(deg, cp));
 
     let mut t = vec![vec![0.0; deg + 1]; nk];
     for i in 0..nk {
@@ -80,12 +80,12 @@ fn main() {
 
         // Evaluate the polynomial at the final time to get the coefficients of the continuity equation
         let lfcn = ca::Function::new("lfcn", vec![&tau], vec![&ll]);
-        d[j] = lfcn.eval::<ca::DM>([1.0]).to_double();
+        d[j] = lfcn.eval([1.0]);
 
         // Evaluate the time derivative of the polynomial at all collocation points to get the coefficients of the continuity equation
         let tfcn = ca::Function::new("tfcn", vec![&tau], vec![ca::tangent(&ll, &tau)]);
         for j2 in 0..=deg {
-            c[j][j2] = tfcn.eval::<ca::DM>([tau_root[j2]]).to_double();
+            c[j][j2] = tfcn.eval([tau_root[j2]]);
         }
     }
 
@@ -166,7 +166,7 @@ fn main() {
     let _xai_max = vec![INF];
     let _xaf_min = vec![-INF];
     let _xaf_max = vec![INF];
-    let xa_init = vec![vec![ca::sign(&ca::DM::new(l)).to_double() * 9.81]; nk * nicp * (deg + 1)];
+    let xa_init = vec![vec![ca::sign(l) * 9.81]; nk * nicp * (deg + 1)];
 
     // Parameter bounds and initial guess
     let p_min: Vec<f64> = vec![];
@@ -210,7 +210,7 @@ fn main() {
     let nv = nxd + nxa + nuu + nxf + np;
 
     // NLP variable vector
-    let v = ca::MX::sym_with("V", nv as i64, None);
+    let v = ca::MX::sym_with("V", nv, None);
 
     // All variables with bounds and initial guess
     let mut vars_lb = vec![0.0; nv];
@@ -472,7 +472,7 @@ fn main() {
             }
         }
         let lafcn = ca::Function::new("lafcn", vec![&tau], vec![&la]);
-        da[j - 1] = lafcn.eval::<ca::DM>([tau_root[0]]).to_double();
+        da[j - 1] = lafcn.eval([tau_root[0]]);
     }
 
     let mut xa_plt = vec![vec![0.0; npts]; nalg];

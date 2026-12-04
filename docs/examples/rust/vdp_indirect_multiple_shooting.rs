@@ -126,7 +126,7 @@ fn main() {
     let tgrid = tgrid.nonzeros();
 
     // Simulator to get optimal state and control trajectories
-    let simulator = ca::integrator_grid_with("simulator", "cvodes", &dae, 0.0, tgrid, None);
+    let simulator = ca::integrator_grid("simulator", "cvodes", &dae, 0.0, tgrid);
 
     // Simulate to get the trajectories
     let sol = simulator.call(&dict! {"x0" => x_sol.at(0..4)}).unwrap()["xf"].clone();

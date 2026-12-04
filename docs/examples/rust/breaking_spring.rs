@@ -29,20 +29,20 @@ fn main() {
 
     // Model variables
     let m = dae.add_var_with("m", "parameter", "tunable", dict! {"start" => 1, "description" => "Mass"});
-    let v = dae.add_causality_with("v", "local", dict! {"start" => -5, "description" => "Velocity"});
-    let x = dae.add_causality_with("x", "local", dict! {"start" => -1, "description" => "Displacement"});
+    let v = dae.add_with("v", dict! {"start" => -5, "description" => "Velocity"});
+    let x = dae.add_with("x", dict! {"start" => -1, "description" => "Displacement"});
     let k = dae.add_var_with("k", "parameter", "tunable", dict! {"start" => 2, "description" => "Spring constant"});
     let c = dae.add_var_with("c", "parameter", "tunable", dict! {"start" => 0.1, "description" => "Damping constant"});
     let d = dae.add_causality_with("d", "input", dict! {"start" => 0, "description" => "Disturbance"});
-    let f = dae.add_causality_with("f", "local", dict! {"description" => "Spring force"});
-    let b = dae.add_causality_with("b", "local", dict! {"type" => "Boolean", "start" => false, "description" => "Is the spring broken?"});
+    let f = dae.add_with("f", dict! {"description" => "Spring force"});
+    let b = dae.add_with("b", dict! {"type" => "Boolean", "start" => false, "description" => "Is the spring broken?"});
 
     // Equations
     dae.eq(&dae.der_with(&x), &v);
     let spring: ca::MX = ca::if_else(&ca::logic_not(&b), &(-&k * &x + &d), 0.0);
     dae.eq(&f, &spring);
     dae.eq(&dae.der_with(&v), &((&f - &c * &v) / &m));
-    dae.when(&ca::gt(&x, 2.0), vec![dae.assign("b", 1.0)]);
+    dae.when(&ca::gt(&x, 2.0), vec![dae.assign("b", true)]);
     dae.disp_with(true);
 
     // Create an integrator in CasADi for hybrid simulation

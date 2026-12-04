@@ -40,8 +40,5 @@ fn main() {
     let uba = ca::DM::new(vec![14.0, INF, 2.0]);
 
     let sol = solver.call(&dict! {"g" => &g, "a" => &a, "lba" => &lba, "uba" => &uba}).unwrap();
-    let mut keys: Vec<_> = sol.keys().collect();
-    keys.sort();
-    let items: Vec<String> = keys.iter().map(|k| format!("'{}': {}", k, sol[*k])).collect();
-    println!("{{{}}}", items.join(", "));
+    println!("{:?}", sol);
 }

@@ -123,7 +123,7 @@ fn main() {
     };
 
     // ############ Create a Gauss-Newton solver ##########
-    let gauss_newton = |e: &ca::MX, nlp: &ca::rt::Dict, v: &ca::MX| -> ca::Function {
+    let gauss_newton = |e: &ca::MX, nlp: &ca::Dict, v: &ca::MX| -> ca::Function {
         let j = ca::jacobian(e, v);
         let h = ca::triu(&ca::mtimes(&j.T(), &j));
         let sigma = ca::MX::sym("sigma");

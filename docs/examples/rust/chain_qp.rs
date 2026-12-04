@@ -125,8 +125,8 @@ fn main() {
     println!("f_opt =  {}", f_opt);
 
     // Retrieve the result
-    let y0 = x_opt.at(ca::Slice::new_with(0, i64::MAX, 2));
-    let z0 = x_opt.at(ca::Slice::new_with(1, i64::MAX, 2));
+    let y0 = x_opt.at(ca::step(0.., 2));
+    let z0 = x_opt.at(ca::step(1.., 2));
 
     // Plot the result (plotting dropped: print the chain instead)
     println!("y = {}", y0);

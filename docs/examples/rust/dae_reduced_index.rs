@@ -19,7 +19,7 @@
 
 use casadi as ca;
 use casadi::dict;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 // Largest absolute entry of each row of a matrix
 fn max_abs_rows(m: &ca::DM) -> Vec<f64> {
@@ -72,7 +72,7 @@ fn main() {
     println!("We had an index 3 system (reduced to index 1 now)");
     println!("{:?}", stats);
     println!("Here's the reduced DAE:");
-    println!("{:?}", dae_reduced.iter().collect::<BTreeMap<_, _>>());
+    println!("{:?}", dae_reduced);
     println!("Notice how the algebraic equation now contains a second derivative of x**2+y**2-L**2");
     println!("Also note how x**2+y**2-L**2 and its first derivate are absent from the algebraic equations.");
     println!("Both are kept in 'I' though: the resulting DAE invariants.");
@@ -83,7 +83,7 @@ fn main() {
 
     let grid: ca::DM = ca::linspace(0.0, 5.0, 1000);
     let grid = grid.nonzeros();
-    let intg = ca::integrator_grid_with("intg", "idas", &dae_se, 0.0, &grid, None);
+    let intg = ca::integrator_grid("intg", "idas", &dae_se, 0.0, &grid);
 
     // Before we can integrate, we need a consistant initial guess
     // Let's say we start at y=-0.5, dx=-0.1;
@@ -111,14 +111,14 @@ fn main() {
 
     let xz0 = init_gen.call(&init).unwrap();
     println!("We have a consistent initial guess now to feed to the integrator:");
-    println!("{:?}", xz0.iter().collect::<BTreeMap<_, _>>());
+    println!("{:?}", xz0);
 
     println!("Look, we found that force in the pendulum at t=0 equals:");
     println!("{}", state_to_orig.call(&dict! {"xf" => &xz0["x0"], "zf" => &xz0["z0"]}).unwrap()["z"]);
 
     println!("A consistent initial guess should make the invariants zero (up to solver precision):");
     let phi0 = phi.call(&dict! {"x" => &xz0["x0"], "z" => &xz0["z0"]}).unwrap();
-    println!("{:?}", phi0.iter().collect::<BTreeMap<_, _>>());
+    println!("{:?}", phi0);
 
     // Integrate and get resultant xf,zf on grid
     let sol = intg.call(&xz0).unwrap();
@@ -149,7 +149,7 @@ fn main() {
     // Drift is absent now.
     let (dae_reduced, _stats) = ca::dae_reduce_index_with(&dae, dict! {"baumgarte_pole" => -1});
     let (dae_se, _state_to_orig, phi) = ca::dae_map_semi_expl(&dae, &dae_reduced);
-    let intg = ca::integrator_grid_with("intg", "idas", &dae_se, 0.0, &grid, None);
+    let intg = ca::integrator_grid("intg", "idas", &dae_se, 0.0, &grid);
     let init_gen = ca::dae_init_gen_with(&dae, &dae_reduced, "ipopt", &init_strength, None);
     let xz0 = init_gen.call(&init).unwrap();
     let sol = intg.call(&xz0).unwrap();
@@ -174,7 +174,7 @@ fn main() {
                 dict! {"ipopt.print_level" => 0, "print_time" => false});
             let xz0 = init_gen.call(&init).unwrap();
             let sol = intg.call(&xz0).unwrap();
-            let ca::rt::Value::Int(nfevals) = intg.stats()["nfevals"] else { panic!("nfevals") };
+            let nfevals = &intg.stats()["nfevals"];
             let error = &phi.call(&dict! {"x" => &sol["xf"], "z" => &sol["zf"]}).unwrap()["I"];
             println!("pole={:.1}, abstol={:.0e} => nfevals={}, max |I| = {:?}",
                      pole, abstol_default * precision, nfevals, max_abs_rows(error));

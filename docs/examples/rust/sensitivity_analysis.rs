@@ -21,7 +21,7 @@ use casadi as ca;
 use casadi::dict;
 
 // Integrate the DAE with each integrator and compare sensitivities
-fn test_integrators(integrators: &[&str], dae: &ca::rt::Dict, tf: f64, x0: &ca::DM, u0: f64) {
+fn test_integrators(integrators: &[&str], dae: &ca::Dict, tf: f64, x0: &ca::DM, u0: f64) {
     // Integrator
     for my_integrator in integrators {
         println!("========");
