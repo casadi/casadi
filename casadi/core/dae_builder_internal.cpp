@@ -4301,6 +4301,33 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
     }
   }
 
+  // Attributes given by attribute variables (layered standard prototype
+  // com.yacoda.fmi-ls-param-attr): the annotation of a target variable names,
+  // per attribute, the parameter, calculated parameter or constant that holds
+  // its value, which becomes the attribute expression
+  for (size_t i = 0; i < n_variables(); ++i) {
+    const Variable& v = variable(i);
+    auto annotation = v.annotations.find("com.yacoda.fmi-ls-param-attr");
+    if (annotation == v.annotations.end()) continue;
+    for (auto&& e : annotation->second.to_dict()) {
+      Attribute a;
+      if (e.first == "Min") {
+        a = Attribute::MIN;
+      } else if (e.first == "Max") {
+        a = Attribute::MAX;
+      } else if (e.first == "Nominal") {
+        a = Attribute::NOMINAL;
+      } else if (e.first == "Start") {
+        a = Attribute::START;
+      } else {
+        continue;
+      }
+      auto vr = static_cast<unsigned int>(
+        std::stoul(e.second.to_dict().at("valueReference").to_string()));
+      set_attribute_expr(a, v.name, variable(vrmap_.at(vr)).v);
+    }
+  }
+
   // Map derivative variables to corresponding state variables, FMUX only
   for (auto& p : fmi1_der) {
     // Add to list of derivatives
