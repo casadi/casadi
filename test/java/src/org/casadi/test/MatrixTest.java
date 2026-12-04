@@ -985,10 +985,13 @@ public class MatrixTest extends CasadiTestCase {
 
   @Test
   public void test_DMcrash() {
-    // Python DM([DM, DM]) list conversion; nearest Java constructor takes List<SX>
-    assertThrows(RuntimeException.class, () -> new DM(List.of(new SX(dm(1, 2)), new SX(dm(1, 2)))));
-    DM a = new DM(List.of(new SX(dm(1)), new SX(dm(2))));
-    checkarray(a, dm(1, 2));
+    // Python DM([DM([1]), DM([2])]): in Java a List of numbers is a column (Python's
+    // DM([DM([1, 2]), DM([1, 2])]) error has no Java spelling: the element type is Number)
+    checkarray(new DM(List.of(1, 2.0)), dm(1, 2));
+    checkarray(new DM(List.of(3L)), dm(3));
+    assertEquals("0x1", new DM(List.<Double>of()).dim());
+    // A DM of SX constants
+    checkarray(new DM(ca.vertcat(new SX(dm(1)), new SX(dm(2)))), dm(1, 2));
   }
 
   @Test

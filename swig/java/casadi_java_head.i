@@ -57,6 +57,9 @@
   }
   %}
 }
+// DM(List<? extends Number>) (casadi_java_post.i) has the erasure of DM(List<SX>), a DM of
+// SX scalars; new DM(SX) does the same for a matrix
+%ignore casadi::Matrix<double>::Matrix(const std::vector<casadi::SXElem>&);
 %rename(hash) __hash__;
 %rename(nonzero) __nonzero__;
 // DM truth value as Python's DM.__bool__ (an empty scalar is false)

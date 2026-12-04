@@ -126,8 +126,7 @@ public class direct_multiple_shooting {
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", toArray(w0), "lbx", toArray(lbw), "ubx", toArray(ubw),
-        "lbg", toArray(lbg), "ubg", toArray(ubg)));
+    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", w0, "lbx", lbw, "ubx", ubw, "lbg", lbg, "ubg", ubg));
     double[] w_opt = ((DM) sol.get("x")).nonzeros();
 
     // Plot the solution
@@ -138,10 +137,6 @@ public class direct_multiple_shooting {
     double[] tgrid = new double[N + 1];
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;
     // plot: x1, x2 and (step) u versus tgrid
-  }
-
-  static double[] toArray(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 
   // Python w[start::step]

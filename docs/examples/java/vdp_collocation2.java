@@ -220,8 +220,8 @@ public class vdp_collocation2 {
     arg.put("ubx", vars_ub);
 
     // Bounds on g
-    arg.put("lbg", lbg.stream().mapToDouble(Double::doubleValue).toArray());
-    arg.put("ubg", ubg.stream().mapToDouble(Double::doubleValue).toArray());
+    arg.put("lbg", lbg);
+    arg.put("ubg", ubg);
 
     // Solve the problem
     Map<String, GenericMatrix> res = solver.invoke(arg);
