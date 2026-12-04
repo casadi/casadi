@@ -218,8 +218,7 @@ public static class vdp_collocation {
         }
 
         // Add collocation equations to the NLP
-        List<MX> fq = f.call([T[k, j], X[k, j], U[k]]);
-        MX fk = fq[0], qk = fq[1];
+        var (fk, qk) = f.call(T[k, j], X[k, j], U[k]);
         g.Add(h * fk - xp_jk);
         ng += nx; // equality constraints
 
