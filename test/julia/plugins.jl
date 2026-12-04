@@ -94,13 +94,13 @@ function _pl_linsol(plugin)
     @test maximum(abs.(Vector{Float64}(x) .- [6.0, 4.0, 3.0])) < 1e-8
 end
 for plugin in ["qr", "ldl", "lsqr", "symbolicqr", "csparse", "lapacklu", "lapackqr"]
-    (try C.has_linsol(plugin) catch; false end) || continue
+    C.has_linsol(plugin) || continue
     @testset "plugins linsol $plugin" begin _pl_linsol(plugin) end
 end
 
 # tridiag needs an actual tri-banded sparsity (diag-only reads OOB) -- mirror JS.
 @testset "plugins linsol tridiag" begin
-    if !(try C.has_linsol("tridiag") catch; false end)
+    if !C.has_linsol("tridiag")
         @test_skip "tridiag linsol not loaded"
     else
         sp = C.triplet(C.Sparsity, 3, 3, [0, 1, 0, 1, 2, 1, 2], [0, 0, 1, 1, 1, 2, 2])
@@ -122,7 +122,7 @@ end
 @testset "plugins integrator rk"          begin _pl_integrator("rk", 3) end
 @testset "plugins integrator collocation" begin _pl_integrator("collocation", 4) end
 for plugin in ["cvodes", "idas"]
-    (try C.has_integrator(plugin) catch; false end) || continue
+    C.has_integrator(plugin) || continue
     @testset "plugins integrator $plugin" begin _pl_integrator(plugin, 4) end
 end
 
@@ -148,7 +148,7 @@ end
 @testset "plugins rootfinder newton"      begin _pl_rootfinder("newton", Dict{String,Any}("print_iteration" => false)) end
 @testset "plugins rootfinder fast_newton" begin _pl_rootfinder("fast_newton", _PL_OD) end
 @testset "plugins rootfinder kinsol" begin
-    (try C.has_rootfinder("kinsol") catch; false end) ?
+    C.has_rootfinder("kinsol") ?
         _pl_rootfinder("kinsol", Dict{String,Any}("print_level" => 0)) :
         @test_skip "kinsol not loaded"
 end
@@ -168,15 +168,15 @@ end
 @testset "plugins conic qrqp"  begin _pl_conic("qrqp", Dict{String,Any}("print_iter" => false, "print_header" => false)) end
 @testset "plugins conic ipqp"  begin _pl_conic("ipqp", Dict{String,Any}("print_iter" => false, "print_header" => false)) end
 @testset "plugins conic highs" begin
-    (try C.has_conic("highs") catch; false end) ?
+    C.has_conic("highs") ?
         _pl_conic("highs", Dict{String,Any}("highs" => Dict{String,Any}("output_flag" => false))) :
         @test_skip "highs not loaded"
 end
 @testset "plugins conic daqp" begin
-    (try C.has_conic("daqp") catch; false end) ? _pl_conic("daqp", _PL_OD) : @test_skip "daqp not loaded"
+    C.has_conic("daqp") ? _pl_conic("daqp", _PL_OD) : @test_skip "daqp not loaded"
 end
 @testset "plugins conic qpoases" begin
-    (try C.has_conic("qpoases") catch; false end) ?
+    C.has_conic("qpoases") ?
         _pl_conic("qpoases", Dict{String,Any}("printLevel" => "none")) : @test_skip "qpoases not loaded"
 end
 HAS_IPOPT && @testset "plugins conic nlpsol(qp_to_nlp)" begin
@@ -200,12 +200,12 @@ end
         "print_iteration" => false, "print_header" => false, "print_status" => false, "print_time" => false))
 end
 @testset "plugins nlpsol qrsqp" begin
-    (try C.has_nlpsol("qrsqp") catch; false end) ?
+    C.has_nlpsol("qrsqp") ?
         _pl_nlpsol_sx("qrsqp", Dict{String,Any}("print_iteration" => false, "print_header" => false, "print_time" => false)) :
         @test_skip "qrsqp not loaded"
 end
 @testset "plugins nlpsol feasiblesqpmethod" begin
-    (try C.has_nlpsol("feasiblesqpmethod") catch; false end) ?
+    C.has_nlpsol("feasiblesqpmethod") ?
         _pl_nlpsol_sx("feasiblesqpmethod", Dict{String,Any}("qpsol" => "qrqp",
             "qpsol_options" => Dict{String,Any}("print_iter" => false, "print_header" => false),
             "print_iteration" => false, "print_header" => false, "print_status" => false, "print_time" => false)) :
@@ -218,7 +218,7 @@ end
 
 # scpgen needs an MXFunction oracle (generate_lifted is MX-only) -- mirror JS.
 @testset "plugins nlpsol scpgen" begin
-    if !(try C.has_nlpsol("scpgen") catch; false end)
+    if !C.has_nlpsol("scpgen")
         @test_skip "scpgen not loaded"
     else
         xy = sym(MX, "xy", 2)

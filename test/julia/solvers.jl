@@ -1,9 +1,9 @@
 # P1-4: qpsol / conic / integrator / rootfinder / codegen convenience wrappers.
 
-const HAS_QRQP = try C.has_conic("qrqp") catch; false end
-const HAS_OSQP = try C.has_conic("osqp") catch; false end
-const HAS_RK = try C.has_integrator("rk") catch; false end
-const HAS_NEWTON = try C.has_rootfinder("newton") catch; false end
+const HAS_QRQP = C.has_conic("qrqp")
+const HAS_OSQP = C.has_conic("osqp")
+const HAS_RK = C.has_integrator("rk")
+const HAS_NEWTON = C.has_rootfinder("newton")
 
 HAS_QRQP && @testset "qpsol (qrqp)" begin
     x = sym(SX, "x"); y = sym(SX, "y")

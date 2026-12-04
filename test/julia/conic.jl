@@ -4,21 +4,22 @@
 
 const _INF = Inf
 
-# Per-plugin: construction opts (positional option Dict) + capability flags.
+# Per-plugin: construction opts (positional option Dict) + capability flags
+# (warm: stats() counts iterations, which a warm start reduces).
 function _conic_meta(plugin)
-    plugin == "qrqp"    && return (opts=Dict{String,Any}("print_iter"=>false, "print_header"=>false, "print_info"=>false), lp=true,  tol=1e-5)
-    plugin == "osqp"    && return (opts=Dict{String,Any}("print_time"=>false), lp=true,  tol=5e-3)
-    plugin == "qpoases" && return (opts=Dict{String,Any}("printLevel"=>"none"), lp=true,  tol=1e-5)
-    plugin == "highs"   && return (opts=Dict{String,Any}("highs"=>Dict{String,Any}("output_flag"=>false)), lp=true, tol=1e-5)
-    plugin == "ipqp"    && return (opts=Dict{String,Any}("print_iter"=>false, "print_header"=>false, "print_info"=>false), lp=false, tol=1e-5)
-    plugin == "daqp"    && return (opts=Dict{String,Any}(), lp=false, tol=1e-5)
-    plugin == "proxqp"  && return (opts=Dict{String,Any}("print_time"=>false), lp=false, tol=1e-4)
-    plugin == "piqp"    && return (opts=Dict{String,Any}("print_time"=>false), lp=false, tol=1e-5)
-    return (opts=Dict{String,Any}(), lp=false, tol=1e-4)
+    plugin == "qrqp"    && return (opts=Dict{String,Any}("print_iter"=>false, "print_header"=>false, "print_info"=>false), lp=true,  tol=1e-5, warm=true)
+    plugin == "osqp"    && return (opts=Dict{String,Any}("print_time"=>false), lp=true,  tol=5e-3, warm=false)
+    plugin == "qpoases" && return (opts=Dict{String,Any}("printLevel"=>"none"), lp=true,  tol=1e-5, warm=true)
+    plugin == "highs"   && return (opts=Dict{String,Any}("highs"=>Dict{String,Any}("output_flag"=>false)), lp=true, tol=1e-5, warm=false)
+    plugin == "ipqp"    && return (opts=Dict{String,Any}("print_iter"=>false, "print_header"=>false, "print_info"=>false), lp=false, tol=1e-5, warm=false)
+    plugin == "daqp"    && return (opts=Dict{String,Any}(), lp=false, tol=1e-5, warm=false)
+    plugin == "proxqp"  && return (opts=Dict{String,Any}("print_time"=>false), lp=false, tol=1e-4, warm=false)
+    plugin == "piqp"    && return (opts=Dict{String,Any}("print_time"=>false), lp=false, tol=1e-5, warm=false)
+    return (opts=Dict{String,Any}(), lp=false, tol=1e-4, warm=false)
 end
 
 for plugin in ["qrqp", "osqp", "qpoases", "highs", "ipqp", "daqp", "proxqp", "piqp"]
-    (try C.has_conic(plugin) catch; false end) || continue
+    C.has_conic(plugin) || continue
     meta = _conic_meta(plugin)
     @testset "conic $plugin" begin
         # --- unconstrained QP: min 0.5(x^2+y^2) - 0.7x - 2.3y -> [0.7, 2.3] ---
@@ -63,18 +64,20 @@ for plugin in ["qrqp", "osqp", "qpoases", "highs", "ipqp", "daqp", "proxqp", "pi
         @test maximum(abs.(Vector{Float64}(p2["x"]) .- [3.0, 4.0])) < meta.tol
 
         # --- warmstart: re-solve seeded with the converged primal+dual ---
-        # stats()/iter_count is unbound (SWIG return-type skip), so instead assert
-        # the warm solve, started AT the optimum, stays there: its x matches both
-        # the cold x and the analytic optimum to (near) machine precision -- far
-        # tighter than the cold-solve meta.tol, which distinguishes a warmstart
-        # that actually ingests x0/lam0 from one that silently ignores them.
-        w1 = S2(Dict("h" => H2, "g" => G2, "a" => A2,
+        # the warm solve, started AT the optimum, stays there; plugins that count their
+        # iterations (meta.warm) need fewer of them than the cold solve of a fresh solver
+        Sw = conic("Sw", plugin, Dict("h" => C.sparsity(H2), "a" => C.sparsity(A2)), meta.opts)
+        w1 = Sw(Dict("h" => H2, "g" => G2, "a" => A2,
             "lbx" => DM([0.0, 0.0]), "ubx" => DM([_INF, _INF]),
             "lba" => DM([-_INF, -_INF, -_INF]), "uba" => DM([2.0, 2.0, 3.0])))
-        w2 = S2(Dict("h" => H2, "g" => G2, "a" => A2,
+        cold = Sw.stats()
+        w2 = Sw(Dict("h" => H2, "g" => G2, "a" => A2,
             "lbx" => DM([0.0, 0.0]), "ubx" => DM([_INF, _INF]),
             "lba" => DM([-_INF, -_INF, -_INF]), "uba" => DM([2.0, 2.0, 3.0]),
             "x0" => w1["x"], "lam_x0" => w1["lam_x"], "lam_a0" => w1["lam_a"]))
+        warm = Sw.stats()
+        @test cold["success"] === true && warm["success"] === true
+        meta.warm && @test warm["iter_count"] < cold["iter_count"]
         @test abs(Float64(w2["cost"]) - Float64(w1["cost"])) < meta.tol
         # warm x equals cold x (warmstart preserves the solution, not just cost)
         @test maximum(abs.(Vector{Float64}(w2["x"]) .- Vector{Float64}(w1["x"]))) < meta.tol
