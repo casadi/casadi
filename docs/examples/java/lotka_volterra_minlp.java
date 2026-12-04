@@ -92,7 +92,7 @@ public class lotka_volterra_minlp {
     List<DM> u_start = Collections.nCopies(N, new DM(0.));
 
     // Get a feasible trajectory as an initial guess
-    DM xk = new DM(toArray(x0));
+    DM xk = new DM(x0);
     List<DM> x_start = new ArrayList<>(List.of(xk));
     for (int k = 0; k < N; k++) {
       xk = (DM) F.invoke(Map.of("x0", xk, "p", u_start.get(k))).get("xf");
@@ -165,8 +165,8 @@ public class lotka_volterra_minlp {
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = nlp_solver.invoke(Map.of("x0", ca.vertcat(w0), "lbx", toArray(lbw),
-        "ubx", toArray(ubw), "lbg", toArray(lbg), "ubg", toArray(ubg)));
+    Map<String, GenericMatrix> sol = nlp_solver.invoke(Map.of("x0", ca.vertcat(w0), "lbx", lbw, "ubx", ubw,
+        "lbg", lbg, "ubg", ubg));
 
     System.out.println(nlp_solver.stats());
 
@@ -174,9 +174,5 @@ public class lotka_volterra_minlp {
     DM lam_w_opt = (DM) sol.get("lam_x");
     DM lam_g_opt = (DM) sol.get("lam_g");
     // plot: w1_opt[0::3], w1_opt[1::3] and (step) w1_opt[2::3] versus tgrid
-  }
-
-  static double[] toArray(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }

@@ -109,8 +109,7 @@ public class direct_single_shooting {
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", arr(w0), "lbx", arr(lbw), "ubx", arr(ubw),
-                                                          "lbg", arr(lbg), "ubg", arr(ubg)));
+    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", w0, "lbx", lbw, "ubx", ubw, "lbg", lbg, "ubg", ubg));
     DM w_opt = (DM) sol.get("x");
 
     // Plot the solution
@@ -128,9 +127,5 @@ public class direct_single_shooting {
     double[] tgrid = new double[N + 1];
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;
     // plot: x1_opt (dashed), x2_opt over tgrid, and step plot of vertcat(nan, u_opt)
-  }
-
-  static double[] arr(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }

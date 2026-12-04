@@ -136,6 +136,12 @@ namespace casadi{
       casadi_assert($self->numel()==1, "Only a scalar can be cast to a float");
       return $self->nnz()!=0 && $self->scalar()!=0;
     }
+    %proxycode %{
+  /** A column from a List of numbers, as Python's DM([1, 2, 3]) */
+  public DM(java.util.List<? extends Number> x) {
+    this(x.stream().mapToDouble(Number::doubleValue).toArray());
+  }
+    %}
   }
   %extend WeakRef {
     WeakRef(const casadi::MX& x) { return new casadi::WeakRef(x); }

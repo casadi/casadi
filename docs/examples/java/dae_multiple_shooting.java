@@ -122,8 +122,8 @@ public class dae_multiple_shooting {
 
     // Pass bounds, initial guess and solve NLP
     Map<String, GenericMatrix> sol = solver.invoke(Map.of(
-        "lbx", toArray(lbw), // Lower variable bound
-        "ubx", toArray(ubw), // Upper variable bound
+        "lbx", lbw, // Lower variable bound
+        "ubx", ubw, // Upper variable bound
         "lbg", 0.0,          // Lower constraint bound
         "ubg", 0.0,          // Upper constraint bound
         "x0", 0.0));         // Initial guess
@@ -144,9 +144,5 @@ public class dae_multiple_shooting {
     } catch (UnsatisfiedLinkError e) {
       return false;
     }
-  }
-
-  static double[] toArray(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }
