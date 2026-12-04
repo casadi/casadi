@@ -154,7 +154,7 @@ public class biegler_10_1 {
       arg.put("ubg", 0);
 
       // Solve the problem
-      Map<String, GenericMatrix> res = solver.invoke(arg);
+      Map<String, DM> res = solver.invoke(arg);
 
       //# Print the time points
       double[] t_opt = new double[N * (K + 1)];
@@ -167,10 +167,10 @@ public class biegler_10_1 {
       System.out.println("time points:  " + Arrays.toString(t_opt));
 
       // Print the optimal cost
-      System.out.println("optimal cost:  " + ((DM) res.get("f")).to_double());
+      System.out.println("optimal cost:  " + res.get("f").to_double());
 
       // Print the optimal solution
-      double[] xopt = ((DM) res.get("x")).nonzeros();
+      double[] xopt = res.get("x").nonzeros();
       System.out.println("optimal solution:  " + Arrays.toString(xopt));
 
       // plot: xopt versus t_opt

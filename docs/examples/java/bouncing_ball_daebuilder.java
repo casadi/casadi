@@ -60,10 +60,10 @@ public class bouncing_ball_daebuilder {
     for (int i = 0; i < 100; i++) tgrid[i] = dae.start_time() + (dae.stop_time() - dae.start_time()) * i / 99;
     Function sim = ca.integrator("sim", "cvodes", dae.create(), 0, tgrid,
                                  Map.of("transition", dae.transition()));
-    Map<String, GenericMatrix> simres = sim.invoke(Map.of("x0", dae.start(dae.x())));
+    Map<String, DM> simres = sim.invoke(Map.of("x0", dae.start(dae.x())));
 
     // Visualize the solution
-    DM h_traj = ((DM) simres.get("xf")).get(0, new Slice()).T();
+    DM h_traj = simres.get("xf").get(0, new Slice()).T();
     // plot: h_traj over tgrid
 
     // Export FMU

@@ -215,9 +215,9 @@ public class direct_collocation {
         List.of("w"), List.of("x", "u"));
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", concatenate(w0), "lbx", concatenate(lbw),
+    Map<String, DM> sol = solver.invoke(Map.of("x0", concatenate(w0), "lbx", concatenate(lbw),
         "ubx", concatenate(ubw), "lbg", concatenate(lbg), "ubg", concatenate(ubg)));
-    List<DM> traj = trajectories.call(List.of((DM) sol.get("x")));
+    List<DM> traj = trajectories.call(List.of(sol.get("x")));
     double[][] x_opt = traj.get(0).full(); // to Java array
     double[][] u_opt = traj.get(1).full(); // to Java array
 

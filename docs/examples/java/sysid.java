@@ -151,11 +151,11 @@ public class sysid {
 
     Function solver = gauss_newton(e, nlp, params);
 
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", param_guess));
+    Map<String, DM> sol = solver.invoke(Map.of("x0", param_guess));
 
-    System.out.println(((DM) sol.get("x")).times(scale));
+    System.out.println(sol.get("x").times(scale));
 
-    if (!(ca.norm_inf(((DM) sol.get("x")).times(scale).minus(param_truth)).to_double() < 1e-8)) throw new AssertionError();
+    if (!(ca.norm_inf(sol.get("x").times(scale).minus(param_truth)).to_double() < 1e-8)) throw new AssertionError();
 
     //########### Identifying the simulated system: multiple shooting strategy ##########
 
@@ -182,9 +182,9 @@ public class sysid {
 
     sol = solver.invoke(Map.of("x0", x0_ms, "lbg", 0, "ubg", 0));
 
-    System.out.println(((DM) sol.get("x")).get(new Slice(0, 4)).times(scale));
+    System.out.println(sol.get("x").get(new Slice(0, 4)).times(scale));
 
-    if (!(ca.norm_inf(((DM) sol.get("x")).get(new Slice(0, 4)).times(scale).minus(param_truth)).to_double() < 1e-8)) throw new AssertionError();
+    if (!(ca.norm_inf(sol.get("x").get(new Slice(0, 4)).times(scale).minus(param_truth)).to_double() < 1e-8)) throw new AssertionError();
   }
 
   // numpy's legacy RandomState (MT19937): seed(int) and random()

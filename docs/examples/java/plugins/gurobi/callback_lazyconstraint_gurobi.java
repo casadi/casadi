@@ -109,7 +109,7 @@ public class callback_lazyconstraint_gurobi {
     // Solve
     Map<String, DM> sol;
     try {
-      sol = solver.call(Map.of("lbx", new DM(0), "ubx", new DM(1), "lbg", new DM(arr(lbg)), "ubg", new DM(arr(ubg))));
+      sol = solver.call(Map.of("lbx", new DM(0), "ubx", new DM(1), "lbg", new DM(lbg), "ubg", new DM(ubg)));
       System.out.println("Optimization successful!");
       System.out.println("Objective value: " + sol.get("f").to_double());
     } catch (CasadiException e) {
@@ -292,9 +292,5 @@ public class callback_lazyconstraint_gurobi {
       r.put(m.group(1), fields);
     }
     return r;
-  }
-
-  static double[] arr(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }

@@ -140,50 +140,50 @@ public class sensitivity_analysis {
         Function I = ca.integrator("I", MyIntegrator, dae, 0, tf, opts);
 
         // Integrate to get results
-        Map<String, GenericMatrix> res = I.invoke(Map.of("x0", x0, "p", u0));
-        DM xf = (DM) res.get("xf");
-        DM qf = (DM) res.get("qf");
+        Map<String, DM> res = I.invoke(Map.of("x0", x0, "p", u0));
+        DM xf = res.get("xf");
+        DM qf = res.get("qf");
         print("Unperturbed solution:", "xf  = ", xf, ", qf  = ", qf);
 
         // Perturb solution to get a finite difference approximation
         double h = 0.001;
         res = I.invoke(Map.of("x0", x0, "p", u0 + h));
-        DM fd_xf = ((DM) res.get("xf")).minus(xf).div(h);
-        DM fd_qf = ((DM) res.get("qf")).minus(qf).div(h);
+        DM fd_xf = res.get("xf").minus(xf).div(h);
+        DM fd_qf = res.get("qf").minus(qf).div(h);
         print("Finite difference approximation:", "d(xf)/d(p) = ", fd_xf, ", d(qf)/d(p) = ", fd_qf);
 
         // Calculate once, forward
         Function I_fwd = I.factory("I_fwd", List.of("x0", "z0", "p", "fwd:p"), List.of("fwd:xf", "fwd:qf"));
         res = I_fwd.invoke(Map.of("x0", x0, "p", u0, "fwd_p", 1));
-        DM fwd_xf = (DM) res.get("fwd_xf");
-        DM fwd_qf = (DM) res.get("fwd_qf");
+        DM fwd_xf = res.get("fwd_xf");
+        DM fwd_qf = res.get("fwd_qf");
         print("Forward sensitivities:", "d(xf)/d(p) = ", fwd_xf, ", d(qf)/d(p) = ", fwd_qf);
 
         // Calculate once, adjoint
         Function I_adj = I.factory("I_adj", List.of("x0", "z0", "p", "adj:qf"), List.of("adj:x0", "adj:p"));
         res = I_adj.invoke(Map.of("x0", x0, "p", u0, "adj_qf", 1));
-        DM adj_x0 = (DM) res.get("adj_x0");
-        DM adj_p = (DM) res.get("adj_p");
+        DM adj_x0 = res.get("adj_x0");
+        DM adj_p = res.get("adj_p");
         print("Adjoint sensitivities:", "d(qf)/d(x0) = ", adj_x0, ", d(qf)/d(p) = ", adj_p);
 
         // Perturb adjoint solution to get a finite difference approximation of the second order sensitivities
         res = I_adj.invoke(Map.of("x0", x0, "p", u0 + h, "adj_qf", 1));
-        DM fd_adj_x0 = ((DM) res.get("adj_x0")).minus(adj_x0).div(h);
-        DM fd_adj_p = ((DM) res.get("adj_p")).minus(adj_p).div(h);
+        DM fd_adj_x0 = res.get("adj_x0").minus(adj_x0).div(h);
+        DM fd_adj_p = res.get("adj_p").minus(adj_p).div(h);
         print("FD of adjoint sensitivities:", "d2(qf)/d(x0)d(p) = ", fd_adj_x0, ", d2(qf)/d(p)d(p) = ", fd_adj_p);
 
         // Forward over adjoint to get the second order sensitivities
         Function I_foa = I_adj.factory("I_foa", List.of("x0", "z0", "p", "adj_qf", "fwd:p"), List.of("fwd:adj_x0", "fwd:adj_p"));
         res = I_foa.invoke(Map.of("x0", x0, "p", u0, "adj_qf", 1, "fwd_p", 1));
-        DM fwd_adj_x0 = (DM) res.get("fwd_adj_x0");
-        DM fwd_adj_p = (DM) res.get("fwd_adj_p");
+        DM fwd_adj_x0 = res.get("fwd_adj_x0");
+        DM fwd_adj_p = res.get("fwd_adj_p");
         print("Forward over adjoint sensitivities:", "d2(qf)/d(x0)d(p) = ", fwd_adj_x0, ", d2(qf)/d(p)d(p) = ", fwd_adj_p);
 
         // Adjoint over adjoint to get the second order sensitivities
         Function I_aoa = I_adj.factory("I_aoa", List.of("x0", "z0", "p", "adj_qf", "adj:adj_p"), List.of("adj:x0", "adj:p"));
         res = I_aoa.invoke(Map.of("x0", x0, "p", u0, "adj_qf", 1, "adj_adj_p", 1));
-        adj_x0 = (DM) res.get("adj_x0");
-        adj_p = (DM) res.get("adj_p");
+        adj_x0 = res.get("adj_x0");
+        adj_p = res.get("adj_p");
         print("Adjoint over adjoint sensitivities:", "d2(qf)/d(x0)d(p) = ", adj_x0, ", d2(qf)/d(p)d(p) = ", adj_p);
       }
     }
