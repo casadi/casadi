@@ -448,6 +448,27 @@ public class FunctionTest : CasadiTestCase {
     checkarray(f.Call(5), 25);
   }
 
+  // Bit-vector dependency propagation, as docs/examples/cplusplus/propagating_sparsity.cpp
+  public void test_sp_forward_reverse() {
+    SX xs = SX.sym("x", 3);
+    MX xm = MX.sym("x", 3);
+    foreach (Function f in new[] { ca.Function("f", new[] { xs }, new[] { xs[0] * xs[0] + xs[2] + 3 }),
+                                   ca.Function("f", new[] { xm }, new[] { xm[0] * xm[0] + xm[2] + 3 }) }) {
+      assertTrue(f.has_spfwd() && f.has_sprev());
+      ulong[] f_in = { 1UL << 0, 1UL << 2, (1UL << 4) | (1UL << 63) }, f_out = { 0 };
+      f.sp_forward(new[] { f_in }, new[] { f_out });
+      assertEquals((1UL << 0) | (1UL << 4) | (1UL << 63), f_out[0], "forward");
+      f_out[0] = (1UL << 5) | (1UL << 6);
+      f_in = new ulong[3];
+      f.sp_reverse(new[] { f_in }, new[] { f_out });
+      assertEquals((1UL << 5) | (1UL << 6), f_in[0], "reverse 0");
+      assertEquals(0UL, f_in[1], "reverse 1");
+      assertEquals((1UL << 5) | (1UL << 6), f_in[2], "reverse 2");
+      assertEquals(0UL, f_out[0], "reverse clears the output seeds");
+    }
+    assertInException("input 0 has 3 nonzeros, got 2 seeds", () => ca.Function("g", new[] { xs }, new[] { xs }).sp_forward(new[] { new ulong[2] }, new[] { new ulong[3] }));
+  }
+
   // eval_buffer: the nonzeros of the inputs and outputs, column-major, as memory views (no copies)
   class SquareBufferCallback : Callback {
     public SquareBufferCallback(string name) { construct(name); }
