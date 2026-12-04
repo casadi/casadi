@@ -8,11 +8,7 @@ using CasADiNative
 import Serialization
 const C = CasADiNative.C
 
-const HAS_IPOPT = try
-    C.has_nlpsol("ipopt")
-catch
-    false
-end
+const HAS_IPOPT = C.has_nlpsol("ipopt")
 HAS_IPOPT || @info "ipopt plugin not found: solver testsets will be skipped"
 
 # Auto-discover per-area test files: every *.jl here except this runner and

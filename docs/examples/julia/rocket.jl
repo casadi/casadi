@@ -39,12 +39,12 @@ function main()
 
     nu = 50                        # number of control segments
     U = ca.MX.sym("U", nu)
-    X = ca.MX(ca.DM([0.0, 0.0, 1.0]))
+    X = ca.MX([0, 0, 1])
     for k in 1:nu
         X = F(X, U[k])
     end
 
-    J = ca.mtimes(U', U)   # u'*u
+    J = U' * U   # u'*u in Matlab
     G = X[1:2]
     nlp = Dict("x" => U, "f" => J, "g" => G)
 

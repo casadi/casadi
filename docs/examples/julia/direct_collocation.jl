@@ -89,7 +89,7 @@ function main()
 
     # Start with an empty NLP
     w = ca.MX[]; w0 = Float64[]; lbw = Float64[]; ubw = Float64[]
-    J = ca.MX(ca.DM(0.0))
+    J = 0
     g = ca.MX[]; lbg = Float64[]; ubg = Float64[]
 
     # For plotting/logging x and u given w

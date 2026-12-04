@@ -36,7 +36,7 @@ Cont = zeros(d + 1)
 Quad = zeros(d + 1)
 tau = ca.SX.sym("tau")
 for j in 1:d + 1
-    L = ca.SX(1.0)
+    L = 1
     for r in 1:d + 1
         if r != j
             L = L * (tau - tau_root[r]) / (tau_root[j] - tau_root[r])
@@ -82,7 +82,7 @@ h = T / N
 function build(P)
     # Start with an empty NLP
     w = ca.MX[]; w0 = Float64[]; lbw = Float64[]; ubw = Float64[]
-    J = ca.MX(ca.DM(0.0))
+    J = 0
     g = ca.MX[]; lbg = Float64[]; ubg = Float64[]
     x_plot = ca.MX[]; u_plot = ca.MX[]
 
@@ -204,7 +204,7 @@ function main()
 
     # Low-level: reverse-mode AD for the NLP solver object
     nadj = 1
-    adj_solver = solver.reverse(nadj)   # `ca.reverse` would collide with Base.reverse
+    adj_solver = solver.reverse(nadj)
     println("adj_solver generated")
     spf = ca.sparsity(sol["f"])
     adj_f = ca.zeros(ca.DM, spf); adj_f[1] = 1

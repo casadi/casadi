@@ -70,6 +70,10 @@
 %rename(logic_all) casadi_all;
 %rename(logic_any) casadi_any;
 
+// x.T is the transpose itself, as Python's property (x' is Julia's own spelling)
+%feature("julia:property") casadi::Matrix::T;
+%feature("julia:property") casadi::MX::T;
+
 // inv is the matrix inverse in Julia; elementwise inverse is 1 ./ x
 %ignore casadi::MX::inv() const;
 

@@ -41,7 +41,7 @@ function main()
     Cc = zeros(deg + 1, deg + 1)
     D = zeros(deg + 1)
     for j in 1:(deg + 1)
-        L = ca.SX(ca.DM(1.0))
+        L = 1
         for j2 in 1:(deg + 1)
             if j2 != j
                 L = L * (tau - tau_root[j2]) / (tau_root[j] - tau_root[j2])
@@ -152,15 +152,15 @@ function main()
     for k in 1:nk
         for i in 1:nicp
             for j in 2:(deg + 1)
-                xp_jk = ca.MX(ca.DM(zeros(ndiff)))
+                xp_jk = 0
                 for j2 in 1:(deg + 1)
                     xp_jk = xp_jk + Cc[j2, j] * XD[k][i][j2]
                 end
-                fk = ffcn(ca.DM(0.0), xp_jk / h, XD[k][i][j], XA[k][i][j - 1], U[k], P)
+                fk = ffcn(0, xp_jk / h, XD[k][i][j], XA[k][i][j - 1], U[k], P)
                 push!(g_con, fk[1:ndiff])               # differential part == 0
                 push!(g_con, fk[(ndiff + 1):(ndiff + nalg)])  # algebraic part == 0
             end
-            xf_k = ca.MX(ca.DM(zeros(ndiff)))
+            xf_k = 0
             for j in 1:(deg + 1)
                 xf_k = xf_k + D[j] * XD[k][i][j]
             end
@@ -174,22 +174,22 @@ function main()
 
     # -------- Objective --------
     # Mayer term at the final collocation node
-    Obj = MayerTerm(ca.DM(0.0), XD[nk][1][deg + 1], XA[nk][1][deg], U[nk], P)
+    Obj = MayerTerm(0, XD[nk][1][deg + 1], XA[nk][1][deg], U[nk], P)
 
     # Lagrange term via the collocation quadrature weights:
     #   lDotAtTauRoot = ca.T ; ldInv = inv(ca.T[2:,2:]) ; lAtOne = D[2:]
     CT = collect(transpose(Cc))
-    ldInv = ca.MX(ca.inv(ca.DM(CT[2:end, 2:end])))
-    lAtOne1 = ca.MX(ca.DM(D[2:end]))
+    ldInv = inv(CT[2:end, 2:end])
+    lAtOne1 = D[2:end]
     for k in 1:nk
         for i in 1:nicp
             dqParts = ca.MX[]
             for j in 2:(deg + 1)
-                push!(dqParts, LagrangeTerm(ca.DM(0.0), XD[k][i][j], XA[k][i][j - 1], U[k], P))
+                push!(dqParts, LagrangeTerm(0, XD[k][i][j], XA[k][i][j - 1], U[k], P))
             end
             dQs = h * vcat(dqParts...)               # deg x 1
-            Qs = ca.mtimes(ldInv, dQs)                # deg x 1
-            Obj = Obj + ca.mtimes(Qs', lAtOne1)  # scalar
+            Qs = ldInv * dQs                # deg x 1
+            Obj = Obj + Qs' * lAtOne1      # scalar
         end
     end
 

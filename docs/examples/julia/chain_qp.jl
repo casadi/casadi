@@ -33,7 +33,7 @@ function main()
     zmin = 0.5   # ground
 
     # Objective, variables, bounds, constraints
-    Vchain = ca.SX(ca.DM(0.0))
+    Vchain = 0
     x = ca.SX[]; lbx = Float64[]; ubx = Float64[]
     g = ca.SX[]; lbg = Float64[]; ubg = Float64[]
 

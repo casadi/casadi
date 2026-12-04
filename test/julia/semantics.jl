@@ -101,3 +101,13 @@ end
     E = DM([1.0 2; 3 4]); E[2, :] = [7, 8]
     @test Matrix(E) == [1.0 2.0; 7.0 8.0]
 end
+
+@testset "x.T is the transpose, as Python's property" begin
+    x = sym(SX, "x", 2); m = sym(MX, "m", 2, 3); D = DM([1 2 3])
+    @test x.T isa SX && C.is_equal(x.T, x')
+    @test C.is_equal(C.simplify(x.T * x - C.dot(x, x)), SX(0))
+    @test m.T isa MX && size(m.T) == (3, 2)
+    @test D.T isa DM && Matrix(D.T) == reshape([1.0, 2.0, 3.0], 3, 1)
+    @test :T in propertynames(x)
+    @test C.dense(Sparsity, 2, 3).T() == C.dense(Sparsity, 3, 2)   # a Sparsity's T() stays a method, as in Python
+end

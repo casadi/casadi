@@ -211,3 +211,11 @@ end
     @test Float64(C.convert_in(f, Dict("y" => DM(3)))[2]) == 3
     @test C.convert_out(f, [DM(5)]) isa Dict{String,DM}
 end
+
+@testset "f() evaluates every input at its default" begin
+    x = sym(SX, "x"); y = sym(SX, "y")
+    f = C.Function("f", [x, y], [x + y, x * y], ["x", "y"], ["s", "p"], Dict("default_in" => [2, 3]))
+    @test f() isa Tuple{DM,DM} && Float64.(f()) == (5.0, 6.0)
+    @test Float64(C.Function("g", [x], [2x], Dict("default_in" => [4]))()) == 8.0
+    @test Float64(C.Function("h", SX[], [SX(3)])()) == 3.0
+end

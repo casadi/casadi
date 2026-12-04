@@ -100,6 +100,8 @@ Example:
      - .. code-block:: julia
 
             d = Dict("opt1" => opt1)
+            # or
+            d = (opt1 = opt1,)
 
    * - Creating a symbol
      - .. code-block:: python
