@@ -83,7 +83,7 @@ fn main() {
     let l_init = ca::MX::sym_with("l_init", 2, None);
 
     // The initial condition for the shooting
-    let xx = ca::vertcat(vec![&ca::MX::new(ca::DM::new(x_init.clone())), &l_init]);
+    let xx = ca::vertcat(vec![&ca::MX::new(&x_init), &l_init]);
 
     // Call the integrator
     let xx = i.call_symbolic(&std::collections::HashMap::from([("x0", &xx)]))["xf"].clone();
@@ -117,14 +117,14 @@ fn main() {
     let tgrid = tgrid.nonzeros();
 
     // Simulator to get optimal state and control trajectories
-    let simulator = ca::integrator_grid_with("simulator", "cvodes", &dae, 0.0, tgrid.clone(), None);
+    let simulator = ca::integrator_grid("simulator", "cvodes", &dae, 0.0, tgrid.clone());
 
     // Simulate to get the state trajectory
     let x0_sim: Vec<f64> = x_init.iter().chain(l_init_opt.iter()).copied().collect();
     let sol = simulator.call(&dict! {"x0" => x0_sim}).unwrap()["xf"].clone();
 
     // Calculate the optimal control
-    let ufcn_all = u_fcn.map(tgrid.len() as i64);
+    let ufcn_all = u_fcn.map(tgrid.len());
     let u_opt: ca::DM = ufcn_all.eval([&sol]);
 
     // Print the results

@@ -28,16 +28,6 @@ use casadi::dict;
 use std::path::Path;
 use std::process::Command;
 
-// Numeric value of a DaeBuilder attribute
-fn to_f64(v: &ca::rt::Value) -> f64 {
-    match v {
-        ca::rt::Value::Float(x) => *x,
-        ca::rt::Value::Int(i) => *i as f64,
-        ca::rt::Value::Bool(b) => *b as i64 as f64,
-        _ => panic!("not a number: {:?}", v),
-    }
-}
-
 // Generate a CasADi FMU from a DaeBuilder instance
 fn export_fmu(dae: &ca::DaeBuilder) {
     // Generate FMU
@@ -60,7 +50,7 @@ fn export_fmu(dae: &ca::DaeBuilder) {
         match status {
             Ok(_) => {
                 println!("Compiled {}", sofile);
-                fmu_files.insert(sofile.clone(), ca::rt::Value::Str(format!("binaries/x86_64-linux/{}", sofile)));
+                fmu_files.insert(sofile.clone(), format!("binaries/x86_64-linux/{}", sofile).into());
             }
             Err(e) => println!("Failed to create FMU binary: {}", e),
         }
@@ -71,8 +61,7 @@ fn export_fmu(dae: &ca::DaeBuilder) {
     let stage = std::env::temp_dir().join(format!("{}_fmu", dae.name()));
     let _ = std::fs::remove_dir_all(&stage);
     for (f, arcname) in &fmu_files {
-        let ca::rt::Value::Str(arcname) = arcname else { panic!("archive name expected") };
-        let dest = stage.join(arcname);
+        let dest = stage.join(arcname.as_str().unwrap());
         std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
         std::fs::copy(f, &dest).unwrap();
         std::fs::remove_file(f).unwrap();
@@ -105,18 +94,18 @@ fn main() {
             let inverted = true; // Inverted pendulum on a cart rather than crane with hanging load
 
             // States
-            let x_l = dae.add_causality_with("xL", "local", dict! {"initial" => "exact", "start" => 0,
+            let x_l = dae.add_with("xL", dict! {"initial" => "exact", "start" => 0,
                 "description" => "Horizontal position of the load"});
-            let y = dae.add_causality_with("y", "local", dict! {"initial" => "exact",
+            let y = dae.add_with("y", dict! {"initial" => "exact",
                 "start" => if inverted { length } else { -length },
                 "description" => "Vertical position of the load"});
-            let x_c = dae.add_causality_with("xC", "local", dict! {"initial" => "exact", "start" => 0,
+            let x_c = dae.add_with("xC", dict! {"initial" => "exact", "start" => 0,
                 "description" => "Horizontal position of the crane"});
-            let dx_l = dae.add_causality_with("dxL", "local", dict! {"initial" => "exact", "start" => 0,
+            let dx_l = dae.add_with("dxL", dict! {"initial" => "exact", "start" => 0,
                 "description" => "Horizontal velocity of the load"});
-            let dy = dae.add_causality_with("dy", "local", dict! {"initial" => "exact", "start" => 0,
+            let dy = dae.add_with("dy", dict! {"initial" => "exact", "start" => 0,
                 "description" => "Vertical velocity of the load"});
-            let dx_c = dae.add_causality_with("dxC", "local", dict! {"initial" => "exact", "start" => 0,
+            let dx_c = dae.add_with("dxC", dict! {"initial" => "exact", "start" => 0,
                 "description" => "Horizontal velocity of the crane"});
 
             // Input
@@ -124,7 +113,7 @@ fn main() {
                 "description" => "Horizontal force applied to the crane"});
 
             // Algebraic variables
-            let t = dae.add_causality_with("T", "local", dict! {"initial" => "approx", "start" => if inverted { g } else { -g },
+            let t = dae.add_with("T", dict! {"initial" => "approx", "start" => if inverted { g } else { -g },
                 "description" => "Tension in the rope/pole"});
 
             // Ordinary differential equations
@@ -147,7 +136,7 @@ fn main() {
             // mode AD, e.g. us using Jacobian-times-vector products (jtimes):
             // Using the chain rule we have: d(res)/dt = d(res)/dx * dx/dt
             let x_in = ca::vertcat(dae.inputs("x"));
-            let ode = ca::vertcat(dae.outputs_with("ode"));
+            let ode = ca::vertcat(dae.outputs("ode"));
             let res1: ca::MX = ca::jtimes(&res, &x_in, &ode);
             let res2: ca::MX = ca::jtimes(&res1, &x_in, &ode);
             println!("Residual equation after index reduction: {}", res2);
@@ -247,7 +236,7 @@ fn main() {
     let mut tk = 0.0;
 
     // Add a variable for the initial state
-    let mut xk = ca::MX::sym_with("X0", x.len() as i64, None);
+    let mut xk = ca::MX::sym_with("X0", x.len(), None);
     x_all.push(xk.clone());
     w.push(xk.clone());
     xgrid.push(tk);
@@ -263,7 +252,7 @@ fn main() {
             j += ca::dot(&dy, &(&y_weights * &dy));
         }
         // Symbolic expression for the control for the interval
-        let uk = ca::MX::sym_with(format!("u{}", k), u.len() as i64, 1);
+        let uk = ca::MX::sym_with(format!("u{}", k), u.len(), 1);
         u_all.push(uk.clone());
         w.push(uk.clone());
         ugrid.push(tk);
@@ -273,19 +262,19 @@ fn main() {
         let mut yc: Vec<ca::MX> = vec![];
         for jj in 1..=deg {
             // Differential state at collocation points
-            let xkj = ca::MX::sym_with(format!("X{}_{}", k, jj), x.len() as i64, 1);
+            let xkj = ca::MX::sym_with(format!("X{}_{}", k, jj), x.len(), 1);
             xc.push(xkj.clone());
             x_all.push(xkj.clone());
             w.push(xkj);
             xgrid.push(tk + tau_root[jj - 1] * h);
             // Algebraic variables at collocation points
-            let zkj = ca::MX::sym_with(format!("Z{}_{}", k, jj), z.len() as i64, 1);
+            let zkj = ca::MX::sym_with(format!("Z{}_{}", k, jj), z.len(), 1);
             zc.push(zkj.clone());
             z_all.push(zkj.clone());
             w.push(zkj);
             zgrid.push(tk + tau_root[jj - 1] * h);
             // Output variables at collocation points
-            let ykj = ca::MX::sym_with(format!("Y{}_{}", k, jj), y.len() as i64, 1);
+            let ykj = ca::MX::sym_with(format!("Y{}_{}", k, jj), y.len(), 1);
             yc.push(ykj.clone());
             y_all.push(ykj.clone());
             w.push(ykj);
@@ -314,7 +303,7 @@ fn main() {
         }
         // New variable for the state at the end of the interval
         tk += h;
-        xk = ca::MX::sym_with(format!("X{}", k + 1), x.len() as i64, 1);
+        xk = ca::MX::sym_with(format!("X{}", k + 1), x.len(), 1);
         x_all.push(xk.clone());
         w.push(xk.clone());
         xgrid.push(tk);
@@ -366,7 +355,7 @@ fn main() {
     let uinit = dae.get(&u);
     let umin: Vec<f64> = dae.min(&u);
     let umax: Vec<f64> = dae.max(&u);
-    for (i, v0) in uinit.iter().map(to_f64).enumerate() {
+    for (i, v0) in uinit.iter().map(|v| v.as_f64().unwrap()).enumerate() {
         u0.set_at((i, ..), v0);
         lb_u.set_at((i, ..), umin[i]);
         ub_u.set_at((i, ..), umax[i]);
@@ -376,7 +365,7 @@ fn main() {
     let xinit = dae.get(&x);
     let xmin: Vec<f64> = dae.min(&x);
     let xmax: Vec<f64> = dae.max(&x);
-    for (i, v0) in xinit.iter().map(to_f64).enumerate() {
+    for (i, v0) in xinit.iter().map(|v| v.as_f64().unwrap()).enumerate() {
         x0.set_at((i, ..), v0);
         lb_x.set_at((i, ..), xmin[i]);
         lb_x.set_at((i, 0), v0);
@@ -388,7 +377,7 @@ fn main() {
     let zinit = dae.get(&z);
     let zmin: Vec<f64> = dae.min(&z);
     let zmax: Vec<f64> = dae.max(&z);
-    for (i, v0) in zinit.iter().map(to_f64).enumerate() {
+    for (i, v0) in zinit.iter().map(|v| v.as_f64().unwrap()).enumerate() {
         z0.set_at((i, ..), v0);
         lb_z.set_at((i, ..), zmin[i]);
         ub_z.set_at((i, ..), zmax[i]);
@@ -398,7 +387,7 @@ fn main() {
     let yinit = dae.get(&y);
     let ymin: Vec<f64> = dae.min(&y);
     let ymax: Vec<f64> = dae.max(&y);
-    for (i, v0) in yinit.iter().map(to_f64).enumerate() {
+    for (i, v0) in yinit.iter().map(|v| v.as_f64().unwrap()).enumerate() {
         y0.set_at((i, ..), v0);
         lb_y.set_at((i, ..), ymin[i]);
         ub_y.set_at((i, ..), ymax[i]);

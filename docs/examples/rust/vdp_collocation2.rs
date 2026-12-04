@@ -100,14 +100,12 @@ fn main() {
 
         // Evaluate the polynomial at the final time to get the coefficients of the continuity equation
         let lfcn = ca::Function::new("lfcn", vec![&tau], vec![&lp]);
-        let v: ca::DM = lfcn.eval([1.0]);
-        dd[j] = v.to_double();
+        dd[j] = lfcn.eval([1.0]);
 
         // Evaluate the time derivative of the polynomial at all collocation points to get the coefficients of the continuity equation
         let tfcn = ca::Function::new("tfcn", vec![&tau], vec![ca::tangent(&lp, &tau)]);
         for r in 0..=d {
-            let v: ca::DM = tfcn.eval([tau_root[r]]);
-            c[j][r] = v.to_double();
+            c[j][r] = tfcn.eval([tau_root[r]]);
         }
     }
 
@@ -115,7 +113,7 @@ fn main() {
     //   struct_symMX([(entry("X",repeat=[nk+1,d+1],struct=states), entry("U",repeat=[nk],shape=nu))])
     // which interleaves X[k,:] and U[k]
     let nv = (nk + 1) * (d + 1) * nx + nk * nu;
-    let vv = ca::MX::sym_with("V", nv as i64, None);
+    let vv = ca::MX::sym_with("V", nv, None);
     let ix = |k: usize, j: usize| k * ((d + 1) * nx + nu) + j * nx;
     let iu = |k: usize| k * ((d + 1) * nx + nu) + (d + 1) * nx;
     let vx = |k: usize, j: usize| vv.at(ix(k, j)..ix(k, j) + nx);

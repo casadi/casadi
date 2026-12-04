@@ -62,7 +62,7 @@ fn main() {
     // Create an integrator
     let dae = dict! {"x" => &x, "z" => &z, "p" => &u, "ode" => &f_x, "alg" => &f_z, "quad" => &f_q};
     // interval length 0.5s
-    let i = ca::integrator_grid_with("I", "idas", &dae, 0.0, 0.5, None);
+    let i = ca::integrator_grid("I", "idas", &dae, 0.0, 0.5);
 
     // Number of intervals
     let nk = 20;
@@ -119,7 +119,7 @@ fn main() {
         .unwrap();
 
     // Print the results
-    let every3 = |k: i64| ca::Slice::new_with(k, i64::MAX, 3);
+    let every3 = |k: i64| ca::step(k.., 3);
     println!("optimal cost: {}", sol["f"]);
     println!("t:  {}", ca::linspace(0.0, 10.0, nk + 1));
     println!("x0 trajectory: {}", sol["x"].at(every3(0)));

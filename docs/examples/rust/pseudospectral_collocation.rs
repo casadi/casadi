@@ -174,8 +174,8 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     // t=0.5(tf-t0)tau+0.5(tf+t0)
     // state and control at these points decision variables
     let nlp = ca::Opti::default();
-    let xx = nlp.variable_with(nx, n as i64 + 1, "full");
-    let uu = nlp.variable_with(nu, n as i64 + 1, "full");
+    let xx = nlp.variable_with(nx, n + 1, "full");
+    let uu = nlp.variable_with(nu, n + 1, "full");
     let x0 = xx.at((.., 0));
     let xf = xx.at((.., -1));
 
@@ -186,13 +186,13 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     // define event, defect constraints
     let event = &x0 - &x_t0;
     // differentiation matrix
-    let xd_map: ca::MX = xd.map(n as i64 + 1).eval((&xx, &uu));
+    let xd_map: ca::MX = xd.map(n + 1).eval((&xx, &uu));
     let defect: ca::MX = ca::eq(&(ca::mtimes(&xx, &d.T()) - (tf - t0) / 2.0 * xd_map), 0.0); // to extract dual vars later
 
     // intergral approx. with quadrature
     let mayer = 4.0 * xf.at(0) + xf.at(1);
-    let lag_map: ca::MX = lag.map(n as i64 + 1).eval((&xx, &uu));
-    let lagrange = 0.5 * (tf - t0) * ca::dot(&ca::MX::new(&wi_row), &lag_map);
+    let lag_map: ca::MX = lag.map(n + 1).eval((&xx, &uu));
+    let lagrange = 0.5 * (tf - t0) * ca::dot(&wi_row, &lag_map);
     let objective = lagrange + mayer;
 
     nlp.minimize(&objective);
@@ -201,7 +201,7 @@ fn solve_ocp(n: usize, c: usize) -> Data {
 
     // ipopt solver and initial guess from linear interpolation
     nlp.solver("ipopt");
-    let lin: ca::DM = ca::linspace(0.0, 1.0, n as i64 + 1);
+    let lin: ca::DM = ca::linspace(0.0, 1.0, n + 1);
     nlp.set_initial(&xx, &ca::vertcat(vec![lin.T(), lin.T()]));
     let (r, cc) = uu.size();
     nlp.set_initial(&uu, &ca::DM::ones_with(r, cc));
@@ -217,7 +217,7 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     let adjoint = -sol.value(&(nlp.dual(&defect) / ca::repmat_with(&wi_row, nx, 1)));
 
     // hamiltonian for the OCP
-    let lag_num: ca::DM = lag.map(n as i64 + 1).eval((&xs, &us));
+    let lag_num: ca::DM = lag.map(n + 1).eval((&xs, &us));
     let hamiltonian = lag_num + ca::sum1(&(&adjoint * &xds));
 
     // Analytical reference for the local solution computed here.
@@ -228,7 +228,7 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     let lam2a = |t: f64| 64.0 / (2.0 + t).powi(3);
     let td: Vec<f64> = lgl_nodes(n * c).iter().map(|t| (tf - t0) / 2.0 * t + 0.5 * (tf + t0)).collect();
     let var_analytical = td.iter().map(|&t| [x1a(t), x2a(t), ua(t), lam1a(t), lam2a(t)]).collect();
-    let var_numerical = (0..=n as i64)
+    let var_numerical = (0..=n)
         .map(|k| {
             [
                 xs.at((0, k)).to_double(),

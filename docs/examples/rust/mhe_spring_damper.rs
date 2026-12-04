@@ -95,7 +95,7 @@ fn main() {
     // Numeric counterparts
     let params_num = |u: &ca::DM, y: &ca::DM, s: &ca::DM, x0: &ca::DM| ca::vertcat(vec![ca::vec(u), ca::vec(y), ca::vec(s), x0.clone()]);
     let split_shooting = |v: &ca::DM| {
-        let nx = (nstates * n) as i64;
+        let nx = nstates * n;
         (ca::reshape(&v.at(..nx), nstates, n), ca::reshape(&v.at(nx..), ndisturbances, n - 1))
     };
 
@@ -191,11 +191,7 @@ fn main() {
     // Now make a loop for the rest of the simulation
     for i in 1..nsimulation - n + 1 {
         // Update the arrival cost, using linearisations around the estimate of MHE at the beginning of the horizon (according to the 'Smoothed EKF Update'): first update the state and covariance with the measurement that will be deleted, and next propagate the state and covariance because of the shifting of the horizon
-        let status = match &nlpsol.stats()["return_status"] {
-            ca::rt::Value::Str(s) => s.clone(),
-            v => format!("{:?}", v),
-        };
-        println!("step {}/{} ({})", i, nsimulation - n, status);
+        println!("step {}/{} ({})", i, nsimulation - n, nlpsol.stats()["return_status"]);
         let h0_jac: ca::DM = h_jac.eval([sol_x.at((.., 0))]);
         let kk = ca::mtimes_list(vec![p.clone(), h0_jac.T(), ca::inv(&(ca::mtimes_list(vec![h0_jac.clone(), p.clone(), h0_jac.T()]) + &r))]);
         p = ca::mtimes(&(ca::DM::eye(nstates) - ca::mtimes(&kk, &h0_jac)), &p);
