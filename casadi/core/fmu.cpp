@@ -451,6 +451,24 @@ FmuInternal::FmuInternal(const std::string& name,
 FmuInternal::~FmuInternal() {
 }
 
+// A sparsity pattern over variables, expanded to one row and column per element: row k of
+// sp covers rows rfirst[k] to rfirst[k + 1] - 1, and likewise for the columns
+static Sparsity expand_sparsity(const Sparsity& sp, const std::vector<size_t>& rfirst,
+    const std::vector<size_t>& cfirst) {
+  std::vector<casadi_int> row, col;
+  std::vector<casadi_int> r, c;
+  sp.get_triplet(r, c);
+  for (size_t k = 0; k < r.size(); ++k) {
+    for (size_t i = rfirst[r[k]]; i < rfirst[r[k] + 1]; ++i) {
+      for (size_t j = cfirst[c[k]]; j < cfirst[c[k] + 1]; ++j) {
+        row.push_back(i);
+        col.push_back(j);
+      }
+    }
+  }
+  return Sparsity::triplet(rfirst.back(), cfirst.back(), row, col);
+}
+
 void FmuInternal::init(const DaeBuilderInternal* dae) {
   // Copy info from DaeBuilder
   resource_ = dae->resource_;
@@ -477,13 +495,14 @@ void FmuInternal::init(const DaeBuilderInternal* dae) {
       numel++;
     }
   }
-  // Input mappings
+  // Input mappings: one entry per element, so an FMI 3 array variable has
+  // numel consecutive entries that share its variable index and value reference
   iind_.reserve(numel);
   iind_map_.reserve(lookup.size());
   for (size_t k = 0; k < lookup.size(); ++k) {
     if (lookup[k]) {
       iind_map_.push_back(iind_.size());
-      iind_.push_back(k);
+      iind_.insert(iind_.end(), dae->variable(k).numel, k);
     } else {
       iind_map_.push_back(-1);
     }
@@ -499,13 +518,13 @@ void FmuInternal::init(const DaeBuilderInternal* dae) {
       numel++;
     }
   }
-  // Construct mappings
+  // Construct mappings, one entry per element as for the inputs
   oind_.reserve(numel);
   oind_map_.reserve(lookup.size());
   for (size_t k = 0; k < lookup.size(); ++k) {
     if (lookup[k]) {
       oind_map_.push_back(oind_.size());
-      oind_.push_back(k);
+      oind_.insert(oind_.end(), dae->variable(k).numel, k);
     } else {
       oind_map_.push_back(-1);
     }
@@ -514,18 +533,22 @@ void FmuInternal::init(const DaeBuilderInternal* dae) {
   ired_.resize(scheme_in_.size());
   for (size_t i = 0; i < ired_.size(); ++i) {
     auto&& s = scheme_.at(scheme_in_[i]);
-    ired_[i].resize(s.size());
+    ired_[i].clear();
     for (size_t k = 0; k < s.size(); ++k) {
-      ired_[i][k] = iind_map_.at(s[k]);
+      for (casadi_int e = 0; e < dae->variable(s[k]).numel; ++e) {
+        ired_[i].push_back(iind_map_.at(s[k]) + e);
+      }
     }
   }
   // Outputs
   ored_.resize(scheme_out_.size());
   for (size_t i = 0; i < ored_.size(); ++i) {
     auto&& s = scheme_.at(scheme_out_[i]);
-    ored_[i].resize(s.size());
+    ored_[i].clear();
     for (size_t k = 0; k < s.size(); ++k) {
-      ored_[i][k] = oind_map_.at(s[k]);
+      for (casadi_int e = 0; e < dae->variable(s[k]).numel; ++e) {
+        ored_[i].push_back(oind_map_.at(s[k]) + e);
+      }
     }
   }
 
@@ -569,11 +592,25 @@ void FmuInternal::init(const DaeBuilderInternal* dae) {
   // Numerical values for inputs
   value_in_.resize(iind_.size());
 
-  // Get Jacobian sparsity information
-  jac_sp_ = dae->jac_sparsity(oind_, iind_);
-
-  // Get Hessian sparsity information
-  hess_sp_ = dae->hess_sparsity(oind_, iind_);
+  // Get Jacobian and Hessian sparsity information: from the dependencies of the
+  // variables, each nonzero a dense block over the elements of an array variable
+  std::vector<size_t> ivar, ifirst, ovar, ofirst;
+  for (size_t id = 0; id < iind_.size(); ++id) {
+    if (id == 0 || iind_[id] != iind_[id - 1]) {
+      ivar.push_back(iind_[id]);
+      ifirst.push_back(id);
+    }
+  }
+  for (size_t id = 0; id < oind_.size(); ++id) {
+    if (id == 0 || oind_[id] != oind_[id - 1]) {
+      ovar.push_back(oind_[id]);
+      ofirst.push_back(id);
+    }
+  }
+  ifirst.push_back(iind_.size());
+  ofirst.push_back(oind_.size());
+  jac_sp_ = expand_sparsity(dae->jac_sparsity(ovar, ivar), ofirst, ifirst);
+  hess_sp_ = expand_sparsity(dae->hess_sparsity(ovar, ivar), ifirst, ifirst);
 
   // Path to resource directory
   resource_loc_ = resource_.path();
@@ -1535,6 +1572,26 @@ void FmuInternal::gather_io(FmuMemory* m) const {
   m->id_in_.clear();
   m->vr_in_.clear();
   m->v_in_.clear();
+  // An FMI 3 array variable is set and read as a whole: complete its marks
+  for (size_t id = 0; id < m->imarked_.size(); ++id) {
+    if (m->imarked_[id]) {
+      for (size_t j = id; j > 0 && iind_[j - 1] == iind_[id]; --j) m->imarked_[j - 1] = true;
+      for (size_t j = id + 1; j < iind_.size() && iind_[j] == iind_[id]; ++j) m->imarked_[j] = true;
+    }
+  }
+  for (size_t id = 0; id < m->omarked_.size(); ++id) {
+    if (m->omarked_[id]) {
+      // An element added to complete the array differentiates as the one that requested it
+      for (size_t j = id; j > 0 && oind_[j - 1] == oind_[id]; --j) {
+        if (!m->omarked_[j - 1]) m->wrt_.at(j - 1) = m->wrt_.at(id);
+        m->omarked_[j - 1] = true;
+      }
+      for (size_t j = id + 1; j < oind_.size() && oind_[j] == oind_[id]; ++j) {
+        if (!m->omarked_[j]) m->wrt_.at(j) = m->wrt_.at(id);
+        m->omarked_[j] = true;
+      }
+    }
+  }
   for (size_t id = 0; id < m->imarked_.size(); ++id) {
     if (m->imarked_[id]) {
       m->id_in_.push_back(id);

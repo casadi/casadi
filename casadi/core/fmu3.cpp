@@ -89,6 +89,8 @@ void Fmu3::init(const DaeBuilderInternal* dae) {
       && v.initial != Initial::EXACT && v.initial != Initial::APPROX) continue;
     // Variable has not been set - keep default value
     if (!v.is_set()) continue;
+    // FMI 3: a constant cannot be set, its value is its start value
+    if (v.variability == Variability::CONSTANT) continue;
     // Value reference
     fmi3ValueReference vr = v.value_reference;
     // Get value
@@ -338,6 +340,18 @@ int Fmu3::set_time(void* instance, double t) const {
   return status != fmi3OK;
 }
 
+// FmuInternal lists an FMI 3 array variable as consecutive copies of its value
+// reference, one per element, always complete; FMI 3 takes it once with all
+// its values
+static std::vector<fmi3ValueReference> array_runs(const unsigned int* vr, size_t n_vr) {
+  std::vector<fmi3ValueReference> r;
+  r.reserve(n_vr);
+  for (size_t k = 0; k < n_vr; ++k) {
+    if (k == 0 || vr[k] != vr[k - 1]) r.push_back(vr[k]);
+  }
+  return r;
+}
+
 int Fmu3::set_real(void* instance, const unsigned int* vr, size_t n_vr,
     const double* values, size_t n_values) const {
   // Set time variable, if any
@@ -352,30 +366,34 @@ int Fmu3::set_real(void* instance, const unsigned int* vr, size_t n_vr,
     n_values--;
   }
   // Set remaining variables
-  fmi3Status status = set_float64_(instance, vr, n_vr, values, n_values);
+  std::vector<fmi3ValueReference> runs = array_runs(vr, n_vr);
+  fmi3Status status = set_float64_(instance, get_ptr(runs), runs.size(), values, n_values);
   return status != fmi3OK;
 }
 
 int Fmu3::get_real(void* instance, const unsigned int* vr, size_t n_vr,
     double* values, size_t n_values, FmuMemory* m) const {
   (void)m;  // unused
-  fmi3Status status = get_float64_(instance, vr, n_vr, values, n_values);
+  std::vector<fmi3ValueReference> runs = array_runs(vr, n_vr);
+  fmi3Status status = get_float64_(instance, get_ptr(runs), runs.size(), values, n_values);
   return status != fmi3OK;
 }
 
 int Fmu3::get_directional_derivative(void* instance, const unsigned int* vr_out, size_t n_out,
     const unsigned int* vr_in, size_t n_in, const double* seed, size_t n_seed,
     double* sensitivity, size_t n_sensitivity) const {
-  fmi3Status status = get_directional_derivative_(instance, vr_out, n_out, vr_in, n_in,
-    seed, n_seed, sensitivity, n_sensitivity);
+  std::vector<fmi3ValueReference> out = array_runs(vr_out, n_out), in = array_runs(vr_in, n_in);
+  fmi3Status status = get_directional_derivative_(instance, get_ptr(out), out.size(),
+    get_ptr(in), in.size(), seed, n_seed, sensitivity, n_sensitivity);
   return status != fmi3OK;
 }
 
 int Fmu3::get_adjoint_derivative(void* instance, const unsigned int* vr_out, size_t n_out,
     const unsigned int* vr_in, size_t n_in, const double* seed, size_t n_seed,
     double* sensitivity, size_t n_sensitivity) const {
-  fmi3Status status = get_adjoint_derivative_(instance, vr_out, n_out, vr_in, n_in,
-    seed, n_seed, sensitivity, n_sensitivity);
+  std::vector<fmi3ValueReference> out = array_runs(vr_out, n_out), in = array_runs(vr_in, n_in);
+  fmi3Status status = get_adjoint_derivative_(instance, get_ptr(out), out.size(),
+    get_ptr(in), in.size(), seed, n_seed, sensitivity, n_sensitivity);
   return status != fmi3OK;
 }
 
