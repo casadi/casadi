@@ -540,7 +540,7 @@ public class NlpTest : CasadiTestCase {
       construct(name, d("enable_fd", true));
     }
 
-    public override List<DM> eval(IReadOnlyList<DM> argin) => throw new OperationCanceledException();
+    public override List<DM> eval_dm(IReadOnlyList<DM> argin) => throw new OperationCanceledException();
   }
 
   // Python raises KeyboardInterrupt in the callbacks; the C# counterpart is a cancellation
@@ -548,7 +548,7 @@ public class NlpTest : CasadiTestCase {
   public void test_iteration_interrupt() {
     var interrupt = new Interrupt("interrupt");
     MX x = MX.sym("x");
-    var nlp = mxnlp("x", x, "f", interrupt.Call(x), "g", x);
+    var nlp = mxnlp("x", x, "f", interrupt.call(x)[0], "g", x);
     foreach (S s in solvers) {
       if (s.name == "madnlp") continue;
       var solver_options = with(s.opts, "error_on_fail", true);
@@ -590,7 +590,7 @@ public class NlpTest : CasadiTestCase {
   class Counter : Callback {
     public int n;
     public Counter() { construct("counter", d("enable_fd", true)); }
-    public override List<DM> eval(IReadOnlyList<DM> arg) {
+    public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
       n++;
       if (n >= 3) throw new OperationCanceledException();
       return new List<DM> { ca.pow(arg[0] - 1, 2) };
@@ -602,7 +602,7 @@ public class NlpTest : CasadiTestCase {
     Check.Assume(hasNlpsol("ipopt"), "no nlpsol ipopt");
     var f = new Counter();
     MX x = MX.sym("x");
-    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.Call(x)),
+    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x)[0]),
       d("print_time", false, "ipopt.print_level", 0, "ipopt.sb", "yes", "ipopt.hessian_approximation", "limited-memory"));
     solver.call(@in("x0", 5));
     Check.Equal("NonIpopt_Exception_Thrown", (string)stat(solver, "return_status"));
@@ -1351,7 +1351,7 @@ public class NlpTest : CasadiTestCase {
     var f = ca.Function("f", new[] { x, y }, new[] { ca.MX(1.0) });
     MX aa = MX.sym("aa", 5);
     MX a = aa[0..3], b = aa[3..5];
-    MX f_call = f.Call(a, b);
+    MX f_call = f.eval<MX>(a, b);
     var nlp = mxnlp("x", aa, "f", f_call);
     foreach (S s in solvers) {
       if (s.name.Contains("worhp") || s.name == "snopt") continue;
@@ -1388,25 +1388,25 @@ public class NlpTest : CasadiTestCase {
     Check.Assume(hasNlpsol("ipopt"), "no nlpsol ipopt");
     MX x = MX.sym("x");
     Function f = customJacF(x);
-    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.Call(x - 3)), d("ipopt.max_iter", 5));
+    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]), d("ipopt.max_iter", 5));
     solver.call(@in());
     Check.Equal("SOLVER_RET_LIMITED", (string)stat(solver, "unified_return_status"));
     Check.True(solver.get_function("nlp_jac_g").is_a("MXFunction"));
 
     f = customJacF(x);
-    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.Call(x - 3)), d("ipopt.max_iter", 5, "expand", true));
+    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]), d("ipopt.max_iter", 5, "expand", true));
     solver.call(@in());
     Check.Equal("Solve_Succeeded", (string)stat(solver, "return_status"));
     Check.True(solver.get_function("nlp_jac_g").is_a("SXFunction"));
 
     f = customJacF(x);
-    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.Call(x - 3)), d("ipopt.max_iter", 5, "postpone_expand", true));
+    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]), d("ipopt.max_iter", 5, "postpone_expand", true));
     solver.call(@in());
     Check.Equal("SOLVER_RET_LIMITED", (string)stat(solver, "unified_return_status"));
     Check.True(solver.get_function("nlp_jac_g").is_a("MXFunction"));
 
     f = customJacF(x);
-    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.Call(x - 3)),
+    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]),
         d("ipopt.max_iter", 5, "expand", true, "postpone_expand", true));
     solver.call(@in());
     Check.Equal("SOLVER_RET_LIMITED", (string)stat(solver, "unified_return_status"));
@@ -1437,7 +1437,7 @@ public class NlpTest : CasadiTestCase {
       return ca.Sparsity(0, 0);
     }
 
-    public override List<DM> eval(IReadOnlyList<DM> arg) {
+    public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
       foo.Add(arg.ToList());
       return new List<DM> { ca.DM(0.0) };
     }
@@ -1553,7 +1553,7 @@ public class NlpTest : CasadiTestCase {
         d("print_iter", false, "print_header", false), "print_iteration", false, "print_header", false,
         "print_status", false, "sens_force_equality", true));
     var r = solver.call(min("p", p, "lbg", 0, "ubg", 0, "lbx", ca.vertcat(-inf, -inf, p), "ubx", ca.vertcat(inf, inf, p)));
-    DM lam = ca.Function("lam", new[] { p }, new[] { ca.vertcat(r["lam_g"], r["lam_x"]) }).Call(ca.DM(0.0));
+    DM lam = ca.Function("lam", new[] { p }, new[] { ca.vertcat(r["lam_g"], r["lam_x"]) }).eval<DM>(ca.DM(0.0));
     Check.Equal(0.0, (double)ca.norm_inf(lam));
     MX z = r["x"];
     MX z2 = ca.vertcat(p, p, p);
@@ -1659,7 +1659,7 @@ public class NlpTest : CasadiTestCase {
     J = ca.jacobian(F, x);
     f = 0.5 * ca.dot(F, F);
     var Hf = ca.Function("H", new[] { x }, new[] { ca.hessian(f, x).Item1 });
-    DM H = Hf.Call(ca.DM(0.0));
+    DM H = Hf.eval<DM>(ca.DM(0.0));
     var (eig, _) = eigh(H.ToArray());
     Check.True(eig.Any(e => e < 0));
 
@@ -1689,7 +1689,7 @@ public class NlpTest : CasadiTestCase {
     J = ca.jacobian(F, x);
     f = 0.5 * ca.dot(F, F);
     var Hf = ca.Function("H", new[] { x }, new[] { ca.hessian(f, x).Item1 });
-    DM H = Hf.Call(ca.DM(0.0));
+    DM H = Hf.eval<DM>(ca.DM(0.0));
     var (eig, _) = eigh(H.ToArray());
     Check.True(eig.Any(e => e < 0));
 
@@ -2202,7 +2202,7 @@ public class NlpTest : CasadiTestCase {
       var par = ca.Function("par", new[] { P }, new[] { solver.call(min("x0", 0, "p", P))["x"][0] });
       Function m = par.map(8, "thread", 4);
       DM ps = ((DM)range(8)).T();
-      for (int k = 0; k < 5; k++) chk(m.Call(ps), ps, 6);
+      for (int k = 0; k < 5; k++) chk(m.call(ps)[0], ps, 6);
     }
   }
 }

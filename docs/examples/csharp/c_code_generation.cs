@@ -83,7 +83,7 @@ public static class c_code_generation {
       int nrep = 10000;
       DM r = null;
       for (int rep = 0; rep < nrep; rep++) {
-        r = f.Call(x0);
+        r = f.eval<DM>(x0);
       }
       t2 = time();
       Console.WriteLine($"result =  [{string.Join(", ", r.nonzeros())}]");

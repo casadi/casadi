@@ -61,7 +61,7 @@ public static class multipoint_simulation {
     qf = ca.horzcat(0, qf);
 
     // Call yfun to get y at each grid point
-    DM yf = yfun.Call(xf);
+    DM yf = yfun.eval<DM>(xf);
 
     // Convert CasADi matrices to C# arrays
     double[,] x_sim = xf.ToArray();

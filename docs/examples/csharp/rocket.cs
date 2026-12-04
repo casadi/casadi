@@ -46,7 +46,7 @@ public static class rocket {
     double dt = 0.01;  // Time step
     MX xj = x;
     for (int j = 0; j < 20; j++) {
-      MX fj = f.Call(xj, u);
+      MX fj = f.eval<MX>(xj, u);
       xj = xj + dt * fj;
     }
 
@@ -65,7 +65,7 @@ public static class rocket {
     // Integrate over all intervals
     MX X = X0;
     for (int k = 0; k < nu; k++) {
-      X = F.Call(X, U[k]);
+      X = F.eval<MX>(X, U[k]);
     }
 
     // Objective function and constraints

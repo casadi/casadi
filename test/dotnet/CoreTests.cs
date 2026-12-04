@@ -85,7 +85,7 @@ public class CoreSymbolicTest {
     Check.Equal(2L, f.n_in());
     var r = f.call(new DM[] { 0.5, new double[] { 1, 2 } });
     Check.Near(new[] { Math.Sin(0.5) + 1, 2 * Math.Sin(0.5) + 1 }, r[0]);
-    Check.Near(new[] { Math.Sin(0.5) + 1, 2 * Math.Sin(0.5) + 1 }, f.Call(0.5, new double[] { 1, 2 }));
+    Check.Near(new[] { Math.Sin(0.5) + 1, 2 * Math.Sin(0.5) + 1 }, f.call(0.5, new double[] { 1, 2 })[0]);
   }
 
   public void MXFunctionAndJacobian() {
@@ -164,7 +164,7 @@ public class CoreCallbackTest {
     }
     public override long get_n_in() => 1;
     public override long get_n_out() => 1;
-    public override List<DM> eval(IReadOnlyList<DM> arg) {
+    public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
       Calls++;
       DM x = arg[0];
       return new List<DM> { x * x };
@@ -179,13 +179,13 @@ public class CoreCallbackTest {
     // Inside a symbolic expression, called through C++
     MX x = MX.sym("x");
     var g = ca.Function("g", new[] { x }, new[] { cb.call(new[] { x })[0] * 2 });
-    Check.Near(32.0, (double)g.Call(4.0));
+    Check.Near(32.0, (double)g.call(4.0)[0]);
     Check.Equal(2, cb.Calls);
   }
 
   class Thrower : Callback {
     public Thrower() { construct("thrower", new Dictionary<string, object>()); }
-    public override List<DM> eval(IReadOnlyList<DM> arg) => throw new InvalidOperationException("boom");
+    public override List<DM> eval_dm(IReadOnlyList<DM> arg) => throw new InvalidOperationException("boom");
   }
 
   public void ExceptionInOverride() {

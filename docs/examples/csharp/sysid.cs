@@ -84,10 +84,10 @@ public static class sysid {
     double dt = 1 / fs / N_steps_per_sample;
 
     // Build an integrator for this system: Runge Kutta 4 integrator
-    MX k1 = ode.Call(states, controls, @params);
-    MX k2 = ode.Call(states + dt / 2.0 * k1, controls, @params);
-    MX k3 = ode.Call(states + dt / 2.0 * k2, controls, @params);
-    MX k4 = ode.Call(states + dt * k3, controls, @params);
+    MX k1 = ode.eval<MX>(states, controls, @params);
+    MX k2 = ode.eval<MX>(states + dt / 2.0 * k1, controls, @params);
+    MX k3 = ode.eval<MX>(states + dt / 2.0 * k2, controls, @params);
+    MX k4 = ode.eval<MX>(states + dt * k3, controls, @params);
 
     MX states_final = states + dt / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4);
 
@@ -97,7 +97,7 @@ public static class sysid {
     MX X = states;
 
     for (int i = 0; i < N_steps_per_sample; i++) {
-      X = one_step.Call(X, controls, @params);
+      X = one_step.eval<MX>(X, controls, @params);
     }
 
     // Create a function that simulates all step propagation on a sample
@@ -113,7 +113,7 @@ public static class sysid {
     DM u_data = r;
 
     DM x0 = new double[] { 0, 0 };
-    DM X_measured = all_samples.Call(x0, u_data, ca.repmat(param_truth, 1, N));
+    DM X_measured = all_samples.eval<DM>(x0, u_data, ca.repmat(param_truth, 1, N));
 
     DM y_data = X_measured[0, ..].T();
 
@@ -139,7 +139,7 @@ public static class sysid {
 
     // Note, it is in general a good idea to scale your decision variables such
     // that they are in the order of ~0.1..100
-    MX X_symbolic = all_samples.Call(x0, u_data, ca.repmat(@params * scale, 1, N));
+    MX X_symbolic = all_samples.eval<MX>(x0, u_data, ca.repmat(@params * scale, 1, N));
 
     MX e = y_data - X_symbolic[0, ..].T();
     var nlp = new Dictionary<string, MX> { ["x"] = @params, ["f"] = 0.5 * ca.dot(e, e) };
@@ -157,7 +157,7 @@ public static class sysid {
     // All states become decision variables
     X = MX.sym("X", 2, N);
 
-    MX Xn = one_sample.map(N, "openmp").Call(X, u_data.T(), ca.repmat(@params * scale, 1, N));
+    MX Xn = one_sample.map(N, "openmp").eval<MX>(X, u_data.T(), ca.repmat(@params * scale, 1, N));
 
     MX gaps = Xn[.., 0..^1] - X[.., 1..N];
 

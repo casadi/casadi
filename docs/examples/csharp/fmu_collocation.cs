@@ -386,9 +386,9 @@ public static class fmu_collocation {
     }
 
     // Solve the NLP
-    DM W0 = to_W.Call(X0, Z0, Y0, U0);
-    DM lbW = to_W.Call(lbX, lbZ, lbY, lbU);
-    DM ubW = to_W.Call(ubX, ubZ, ubY, ubU);
+    DM W0 = to_W.eval<DM>(X0, Z0, Y0, U0);
+    DM lbW = to_W.eval<DM>(lbX, lbZ, lbY, lbU);
+    DM ubW = to_W.eval<DM>(ubX, ubZ, ubY, ubU);
     var sol = solver.call(new Dictionary<string, DM> { ["x0"] = W0, ["lbx"] = lbW, ["ubx"] = ubW, ["lbg"] = 0, ["ubg"] = 0 });
     var (Xopt, Zopt, Yopt, Uopt) = from_W.call(sol["x"]);
 

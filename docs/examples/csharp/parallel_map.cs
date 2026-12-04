@@ -44,13 +44,13 @@ public static class parallel_map {
     // evaluate it serially, the old-fasioned way
     MX X = MX.sym("x", N);
     var Ys = new List<MX>();
-    for (int k = 0; k < N; k++) Ys.Add(f0.Call(X[k]));
+    for (int k = 0; k < N; k++) Ys.Add(f0.eval<MX>(X[k]));
     MX Y = ca.vertcat(Ys);
     var fNaiveParallel = ca.Function("fParallel", [X], [Y]);
 
     Console.WriteLine("evaluating naive parallel function...");
     var sw = Stopwatch.StartNew();
-    DM outNaive = fNaiveParallel.Call(dummyInput);
+    DM outNaive = fNaiveParallel.eval<DM>(dummyInput);
     Console.WriteLine($"evaluated naive parallel function in {sw.Elapsed.TotalSeconds:F3} seconds");
 
     // evaluate it using new serial map construct
@@ -58,7 +58,7 @@ public static class parallel_map {
 
     Console.WriteLine("evaluating serial map function...");
     sw.Restart();
-    DM outMap = fMap.Call(dummyInput);
+    DM outMap = fMap.eval<DM>(dummyInput);
     Console.WriteLine($"evaluated serial map function in {sw.Elapsed.TotalSeconds:F3} seconds");
     // the following has different shaped outputs, so it's commented out
     //Console.WriteLine(outNaive == outMap);
@@ -68,7 +68,7 @@ public static class parallel_map {
 
     Console.WriteLine("evaluating parallel map function...");
     sw.Restart();
-    outMap = fMap.Call(dummyInput);
+    outMap = fMap.eval<DM>(dummyInput);
     Console.WriteLine($"evaluated parallel map function in {sw.Elapsed.TotalSeconds:F3} seconds");
     // the following has different shaped outputs, so it's commented out
     //Console.WriteLine(outNaive == outMap);

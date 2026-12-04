@@ -192,6 +192,28 @@ extern "C" SWIGEXPORT void casadi_dotnet_logger(casadi::dotnet_write_t write, ca
   public static MX veccat(params MX[] x) => veccat((System.Collections.Generic.IEnumerable<MX>)x);
 %}
 
+// Named inputs/outputs of a Function: f.eval<MXDict>(...), the results of f.call(dict), nlpsol(...)
+%insert("dotnet") %{
+/// <summary>Values by name (casadi's DMDict): inputs and outputs of a Function call</summary>
+public class DMDict : System.Collections.Generic.Dictionary<string, DM> {
+  public DMDict() {}
+  public DMDict(System.Collections.Generic.IDictionary<string, DM> d) : base(d) {}
+  public override string ToString() => ca.str(this);
+}
+/// <summary>SX expressions by name (casadi's SXDict)</summary>
+public class SXDict : System.Collections.Generic.Dictionary<string, SX> {
+  public SXDict() {}
+  public SXDict(System.Collections.Generic.IDictionary<string, SX> d) : base(d) {}
+  public override string ToString() => ca.str(this);
+}
+/// <summary>MX expressions by name (casadi's MXDict)</summary>
+public class MXDict : System.Collections.Generic.Dictionary<string, MX> {
+  public MXDict() {}
+  public MXDict(System.Collections.Generic.IDictionary<string, MX> d) : base(d) {}
+  public override string ToString() => ca.str(this);
+}
+%}
+
 // var (a, b) = f.call(x, y): the outputs of a call (any List) unpack into variables, as in Python
 %insert("dotnet") %{
 public static class SwigListDeconstruct {
@@ -556,6 +578,9 @@ public static class SwigListDeconstruct {
 // iteration_callback_ignore_errors
 %feature("director:cancel") "throw casadi::KeyboardInterruptException();";
 
+// Callback's numeric override is eval_dm (as in Rust): Function.eval<T>(...) is how a Function is called
+%rename(eval_dm) casadi::Callback::eval;
+
 // Callback.eval_buffer: arg and res reach the override as lists of ReadOnlyMemory<double> /
 // Memory<double> over casadi's own storage (no copy; Empty for an absent input or output),
 // valid while the call runs: res[0].Span[i] = arg[0].Span[i] * arg[0].Span[i]
@@ -751,16 +776,139 @@ namespace casadi {
   }
 %}
 
-// f.Call(x, y): the first output, as Python's f(x, y) for a single-output Function
+// Calling a Function, as in Python: f.call(...) is the strongly typed form (all outputs, as List<T>
+// or a dict), f.eval<T>(...) the adaptive one, as Python's f(...): T says what comes back and decides
+// numeric (DM, double) or symbolic (SX, MX) evaluation; the inputs are promoted to that kind.
+//   DM y = f.eval<DM>(x, 2.0);  var (H, g) = f.eval<(DM, DM)>(x);  MXDict r = f.eval<MXDict>(("x", a), ("p", b));
 %extend casadi::Function {
   %proxycode %{
   // f.call(a, b): all outputs (a collection expression f.call([a, b]) of DMs would be ambiguous with the SX/MX overloads)
   public System.Collections.Generic.List<DM> call(params DM[] args) => call((System.Collections.Generic.IEnumerable<DM>)args);
   public System.Collections.Generic.List<SX> call(params SX[] args) => call((System.Collections.Generic.IEnumerable<SX>)args);
   public System.Collections.Generic.List<MX> call(params MX[] args) => call((System.Collections.Generic.IEnumerable<MX>)args);
-  public DM Call(params DM[] args) => call((System.Collections.Generic.IEnumerable<DM>)args)[0];
-  public SX Call(params SX[] args) => call((System.Collections.Generic.IEnumerable<SX>)args)[0];
-  public MX Call(params MX[] args) => call((System.Collections.Generic.IEnumerable<MX>)args)[0];
+
+  /// <summary>Evaluate, as Python's f(...): T is what comes back and decides numeric or symbolic evaluation.
+  /// T = DM or double (a scalar output): numeric; SX or MX: symbolic; a tuple such as (DM, DM) for that
+  /// many outputs; DMDict, SXDict or MXDict for all outputs by name. The arguments are the inputs in order,
+  /// or ("name", value) pairs; each is promoted to the kind of T (a double, double[], DM, SX or MX).
+  /// Throws when T does not match the outputs, e.g. "f has 2 outputs; eval&lt;DM&gt; takes 1".</summary>
+  public T eval<T>(params object[] args) {
+    System.Type t = typeof(T);
+    System.Type kind = SwigEvalKind(t, t);
+    bool named = args != null && args.Length > 0 && SwigEvalNamed(args[0]);
+    if (args == null) args = new object[] { null };
+    // Outputs, by position and by name
+    System.Collections.IList res;
+    if (named) {
+      var d = new System.Collections.Generic.Dictionary<string, object>();
+      foreach (object a in args) {
+        if (!SwigEvalNamed(a)) throw new System.ArgumentException("eval<" + SwigTypeName(t) + ">: either all arguments are (name, value) pairs or none");
+        var p = (System.Runtime.CompilerServices.ITuple)a;
+        d[(string)p[0]] = SwigEvalInput(p[1], kind, "input '" + p[0] + "'");
+      }
+      res = SwigEvalNamedCall(d, kind);
+    } else {
+      var l = new System.Collections.ArrayList();
+      for (int i = 0; i < args.Length; ++i) l.Add(SwigEvalInput(args[i], kind, "input " + i));
+      res = SwigEvalCall(l, kind);
+    }
+    long n = n_out();
+    if (typeof(System.Collections.IDictionary).IsAssignableFrom(t)) {
+      var r = (System.Collections.IDictionary)System.Activator.CreateInstance(t);
+      for (int i = 0; i < n; ++i) r[name_out(i)] = res[i];
+      return (T)r;
+    }
+    if (typeof(System.Runtime.CompilerServices.ITuple).IsAssignableFrom(t)) {
+      System.Type[] el = t.GetGenericArguments();
+      if (n != el.Length) throw new System.ArgumentException(name() + " has " + n + " output" + (n == 1 ? "" : "s") + "; eval<" + SwigTypeName(t) + "> takes " + el.Length);
+      object[] items = new object[el.Length];
+      for (int i = 0; i < el.Length; ++i) items[i] = SwigEvalOutput(res[i], el[i], i);
+      return (T)System.Activator.CreateInstance(t, items);
+    }
+    if (n != 1) throw new System.ArgumentException(name() + " has " + n + " outputs; eval<" + SwigTypeName(t) + "> takes 1");
+    return (T)SwigEvalOutput(res[0], t, 0);
+  }
+
+  /// <summary>The kind of evaluation (DM, SX or MX) a result type asks for</summary>
+  static System.Type SwigEvalKind(System.Type t, System.Type whole) {
+    if (t == typeof(DM) || t == typeof(double) || t == typeof(DMDict)) return typeof(DM);
+    if (t == typeof(SX) || t == typeof(SXDict)) return typeof(SX);
+    if (t == typeof(MX) || t == typeof(MXDict)) return typeof(MX);
+    if (t.IsGenericType && typeof(System.Runtime.CompilerServices.ITuple).IsAssignableFrom(t) && t.Name.StartsWith("ValueTuple")) {
+      System.Type k = null;
+      foreach (System.Type e in t.GetGenericArguments()) {
+        if (typeof(System.Runtime.CompilerServices.ITuple).IsAssignableFrom(e)) k = null;
+        else {
+          System.Type ek = SwigEvalKind(e, whole);
+          if (k != null && ek != k) throw new System.ArgumentException("eval<" + SwigTypeName(whole) + ">: outputs of one kind (DM/double, SX or MX)");
+          k = ek;
+          continue;
+        }
+        throw new System.ArgumentException("eval<" + SwigTypeName(whole) + ">: tuples of at most 7 outputs");
+      }
+      if (k != null) return k;
+    }
+    throw new System.ArgumentException("eval<" + SwigTypeName(whole) + ">: T is DM, double, SX, MX, a tuple of these, DMDict, SXDict or MXDict");
+  }
+
+  static bool SwigEvalNamed(object a) =>
+    a is System.Runtime.CompilerServices.ITuple p && p.Length == 2 && p[0] is string;
+
+  /// <summary>An input promoted to the kind of evaluation</summary>
+  static object SwigEvalInput(object x, System.Type kind, string what) {
+    if (x is SX || x is MX) {
+      if (x.GetType() == kind) return x;
+      throw new System.ArgumentException("eval: " + what + " is " + x.GetType().Name + ", which does not convert to " + kind.Name
+        + (kind == typeof(DM) ? " (numeric evaluation; ask for SX or MX results to evaluate symbolically)" : ""));
+    }
+    DM d;
+    switch (x) {
+      case DM m: d = m; break;
+      case double v: d = new DM(v); break;
+      case float v: d = new DM(v); break;
+      case int v: d = new DM(v); break;
+      case long v: d = new DM(v); break;
+      case double[] v: d = v; break;
+      case double[,] v: d = v; break;
+      case long[] v: d = v; break;
+      case System.Collections.Generic.List<double> v: d = v; break;
+      case null: throw new System.ArgumentException("eval: " + what + " is null");
+      default: throw new System.ArgumentException("eval: " + what + " is a " + x.GetType().Name + "; expected DM, double, double[], SX or MX");
+    }
+    if (kind == typeof(DM)) return d;
+    if (kind == typeof(SX)) return new SX(d);
+    return new MX(d);
+  }
+
+  System.Collections.IList SwigEvalCall(System.Collections.ArrayList l, System.Type kind) {
+    if (kind == typeof(DM)) return call(System.Linq.Enumerable.Cast<DM>(l));
+    if (kind == typeof(SX)) return call(System.Linq.Enumerable.Cast<SX>(l));
+    return call(System.Linq.Enumerable.Cast<MX>(l));
+  }
+
+  System.Collections.IList SwigEvalNamedCall(System.Collections.Generic.Dictionary<string, object> d, System.Type kind) {
+    var r = new System.Collections.ArrayList();
+    System.Collections.IDictionary o;
+    if (kind == typeof(DM)) o = call(System.Linq.Enumerable.ToDictionary(d, e => e.Key, e => (DM)e.Value));
+    else if (kind == typeof(SX)) o = call(System.Linq.Enumerable.ToDictionary(d, e => e.Key, e => (SX)e.Value));
+    else o = call(System.Linq.Enumerable.ToDictionary(d, e => e.Key, e => (MX)e.Value));
+    for (int i = 0; i < n_out(); ++i) r.Add(o[name_out(i)]);
+    return r;
+  }
+
+  object SwigEvalOutput(object y, System.Type t, int i) {
+    if (t != typeof(double)) return y;
+    var d = (DM)y;
+    if (!d.is_scalar()) throw new System.ArgumentException(name() + ": output " + i + " (" + name_out(i) + ") is " + d.size1() + "x" + d.size2() + "; eval<double> takes a scalar");
+    return d.to_double();
+  }
+
+  static string SwigTypeName(System.Type t) {
+    if (t.IsGenericType && t.Name.StartsWith("ValueTuple"))
+      return "(" + string.Join(", ", System.Array.ConvertAll(t.GetGenericArguments(), SwigTypeName)) + ")";
+    return t == typeof(double) ? "double" : t.Name;
+  }
+
   public override string ToString() => str();
   %}
 }

@@ -55,7 +55,7 @@ public class LinearsolverTest : CasadiTestCase {
     return a;
   }
 
-  static DM ev(Function f, params DM[] args) => f.Call(args);
+  static DM ev(Function f, params DM[] args) => f.call(args)[0];
 
   static List<DM> inputList(Function f, IDictionary<string, DM> inputs) => f.name_in().Select(n => inputs[n]).ToList();
 
@@ -432,7 +432,7 @@ public class LinearsolverTest : CasadiTestCase {
       MX z = ca.solve(ca.blockcat(new[] { new[] { x + 1.0, (MX)0 }, new[] { (MX)0, y + 1.0 } }), ca.vertcat(x, y), s.name, s.options);
       f = ca.Function("f", new[] { x, y }, new[] { z });
       Function f_par = f.map(200, "thread", 4);
-      f_par.Call(ca.linspace(10.0, 0.0, 200).T(), lin.T());
+      f_par.call(ca.linspace(10.0, 0.0, 200).T(), lin.T());
     }
   }
 

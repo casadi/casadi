@@ -118,7 +118,7 @@ public static class vdp_indirect_single_shooting {
     Function solver = ca.rootfinder("solver", Solver, rfp, opts);
 
     // Solve the problem
-    DM l_init_opt = solver.Call(0.0);
+    DM l_init_opt = solver.eval<DM>(0.0);
 
     // Time grid for visualization
     double[] tgrid = ca.linspace(0.0, 10.0, 100).nonzeros().ToArray();
@@ -131,7 +131,7 @@ public static class vdp_indirect_single_shooting {
 
     // Calculate the optimal control
     Function ufcn_all = u_fcn.map(tgrid.Length);
-    DM u_opt_traj = ufcn_all.Call(sol);
+    DM u_opt_traj = ufcn_all.eval<DM>(sol);
 
     // plot: sol[0,:], sol[1,:] and u_opt versus tgrid, 'Van der Pol optimization - indirect single shooting'
   }

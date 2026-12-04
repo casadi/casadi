@@ -659,7 +659,7 @@ public class IntegrationTest : CasadiTestCase {
   public void test_eval2() {
     message("CVodes integration: evaluation with Function indirection");
     var qe = ca.Function("qe", new[] { q0, par }, new[] { qend[0] });
-    var f = ca.Function("f", new[] { q0 }, new[] { qe.Call(q0, ca.MX(pN)) });
+    var f = ca.Function("f", new[] { q0 }, new[] { qe.call(q0, ca.MX(pN))[0] });
     DM fOut = f.call(new[] { ca.DM(q0N) })[0];
     almost((double)fOut, q0N * Math.Exp(Math.Pow(tendN, 3) / (3 * pN)), 9, "Evaluation output mismatch");
   }
@@ -934,7 +934,7 @@ public class IntegrationTest : CasadiTestCase {
     qeJ = ca.Function("qeJ", new[] { q0, par }, new[] { qendJ });
     chk(qeJ.call(new[] { A, ca.DM(p0) })[0], Jr, 10, "jacobian of Nonlin ODE");
     checkThreadSafety(qeJ, new List<DM> { A, ca.DM(p0) });
-    var qeJf = ca.Function("qeJf", new[] { q0, par }, new[] { ca.vec(qeJ.Call(q0, par)) });
+    var qeJf = ca.Function("qeJf", new[] { q0, par }, new[] { ca.vec(qeJ.call(q0, par)[0]) });
     Function H = jacobianOld(qeJf, 0, 0);
     message(H.call(new[] { A, ca.DM(p0) })[0].ToString());
   }
@@ -1340,7 +1340,7 @@ public class IntegrationTest : CasadiTestCase {
         new[] { "jac_r_x" }, opts("always_inline", true));
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "r" },
         opts("custom_jacobian", J, "jac_penalty", 0));
-    var dae = new Dictionary<string, MX> { ["x"] = x, ["ode"] = f.Call(x - 2) };
+    var dae = new Dictionary<string, MX> { ["x"] = x, ["ode"] = f.call(x - 2)[0] };
     var cases = new (Dictionary<string, object>, string, double)[] {
       (opts("expand", false), "MXFunction", 1.0), (opts("expand", true), "SXFunction", -2.0),
       (opts("expand", false, "postpone_expand", true), "MXFunction", 1.0),

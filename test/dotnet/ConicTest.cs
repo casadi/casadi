@@ -884,7 +884,7 @@ public class ConicTest : CasadiTestCase {
 
     var prob = new Dictionary<string, SX> { ["f"] = J, ["x"] = ca.vertcat(w), ["g"] = ca.vertcat(g) };
     var Jf = ca.Function("J", new[] { prob["x"] }, new[] { ca.jacobian(prob["g"], prob["x"]) });
-    Jf.Call(w0.ToArray()).print_dense();
+    Jf.call(w0.ToArray())[0].print_dense();
 
     Function solver_ref = ca.qpsol("solver", "qpoases", prob);
     var options = map("hpipm", map("iter_max", 100, "res_g_max", 1e-10, "res_b_max", 1e-10, "res_d_max", 1e-10, "res_m_max", 1e-10), "dump_in", true);
@@ -1187,7 +1187,7 @@ public class ConicTest : CasadiTestCase {
     var J = ca.Function("jac_f", new[] { x, ca.MX(1, 1) }, new[] { x * 0.5 }, new[] { "x", "out_r" }, new[] { "jac_r_x" },
       map("always_inline", true));
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "r" }, map("custom_jacobian", J, "jac_penalty", 0));
-    var qp = new Dictionary<string, MX> { ["x"] = x, ["f"] = f.Call(x - 1) };
+    var qp = new Dictionary<string, MX> { ["x"] = x, ["f"] = f.call(x - 1)[0] };
 
     var cases = new (Dictionary<string, object>, double, string)[] {
       (map("print_time", true), 0.5, "MXFunction"),

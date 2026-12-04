@@ -422,7 +422,7 @@ public class ImplicitFunctionTest : CasadiTestCase {
       Function solver = ca.rootfinder("solver", "kinsol", f,
           opts("linear_solver_type", "user_defined", "strategy", strategy, "abstol", 1e-10));
       foreach (double x0 in new double[] { 1, 2 }) {
-        chk(solver.Call((DM)x0), Math.Sqrt(2), 8);
+        chk(solver.call((DM)x0)[0], Math.Sqrt(2), 8);
         assertTrue((bool)solver.stats()["success"]);
       }
     }
@@ -450,10 +450,10 @@ public class ImplicitFunctionTest : CasadiTestCase {
                                new[] { new double[] { 2, 15 }, new double[] { 3, 3 } } };
         foreach (double[][] c in cases) {
           DM parameters = ca.vertcat(c[0]);
-          DM result = solver.Call(ca.vertcat(1, 1), parameters);
+          DM result = solver.eval<DM>(ca.vertcat(1, 1), parameters);
           chk(result, ca.vertcat(c[1]), 8);
-          chk(result, dense.Call(ca.vertcat(1, 1), parameters), 8);
-          chk(f.Call(result, parameters), DM.zeros(2), 8);
+          chk(result, dense.call(ca.vertcat(1, 1), parameters)[0], 8);
+          chk(f.call(result, parameters)[0], DM.zeros(2), 8);
           assertTrue((bool)solver.stats()["success"]);
         }
       }
@@ -548,28 +548,28 @@ public class ImplicitFunctionTest : CasadiTestCase {
     assertTrue(num(stats["search_iter"]) >= 1);
     assertTrue(num(stats["iter_count"]) >= 1);
 
-    chk(solver.Call((DM)(-1), 2), -Math.Sqrt(2), 7);
+    chk(solver.call((DM)(-1), 2)[0], -Math.Sqrt(2), 7);
     refsol = ca.Function("refsol", new[] { x, p }, new[] { -ca.sqrt(p) });
     checkfun(solver, refsol, ins(-1, 2), 7);
 
     solver = ca.rootfinder("solver", "bisection", f, opts("lb", -10, "ub", 0));
-    chk(solver.Call((DM)1, 2), -Math.Sqrt(2), 7);
+    chk(solver.call((DM)1, 2)[0], -Math.Sqrt(2), 7);
     solver = ca.rootfinder("solver", "bisection", f, opts("lb", 0, "ub", 10));
-    chk(solver.Call((DM)(-1), 2), Math.Sqrt(2), 7);
+    chk(solver.call((DM)(-1), 2)[0], Math.Sqrt(2), 7);
 
     solver = ca.rootfinder("solver", "bisection", f, opts("abstol", 1e-12, "abstol_step", 1e-12));
-    chk(solver.Call((DM)1, 2), Math.Sqrt(2), 10);
+    chk(solver.call((DM)1, 2)[0], Math.Sqrt(2), 10);
 
     var rfp = new Dictionary<string, SX> { ["x"] = vs(x, p), ["g"] = vs(x, p) };
     assertInException("scalar", () => ca.rootfinder("solver", "bisection", rfp));
 
     var f2 = ca.Function("f", new[] { x, p }, new[] { ca.pow(x, 2) + p });
     solver = ca.rootfinder("solver", "bisection", f2, opts("error_on_fail", false, "lb", -1, "ub", 1));
-    solver.Call((DM)1, 1);
+    solver.call((DM)1, 1);
     assertFalse((bool)solver.stats()["success"]);
     assertEquals("failed_to_bracket_root", (string)solver.stats()["return_status"]);
     Function solver2 = ca.rootfinder("solver", "bisection", f2, opts("lb", -1, "ub", 1));
-    assertInException("process", () => solver2.Call((DM)1, 1));
+    assertInException("process", () => solver2.call((DM)1, 1));
   }
 
   public void test_segfault_codegen() {
@@ -580,12 +580,12 @@ public class ImplicitFunctionTest : CasadiTestCase {
       v[i] = u[i] * u[i];
     }
     Function interp = ca.interpolant("interp", "bspline", new[] { u }, v, opts());
-    MX fx = interp.Call(x);
+    MX fx = interp.eval<MX>(x);
     var f = ca.Function("f", new[] { x }, new[] { ca.if_else(x < u[0], ca.pow(x, 2),
         ca.if_else(x > u[9], ca.pow(x, 2), fx, false), false) });
-    var res = ca.Function("res", new[] { x, y }, new[] { y - f.Call(x) });
+    var res = ca.Function("res", new[] { x, y }, new[] { y - f.call(x)[0] });
     Function rf = ca.rootfinder("rf", "fast_newton", res);
-    var g = ca.Function("g", new[] { x }, new[] { x - rf.Call(x, x) });
+    var g = ca.Function("g", new[] { x }, new[] { x - rf.call(x, x)[0] });
     checkCodegen(g, ins(1.01));
   }
 

@@ -295,7 +295,7 @@ public class MX2Test : CasadiTestCase {
 
     Func<List<MX>, DM> evalhorzcat = a => {
       Function f = ca.Function("f", new[] { x, y, z }, new[] { ca.horzcat(a) });
-      return f.Call(x_, y_, z_);
+      return f.call(x_, y_, z_)[0];
     };
     List<MX> xs = ca.horzsplit(x);
     List<MX> ly = L(y), lz = L(z);
@@ -590,7 +590,7 @@ public class MX2Test : CasadiTestCase {
     assertInException("free", () => ca.Function("f", new[] { x }, new[] { x + y }));
 
     Function f = ca.Function("f", new[] { x }, new[] { x + y }, opts(("allow_free", true)));
-    Function g = ca.Function("g", new[] { x, y }, new[] { f.Call(x) });
+    Function g = ca.Function("g", new[] { x, y }, new[] { f.call(x)[0] });
     g.expand();
     checkfunction(g, g, dms(ca.vertcat(1), ca.vertcat(2)));
   }
@@ -866,21 +866,21 @@ public class MX2Test : CasadiTestCase {
     double[] x = { 1, 2, 4, 8 };
     Function F = ca.Function("f", new[] { vs }, new[] { ca.interp1d(x, vs, xq) });
 
-    checkarray(F.Call(v), npInterp(xq, x, v));
+    checkarray(F.call(v)[0], npInterp(xq, x, v));
 
     F = ca.Function("f", new[] { vs }, new[] { ca.interp1d(x, vs, xq, "floor") });
 
-    checkarray(F.Call(v), ca.vertcat(-3, 7, 7, 3, 4, -3, 4, 4, 7));
+    checkarray(F.call(v)[0], ca.vertcat(-3, 7, 7, 3, 4, -3, 4, 4, 7));
 
     F = ca.Function("f", new[] { vs }, new[] { ca.interp1d(x, vs, xq, "ceil") });
 
-    checkarray(F.Call(v), ca.vertcat(-3, 7, 7, 3, 4, -3, -3, -3, 3));
+    checkarray(F.call(v)[0], ca.vertcat(-3, 7, 7, 3, 4, -3, -3, -3, 3));
 
     xq = new double[] { 10, 0, 1, 2, 3, 4, 3.5, 3.25, 1.5 };
     x = new double[] { 1, 2, 3, 4 };
     F = ca.Function("f", new[] { vs }, new[] { ca.interp1d(x, vs, xq, "linear", true) });
 
-    checkarray(F.Call(v), npInterp(xq, x, v));
+    checkarray(F.call(v)[0], npInterp(xq, x, v));
   }
 
   public void test_bilin_etc() {
@@ -1074,7 +1074,7 @@ public class MX2Test : CasadiTestCase {
     MX y = ca.sqrt(x.monitor("hey"));
 
     Function f = ca.Function("f", new[] { x }, new[] { y });
-    string @out = captureStdout(() => f.Call(3));
+    string @out = captureStdout(() => f.call(3));
     Console.WriteLine(@out);
 
     string @ref = "hey:\n3.0000000000000000e+00\n";
@@ -1091,7 +1091,7 @@ public class MX2Test : CasadiTestCase {
     MX y2 = ca.sqrt(x2.monitor("hey"));
 
     Function f2 = ca.Function("f", new[] { x2 }, new[] { y2 });
-    @out = captureStdout(() => f2.Call(3));
+    @out = captureStdout(() => f2.call(3));
     Console.WriteLine(@out);
     @ref = "hey:\n2x1: [3.0000000000000000e+00, 3.0000000000000000e+00]\n";
     assertEquals(@ref, @out);
@@ -1124,13 +1124,13 @@ public class MX2Test : CasadiTestCase {
 
     Function f = ca.Function("f", new[] { x }, new[] { y });
 
-    f.Call(9);
+    f.call(9);
 
     assertTrue(File.Exists("myvar.000000.mtx"));
     DM val = DM.from_file("myvar.000000.mtx");
     checkarray(val, 9);
 
-    f.Call(16);
+    f.call(16);
     assertTrue(File.Exists("myvar.000001.mtx"));
     val = DM.from_file("myvar.000001.mtx");
     checkarray(val, 16);
@@ -1142,7 +1142,7 @@ public class MX2Test : CasadiTestCase {
     f = ca.Function("f", new[] { x }, new[] { y });
 
     DM inp = ca.sparsify(ca.DM(new double[,] { { 1, 0 }, { 3, 4 } }));
-    f.Call(inp);
+    f.call(inp);
 
     assertTrue(File.Exists("mysp.000000.mtx"));
     val = DM.from_file("mysp.000000.mtx");
@@ -1156,7 +1156,7 @@ public class MX2Test : CasadiTestCase {
     y = x.dump("myvar", opts(("dir", dump_dir)));
     f = ca.Function("f", new[] { x }, new[] { y });
 
-    f.Call(42);
+    f.call(42);
 
     string dump_path = dump_dir + "/myvar.000000.mtx";
     assertTrue(File.Exists(dump_path));
@@ -1332,7 +1332,7 @@ public class MX2Test : CasadiTestCase {
 
     DM a = ca.DM(new double[,] { { 0, 1, 0, 2 }, { 3, 4, 0, 5 }, { 0, 6, 7, 0 } });
 
-    DM y = f.Call(ca.sparsify(a));
+    DM y = f.eval<DM>(ca.sparsify(a));
     assertTrue(y.sparsity().is_equal(a.sparsity()));
     checkarray(y, a);
 
@@ -1346,7 +1346,7 @@ public class MX2Test : CasadiTestCase {
     DM b = ca.sparsify(a);
     a = ca.DM(new double[,] { { 9, 1, 9, 2 }, { 3, 4, 9, 5 }, { 9, 6, 7, 9 } });
 
-    y = f.Call(a);
+    y = f.call(a)[0];
     assertTrue(y.sparsity().is_equal(b.sparsity()));
     checkarray(y, b);
 
@@ -1369,7 +1369,7 @@ public class MX2Test : CasadiTestCase {
     MX a = MX.sym("a");
 
     Function f = ca.Function("f", new[] { a }, new[] { a * x });
-    checkarray(f.Call(2), ca.DM(Sparsity.lower(2), ca.vertcat(2 * 5.6, 2 * 1e-5, -2 * 12)));
+    checkarray(f.call(2)[0], ca.DM(Sparsity.lower(2), ca.vertcat(2 * 5.6, 2 * 1e-5, -2 * 12)));
 
     checkCodegen(f, dms(ca.vertcat(2)));
 
@@ -1511,7 +1511,7 @@ public class MX2Test : CasadiTestCase {
     Function F = ca.interpolant("F", "linear", new[] { g }, d);
 
     var rows = new List<DM>();
-    foreach (double xi in x0) rows.Add(F.Call(xi).T());
+    foreach (double xi in x0) rows.Add(F.call(xi)[0].T());
     DM @ref = ca.vertcat(rows);
 
     MX x = MX.sym("x0", 1, N);
@@ -1649,7 +1649,7 @@ public class MX2Test : CasadiTestCase {
       foreach (var op in ops) {
         Function f = ca.Function("f", new[] { As }, new MX[] { ca.convexify(op(A), o) });
 
-        checkarray(f.Call(A), op(@ref), 1e-8, "");
+        checkarray(f.call(A)[0], op(@ref), 1e-8, "");
 
         checkSerialize(f, dms(A));
 
@@ -1683,7 +1683,7 @@ public class MX2Test : CasadiTestCase {
       foreach (string strategy in new[] { "eigen-reflect", "eigen-clip" }) {
         DM @ref = eigRecompose(DV, strategy == "eigen-reflect" ? d => Math.Max(Math.Abs(d), 1e-7) : d => Math.Max(d, 1e-7));
         Function f = ca.Function("f", new[] { As }, new[] { ca.convexify(As, opts(("strategy", strategy), ("max_iter_eig", 2000))) });
-        checkarray(f.Call(A), @ref, 1e-8, "");
+        checkarray(f.call(A)[0], @ref, 1e-8, "");
         if (n < 10) checkCodegen(f, dms(A));
       }
     }
@@ -1754,7 +1754,7 @@ public class MX2Test : CasadiTestCase {
     checkfunction(f, f_ref, dms(ca.vertcat(1.1, 1.3, 1.3)));
     checkfunction(f, f_ref, dms(ca.vertcat(1.3, 1.3, 1.3)));
 
-    DM res = f.Call(ca.vertcat(100, 1000, 10000));
+    DM res = f.eval<DM>(ca.vertcat(100, 1000, 10000));
     checkarray(res, 10000);
   }
 
@@ -1819,17 +1819,17 @@ public class MX2Test : CasadiTestCase {
 
     Function f = ca.Function("f", new[] { t }, new[] { ca.MX(ca.vertcat(1, 2)).get(false, t) });
 
-    checkarray(f.Call(0), 1);
-    checkarray(f.Call(1), 2);
-    checkarray(f.Call(0.5), 1);
-    checkarray(f.Call(0.9), 1);
+    checkarray(f.call(0)[0], 1);
+    checkarray(f.call(1)[0], 2);
+    checkarray(f.call(0.5)[0], 1);
+    checkarray(f.call(0.9)[0], 1);
 
     f = ca.Function("f", new[] { t }, new[] { ca.MX(ca.DM(new double[,] { { 1, 2 }, { 3, 4 } })).get(false, ca.Slice(), t) });
 
-    checkarray(f.Call(0), ca.vertcat(1, 3));
-    checkarray(f.Call(1), ca.vertcat(2, 4));
-    checkarray(f.Call(0.5), ca.vertcat(1, 3));
-    checkarray(f.Call(0.9), ca.vertcat(1, 3));
+    checkarray(f.call(0)[0], ca.vertcat(1, 3));
+    checkarray(f.call(1)[0], ca.vertcat(2, 4));
+    checkarray(f.call(0.5)[0], ca.vertcat(1, 3));
+    checkarray(f.call(0.9)[0], ca.vertcat(1, 3));
   }
 
   static void checkfunctionLight(Function f, Function g, List<DM> inputs) {
@@ -1874,7 +1874,7 @@ public class MX2Test : CasadiTestCase {
 
       Function f3 = ca.Function("f", new[] { zsx }, new[] { z.join_primitives(z.split_primitives(zsx)) });
 
-      DM res3 = f3.Call(a);
+      DM res3 = f3.eval<DM>(a);
       checkarray(a, res3);
     }
   }
@@ -2483,14 +2483,14 @@ public class MX2Test : CasadiTestCase {
 
     Function f = ca.Function("f", new[] { x, y }, new[] { ca.pow(x, 2) }, opts(("never_inline", true)));
 
-    MX expr = f.Call(x, y);
+    MX expr = f.eval<MX>(x, y);
 
     assertFalse(ca.depends_on(expr, y));
     assertTrue(ca.contains(ca.symvar(expr), y));
 
     f = ca.Function("f", new[] { x, y }, new[] { ca.pow(x, 2) }, opts(("always_inline", true)));
 
-    expr = f.Call(x, y);
+    expr = f.call(x, y)[0];
 
     assertFalse(ca.depends_on(expr, y));
     assertFalse(ca.contains(ca.symvar(expr), y));
@@ -2606,7 +2606,7 @@ public class MX2Test : CasadiTestCase {
 
     Function g = ca.Function("g", new[] { x }, new[] { ca.cos(ca.sum(x) * 3) }, opts(("never_inline", true)));
 
-    MX e = g.Call(f.Call(x / y, x * 2 * y) * x) / (x + y);
+    MX e = g.call(f.call(x / y, x * 2 * y)[0] * x)[0] / (x + y);
 
     var (vexpr, v, vdef) = ca.extract(L(e), opts(("lift_shared", false), ("lift_calls", true)));
 
@@ -2622,7 +2622,7 @@ public class MX2Test : CasadiTestCase {
     List<MX> e_reconstructed = ca.substitute_inplace(v, vdef, L(e)).Item2;
     Console.WriteLine(str(e_reconstructed));
     Function fr = ca.Function("f", new[] { u }, e_reconstructed);
-    checkarray(f_ref.Call(u0), fr.Call(u0));
+    checkarray(f_ref.call(u0)[0], fr.call(u0)[0]);
 
     Console.WriteLine(e);
 
@@ -2642,7 +2642,7 @@ public class MX2Test : CasadiTestCase {
 
     Function Jf = ca.Function("J2", new[] { u }, new[] { J });
 
-    checkarray(Jf_ref.Call(u0), Jf.Call(u0));
+    checkarray(Jf_ref.call(u0)[0], Jf.call(u0)[0]);
   }
 
   public void test_const_folding_on_the_fly() {
@@ -2706,7 +2706,7 @@ public class MX2Test : CasadiTestCase {
         MX r = x.get(ri, ci);
         assertTrue(r.ToString().Contains(";"));
         Function f = ca.Function("f", new[] { x }, new[] { r });
-        checkarray(f.Call(A), A.get(ri, ci));
+        checkarray(f.call(A)[0], A.get(ri, ci));
       }
     }
   }
@@ -2782,12 +2782,12 @@ public class MX2Test : CasadiTestCase {
     MX Y0 = MX.sym("Y", 3, 3);
     MX Y = ca.MX(Y0);
     Y[..] = 1;
-    checkarray(ca.Function("f", new[] { Y0 }, new[] { Y }).Call(DM.zeros(3, 3)), DM.ones(3, 3));
+    checkarray(ca.Function("f", new[] { Y0 }, new[] { Y }).call(DM.zeros(3, 3))[0], DM.ones(3, 3));
     MX Z0 = MX.sym("Z", 3, 3);
     MX Z = ca.MX(Z0);
     Z[4] = 1;
     Function f = ca.Function("f", new[] { Z0 }, new[] { Z });
-    checkarray(f.Call(DM.zeros(3, 3)), ca.DM(new double[,] { { 0, 0, 0 }, { 0, 1, 0 }, { 0, 0, 0 } }));
+    checkarray(f.call(DM.zeros(3, 3))[0], ca.DM(new double[,] { { 0, 0, 0 }, { 0, 1, 0 }, { 0, 0, 0 } }));
   }
 
   public void test_bspline_checks() {

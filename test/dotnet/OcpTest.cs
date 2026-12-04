@@ -326,7 +326,7 @@ public class OcpTest : CasadiTestCase {
         for (int k = 0; k < N; k++) {
           MX Uk = MX.sym("U_" + k, 2);
           n.w(Uk, d(-1, -1), d(1, 1), d(0.3, 0.3));
-          MX Xk_end = F.Call(Xk, Uk);
+          MX Xk_end = F.eval<MX>(Xk, Uk);
           n.J = n.J + ca.sumsqr(Xk) + ca.sumsqr(Uk);
           Xk_next = MX.sym("X_" + (k + 1), 3);
           n.w(Xk_next, d(-inf, -inf, -inf), d(inf, inf, inf), d(0.1, 0.2, 0.3));
@@ -376,7 +376,7 @@ public class OcpTest : CasadiTestCase {
       for (int k = 0; k < N; k++) {
         Uk = MX.sym("U2_" + k);
         n.w(Uk, d(-inf), d(inf), d(0.3));
-        Xk_end = F.Call(Xk, Uk);
+        Xk_end = F.call(Xk, Uk)[0];
         n.J = n.J + ca.sumsqr(Xk) * 3 + ca.sumsqr(Uk);
         MX Xk_next = MX.sym("X2_" + (k + 1), 2);
         n.w(Xk_next, d(-inf, -inf), d(inf, inf), d(0.1, 0.2));
@@ -455,7 +455,7 @@ public class OcpTest : CasadiTestCase {
       for (int k = 0; k < N; k++) {
         MX Uk = MX.sym("U2_" + k, 2);
         n.w(Uk, d(-0.1, -0.1), d(0.1, 0.1), d(1.3, 1.2));
-        MX Xk_end = F.Call(Xk, Uk);
+        MX Xk_end = F.eval<MX>(Xk, Uk);
         n.J = n.J + ca.sumsqr(Xk) * 3 + ca.sumsqr(Uk);
         Xk_next = MX.sym("X2_" + (k + 1), 3);
         n.w(Xk_next, d(-inf, -inf, -inf), d(inf, inf, inf), d(0.7, 0.8, 0.9));

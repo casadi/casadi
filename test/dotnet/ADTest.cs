@@ -124,24 +124,24 @@ public class ADTest : CasadiTestCase {
             message("eval_sx on SX. Input " + inputtype + " " + inputshape + ", Output " + outputtype + " " + outputshape);
             var f = ca.Function("f", new[] { sxinputs[inputshape + " " + inputtype] }, new[] { sxoutputs[outputshape + " " + outputtype] });
             DM f_in = ca.DM(f.sparsity_in(0), (DM)n);
-            DM r = f.Call(f_in);
+            DM r = f.eval<DM>(f_in);
             DM J = jacobians(inputtype, outputtype, n);
             SX y = SX.sym("y", f.sparsity_in(0));
             List<DM> fseeds = seedList(f.sparsity_in(0), SEEDS), aseeds = seedList(f.sparsity_out(0), SEEDS);
-            SX res = f.Call(y);
+            SX res = f.eval<SX>(y);
             var fwdsens = ca.forward(new[] { res }, new[] { y }, fseeds.Select(s => new[] { (SX)s }));
             var adjsens = ca.reverse(new[] { res }, new[] { y }, aseeds.Select(s => new[] { (SX)s }));
             var fe = ca.Function("fe", new[] { y }, new[] { res });
-            DM re = fe.Call(f_in);
+            DM re = fe.eval<DM>(f_in);
             checkarray(r, re);
             for (int i = 0; i < fwdsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { fwdsens[i][0] });
-              re = fe.Call(f_in);
+              re = fe.call(f_in)[0];
               checkarray(ca.vec(re), ca.mtimes(J, ca.vec(fseeds[i])), "AD");
             }
             for (int i = 0; i < adjsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { adjsens[i][0] });
-              re = fe.Call(f_in);
+              re = fe.call(f_in)[0];
               checkarray(ca.vec(re), ca.mtimes(J.T(), ca.vec(aseeds[i])), "AD");
             }
           }
@@ -157,24 +157,24 @@ public class ADTest : CasadiTestCase {
             MX inp = mxinputs[inputshape + " " + inputtype];
             var f = ca.Function("f", new[] { inp }, new[] { mxoutputs[outputshape + " " + outputtype](inp) });
             DM f_in = ca.DM(f.sparsity_in(0), (DM)n);
-            DM r = f.Call(f_in);
+            DM r = f.eval<DM>(f_in);
             DM J = jacobians(inputtype, outputtype, n);
             MX y = MX.sym("y", f.sparsity_in(0));
             List<DM> fseeds = seedList(f.sparsity_in(0), SEEDS), aseeds = seedList(f.sparsity_out(0), SEEDS);
-            MX res = f.Call(y);
+            MX res = f.eval<MX>(y);
             var fwdsens = ca.forward(new[] { res }, new[] { y }, fseeds.Select(s => new[] { (MX)s }));
             var adjsens = ca.reverse(new[] { res }, new[] { y }, aseeds.Select(s => new[] { (MX)s }));
             var fe = ca.Function("fe", new[] { y }, new[] { res });
-            DM re = fe.Call(f_in);
+            DM re = fe.eval<DM>(f_in);
             checkarray(r, re);
             for (int i = 0; i < fwdsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { fwdsens[i][0] });
-              re = fe.Call(f_in);
+              re = fe.call(f_in)[0];
               checkarray(ca.vec(re), ca.mtimes(J, ca.vec(fseeds[i])), "AD");
             }
             for (int i = 0; i < adjsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { adjsens[i][0] });
-              re = fe.Call(f_in);
+              re = fe.call(f_in)[0];
               checkarray(ca.vec(re), ca.mtimes(J.T(), ca.vec(aseeds[i])), "AD");
             }
           }
@@ -197,7 +197,7 @@ public class ADTest : CasadiTestCase {
             DM J = jacobians(inputtype, outputtype, n);
             SX y = SX.sym("y", f.sparsity_in(0));
             List<DM> fseeds = seedList(f.sparsity_in(0), SEEDS), aseeds = seedList(f.sparsity_out(0), SEEDS);
-            SX res = f.Call(y);
+            SX res = f.eval<SX>(y);
             var fwdsens = ca.forward(new[] { res }, new[] { y }, fseeds.Select(s => new[] { (SX)s }));
             var adjsens = ca.reverse(new[] { res }, new[] { y }, aseeds.Select(s => new[] { (SX)s }));
             var fe = ca.Function("fe", new[] { y }, new[] { res });
@@ -224,13 +224,13 @@ public class ADTest : CasadiTestCase {
             MX inp = mxinputs[inputshape + " " + inputtype];
             var f = ca.Function("f", new[] { inp }, new[] { mxoutputs[outputshape + " " + outputtype](inp) });
             DM f_in = ca.DM(f.sparsity_in(0), (DM)n);
-            DM r = f.Call(f_in);
+            DM r = f.eval<DM>(f_in);
             SX y = SX.sym("y", f.sparsity_in(0));
-            SX res = f.Call(y);
+            SX res = f.eval<SX>(y);
             ca.forward(new[] { res }, new[] { y }, new List<List<SX>>());
             ca.reverse(new[] { res }, new[] { y }, new List<List<SX>>());
             ca.Function("fe", new[] { y }, new[] { res });
-            DM re = f.Call(f_in);
+            DM re = f.eval<DM>(f_in);
             checkarray(r, re);
           }
   }
@@ -268,7 +268,7 @@ public class ADTest : CasadiTestCase {
             SX inp = sxinputs[inputshape + " " + inputtype];
             var Jf = ca.Function("Jf", new[] { inp }, new[] { ca.jacobian(ca.SX(sxoutputs[outputshape + " " + outputtype]), ca.SX(inp)) });
             DM J_in = ca.DM(Jf.sparsity_in(0), (DM)n);
-            DM J_out = Jf.Call(J_in);
+            DM J_out = Jf.eval<DM>(J_in);
             checkarray(J_out, jacobians(inputtype, outputtype, n), "jacobian");
           }
   }
@@ -332,7 +332,7 @@ public class ADTest : CasadiTestCase {
     MX m = MX.sym("m", 3, 1);
     MX JT = J.call(new[] { m })[0];
     var JTf = ca.Function("JT", new[] { m }, new[] { JT.T() });
-    JTf.Call((DM)n);
+    JTf.call((DM)n);
     Function H = jacobian_old(JTf, 0, 0);
     H.call(new DM[] { n });
   }
@@ -760,7 +760,7 @@ public class ADTest : CasadiTestCase {
       new Case(v1, f1.call(in1)[1], y, true, "c89"),
       new Case(v1, f1.call(new[] { sq(x), y })[1], y * 2.0 * ca.vertcat(x.T(), x.T()), true, "c89"),
       new Case(v1, f2.call(in1)[0], DM.zeros(0, 2), true, "c89"),
-      new Case(v1, f2.Call(sq(x), y), DM.zeros(0, 2), true, "c89"),
+      new Case(v1, f2.call(sq(x), y)[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f3.call(in1)[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f3.call(new[] { sq(x), y })[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f4.call(in1)[0], DM.zeros(0, 2), true, "c89"),

@@ -38,14 +38,14 @@ public static class interpolant_lookup {
     Function LUT = ca.interpolant("LUT", "bspline", [xgrid], yvals);
 
     Console.WriteLine("1-D bspline LUT (samples of x^2)");
-    Console.WriteLine($"  LUT(2.5) = {LUT.Call(2.5)}   (exact 2.5^2 = {Math.Pow(2.5, 2)})");
-    Console.WriteLine($"  LUT(4.0) = {LUT.Call(4.0)}");
+    Console.WriteLine($"  LUT(2.5) = {LUT.eval<DM>(2.5)}   (exact 2.5^2 = {Math.Pow(2.5, 2)})");
+    Console.WriteLine($"  LUT(4.0) = {LUT.eval<DM>(4.0)}");
 
     // Embed the table in a symbolic expression and differentiate through it.
     MX x = MX.sym("x");
-    MX expr = LUT.Call(x) + ca.sin(x);
+    MX expr = LUT.eval<MX>(x) + ca.sin(x);
     var dexpr = ca.Function("dexpr", [x], [ca.gradient(expr, x)]);
-    Console.WriteLine($"  d/dx[LUT(x) + sin(x)] at x = 3 : {dexpr.Call(3.0)}"
+    Console.WriteLine($"  d/dx[LUT(x) + sin(x)] at x = 3 : {dexpr.eval<DM>(3.0)}"
         + $"   (exact 2*3 + cos(3) = {2 * 3 + Math.Cos(3.0)})");
 
     // ---- 2-D linear lookup table on a non-uniform grid ----
@@ -56,13 +56,13 @@ public static class interpolant_lookup {
     Function F = ca.interpolant("F", "linear", grid, values);
 
     Console.WriteLine("2-D linear LUT on a 4x3 grid");
-    Console.WriteLine($"  F([1, 2])   = {F.Call(new double[] { 1.0, 2.0 })}   (a grid node, exact -11)");
-    Console.WriteLine($"  F([1, 2.4]) = {F.Call(new double[] { 1.0, 2.4 })}"
+    Console.WriteLine($"  F([1, 2])   = {F.eval<DM>(new double[] { 1.0, 2.0 })}   (a grid node, exact -11)");
+    Console.WriteLine($"  F([1, 2.4]) = {F.eval<DM>(new double[] { 1.0, 2.4 })}"
         + $"   (interpolated, exact {-11 + 0.4 * (31 + 11)})");
 
     // Jacobian of the 2-D table wrt its query point (bilinear -> piecewise const)
     MX X = MX.sym("X", 2);
-    var J = ca.Function("J", [X], [ca.jacobian(F.Call(X), X)]);
-    Console.WriteLine($"  dF/dX at [3, 2.4] = {J.Call(new double[] { 3.0, 2.4 })}");
+    var J = ca.Function("J", [X], [ca.jacobian(F.eval<MX>(X), X)]);
+    Console.WriteLine($"  dF/dX at [3, 2.4] = {J.eval<DM>(new double[] { 3.0, 2.4 })}");
   }
 }

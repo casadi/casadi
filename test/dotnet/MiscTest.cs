@@ -94,8 +94,8 @@ public class MiscTest : CasadiTestCase {
     MX v = ca.sin(z);
     var f = ca.Function("f", new[] { x }, new[] { v });
     Console.WriteLine(f);
-    f.Call(-6.0);
-    assertInException("x must be larger than 3", () => f.Call(1.0));
+    f.call(-6.0);
+    assertInException("x must be larger than 3", () => f.call(1.0));
   }
 
   // test_doc: python-only
@@ -202,7 +202,7 @@ public class MiscTest : CasadiTestCase {
       var excluded = print_time ? new string[0] : new[] { "t_wall" };
       var opts = new Dictionary<string, object> { ["print_time"] = print_time };
       var ff = ca.Function("f", new[] { x }, new[] { f }, opts);
-      assertOutput(included, excluded, () => ff.Call(3.0));
+      assertOutput(included, excluded, () => ff.call(3.0));
 
       if (hasNlpsol("ipopt")) {
         Function solver = ca.nlpsol("nlpsol", "ipopt", new Dictionary<string, MX> { ["x"] = x, ["f"] = f }, opts);
@@ -253,7 +253,7 @@ public class MiscTest : CasadiTestCase {
 
     var opts = new Dictionary<string, object> { ["record_time"] = true };
     var ff = ca.Function("f", new[] { x }, new[] { f }, opts);
-    ff.Call(3.0);
+    ff.call(3.0);
     assertTrue(ff.stats().ContainsKey("t_proc_total"));
     assertTrue((double)ff.stats()["t_wall_total"] >= 0);
 

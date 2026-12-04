@@ -82,11 +82,11 @@ public static class implicit_runge_kutta {
 
       // Evaluate the polynomial at the final time to get the coefficients of the continuity equation
       var lfcn = ca.Function("lfcn", [tau], [L]);
-      D[j] = (double)lfcn.Call(1.0);
+      D[j] = lfcn.eval<double>(1.0);
 
       // Evaluate the time derivative of the polynomial at all collocation points to get the coefficients of the continuity equation
       var tfcn = ca.Function("tfcn", [tau], [ca.tangent(L, tau)]);
-      for (int r = 0; r < d + 1; r++) C[j, r] = (double)tfcn.Call(tau_root[r]);
+      for (int r = 0; r < d + 1; r++) C[j, r] = tfcn.eval<double>(tau_root[r]);
     }
 
     // Total number of variables for one finite element
@@ -108,7 +108,7 @@ public static class implicit_runge_kutta {
       }
 
       // Append collocation equations
-      MX f_j = f.Call(X[j], P);
+      MX f_j = f.eval<MX>(X[j], P);
       V_eq.Add(h * f_j - xp_j);
     }
 
@@ -123,7 +123,7 @@ public static class implicit_runge_kutta {
 
     // Create a implicit function instance to solve the system of equations
     Function ifcn = ca.rootfinder("ifcn", "newton", vfcn_sx);
-    V = ifcn.Call(ca.MX(), X0, P);
+    V = ifcn.eval<MX>(ca.MX(), X0, P);
     X = new List<MX>();
     for (int r = 0; r < d + 1; r++) X.Add(r == 0 ? X0 : V[((r - 1) * nx)..(r * nx)]);
 
@@ -139,7 +139,7 @@ public static class implicit_runge_kutta {
     // Do this iteratively for all finite elements
     MX Xi = X0;
     for (int i = 0; i < n; i++) {
-      Xi = F.Call(Xi, P);
+      Xi = F.eval<MX>(Xi, P);
     }
 
     // Fixed-step integrator

@@ -75,11 +75,11 @@ public static class biegler_10_1 {
 
         // Evaluate at end for coefficients of continuity equation
         var lfcn = ca.Function("lfcn", [tau], [L]);
-        D[j] = lfcn.Call(1.0);
+        D[j] = lfcn.eval<double>(1.0);
 
         // Differentiate and evaluate at collocation points
         var tfcn = ca.Function("tfcn", [tau], [ca.tangent(L, tau)]);
-        for (int k = 0; k < K + 1; k++) C[j, k] = tfcn.Call(tau_root[k]);
+        for (int k = 0; k < K + 1; k++) C[j, k] = tfcn.eval<double>(tau_root[k]);
       }
       Console.WriteLine($"C =  {C}");
       Console.WriteLine($"D =  {D}");
@@ -97,7 +97,7 @@ public static class biegler_10_1 {
           for (int j = 0; j < K + 1; j++) {
             rhs += Z[i, j] * C[j, k];
           }
-          SX FF = F.Call(Z[i, k]);
+          SX FF = F.eval<SX>(Z[i, k]);
           g.Add(h * FF - rhs);
         }
 

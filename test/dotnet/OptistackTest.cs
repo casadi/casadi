@@ -143,14 +143,14 @@ public class OptistackTest : CasadiTestCase {
     opti.subject_to(ca.eq(x, y * 2));
     opti.solver("ipopt");
     F = opti.to_function("F", new[] { ca.vertcat(x, y, z), p }, new[] { ca.vertcat(x, y, z) });
-    checkarray(F.Call(ca.vertcat(3.9, 1.8, 0), 6), ca.vertcat(4, 2, 0));
-    checkarray(F.Call(ca.vertcat(0, 1, 0), 6), ca.vertcat(2.0 / 3, 1.0 / 3, 0));
-    checkarray(F.Call(ca.vertcat(3.9, 1.8, 7.8), 6), ca.vertcat(4, 2, 8));
-    checkarray(F.Call(ca.vertcat(0, 1, 7.8), 6), ca.vertcat(2.0 / 3, 1.0 / 3, 8));
+    checkarray(F.call(ca.vertcat(3.9, 1.8, 0), 6)[0], ca.vertcat(4, 2, 0));
+    checkarray(F.call(ca.vertcat(0, 1, 0), 6)[0], ca.vertcat(2.0 / 3, 1.0 / 3, 0));
+    checkarray(F.call(ca.vertcat(3.9, 1.8, 7.8), 6)[0], ca.vertcat(4, 2, 8));
+    checkarray(F.call(ca.vertcat(0, 1, 7.8), 6)[0], ca.vertcat(2.0 / 3, 1.0 / 3, 8));
 
     F = opti.to_function("F", new[] { ca.vertcat(z, x, y), p }, new[] { ca.vertcat(x, y, z) });
-    checkarray(F.Call(ca.vertcat(7.8, 3.9, 1.8), 6), ca.vertcat(4, 2, 8));
-    checkarray(F.Call(ca.vertcat(7.8, 0, 1), 6), ca.vertcat(2.0 / 3, 1.0 / 3, 8));
+    checkarray(F.call(ca.vertcat(7.8, 3.9, 1.8), 6)[0], ca.vertcat(4, 2, 8));
+    checkarray(F.call(ca.vertcat(7.8, 0, 1), 6)[0], ca.vertcat(2.0 / 3, 1.0 / 3, 8));
 
     MX b = opti.variable();
     var opti2 = ca.Opti();
@@ -210,7 +210,7 @@ public class OptistackTest : CasadiTestCase {
     MX grad_f = ca.gradient(opti.f, opti.x);
     checkarray(sol.value(grad_f), sol.value(solver.get_function("nlp_grad_f").call(new[] { opti.x, opti.p })[1]));
     DM hess_lag = sol.value(ca.hessian(opti.f + ca.dot(opti.lam_g, opti.g), opti.x).Item1);
-    MX h = solver.get_function("nlp_hess_l").Call(opti.x, opti.p, 1, opti.lam_g);
+    MX h = solver.get_function("nlp_hess_l").eval<MX>(opti.x, opti.p, 1, opti.lam_g);
     checkarray(sol.value(hess_lag), sol.value(ca.tril2symm(h.T())));
   }
 
@@ -829,7 +829,7 @@ public class OptistackTest : CasadiTestCase {
     checkarray(ca.DM(Math.Round((double)xsol_integer, MidpointRounding.AwayFromZero)), xsol_integer);
     assertTrue(f_integer > f_real);
     Function f = opti.to_function("f", new[] { p }, new[] { x });
-    checkarray(f.Call(ca.DM(-1)), xsol_integer);
+    checkarray(f.call(ca.DM(-1))[0], xsol_integer);
   }
 
   public void test_linear_scale() {

@@ -325,18 +325,18 @@ public class DaeBuilderTest : CasadiTestCase {
     Function f = dae.create("f", new[] { "x", "u" }, new[] { "ode" });
     Console.WriteLine(f);
     double u_test = 0.4;
-    DM xdot_test = f.Call(x0, u_test);
+    DM xdot_test = f.eval<DM>(x0, u_test);
     Console.WriteLine("xdot_test: " + xdot_test);
 
     dae.set("u", 0.4);
     Function f_no_u = dae.create("f_no_u", new[] { "x" }, new[] { "ode" });
     Console.WriteLine(f_no_u);
-    Console.WriteLine("xdot_test_no_u: " + f_no_u.Call(x0));
+    Console.WriteLine("xdot_test_no_u: " + f_no_u.call(x0)[0]);
 
     Function f_with_aux = dae.create("f_with_aux", new[] { "x", "u" }, new[] { "ode" },
       new Dictionary<string, object> { ["aux"] = new List<string> { "x1", "x2", "u" } });
     Console.WriteLine(f_with_aux);
-    Console.WriteLine("xdot_test_with_aux: " + f_with_aux.Call(x0, u_test));
+    Console.WriteLine("xdot_test_with_aux: " + f_with_aux.call(x0, u_test)[0]);
     Console.WriteLine(f_with_aux.stats());
 
     Function J = dae.create("J", new[] { "x", "u" }, new[] { "ode", "jac_ode_x", "jac_ode_u" },
@@ -434,7 +434,7 @@ public class DaeBuilderTest : CasadiTestCase {
     for (int j = 1; j < d + 1; j++) {
       MX xdot_j = 0;
       for (int rr = 0; rr < d + 1; rr++) xdot_j = xdot_j + C[rr, j] * X[rr];
-      g.Add(h * f.Call(X[j], U) - xdot_j);
+      g.Add(h * f.call(X[j], U)[0] - xdot_j);
     }
     MX gg = ca.vertcat(g);
     MX X_unknown = ca.vertcat(X.GetRange(1, d));
@@ -442,14 +442,14 @@ public class DaeBuilderTest : CasadiTestCase {
 
     Function ifcn = ca.rootfinder("ifcn", "kinsol", rfp, new Dictionary<string, object> { ["print_level"] = 1 });
     DM v0 = ca.repmat((DM)x0, d, 1);
-    v0 = ifcn.Call(v0, x0, u_test);
+    v0 = ifcn.call(v0, x0, u_test)[0];
     DM x_all = ca.horzcat(x0, ca.reshape(v0, nx, d));
     DM xf = ca.mtimes(x_all, Ddm);
     Console.WriteLine("x_all: " + x_all + " xf: " + xf);
 
     ifcn = ca.rootfinder("ifcn", "newton", rfp, new Dictionary<string, object> { ["print_iteration"] = true });
     v0 = ca.repmat((DM)x0, d, 1);
-    v0 = ifcn.Call(v0, x0, u_test);
+    v0 = ifcn.call(v0, x0, u_test)[0];
     x_all = ca.horzcat(x0, ca.reshape(v0, nx, d));
     xf = ca.mtimes(x_all, Ddm);
     Console.WriteLine("x_all: " + x_all + " xf: " + xf);
@@ -461,11 +461,11 @@ public class DaeBuilderTest : CasadiTestCase {
     var sol = jac_ifcn.call(new Dictionary<string, DM> { ["V0"] = v0, ["X0"] = x0, ["U"] = u_test });
     Console.WriteLine("jac_V_U = " + sol["jac_V_U"] + " jac_V_X0 = " + sol["jac_V_X0"]);
 
-    DM v0_pert = ifcn.Call(ca.repmat((DM)x0, d, 1), x0, u_test + pert);
+    DM v0_pert = ifcn.eval<DM>(ca.repmat((DM)x0, d, 1), x0, u_test + pert);
     Console.WriteLine("jac_V_U (FD) = " + (v0_pert - v0) / pert);
-    v0_pert = ifcn.Call(ca.repmat((DM)x0, d, 1), (DM)x0 + ca.vertcat(pert, 0), u_test);
+    v0_pert = ifcn.call(ca.repmat((DM)x0, d, 1), (DM)x0 + ca.vertcat(pert, 0), u_test)[0];
     DM jac_V_X0_fd1 = (v0_pert - v0) / pert;
-    v0_pert = ifcn.Call(ca.repmat((DM)x0, d, 1), (DM)x0 + ca.vertcat(0, pert), u_test);
+    v0_pert = ifcn.call(ca.repmat((DM)x0, d, 1), (DM)x0 + ca.vertcat(0, pert), u_test)[0];
     DM jac_V_X0_fd2 = (v0_pert - v0) / pert;
     Console.WriteLine("jac_V_X0 (FD) = " + ca.horzcat(jac_V_X0_fd1, jac_V_X0_fd2));
 
@@ -477,19 +477,19 @@ public class DaeBuilderTest : CasadiTestCase {
     for (int k = 0; k < N; k++) {
       MX uk = MX.sym("u" + k, nu);
       u_all.Add(uk);
-      MX vk = ifcn.Call(ca.repmat(xk, d, 1), xk, uk);
+      MX vk = ifcn.eval<MX>(ca.repmat(xk, d, 1), xk, uk);
       vk = ca.horzcat(xk, ca.reshape(vk, nx, d));
       xk = ca.mtimes(vk, (MX)Ddm);
       x_all_l.Add(xk);
     }
     var irksim = ca.Function("irksim", new[] { x0_in, ca.vertcat(u_all) }, new[] { ca.horzcat(x_all_l) },
         new[] { "x0", "u" }, new[] { "x" });
-    DM x_traj = irksim.Call(x0, u_test);
+    DM x_traj = irksim.eval<DM>(x0, u_test);
 
     Function fwd_irksim = irksim.forward(1);
     var fwd_t = fwd_irksim.call(new Dictionary<string, DM> { ["x0"] = x0, ["u"] = u_test, ["fwd_x0"] = seed_x0 });
     Console.WriteLine("fwd_x (AD, forward) = " + fwd_t["fwd_x"]);
-    DM x_pert = irksim.Call((DM)x0 + seed_x0 * pert, u_test);
+    DM x_pert = irksim.eval<DM>((DM)x0 + seed_x0 * pert, u_test);
     Console.WriteLine("fwd_x (FD) = " + (x_pert - x_traj) / pert);
 
     Function adj_irksim = irksim.reverse(1);
@@ -524,7 +524,7 @@ public class DaeBuilderTest : CasadiTestCase {
       for (int j = 1; j < d + 1; j++) {
         MX xdot_j = 0;
         for (int rr = 0; rr < d + 1; rr++) xdot_j = xdot_j + C[rr, j] * Xc[rr];
-        g.Add(h * f.Call(Xc[j], uk) - xdot_j);
+        g.Add(h * f.call(Xc[j], uk)[0] - xdot_j);
       }
       MX xk_end = 0;
       for (int j = 0; j < d + 1; j++) xk_end = xk_end + D[j] * Xc[j];
@@ -545,7 +545,7 @@ public class DaeBuilderTest : CasadiTestCase {
     Console.WriteLine("Symbolic expression for Jacobian of g w.r.t w formed in " + sw.Elapsed.TotalSeconds + " s");
     var jfcn = ca.Function("jfcn", new[] { wv }, new[] { jac_g_w }, new[] { "w" }, new[] { "jac_g_w" });
     DM w_test = to_w.call(new Dictionary<string, DM> { ["u"] = u_test, ["x"] = x0 })["w"];
-    jfcn.Call(w_test);
+    jfcn.call(w_test);
 
     var opts = new Dictionary<string, object> {
       ["ipopt"] = new Dictionary<string, object> { ["hessian_approximation"] = "exact", ["linear_solver"] = "mumps" } };
@@ -581,13 +581,13 @@ public class DaeBuilderTest : CasadiTestCase {
 
     Function f = dae.create("f", new[] { "x", "u" }, new[] { "ode" }, new Dictionary<string, object> { ["aux"] = dae.w() });
 
-    DM r1 = f.Call(x0, u0);
+    DM r1 = f.eval<DM>(x0, u0);
     var a1 = (IDictionary<string, object>)f.stats()["aux"];
     DM s1 = ca.vertcat(auxDM(a1["der(x0)"]), auxDM(a1["der(x1)"]));
 
     f.save("f.casadi");
     Function f2 = Function.load("f.casadi");
-    DM r2 = f2.Call(x0, u0);
+    DM r2 = f2.eval<DM>(x0, u0);
     var a2 = (IDictionary<string, object>)f2.stats()["aux"];
     DM s2 = ca.vertcat(auxDM(a2["der(x0)"]), auxDM(a2["der(x1)"]));
 
@@ -674,24 +674,24 @@ public class DaeBuilderTest : CasadiTestCase {
     Console.WriteLine(f);
 
     double s = Math.Sin(x1_val);
-    DM w_val = f.Call(c_val, p_val, u_val, x_val);
+    DM w_val = f.eval<DM>(c_val, p_val, u_val, x_val);
     checkarray(w_val, ca.vertcat(x0_val * x1_val, x1_val + u_val + p_val * c0_val, s, s * s + u_val, 3 * (s * s + u_val)));
     f = dae.create("f", new[] { "u", "x" }, new[] { "ode" });
     double CORRECTION = 0; // Looks like a bug
-    checkarray(f.Call(u_val, x_val), ca.vertcat(x0_val * x1_val, x1_val + u_val + CORRECTION * p_val * c0_val, 3 * (s * s + u_val)));
+    checkarray(f.call(u_val, x_val)[0], ca.vertcat(x0_val * x1_val, x1_val + u_val + CORRECTION * p_val * c0_val, 3 * (s * s + u_val)));
 
     f = dae.create("f", new[] { "p", "u", "x" }, new[] { "ode" });
-    checkarray(f.Call(p_val, u_val, x_val), ca.vertcat(x0_val * x1_val, x1_val + u_val + p_val * c0_val, 3 * (s * s + u_val)));
+    checkarray(f.call(p_val, u_val, x_val)[0], ca.vertcat(x0_val * x1_val, x1_val + u_val + p_val * c0_val, 3 * (s * s + u_val)));
 
     f = dae.create("f", new[] { "p", "u", "x", "w" }, new[] { "ode" });
-    checkarray(f.Call(p_val, u_val, x_val, w_val), ca.vertcat(x0_val * x1_val, x1_val + u_val + p_val * c0_val, 3 * (s * s + u_val)));
+    checkarray(f.call(p_val, u_val, x_val, w_val)[0], ca.vertcat(x0_val * x1_val, x1_val + u_val + p_val * c0_val, 3 * (s * s + u_val)));
     CORRECTION = 1; // Why is this not 2?
-    checkarray(f.Call(p_val, u_val, x_val, w_val * 2.0),
+    checkarray(f.call(p_val, u_val, x_val, w_val * 2.0)[0],
         ca.vertcat(CORRECTION * x0_val * x1_val, CORRECTION * (x1_val + u_val + p_val * c0_val), 2 * 3 * (s * s + u_val)));
     f = dae.create("f", new[] { "p", "u", "x", "z" }, new[] { "alg" });
-    checkarray(f.Call(p_val, u_val, x_val, z_val), ca.vertcat(-(x1_val - (2.0 * z0_val)), -((x1_val - (3 * z1_val)) + z0_val)));
+    checkarray(f.call(p_val, u_val, x_val, z_val)[0], ca.vertcat(-(x1_val - (2.0 * z0_val)), -((x1_val - (3 * z1_val)) + z0_val)));
     f = dae.create("f", new[] { "p", "u", "x", "z" }, new[] { "y" });
-    checkarray(f.Call(p_val, u_val, x_val, z_val), ca.vertcat(c1_val, x0_val, s, z0_val));
+    checkarray(f.call(p_val, u_val, x_val, z_val)[0], ca.vertcat(c1_val, x0_val, s, z0_val));
     Dictionary<string, object> files = dae.export_fmu();
     Console.WriteLine(string.Join(", ", files.Keys));
     // python leaves the exported sources in cwd; clean them up here

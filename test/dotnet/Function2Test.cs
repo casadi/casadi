@@ -375,7 +375,7 @@ public class Function2Test : CasadiTestCase {
     J = null;
     List<MX> g = f.call(new[] { x, p }, false, true);
     var JJ = ca.Function("JJ", new[] { x, p }, new[] { ca.jacobian(g[0] + x * 3, x) });
-    checkarray(JJ.Call(5, 2), 5 * Math.PI + 3);
+    checkarray(JJ.call(5, 2)[0], 5 * Math.PI + 3);
   }
 
   public void test_dump() {
@@ -525,8 +525,8 @@ public class Function2Test : CasadiTestCase {
         }
         Function expanded = f.expand("expanded");
         Function derivative = f.forward(1);
-        expanded.Call(3);
-        derivative.Call(3, 9, 1);
+        expanded.call(3);
+        derivative.call(3, 9, 1);
         foreach (var (fn, v) in new[] { (expanded, 9.0), (derivative, 6.0) }) {
           List<object> records = jsonLines(Path.Combine(dir, fn.name() + ".000000.trace.jsonl"));
           assertJ(L(L(v)), at(records, -2, "values"));
@@ -559,7 +559,7 @@ public class Function2Test : CasadiTestCase {
           MX a = inner.call(new[] { ca.vertcat(x[0, 0], x[1, 1], x[2, 2]) })[0];
           f = ca.Function("outer", new[] { x }, new[] { x * 2, a, ca.MX(0, 0), x }, o);
         }
-        f.Call(ca.diag(ca.vertcat(1, 2, 3)));
+        f.call(ca.diag(ca.vertcat(1, 2, 3)));
         List<object> records = jsonLines(Path.Combine(dir, "outer.000000.trace.jsonl"));
         assertJ(L(jl(1, 2, 3)), at(records, 1, "values"));
         var vals = (List<object>)at(records, -2, "values");
@@ -585,10 +585,10 @@ public class Function2Test : CasadiTestCase {
       MX x = MX.sym("x");
       MX y = x.attachAssert(ca.gt(x, 0.0), "positive input required");
       var f = ca.Function("checked", new[] { x }, new[] { y + 1 }, opts("dump_trace", true, "dump_dir", dir));
-      assertInException("positive input required", () => f.Call(-1));
+      assertInException("positive input required", () => f.call(-1));
       List<object> records = jsonLines(Path.Combine(dir, "checked.000000.trace.jsonl"));
       assertJ(opts("event", "error"), at(records, -1));
-      checkarray(f.Call(2), 3);
+      checkarray(f.call(2)[0], 3);
       records = jsonLines(Path.Combine(dir, "checked.000001.trace.jsonl"));
       assertJ(opts("event", "end", "status", 0.0), at(records, -1));
     } finally {
@@ -610,7 +610,7 @@ public class Function2Test : CasadiTestCase {
           MX x = MX.sym("x");
           f = ca.Function("nonfinite", new[] { x }, new[] { 1.0 / x, -1.0 / x, ca.sqrt(x - 1) }, o);
         }
-        string captured = captureStdout(() => f.Call(0));
+        string captured = captureStdout(() => f.call(0));
         assertTrue(captured.Contains("nonfinite:"), captured);
         List<object> records = jsonLines(Path.Combine(dir, "nonfinite.000000.trace.jsonl"));
         assertJ(L(L("inf"), L("-inf"), L("nan")), at(records, -2, "values"));
@@ -652,7 +652,7 @@ public class Function2Test : CasadiTestCase {
         for (long k = 0; k < restored.n_instructions(); k++) ra.Add(restored.instruction_id(k));
         for (long k = 0; k < f.n_instructions(); k++) fa.Add(f.instruction_id(k));
         assertTrue(fa.SequenceEqual(ra));
-        f.Call(3);
+        f.call(3);
         List<object> records = jsonLines(Path.Combine(dir, "graph.000000.trace.jsonl"));
         assertJ(restored.name(), at(records, 0, "function"));
         assertJ(restored.class_name(), at(records, 0, "type"));
@@ -693,8 +693,8 @@ public class Function2Test : CasadiTestCase {
           f = ca.Function("calls", new[] { x }, new[] { ab[0] * ab[1] });
           var first = ca.Function("inner", new[] { x }, new[] { x + 1 }, opts("never_inline", true));
           var second = ca.Function("inner", new[] { x }, new[] { x - 2 }, opts("never_inline", true));
-          var middle = ca.Function("middle", new[] { x }, new[] { first.Call(x) + second.Call(x) }, opts("never_inline", true));
-          nested = ca.Function("nested", new[] { x }, new[] { middle.Call(x) + first.Call(x + 3) });
+          var middle = ca.Function("middle", new[] { x }, new[] { first.call(x)[0] + second.call(x)[0] }, opts("never_inline", true));
+          nested = ca.Function("nested", new[] { x }, new[] { middle.call(x)[0] + first.call(x + 3)[0] });
           SX xs = SX.sym("x", Sparsity.lower(3));
           sparse = ca.Function("sparse_graph", new[] { xs }, new[] { xs * 2 });
         } else {
@@ -704,8 +704,8 @@ public class Function2Test : CasadiTestCase {
           f = ca.Function("calls", new[] { x }, new[] { ab[0] * ab[1] });
           var first = ca.Function("inner", new[] { x }, new[] { x + 1 }, opts("never_inline", true));
           var second = ca.Function("inner", new[] { x }, new[] { x - 2 }, opts("never_inline", true));
-          var middle = ca.Function("middle", new[] { x }, new[] { first.Call(x) + second.Call(x) }, opts("never_inline", true));
-          nested = ca.Function("nested", new[] { x }, new[] { middle.Call(x) + first.Call(x + 3) });
+          var middle = ca.Function("middle", new[] { x }, new[] { first.call(x)[0] + second.call(x)[0] }, opts("never_inline", true));
+          nested = ca.Function("nested", new[] { x }, new[] { middle.call(x)[0] + first.call(x + 3)[0] });
           MX xs = MX.sym("x", Sparsity.lower(3));
           sparse = ca.Function("sparse_graph", new[] { xs }, new[] { xs * 2 });
         }
@@ -714,11 +714,11 @@ public class Function2Test : CasadiTestCase {
         assertJ("TB", bundle["direction"]);
         Function restored = unpack(bundle["source"]);
         assertTrue(restored.get_function().SequenceEqual(new[] { "pair" }));
-        checkarray(restored.Call(3), f.Call(3));
+        checkarray(restored.call(3)[0], f.call(3)[0]);
         restored = unpack(((IDictionary<string, object>)json(nested.export_graph()))["source"]);
         var names = restored.find_functions().Select(g => g.name()).OrderBy(n => n, StringComparer.Ordinal).ToList();
         assertTrue(names.SequenceEqual(new[] { "inner", "inner", "middle" }), string.Join(",", names));
-        checkarray(restored.Call(1.5), nested.Call(1.5));
+        checkarray(restored.call(1.5)[0], nested.call(1.5)[0]);
         sparse.export_graph(path);
         restored = unpack(graphBundle(path)["source"]);
         assertTrue(restored.sparsity_in(0).is_equal(Sparsity.lower(3)));
@@ -827,7 +827,7 @@ public class Function2Test : CasadiTestCase {
         if (X == "SX") {
           SX x = SX.sym("x", 2);
           var child = ca.Function("child", new[] { x }, new[] { x + 1 }, opts("never_inline", true));
-          f = ca.Function("root", new[] { x }, new[] { child.Call(x) / x });
+          f = ca.Function("root", new[] { x }, new[] { child.call(x)[0] / x });
           toString.Add(o => o == null ? ca.export_graph(x) : ca.export_graph(x, o));
           toFile.Add(pa => ca.export_graph(x, pa));
           foreach (var e in new List<SX>[] { new List<SX> { x }, new List<SX> { x[0] + x[1], x[0] - x[1] }, new List<SX> { ca.SX(2.0) }, new List<SX>() }) {
@@ -837,7 +837,7 @@ public class Function2Test : CasadiTestCase {
         } else {
           MX x = MX.sym("x", 2);
           var child = ca.Function("child", new[] { x }, new[] { x + 1 }, opts("never_inline", true));
-          f = ca.Function("root", new[] { x }, new[] { child.Call(x) / x });
+          f = ca.Function("root", new[] { x }, new[] { child.call(x)[0] / x });
           toString.Add(o => o == null ? ca.export_graph(x) : ca.export_graph(x, o));
           toFile.Add(pa => ca.export_graph(x, pa));
           foreach (var e in new List<MX>[] { new List<MX> { x }, new List<MX> { x[0] + x[1], x[0] - x[1] }, new List<MX> { ca.MX(2.0) }, new List<MX>() }) {
@@ -885,14 +885,14 @@ public class Function2Test : CasadiTestCase {
         if (X == "SX") {
           SX x = SX.sym("x", 2);
           var child = ca.Function("child", new[] { x }, new[] { x + 1 }, opts("never_inline", true));
-          f = ca.Function("root", new[] { x }, new[] { child.Call(x) / x }, new[] { "a" }, new[] { "result" });
+          f = ca.Function("root", new[] { x }, new[] { child.call(x)[0] / x }, new[] { "a" }, new[] { "result" });
           exprExport = () => ca.export_graph(new[] { x[0] + x[1], x[0] - x[1] }, bas + ".casadi_viz");
           SX fr = SX.sym("free");
           free = ca.Function("free_graph", new[] { x }, new[] { x + fr }, opts("allow_free", true));
         } else {
           MX x = MX.sym("x", 2);
           var child = ca.Function("child", new[] { x }, new[] { x + 1 }, opts("never_inline", true));
-          f = ca.Function("root", new[] { x }, new[] { child.Call(x) / x }, new[] { "a" }, new[] { "result" });
+          f = ca.Function("root", new[] { x }, new[] { child.call(x)[0] / x }, new[] { "a" }, new[] { "result" });
           exprExport = () => ca.export_graph(new[] { x[0] + x[1], x[0] - x[1] }, bas + ".casadi_viz");
           MX fr = MX.sym("free");
           free = ca.Function("free_graph", new[] { x }, new[] { x + fr }, opts("allow_free", true));
@@ -1105,14 +1105,14 @@ public class Function2Test : CasadiTestCase {
         MX x2 = MX.sym("x", 0, 2);
         g = ca.Function("f", new[] { x2 }, new[] { ca.pow(x2, 2) });
       }
-      assertEquals((0L, 3L), f.Call(ca.DM(0, 3)).size());
-      assertEquals((0L, 1L), f.Call(ca.DM(0, 1)).size());
-      assertEquals((0L, 6L), g.Call(ca.DM(0, 6)).size());
+      assertEquals((0L, 3L), f.call(ca.DM(0, 3))[0].size());
+      assertEquals((0L, 1L), f.call(ca.DM(0, 1))[0].size());
+      assertEquals((0L, 6L), g.call(ca.DM(0, 6))[0].size());
     }
     SX xs = SX.sym("x", 3, 1);
     var fs = ca.Function("f", new[] { xs }, new[] { ca.pow(xs, 2) });
-    assertEquals((3L, 1L), fs.Call(ca.DM(0, 0)).size());
-    assertEquals((3L, 1L), fs.Call(ca.DM(0, 1)).size());
+    assertEquals((3L, 1L), fs.call(ca.DM(0, 0))[0].size());
+    assertEquals((3L, 1L), fs.call(ca.DM(0, 1))[0].size());
   }
 
   public void test_convert_in() {
@@ -1150,9 +1150,9 @@ public class Function2Test : CasadiTestCase {
     MX x = MX.sym("x", 4);
     var f = ca.Function("f", new[] { x }, new[] { x });
     assertOutputs(new[] { "1 forward sweeps needed" }, new[] { "1 reverse sweeps needed" },
-        () => ca.jacobian(f.Call(ca.sin(x)), x, opts("helper_options", opts("verbose", true, "ad_weight_sp", 0))));
+        () => ca.jacobian(f.call(ca.sin(x))[0], x, opts("helper_options", opts("verbose", true, "ad_weight_sp", 0))));
     assertOutputs(new[] { "1 reverse sweeps needed" }, new[] { "1 forward sweeps needed" },
-        () => ca.jacobian(f.Call(ca.sin(x)), x, opts("helper_options", opts("verbose", true, "ad_weight_sp", 1))));
+        () => ca.jacobian(f.call(ca.sin(x))[0], x, opts("helper_options", opts("verbose", true, "ad_weight_sp", 1))));
     MX x2 = MX.sym("x", 4);
     var nlp = new Dictionary<string, MX> { ["x"] = x2, ["f"] = ca.dot(x2, x2), ["g"] = ca.sin(x2) };
     assertOutputs(new[] { "1 forward sweeps needed" }, new[] { "1 reverse sweeps needed" },
@@ -1160,10 +1160,10 @@ public class Function2Test : CasadiTestCase {
     assertOutputs(new[] { "1 reverse sweeps needed" }, new[] { "1 forward sweeps needed" },
         () => ca.nlpsol("solver", "ipopt", nlp, opts("common_options", opts("helper_options", opts("verbose", true, "ad_weight_sp", 1)))));
     var f2 = ca.Function("f", new[] { x2 }, new[] { x2 }, opts("verbose", true, "ad_weight_sp", 1));
-    assertOutputs(new[] { "1 reverse sweeps needed" }, new[] { "1 forward sweeps needed" }, () => ca.jacobian(f2.Call(ca.sin(x2)), x2));
+    assertOutputs(new[] { "1 reverse sweeps needed" }, new[] { "1 forward sweeps needed" }, () => ca.jacobian(f2.call(ca.sin(x2))[0], x2));
     MX x3 = MX.sym("x", 100);
     var f3 = ca.Function("f", new[] { x3 }, new[] { x3[0] }, opts("verbose", true, "ad_weight_sp", 0));
-    assertOutputs(new[] { "2 forward sweeps needed" }, new[] { "1 reverse sweeps needed" }, () => ca.jacobian(f3.Call(ca.sin(x3)), x3));
+    assertOutputs(new[] { "2 forward sweeps needed" }, new[] { "1 reverse sweeps needed" }, () => ca.jacobian(f3.call(ca.sin(x3))[0], x3));
   }
 
   public void test_map_exception() {
@@ -1173,7 +1173,7 @@ public class Function2Test : CasadiTestCase {
     string msg = CasadiMeta.compiler_flags().Contains("CASADI_WITH_THREAD") ? "Evaluation failed" : "since variables [y] are free";
     assertInException(msg, () => {
       Function F = f.map(4, "thread", 2);
-      F.Call(3);
+      F.call(3);
     });
   }
 
@@ -1411,19 +1411,19 @@ public class Function2Test : CasadiTestCase {
       if (X == "MX") {
         MX x = MX.sym("x");
         g = ca.Function("g", new[] { x }, new[] { ca.pow(x, 2) }, ni);
-        h = ca.Function("h", new[] { x }, new[] { g.Call(ca.pow(x, 2)) }, ni);
-        i = ca.Function("i", new[] { x }, new[] { h.Call(ca.pow(x, 2)) + g.Call(ca.pow(x, 2)) }, ni);
-        j = ca.Function("j", new[] { x }, new[] { i.Call(ca.pow(x, 2)) + g.Call(ca.pow(x, 2)) }, ni);
-        k = ca.Function("k", new[] { x }, new[] { j.Call(ca.pow(x, 2)) }, ni);
-        intg = ca.integrator("intg", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = k.Call(x) });
+        h = ca.Function("h", new[] { x }, new[] { g.call(ca.pow(x, 2))[0] }, ni);
+        i = ca.Function("i", new[] { x }, new[] { h.call(ca.pow(x, 2))[0] + g.call(ca.pow(x, 2))[0] }, ni);
+        j = ca.Function("j", new[] { x }, new[] { i.call(ca.pow(x, 2))[0] + g.call(ca.pow(x, 2))[0] }, ni);
+        k = ca.Function("k", new[] { x }, new[] { j.call(ca.pow(x, 2))[0] }, ni);
+        intg = ca.integrator("intg", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = k.call(x)[0] });
       } else {
         SX x = SX.sym("x");
         g = ca.Function("g", new[] { x }, new[] { ca.pow(x, 2) }, ni);
-        h = ca.Function("h", new[] { x }, new[] { g.Call(ca.pow(x, 2)) }, ni);
-        i = ca.Function("i", new[] { x }, new[] { h.Call(ca.pow(x, 2)) + g.Call(ca.pow(x, 2)) }, ni);
-        j = ca.Function("j", new[] { x }, new[] { i.Call(ca.pow(x, 2)) + g.Call(ca.pow(x, 2)) }, ni);
-        k = ca.Function("k", new[] { x }, new[] { j.Call(ca.pow(x, 2)) }, ni);
-        intg = ca.integrator("intg", "rk", new Dictionary<string, SX> { ["x"] = x, ["ode"] = k.Call(x) });
+        h = ca.Function("h", new[] { x }, new[] { g.call(ca.pow(x, 2))[0] }, ni);
+        i = ca.Function("i", new[] { x }, new[] { h.call(ca.pow(x, 2))[0] + g.call(ca.pow(x, 2))[0] }, ni);
+        j = ca.Function("j", new[] { x }, new[] { i.call(ca.pow(x, 2))[0] + g.call(ca.pow(x, 2))[0] }, ni);
+        k = ca.Function("k", new[] { x }, new[] { j.call(ca.pow(x, 2))[0] }, ni);
+        intg = ca.integrator("intg", "rk", new Dictionary<string, SX> { ["x"] = x, ["ode"] = k.call(x)[0] });
       }
       k.generate("f.c");
       assertNames(new[] { j }, k.find_functions(0));
@@ -1448,7 +1448,7 @@ public class Function2Test : CasadiTestCase {
     var g = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, opts("post_expand", true, "post_expand_options", opts("print_in", true)));
     message(g.ToString());
     assertTrue(g.is_a("SXFunction"));
-    assertOutputs(new[] { "Input 0 (i0): 3" }, new string[0], () => g.Call(3));
+    assertOutputs(new[] { "Input 0 (i0): 3" }, new string[0], () => g.call(3));
   }
 
   static Dictionary<string, DM> qpInputs() => new Dictionary<string, DM> {
@@ -1650,12 +1650,12 @@ public class Function2Test : CasadiTestCase {
         SX x = SX.sym("x");
         var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "y" }, ni);
         var fcopy = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "y" }, ni);
-        y = ca.cse(ca.vertcat(f.Call(ca.sin(x)), fcopy.Call(ca.sin(x)), f.Call(ca.sin(x)))).ToString();
+        y = ca.cse(ca.vertcat(f.call(ca.sin(x))[0], fcopy.call(ca.sin(x))[0], f.call(ca.sin(x))[0])).ToString();
       } else {
         MX x = MX.sym("x");
         var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "y" }, ni);
         var fcopy = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "y" }, ni);
-        y = ca.cse(ca.vertcat(f.Call(ca.sin(x)), fcopy.Call(ca.sin(x)), f.Call(ca.sin(x)))).ToString();
+        y = ca.cse(ca.vertcat(f.call(ca.sin(x))[0], fcopy.call(ca.sin(x))[0], f.call(ca.sin(x))[0])).ToString();
       }
       message(y);
       assertTrue(y.Contains(X == "MX" ? "vertcat(@1, @1, @1)" : "[@1, @1, @1]"), y);
@@ -1839,7 +1839,7 @@ public class Function2Test : CasadiTestCase {
     var f = ca.Function("foo", new[] { y }, new[] { ca.vertcat(ca.sin(y[0] * y[1]), ca.cos(y[0] * y[1])) }, opts("never_inline", true, "print_out", true));
     var opti = ca.Opti();
     MX x = opti.variable(2);
-    opti.subject_to(ca.ge(ca.no_hess(f.Call(ca.pow(x, 2))), 0.0));
+    opti.subject_to(ca.ge(ca.no_hess(f.call(ca.pow(x, 2))[0]), 0.0));
     opti.minimize(ca.sumsqr(x - 2));
     opti.solver("sqpmethod");
     Function F = opti.to_function("F", new[] { x }, new[] { x });
@@ -1992,9 +1992,9 @@ public class Function2Test : CasadiTestCase {
     var fmx = ca.Function("f", new[] { ca.vertcat(ca.MX(2, 1), x) }, new[] { ca.sin(x) }, opts("always_inline", true));
     message(fmx.ToString());
     MX X = MX.sym("X", 4);
-    message(fmx.Call(X).ToString());
-    var fEval = ca.Function("f_eval", new[] { X }, new[] { fmx.Call(X) });
-    message(fEval.Call(ca.vertcat(double.NaN, double.NaN, 3, double.NaN)).ToString());
+    message(fmx.call(X)[0].ToString());
+    var fEval = ca.Function("f_eval", new[] { X }, new[] { fmx.call(X)[0] });
+    message(fEval.call(ca.vertcat(double.NaN, double.NaN, 3, double.NaN))[0].ToString());
   }
 
   public void test_reshape_input() {
@@ -2019,8 +2019,8 @@ public class Function2Test : CasadiTestCase {
         ca.DM(new double[,] { { 1, 1.1, 8 }, { 3, 1.2, 3 }, { 1, 8, 9 } }) })
       checkfunctionLight(fmx, fsx, dms(input));
     foreach (MX X in new[] { MX.sym("X", Sparsity.lower(3)), MX.sym("X", Sparsity.diag(3)), MX.sym("X", 3, 3) }) {
-      var fcmx = ca.Function("f", new[] { X }, new[] { fmx.Call(X) });
-      var fcsx = ca.Function("f", new[] { X }, new[] { fsx.Call(X) });
+      var fcmx = ca.Function("f", new[] { X }, new[] { fmx.call(X)[0] });
+      var fcsx = ca.Function("f", new[] { X }, new[] { fsx.call(X)[0] });
       checkfunctionLight(fcmx, fcsx, dms(DM.rand(X.sparsity())));
     }
   }
@@ -2040,8 +2040,8 @@ public class Function2Test : CasadiTestCase {
       assertEquals(nArgs + 1, (int)r[0].to_double());
       assertEquals(0, (int)r[1].to_double());
       MX x = MX.sym("x");
-      var g = ca.Function("g", new[] { x }, new[] { externalfun1.Call(ca.sin(x)) + externalfun1.Call(ca.cos(x)) });
-      assertEquals(2.0 * (nArgs + 1), g.Call(0.3).to_double());
+      var g = ca.Function("g", new[] { x }, new[] { externalfun1.call(ca.sin(x))[0] + externalfun1.call(ca.cos(x))[0] });
+      assertEquals(2.0 * (nArgs + 1), g.call(0.3)[0].to_double());
       checkCodegen(g, ins(0.3), new CG().Lib(libname));
       checkSerialize(externalfun1, ins(0.3));
       checkSerialize(g, ins(0.3));
@@ -2072,7 +2072,7 @@ public class Function2Test : CasadiTestCase {
     int N = 4;
     MX z = MX.sym("z", 2);
     MX s = z;
-    for (int i = 0; i < N; i++) s = B.Call(s);
+    for (int i = 0; i < N; i++) s = B.call(s)[0];
     var A = ca.Function("A", new[] { z }, new[] { ca.dot(s, s) });
     Function g = A.factory("g", new[] { "i0" }, new[] { "o0", "grad:o0:i0" });
     var cg = ca.CodeGenerator(fname);
@@ -2335,7 +2335,7 @@ public class Function2Test : CasadiTestCase {
               Fref2 = ca.Function("f", new[] { x, C }, new[] { Y, ca.jacobian(Y, x) });
               Fref2.call(dms(DM.zeros(N), data));
               F = ca.blazing_spline("F", knots, o);
-              Ftest = ca.Function("F_test", new[] { x, C }, new[] { F.Call(x, C) });
+              Ftest = ca.Function("F_test", new[] { x, C }, new[] { F.call(x, C)[0] });
             }
             List<List<double>> allPoints = testPoints(knotsOrig);
             if (N > 3) allPoints = sample(allPoints, 125);
@@ -2346,7 +2346,7 @@ public class Function2Test : CasadiTestCase {
             }
             List<double> last = allPoints[allPoints.Count - 1];
             checkCodegen(Ftest, dms(vcat(last), data), new CG().Std("c99"));
-            MX ySin = parametricGrid ? ca.substitute(ca.sin(F.Call(x, C, K)), K, ca.MX(knotsData)) : ca.sin(F.Call(x, C));
+            MX ySin = parametricGrid ? ca.substitute(ca.sin(F.call(x, C, K)[0]), K, ca.MX(knotsData)) : ca.sin(F.call(x, C)[0]);
             var f = ca.Function("f", new[] { x, C }, new[] { ySin, ca.jacobian(ySin, x), ca.gradient(ySin, x) });
             var fcse = ca.Function("fcse", new[] { x, C }, new[] { ySin, ca.jacobian(ySin, x), ca.gradient(ySin, x) }, opts("cse", true));
             checkfunctionLight(f, fcse, dms(x0, data));
@@ -2364,7 +2364,7 @@ public class Function2Test : CasadiTestCase {
             assertEquals(1, count(result, " F_der("));
             assertEquals(0, count(result, " F("));
             if (parametricGrid) {
-              MX yJ = ca.jacobian(F.Call(x, C, K), x);
+              MX yJ = ca.jacobian(F.call(x, C, K)[0], x);
               List<MX> pe = ca.extract_parametric(yJ, ca.vertcat(C, K)).Item3;
               if (precomputeCoeff || precomputeGrid) {
                 assertTrue(pe.Count > 0);
@@ -2373,7 +2373,7 @@ public class Function2Test : CasadiTestCase {
                 assertEquals(0, pe.Count);
               }
             } else {
-              MX yJ = ca.jacobian(F.Call(x, C), x);
+              MX yJ = ca.jacobian(F.call(x, C)[0], x);
               List<MX> pe = ca.extract_parametric(yJ, C).Item3;
               if (precomputeCoeff) {
                 assertTrue(pe.Count > 0);
@@ -2416,10 +2416,10 @@ public class Function2Test : CasadiTestCase {
             }
             if (parametricGrid) {
               var altStacked = allKnotsAlt.Take(N).SelectMany(k => knotsExpand(k)).ToList();
-              MX yAlt = ca.substitute(F.Call(x, C, K), K, ca.MX(vcat(altStacked)));
+              MX yAlt = ca.substitute(F.call(x, C, K)[0], K, ca.MX(vcat(altStacked)));
               var Falt = ca.Function("F_alt", new[] { x, C }, new[] { yAlt });
-              double res1 = Ftest.Call(x0, data).to_double();
-              double res2 = Falt.Call(x0, data).to_double();
+              double res1 = Ftest.call(x0, data)[0].to_double();
+              double res2 = Falt.call(x0, data)[0].to_double();
               assertFalse(Math.Abs(res1 - res2) <= 1e-8 + 1e-5 * Math.Abs(res2), "Parametric knots should produce different results with different knot vectors");
             }
           }
@@ -2440,7 +2440,7 @@ public class Function2Test : CasadiTestCase {
             var optsLu = opts("precompute_coeff", precomputeCoeff, "precompute_grid", precomputeGrid, "lookup_mode", modes, "pedantic_mode_order", "ignore",
                 "pedantic_mode_size", "ignore", "jit", true, "jit_options", blazingJitOptions());
             Function Flu = ca.blazing_spline("F", knotsUniform, optsLu);
-            var FluTest = ca.Function("F_lu_test", new[] { xLu, Cu }, new[] { Flu.Call(xLu, Cu) });
+            var FluTest = ca.Function("F_lu_test", new[] { xLu, Cu }, new[] { Flu.call(xLu, Cu)[0] });
             foreach (var a in pointsU) checkfunctionLight(FluTest, FrefU, dms(vcat(a), dataU));
             Function Flu2 = Function.deserialize(Flu.serialize(opts("debug", true)));
             foreach (var a in pointsU) checkfunctionLight(Flu, Flu2, dms(vcat(a), dataU));
@@ -2588,7 +2588,7 @@ public class Function2Test : CasadiTestCase {
     Action<SX, SX> numeq = (expr, refE) => {
       var fe = ca.Function("fe", new[] { x, y }, new[] { expr });
       var fr = ca.Function("fr", new[] { x, y }, new[] { refE });
-      foreach (var (v0, v1) in new[] { (0.3, 1.7), (-2.0, 4.5) }) checkarray(fe.Call(v0, v1), fr.Call(v0, v1));
+      foreach (var (v0, v1) in new[] { (0.3, 1.7), (-2.0, 4.5) }) checkarray(fe.call(v0, v1)[0], fr.call(v0, v1)[0]);
     };
     Func<SX, long> nnodes = expr => ca.Function("f", new[] { x, y }, new[] { expr }).n_nodes();
     SX e1 = y * 8 - y * 3;
@@ -2616,7 +2616,7 @@ public class Function2Test : CasadiTestCase {
     var fe = ca.Function("fe", new[] { x, y }, new[] { s });
     var fr = ca.Function("fr", new[] { x, y }, new[] { y * 5 });
     var vals = new[] { (0.3, 1.7), (-2.0, 4.5) };
-    foreach (var (v0, v1) in vals) checkarray(fe.Call(v0, v1), fr.Call(v0, v1));
+    foreach (var (v0, v1) in vals) checkarray(fe.call(v0, v1)[0], fr.call(v0, v1)[0]);
     List<SX> sv = ca.transform(new[] { y * 8 - y * 3, x + x }, passes(new object[] { "simplify", "combine_terms" }));
     assertEquals(2, sv.Count);
     var fev = ca.Function("fev", new[] { x, y }, sv);
@@ -2815,13 +2815,13 @@ public class Function2Test : CasadiTestCase {
     Check.Assume(Importer.has_plugin("shell"), "no importer shell");
     Check.Assume(RunSlow, "slow");
     Function f = Function.jit("f", "b[0] = a[0]*a[0];", new[] { "a" }, new[] { "b" }, opts("compiler", "shell"));
-    checkarray(f.jacobian().Call(3, 0), ca.DM(6), 1e-5, "");
+    checkarray(f.jacobian().call(3, 0)[0], ca.DM(6), 1e-5, "");
   }
 
   public void test_has_function() {
     MX x = MX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, opts("never_inline", true));
-    var g = ca.Function("g", new[] { x }, new[] { f.Call(x) + 1 });
+    var g = ca.Function("g", new[] { x }, new[] { f.call(x)[0] + 1 });
     assertTrue(g.get_function().SequenceEqual(new[] { "f" }));
     assertTrue(g.has_function("f"));
     assertFalse(g.has_function("h"));
@@ -2909,7 +2909,7 @@ public class Function2Test : CasadiTestCase {
     assertFalse(fadj.call(argsNz)[0].is_zero());
     MX xx = MX.sym("x", 2);
     MX lam = MX.sym("lam", 2), sig = MX.sym("sig");
-    MX L = sig * ca.sumsqr(xx - 2) + ca.dot(lam, ca.no_hess(foo.Call(ca.pow(xx, 2))));
+    MX L = sig * ca.sumsqr(xx - 2) + ca.dot(lam, ca.no_hess(foo.call(ca.pow(xx, 2))[0]));
     MX H = ca.hessian(L, xx).Item1;
     var Hf = ca.Function("H", new[] { xx, lam, sig }, new[] { H });
     assertEquals(0, Hf.get_function().Count);

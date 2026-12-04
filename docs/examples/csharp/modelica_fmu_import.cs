@@ -93,7 +93,7 @@ public static class modelica_fmu_import {
     Console.WriteLine(f);
 
     // We can evaluate it and calculate derivatives as with other CasADi functions
-    DM ode0 = f.Call(x0, u0);
+    DM ode0 = f.eval<DM>(x0, u0);
     Console.WriteLine($"ode0:  {ode0}");
 
     // Analytic first derivatives with sparsities are also available

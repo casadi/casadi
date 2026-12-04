@@ -141,7 +141,7 @@ public static class vdp_indirect_multiple_shooting {
     DM sol = simulator.call(new Dictionary<string, DM> { ["x0"] = X_sol[0..4] })["xf"];
 
     // Calculate the optimal control
-    DM u_opt_traj = u_fcn.Call(sol);
+    DM u_opt_traj = u_fcn.eval<DM>(sol);
 
     // plot: sol[0,:], sol[1,:] and u_opt versus tgrid, 'Van der Pol optimization - indirect multiple shooting'
 

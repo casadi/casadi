@@ -102,12 +102,12 @@ public static class vdp_collocation2 {
 
       // Evaluate the polynomial at the final time to get the coefficients of the continuity equation
       var lfcn = ca.Function("lfcn", [tau], [L]);
-      D[j] = (double)lfcn.Call(1.0);
+      D[j] = lfcn.eval<double>(1.0);
 
       // Evaluate the time derivative of the polynomial at all collocation points to get the coefficients of the continuity equation
       var tfcn = ca.Function("tfcn", [tau], [ca.tangent(L, tau)]);
       for (int r = 0; r < d + 1; r++) {
-        C[j, r] = (double)tfcn.Call(tau_root[r]);
+        C[j, r] = tfcn.eval<double>(tau_root[r]);
       }
     }
 
@@ -174,7 +174,7 @@ public static class vdp_collocation2 {
         }
 
         // Add collocation equations to the NLP
-        MX fk = f.Call(T[k, j], VX(k, j), V[iU[k]]);
+        MX fk = f.eval<MX>(T[k, j], VX(k, j), V[iU[k]]);
         g.Add(h * fk - xp_jk);
         for (int i = 0; i < nx; i++) { lbg.Add(0.0); ubg.Add(0.0); } // equality constraints
       }
@@ -194,7 +194,7 @@ public static class vdp_collocation2 {
     MX gc = ca.vertcat(g);
 
     // Objective function
-    MX fobj = m.Call(T[nk - 1, d], VX(nk, 0), V[iU[nk - 1]]);
+    MX fobj = m.eval<MX>(T[nk - 1, d], VX(nk, 0), V[iU[nk - 1]]);
 
     // NLP
     var nlp = new Dictionary<string, MX> { ["x"] = V, ["f"] = fobj, ["g"] = gc };

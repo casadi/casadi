@@ -200,7 +200,7 @@ public class SparsityTest : CasadiTestCase {
     var v = new double[nza.GetLength(0)];
     for (int k = 0; k < v.Length; k++) v[k] = k + 1;
     var fin = ca.DM(b.sparsity(), v);
-    DM f_out = f.Call(fin);
+    DM f_out = f.eval<DM>(fin);
     checkarray(f_out.nonzeros().ToArray(), ca.vertcat(1, 0, 0, 7, 0), "sparsity index");
   }
 

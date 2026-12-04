@@ -88,12 +88,12 @@ public static class dae_collocation {
 
       // Evaluate the polynomial at the final time to get the coefficients of the continuity equation
       var lfcn = ca.Function("lfcn", [tau], [L]);
-      D[j] = (double)lfcn.Call(1.0);
+      D[j] = lfcn.eval<double>(1.0);
 
       // Evaluate the time derivative of the polynomial at all collocation points to get the coefficients of the continuity equation
       var tfcn = ca.Function("tfcn", [tau], [ca.tangent(L, tau)]);
       for (int j2 = 0; j2 < deg + 1; j2++) {
-        C[j, j2] = (double)tfcn.Call(tau_root[j2]);
+        C[j, j2] = tfcn.eval<double>(tau_root[j2]);
       }
     }
 
@@ -300,7 +300,7 @@ public static class dae_collocation {
     var ubg = new List<double>();
 
     // Initial constraints
-    MX ick = icfcn.Call(0.0, XD[0, 0, 0], XA[0, 0, 0], U[0], P);
+    MX ick = icfcn.eval<MX>(0.0, XD[0, 0, 0], XA[0, 0, 0], U[0], P);
     gl.Add(ick);
     lbg.AddRange(ic_min);
     ubg.AddRange(ic_max);
@@ -318,7 +318,7 @@ public static class dae_collocation {
             }
 
             // Add collocation equations to the NLP
-            MX fk = ffcn.Call(0.0, xp_jk / h, XD[k, i, j], XA[k, i, j - 1], U[k], P);
+            MX fk = ffcn.eval<MX>(0.0, xp_jk / h, XD[k, i, j], XA[k, i, j - 1], U[k], P);
             gl.Add(fk[..ndiff]);           // impose system dynamics (for the differential states (eq 10.19b))
             lbg.AddRange(new double[ndiff]); // equality constraints
             ubg.AddRange(new double[ndiff]); // equality constraints
@@ -327,7 +327,7 @@ public static class dae_collocation {
             ubg.AddRange(new double[nalg]); // equality constraints
 
             //  Evaluate the path constraint function
-            MX pck = pcfcn.Call(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P);
+            MX pck = pcfcn.eval<MX>(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P);
 
             gl.Add(pck);
             lbg.AddRange(pc_min);
@@ -360,7 +360,7 @@ public static class dae_collocation {
       //   none
 
       // Final constraints (Const, dConst, ConstQ)
-      MX fck = fcfcn.Call(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P);
+      MX fck = fcfcn.eval<MX>(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P);
       gl.Add(fck);
       lbg.AddRange(fc_min);
       ubg.AddRange(fc_max);
@@ -371,7 +371,7 @@ public static class dae_collocation {
     MX Obj = 0;
     {
       int k = nk - 1, i = nicp - 1, j = deg;
-      MX obj = MayerTerm.Call(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P);
+      MX obj = MayerTerm.eval<MX>(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P);
       Obj += obj;
     }
 
@@ -385,7 +385,7 @@ public static class dae_collocation {
     for (int k = 0; k < nk; k++) {
       for (int i = 0; i < nicp; i++) {
         var lt = new List<MX>();
-        for (int j = 1; j < deg + 1; j++) lt.Add(LagrangeTerm.Call(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P));
+        for (int j = 1; j < deg + 1; j++) lt.Add(LagrangeTerm.eval<MX>(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P));
         MX dQs = h * ca.veccat(lt);
         MX Qs = ca.mtimes(ldInv, dQs);
         MX m_ = ca.mtimes(Qs.T(), lAtOne[1..(deg + 1)]);
@@ -485,7 +485,7 @@ public static class dae_collocation {
         }
       }
       var lafcn = ca.Function("lafcn", [tau], [La]);
-      Da[j - 1] = (double)lafcn.Call(tau_root[0]);
+      Da[j - 1] = lafcn.eval<double>(tau_root[0]);
     }
 
     int ncol = (deg + 1) * nicp * nk + 1;

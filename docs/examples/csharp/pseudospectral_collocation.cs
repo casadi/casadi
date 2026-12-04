@@ -204,12 +204,12 @@ public static class pseudospectral_collocation {
     // define event, defect constraints
     MX @event = ca.vertcat(x0 - x_t0);
     // differentiation matrix
-    MX defect = ca.eq(ca.mtimes(X, D.T()) - (tf - t0) / 2 * xd.map(N + 1, "serial").Call(X, U),
+    MX defect = ca.eq(ca.mtimes(X, D.T()) - (tf - t0) / 2 * xd.map(N + 1, "serial").eval<MX>(X, U),
         0); // to extract dual vars later
 
     // intergral approx. with quadrature
     MX mayer = 4 * xf[0] + xf[1];
-    MX lagrange = 0.5 * (tf - t0) * ca.dot(wi, lag.map(N + 1, "serial").Call(X, U));
+    MX lagrange = 0.5 * (tf - t0) * ca.dot(wi, lag.map(N + 1, "serial").eval<MX>(X, U));
     MX objective = lagrange + mayer;
 
     nlp.minimize(objective);
@@ -234,7 +234,7 @@ public static class pseudospectral_collocation {
     DM adjoint = -sol.value(nlp.dual(defect) / ca.repmat(wi, nx, 1));
 
     // hamiltonian for the OCP
-    DM hamiltonian = lag.map(N + 1, "serial").Call(Xs, Us) + ca.sum1(adjoint * Xds);
+    DM hamiltonian = lag.map(N + 1, "serial").eval<DM>(Xs, Us) + ca.sum1(adjoint * Xds);
 
     // Analytical reference for the local solution computed here.
     double[] tdn = lgl_nodes(N * c);

@@ -43,7 +43,7 @@ public static class callback {
     }
 
     // Evaluate numerically
-    public override List<DM> eval(IReadOnlyList<DM> arg) {
+    public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
       DM x = arg[0];
       DM f = ca.sin(d * x);
       return new List<DM> { f };
@@ -72,7 +72,7 @@ public static class callback {
     }
 
     // Evaluate numerically
-    public override List<DM> eval(IReadOnlyList<DM> arg) {
+    public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
       List<DM> v = ca.vertsplit(arg[0]);
       DM a = v[0], b = v[1], c = v[2], d = v[3];
       DM ret = ca.vertcat(ca.sin(c) * d + ca.pow(d, 2), 2 * a + c, ca.pow(b, 2) + 5 * c);
@@ -117,7 +117,7 @@ public static class callback {
       }
 
       // Evaluate numerically
-      public override List<DM> eval(IReadOnlyList<DM> args) {
+      public override List<DM> eval_dm(IReadOnlyList<DM> args) {
         List<DM> v = ca.vertsplit(args[0]);
         DM a = v[0], b = v[1], c = v[2], d = v[3];
         List<DM> s = ca.vertsplit(args[2]);
@@ -193,7 +193,7 @@ public static class callback {
       }
 
       // Evaluate numerically
-      public override List<DM> eval(IReadOnlyList<DM> args) {
+      public override List<DM> eval_dm(IReadOnlyList<DM> args) {
         List<DM> v = ca.vertsplit(args[0]);
         DM a = v[0], b = v[1], c = v[2], d = v[3];
         List<DM> s = ca.vertsplit(args[2]);
@@ -266,7 +266,7 @@ public static class callback {
       }
 
       // Evaluate numerically
-      public override List<DM> eval(IReadOnlyList<DM> arg) {
+      public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
         List<DM> v = ca.vertsplit(arg[0]);
         DM b = v[1], c = v[2], d = v[3];
         DM ret = ca.DM(3, 4);
@@ -291,34 +291,34 @@ public static class callback {
   public static void Main() {
     // Use the function
     Callback f = new MyCallback("f", 0.5);
-    DM res = f.Call(2.0);
+    DM res = f.eval<DM>(2.0);
     Console.WriteLine(res);
 
     // You may call the Callback symbolically
     MX x = MX.sym("x");
-    Console.WriteLine(f.Call(x));
+    Console.WriteLine(f.eval<MX>(x));
 
     // Derivates OPTION 1: finite-differences
     double eps = 1e-5;
-    Console.WriteLine((f.Call(2 + eps) - f.Call(2.0)) / eps);
+    Console.WriteLine((f.eval<DM>(2 + eps) - f.eval<DM>(2.0)) / eps);
 
     f = new MyCallback("f", 0.5, new Dictionary<string, object> { ["enable_fd"] = true });
-    var J = ca.Function("J", [x], [ca.jacobian(f.Call(x), x)]);
-    Console.WriteLine(J.Call(2.0));
+    var J = ca.Function("J", [x], [ca.jacobian(f.eval<MX>(x), x)]);
+    Console.WriteLine(J.eval<DM>(2.0));
 
     f = new Example4To3_Fwd("f");
     x = MX.sym("x", 4);
-    J = ca.Function("J", [x], [ca.jacobian(f.Call(x), x)]);
-    Console.WriteLine(J.Call(new double[] { 1, 2, 0, 3 }));
+    J = ca.Function("J", [x], [ca.jacobian(f.eval<MX>(x), x)]);
+    Console.WriteLine(J.eval<DM>(new double[] { 1, 2, 0, 3 }));
 
     f = new Example4To3_Rev("f");
     x = MX.sym("x", 4);
-    J = ca.Function("J", [x], [ca.jacobian(f.Call(x), x)]);
-    Console.WriteLine(J.Call(new double[] { 1, 2, 0, 3 }));
+    J = ca.Function("J", [x], [ca.jacobian(f.eval<MX>(x), x)]);
+    Console.WriteLine(J.eval<DM>(new double[] { 1, 2, 0, 3 }));
 
     f = new Example4To3_Jac("f");
     x = MX.sym("x", 4);
-    J = ca.Function("J", [x], [ca.jacobian(f.Call(x), x)]);
-    Console.WriteLine(J.Call(new double[] { 1, 2, 0, 3 }));
+    J = ca.Function("J", [x], [ca.jacobian(f.eval<MX>(x), x)]);
+    Console.WriteLine(J.eval<DM>(new double[] { 1, 2, 0, 3 }));
   }
 }

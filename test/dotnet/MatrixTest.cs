@@ -728,7 +728,7 @@ public class MatrixTest : CasadiTestCase {
         SX B = SX.sym("B", b.sparsity());
         SX C = ca.solve(A, B);
         var f = ca.Function("f", new[] { A, B }, new[] { C });
-        DM c = f.Call(a, b);
+        DM c = f.eval<DM>(a, b);
         DM c_ref = ca.sparsify(ca.vertcat(npSolve(a.ToArray(), b.ToArray())));
         Console.WriteLine(sA.dim() + " " + sB.dim());
         Console.WriteLine("foo" + c + c_ref);
@@ -1044,10 +1044,10 @@ public class MatrixTest : CasadiTestCase {
         Check.True(reference.SequenceEqual(ca.linspace(ca.DM(a), ca.DM(b), n).nonzeros()), "DM linspace mismatch" + w);
         MX x = MX.sym("x"), y = MX.sym("y");
         var f = ca.Function("f", new[] { x, y }, new[] { ca.linspace(x, y, n) });
-        Check.True(reference.SequenceEqual(f.Call(a, b).nonzeros()), "MX linspace mismatch" + w);
+        Check.True(reference.SequenceEqual(f.call(a, b)[0].nonzeros()), "MX linspace mismatch" + w);
         SX xs = SX.sym("x"), ys = SX.sym("y");
         f = ca.Function("f", new[] { xs, ys }, new[] { ca.linspace(xs, ys, n) });
-        Check.True(reference.SequenceEqual(f.Call(a, b).nonzeros()), "SX linspace mismatch" + w);
+        Check.True(reference.SequenceEqual(f.call(a, b)[0].nonzeros()), "SX linspace mismatch" + w);
       }
     }
   }
@@ -1136,7 +1136,7 @@ public class MatrixTest : CasadiTestCase {
     generateAndDelete(f1);
     DM x0 = DM.rand(xm.sparsity());
     DM b0 = DM.rand(bm.sparsity());
-    checkarray(f0.Call(x0, b0), f1.Call(x0, b0));
+    checkarray(f0.call(x0, b0)[0], f1.call(x0, b0)[0]);
   }
 
   public void test_permutation_inv() {
@@ -1151,14 +1151,14 @@ public class MatrixTest : CasadiTestCase {
     var f1 = ca.Function("f", new[] { xm }, new[] { ca.solve(xm, MX.eye(n)) });
     generateAndDelete(f1);
     var x0 = ca.DM(P, DM.rand(n));
-    checkarray(f0.Call(x0), f1.Call(x0));
+    checkarray(f0.call(x0)[0], f1.call(x0)[0]);
 
     f0 = ca.Function("f", new[] { xs }, new[] { ca.inv(xs) });
     f0.disp(true);
     f1 = ca.Function("f", new[] { xm }, new[] { ca.inv(xm) });
     f1.disp(true);
     x0 = ca.DM(P, DM.rand(n));
-    checkarray(f0.Call(x0), f1.Call(x0));
+    checkarray(f0.call(x0)[0], f1.call(x0)[0]);
   }
 
   public void test_mac_simplify() {
@@ -1174,7 +1174,7 @@ public class MatrixTest : CasadiTestCase {
     generateAndDelete(f1);
     var x0 = ca.DM(P, DM.rand(n));
     DM b0 = DM.rand(bm.sparsity());
-    checkarray(f0.Call(x0, b0), f1.Call(x0, b0));
+    checkarray(f0.call(x0, b0)[0], f1.call(x0, b0)[0]);
   }
 
   public void test_logsumexp_empty() {
@@ -1194,7 +1194,7 @@ public class MatrixTest : CasadiTestCase {
     checkarray(ca.polyval(ca.vertcat(1, 2), ca.DM(Sparsity.diag(2), 1)), ca.DM(new double[,] { { 3, 2 }, { 2, 3 } }));
     MX x = MX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { ca.polyval(ca.MX(ca.DM(new double[,] { { 1, 2 } })), x) });
-    checkarray(f.Call(3), ca.DM(5));
+    checkarray(f.call(3)[0], ca.DM(5));
   }
 
   public void test_det_empty_column() {

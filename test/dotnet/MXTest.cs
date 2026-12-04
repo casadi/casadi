@@ -92,9 +92,9 @@ public class MXTest : CasadiTestCase {
 
   static double[] range(int n) => Enumerable.Range(0, n).Select(i => (double)i).ToArray();
 
-  static DM ev(Function f, params DM[] args) => f.Call(args);
+  static DM ev(Function f, params DM[] args) => f.call(args)[0];
   static List<DM> evs(Function f, params DM[] args) => f.call(args);
-  static MX ev(Function f, params MX[] args) => f.Call(args);
+  static MX ev(Function f, params MX[] args) => f.call(args)[0];
   static List<MX> evs(Function f, params MX[] args) => f.call(args);
 
   static Function fun(string name, IEnumerable<MX> @in, IEnumerable<MX> @out) => ca.Function(name, @in, @out);
@@ -393,12 +393,12 @@ public class MXTest : CasadiTestCase {
     MX y = MX.sym("y");
     MX z = x + y;
     Function f = fun("f", new[] { x, y }, new[] { z });
-    MX fc = f.Call(ca.MX(3), y);
+    MX fc = f.eval<MX>(ca.MX(3), y);
     Function g = fun("g", new[] { y }, new[] { fc });
     DM gOut = ev(g, 7);
     checkarray((double)gOut, 10, 1e-10);
 
-    fc = f.Call(x, ca.MX(7));
+    fc = f.call(x, ca.MX(7))[0];
     g = fun("g", new[] { x }, new[] { fc });
     gOut = ev(g, 3);
     checkarray((double)gOut, 10, 1e-10);
@@ -1292,7 +1292,7 @@ public class MXTest : CasadiTestCase {
       MX x = MX.sym("x", 3);
       MX mask = MX.sym("mask", 2);
       Function f = ca.Function("f", new[] { x }, new[] { ca.vertcat(ca.sumsqr(x), ca.sum1(ca.sin(x))) }, opts(("never_inline", true)));
-      MX z = ca.if_else(mask > 0.0, f.Call(x), 0.0);
+      MX z = ca.if_else(mask > 0.0, f.call(x)[0], 0.0);
       Function g = fun("g", new[] { x, mask }, new[] { ca.gradient(ca.sumsqr(z), x) });
       double[] value = { 1, 2, 3 };
       double vv = 0, ss = 0;
@@ -1322,7 +1322,7 @@ public class MXTest : CasadiTestCase {
           MX x = MX.sym("x", a.size2());
           MX mask = MX.sym("mask", sp);
           Function f = ca.Function("f", new[] { x }, new[] { ca.mtimes(a, x) }, opts(("never_inline", true)));
-          MX z = ca.if_else(mask, f.Call(x), 0.0);
+          MX z = ca.if_else(mask, f.call(x)[0], 0.0);
           var r2 = new double[a.size1()];
           for (int i = 0; i < r2.Length; i++) r2[i] = i + 2;
           List<DM> seeds = new List<DM> { DM.ones(a.size1()), ca.DM(r2) }.GetRange(0, ndir);
@@ -1342,7 +1342,7 @@ public class MXTest : CasadiTestCase {
       MX x = MX.sym("x", 3);
       MX mask = MX.sym("mask", scalarMask ? 1 : 2);
       Function f = ca.Function("f", new[] { x }, new[] { ca.vertcat(ca.sqrt(x[0]), x[1] + x[2]) }, opts(("never_inline", true)));
-      MX z = ca.if_else(mask, f.Call(x), 0.0);
+      MX z = ca.if_else(mask, f.call(x)[0], 0.0);
       Function g = fun("g", new[] { x, mask }, new[] { ca.gradient(ca.sum1(z), x) });
       bool active = maskValue[0] != 0;
       DM result = ev(g, new double[] { active ? 1 : 0, 2, 3 }, maskValue);
@@ -1358,7 +1358,7 @@ public class MXTest : CasadiTestCase {
       MX mask = MX.sym("mask", 2);
       Function f = ca.Function("f", new[] { x }, new[] { ca.vertcat(ca.sqrt(x[0]), x[1] + x[2]) },
                                 opts(("always_inline", inline), ("never_inline", !inline)));
-      MX z = ca.if_else(mask, f.Call(x), 0.0);
+      MX z = ca.if_else(mask, f.call(x)[0], 0.0);
       Function g = fun("g", new[] { x, mask }, new[] { ca.gradient(ca.sum1(z), x) });
       DM result = ev(g, new double[] { 0, 2, 3 }, new double[] { 0, 1 });
       assertTrue(allFinite(result));
@@ -1372,8 +1372,8 @@ public class MXTest : CasadiTestCase {
     SX x = SX.sym("x");
     Function F = ca.Function("F", new[] { u, x }, new[] { u + 1.0 / x });
     MX U = MX.sym("U");
-    MX X = F.Call(U, U);
-    MX G = F.Call(U, X);
+    MX X = F.eval<MX>(U, U);
+    MX G = F.eval<MX>(U, X);
     for (int kk = 0; kk < 2; kk++) {
       Function gfcn;
       if (kk == 0) gfcn = fun("gfcn", new[] { U }, new[] { G }).expand("e_gfcn", opts(("ad_weight", 1)));
@@ -1948,7 +1948,7 @@ public class MXTest : CasadiTestCase {
     MX a = ca.MX(5, 0);
     MX b = MX.sym("x", 2);
     Function f = fun("f", new[] { b }, new[] { a });
-    MX c = f.Call(b);
+    MX c = f.eval<MX>(b);
     assertEquals(5L, c.size1());
     assertEquals(0L, c.size2());
     c = f.call(new[] { b }, true)[0];
@@ -1958,7 +1958,7 @@ public class MXTest : CasadiTestCase {
     a = ca.MX(0, 0);
     b = MX.sym("x", 2);
     f = fun("f", new[] { b }, new[] { a });
-    c = f.Call(b);
+    c = f.call(b)[0];
     assertEquals(0L, c.size1());
     assertEquals(0L, c.size2());
     c = f.call(new[] { b }, true)[0];
@@ -2125,7 +2125,7 @@ public class MXTest : CasadiTestCase {
     Function g = ca.Function("fsubs", new[] { x, y }, new[] { x * y }, opts(("never_inline", true)));
     MX sx = ca.sin(x);
     MX y2 = 2.0 * y;
-    MX a = f.Call(sx, y2);
+    MX a = f.eval<MX>(sx, y2);
     MX x2 = ca.pow(x, 2.0);
     MX z = ca.sqrt(x2 * a) + ca.pow(a, 2.0);
     Console.WriteLine(z);
@@ -2181,7 +2181,7 @@ public class MXTest : CasadiTestCase {
     Function f = fun("f", new[] { x, y, z }, new[] { ca.pow(x, 2.0) });
     MX sx = ca.sin(x);
     MX x1 = x + 1.0;
-    List<MX> res = ca.graph_substitute(new[] { f.Call(x1, y, z), ca.sin(f.Call(x1, y, z)), f.Call(sx, y, z), ca.sin(f.Call(sx, y, z)) },
+    List<MX> res = ca.graph_substitute(new[] { f.call(x1, y, z)[0], ca.sin(f.call(x1, y, z)[0]), f.call(sx, y, z)[0], ca.sin(f.call(sx, y, z)[0]) },
                                     new[] { sx }, new[] { ca.cos(x) });
     string s = "[" + string.Join(", ", res) + "]";
     assertEquals(4, s.Split("{0}").Length - 1);

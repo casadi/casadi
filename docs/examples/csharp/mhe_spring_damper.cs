@@ -121,10 +121,10 @@ public static class mhe_spring_damper {
     var f = ca.Function("f", [states, controls, disturbances], [rhs]);
 
     // Build an integrator for this system: Runge Kutta 4 integrator
-    SX k1 = f.Call(states, controls, disturbances);
-    SX k2 = f.Call(states + dt / 2.0 * k1, controls, disturbances);
-    SX k3 = f.Call(states + dt / 2.0 * k2, controls, disturbances);
-    SX k4 = f.Call(states + dt * k3, controls, disturbances);
+    SX k1 = f.eval<SX>(states, controls, disturbances);
+    SX k2 = f.eval<SX>(states + dt / 2.0 * k1, controls, disturbances);
+    SX k3 = f.eval<SX>(states + dt / 2.0 * k2, controls, disturbances);
+    SX k4 = f.eval<SX>(states + dt * k3, controls, disturbances);
 
     SX states_1 = states + dt / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4);
     var phi = ca.Function("phi", [states, controls, disturbances], [states_1],
@@ -139,7 +139,7 @@ public static class mhe_spring_damper {
     obj += ca.mtimes([(Xs[0] - x0s).T(), S, Xs[0] - x0s]);
     // Next the cost for the measurement noise
     for (int i = 0; i < N; i++) {
-      SX vm = h.Call(Xs[i]) - Ys[i];
+      SX vm = h.eval<SX>(Xs[i]) - Ys[i];
       obj += ca.mtimes([vm.T(), R, vm]);
     }
     // And also the cost for the process noise
@@ -150,7 +150,7 @@ public static class mhe_spring_damper {
     // Build the multiple shooting constraints
     var g = new List<SX>();
     for (int i = 0; i < N - 1; i++) {
-      g.Add(Xs[i + 1] - phi.Call(Xs[i], Us[i], Ws[i]));
+      g.Add(Xs[i + 1] - phi.eval<SX>(Xs[i], Us[i], Ws[i]));
     }
 
     // Formulate the NLP
@@ -164,12 +164,12 @@ public static class mhe_spring_damper {
     simulated_U[.., (Nsimulation / 2)..(Nsimulation - 1)] = 0.0;
     DM simulated_W = sigma_w * randn(rng, Ndisturbances, Nsimulation - 1); // Process noise for the simulation
     for (int i = 0; i < Nsimulation - 1; i++) {
-      simulated_X[.., i + 1] = phi.Call(simulated_X[.., i], simulated_U[.., i], simulated_W[.., i]);
+      simulated_X[.., i + 1] = phi.eval<DM>(simulated_X[.., i], simulated_U[.., i], simulated_W[.., i]);
     }
     // Create the measurements from these states
     DM simulated_Y = DM.zeros(Nmeas, Nsimulation); // Holder for the measurements
     for (int i = 0; i < Nsimulation; i++) {
-      simulated_Y[.., i] = h.Call(simulated_X[.., i]);
+      simulated_Y[.., i] = h.eval<DM>(simulated_X[.., i]);
     }
     // Add noise the the position measurements
     simulated_Y += sigma_p * randn(rng, (int)simulated_Y.size1(), (int)simulated_Y.size2());
@@ -208,13 +208,13 @@ public static class mhe_spring_damper {
 
       // Update the arrival cost, using linearisations around the estimate of MHE at the beginning of the horizon (according to the 'Smoothed EKF Update'): first update the state and covariance with the measurement that will be deleted, and next propagate the state and covariance because of the shifting of the horizon
       Console.WriteLine($"step {i}/{Nsimulation - N} ({nlpsol.stats()["return_status"]})");
-      DM H0 = H.Call(solX(solution, 0));
+      DM H0 = H.eval<DM>(solX(solution, 0));
       DM K = ca.mtimes(new[] { P, H0.T(), ca.inv(ca.mtimes(new[] { H0, P, H0.T() }) + R) });
       P = ca.mtimes(DM.eye(Nstates) - ca.mtimes(K, H0), P);
-      DM h0 = h.Call(solX(solution, 0));
+      DM h0 = h.eval<DM>(solX(solution, 0));
       x0 += ca.mtimes(K, cur_Y[0] - h0 - ca.mtimes(H0, x0 - solX(solution, 0)));
-      x0 = phi.Call(x0, cur_U[0], solW(solution, 0));
-      DM Fk = PHI.Call(solX(solution, 0), cur_U[0], solW(solution, 0));
+      x0 = phi.eval<DM>(x0, cur_U[0], solW(solution, 0));
+      DM Fk = PHI.eval<DM>(solX(solution, 0), cur_U[0], solW(solution, 0));
       P = ca.mtimes(new[] { Fk, P, Fk.T() }) + ca.inv(Q);
       // Get the measurements and control inputs
       for (int j = 0; j < N - 1; j++) cur_U[j] = simulated_U[.., i + j];
@@ -226,7 +226,7 @@ public static class mhe_spring_damper {
       init_W[N - 2] = DM.zeros(Ndisturbances, 1); // The last node for the disturbances is initialized with zeros
       for (int j = 0; j < N - 1; j++) init_X[j] = estimated_X[.., i + j]; // The shifted solution for the state estimates
       // The last node for the state is initialized with a forward simulation
-      DM phi0 = phi.Call(init_X[N - 1], cur_U[N - 2], init_W[N - 2]);
+      DM phi0 = phi.eval<DM>(init_X[N - 1], cur_U[N - 2], init_W[N - 2]);
       init_X[N - 1] = phi0;
       // And now initialize the solver and solve the problem
       res = nlpsol.call(new Dictionary<string, DM> {

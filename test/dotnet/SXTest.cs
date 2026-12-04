@@ -362,15 +362,15 @@ public class SXTest : CasadiTestCase {
       string name = op.name;
       var f = ca.Function("f", new[] { x, y }, new[] { op.cas(x, y) });
       f.disp(true);
-      SX fxy = f.Call(x, y);
+      SX fxy = f.eval<SX>(x, y);
       var df = ca.Function("f", new[] { x, y, dx, dy }, new[] { ca.jtimes(fxy, x, dx) + ca.jtimes(fxy, y, dy) });
       double eps = 1e-7;
       DM.rng(0);
       DM dx0 = DM.rand(x.sparsity());
       DM dy0 = name == "fmin" || name == "fmax" ? dx0 : DM.rand(y.sparsity());
       dy0 = name == "fmin" || name == "fmax" ? dx0 : DM.rand(y.sparsity());
-      DM df_experiment = (f.Call(x0 + dx0 * eps, y0 + dy0 * eps) - f.Call(x0, y0)) / eps;
-      DM df0 = df.Call(x0, y0, dx0, dy0);
+      DM df_experiment = (f.call(x0 + dx0 * eps, y0 + dy0 * eps)[0] - f.call(x0, y0)[0]) / eps;
+      DM df0 = df.eval<DM>(x0, y0, dx0, dy0);
       Console.WriteLine(df_experiment + " " + df0);
       checkarray(df0, df_experiment, 0.5e-4, name);
     }
@@ -543,8 +543,8 @@ public class SXTest : CasadiTestCase {
     SX x = SX.sym("x");
     SX y = SX.sym("y");
     var f = ca.Function("f", new[] { x }, new[] { ca.logic_not(ca.logic_not(x)) });
-    checkarray(f.Call((DM)3.0), ca.DM(1.0));
-    checkarray(f.Call((DM)0.0), ca.DM(0.0));
+    checkarray(f.call((DM)3.0)[0], ca.DM(1.0));
+    checkarray(f.call((DM)0.0)[0], ca.DM(0.0));
     foreach (SX b in new[] { ca.lt(x, y), ca.le(x, y), ca.eq(x, y), ca.ne(x, y), ca.logic_not(x), ca.logic_and(x, y), ca.logic_or(x, y) })
       assertTrue(ca.is_equal(ca.logic_not(ca.logic_not(b)), b));
     assertFalse(ca.is_equal(ca.logic_not(ca.logic_not(x)), x));
@@ -622,7 +622,7 @@ public class SXTest : CasadiTestCase {
     SX x = SX.sym("x", 2, 2);
     SX y = SX.sym("y", 2, 2);
     var f = ca.Function("f", new[] { x, y }, new[] { x * y });
-    f.Call(x, y);
+    f.call(x, y);
   }
 
   public void test_symbolcheck() {
@@ -814,9 +814,9 @@ public class SXTest : CasadiTestCase {
     SX z = SX.sym("z", 5, 1);
     SX q = SX.sym("z", 1, 6);
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) });
-    Check.Throws<Exception>(() => f.Call(y));
-    Check.Throws<Exception>(() => f.Call(q));
-    f.Call(z);
+    Check.Throws<Exception>(() => f.call(y));
+    Check.Throws<Exception>(() => f.call(q));
+    f.call(z);
   }
 
   public void test_indexinglimits() {
@@ -1067,7 +1067,7 @@ public class SXTest : CasadiTestCase {
     f = ca.Function("f", new[] { x }, new[] { ca.eig_symbolic(x) });
     var fin = ca.DM(x.sparsity(), 0.0);
     fin.set(ca.diag(range(5)), false, Sparsity.diag(5));
-    checkarray(f.Call(fin), range(5));
+    checkarray(f.call(fin)[0], range(5));
   }
 
   public void test_jacobian_empty() {
@@ -1136,19 +1136,19 @@ public class SXTest : CasadiTestCase {
     MX bm = MX.sym("x", 2);
 
     var f = ca.Function("f", new[] { b }, new[] { a });
-    MX c = f.Call(bm);
+    MX c = f.eval<MX>(bm);
     assertEquals(5L, c.size1());
     assertEquals(0L, c.size2());
-    SX cs = f.Call(b);
+    SX cs = f.eval<SX>(b);
     assertEquals(5L, cs.size1());
     assertEquals(0L, cs.size2());
 
     a = ca.SX(0, 0);
     f = ca.Function("f", new[] { b }, new[] { a });
-    c = f.Call(bm);
+    c = f.call(bm)[0];
     assertEquals(0L, c.size1());
     assertEquals(0L, c.size2());
-    cs = f.Call(b);
+    cs = f.call(b)[0];
     assertEquals(0L, cs.size1());
     assertEquals(0L, cs.size2());
   }
@@ -1309,7 +1309,7 @@ public class SXTest : CasadiTestCase {
     SX e = ca.pw_const(t, ca.vertcat(0, 2, 3), ca.vertcat(7, 1, 3, 5));
     var E = ca.Function("E", new[] { t }, new[] { e });
     double[,] cases = { { -2, 7 }, { -1, 7 }, { 0, 1 }, { 1, 1 }, { 1.9999, 1 }, { 2, 3 }, { 2.5, 3 }, { 3, 5 }, { 10, 5 } };
-    for (int i = 0; i < cases.GetLength(0); i++) checkarray(E.Call((DM)cases[i, 0]), cases[i, 1]);
+    for (int i = 0; i < cases.GetLength(0); i++) checkarray(E.call((DM)cases[i, 0])[0], cases[i, 1]);
   }
 
   public void test_pw_lin() {
@@ -1317,7 +1317,7 @@ public class SXTest : CasadiTestCase {
     SX e = ca.pw_lin(t, ca.vertcat(0, 2, 3, 5), ca.vertcat(7, 1, 3, 2));
     var E = ca.Function("E", new[] { t }, new[] { e });
     double[,] cases = { { -2, 13 }, { -1, 10 }, { 0, 7 }, { 1, 4 }, { 2, 1 }, { 2.5, 2 }, { 3, 3 }, { 4, 2.5 }, { 5, 2 }, { 7, 1 } };
-    for (int i = 0; i < cases.GetLength(0); i++) checkarray(E.Call((DM)cases[i, 0]), cases[i, 1]);
+    for (int i = 0; i < cases.GetLength(0); i++) checkarray(E.call((DM)cases[i, 0])[0], cases[i, 1]);
   }
 
   public void test_quadratic() {
@@ -1615,8 +1615,8 @@ public class SXTest : CasadiTestCase {
       X = SX.sym("A", 3, 6);
       Y = SX.sym("Y");
       DM.rng(1);
-      g = ca.Function("g", new[] { X, Y }, new[] { f.Call(X[.., 3..6], ca.sin(Y)), X[1, 3], 3.0 * X[2, 4] });
-      gref = ca.Function("g", new[] { X, Y }, new[] { fref.Call(X[.., 3..6], ca.sin(Y)), X[1, 3], 3.0 * X[2, 4] });
+      g = ca.Function("g", new[] { X, Y }, new[] { f.call(X[.., 3..6], ca.sin(Y))[0], X[1, 3], 3.0 * X[2, 4] });
+      gref = ca.Function("g", new[] { X, Y }, new[] { fref.call(X[.., 3..6], ca.sin(Y))[0], X[1, 3], 3.0 * X[2, 4] });
       inputs = dms(DM.rand(3, 3), DM.rand(1));
       copyElisionChecks(g, gref, inputs);
 
@@ -1628,13 +1628,13 @@ public class SXTest : CasadiTestCase {
       Y = SX.sym("Y");
       DM.rng(1);
       SX head = ca.vertcat(ca.SX(2.0), X[0..3]);
-      g = ca.Function("g", new[] { X, Y }, new[] { f.Call(head, ca.sin(Y)) });
-      gref = ca.Function("g", new[] { X, Y }, new[] { fref.Call(head, ca.sin(Y)) });
+      g = ca.Function("g", new[] { X, Y }, new[] { f.call(head, ca.sin(Y))[0] });
+      gref = ca.Function("g", new[] { X, Y }, new[] { fref.call(head, ca.sin(Y))[0] });
       inputs = dms(DM.rand(6), DM.rand(1));
       copyElisionChecks(g, gref, inputs);
 
-      g = ca.Function("g", new[] { X, Y }, new[] { f.Call(head, ca.sin(Y)), 3.0 * X });
-      gref = ca.Function("g", new[] { X, Y }, new[] { fref.Call(head, ca.sin(Y)), 3.0 * X });
+      g = ca.Function("g", new[] { X, Y }, new[] { f.call(head, ca.sin(Y))[0], 3.0 * X });
+      gref = ca.Function("g", new[] { X, Y }, new[] { fref.call(head, ca.sin(Y))[0], 3.0 * X });
       inputs = dms(DM.rand(6), DM.rand(1));
       copyElisionChecks(g, gref, inputs);
     } finally {
@@ -1700,13 +1700,13 @@ public class SXTest : CasadiTestCase {
     checkfunction(f, f_ref, dms(ca.vertcat(1.1, 1.3, 1.3)));
     checkfunction(f, f_ref, dms(ca.vertcat(1.3, 1.3, 1.3)));
 
-    checkarray(ca.logsumexp(ca.vertcat(1.3, 1.3, 1.3)), f_ref.Call(ca.vertcat(1.3, 1.3, 1.3)));
-    checkarray(ca.logsumexp(ca.vertcat(1.1, 1.3, 1.3)), f_ref.Call(ca.vertcat(1.1, 1.3, 1.3)));
-    checkarray(ca.logsumexp(ca.vertcat(1.1, 1.3, 1.7)), f_ref.Call(ca.vertcat(1.1, 1.3, 1.7)));
+    checkarray(ca.logsumexp(ca.vertcat(1.3, 1.3, 1.3)), f_ref.call(ca.vertcat(1.3, 1.3, 1.3))[0]);
+    checkarray(ca.logsumexp(ca.vertcat(1.1, 1.3, 1.3)), f_ref.call(ca.vertcat(1.1, 1.3, 1.3))[0]);
+    checkarray(ca.logsumexp(ca.vertcat(1.1, 1.3, 1.7)), f_ref.call(ca.vertcat(1.1, 1.3, 1.7))[0]);
 
-    DM res = f.Call(ca.vertcat(100, 1000, 10000));
+    DM res = f.eval<DM>(ca.vertcat(100, 1000, 10000));
     checkarray(res, 10000.0);
-    checkarray(ca.logsumexp(ca.vertcat(100, 1000, 10000)), f.Call(ca.vertcat(100, 1000, 10000)));
+    checkarray(ca.logsumexp(ca.vertcat(100, 1000, 10000)), f.call(ca.vertcat(100, 1000, 10000))[0]);
 
     foreach (DM v in new[] { ca.vertcat(0, 1000, 1), ca.vertcat(1000, 0, 1), ca.vertcat(0, 1, 1000), ca.vertcat(5, 1e5, 3, 2, 1e5 - 1) }) {
       List<double> a = v.nonzeros();
@@ -1716,7 +1716,7 @@ public class SXTest : CasadiTestCase {
       checkarray(ca.logsumexp(v), rf);
       MX xm = MX.sym("x", v.size1());
       var fm = ca.Function("fm", new[] { xm }, new[] { ca.logsumexp(xm) });
-      checkarray(fm.Call(v), rf);
+      checkarray(fm.call(v)[0], rf);
       checkCodegen(fm, dms(v), D());
     }
   }
@@ -1766,7 +1766,7 @@ public class SXTest : CasadiTestCase {
     SX x = SX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, D(("always_inline", true)));
     MX y = MX.sym("y");
-    f.Call(y);
+    f.call(y);
   }
 
   public void test_sx_eval_mx() {
@@ -1774,7 +1774,7 @@ public class SXTest : CasadiTestCase {
     MX y = MX.sym("y", Sparsity.lower(n));
     var g = ca.Function("g", new[] { y }, new[] { ca.sin(y) }, D(("never_inline", true)));
     SX x = SX.sym("x", Sparsity.lower(n));
-    var f = ca.Function("f", new[] { x }, new[] { g.Call(ca.pow(x, 2)) - 2 });
+    var f = ca.Function("f", new[] { x }, new[] { g.call(ca.pow(x, 2))[0] - 2 });
     MX X = MX.sym("X", Sparsity.upper(n));
     var F1 = ca.Function("F1", new[] { X }, f.call(new[] { X }, true));
     DM.rng(1);
@@ -1875,8 +1875,8 @@ public class SXTest : CasadiTestCase {
     Console.WriteLine(Math.Sin(x0) + Math.Cos(x0) * (x - x0));
     var F = ca.Function("F", new[] { x }, new[] { y });
     Function Ff = F.forward(1);
-    DM n = F.Call((DM)x0);
-    Console.WriteLine(n + Ff.Call((SX)x0, (SX)n, x - x0));
+    DM n = F.eval<DM>((DM)x0);
+    Console.WriteLine(n + Ff.call((SX)x0, (SX)n, x - x0)[0]);
     Console.WriteLine(ca.taylor(y, x, x0));
   }
 

@@ -355,12 +355,12 @@ public class TypemapsTest : CasadiTestCase {
     SX As = SX.sym("x", 2, 2), Bs = SX.sym("x", 2, 2);
     foreach (SX y in new SX[] { ca.mtimes(As, Bs), ca.mtimes(As, B), ca.mtimes(A, Bs), ca.SX(ca.mtimes(A, B)) }) {
       var yf = ca.Function("y", new[] { As, Bs }, new[] { y });
-      checkarray(yf.Call(A, B), AB);
+      checkarray(yf.call(A, B)[0], AB);
     }
     MX Am = MX.sym("x", 2, 2), Bm = MX.sym("x", 2, 2);
     foreach (MX y in new MX[] { ca.mtimes(Am, Bm), ca.mtimes(Am, B), ca.mtimes(A, Bm), ca.MX(ca.mtimes(A, B)) }) {
       var yf = ca.Function("y", new[] { Am, Bm }, new[] { y });
-      checkarray(yf.Call(A, B), AB);
+      checkarray(yf.call(A, B)[0], AB);
     }
   }
 
@@ -566,16 +566,16 @@ public class TypemapsTest : CasadiTestCase {
     SX x = SX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { x });
     // python-only: the __DM__ protocol; C# analog: what a call converts, and what it rejects
-    assertEquals(4.0, (double)f.Call(ca.DM(4)));
-    assertEquals(4.0, (double)f.Call(4));
-    assertEquals(4.0, (double)f.Call(4L));
-    assertEquals(4.0, (double)f.Call(4.0f));
-    assertEquals(4.0, (double)f.Call(new double[] { 4 }));
-    assertEquals(4.0, (double)f.Call(new double[,] { { 4 } }));
-    assertEquals(typeof(SX), f.Call(SX.sym("y")).GetType());
-    assertEquals(typeof(MX), f.Call(MX.sym("y")).GetType());
+    assertEquals(4.0, (double)f.call(ca.DM(4))[0]);
+    assertEquals(4.0, (double)f.call(4)[0]);
+    assertEquals(4.0, (double)f.call(4L)[0]);
+    assertEquals(4.0, (double)f.call(4.0f)[0]);
+    assertEquals(4.0, (double)f.call(new double[] { 4 })[0]);
+    assertEquals(4.0, (double)f.call(new double[,] { { 4 } })[0]);
+    assertEquals(typeof(SX), f.call(SX.sym("y"))[0].GetType());
+    assertEquals(typeof(MX), f.call(MX.sym("y"))[0].GetType());
     // new Object(), "4" and true do not compile
-    rejectsNull(() => f.Call((DM)null));
+    rejectsNull(() => f.call((DM)null));
     assertEquals(4.0, (double)f.call(new Dictionary<string, DM> { ["i0"] = 4 })["o0"]);
   }
 
