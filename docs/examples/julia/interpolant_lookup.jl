@@ -27,7 +27,7 @@ import CasADiNative as ca
 
 function main()
     # ---- 1-D smooth lookup table: a bspline through samples of f(x) = x^2 ----
-    xgrid = collect(range(0.0, 6.0, length = 7))     # knots [0, 1, ..., 6]
+    xgrid = range(0.0, 6.0, length = 7)              # knots [0, 1, ..., 6]
     yvals = xgrid .^ 2                               # the sampled values
     LUT = ca.interpolant("LUT", "bspline", [xgrid], yvals)
 
@@ -50,14 +50,14 @@ function main()
     F = ca.interpolant("F", "linear", grid, values)
 
     println("2-D linear LUT on a 4x3 grid")
-    println("  F([1, 2])   = ", F(ca.DM([1.0, 2.0])), "   (a grid node, exact -11)")
-    println("  F([1, 2.4]) = ", F(ca.DM([1.0, 2.4])),
+    println("  F([1, 2])   = ", F([1.0, 2.0]), "   (a grid node, exact -11)")
+    println("  F([1, 2.4]) = ", F([1.0, 2.4]),
             "   (interpolated, exact ", -11 + 0.4 * (31 + 11), ")")
 
     # Jacobian of the 2-D table wrt its query point (bilinear -> piecewise const)
     X = ca.MX.sym("X", 2)
     J = ca.Function("J", [X], [ca.jacobian(F(X), X)])
-    println("  dF/dX at [3, 2.4] = ", J(ca.DM([3.0, 2.4])))
+    println("  dF/dX at [3, 2.4] = ", J([3.0, 2.4]))
 end
 
 main()
