@@ -23,11 +23,7 @@
 //   min  int_0^10 (x0^2 + x1^2 + u^2) dt
 //   s.t. dot(x0) = z*x0 - x1 + u,  dot(x1) = x0,  0 = x1^2 + z - 1
 //        x0(0)=0, x1(0)=1, x0(10)=0, x1(10)=0,  -0.75 <= u <= 1
-// The Python version integrates with "idas"; that DAE integrator is not
-// linked in the wasm build, so this port SUBSTITUTES the "collocation"
-// integrator (which also supports algebraic states).
-//
-// JS notes (see README.md):
+// JS notes:
 //   * Python's `inf` becomes JS `Infinity`.
 //   * The integrator is called per shooting interval; xf/qf are read from
 //     the returned name-keyed dict.
@@ -47,9 +43,9 @@ async function example(ca, log) {
   // Lagrange cost term (quadrature)
   const f_q = ca.plus(ca.plus(ca.power(x0, 2), ca.power(x1, 2)), ca.power(u, 2));
 
-  // Create an integrator (collocation substituted for idas), interval 0.5s
+  // Create an integrator (interval length 0.5s)
   const dae = { x: x, z: z, p: u, ode: f_x, alg: f_z, quad: f_q };
-  const I = ca.integrator("I", "collocation", dae, 0, 0.5);
+  const I = ca.integrator("I", "idas", dae, 0, 0.5);
 
   // Number of intervals
   const nk = 20;
@@ -90,7 +86,7 @@ async function example(ca, log) {
     { "ipopt.print_level": 0, print_time: false });
 
   const sol = solver.call({
-    lbx: ca.DM(lbw), ubx: ca.DM(ubw), lbg: ca.DM(0), ubg: ca.DM(0), x0: ca.DM(0),
+    lbx: ca.DM(lbw), ubx: ca.DM(ubw), lbg: 0, ubg: 0, x0: 0,
   });
 
   log("optimal cost = " + sol["f"]);

@@ -489,6 +489,22 @@ function test_indexingOutOfBounds(M) {
 //  runner
 // ============================================================================
 
+function test_conversion_operators(M) {
+  // operator Matrix<double> / double / casadi_int, renamed to_DM / to_double /
+  // to_int as in Python (the binding used to drop every operator member)
+  const c = M.MX(M.DM([[1, 2], [3, 4]]));
+  const d = c.to_DM();
+  if (!(d instanceof M.DM)) throw new Error("to_DM() does not return a DM");
+  if (d.nonzeros().join() !== "1,3,2,4") throw new Error("to_DM() value: " + d);
+  let threw = false;
+  try { M.plus(M.MX.sym("x"), 1).to_DM(); } catch (e) { threw = String(e.message || e).includes("get_DM"); }
+  if (!threw) throw new Error("to_DM() of a symbolic expression must throw");
+  if (M.DM(2.5).to_double() !== 2.5) throw new Error("DM.to_double()");
+  if (M.DM(7).to_int() !== 7n) throw new Error("DM.to_int() is not 7n");
+  if (M.SX(3).to_double() !== 3) throw new Error("SX.to_double()");
+  if (M.MX(4).to_double() !== 4) throw new Error("MX.to_double()");
+}
+
 const tests = [
   ["test_MX1",                test_MX1],
   ["test_MXvertcat",          test_MXvertcat],
@@ -537,6 +553,7 @@ const tests = [
   ["test_MXreshape",          test_MXreshape],
   ["test_mx_in",              test_mx_in],
   ["test_indexingOutOfBounds", test_indexingOutOfBounds],
+  ["test_conversion_operators", test_conversion_operators],
 ];
 
 (async () => {

@@ -1,19 +1,8 @@
 // integration.js -- partial port of test/python/integration.py.
 //
-// Strategy: only the `rk` integrator plugin is built into the wasm-js
-// build (no cvodes/idas).  Test the basic ODE solve path via the 3-arg
-// `integrator(name, plugin, dae)` form which uses default t0/tf.
-//
 // Skipped (most of integration.py's 30+ tests):
-//   - Anything using cvodes/idas/collocation (not in wasm build)
 //   - Sensitivity-analysis tests (use checkfunction helper)
-//   - DAE/sundials-specific tests
 //   - test_jacFwd/Adj, test_simulator, test_eular
-//
-// The 5-arg form `integrator(name, plugin, dae, t0, tf)` currently
-// fails due to the global-function dispatcher's first-wins-per-arity
-// trap (5-arg has multiple overloads: tf as scalar vs. tf as
-// vector<double> grid).  Use the 3-arg form for now.
 
 const { assertAlmost, assertArrayAlmostEqual, assertEqual, assertTrue, runTests } = require("./_helpers");
 
@@ -77,6 +66,21 @@ function test_rk_5arg_grid_tf(M) {
   assertAlmost(Number(vals[1]), Math.E,        3, "x(1) ≈ e");
 }
 
+function test_plugins_dx_eq_x(M) {
+  // dx/dt = x on a grid with every built ODE/DAE integrator plugin;
+  // idas gets an algebraic twin z = 2x.
+  const x = M.SX.sym("x"), z = M.SX.sym("z");
+  for (const plugin of ["rk", "collocation", "cvodes", "idas"]) {
+    if (!M.has_integrator(plugin)) { console.log(`    (skip -- ${plugin} not loaded)`); continue; }
+    const dae = plugin === "idas" ? { x: x, z: z, ode: x, alg: M.minus(z, M.times(2, x)) } : { x: x, ode: x };
+    const F = M.integrator("F_" + plugin, plugin, dae, 0, [0.5, 1.0]);
+    const r = F({ x0: M.DM(1) });
+    const digits = plugin === "rk" || plugin === "collocation" ? 3 : 4;  // default tolerances
+    assertArrayAlmostEqual(r.xf.nonzeros(), [Math.exp(0.5), Math.E], digits, `${plugin}: x on the grid`);
+    if (plugin === "idas") assertArrayAlmostEqual(r.zf.nonzeros(), [2 * Math.exp(0.5), 2 * Math.E], digits, "idas: z = 2x");
+  }
+}
+
 function test_integrator_inputs_outputs(M) {
   // Integrator-as-Function exposes standard inputs/outputs.
   const x = M.SX.sym("x");
@@ -94,5 +98,6 @@ runTests([
   ["test_rk_2state",             test_rk_2state],
   ["test_rk_5arg_scalar_tf",     test_rk_5arg_scalar_tf],
   ["test_rk_5arg_grid_tf",       test_rk_5arg_grid_tf],
+  ["test_plugins_dx_eq_x",       test_plugins_dx_eq_x],
   ["test_integrator_inputs_outputs", test_integrator_inputs_outputs],
 ]);

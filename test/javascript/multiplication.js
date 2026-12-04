@@ -86,9 +86,9 @@ function test_mtimes_sparse_dense(M) {
 function test_is_compactible_dense(M) {
   const sp = M.Sparsity.dense(3n, 4n);
   const out = sp.is_compactible();
-  // out is a [bool, vec<int>, vec<int>] tuple wrapped as array.
-  // The signature returns is_compact, row_support, col_support.
-  assertTrue(Array.isArray(out) ? out[0] : !!out, "is_compactible(dense) -> true");
+  // [is_compact, row_support, col_support]
+  assertTrue(Array.isArray(out) && out.length === 3, "is_compactible returns a 3-tuple");
+  assertTrue(out[0] === true, "is_compactible(dense) -> true");
 }
 
 // ----- driver -----

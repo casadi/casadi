@@ -22,11 +22,11 @@
 // Van der Pol OCP transcribed by hand with Radau collocation; the NLP
 // variable vector V is sliced manually (no integrator plugin) -> portable.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * numpy poly1d/polyder/polyint are replaced by small array helpers.
 //   * matplotlib output is dropped; we log the optimum instead.
-//   * The Python `expand=True` and `ipopt.linear_solver='ma27'` options
-//     are dropped (defaults used; expand crashes the wasm GC teardown).
+//   * The Python `ipopt.linear_solver='ma27'` option is dropped: HSL is not
+//     part of the wasm build (MUMPS, the default, is used).
 
 // Polynomial helpers (coeffs highest-degree-first, like numpy.poly1d).
 function polymul(a, b) {
@@ -82,13 +82,12 @@ async function example(ca, log) {
   const t = ca.SX.sym("t");
   const u = ca.SX.sym("u");
   const x = ca.SX.sym("x", 2);
-  const [x0e, x1e] = ca.vertsplit(x);
 
   // ODE rhs function and quadratures
   const xdot = ca.vertcat(
-    ca.plus(ca.minus(ca.times(ca.minus(1, ca.times(x1e, x1e)), x0e), x1e), u),
-    x0e);
-  const qdot = ca.plus(ca.plus(ca.times(x0e, x0e), ca.times(x1e, x1e)), ca.times(u, u));
+    ca.plus(ca.minus(ca.times(ca.minus(1, ca.times(x[1], x[1])), x[0]), x[1]), u),
+    x[0]);
+  const qdot = ca.plus(ca.plus(ca.times(x[0], x[0]), ca.times(x[1], x[1])), ca.times(u, u));
   const f = ca.Function("f", [t, x, u], [xdot, qdot], ["t", "x", "u"], ["xdot", "qdot"]);
 
   // Control bounds
@@ -110,7 +109,6 @@ async function example(ca, log) {
 
   // NLP variable vector
   const V = ca.MX.sym("V", NV);
-  const Vs = ca.vertsplit(V); // scalar entries
 
   // All variables with bounds and initial guess
   const vars_lb = new Array(NV).fill(0);
@@ -121,7 +119,7 @@ async function example(ca, log) {
   // Get collocated states and parametrized control as MX sub-vectors
   const X = Array.from({ length: nk + 1 }, () => new Array(d + 1));
   const U = new Array(nk);
-  const slice = (from, n) => ca.vcat(Vs.slice(from, from + n));
+  const slice = (from, n) => V[`${from}:${from + n}`];
   for (let k = 0; k < nk; k++) {
     for (let j = 0; j <= d; j++) {
       X[k][j] = slice(offset, nx);
@@ -173,7 +171,7 @@ async function example(ca, log) {
 
   const G = ca.vcat(g);
   const nlp = { x: V, f: J, g: G };
-  const solver = ca.nlpsol("solver", "ipopt", nlp);
+  const solver = ca.nlpsol("solver", "ipopt", nlp, { expand: true });
 
   const res = solver.call({
     x0: ca.DM(vars_init), lbx: ca.DM(vars_lb), ubx: ca.DM(vars_ub),

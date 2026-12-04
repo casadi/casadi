@@ -23,8 +23,8 @@ expectType<SX>(plus(sx, sx));
 expectType<MX>(plus(mx, mx));
 // `plus` is element-wise math; no Sparsity-only overload exists.
 // Use vertcat / horzcat for the Sparsity-overload exercise.
-expectType<Sparsity>(vertcat([sp, sp]));
-expectType<Sparsity>(horzcat([sp, sp]));
+expectType<Sparsity>(vertcat(sp, sp));
+expectType<Sparsity>(horzcat(sp, sp));
 
 // --- Input coercion: number / number[] / Sparsity widened via _DM ---
 expectType<DM>(plus(dx, 2));
@@ -49,7 +49,7 @@ expectType<number>(sin(0.5));
 expectType<number>(cos(1.0));
 
 // --- Array overloads ---
-expectType<DM>(vertcat([dx, dx]));
-expectType<SX>(vertcat([sx, sx]));
-expectType<MX>(vertcat([mx, mx]));
-expectType<DM>(horzcat([dx, dx]));
+expectType<DM>(vertcat(dx, dx));
+expectType<SX>(vertcat(sx, sx));
+expectType<MX>(vertcat(mx, mx));
+expectType<DM>(horzcat(dx, dx));

@@ -90,16 +90,18 @@ function test_mx_jacobian_vector(M) {
 }
 
 function test_sx_jacobian_of_gradient(M) {
-  // 2nd-derivative via jacobian-of-gradient (avoids hessian's
-  // [H, g] dual output, which currently has marshalling issues).
+  // 2nd-derivative via jacobian-of-gradient, cross-checked against hessian.
   // f(x) = x^4.  d2f/dx2 = 12*x^2.  At x=2: 48.
   const x = M.SX.sym("x");
   const f_sym = M.power(x, M.SX(4));
   const g = M.gradient(f_sym, x);
   const H = M.jacobian(g, x);
-  const f = M.Function("H", [x], [H]);
-  const out = f(M.DM(2));
+  const [H2, g2] = M.hessian(f_sym, x);
+  const f = M.Function("H", [x], [H, H2, g2]);
+  const [out, out2, gout] = f.call([M.DM(2)]);
   assertArrayAlmostEqual(out.nonzeros(), [48], 8, "d2(x^4)/dx2 at 2");
+  assertArrayAlmostEqual(out2.nonzeros(), [48], 8, "hessian(x^4) at 2");
+  assertArrayAlmostEqual(gout.nonzeros(), [32], 8, "hessian's gradient at 2");
 }
 
 // ----- SX-vs-MX equivalence: the basic checkfunction_light pattern.

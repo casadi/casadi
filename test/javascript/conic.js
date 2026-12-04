@@ -55,14 +55,7 @@ const ALL_PLUGINS = [
     { quadratic: true, linear: true, digits: 5 }],
   ["ipqp",
     () => ({ print_header: false, print_iter: false, print_info: false }),
-    // ipqp converges on these problems but currently aborts inside
-    // the wasm-js postprocessing path on multi-row A QPs (separate
-    // pre-existing wasm-js issue, unrelated to this test).  Restrict
-    // ipqp to unconstrained problems for now.
-    { quadratic: true, linear: false, digits: 5, skip:
-      new Set(["test_general_convex_dense", "test_linear", "test_linear2",
-               "test_no_inequality", "test_no_A", "test_equality",
-               "test_overconstrained", "test_warmstart"]) }],
+    { quadratic: true, linear: true, digits: 5 }],
   ["qpoases",
     () => ({ printLevel: "none" }),
     { quadratic: true, linear: true, digits: 5 }],

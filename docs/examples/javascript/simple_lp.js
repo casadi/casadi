@@ -24,7 +24,7 @@
 //               3x -  y >= 0
 //                x -  y <= 2
 //
-// JS notes (see README.md):
+// JS notes:
 //   * Infinity works directly inside ca.DM (renders as inf).
 //   * A linear program is a Conic (QP) problem with no quadratic term:
 //     pass only the sparsity of the constraint matrix `a`.

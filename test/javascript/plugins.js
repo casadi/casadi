@@ -13,10 +13,8 @@
 //
 // Plugins built but not exercised here:
 //   conic:       hpipm (registers OK; requires OCP-block-structured QP)
-//   conic:       superscs (registers OK; SuperSCS sources need Fortran-77
-//                 hidden character-length args patch like the vendored
-//                 qpOASES got, otherwise wasm-ld replaces BLAS callsites
-//                 with `unreachable`)
+//   conic:       superscs (excluded from the wasm build until its
+//                 Fortran CHARACTER-length ABI is fixed; superscs_smoke.js)
 //
 // Most tests deliberately keep the problem trivial -- the goal is plugin
 // coverage, not algorithm validation (per-algorithm tests live in the
@@ -248,6 +246,7 @@ function test_nlpsol_ipopt(M) {
   _nlpsol(M, "ipopt", { ipopt: { print_level: 0, sb: "yes" }, print_time: false });
 }
 function test_nlpsol_blocksqp(M) {
+  if (!M.has_nlpsol("blocksqp")) { console.log("    (skip -- blocksqp not built)"); return; }
   // blocksqp's default linsol is MA27 (HSL, proprietary) and its default
   // qpsol is qpoases.  ma27 isn't shipped in wasm, so route through
   // ldl (the only wasm-available solver that supports inertia via 'neig').

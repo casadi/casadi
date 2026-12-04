@@ -28,8 +28,9 @@ function test_director_construct(M) {
     constructor() { super(); }
   }
   const cb = new PlainCB();
-  if (typeof cb._ptr !== "number") throw new Error("missing numeric _ptr");
-  if (cb._ptr === 0) throw new Error("director ctor returned null _ptr");
+  const ptr = /** @type {any} */ (cb)._ptr;  // internal handle
+  if (typeof ptr !== "number") throw new Error("missing numeric _ptr");
+  if (ptr === 0) throw new Error("director ctor returned null _ptr");
 }
 
 function test_director_is_null(M) {
@@ -55,13 +56,9 @@ function test_director_eval_override(M) {
     }
     get_n_in()  { return 1n; }
     get_n_out() { return 1n; }
-    eval(args) {
-      // C++ Callback::eval takes ONE arg: std::vector<DM>.  Our
-      // director marshaling wraps that as a JS array of DM proxies
-      // and pushes it onto the JS args array.  So:
-      //   args[0]    = the JS array of DM proxies (the vector)
-      //   args[0][0] = the first DM
-      const x = args[0][0].nonzeros()[0];
+    eval(arg) {
+      // arg: the inputs, as an array of DM (C++ std::vector<DM>)
+      const x = arg[0].nonzeros()[0];
       return [M.DM(2 * x)];
     }
   }
@@ -71,6 +68,28 @@ function test_director_eval_override(M) {
   // Use the explicit .call form which always returns the list.
   const out = cb.call([M.DM(3)]);
   assertAlmost(out[0].nonzeros()[0], 6, 8, "eval(3) should be 6");
+  // Called from inside an MX graph, as in Python's callback tests
+  const y = M.MX.sym("y");
+  const F = M.Function("F", [y], [M.times(3, cb.call([y])[0])]);
+  assertAlmost(F(M.DM(5)).nonzeros()[0], 30, 8, "3*cb(5) should be 30");
+}
+
+function test_director_bad_result(M) {
+  // A result that does not convert (a non-list, a list with a non-DM) is
+  // an error naming the override -- not silently dropped elements.
+  for (const ret of ["not a list", [M.DM(1), 5]]) {
+    class BadCB extends M.Callback {
+      constructor() { super(); this.construct("BadCB", {}); }
+      get_n_in() { return 1n; }
+      get_n_out() { return 1n; }
+      // @ts-expect-error -- deliberately returns the wrong type
+      eval(arg) { return ret; }
+    }
+    let msg = "";
+    try { new BadCB().call([M.DM(1)]); } catch (e) { msg = String(e.message || e); }
+    if (!msg.includes("override of 'eval'") || !msg.includes("type mismatch"))
+      throw new Error(`eval returning ${typeof ret === "string" ? ret : "[DM, 5]"}: got "${msg.slice(0, 120)}"`);
+  }
 }
 
 // ----- driver -----
@@ -79,6 +98,7 @@ const tests = [
   ["test_director_construct",     test_director_construct],
   ["test_director_is_null",       test_director_is_null],
   ["test_director_eval_override", test_director_eval_override],
+  ["test_director_bad_result",    test_director_bad_result],
 ];
 
 (async () => {

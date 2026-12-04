@@ -23,7 +23,7 @@
 // CVODES branch (disabled by `if False`); we keep the fixed-step RK4 branch,
 // which is the active one and fully portable.
 //
-// JS notes (see README.md): matplotlib output is dropped; key numbers logged.
+// JS notes: matplotlib output is dropped; key numbers logged.
 
 async function example(ca, log) {
   const T = 10.0;  // Time horizon
@@ -62,7 +62,7 @@ async function example(ca, log) {
   const F = ca.Function("F", [X0, U], [X, Q], ["x0", "p"], ["xf", "qf"]);
 
   // Evaluate at a test point
-  const Fk0 = F.call({ x0: ca.DM([0.2, 0.3]), p: ca.DM(0.4) });
+  const Fk0 = F.call({ x0: ca.DM([0.2, 0.3]), p: 0.4 });
   log("test xf = " + Fk0["xf"]);
   log("test qf = " + Fk0["qf"]);
 

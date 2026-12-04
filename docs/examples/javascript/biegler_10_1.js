@@ -22,7 +22,7 @@
 // Exercise 1, chapter 10 from Larry Biegler's book: orthogonal collocation
 // applied to a scalar ODE, solved as an NLP with ipopt for N = 1..10 elements.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * Collocation coefficients C/D are computed numerically (Function eval)
 //     into plain JS arrays so they can be indexed directly.
 //   * The collocated states Z are kept as a JS [i][j] grid of scalar SX
@@ -106,8 +106,8 @@ async function example(ca, log) {
       x0: ca.DM.zeros(n),
       lbx: ca.DM(lbx),
       ubx: ca.DM(ubx),
-      lbg: ca.DM(0),
-      ubg: ca.DM(0),
+      lbg: 0,
+      ubg: 0,
     });
 
     log("  optimal cost: " + res["f"]);

@@ -24,7 +24,7 @@
 // routes: solver.factory (Hessian), solver.forward, solver.reverse, with a
 // finite-difference cross-check.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * numpy poly1d/polyder/polyint replaced by small array-based helpers.
 //   * matplotlib output is dropped; we log the sensitivities instead.
 
@@ -140,7 +140,7 @@ async function example(ca, log) {
   const DMlbw = ca.DM(lbw), DMubw = ca.DM(ubw), DMlbg = ca.DM(lbg), DMubg = ca.DM(ubg);
 
   // Solve the NLP
-  const sol = solver.call({ x0: ca.DM(w0), lbx: DMlbw, ubx: DMubw, lbg: DMlbg, ubg: DMubg, p: ca.DM(0) });
+  const sol = solver.call({ x0: ca.DM(w0), lbx: DMlbw, ubx: DMubw, lbg: DMlbg, ubg: DMubg, p: 0 });
   log("-----");
   log("objective at solution = " + sol["f"]);
 
@@ -152,7 +152,7 @@ async function example(ca, log) {
   log("hsolver generated");
   const hsol = hsolver.call({
     x0: sol["x"], lam_x0: sol["lam_x"], lam_g0: sol["lam_g"],
-    lbx: DMlbw, ubx: DMubw, lbg: DMlbg, ubg: DMubg, p: ca.DM(0),
+    lbx: DMlbw, ubx: DMubw, lbg: DMlbg, ubg: DMubg, p: 0,
   });
   log("Hessian of f w.r.t. p (2x2) = " + hsol["hess_f_p_p"]);
 
@@ -174,7 +174,7 @@ async function example(ca, log) {
     out_x: sol["x"], out_lam_g: sol["lam_g"], out_lam_x: sol["lam_x"],
     out_f: sol["f"], out_g: sol["g"], lbx: DMlbw, ubx: DMubw, lbg: DMlbg, ubg: DMubg,
     fwd_lbx: fwd_lbx, fwd_ubx: fwd_ubx, fwd_lbg: fwd_lbg, fwd_ubg: fwd_ubg,
-    p: ca.DM(0), fwd_p: fwd_p,
+    p: 0, fwd_p: fwd_p,
   });
 
   // Finite-difference cross-check of d f / d P
@@ -201,7 +201,7 @@ async function example(ca, log) {
   const sol_adj = adj_solver.call({
     out_x: sol["x"], out_lam_g: sol["lam_g"], out_lam_x: sol["lam_x"],
     out_f: sol["f"], out_g: sol["g"], lbx: DMlbw, ubx: DMubw, lbg: DMlbg, ubg: DMubg,
-    adj_f: adj_f, adj_g: ca.DM.zeros(ng, nadj), p: ca.DM(0), adj_x: ca.DM.zeros(nx, nadj),
+    adj_f: adj_f, adj_g: ca.DM.zeros(ng, nadj), p: 0, adj_x: ca.DM.zeros(nx, nadj),
   });
   log("d f / d P (reverse AD)         = " + sol_adj["adj_p"]);
 }

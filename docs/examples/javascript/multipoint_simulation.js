@@ -22,9 +22,7 @@
 // Simulate a Van der Pol ODE over a grid, accumulating the integral of
 // the sum-of-squares output via the integrator's quadrature.
 //
-// JS notes (see README.md):
-//   * cvodes is not available in the wasm build; we substitute the "rk"
-//     (fixed-step Runge-Kutta) integrator, which handles this ODE fine.
+// JS notes:
 //   * numpy/matplotlib output is dropped; we log the trajectories.
 
 async function example(ca, log) {
@@ -44,9 +42,9 @@ async function example(ca, log) {
   const tgrid = [];
   for (let k = 0; k <= N; k++) tgrid.push((T * k) / N);
 
-  // Integrate, also calculating the integral of y (substitute rk for cvodes)
+  // Integrate, also calculating the integral of y
   const dae = { x: x, u: u, ode: xdot, quad: y };
-  const F = ca.integrator("F", "rk", dae, tgrid[0], tgrid.slice(1), { simplify: true });
+  const F = ca.integrator("F", "cvodes", dae, tgrid[0], tgrid.slice(1));
 
   // Pointwise values of y
   const yfun = ca.Function("yfun", [x], [y], ["x"], ["y"]);
@@ -63,7 +61,7 @@ async function example(ca, log) {
 
   // Prepend the state at the initial time
   xf = ca.horzcat(x0, xf);
-  qf = ca.horzcat(ca.DM(0), qf);
+  qf = ca.horzcat(0, qf);
 
   // y at each grid point
   const yf = yfun(xf);

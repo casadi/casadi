@@ -70,16 +70,16 @@ expectType<MX>(ceil(x));
 // ============================================================
 // Concat / reshape
 // ============================================================
-expectType<MX>(vertcat([x, y]));
-expectType<MX>(horzcat([x, y]));
-expectType<MX>(diagcat([x, y]));
+expectType<MX>(vertcat(x, y));
+expectType<MX>(horzcat(x, y));
+expectType<MX>(diagcat(x, y));
 expectType<MX>(reshape(x, 1, 3));
 expectType<MX>(reshape(x, sp));
 expectType<MX>(repmat(x, 2, 3));
 expectType<MX>(transpose(x));
 
-// Method-form transpose (.T())
-expectType<MX>(x.T());
+// Method-form transpose (.T)
+expectType<MX>(x.T);
 
 // ============================================================
 // Sparsity / shape introspection
@@ -145,7 +145,7 @@ const M = MX.sym("M", 3, 3);
 // so passing a bare bigint works without wrapping in `Slice(...)`.
 expectType<MX>(M.get(false, 0, 1));
 // row slice
-const Mt: MX = M.T();
+const Mt: MX = M.T;
 expectType<MX>(Mt);
 
 // ============================================================

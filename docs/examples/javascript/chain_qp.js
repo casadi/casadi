@@ -23,7 +23,7 @@
 // the total potential energy subject to piecewise-linear ground constraints.
 // Solved as a QP with qpoases.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * Python's `inf` becomes JS `Infinity`.
 //   * Each (y_i, z_i) is a scalar SX symbol kept in JS arrays; the variable
 //     vector and constraints are assembled with vertcat.

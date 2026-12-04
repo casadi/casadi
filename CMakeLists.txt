@@ -628,7 +628,10 @@ if("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "x86_64" OR "${CMAKE_SYSTEM_PROCESSOR}" 
 endif()
 if(EMSCRIPTEN)
   message(STATUS "Emscripten detected - setting -fPIC for MAIN_MODULE compatibility")
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
+  # Without -fwasm-exceptions Emscripten compiles every catch block out:
+  # throws still propagate, but no try/catch in the core or a plugin runs.
+  # The main and side modules link with it too (swig/wasm-js).
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC -fwasm-exceptions")
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 endif()
 

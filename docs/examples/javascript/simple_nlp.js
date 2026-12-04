@@ -22,23 +22,19 @@
 //   minimize    x0^2 + x1^2
 //   subject to  x0 + x1 - 10 >= 0
 //
-// JS notes (see README.md):
-//   * Element access: Python's x[0]/x[1] becomes destructuring of
-//     ca.vertsplit(x) -> [x0, x1] (a list of scalar sub-expressions).
 
 async function example(ca, log) {
   // Declare variables
   const x = ca.SX.sym("x", 2);
-  const [x0, x1] = ca.vertsplit(x);
 
   // Form the NLP
-  const f = ca.plus(ca.times(x0, x0), ca.times(x1, x1));      // objective
-  const g = ca.minus(ca.plus(x0, x1), ca.SX(10));             // constraint
+  const f = ca.plus(ca.power(x[0], 2), ca.power(x[1], 2));    // objective
+  const g = ca.minus(ca.plus(x[0], x[1]), 10);                // constraint
   const nlp = { x: x, f: f, g: g };
 
   // Allocate an ipopt solver and solve with g >= 0
   const solver = ca.nlpsol("solver", "ipopt", nlp);
-  const sol = solver.call({ lbg: ca.DM(0) });
+  const sol = solver({ lbg: 0 });
 
   // Print solution
   log("-----");

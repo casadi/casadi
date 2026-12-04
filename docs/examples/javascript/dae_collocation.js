@@ -26,10 +26,9 @@
 // ipopt option linear_solver='ma27' is dropped (default mumps is used) and
 // ipopt.max_iter is left at its default (see the note near the solve).
 //
-// JS notes (see README.md):
+// JS notes:
 //   * numpy linear algebra (inv, @) is replaced by casadi DM ops (ca.inv,
 //     ca.mtimes).  Collocation coefficients C/D are plain JS arrays.
-//   * The NLP vector V is sliced via per-scalar vertsplit + range vertcat.
 //   * Plotting is dropped; the optimal cost and a few state samples logged.
 
 async function example(ca, log) {
@@ -72,18 +71,17 @@ async function example(ca, log) {
 
   const [x, y, w, dx, dy, dw] = ca.vertsplit(xd);
   const [xa0] = ca.vertsplit(xa);
-  const xdd = ca.vertsplit(xddot);
 
   const res = ca.vertcat(
-    ca.minus(xdd[0], dx),
-    ca.minus(xdd[1], dy),
-    ca.minus(xdd[2], dw),
-    ca.plus(ca.times(mmass, xdd[3]), ca.times(ca.minus(x, w), xa0)),
-    ca.minus(ca.plus(ca.times(mmass, xdd[4]), ca.times(y, xa0)), g * mmass),
-    ca.plus(ca.plus(ca.times(Mmass, xdd[5]), ca.times(ca.minus(w, x), xa0)), u),
+    ca.minus(xddot[0], dx),
+    ca.minus(xddot[1], dy),
+    ca.minus(xddot[2], dw),
+    ca.plus(ca.times(mmass, xddot[3]), ca.times(ca.minus(x, w), xa0)),
+    ca.minus(ca.plus(ca.times(mmass, xddot[4]), ca.times(y, xa0)), g * mmass),
+    ca.plus(ca.plus(ca.times(Mmass, xddot[5]), ca.times(ca.minus(w, x), xa0)), u),
     ca.plus(ca.plus(ca.plus(
-      ca.times(ca.minus(x, w), ca.minus(xdd[3], xdd[5])),
-      ca.times(y, xdd[4])),
+      ca.times(ca.minus(x, w), ca.minus(xddot[3], xddot[5])),
+      ca.times(y, xddot[4])),
       ca.times(dy, dy)),
       ca.times(ca.minus(dx, dw), ca.minus(dx, dw))));
 
@@ -118,8 +116,7 @@ async function example(ca, log) {
   const NV = NXD + NXA + NU + NXF + NP;
 
   const V = ca.MX.sym("V", NV);
-  const Vrows = ca.vertsplit(V, Array.from({ length: NV + 1 }, (_, i) => i));
-  const slice = (a, b) => ca.vcat(Vrows.slice(a, b));
+  const slice = (a, b) => V[`${a}:${b}`];
 
   const vars_lb = new Array(NV).fill(0);
   const vars_ub = new Array(NV).fill(0);
@@ -178,10 +175,9 @@ async function example(ca, log) {
       for (let j = 1; j <= deg; ++j) {
         let xp_jk = ca.MX.zeros(ndiff);
         for (let j2 = 0; j2 <= deg; ++j2) xp_jk = ca.plus(xp_jk, ca.times(C[j2][j], XD[k][i][j2]));
-        const fk = ffcn(ca.DM(0), ca.rdivide(xp_jk, h), XD[k][i][j], XA[k][i][j - 1], U[k], P);
-        const fkrows = ca.vertsplit(fk, [0, ndiff, ndiff + nalg]);
-        gcon.push(fkrows[0]); // differential part == 0
-        gcon.push(fkrows[1]); // algebraic part == 0
+        const fk = ffcn(0, ca.rdivide(xp_jk, h), XD[k][i][j], XA[k][i][j - 1], U[k], P);
+        gcon.push(fk[`0:${ndiff}`]);                // differential part == 0
+        gcon.push(fk[`${ndiff}:${ndiff + nalg}`]);  // algebraic part == 0
       }
       let xf_k = ca.MX.zeros(ndiff);
       for (let j = 0; j <= deg; ++j) xf_k = ca.plus(xf_k, ca.times(D[j], XD[k][i][j]));
@@ -192,7 +188,7 @@ async function example(ca, log) {
 
   // -------- Objective --------
   // Mayer term at the final collocation node
-  let Obj = MayerTerm(ca.DM(0), XD[nk - 1][0][deg], XA[nk - 1][0][deg - 1], U[nk - 1], P);
+  let Obj = MayerTerm(0, XD[nk - 1][0][deg], XA[nk - 1][0][deg - 1], U[nk - 1], P);
 
   // Lagrange term via the collocation quadrature weights
   // lDotAtTauRoot = C.T ; ldInv = inv(C.T[1:,1:]) ; lAtOne = D
@@ -204,7 +200,7 @@ async function example(ca, log) {
     for (let i = 0; i < nicp; ++i) {
       const dqParts = [];
       for (let j = 1; j <= deg; ++j) {
-        dqParts.push(LagrangeTerm(ca.DM(0), XD[k][i][j], XA[k][i][j - 1], U[k], P));
+        dqParts.push(LagrangeTerm(0, XD[k][i][j], XA[k][i][j - 1], U[k], P));
       }
       const dQs = ca.times(h, ca.vcat(dqParts)); // deg x 1
       const Qs = ca.mtimes(ldInv, dQs);                       // deg x 1
@@ -220,7 +216,7 @@ async function example(ca, log) {
     { expand: true, "ipopt.tol": 1e-4, "ipopt.print_level": 0, print_time: false });
 
   const sol = solver.call({
-    x0: ca.DM(vars_init), lbx: ca.DM(vars_lb), ubx: ca.DM(vars_ub), lbg: ca.DM(0), ubg: ca.DM(0),
+    x0: ca.DM(vars_init), lbx: ca.DM(vars_lb), ubx: ca.DM(vars_ub), lbg: 0, ubg: 0,
   });
 
   log("optimal cost: " + sol["f"]);

@@ -27,10 +27,7 @@
 //                    0 == x1^2 + z - 1
 //              x0(0)=0, x1(0)=1, x0(10)=x1(10)=0,  -0.75 <= u <= 1
 //
-// JS notes (see README.md):
-//   * The Python version uses the "idas" DAE integrator, which aborts the
-//     wasm runtime. We substitute "collocation", which handles the implicit
-//     algebraic equation and produces an equivalent solution.
+// JS notes:
 //   * The Python `ma27` linear solver option is dropped (default mumps used).
 
 async function example(ca, log) {
@@ -38,30 +35,28 @@ async function example(ca, log) {
   const x = ca.SX.sym("x", 2);   // Differential states
   const z = ca.SX.sym("z");      // Algebraic variable
   const u = ca.SX.sym("u");      // Control
-  const [x0e, x1e] = ca.vertsplit(x);
 
   // Differential equation
-  const f_x = ca.vertcat(ca.plus(ca.minus(ca.times(z, x0e), x1e), u), x0e);
+  const f_x = ca.vertcat(ca.plus(ca.minus(ca.times(z, x[0]), x[1]), u), x[0]);
 
   // Algebraic equation
-  const f_z = ca.minus(ca.plus(ca.times(x1e, x1e), z), 1);
+  const f_z = ca.minus(ca.plus(ca.times(x[1], x[1]), z), 1);
 
   // Lagrange cost term (quadrature)
-  const f_q = ca.plus(ca.plus(ca.times(x0e, x0e), ca.times(x1e, x1e)), ca.times(u, u));
+  const f_q = ca.plus(ca.plus(ca.times(x[0], x[0]), ca.times(x[1], x[1])), ca.times(u, u));
 
-  // Create an integrator (interval length 0.5s) -- "collocation" stands in for "idas"
+  // Create an integrator (interval length 0.5s)
   const dae = { x: x, z: z, p: u, ode: f_x, alg: f_z, quad: f_q };
-  const I = ca.integrator("I", "collocation", dae, 0, 0.5);
+  const I = ca.integrator("I", "idas", dae, 0, 0.5);
 
   // All controls
   const U = ca.MX.sym("U", 20);
-  const Us = ca.vertsplit(U);
 
   // Construct graph of integrator calls
   let X = ca.MX([0, 1]);
   let J = ca.MX(0);
   for (let k = 0; k < 20; k++) {
-    const Ik = I.call({ x0: X, p: Us[k] });
+    const Ik = I.call({ x0: X, p: U[k] });
     X = Ik["xf"];
     J = ca.plus(J, Ik["qf"]);   // Sum up quadratures
   }

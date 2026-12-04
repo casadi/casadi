@@ -135,6 +135,26 @@ function test_sparsity_serialize_roundtrip(M) {
   assertEqual(back.nnz(), 20n, "deserialized nnz");
 }
 
+function test_string_serialize_mx(M) {
+  // MX has no string serialize() (as in C++/Python): it goes through a
+  // StringSerializer, which keeps shared subexpressions shared.
+  const x = M.MX.sym("x", 2);
+  const e = M.sin(x);
+  const ss = new M.StringSerializer();
+  ss.pack(e);
+  ss.pack([e, M.times(2, e)]);
+  const sd = new M.StringDeserializer(ss.encode());
+  const back = sd.unpack();
+  assertTrue(back instanceof M.MX, "unpack() returned MX");
+  assertEqual(String(back), "sin(x)", "MX round-trip");
+  const list = sd.unpack();
+  assertEqual(list.length, 2, "MX list round-trip");
+  // serialize(stream) needs its stream: a TypeError, not a wasm crash
+  let err = null;
+  try { e.serialize(); } catch (ex) { err = ex; }
+  assertTrue(err instanceof TypeError, `MX.serialize() without a stream throws TypeError (got ${err})`);
+}
+
 runTests([
   ["test_function_serialize_roundtrip", test_function_serialize_roundtrip],
   ["test_string_serialize_dm",          test_string_serialize_dm],
@@ -143,4 +163,5 @@ runTests([
   ["test_string_serialize_sparsity",    test_string_serialize_sparsity],
   ["test_sparsity_serialize_roundtrip", test_sparsity_serialize_roundtrip],
   ["test_unpack_generic_dispatch",      test_unpack_generic_dispatch],
+  ["test_string_serialize_mx",          test_string_serialize_mx],
 ]);

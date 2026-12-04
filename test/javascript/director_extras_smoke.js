@@ -2,16 +2,15 @@
 // refactor): get_jacobian, get_forward, get_reverse take const Dict& opts +
 // const std::vector<std::string>& names which previously had no wasm-js
 // directorin and got Warning 469 / skipped at SWIG-time.
-const path = require("path");
-const create = require(path.resolve(
-  "/home/jgillis/programs/casadi/build-wasm-flang/build/swig/wasm-js/casadi.js"
-));
+const { modulePath } = require("./_helpers");
+const create = require(modulePath);
 
 (async () => {
   const M = await create();
   let pass = 0, fail = 0;
 
   // --- 1. get_jacobian override receives (name, inames, onames, opts) ---
+  /** @type {any} */
   let jac_call_log = null;
   class JacCB extends M.Callback {
     constructor() {
@@ -21,11 +20,7 @@ const create = require(path.resolve(
     get_n_in()  { return 1n; }
     get_n_out() { return 1n; }
     has_jacobian() { return true; }
-    get_jacobian(args) {
-      // Director calling convention (matches existing eval(args) in
-      // director.js): args is a single JS array containing the marshalled
-      // C++ parms in order -- here (name, inames, onames, opts).
-      const name = args[0], inames = args[1], onames = args[2], opts = args[3];
+    get_jacobian(name, inames, onames, opts) {
       jac_call_log = {
         name_type:    typeof name,
         name:         name,
@@ -40,8 +35,8 @@ const create = require(path.resolve(
       const jac = M.times(M.SX(2), x);
       return M.Function(name, [x, out], [jac]);
     }
-    eval(args) {
-      const x = args[0].nonzeros()[0];
+    eval(arg) {
+      const x = arg[0].nonzeros()[0];
       return [M.DM(x * x)];
     }
   }
@@ -50,8 +45,12 @@ const create = require(path.resolve(
     // Callback is-a Function, so jacobian() is directly callable -- it
     // drives Function::factory -> get_jacobian under the hood when
     // has_jacobian() returns true.
-    cb.jacobian();
-    if (!jac_call_log) {
+    const J = cb.jacobian();
+    const Jv = J(M.DM(3), M.DM(9));
+    if (Math.abs(Jv.nonzeros()[0] - 6) > 1e-12) {
+      console.log("FAIL get_jacobian: J(3) = " + Jv + ", expected 6");
+      fail++;
+    } else if (!jac_call_log) {
       console.log("FAIL get_jacobian: never invoked");
       fail++;
     } else if (jac_call_log.name_type !== "string") {
@@ -91,7 +90,7 @@ const create = require(path.resolve(
     if (Object.keys(s).length === 0) throw new Error("stats empty");
     if (typeof s.return_status !== "string") throw new Error("return_status not string");
     if (typeof s.success !== "boolean") throw new Error("success not boolean");
-    if (typeof s.iter_count !== "number") throw new Error("iter_count not number");
+    if (typeof s.iter_count !== "bigint") throw new Error("iter_count not bigint (casadi_int)");
     console.log("ok -- Function.stats() returns native JS object with typed primitive values");
     pass++;
   } catch (e) {

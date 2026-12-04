@@ -78,42 +78,42 @@ jobs:
           
     - name: generate Python 3
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF -DWITH_PYTHON_GIL_RELEASE=OFF .. && make python_source && cd .. && rm -rf build"
 
     - name: generate Python 3
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF -DWITH_PYTHON_GIL_RELEASE=ON .. && make python_source && cd .. && rm -rf build"
   
     - name: generate Matlab
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_MATLAB=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make matlab_source && cd .. && rm -rf build"
     
     - name: generate wasm-js
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_WASM_JS=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make wasm_source && cd .. && rm -rf build"
 
     - name: generate julia
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_JULIA=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make julia_source && cd .. && rm -rf build"
 
     - name: generate java
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_JAVA=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make java_source && cd .. && rm -rf build"
 
     - name: generate rust
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_RUST=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make rust_source && cd .. && rm -rf build"
 
     - name: generate dotnet
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v17 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v18 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_DOTNET=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make dotnet_source && cd .. && rm -rf build"
 
     - name: set CMAKE default options
@@ -275,7 +275,7 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - run: npm install -g typescript@5  # TS6 errors on tsconfig's deprecated moduleResolution:node
+      - run: npm install -g typescript@5 @types/node@22  # TS6 errors on tsconfig's deprecated moduleResolution:node; @types/node for tsc_stubs.js
       - name: Run JS/TS test suite (tsc typecheck + node runtime ports)
         run: bash test/javascript/run_tests.sh
       - name: Test cross-origin browser plugin loading

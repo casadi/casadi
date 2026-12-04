@@ -25,7 +25,7 @@
 // only demonstrate CodeGenerator.dump() (the generated source text) plus a
 // direct numeric evaluation of the function.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * CodeGenerator(name).add(f).dump() returns the C source as a string.
 //   * n_nodes() returns bigint -> Number() for arithmetic/printing.
 

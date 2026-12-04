@@ -22,10 +22,8 @@
 // Rocket trajectory NLP: discretize the ODE with explicit Euler and let
 // ipopt pick the throttle for each of 50 segments (fully portable).
 //
-// JS notes (see README.md):
+// JS notes:
 //   * matplotlib output is dropped; we log the optimum instead.
-//   * The Python `expand=True` option is dropped: under the wasm build it
-//     crashes the GC teardown. The solution is identical without it.
 
 async function example(ca, log) {
   // Control
@@ -33,7 +31,7 @@ async function example(ca, log) {
 
   // State
   const x = ca.MX.sym("x", 3);
-  const [s, v, m] = ca.vertsplit(x); // position, speed, mass
+  const s = x[0], v = x[1], m = x[2]; // position, speed, mass
 
   // ODE right hand side
   const sdot = v;
@@ -60,24 +58,23 @@ async function example(ca, log) {
 
   // Control for all segments
   const U = ca.MX.sym("U", nu);
-  const Us = ca.vertsplit(U);
 
   // Initial conditions
   const X0 = ca.MX([0, 0, 1]);
 
   // Integrate over all intervals
   let X = X0;
-  for (let k = 0; k < nu; k++) X = F(X, Us[k]);
+  for (let k = 0; k < nu; k++) X = F(X, U[k]);
 
   // Objective function and constraints
   const J = ca.dot(U, U);                 // u'*u
-  const G = ca.vcat(ca.vertsplit(X).slice(0, 2)); // x(0:2)
+  const G = X["0:2"];
 
   // NLP
   const nlp = { x: U, f: J, g: G };
 
   // Allocate an NLP solver
-  const solver = ca.nlpsol("solver", "ipopt", nlp, { "ipopt.tol": 1e-10 });
+  const solver = ca.nlpsol("solver", "ipopt", nlp, { "ipopt.tol": 1e-10, expand: true });
 
   // Bounds on u, initial condition, and bounds on g; solve
   const res = solver.call({

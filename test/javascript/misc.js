@@ -65,22 +65,15 @@ function test_getscheme(M) {
 }
 
 function test_assertions(M) {
-  // attachAssert -- evaluation succeeds when condition holds, throws otherwise.
-  // Method exists on MX -- verify it doesn't crash construction.  Numeric
-  // eval-time enforcement may require the assert chain to reach the
-  // output (compile-time elision can drop it); only assert construction.
+  // misc.py: attachAssert -- evaluation succeeds when the condition holds,
+  // throws with the message otherwise.
   const x = M.MX.sym("x");
-  let z = M.times(x, x);
-  if (typeof z.attachAssert !== "function") {
-    console.log("    (skip -- attachAssert not exposed on MX)");
-    return;
-  }
-  z = z.attachAssert(M.gt(z, M.MX(3)), "x must be larger than 3");
-  const v = M.sin(z);
-  const f = M.Function("f", [x], [v]);
-  // Verify the holding-true case computes correctly (sin(36) at x=-6).
-  const out_ok = f(-6);
-  assertTrue(out_ok && out_ok.nonzeros, "f(-6) computed");
+  const z = M.times(x, x).attachAssert(M.gt(M.times(x, x), M.MX(3)), "x must be larger than 3");
+  const f = M.Function("f", [x], [M.sin(z)]);
+  checkArray(f(-6), [Math.sin(36)], 10, "f(-6) = sin(36)");
+  let msg = "";
+  try { f(1); } catch (e) { msg = String(e.message || e); }
+  assertTrue(msg.includes("x must be larger than 3"), `f(1) throws the assertion message (got "${msg.slice(0, 80)}")`);
 }
 
 function test_constructorlol(M) {
@@ -113,15 +106,8 @@ function test_GenericType_passthrough(M) {
 }
 
 function test_simplify_no_crash(M) {
-  // simplify(SX) -- pre-existing API; just verify it doesn't crash.
-  if (typeof M.simplify !== "function") {
-    console.log("    (skip -- simplify not exposed)");
-    return;
-  }
   const x = M.SX.sym("x");
-  const e = M.plus(M.times(x, x), M.SX(0));
-  const s = M.simplify(e);
-  assertTrue(s != null, "simplify returns non-null");
+  assertEqual(String(M.simplify(M.plus(M.times(x, x), M.SX(0)))), "sq(x)", "simplify(x*x + 0)");
 }
 
 runTests([

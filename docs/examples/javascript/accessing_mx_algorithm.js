@@ -24,10 +24,9 @@
 // vector holds matrices; here we keep them as DM and use casadi's
 // free-function arithmetic instead of numpy.
 //
-// JS notes (see README.md):
+// JS notes:
 //   * Opcode enums (ca.Operation.OP_*) and instruction_id() are both
 //     bigint -- compare directly with `===`.
-//   * MX has no to_DM(); evaluate a constant node with ca.evalf(mx) -> DM.
 //   * Element-wise * is ca.times; matrix product is ca.mtimes.
 
 async function example(ca, log) {
@@ -37,7 +36,7 @@ async function example(ca, log) {
   const a = ca.MX.sym("a");
   const b = ca.MX.sym("b", 2);
   const c = ca.MX.sym("c", 2, 2);
-  const r = ca.plus(ca.times(ca.times(ca.MX(3), ca.mtimes(c, b)), a), b);
+  const r = ca.plus(ca.times(ca.times(3, ca.mtimes(c, b)), a), b);
   const f = ca.Function("f", [a, b, c], [r], ["a", "b", "c"], ["r"]);
 
   // Input values of matching dimensions
@@ -58,7 +57,7 @@ async function example(ca, log) {
     const i = f.instruction_input(k);
 
     if (op === OP.OP_CONST) {
-      const v = ca.evalf(f.instruction_MX(k));
+      const v = f.instruction_MX(k).to_DM();
       work[o[0]] = v;
       log(`work[${o[0]}] = ${v}`);
     } else if (op === OP.OP_INPUT) {

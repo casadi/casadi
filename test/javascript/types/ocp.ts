@@ -29,7 +29,7 @@ const p = SX.sym("p", 1);
 const q0 = q.get(false, 0);  // q[0]
 const q1 = q.get(false, 1);  // q[1]
 const p0 = p.get(false, 0);
-const ode = vertcat([q1, plus(p0, times(q1, q1))]);
+const ode = vertcat(q1, plus(p0, times(q1, q1)));
 const dae = { x: q, p: p, t: t, ode: ode };
 const F = integrator("F", "rk", dae, 0, te, {
   reltol: 1e-15,
@@ -46,7 +46,7 @@ const var_mx = MX.sym("var", 2);
 const par_mx = MX.sym("par", 1);
 const var0 = var_mx.get(false, 0);
 const var1 = var_mx.get(false, 1);
-const x0_mx = vertcat([var0, par_mx]);
+const x0_mx = vertcat(var0, par_mx);
 const intg_call = F.call({ x0: x0_mx, p: var1 });
 expectType<Record<string, MX>>(intg_call);
 const xf = intg_call["xf"];
@@ -103,7 +103,7 @@ expectType<DM>(fmax(sol["lam_x"], DM(0)));
 // ============================================================
 const xX = SX.sym("xX", 5);
 const pSX = SX.sym("p", 2);
-const gSX = vertcat([xX.get(false, 0), xX.get(false, 1)]);
+const gSX = vertcat(xX.get(false, 0), xX.get(false, 1));
 const lbg = SX.zeros(2, 1);
 const ubg = SX.zeros(2, 1);
 const det_out = detect_simple_bounds(xX, pSX, gSX, lbg, ubg);
