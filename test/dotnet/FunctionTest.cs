@@ -1149,7 +1149,24 @@ public class FunctionTest : CasadiTestCase {
     checkfunction(f, g, numInputs);
   }
 
-  // test_Callback_errors: python-only (overrides get_sparsity_in with a wrong signature returning an int)
+  // test_Callback_errors: Python overrides get_sparsity_in with a wrong signature returning an int;
+  // in C# the signature is checked by the compiler, a bad value (null) is the runtime error left
+  class NullSparsityFun : SinFun {
+    public NullSparsityFun() { construct("Fun"); }
+    public override Sparsity get_sparsity_in(long i) => null;
+  }
+
+  class NullEvalFun : SinFun {
+    public NullEvalFun() { construct("Fun"); }
+    public override List<DM> eval(IReadOnlyList<DM> arg) => null;
+  }
+
+  public void test_Callback_errors() {
+    // The error names the override, what it returned and what was expected
+    assertInException("C# get_sparsity_in() returned null, expected Sparsity", () => new NullSparsityFun());
+    var f = new NullEvalFun();
+    assertInException("C# eval() returned null, expected List<DM>", () => f.call(1.0, 2.0));
+  }
 
   class Unstringable : Exception {
     public override string Message => throw new Exception("boom in Message");
