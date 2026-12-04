@@ -550,6 +550,46 @@ public static class SwigListDeconstruct {
   %}
 }
 
+// Callback.eval_buffer: arg and res reach the override as lists of ReadOnlyMemory<double> /
+// Memory<double> over casadi's own storage (no copy; Empty for an absent input or output),
+// valid while the call runs: res[0].Span[i] = arg[0].Span[i] * arg[0].Span[i]
+%{
+namespace casadi {
+  SwigRV* dotnet_buffers(double** p, const std::vector<casadi_int>& sz) {
+    SwigRV* r = SWIG_Dotnet_NewList(sz.size());
+    for (size_t i = 0; i < sz.size(); ++i) r->items[i] = SWIG_Dotnet_NewF64Buffer(p[i], sz[i]);
+    return r;
+  }
+  // Pointers and lengths of a list of buffers (as received from casadi) or nulls
+  bool dotnet_from_buffers(SwigRV* l, std::vector<double*>& p, std::vector<casadi_int>& sz) {
+    if (!l || l->kind != SWIG_RV_LIST) return false;
+    p.assign(l->items.size(), 0);
+    sz.assign(l->items.size(), 0);
+    for (size_t i = 0; i < l->items.size(); ++i) {
+      SwigRV* e = l->items[i];
+      if (!e || e->kind == SWIG_RV_NIL) continue;
+      if (e->kind != SWIG_RV_BUF) return false;
+      p[i] = static_cast<double*>(e->ptr);
+      sz[i] = static_cast<casadi_int>(e->rows);
+    }
+    return true;
+  }
+} // namespace casadi
+%}
+%define %dotnet_buffers(PTR, SIZES, CSTYPE)
+%typemap(cstype) (PTR, SIZES) CSTYPE
+%typemap(directorin, noblock=1) (PTR, SIZES) {
+  $input = casadi::dotnet_buffers(const_cast<double**>($1), $2);
+}
+%typemap(in, noblock=1) (PTR, SIZES) (std::vector<double*> p, std::vector<casadi_int> sz) {
+  if (!casadi::dotnet_from_buffers($input, p, sz)) SWIG_exception_fail(SWIG_TypeError, "Expected a list of buffers received from casadi");
+  $1 = ($1_ltype)casadi::get_ptr(p);
+  $2 = &sz;
+}
+%enddef
+%dotnet_buffers(const double** arg, const std::vector<casadi_int>& sizes_arg, "System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<double>>")
+%dotnet_buffers(double** res, const std::vector<casadi_int>& sizes_res, "System.Collections.Generic.IReadOnlyList<System.Memory<double>>")
+
 // Generic unpack, as Python's and Java's: the next item, whatever its type
 %extend casadi::DeserializerBase {
   %proxycode %{
