@@ -32,3 +32,21 @@ end
     C.change_option(f, "verbose", 0)
     @test Float64(f(1)) == 0
 end
+
+@testset "dicts and options as NamedTuples or with Symbol keys" begin
+    y = sym(SX, "y")
+    @test Float64(C.default_in(C.Function("f", [y], [2y], (default_in = [7],)), 0)) == 7.0
+    @test Float64(C.default_in(C.Function("f", [y], [2y], Dict(:default_in => [7])), 0)) == 7.0
+    err = try C.Function("f", [y], [2y], (nonexisting_option = 1,)) catch e; e end
+    @test err isa C.SwigError && occursin("Unknown option: nonexisting_option", err.msg)
+    @test C.name_in(C.Function("f", (a = y, b = 2y), ["a"], ["b"])) == ["a"]
+    F = integrator("F", "rk", (x = y, ode = -y), 0, 1, (number_of_finite_elements = 7,))
+    h = 1 / 7
+    @test Float64(F(x0 = 1)["xf"]) ≈ (1 - h + h^2 / 2 - h^3 / 6 + h^4 / 24)^7 rtol = 1e-12
+    if HAS_IPOPT
+        S = nlpsol("S", "ipopt", (x = y, f = (y - 2)^2), (print_time = false, ipopt = (print_level = 0,)))
+        @test Float64(S(x0 = 0)["x"]) ≈ 2 atol = 1e-8
+        S = nlpsol("S", "ipopt", Dict(:x => y, :f => (y - 2)^2), Dict(:print_time => false, :ipopt => Dict(:print_level => 0)))
+        @test Float64(S(x0 = 0)["x"]) ≈ 2 atol = 1e-8
+    end
+end
