@@ -89,3 +89,12 @@ end
     dxf_dp = Float64(out[onames[idx]])
     @test abs(dxf_dp - (-exp(-1.0))) < 1e-3
 end
+
+# dae_reduce_index(dae, opts = {}): the options may be left out, as in Python
+@testset "dae_reduce_index without options" begin
+    x1 = sym(SX, "x1"); x2 = sym(SX, "x2"); dx1 = sym(SX, "dx1"); dx2 = sym(SX, "dx2")
+    dae = Dict("x_impl" => [x1; x2], "dx_impl" => [dx1; dx2], "z" => SX(0, 1), "alg" => [dx1 + dx2; x2 - 5])
+    reduced, stats = C.dae_reduce_index(dae)
+    @test reduced isa Dict{String,SX} && stats isa Dict{String,Any}
+    @test stats["index"] == C.dae_reduce_index(dae, Dict())[2]["index"]
+end
