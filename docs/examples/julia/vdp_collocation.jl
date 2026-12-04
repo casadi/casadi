@@ -128,14 +128,14 @@ function main()
     vars_init[(offset + 1):(offset + nx)] = x_init
 
     # Constraint function for the NLP
-    g = ca.MX[]; J = ca.MX(ca.DM(0.0))
+    g = ca.MX[]; J = 0
 
     # For all finite elements
     for k in 1:nk
         # For all collocation points
         for j in 2:(d + 1)
             # State derivative at the collocation point
-            xp_jk = ca.MX(ca.DM(zeros(nx)))
+            xp_jk = 0
             for r in 1:(d + 1)
                 xp_jk = xp_jk + Cc[r, j] * Xc[k][r]
             end
@@ -147,7 +147,7 @@ function main()
             J = J + F[j] * qk * h
         end
         # State at the end of the finite element
-        xf_k = ca.MX(ca.DM(zeros(nx)))
+        xf_k = 0
         for r in 1:(d + 1)
             xf_k = xf_k + D[r] * Xc[k][r]
         end

@@ -16,9 +16,9 @@
 #     OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 #     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #
+#
 # Simulate a Van der Pol-like system over a grid of N intervals with piecewise
 # constant controls, also accumulating the integral of a quadrature y.
-# "rk" stands in for the python "cvodes" integrator.
 import CasADiNative as ca
 
 # Nonlinear system with two states and one control input
@@ -26,7 +26,7 @@ x1 = ca.MX.sym("x1")
 x2 = ca.MX.sym("x2")
 x = [x1; x2]
 u = ca.MX.sym("u")
-xdot = [((1 - x2^2) * x1 - x2 + u); x1]
+xdot = [(1 - x2^2) * x1 - x2 + u; x1]
 
 # Sum-of-squares distance from the origin
 y = x1^2 + x2^2
@@ -34,40 +34,40 @@ y = x1^2 + x2^2
 # Time horizon, discretization
 N = 10
 T = 10.0
-tgrid = collect(range(0, T, length = N + 1))
+tgrid = range(0, T, length = N + 1)
 
 # Integrate, also calculating the integral of y
 dae = Dict("x" => x, "u" => u, "ode" => xdot, "quad" => y)
-F = ca.integrator("F", "rk", dae, tgrid[1], tgrid[2:end], Dict("simplify" => true))
+F = ca.integrator("F", "cvodes", dae, tgrid[1], tgrid[2:end])
 
 # Pointwise values of y
 yfun = ca.Function("yfun", [x], [y], ["x"], ["y"])
 
-function main()
-    # Initial conditions and piecewise-constant controls (1 x N row)
-    uvals = ca.DM(collect(range(-1, 1, length = N)))'
-    x0 = ca.DM([0.0, 0.0])
+# Piecewise constant controls and initial conditions
+u = range(-1, 1, length = N)
+x0 = [0, 0]
 
-    # Simulate
-    Fk = F(x0 = x0, u = uvals)
-    xf = Fk["xf"]
-    qf = Fk["qf"]
+# Simulate
+Fk = F(x0 = x0, u = u)
+xf = Fk["xf"]
+qf = Fk["qf"]
 
-    # Prepend the state at the initial time
-    xf = [x0 xf]
-    qf = [0.0 qf]
+# Prepend the state at the initial time
+xf = [x0 xf]
+qf = [0 qf]
 
-    # y at each grid point
-    yf = yfun(xf)
+# y at each grid point
+yf = yfun(xf)
 
-    println("-----")
-    println("x1 = ", xf[1, :])
-    println("x2 = ", xf[2, :])
-    println("y  = ", yf)
-    println("integral of y (quadrature) = ", qf)
+# Results as Julia arrays
+x_sim = xf.full()
+y_sim = yf.full()
+q_sim = qf.full()
 
-    # Compare the integral with a Riemann sum of the pointwise y values
-    println("integral of y (cumsum)     = ", ca.cumsum(T / N * yf))
-end
+println("x1 = ", x_sim[1, :])
+println("x2 = ", x_sim[2, :])
+println("y  = ", y_sim[1, :])
+println("integral of y (quadrature) = ", q_sim[1, :])
 
-main()
+# Compare the integral with a Riemann sum of the pointwise y values
+println("integral of y (cumsum)     = ", T / N * cumsum(vec(y_sim)))

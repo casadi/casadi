@@ -44,7 +44,7 @@ function rk4_step(F)
     X0 = ca.MX.sym("X0", 2)
     U = ca.MX.sym("U")
     X = X0
-    Q = ca.MX(ca.DM(0.0))
+    Q = 0
     for j in 1:M
         k1, k1q = F(X, U)
         k2, k2q = F(X + DT / 2 * k1, U)
@@ -66,11 +66,11 @@ function main()
 
     # Start with an empty NLP
     w = ca.MX[]; w0 = Float64[]; lbw = Float64[]; ubw = Float64[]
-    J = ca.MX(ca.DM(0.0))
+    J = 0
     g = ca.MX[]; lbg = Float64[]; ubg = Float64[]
 
     # Formulate the NLP
-    Xk = ca.MX(ca.DM([0.0, 1.0]))
+    Xk = ca.MX([0, 1])
     for k in 0:N - 1
         # New NLP variable for the control
         Uk = ca.MX.sym("U_$k")

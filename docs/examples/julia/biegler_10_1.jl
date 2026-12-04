@@ -49,7 +49,7 @@ function main()
         Cc = zeros(K + 1, K + 1)
         for j in 1:(K + 1)
             # Lagrange polynomial
-            L = ca.SX(ca.DM(1.0))
+            L = 1
             for k in 1:(K + 1)
                 if k != j
                     L = L * (tau - tau_root[k]) / (tau_root[j] - tau_root[k])
@@ -74,7 +74,7 @@ function main()
         for i in 1:N
             for k in 2:(K + 1)
                 # Collocation equations
-                rhs = ca.SX(ca.DM(0.0))
+                rhs = 0
                 for j in 1:(K + 1)
                     rhs = rhs + Z[i, j] * Cc[j, k]
                 end
@@ -82,7 +82,7 @@ function main()
                 push!(g, h * FF - rhs)
             end
             # Continuity equation
-            rhs = ca.SX(ca.DM(0.0))
+            rhs = 0
             for j in 1:(K + 1)
                 rhs = rhs + D[j] * Z[i, j]
             end

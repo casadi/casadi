@@ -25,7 +25,7 @@ import CasADiNative as ca
 a = ca.MX.sym("a")
 b = ca.MX.sym("b", 2)
 c = ca.MX.sym("c", 2, 2)
-f = ca.Function("f", [a, b, c], [3 * (ca.mtimes(c, b)) * a + b],
+f = ca.Function("f", [a, b, c], [3 * (c * b) * a + b],
                ["a", "b", "c"], ["r"])
 
 # Input values of the same dimensions as the above (matrices held as Julia arrays)
