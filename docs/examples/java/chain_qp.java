@@ -132,9 +132,9 @@ public class chain_qp {
     //Function solver = ca.nlpsol("solver", "ipopt", qp);
 
     // Get the optimal solution
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("lbx", lbx, "ubx", ubx, "lbg", lbg, "ubg", ubg));
-    DM x_opt = (DM) sol.get("x");
-    DM f_opt = (DM) sol.get("f");
+    Map<String, DM> sol = solver.invoke(Map.of("lbx", lbx, "ubx", ubx, "lbg", lbg, "ubg", ubg));
+    DM x_opt = sol.get("x");
+    DM f_opt = sol.get("f");
     System.out.println("f_opt =  " + f_opt);
 
     // Retrieve the result

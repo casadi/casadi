@@ -126,8 +126,8 @@ public class direct_multiple_shooting {
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", w0, "lbx", lbw, "ubx", ubw, "lbg", lbg, "ubg", ubg));
-    double[] w_opt = ((DM) sol.get("x")).nonzeros();
+    Map<String, DM> sol = solver.invoke(Map.of("x0", w0, "lbx", lbw, "ubx", ubw, "lbg", lbg, "ubg", ubg));
+    double[] w_opt = sol.get("x").nonzeros();
 
     // Plot the solution
     double[] x1_opt = every(w_opt, 0, 3);

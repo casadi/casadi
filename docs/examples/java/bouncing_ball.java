@@ -53,10 +53,10 @@ public class bouncing_ball {
 
     // Simulate with initial height of 5
     double[] x0 = {5, 0};
-    Map<String, GenericMatrix> simres = sim.invoke(Map.of("x0", x0));
+    Map<String, DM> simres = sim.invoke(Map.of("x0", x0));
 
     // Visualize the solution
-    DM h_traj = ((DM) simres.get("xf")).get(0, new Slice()).T();
+    DM h_traj = simres.get("xf").get(0, new Slice()).T();
     // plot: h_traj over tgrid
   }
 }

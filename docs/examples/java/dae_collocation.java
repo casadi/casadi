@@ -438,13 +438,13 @@ public class dae_collocation {
     arg.put("ubg", concat(ubg));
 
     // Solve the problem
-    Map<String, GenericMatrix> resl = solver.invoke(arg);
+    Map<String, DM> resl = solver.invoke(arg);
 
     // Print the optimal cost
-    System.out.println("optimal cost:  " + ((DM) resl.get("f")).to_double());
+    System.out.println("optimal cost:  " + resl.get("f").to_double());
 
     // Retrieve the solution
-    double[] v_opt = ((DM) resl.get("x")).nonzeros();
+    double[] v_opt = resl.get("x").nonzeros();
 
 
     // ----

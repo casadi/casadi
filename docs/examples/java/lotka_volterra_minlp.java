@@ -165,14 +165,14 @@ public class lotka_volterra_minlp {
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = nlp_solver.invoke(Map.of("x0", ca.vertcat(w0), "lbx", lbw, "ubx", ubw,
+    Map<String, DM> sol = nlp_solver.invoke(Map.of("x0", ca.vertcat(w0), "lbx", lbw, "ubx", ubw,
         "lbg", lbg, "ubg", ubg));
 
     System.out.println(nlp_solver.stats());
 
-    DM w1_opt = (DM) sol.get("x");
-    DM lam_w_opt = (DM) sol.get("lam_x");
-    DM lam_g_opt = (DM) sol.get("lam_g");
+    DM w1_opt = sol.get("x");
+    DM lam_w_opt = sol.get("lam_x");
+    DM lam_g_opt = sol.get("lam_g");
     // plot: w1_opt[0::3], w1_opt[1::3] and (step) w1_opt[2::3] versus tgrid
   }
 }

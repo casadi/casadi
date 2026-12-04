@@ -606,6 +606,20 @@ public class FunctionTest extends CasadiTestCase {
     checkarray((DM) res.get(1), ca.power(c, 2));
   }
 
+  /** f(map) returns its outputs typed as the Map they are assigned to, as Python's f(x=...) */
+  @Test
+  public void test_invoke_map_typed() {
+    MX x = MX.sym("x");
+    Function f = new Function("f", List.of(x), List.of(x.times(2)), List.of("x"), List.of("y"));
+    Map<String, DM> r = f.invoke(Map.of("x", 3));
+    checkarray(r.get("y"), new DM(6));
+    Map<String, MX> s = f.invoke(Map.of("x", x));
+    MX y = s.get("y");
+    checkarray(ca.evalf(ca.substitute(y, x, new MX(3))), new DM(6));
+    Map<String, GenericMatrix> g = f.invoke(Map.of("x", 1.5));
+    checkarray((DM) g.get("y"), new DM(3));
+  }
+
   @Test
   public void test_callback_errors() {
     final class MyCallback extends Callback {

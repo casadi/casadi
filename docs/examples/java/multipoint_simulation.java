@@ -53,9 +53,9 @@ public class multipoint_simulation {
     double[] x0 = {0, 0};
 
     // We can simulate the system as follows:
-    Map<String, GenericMatrix> Fk = F.invoke(Map.of("x0", x0, "u", u_val));
-    DM xf = (DM) Fk.get("xf");
-    DM qf = (DM) Fk.get("qf");
+    Map<String, DM> Fk = F.invoke(Map.of("x0", x0, "u", u_val));
+    DM xf = Fk.get("xf");
+    DM qf = Fk.get("qf");
 
     // Let's add the state at the initial time to xf and qf
     xf = ca.horzcat(List.of(new DM(x0), xf));

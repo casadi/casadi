@@ -189,11 +189,11 @@ public class mhe_spring_damper {
     DM[] init_X = new DM[N], init_W = new DM[N - 1];
     for (int j = 0; j < N; j++) init_X[j] = simulated_X.get(new Slice(), j);
     for (int j = 0; j < N - 1; j++) init_W[j] = DM.zeros(Ndisturbances, 1);
-    Map<String, GenericMatrix> res = nlpsol.invoke(Map.of("p", parametersVec(cur_U, cur_Y, ca.vec(cur_S), cur_x0),
+    Map<String, DM> res = nlpsol.invoke(Map.of("p", parametersVec(cur_U, cur_Y, ca.vec(cur_S), cur_x0),
         "x0", shootingVec(init_X, init_W), "lbg", 0, "ubg", 0));
 
     // Get the solution
-    DM solution = (DM) res.get("x");
+    DM solution = res.get("x");
     for (int j = 0; j < N; j++) estimated_X.set(new Slice(), j, solX(solution, j));
     for (int j = 0; j < N - 1; j++) estimated_W.set(new Slice(), j, solW(solution, j));
 
@@ -225,7 +225,7 @@ public class mhe_spring_damper {
       // And now initialize the solver and solve the problem
       res = nlpsol.invoke(Map.of("p", parametersVec(cur_U, cur_Y, ca.vec(cur_S), cur_x0),
           "x0", shootingVec(init_X, init_W), "lbg", 0, "ubg", 0));
-      solution = (DM) res.get("x");
+      solution = res.get("x");
 
       // Now get the state estimate. Note that we are only interested in the last node of the horizon
       estimated_X.set(new Slice(), N - 1 + i, solX(solution, N - 1));

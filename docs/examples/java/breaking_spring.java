@@ -59,10 +59,10 @@ public class breaking_spring {
     for (int i = 40; i < 50; i++) d_traj[i] = 15;
 
     // Simulate the system
-    Map<String, GenericMatrix> res = sim.invoke(Map.of("x0", dae.start(dae.x()), "p", dae.start(dae.p()), "u", d_traj));
+    Map<String, DM> res = sim.invoke(Map.of("x0", dae.start(dae.x()), "p", dae.start(dae.p()), "u", d_traj));
 
     // Visualize the solution
-    DM xf = ((DM) res.get("xf")).T();
+    DM xf = res.get("xf").T();
     // plot: states xf (labels dae.x()) over tgrid, and step plot of the disturbance d_traj (label dae.u().get(0))
   }
 
