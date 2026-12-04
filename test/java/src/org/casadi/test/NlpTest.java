@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CancellationException;
 
 import org.casadi.CasadiMeta;
 import org.casadi.Callback;
@@ -642,18 +643,25 @@ public class NlpTest extends CasadiTestCase {
 
     @Override
     public List<DM> eval(List<DM> argin) {
-      throw new RuntimeException("KeyboardInterrupt");
+      throw new CancellationException("KeyboardInterrupt");
     }
   }
 
+  // Python's KeyboardInterrupt: a CancellationException aborts the solve
   private static final class Raiser extends OptiCallback {
     @Override
     public void call(long i) {
-      throw new RuntimeException("KeyboardInterrupt");
+      throw new CancellationException("KeyboardInterrupt");
     }
   }
 
-  // Python raises KeyboardInterrupt in the callbacks; Java throws a RuntimeException instead
+  private static final class ErrorRaiser extends OptiCallback {
+    @Override
+    public void call(long i) {
+      throw new RuntimeException("error");
+    }
+  }
+
   @Test
   public void test_iteration_interrupt() {
     Interrupt interrupt = new Interrupt("interrupt");
@@ -683,6 +691,9 @@ public class NlpTest extends CasadiTestCase {
       opti.callback_class(r);
       assertThrows(RuntimeException.class, opti::solve, s.toString());
 
+      ErrorRaiser er = new ErrorRaiser();
+      keep.add(er);
+      opti.callback_class(er);
       opts.put("iteration_callback_ignore_errors", false);
       opti.solver(s.name, opts);
       assertThrows(RuntimeException.class, opti::solve, s.toString());
@@ -690,12 +701,40 @@ public class NlpTest extends CasadiTestCase {
       opts.put("iteration_callback_ignore_errors", true);
       opti.solver(s.name, opts);
       opti.solve();
-      // final KeyboardInterrupt-overrides-ignore_errors check: python-only (KeyboardInterrupt semantics)
+
+      // A cancellation is not an error to ignore
+      opti.callback_class(r);
+      assertThrows(RuntimeException.class, opti::solve, s.toString());
     }
     keep.add(interrupt);
   }
 
-  // test_eval_interrupt_stops_ipopt: python-only (KeyboardInterrupt in a Callback is special-cased to abort the solve)
+  @Test
+  public void test_eval_interrupt_stops_ipopt() {
+    Assumptions.assumeTrue(hasNlpsol("ipopt"));
+    // A CancellationException in a Callback must abort the solve, not count as a failed evaluation
+    final class Counter extends Callback {
+      int n = 0;
+
+      Counter() {
+        construct("counter", d("enable_fd", true));
+      }
+
+      @Override
+      public List<DM> eval(List<DM> arg) {
+        n++;
+        if (n >= 3) throw new CancellationException();
+        return List.of(arg.get(0).minus(1).power(2));
+      }
+    }
+    Counter f = new Counter();
+    MX x = MX.sym("x");
+    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(List.of(x)).get(0)),
+        d("print_time", false, "ipopt.print_level", 0, "ipopt.sb", "yes", "ipopt.hessian_approximation", "limited-memory"));
+    solver.call(in("x0", 5));
+    assertEquals("NonIpopt_Exception_Thrown", stat(solver, "return_status"));
+    assertEquals(3, f.n);
+  }
 
   @Test
   public void test_discrete() {
