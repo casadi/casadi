@@ -550,6 +550,12 @@ public static class SwigListDeconstruct {
   %}
 }
 
+// A C# override that is cancelled (throws OperationCanceledException, as
+// CancellationToken.ThrowIfCancellationRequested() does) interrupts casadi, as KeyboardInterrupt in a
+// Python callback: the solve stops instead of counting a failed evaluation, also with
+// iteration_callback_ignore_errors
+%feature("director:cancel") "throw casadi::KeyboardInterruptException();";
+
 // Callback.eval_buffer: arg and res reach the override as lists of ReadOnlyMemory<double> /
 // Memory<double> over casadi's own storage (no copy; Empty for an absent input or output),
 // valid while the call runs: res[0].Span[i] = arg[0].Span[i] * arg[0].Span[i]
