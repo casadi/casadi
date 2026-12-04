@@ -21,19 +21,7 @@
 
 use casadi as ca;
 
-// The OP_* operation codes are only reachable through the raw layer
-fn op(c: fn(Vec<ca::rt::RV>) -> Result<Vec<ca::rt::RV>, ca::rt::Error>) -> i64 {
-    ca::rt::out1(c(vec![]).unwrap())
-}
-
 fn main() {
-    let op_const = op(ca::raw::constant_OP_CONST);
-    let op_input = op(ca::raw::constant_OP_INPUT);
-    let op_output = op(ca::raw::constant_OP_OUTPUT);
-    let op_twice = op(ca::raw::constant_OP_TWICE);
-    let op_add = op(ca::raw::constant_OP_ADD);
-    let op_mul = op(ca::raw::constant_OP_MUL);
-
     // Create a function
     let a = ca::SX::sym("a");
     let b = ca::SX::sym_with("b", 2, None);
@@ -58,28 +46,36 @@ fn main() {
         let o: Vec<usize> = f.instruction_output(k).iter().map(|&e| e as usize).collect();
         let i: Vec<usize> = f.instruction_input(k).iter().map(|&e| e as usize).collect();
 
-        if op == op_const {
-            work[o[0]] = f.instruction_constant(k);
-            println!("work[ {} ] =  {}", o[0], f.instruction_constant(k));
-        } else if op == op_input {
-            work[o[0]] = input_val[i[0]][i[1]];
-            println!("work[ {} ] = input[ {} ][ {} ]             --->  {:?}", o[0], i[0], i[1], work[o[0]]);
-        } else if op == op_output {
-            output_val[o[0]][o[1]] = work[i[0]];
-            println!("output[ {} ][ {} ] = work[ {} ]              --->  {:?}", o[0], o[1], i[0], output_val[o[0]][o[1]]);
-        } else if op == op_twice {
-            work[o[0]] = 2.0 * work[i[0]];
-            println!("work[ {} ] = 2*work[ {} ]                          --->  {:?}", o[0], i[0], work[o[0]]);
-        } else if op == op_add {
-            work[o[0]] = work[i[0]] + work[i[1]];
-            println!("work[ {} ] = work[ {} ] + work[ {} ]         --->  {:?}", o[0], i[0], i[1], work[o[0]]);
-        } else if op == op_mul {
-            work[o[0]] = work[i[0]] * work[i[1]];
-            println!("work[ {} ] = work[ {} ] * work[ {} ]         --->  {:?}", o[0], i[0], i[1], work[o[0]]);
-        } else {
-            let disp_in: Vec<String> = i.iter().map(|a| format!("work[{}]", a)).collect();
-            let debug_str = ca::print_operator(&instr.at(k), &disp_in);
-            panic!("Unknown operation: {} -- {}", op, debug_str);
+        match op {
+            ca::OP_CONST => {
+                work[o[0]] = f.instruction_constant(k);
+                println!("work[ {} ] =  {}", o[0], f.instruction_constant(k));
+            }
+            ca::OP_INPUT => {
+                work[o[0]] = input_val[i[0]][i[1]];
+                println!("work[ {} ] = input[ {} ][ {} ]             --->  {:?}", o[0], i[0], i[1], work[o[0]]);
+            }
+            ca::OP_OUTPUT => {
+                output_val[o[0]][o[1]] = work[i[0]];
+                println!("output[ {} ][ {} ] = work[ {} ]              --->  {:?}", o[0], o[1], i[0], output_val[o[0]][o[1]]);
+            }
+            ca::OP_TWICE => {
+                work[o[0]] = 2.0 * work[i[0]];
+                println!("work[ {} ] = 2*work[ {} ]                          --->  {:?}", o[0], i[0], work[o[0]]);
+            }
+            ca::OP_ADD => {
+                work[o[0]] = work[i[0]] + work[i[1]];
+                println!("work[ {} ] = work[ {} ] + work[ {} ]         --->  {:?}", o[0], i[0], i[1], work[o[0]]);
+            }
+            ca::OP_MUL => {
+                work[o[0]] = work[i[0]] * work[i[1]];
+                println!("work[ {} ] = work[ {} ] * work[ {} ]         --->  {:?}", o[0], i[0], i[1], work[o[0]]);
+            }
+            _ => {
+                let disp_in: Vec<String> = i.iter().map(|a| format!("work[{}]", a)).collect();
+                let debug_str = ca::print_operator(&instr.at(k), &disp_in);
+                panic!("Unknown operation: {} -- {}", op, debug_str);
+            }
         }
     }
 

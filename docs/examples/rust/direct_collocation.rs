@@ -57,7 +57,7 @@ fn main() {
 
     // Get collocation points
     let mut tau_root = vec![0.0];
-    tau_root.extend(ca::collocation_points_with(d as i64, "legendre"));
+    tau_root.extend(ca::collocation_points_with(d, "legendre"));
 
     // Coefficients of the collocation equation
     let mut c = vec![vec![0.0; d + 1]; d + 1];

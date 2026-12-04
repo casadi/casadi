@@ -43,7 +43,7 @@
 
 use casadi as ca;
 use casadi::dict;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 fn main() {
     // Declare variables
@@ -63,7 +63,7 @@ fn main() {
     // Create an integrator
     let dae = dict! {"x" => &x, "z" => &z, "p" => &u, "ode" => &f_x, "alg" => &f_z, "quad" => &f_q};
     // interval length 0.5s
-    let i = ca::integrator_grid_with("I", "idas", &dae, 0.0, 0.5, None);
+    let i = ca::integrator_grid("I", "idas", &dae, 0.0, 0.5);
 
     // All controls
     let uu = ca::MX::sym_with("U", 20, None);
@@ -92,5 +92,5 @@ fn main() {
             "x0" => 0.0,    // Initial guess
         })
         .unwrap();
-    println!("{:?}", sol.into_iter().collect::<BTreeMap<_, _>>());
+    println!("{:?}", sol);
 }

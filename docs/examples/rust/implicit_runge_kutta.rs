@@ -56,7 +56,7 @@ fn main() {
 
     // Choose collocation points
     let mut tau_root = vec![0.0];
-    tau_root.extend(ca::collocation_points_with(d as i64, "legendre"));
+    tau_root.extend(ca::collocation_points_with(d, "legendre"));
 
     // Coefficients of the collocation equation
     let mut c = vec![vec![0.0; d + 1]; d + 1];
@@ -79,12 +79,12 @@ fn main() {
 
         // Evaluate the polynomial at the final time to get the coefficients of the continuity equation
         let lfcn = ca::Function::new("lfcn", vec![&tau], vec![&l]);
-        dd[j] = lfcn.eval::<ca::DM>([1.0]).to_double();
+        dd[j] = lfcn.eval([1.0]);
 
         // Evaluate the time derivative of the polynomial at all collocation points to get the coefficients of the continuity equation
         let tfcn = ca::Function::new("tfcn", vec![&tau], vec![ca::tangent(&l, &tau)]);
         for r in 0..=d {
-            c[j][r] = tfcn.eval::<ca::DM>([tau_root[r]]).to_double();
+            c[j][r] = tfcn.eval([tau_root[r]]);
         }
     }
 
@@ -150,7 +150,7 @@ fn main() {
     );
 
     // Create a convensional integrator for reference
-    let ref_integrator = ca::integrator_grid_with("ref_integrator", "cvodes", &dae, 0.0, tf, None);
+    let ref_integrator = ca::integrator_grid("ref_integrator", "cvodes", &dae, 0.0, tf);
 
     // Test values
     let x0_val = vec![0.0, 1.0, 0.0];

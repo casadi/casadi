@@ -243,7 +243,7 @@ impl ca::CallbackImpl for JacFun {
     // Evaluate numerically
     fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
         let (_a, b, c, d) = split4(&arg[0]);
-        let mut ret = ca::DM::zeros_with(3, 4);
+        let mut ret = ca::DM::new_with(3, 4);
         ret.set_at((0, 2), &d * ca::cos(&c));
         ret.set_at((0, 3), ca::sin(&c) + 2.0 * &d);
         ret.set_at((1, 0), 2.0);
