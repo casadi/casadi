@@ -677,6 +677,17 @@ namespace casadi {
   %}
 }
 
+// An array packs as the vector it is: pack(new long[] {...}) would otherwise be ambiguous between
+// pack(IEnumerable<long>) and pack(DM) (arrays convert to DM implicitly)
+%extend casadi::SerializerBase {
+  %proxycode %{
+  /// <summary>Packs a vector of integers</summary>
+  public void pack(long[] e) => pack((System.Collections.Generic.IEnumerable<long>)e);
+  /// <summary>Packs a vector of doubles</summary>
+  public void pack(double[] e) => pack((System.Collections.Generic.IEnumerable<double>)e);
+  %}
+}
+
 // Generic unpack, as Python's and Java's: the next item, whatever its type
 %extend casadi::DeserializerBase {
   %proxycode %{
