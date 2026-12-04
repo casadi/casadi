@@ -277,8 +277,7 @@ public static class fmu_collocation {
         MX Xdot_j = C[0, j] * Xk;
         for (int r = 0; r < deg; r++) Xdot_j += C[r + 1, j] * Xc[r];
         // Call the DAE right-hand-side function
-        List<MX> oay = ffcn.call([Xc[j], Zc[j], Uk]);
-        MX Ode_j = oay[0], Alg_j = oay[1], Y_j = oay[2];
+        var (Ode_j, Alg_j, Y_j) = ffcn.call(Xc[j], Zc[j], Uk);
         // Append collocation equations
         G.Add(h * Ode_j - Xdot_j);
         // Add algebraic equations
@@ -336,12 +335,9 @@ public static class fmu_collocation {
         ["W"], ["X", "Z", "Y", "U"]);
 
     // Variable bounds, initial guess: Get data structures of correct size
-    List<DM> o0 = from_W.call(new DM[] { 0 });
-    DM X0 = o0[0], Z0 = o0[1], Y0 = o0[2], U0 = o0[3];
-    List<DM> olb = from_W.call(new DM[] { -ca.inf });
-    DM lbX = olb[0], lbZ = olb[1], lbY = olb[2], lbU = olb[3];
-    List<DM> oub = from_W.call(new DM[] { ca.inf });
-    DM ubX = oub[0], ubZ = oub[1], ubY = oub[2], ubU = oub[3];
+    var (X0, Z0, Y0, U0) = from_W.call(0);
+    var (lbX, lbZ, lbY, lbU) = from_W.call(-ca.inf);
+    var (ubX, ubZ, ubY, ubU) = from_W.call(ca.inf);
 
     // Initial guess, bounds for control trajectory
     List<object> Uinit = dae.get(U);
@@ -394,11 +390,7 @@ public static class fmu_collocation {
     DM lbW = to_W.Call(lbX, lbZ, lbY, lbU);
     DM ubW = to_W.Call(ubX, ubZ, ubY, ubU);
     var sol = solver.call(new Dictionary<string, DM> { ["x0"] = W0, ["lbx"] = lbW, ["ubx"] = ubW, ["lbg"] = 0, ["ubg"] = 0 });
-    List<DM> opt = from_W.call(new[] { sol["x"] });
-    double[,] Xopt = opt[0].ToArray();
-    double[,] Zopt = opt[1].ToArray();
-    double[,] Yopt = opt[2].ToArray();
-    double[,] Uopt = opt[3].ToArray();
+    var (Xopt, Zopt, Yopt, Uopt) = from_W.call(sol["x"]);
 
     // Variables to plot
     var plot_vars = new List<string>();

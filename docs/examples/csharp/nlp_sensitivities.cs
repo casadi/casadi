@@ -173,8 +173,7 @@ public static class nlp_sensitivities {
         for (int r = 0; r < d; r++) xp += C[r + 1, j] * Xc[r];
 
         // Append collocation equations
-        List<MX> fq = f.call([Xc[j - 1], Uk]);
-        MX fj = fq[0], qj = fq[1];
+        var (fj, qj) = f.call(Xc[j - 1], Uk);
         g.Add(h * fj - xp);
         lbg.AddRange([0, 0]);
         ubg.AddRange([0, 0]);
