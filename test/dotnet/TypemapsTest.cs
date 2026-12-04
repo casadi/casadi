@@ -726,6 +726,27 @@ public class TypemapsTest : CasadiTestCase {
   }
 
   // test_issue_2625: python-only (numpy mode / ArrayInterface)
+
+  /// <summary>casadi_int is 64 bits: integer sequences and generic integers come back exactly,
+  /// also beyond 2^53 where a double in between would round</summary>
+  public void test_int64_exact() {
+    long big = (1L << 53) + 1, top = long.MaxValue;
+    var s = ca.StringSerializer();
+    s.pack(new long[] { big, top, -top });
+    s.pack(new Dictionary<string, object> { ["v"] = new long[] { big, top }, ["s"] = top });
+    s.pack(top);
+    var d = ca.StringDeserializer(s.encode());
+    assertSeq(new[] { big, top, -top }, (List<long>)d.unpack(), "int vector");
+    var dict = (Dictionary<string, object>)d.unpack();
+    assertSeq(new[] { big, top }, (long[])dict["v"], "int vector in a dict");
+    assertEquals(top, dict["s"], "int in a dict");
+    assertEquals(top, d.unpack(), "int");
+    // Bit masks: the top bit and the low bits survive
+    SX x = SX.sym("x", 3);
+    ulong[] f_in = { 1, 0, (1UL << 4) | (1UL << 63) }, f_out = { 0 };
+    ca.Function("f", new[] { x }, new[] { x[0] * x[2] }).sp_forward(new[] { f_in }, new[] { f_out });
+    assertEquals((1UL << 0) | (1UL << 4) | (1UL << 63), f_out[0], "bit mask");
+  }
 }
 
 }
