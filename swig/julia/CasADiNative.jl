@@ -410,9 +410,10 @@ Base.reshape(x::_Cat, sp::Sparsity) = C.reshape(x, sp)
 _outs(r) = Base.length(r) == 1 ? r[1] : Base.Tuple(r)
 (f::Function)(args::Vararg{Union{Real,DM,SX,MX,AbstractArray}}) = _outs(C.call(f, Any[args...]))
 (f::Function)(d::Dict{String,<:Any}) = C.call(f, Dict{String,Any}(d))
-# f() (no args) is the positional zero-input call, not an empty dict-call
-(f::Function)(; kwargs...) = Base.isempty(kwargs) ? _outs(C.call(f, Any[])) :
+# f() (no args): every input at its default (default_in), the outputs as from a positional call
+(f::Function)(; kwargs...) = Base.isempty(kwargs) ? _outs(_dict_out(f, C.call(f, Dict{String,Any}()))) :
     C.call(f, Dict{String,Any}(Base.string(k) => v for (k, v) in kwargs))
+_dict_out(f, r) = [r[n] for n in C.name_out(f)]
 
 _optdict(opts) = Dict{String,Any}(Base.string(k) => v for (k, v) in opts)
 const codegen = C.CodeGenerator   # short alias; CodeGenerator(name[, opts]) opts-defaulted
