@@ -47,5 +47,6 @@ fn rosenbrock_ipopt() {
     let xopt: Vec<f64> = one(raw::DM_nonzeros(vec![res["x"].to_rv()]));
     assert!((xopt[0] - 1.0).abs() < 1e-6 && (xopt[1] - 1.0).abs() < 1e-6, "{:?}", xopt);
     let stats: HashMap<String, rt::Value> = one(raw::Function_stats(vec![solver.to_rv()]));
-    let _ = stats;
+    assert_eq!(stats["success"], rt::Value::Bool(true));
+    assert_eq!(stats["return_status"].as_str(), Some("Solve_Succeeded"));
 }
