@@ -60,13 +60,48 @@ extern "C" SWIGEXPORT void casadi_julia_logger(jl_value_t* write, jl_value_t* fl
       return !p || jl_is_nothing(p);
     }
 
+    // Dense Matrix{Float64}, as Python's numpy array (a Float64 for a 1x1 with simplify)
     GUESTOBJECT* full(const DM& m, bool simplify) {
-      return 0;
+      SwigJlGcUnsafe enter;
+      if (simplify && m.is_scalar()) return jl_box_float64(m.scalar());
+      jl_value_t *atype = 0, *a = 0;
+      JL_GC_PUSH2(&atype, &a);
+      atype = jl_apply_array_type((jl_value_t*)jl_float64_type, 2);
+      a = (jl_value_t*)jl_alloc_array_2d(atype, m.size1(), m.size2());
+      casadi_densify(m.ptr(), m.sparsity(), swig_jl_array_ptr<double>(a), false);
+      JL_GC_POP();
+      return a;
     }
 
-    // Convert to a sparse matrix
+    // SparseArrays.SparseMatrixCSC{Float64,Int}, as Python's scipy.sparse.csc_matrix; needs
+    // the standard library loaded (loading it here would hand back a value of a newer world)
     GUESTOBJECT* sparse(const DM& m) {
-      return 0;
+      SwigJlGcUnsafe enter;
+      std::vector<casadi_int> colptr = m.sparsity().get_colind(), rowval = m.sparsity().get_row();
+      for (casadi_int& k : colptr) k++;
+      for (casadi_int& k : rowval) k++;
+      jl_value_t** v;
+      JL_GC_PUSHARGS(v, 7);
+      v[0] = jl_eval_string("Base.get(Base.loaded_modules, Base.PkgId(Base.UUID("
+        "\"2f01184e-e22b-5df5-ae63-d93ebab69eaf\"), \"SparseArrays\"), nothing)");
+      if (v[0] && jl_is_module(v[0])) {
+        v[1] = jl_box_int64(m.size1());
+        v[2] = jl_box_int64(m.size2());
+        v[3] = swig::from(colptr);
+        v[4] = swig::from(rowval);
+        v[5] = swig::from(m.nonzeros());
+        jl_value_t* csc = (jl_value_t*)jl_get_function((jl_module_t*)v[0], "SparseMatrixCSC");
+        if (csc && v[3] && v[4] && v[5]) v[6] = jl_call(csc, v + 1, 5);
+      }
+      jl_value_t* r = v[6];
+      std::string msg = "returns a SparseArrays.SparseMatrixCSC: load SparseArrays first (using SparseArrays)";
+      if (!r && jl_exception_occurred()) {
+        msg = jl_typeof_str(jl_exception_occurred());
+        jl_exception_clear();
+      }
+      JL_GC_POP();
+      if (!r) throw CasadiException("sparse: " + msg);
+      return r;
     }
   } // namespace casadi
 
