@@ -448,8 +448,53 @@ public class FunctionTest : CasadiTestCase {
     checkarray(f.Call(5), 25);
   }
 
+  // eval_buffer: the nonzeros of the inputs and outputs, column-major, as memory views (no copies)
+  class SquareBufferCallback : Callback {
+    public SquareBufferCallback(string name) { construct(name); }
+    public override bool has_eval_buffer() => true;
+    public override long eval_buffer(IReadOnlyList<ReadOnlyMemory<double>> arg, IReadOnlyList<Memory<double>> res) {
+      ReadOnlySpan<double> a = arg[0].Span;
+      Span<double> r = res[0].Span;
+      for (int i = 0; i < a.Length; i++) r[i] = a[i] * a[i];
+      return 0;
+    }
+  }
+
+  class MatrixBufferCallback : Callback {
+    public MatrixBufferCallback(string name) { construct(name); }
+    public override bool has_eval_buffer() => true;
+    public override long get_n_in() => 3;
+    public override long get_n_out() => 2;
+    public override Sparsity get_sparsity_in(long i) => i == 0 ? Sparsity.dense(1, 1) : i == 1 ? Sparsity.dense(3, 1) : Sparsity.dense(3, 3);
+    public override Sparsity get_sparsity_out(long i) => i == 0 ? Sparsity.dense(3, 1) : Sparsity.dense(3, 3);
+    public override long eval_buffer(IReadOnlyList<ReadOnlyMemory<double>> arg, IReadOnlyList<Memory<double>> res) {
+      // column-major, as np.frombuffer(..).reshape(order='F')
+      ReadOnlySpan<double> a = arg[0].Span, b = arg[1].Span, c = arg[2].Span;
+      Span<double> r0 = res[0].Span, r1 = res[1].Span;
+      Check.Equal(9, c.Length, "nonzeros of input 2");
+      for (int i = 0; i < 3; i++) {
+        double v = 0;
+        for (int j = 0; j < 3; j++) v += a[0] * c[i + 3 * j] * b[j];
+        r0[i] = v;
+      }
+      for (int k = 0; k < 9; k++) r1[k] = c[k] * c[k];
+      return 0;
+    }
+  }
+
   public void test_callback_buffer() {
-    Check.Skip("BINDING GAP: Callback.eval_buffer (FunctionBuffer) has no C# equivalent");
+    var foo = new SquareBufferCallback("my_f");
+    MX x = MX.sym("x");
+    MX y = foo.Call(x);
+    var f = ca.Function("f", new[] { x }, new[] { y });
+    checkarray(f.Call(5), 25);
+
+    var foo2 = new MatrixBufferCallback("my_f");
+    DM a = 3, b = ca.DM(new double[] { 1, 2, 3 }), c = ca.DM(new double[,] { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } });
+    var (r0, r1) = foo2.call(a, b, c);
+    checkarray(r0, ca.mtimes(a * c, b));
+    checkarray(r1, ca.power(c, 2));
+    GC.KeepAlive(foo);
   }
 
   class ThrowingCallback : Callback {

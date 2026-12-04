@@ -8,6 +8,8 @@
     <AssemblyName>CasADi</AssemblyName>
     <RootNamespace>CasADi</RootNamespace>
     <Nullable>disable</Nullable>
+    <!-- Callback.eval_buffer hands out Memory<double> over casadi storage (SWIG runtime, unsafe code) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
