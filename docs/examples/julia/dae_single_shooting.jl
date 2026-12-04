@@ -23,7 +23,7 @@
 #                      0 == x1^2 + z - 1
 #                x0(0)==0, x1(0)==1, x0(10)==0, x1(10)==0, -0.75 <= u <= 1
 #
-# "collocation" stands in for the python "idas" integrator (no sundials here).
+# The python original's ipopt option linear_solver='ma27' (HSL) is dropped.
 import CasADiNative as ca
 
 # Declare variables
@@ -42,15 +42,15 @@ f_q = x[1]^2 + x[2]^2 + u^2
 
 # Create an integrator (interval length 0.5s)
 dae = Dict("x" => x, "z" => z, "p" => u, "ode" => f_x, "alg" => f_z, "quad" => f_q)
-I = ca.integrator("I", "collocation", dae, 0.0, 0.5)
+I = ca.integrator("I", "idas", dae, 0, 0.5)
 
 # All controls
 U = ca.MX.sym("U", 20)
 
 function main()
     # Construct graph of integrator calls
-    X = ca.MX(ca.DM([0.0, 1.0]))
-    J = ca.MX(ca.DM(0.0))
+    X = [0, 1]
+    J = 0
     for k in 1:20
         Ik = I(x0 = X, p = U[k])
         X = Ik["xf"]

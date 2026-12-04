@@ -17,7 +17,7 @@
 #     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #
 # Direct multiple shooting for the same DAE optimal control problem as
-# dae_single_shooting. "collocation" stands in for the python "idas" integrator.
+# dae_single_shooting. The python original's ipopt option linear_solver='ma27' (HSL) is dropped.
 import CasADiNative as ca
 
 # Declare variables
@@ -38,7 +38,7 @@ f_q = x0^2 + x1^2 + u^2
 
 # Create an integrator (interval length 0.5s)
 dae = Dict("x" => x, "z" => z, "p" => u, "ode" => f_x, "alg" => f_z, "quad" => f_q)
-I = ca.integrator("I", "collocation", dae, 0.0, 0.5)
+I = ca.integrator("I", "idas", dae, 0, 0.5)
 
 # Number of intervals
 nk = 20
@@ -49,7 +49,7 @@ function main()
     lbw = Float64[]       # Lower bounds on w
     ubw = Float64[]       # Upper bounds on w
     G = ca.MX[]              # Constraints
-    J = ca.MX(ca.DM(0.0))   # Cost function
+    J = 0   # Cost function
 
     # Initial conditions
     Xk = ca.MX.sym("X0", 2)

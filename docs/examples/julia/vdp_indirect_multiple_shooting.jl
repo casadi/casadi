@@ -16,15 +16,14 @@
 #     OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 #     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #
+#
 # Indirect (Pontryagin) method for the Van der Pol OCP: form the Hamiltonian,
 # eliminate the control by its analytic minimizer, integrate the augmented
-# state/costate DAE, and solve the two-point boundary value problem with a
-# multiple-shooting rootfinder (nlpsol/ipopt). "rk" stands in for "cvodes".
+# state/costate ODE with cvodes, and solve the two-point boundary value problem
+# with a multiple-shooting rootfinder (nlpsol/ipopt, or newton/kinsol).
 import CasADiNative as ca
 
-grad(e, a) = ca.gradient(e, a)
-
-# Declare variables (use a simple, efficient DAG)
+# Declare variables (use simple, efficiently evaluated expressions)
 x0 = ca.SX.sym("x0"); x1 = ca.SX.sym("x1")
 x = [x0; x1]
 
@@ -32,7 +31,7 @@ x = [x0; x1]
 u = ca.SX.sym("u")
 
 # ODE right hand side
-xdot = [((1 - x1 * x1) * x0 - x1 + u); x0]
+xdot = [(1 - x1 * x1) * x0 - x1 + u; x0]
 
 # Lagrangian
 L = x0 * x0 + x1 * x1 + u * u
@@ -40,87 +39,102 @@ L = x0 * x0 + x1 * x1 + u * u
 # Costate
 lam = ca.SX.sym("lam", 2)
 
-# Hamiltonian
+# Hamiltonian function
 H = ca.dot(lam, xdot) + L
 
 # Costate equations
-ldot = -grad(H, x)
+ldot = -ca.gradient(H, x)
 
+## The control must minimize the Hamiltonian, which is:
 println("Hamiltonian: ", H)
 
-# H is convex quadratic in u: H = u*u + p*u + q; extract p
-p = grad(H, u)                     # gives 2*u + p
-p = ca.substitute(p, u, ca.SX(0.0))  # replace u with zero: gives p
+# H is of a convex quadratic form in u: H = u*u + p*u + q, let's get the coefficient p
+p = ca.gradient(H, u)     # this gives us 2*u + p
+p = ca.substitute(p, u, 0) # replace u with zero: gives us p
 
-# Unconstrained minimizer u = -p/2, clipped to [-0.75, 1.0]
-u_opt = -0.5 * p
-u_opt = ca.fmin(u_opt, ca.SX(1.0))
-u_opt = ca.fmax(u_opt, ca.SX(-0.75))
+# H's unconstrained minimizer is: u = -p/2
+u_opt = -p / 2
+
+# We must constrain u to the interval [-0.75, 1.0], convexity of H ensures that the optimum is obtain at the bound when u_opt is outside the interval
+u_opt = ca.fmin(u_opt, 1.0)
+u_opt = ca.fmax(u_opt, -0.75)
 println("optimal control: ", u_opt)
 
-# Augment f with ldot and substitute the optimal control
+# Augment f with lam_dot and substitute in the value for the optimal control
 f = [xdot; ldot]
 f = ca.substitute(f, u, u_opt)
 
-# Function for the optimal control given the augmented state
-xlam = [x; lam]
-u_fcn = ca.Function("ufcn", [xlam], [u_opt])
+# Function for obtaining the optimal control from the augmented state
+u_fcn = ca.Function("ufcn", [[x; lam]], [u_opt])
 
-# DAE for the augmented dynamics
-dae = Dict("x" => xlam, "ode" => f)
+# Formulate the DAE
+dae = Dict("x" => [x; lam], "ode" => f)
 
-nX = 4              # augmented state dimension
-tf = 10.0           # end time
-num_nodes = 20      # shooting nodes
+# Augmented DAE state dimension
+nX = 4
 
-# Integrator over one shooting interval
-I = ca.integrator("I", "rk", dae, 0.0, tf / num_nodes,
-                Dict("number_of_finite_elements" => 50))
+# End time
+tf = 10.0
 
-function main()
-    # States at each shooting node (4 x (num_nodes+1))
-    X = ca.MX.sym("X", nX, num_nodes + 1)
+# Number of shooting nodes
+num_nodes = 20
 
-    # Formulate the root finding problem
-    G = ca.MX[]
-    push!(G, X[1:2, 1] - ca.MX(ca.DM([0.0, 1.0])))   # states fixed, costates free at t=0
-    for k in 1:num_nodes
-        XF = I(x0 = X[:, k])["xf"]
-        push!(G, XF - X[:, k + 1])
-    end
-    push!(G, X[3:4, num_nodes + 1] - ca.MX(ca.DM([0.0, 0.0])))  # costates fixed at t=tf
+# Create an integrator (CVodes)
+iopts = Dict("abstol" => 1e-8, # abs. tolerance
+             "reltol" => 1e-8) # rel. tolerance
+I = ca.integrator("I", "cvodes", dae, 0, tf / num_nodes, iopts)
 
-    # Root-finding problem (vectorize X), solved as an NLP feasibility problem
-    rfp = ca.Function("rfp", [ca.vec(X)], [vcat(G...)])
-    solver = ca.rootfinder("solver", "nlpsol", rfp, Dict(
-        "nlpsol" => "ipopt",
-        "nlpsol_options" => Dict{String,Any}(
-            "ipopt.hessian_approximation" => "limited-memory",
-            "ipopt.print_level" => 0, "print_time" => false)))
+# Variables in the root finding problem
+X = ca.MX.sym("X", nX, num_nodes + 1)
 
-    # Solve
-    X_sol = solver(ca.zeros(ca.DM, nX * (num_nodes + 1), 1))
-    println("-----")
-    println("node-state solution (4 x ", num_nodes + 1, "):")
-    println("X_sol = ", X_sol)
+# Formulate the root finding problem
+G = ca.MX[]
+push!(G, X[1:2, 1] - [0, 1]) # states fixed, costates free at initial time
+for k in 1:num_nodes
+    XF = I(x0 = X[:, k])["xf"]
+    push!(G, XF - X[:, k + 1])
+end
+push!(G, X[3:4, num_nodes + 1] - [0, 0]) # costates fixed, states free at final time
 
-    # Re-integrate each shooting interval to recover the trajectories. A single
-    # 10s re-integration would blow up on the unstable costate ODE.
-    per = 5      # sub-samples per shooting interval
-    tgrid_node = collect(range(0, tf / num_nodes, length = per + 1))
-    vis = ca.integrator("vis", "rk", dae, 0.0, tgrid_node[2:end],
-                     Dict("number_of_finite_elements" => 20))
-    segs = ca.DM[]
-    for k in 0:num_nodes - 1
-        xk = X_sol[k * nX + 1:(k + 1) * nX]
-        push!(segs, vis(x0 = xk)["xf"])
-    end
-    sol = hcat(segs...)                                     # 4 x (num_nodes*per)
-    u_traj = u_fcn(sol)                                  # columnwise control
+# Terminal constraints: lam = 0
+rfp = Dict("x" => ca.vec(X), "g" => vcat(G...))
 
-    println("x trajectory = ", sol[1, :])
-    println("y trajectory = ", sol[2, :])
-    println("u trajectory = ", u_traj)
+# Select a solver for the root-finding problem
+Solver = "nlpsol"
+#Solver = "newton"
+#Solver = "kinsol"
+
+# Solver options
+opts = Dict{String,Any}()
+if Solver == "nlpsol"
+    opts["nlpsol"] = "ipopt"
+    opts["nlpsol_options"] = Dict("ipopt.hessian_approximation" => "limited-memory")
+elseif Solver == "newton"
+    opts["linear_solver"] = "csparse"
+elseif Solver == "kinsol"
+    opts["linear_solver_type"] = "user_defined"
+    opts["linear_solver"] = "csparse"
+    opts["max_iter"] = 1000
 end
 
-main()
+# Allocate a solver
+solver = ca.rootfinder("solver", Solver, rfp, opts)
+
+# Solve the problem
+X_sol = solver(x0 = 0)["x"]
+
+# Time grid for visualization
+tgrid = range(0, tf, length = 100)
+
+# Simulator to get optimal state and control trajectories
+simulator = ca.integrator("simulator", "cvodes", dae, 0, tgrid)
+
+# Simulate to get the trajectories
+sol = simulator(x0 = X_sol[1:4])["xf"]
+
+# Calculate the optimal control
+u_opt = u_fcn(sol)
+
+println("x trajectory = ", sol[1, :])
+println("y trajectory = ", sol[2, :])
+println("u trajectory = ", u_opt)
