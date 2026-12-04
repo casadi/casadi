@@ -53,8 +53,8 @@ public static class accessing_sx_algorithm {
 
       // Get the atomic operation
       long op = f.instruction_id(k);
-      int[] o = f.instruction_output(k).Select(e => (int)e).ToArray();
-      int[] i = f.instruction_input(k).Select(e => (int)e).ToArray();
+      List<long> o = f.instruction_output(k);
+      List<long> i = f.instruction_input(k);
 
       if (op == ca.OP_CONST) {
         work[o[0]] = f.instruction_constant(k);
@@ -85,7 +85,7 @@ public static class accessing_sx_algorithm {
 
     print("------");
     print($"Evaluated {f}");
-    print("Expected: ", $"[{string.Join(", ", f.call(new DM[] { input_val[0], input_val[1] }))}]");
+    print("Expected: ", $"[{string.Join(", ", f.call(input_val[0], input_val[1]))}]");
     print("Got:      ", $"[{string.Join(", ", output_val.Select(r => $"[{string.Join(", ", r)}]"))}]");
   }
 }

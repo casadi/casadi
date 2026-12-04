@@ -164,9 +164,9 @@ public class CoreCallbackTest {
     }
     public override long get_n_in() => 1;
     public override long get_n_out() => 1;
-    public override List<DM> eval(IEnumerable<DM> arg) {
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
       Calls++;
-      DM x = arg.First();
+      DM x = arg[0];
       return new List<DM> { x * x };
     }
   }
@@ -185,7 +185,7 @@ public class CoreCallbackTest {
 
   class Thrower : Callback {
     public Thrower() { construct("thrower", new Dictionary<string, object>()); }
-    public override List<DM> eval(IEnumerable<DM> arg) => throw new InvalidOperationException("boom");
+    public override List<DM> eval(IReadOnlyList<DM> arg) => throw new InvalidOperationException("boom");
   }
 
   public void ExceptionInOverride() {

@@ -92,7 +92,22 @@ extern "C" SWIGEXPORT void casadi_dotnet_logger(casadi::dotnet_write_t write, ca
   if(!($result = swig::from< casadi::DM >($1))) SWIG_exception_fail(SWIG_TypeError,"Failed to convert output to type 'DM'.");
 }
 
-// The free functions live in the module class (static class ca): using static CasADi.ca;
+// Factories of the array constructors, next to the generated ones of the C++ constructors (in the base
+// class of ca, so that using static CasADi.ca leaves DM.zeros and SX.sym alone):
+// ca.DM([1, 2, 3]) is a column, ca.DM([[1, 2], [3, 4]]) a matrix from its rows
+%insert("dotnetfactories") %{
+  public static DM DM(double[] x) => new DM(x);
+  public static DM DM(double[][] rows) => new DM(rows);
+  public static DM DM(double[,] x) => new DM(x);
+  public static SX SX(double[] x) => new SX(x);
+  public static SX SX(double[][] rows) => new SX(rows);
+  public static SX SX(double[,] x) => new SX(x);
+  public static MX MX(double[] x) => new MX(x);
+  public static MX MX(double[][] rows) => new MX(rows);
+  public static MX MX(double[,] x) => new MX(x);
+%}
+
+// The free functions live in the module class ca: using static CasADi.ca; then sin(x), vertcat(a, b)
 %insert("dotnetmodule") %{
   public const double inf = double.PositiveInfinity;
   public const double nan = double.NaN;
@@ -103,18 +118,6 @@ extern "C" SWIGEXPORT void casadi_dotnet_logger(casadi::dotnet_write_t write, ca
   public static DM pow(DM x, DM n) => power(x, n);
   public static SX pow(SX x, SX n) => power(x, n);
   public static MX pow(MX x, MX n) => power(x, n);
-
-  // Factories of the array constructors, as the generated ones of the C++ constructors:
-  // DM([1, 2, 3]) is a column, DM([[1, 2], [3, 4]]) a matrix from its rows
-  public static DM DM(double[] x) => new DM(x);
-  public static DM DM(double[][] rows) => new DM(rows);
-  public static DM DM(double[,] x) => new DM(x);
-  public static SX SX(double[] x) => new SX(x);
-  public static SX SX(double[][] rows) => new SX(rows);
-  public static SX SX(double[,] x) => new SX(x);
-  public static MX MX(double[] x) => new MX(x);
-  public static MX MX(double[][] rows) => new MX(rows);
-  public static MX MX(double[,] x) => new MX(x);
 
   // Python's names
   public static double fabs(double x) => System.Math.Abs(x);
@@ -544,6 +547,144 @@ public static class SwigListDeconstruct {
   }
   /// <summary>Clear all constraints (the objective, variables, parameters and values are kept)</summary>
   public void subject_to() => swig_subject_to();
+  %}
+}
+
+// A C# override that is cancelled (throws OperationCanceledException, as
+// CancellationToken.ThrowIfCancellationRequested() does) interrupts casadi, as KeyboardInterrupt in a
+// Python callback: the solve stops instead of counting a failed evaluation, also with
+// iteration_callback_ignore_errors
+%feature("director:cancel") "throw casadi::KeyboardInterruptException();";
+
+// Callback.eval_buffer: arg and res reach the override as lists of ReadOnlyMemory<double> /
+// Memory<double> over casadi's own storage (no copy; Empty for an absent input or output),
+// valid while the call runs: res[0].Span[i] = arg[0].Span[i] * arg[0].Span[i]
+%{
+namespace casadi {
+  SwigRV* dotnet_buffers(double** p, const std::vector<casadi_int>& sz) {
+    SwigRV* r = SWIG_Dotnet_NewList(sz.size());
+    for (size_t i = 0; i < sz.size(); ++i) r->items[i] = SWIG_Dotnet_NewF64Buffer(p[i], sz[i]);
+    return r;
+  }
+  // Pointers and lengths of a list of buffers (as received from casadi) or nulls
+  bool dotnet_from_buffers(SwigRV* l, std::vector<double*>& p, std::vector<casadi_int>& sz) {
+    if (!l || l->kind != SWIG_RV_LIST) return false;
+    p.assign(l->items.size(), 0);
+    sz.assign(l->items.size(), 0);
+    for (size_t i = 0; i < l->items.size(); ++i) {
+      SwigRV* e = l->items[i];
+      if (!e || e->kind == SWIG_RV_NIL) continue;
+      if (e->kind != SWIG_RV_BUF) return false;
+      p[i] = static_cast<double*>(e->ptr);
+      sz[i] = static_cast<casadi_int>(e->rows);
+    }
+    return true;
+  }
+} // namespace casadi
+%}
+%define %dotnet_buffers(PTR, SIZES, CSTYPE)
+%typemap(cstype) (PTR, SIZES) CSTYPE
+%typemap(directorin, noblock=1) (PTR, SIZES) {
+  $input = casadi::dotnet_buffers(const_cast<double**>($1), $2);
+}
+%typemap(in, noblock=1) (PTR, SIZES) (std::vector<double*> p, std::vector<casadi_int> sz) {
+  if (!casadi::dotnet_from_buffers($input, p, sz)) SWIG_exception_fail(SWIG_TypeError, "Expected a list of buffers received from casadi");
+  $1 = ($1_ltype)casadi::get_ptr(p);
+  $2 = &sz;
+}
+%enddef
+%dotnet_buffers(const double** arg, const std::vector<casadi_int>& sizes_arg, "System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<double>>")
+%dotnet_buffers(double** res, const std::vector<casadi_int>& sizes_res, "System.Collections.Generic.IReadOnlyList<System.Memory<double>>")
+
+// Bit-vector dependency propagation (C++'s f(arg, res) and f.rev(arg, res) on bvec_t): each bit of
+// a ulong is one direction, 64 at once; f.sp_forward(arg, res) and f.sp_reverse(arg, res) work on
+// one ulong[] per input/output (null: not propagated), in place as in C++
+%feature("dotnet:internal") casadi::Function::swig_sp_forward;
+%feature("dotnet:internal") casadi::Function::swig_sp_reverse;
+%extend casadi::Function {
+  std::vector< std::vector<casadi_int> > swig_sp_forward(const std::vector< std::vector<casadi_int> >& arg) const {
+    casadi_assert(arg.size()==$self->n_in(), "sp_forward: expected " + casadi::str($self->n_in()) + " inputs, got " + casadi::str(arg.size()));
+    std::vector< std::vector<casadi::bvec_t> > a(arg.size()), r($self->n_out());
+    std::vector<const casadi::bvec_t*> ap(arg.size(), 0);
+    std::vector<casadi::bvec_t*> rp(r.size(), 0);
+    for (casadi_int i=0; i<$self->n_in(); ++i) {
+      if (arg[i].empty() && $self->nnz_in(i)>0) continue;
+      casadi_assert(arg[i].size()==$self->nnz_in(i), "sp_forward: input " + casadi::str(i) + " has "
+        + casadi::str($self->nnz_in(i)) + " nonzeros, got " + casadi::str(arg[i].size()) + " seeds");
+      a[i].assign(arg[i].begin(), arg[i].end());
+      ap[i] = casadi::get_ptr(a[i]);
+    }
+    for (casadi_int i=0; i<$self->n_out(); ++i) {
+      r[i].assign($self->nnz_out(i), 0);
+      rp[i] = casadi::get_ptr(r[i]);
+    }
+    (*$self)(ap, rp);
+    std::vector< std::vector<casadi_int> > ret(r.size());
+    for (size_t i=0; i<r.size(); ++i) ret[i].assign(r[i].begin(), r[i].end());
+    return ret;
+  }
+  std::vector< std::vector<casadi_int> > swig_sp_reverse(const std::vector< std::vector<casadi_int> >& arg,
+                                                         const std::vector< std::vector<casadi_int> >& res) const {
+    casadi_assert(arg.size()==$self->n_in(), "sp_reverse: expected " + casadi::str($self->n_in()) + " inputs, got " + casadi::str(arg.size()));
+    casadi_assert(res.size()==$self->n_out(), "sp_reverse: expected " + casadi::str($self->n_out()) + " outputs, got " + casadi::str(res.size()));
+    std::vector< std::vector<casadi::bvec_t> > a(arg.size()), r(res.size());
+    std::vector<casadi::bvec_t*> ap(arg.size(), 0), rp(res.size(), 0);
+    for (casadi_int i=0; i<$self->n_in(); ++i) {
+      if (arg[i].empty() && $self->nnz_in(i)>0) continue;
+      casadi_assert(arg[i].size()==$self->nnz_in(i), "sp_reverse: input " + casadi::str(i) + " has "
+        + casadi::str($self->nnz_in(i)) + " nonzeros, got " + casadi::str(arg[i].size()) + " seeds");
+      a[i].assign(arg[i].begin(), arg[i].end());
+      ap[i] = casadi::get_ptr(a[i]);
+    }
+    for (casadi_int i=0; i<$self->n_out(); ++i) {
+      if (res[i].empty() && $self->nnz_out(i)>0) continue;
+      casadi_assert(res[i].size()==$self->nnz_out(i), "sp_reverse: output " + casadi::str(i) + " has "
+        + casadi::str($self->nnz_out(i)) + " nonzeros, got " + casadi::str(res[i].size()) + " seeds");
+      r[i].assign(res[i].begin(), res[i].end());
+      rp[i] = casadi::get_ptr(r[i]);
+    }
+    casadi_assert($self->rev(ap, rp)==0, "sp_reverse: propagation failed");
+    // the inputs, then the outputs (cleared by the propagation)
+    std::vector< std::vector<casadi_int> > ret(a.size() + r.size());
+    for (size_t i=0; i<a.size(); ++i) ret[i].assign(a[i].begin(), a[i].end());
+    for (size_t i=0; i<r.size(); ++i) ret[a.size()+i].assign(r[i].begin(), r[i].end());
+    return ret;
+  }
+  %proxycode %{
+  static System.Collections.Generic.List<long[]> SwigSeeds(System.Collections.Generic.IReadOnlyList<ulong[]> x) {
+    var r = new System.Collections.Generic.List<long[]>();
+    foreach (ulong[] a in x) r.Add(a == null ? new long[0] : System.Array.ConvertAll(a, v => unchecked((long)v)));
+    return r;
+  }
+  static void SwigSeedsBack(System.Collections.Generic.List<long> from, ulong[] to) {
+    if (to == null) return;
+    for (int k = 0; k < to.Length; ++k) to[k] = unchecked((ulong)from[k]);
+  }
+  /// <summary>Forward dependency propagation, as C++'s f(arg, res) on bvec_t: res[i][k] gets the
+  /// bits of all input seeds output nonzero k depends on (64 directions per ulong); one array per
+  /// input/output, holding its nonzeros (null: none)</summary>
+  public void sp_forward(System.Collections.Generic.IReadOnlyList<ulong[]> arg, System.Collections.Generic.IReadOnlyList<ulong[]> res) {
+    var r = swig_sp_forward(SwigSeeds(arg));
+    for (int i = 0; i < r.Count && i < res.Count; ++i) SwigSeedsBack(r[i], res[i]);
+  }
+  /// <summary>Reverse dependency propagation, as C++'s f.rev(arg, res) on bvec_t: the bits of
+  /// res[i][k] are added to the inputs it depends on, and res is cleared</summary>
+  public void sp_reverse(System.Collections.Generic.IReadOnlyList<ulong[]> arg, System.Collections.Generic.IReadOnlyList<ulong[]> res) {
+    var r = swig_sp_reverse(SwigSeeds(arg), SwigSeeds(res));
+    for (int i = 0; i < arg.Count; ++i) SwigSeedsBack(r[i], arg[i]);
+    for (int i = 0; i < res.Count; ++i) SwigSeedsBack(r[arg.Count + i], res[i]);
+  }
+  %}
+}
+
+// An array packs as the vector it is: pack(new long[] {...}) would otherwise be ambiguous between
+// pack(IEnumerable<long>) and pack(DM) (arrays convert to DM implicitly)
+%extend casadi::SerializerBase {
+  %proxycode %{
+  /// <summary>Packs a vector of integers</summary>
+  public void pack(long[] e) => pack((System.Collections.Generic.IEnumerable<long>)e);
+  /// <summary>Packs a vector of doubles</summary>
+  public void pack(double[] e) => pack((System.Collections.Generic.IEnumerable<double>)e);
   %}
 }
 

@@ -437,7 +437,7 @@ public class FunctionTest : CasadiTestCase {
 
   class SquareCallback : Callback {
     public SquareCallback(string name, IDictionary<string, object> opts) { construct(name, opts); }
-    public override List<DM> eval(IEnumerable<DM> argin) => new List<DM> { ca.pow(argin.First(), 2.0) };
+    public override List<DM> eval(IReadOnlyList<DM> argin) => new List<DM> { ca.pow(argin[0], 2.0) };
   }
 
   public void test_callback() {
@@ -448,13 +448,79 @@ public class FunctionTest : CasadiTestCase {
     checkarray(f.Call(5), 25);
   }
 
+  // Bit-vector dependency propagation, as docs/examples/cplusplus/propagating_sparsity.cpp
+  public void test_sp_forward_reverse() {
+    SX xs = SX.sym("x", 3);
+    MX xm = MX.sym("x", 3);
+    foreach (Function f in new[] { ca.Function("f", new[] { xs }, new[] { xs[0] * xs[0] + xs[2] + 3 }),
+                                   ca.Function("f", new[] { xm }, new[] { xm[0] * xm[0] + xm[2] + 3 }) }) {
+      assertTrue(f.has_spfwd() && f.has_sprev());
+      ulong[] f_in = { 1UL << 0, 1UL << 2, (1UL << 4) | (1UL << 63) }, f_out = { 0 };
+      f.sp_forward(new[] { f_in }, new[] { f_out });
+      assertEquals((1UL << 0) | (1UL << 4) | (1UL << 63), f_out[0], "forward");
+      f_out[0] = (1UL << 5) | (1UL << 6);
+      f_in = new ulong[3];
+      f.sp_reverse(new[] { f_in }, new[] { f_out });
+      assertEquals((1UL << 5) | (1UL << 6), f_in[0], "reverse 0");
+      assertEquals(0UL, f_in[1], "reverse 1");
+      assertEquals((1UL << 5) | (1UL << 6), f_in[2], "reverse 2");
+      assertEquals(0UL, f_out[0], "reverse clears the output seeds");
+    }
+    assertInException("input 0 has 3 nonzeros, got 2 seeds", () => ca.Function("g", new[] { xs }, new[] { xs }).sp_forward(new[] { new ulong[2] }, new[] { new ulong[3] }));
+  }
+
+  // eval_buffer: the nonzeros of the inputs and outputs, column-major, as memory views (no copies)
+  class SquareBufferCallback : Callback {
+    public SquareBufferCallback(string name) { construct(name); }
+    public override bool has_eval_buffer() => true;
+    public override long eval_buffer(IReadOnlyList<ReadOnlyMemory<double>> arg, IReadOnlyList<Memory<double>> res) {
+      ReadOnlySpan<double> a = arg[0].Span;
+      Span<double> r = res[0].Span;
+      for (int i = 0; i < a.Length; i++) r[i] = a[i] * a[i];
+      return 0;
+    }
+  }
+
+  class MatrixBufferCallback : Callback {
+    public MatrixBufferCallback(string name) { construct(name); }
+    public override bool has_eval_buffer() => true;
+    public override long get_n_in() => 3;
+    public override long get_n_out() => 2;
+    public override Sparsity get_sparsity_in(long i) => i == 0 ? Sparsity.dense(1, 1) : i == 1 ? Sparsity.dense(3, 1) : Sparsity.dense(3, 3);
+    public override Sparsity get_sparsity_out(long i) => i == 0 ? Sparsity.dense(3, 1) : Sparsity.dense(3, 3);
+    public override long eval_buffer(IReadOnlyList<ReadOnlyMemory<double>> arg, IReadOnlyList<Memory<double>> res) {
+      // column-major, as np.frombuffer(..).reshape(order='F')
+      ReadOnlySpan<double> a = arg[0].Span, b = arg[1].Span, c = arg[2].Span;
+      Span<double> r0 = res[0].Span, r1 = res[1].Span;
+      Check.Equal(9, c.Length, "nonzeros of input 2");
+      for (int i = 0; i < 3; i++) {
+        double v = 0;
+        for (int j = 0; j < 3; j++) v += a[0] * c[i + 3 * j] * b[j];
+        r0[i] = v;
+      }
+      for (int k = 0; k < 9; k++) r1[k] = c[k] * c[k];
+      return 0;
+    }
+  }
+
   public void test_callback_buffer() {
-    Check.Skip("BINDING GAP: Callback.eval_buffer (FunctionBuffer) has no C# equivalent");
+    var foo = new SquareBufferCallback("my_f");
+    MX x = MX.sym("x");
+    MX y = foo.Call(x);
+    var f = ca.Function("f", new[] { x }, new[] { y });
+    checkarray(f.Call(5), 25);
+
+    var foo2 = new MatrixBufferCallback("my_f");
+    DM a = 3, b = ca.DM(new double[] { 1, 2, 3 }), c = ca.DM(new double[,] { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } });
+    var (r0, r1) = foo2.call(a, b, c);
+    checkarray(r0, ca.mtimes(a * c, b));
+    checkarray(r1, ca.power(c, 2));
+    GC.KeepAlive(foo);
   }
 
   class ThrowingCallback : Callback {
     public ThrowingCallback(string name) { construct(name, new Dictionary<string, object>()); }
-    public override List<DM> eval(IEnumerable<DM> argin) => throw new Exception("foobar");
+    public override List<DM> eval(IReadOnlyList<DM> argin) => throw new Exception("foobar");
   }
 
   public void test_callback_errors() {
@@ -462,11 +528,8 @@ public class FunctionTest : CasadiTestCase {
     MX x = MX.sym("x");
     MX y = foo.Call(x);
     var f = ca.Function("f", new[] { x }, new[] { y });
-    try {
-      f.Call(3);
-    } catch (Exception e) when (!(e is AssertFailed)) {
-      assertTrue(e.Message.Contains("foobar"), e.Message);
-    }
+    assertInException("foobar", () => f.Call(3));
+    GC.KeepAlive(foo);
   }
 
   class MySVD : Callback {
@@ -522,8 +585,8 @@ public class FunctionTest : CasadiTestCase {
     public override Sparsity get_sparsity_in(long i) => Sparsity.dense(m, 1);
     public override Sparsity get_sparsity_out(long i) => Sparsity.dense(n, 1);
 
-    public override List<DM> eval(IEnumerable<DM> arg) {
-      DM x = arg.First();
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
+      DM x = arg[0];
       return new List<DM> { flagTransp ? ca.mtimes(A.T(), x) : ca.mtimes(A, x) };
     }
 
@@ -532,7 +595,7 @@ public class FunctionTest : CasadiTestCase {
     public override bool has_forward(long nfwd) => true;
     public override bool has_reverse(long nadj) => true;
 
-    public override Function get_forward(long nfwd, string name, IEnumerable<string> inames, IEnumerable<string> onames, IDictionary<string, object> opts) {
+    public override Function get_forward(long nfwd, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, IDictionary<string, object> opts) {
       Function mf = map(nfwd, "serial");
       MX fwdIn = MX.sym("x", m, nfwd);
       MX fwdOut = mf.Call(fwdIn);
@@ -541,7 +604,7 @@ public class FunctionTest : CasadiTestCase {
       return ca.Function(name, new[] { arg, dummy, fwdIn }, new[] { fwdOut }, inames, onames, opts);
     }
 
-    public override Function get_reverse(long nadj, string name, IEnumerable<string> inames, IEnumerable<string> onames, IDictionary<string, object> opts) {
+    public override Function get_reverse(long nadj, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, IDictionary<string, object> opts) {
       Function mf = getTranspose().map(nadj, "serial");
       MX adjIn = MX.sym("x", n, nadj);
       MX adjOut = mf.Call(adjIn);
@@ -1077,9 +1140,8 @@ public class FunctionTest : CasadiTestCase {
     public override long get_n_in() => 2;
     public override long get_n_out() => 1;
 
-    public override List<DM> eval(IEnumerable<DM> arg) {
-      var a = arg.ToList();
-      DM x = a[0], y = a[1];
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
+      DM x = arg[0], y = arg[1];
       DM z0 = y * 3.0;
       DM z1 = x + z0;
       return new List<DM> { ca.sin(z1) };
@@ -1092,7 +1154,7 @@ public class FunctionTest : CasadiTestCase {
     public override bool has_reverse(long nadj) => false;
     public override bool has_jacobian() => true;
 
-    public override Function get_jacobian(string name, IEnumerable<string> inames, IEnumerable<string> onames, IDictionary<string, object> opts) {
+    public override Function get_jacobian(string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, IDictionary<string, object> opts) {
       SX x = SX.sym("x"), y = SX.sym("y");
       SX out_g = SX.sym("out_g", ca.Sparsity(1, 1));
       SX c = ca.cos(x + y * 3.0);
@@ -1108,7 +1170,24 @@ public class FunctionTest : CasadiTestCase {
     checkfunction(f, g, numInputs);
   }
 
-  // test_Callback_errors: python-only (overrides get_sparsity_in with a wrong signature returning an int)
+  // test_Callback_errors: Python overrides get_sparsity_in with a wrong signature returning an int;
+  // in C# the signature is checked by the compiler, a bad value (null) is the runtime error left
+  class NullSparsityFun : SinFun {
+    public NullSparsityFun() { construct("Fun"); }
+    public override Sparsity get_sparsity_in(long i) => null;
+  }
+
+  class NullEvalFun : SinFun {
+    public NullEvalFun() { construct("Fun"); }
+    public override List<DM> eval(IReadOnlyList<DM> arg) => null;
+  }
+
+  public void test_Callback_errors() {
+    // The error names the override, what it returned and what was expected
+    assertInException("C# get_sparsity_in() returned null, expected Sparsity", () => new NullSparsityFun());
+    var f = new NullEvalFun();
+    assertInException("C# eval() returned null, expected List<DM>", () => f.call(1.0, 2.0));
+  }
 
   class Unstringable : Exception {
     public override string Message => throw new Exception("boom in Message");
@@ -1117,7 +1196,7 @@ public class FunctionTest : CasadiTestCase {
 
   class UnstringableFun : Callback {
     public UnstringableFun() { construct("Fun", new Dictionary<string, object>()); }
-    public override List<DM> eval(IEnumerable<DM> arg) => throw new Unstringable();
+    public override List<DM> eval(IReadOnlyList<DM> arg) => throw new Unstringable();
   }
 
   public void test_Callback_unstringable_exception() {
@@ -1154,7 +1233,7 @@ public class FunctionTest : CasadiTestCase {
 
     public override long get_n_in() => 2;
     public override long get_n_out() => 1;
-    public override List<DM> eval(IEnumerable<DM> arg) => ret;
+    public override List<DM> eval(IReadOnlyList<DM> arg) => ret;
   }
 
   public void test_Callback_dimcheck() {
@@ -1189,8 +1268,7 @@ public class FunctionTest : CasadiTestCase {
     public override long get_n_in() => 2 + 1 + 2;
     public override long get_n_out() => 1;
 
-    public override List<DM> eval(IEnumerable<DM> args) {
-      var arg = args.ToList();
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
       DM x = arg[0], y = arg[1];
       DM z1 = x + y * 3.0;
       var ret = new List<DM>();
@@ -1208,8 +1286,7 @@ public class FunctionTest : CasadiTestCase {
     public override long get_n_in() => 2 + 1 + 1;
     public override long get_n_out() => 2;
 
-    public override List<DM> eval(IEnumerable<DM> args) {
-      var arg = args.ToList();
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
       DM x = arg[0], y = arg[1];
       DM z1 = x + y * 3.0;
       var ret = new List<DM>();
@@ -1238,7 +1315,7 @@ public class FunctionTest : CasadiTestCase {
 
     public override bool has_forward(long nfwd) => hasFwd && nfwd == 1;
 
-    public override Function get_forward(long nfwd, string name, IEnumerable<string> inames, IEnumerable<string> onames, IDictionary<string, object> opts) {
+    public override Function get_forward(long nfwd, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, IDictionary<string, object> opts) {
       assertEquals(1L, nfwd);
       cbFwd = new ForwardFun(name);
       return cbFwd;
@@ -1246,7 +1323,7 @@ public class FunctionTest : CasadiTestCase {
 
     public override bool has_reverse(long nadj) => hasAdj && nadj == 1;
 
-    public override Function get_reverse(long nadj, string name, IEnumerable<string> inames, IEnumerable<string> onames, IDictionary<string, object> opts) {
+    public override Function get_reverse(long nadj, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, IDictionary<string, object> opts) {
       assertEquals(1L, nadj);
       cbRev = new BackwardFun(name);
       return cbRev;
@@ -1286,8 +1363,8 @@ public class FunctionTest : CasadiTestCase {
     public override Sparsity get_sparsity_in(long i) => Sparsity.dense(2, 1);
     public override Sparsity get_sparsity_out(long i) => Sparsity.dense(2, 1);
 
-    public override List<DM> eval(IEnumerable<DM> arg) {
-      DM x = arg.First();
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
+      DM x = arg[0];
       calls.Add((x - ca.vertcat(5, 7)) / h);
       return new List<DM> { ca.pow(x, 2.0) };
     }

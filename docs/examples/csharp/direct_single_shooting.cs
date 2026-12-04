@@ -58,12 +58,12 @@ public static class direct_single_shooting {
       MX X = X0;
       MX Q = 0;
       for (int j = 0; j < M; j++) {
-        List<MX> k1 = f.call([X, U]);
-        List<MX> k2 = f.call([X + DT / 2 * k1[0], U]);
-        List<MX> k3 = f.call([X + DT / 2 * k2[0], U]);
-        List<MX> k4 = f.call([X + DT * k3[0], U]);
-        X += DT / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
-        Q += DT / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        var (k1, k1_q) = f.call(X, U);
+        var (k2, k2_q) = f.call(X + DT / 2 * k1, U);
+        var (k3, k3_q) = f.call(X + DT / 2 * k2, U);
+        var (k4, k4_q) = f.call(X + DT * k3, U);
+        X += DT / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
+        Q += DT / 6 * (k1_q + 2 * k2_q + 2 * k3_q + k4_q);
       }
       F = ca.Function("F", [X0, U], [X, Q], ["x0", "p"], ["xf", "qf"]);
     }

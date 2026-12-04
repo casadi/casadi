@@ -93,13 +93,12 @@ public static class modelica_fmu_import {
     Console.WriteLine(f);
 
     // We can evaluate it and calculate derivatives as with other CasADi functions
-    DM ode0 = f.Call(x0.ToArray(), u0.ToArray());
+    DM ode0 = f.Call(x0, u0);
     Console.WriteLine($"ode0:  {ode0}");
 
     // Analytic first derivatives with sparsities are also available
     Function jac = f.factory("jac_f", ["x", "u"], ["jac:ode:x", "jac:ode:u"]);
-    List<DM> jac_res = jac.call(new DM[] { x0.ToArray(), u0.ToArray() });
-    DM jac_ode_x0 = jac_res[0], jac_ode_u0 = jac_res[1];
+    var (jac_ode_x0, jac_ode_u0) = jac.call(x0, u0);
     Console.WriteLine($"jac_ode_x0:  {jac_ode_x0}");
     Console.WriteLine($"jac_ode_u0:  {jac_ode_u0}");
 

@@ -540,11 +540,11 @@ public class NlpTest : CasadiTestCase {
       construct(name, d("enable_fd", true));
     }
 
-    public override List<DM> eval(IEnumerable<DM> argin) => throw new Exception("KeyboardInterrupt");
+    public override List<DM> eval(IReadOnlyList<DM> argin) => throw new OperationCanceledException();
   }
 
-
-  // Python raises KeyboardInterrupt in the callbacks; C# throws an Exception instead
+  // Python raises KeyboardInterrupt in the callbacks; the C# counterpart is a cancellation
+  // (OperationCanceledException), which casadi turns into its KeyboardInterruptException
   public void test_iteration_interrupt() {
     var interrupt = new Interrupt("interrupt");
     MX x = MX.sym("x");
@@ -568,9 +568,10 @@ public class NlpTest : CasadiTestCase {
       if (s.name == "bonmin") opts["discrete"] = new[] { true };
       opti.solver(s.name, opts);
       opti.solve();
-      opti.callback(i => throw new Exception("KeyboardInterrupt"));
+      opti.callback(i => throw new OperationCanceledException());
       Check.Throws<Exception>(() => opti.solve());
 
+      opti.callback(i => throw new Exception());
       opts["iteration_callback_ignore_errors"] = false;
       opti.solver(s.name, opts);
       Check.Throws<Exception>(() => opti.solve());
@@ -578,12 +579,36 @@ public class NlpTest : CasadiTestCase {
       opts["iteration_callback_ignore_errors"] = true;
       opti.solver(s.name, opts);
       opti.solve();
-      // final KeyboardInterrupt-overrides-ignore_errors check: python-only (KeyboardInterrupt semantics)
+
+      // A cancellation is not an error that iteration_callback_ignore_errors ignores: the solve stops
+      opti.callback(i => throw new OperationCanceledException());
+      Check.Throws<SwigException>(() => opti.solve());
     }
     keep.Add(interrupt);
   }
 
-  // test_eval_interrupt_stops_ipopt: python-only (KeyboardInterrupt in a Callback is special-cased to abort the solve)
+  class Counter : Callback {
+    public int n;
+    public Counter() { construct("counter", d("enable_fd", true)); }
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
+      n++;
+      if (n >= 3) throw new OperationCanceledException();
+      return new List<DM> { ca.pow(arg[0] - 1, 2) };
+    }
+  }
+
+  // A cancelled Callback must abort the solve, not count as a failed evaluation (Python: KeyboardInterrupt)
+  public void test_eval_interrupt_stops_ipopt() {
+    Check.Assume(hasNlpsol("ipopt"), "no nlpsol ipopt");
+    var f = new Counter();
+    MX x = MX.sym("x");
+    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.Call(x)),
+      d("print_time", false, "ipopt.print_level", 0, "ipopt.sb", "yes", "ipopt.hessian_approximation", "limited-memory"));
+    solver.call(@in("x0", 5));
+    Check.Equal("NonIpopt_Exception_Thrown", (string)stat(solver, "return_status"));
+    Check.Equal(3, f.n);
+    GC.KeepAlive(f);
+  }
 
   public void test_discrete() {
     message("rosenbrock, limited-memory hessian approx");
@@ -1412,7 +1437,7 @@ public class NlpTest : CasadiTestCase {
       return ca.Sparsity(0, 0);
     }
 
-    public override List<DM> eval(IEnumerable<DM> arg) {
+    public override List<DM> eval(IReadOnlyList<DM> arg) {
       foo.Add(arg.ToList());
       return new List<DM> { ca.DM(0.0) };
     }
@@ -1433,11 +1458,7 @@ public class NlpTest : CasadiTestCase {
 
     var mycallback2 = new IterCallback(2, 1, 0, true);
     var opts2 = d("iteration_callback", mycallback2, "ipopt.tol", 1e-8, "ipopt.max_iter", 50);
-    try {
-      ca.nlpsol("solver", "ipopt", nlp, opts2);
-    } catch (SwigException e) {
-      Check.True(e.Message.Contains("Callback function input size mismatch"), e.Message);
-    }
+    assertInException("Callback function input size mismatch", () => ca.nlpsol("solver", "ipopt", nlp, opts2));
     keep.Add(mycallback);
     keep.Add(mycallback2);
   }
