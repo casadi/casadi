@@ -50,8 +50,8 @@ end
     # ergonomic blockcat (matrix-of-blocks) restores DM type.
     B = blockcat([[DM(1.0), DM(2.0)], [DM(3.0), DM(4.0)]])
     @test Matrix{Float64}(B) == [1.0 2.0; 3.0 4.0]
-    # veccat stacks the column-vectorizations end-to-end (returns MX -> evalf).
-    @test Vector{Float64}(C.evalf(C.veccat([DM([1.0, 2.0]), DM([3.0])]))) == [1.0, 2.0, 3.0]
+    # veccat stacks the column-vectorizations end-to-end, as a DM
+    @test Vector{Float64}(C.veccat([DM([1.0, 2.0]), DM([3.0])])) == [1.0, 2.0, 3.0]
 end
 
 # ---- type predicates: is_equal / is_op ----
@@ -84,8 +84,7 @@ end
 # ---- function call schemes (mirror misc.js test_getscheme) ----
 @testset "named IO call scheme" begin
     x = sym(SX, "x"); p = sym(SX, "p")
-    # 5-arg named-IO ctor needs the trailing opts dict (no defaulted overload).
-    F = C.Function("F", [x, p], [x + p, x * x], ["x", "p"], ["f", "g"], Dict{String,Any}())
+    F = C.Function("F", [x, p], [x + p, x * x], ["x", "p"], ["f", "g"])
     fc = F(Dict("x" => DM(3.0), "p" => DM(4.0)))
     @test Float64(fc["f"]) == 7.0
     @test Float64(fc["g"]) == 9.0

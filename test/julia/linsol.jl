@@ -26,7 +26,7 @@ _makeA2(sym) = sym ? DM([4.0 1.0; 1.0 3.0]) : DM([3.0 7.0; 1.0 2.0])
 _Arow2(sym) = sym ? [4.0 1.0; 1.0 3.0] : [3.0 7.0; 1.0 2.0]
 
 for (plugin, req) in LIN_SOLVERS
-    (try C.has_linsol(plugin) catch; false end) || continue
+    C.has_linsol(plugin) || continue
     @testset "linsol $plugin" begin
         # --- basic dense 2x2 via the Linsol class ---
         A = _makeA2(req.sym); b = DM([1.0, 0.5])

@@ -6,7 +6,7 @@ const _IN_OD = Dict{String,Any}()
 
 # x' = -x over [0, 1] -> x(1) = e^-1, for every ODE integrator plugin.
 for plugin in ["rk", "collocation", "cvodes", "idas"]
-    (try C.has_integrator(plugin) catch; false end) || continue
+    C.has_integrator(plugin) || continue
     @testset "integrator $plugin: xdot = -x" begin
         x = sym(SX, "x")
         F = integrator("F", plugin, Dict("x" => x, "ode" => -x), 0.0, 1.0)
