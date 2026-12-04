@@ -25,7 +25,8 @@ if [[ -z "$WASM_DIR" || ! -f "$WASM_DIR/casadi.d.ts" || ! -f "$WASM_DIR/casadi.j
   exit 2
 fi
 
-python3 "$HERE/wasm_staging.py"
+# Windows runners have python, not python3
+"$(command -v python3 || command -v python)" "$HERE/wasm_staging.py"
 node "$HERE/wasm_manifest.cjs"
 node "$HERE/wasm_loader.cjs"
 node "$HERE/wasm_plugins.cjs"

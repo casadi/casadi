@@ -3,9 +3,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'casadi-manifest-'));
+// CMake strings take forward slashes (a Windows backslash is an escape)
+const slash = (p) => p.split(path.sep).join('/');
+const dir = slash(fs.mkdtempSync(path.join(os.tmpdir(), 'casadi-manifest-')));
 try {
-  const rules = path.resolve(__dirname, '../../swig/wasm-js/plugins.cmake');
+  const rules = slash(path.resolve(__dirname, '../../swig/wasm-js/plugins.cmake'));
   function configure(extra) {
     const script = path.join(dir, 'test.cmake');
     fs.writeFileSync(script, `cmake_minimum_required(VERSION 3.16)\ninclude("${rules}")\n` +

@@ -32,11 +32,14 @@ const cp = require("child_process");
 
 const TSC_ERROR_BUDGET = 0;
 
+// tsc and npm are .cmd shims on Windows, which only start through a shell
+const SHELL = process.platform === "win32";
+
 const wasmDir = path.resolve(__dirname, "../../build-wasm/swig/wasm-js");
 const dtsPath = path.join(wasmDir, "casadi.d.ts");
 
 function haveTsc() {
-  const r = cp.spawnSync("tsc", ["--version"], { encoding: "utf8" });
+  const r = cp.spawnSync("tsc", ["--version"], { encoding: "utf8", shell: SHELL });
   return r.status === 0;
 }
 
@@ -61,6 +64,7 @@ function countErrors(stdout) {
 function runTsc(args, cwd) {
   const r = cp.spawnSync("tsc", args, {
     cwd,
+    shell: SHELL,
     encoding: "utf8",
     timeout: 120000,
   });
@@ -164,7 +168,7 @@ function getNodeTypeRoots() {
   // type errors.
   const roots = (process.env.NODE_PATH || "").split(path.delimiter).filter(Boolean);
   roots.push(path.join(process.cwd(), "node_modules"));
-  const g = cp.spawnSync("npm", ["root", "-g"], { encoding: "utf8" });
+  const g = cp.spawnSync("npm", ["root", "-g"], { encoding: "utf8", shell: SHELL });
   if (g.status === 0 && g.stdout.trim()) roots.push(g.stdout.trim());
   const candidates = roots.map((r) => path.join(r, "@types"));
   candidates.push("/usr/share/nodejs/@types");
