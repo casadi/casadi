@@ -69,7 +69,7 @@ public class direct_single_shooting {
     }
 
     // Evaluate at a test point
-    Map<String, GenericMatrix> Fk = F.invoke(Map.of("x0", new double[] {0.2, 0.3}, "p", 0.4));
+    Map<String, DM> Fk = F.invoke(Map.of("x0", new double[] {0.2, 0.3}, "p", 0.4));
     System.out.println(Fk.get("xf"));
     System.out.println(Fk.get("qf"));
 
@@ -109,16 +109,15 @@ public class direct_single_shooting {
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", arr(w0), "lbx", arr(lbw), "ubx", arr(ubw),
-                                                          "lbg", arr(lbg), "ubg", arr(ubg)));
-    DM w_opt = (DM) sol.get("x");
+    Map<String, DM> sol = solver.invoke(Map.of("x0", w0, "lbx", lbw, "ubx", ubw, "lbg", lbg, "ubg", ubg));
+    DM w_opt = sol.get("x");
 
     // Plot the solution
     DM u_opt = w_opt;
     List<DM> x_opt = new ArrayList<>(List.of(new DM(new double[] {0, 1})));
     for (int k = 0; k < N; k++) {
       Fk = F.invoke(Map.of("x0", x_opt.get(x_opt.size() - 1), "p", u_opt.get(k)));
-      x_opt.add((DM) Fk.get("xf"));
+      x_opt.add(Fk.get("xf"));
     }
     List<DM> x1s = new ArrayList<>(), x2s = new ArrayList<>();
     for (DM r : x_opt) { x1s.add(r.get(0)); x2s.add(r.get(1)); }
@@ -128,9 +127,5 @@ public class direct_single_shooting {
     double[] tgrid = new double[N + 1];
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;
     // plot: x1_opt (dashed), x2_opt over tgrid, and step plot of vertcat(nan, u_opt)
-  }
-
-  static double[] arr(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }

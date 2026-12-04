@@ -132,10 +132,9 @@ public class chain_qp {
     //Function solver = ca.nlpsol("solver", "ipopt", qp);
 
     // Get the optimal solution
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("lbx", toArray(lbx), "ubx", toArray(ubx),
-        "lbg", toArray(lbg), "ubg", toArray(ubg)));
-    DM x_opt = (DM) sol.get("x");
-    DM f_opt = (DM) sol.get("f");
+    Map<String, DM> sol = solver.invoke(Map.of("lbx", lbx, "ubx", ubx, "lbg", lbg, "ubg", ubg));
+    DM x_opt = sol.get("x");
+    DM f_opt = sol.get("f");
     System.out.println("f_opt =  " + f_opt);
 
     // Retrieve the result
@@ -146,9 +145,5 @@ public class chain_qp {
     DM ys = ca.linspace(-2., 2., 100);
     DM zs = ca.plus(0.5, ys.times(0.1));
     // plot: chain (Y0, Z0) and ground line (ys, zs), 'hanging chain QP'
-  }
-
-  static double[] toArray(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }

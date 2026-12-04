@@ -131,9 +131,9 @@ public class dae_reduced_index {
     System.out.println(phi.invoke(Map.of("x", xz0.get("x0"), "z", xz0.get("z0"))));
 
     // Integrate and get resultant xf,zf on grid
-    Map<String, GenericMatrix> sol = intg.invoke(xz0);
+    Map<String, DM> sol = intg.invoke(xz0);
 
-    DM xf = (DM) sol.get("xf");
+    DM xf = sol.get("xf");
     System.out.println("(" + xf.size1() + ", " + xf.size2() + ")");
 
     // Solution projected into original DAE space

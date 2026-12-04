@@ -40,11 +40,11 @@ public class example_gurobi_suppress_output {
         Map.of("discrete", new boolean[] {true, true, true}));
 
     // Solve
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", arr(lbg), "ubg", arr(ubg)));
-    System.out.println("Optimal solution: " + Arrays.toString(((DM) sol.get("x")).nonzeros()));
+    Map<String, DM> sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", lbg, "ubg", ubg));
+    System.out.println("Optimal solution: " + Arrays.toString(sol.get("x").nonzeros()));
 
-    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", arr(lbg), "ubg", arr(ubg)));
-    System.out.println("Optimal solution: " + Arrays.toString(((DM) sol.get("x")).nonzeros()));
+    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", lbg, "ubg", ubg));
+    System.out.println("Optimal solution: " + Arrays.toString(sol.get("x").nonzeros()));
 
     // Even if you set gurobi options OutputFlag or LogToConsole some information like the license banner will still be printed, making the log cluttered in case of repetitive optimization like in model predictive control
     System.out.println("\n\n#################### GUROBI WITH OutputFlag=0 ####################");
@@ -54,11 +54,11 @@ public class example_gurobi_suppress_output {
                "gurobi.OutputFlag", 0));
 
     // Solve
-    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", arr(lbg), "ubg", arr(ubg)));
-    System.out.println("Optimal solution: " + Arrays.toString(((DM) sol.get("x")).nonzeros()));
+    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", lbg, "ubg", ubg));
+    System.out.println("Optimal solution: " + Arrays.toString(sol.get("x").nonzeros()));
 
-    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", arr(lbg), "ubg", arr(ubg)));
-    System.out.println("Optimal solution: " + Arrays.toString(((DM) sol.get("x")).nonzeros()));
+    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", lbg, "ubg", ubg));
+    System.out.println("Optimal solution: " + Arrays.toString(sol.get("x").nonzeros()));
 
     // Setting both OutputFlag=0 and LogToConsole=0 prevents gurobi to print to console.
     // It follows the guidelines of setting Gurobi OutputFlag before creating the gurobi environment like reported here:
@@ -71,14 +71,10 @@ public class example_gurobi_suppress_output {
                "gurobi.LogToConsole", 0));
 
     // Solve
-    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", arr(lbg), "ubg", arr(ubg)));
-    System.out.println("Optimal solution: " + Arrays.toString(((DM) sol.get("x")).nonzeros()));
+    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", lbg, "ubg", ubg));
+    System.out.println("Optimal solution: " + Arrays.toString(sol.get("x").nonzeros()));
 
-    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", arr(lbg), "ubg", arr(ubg)));
-    System.out.println("Optimal solution: " + Arrays.toString(((DM) sol.get("x")).nonzeros()));
-  }
-
-  static double[] arr(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
+    sol = solver.invoke(Map.of("lbx", 0, "ubx", 1, "lbg", lbg, "ubg", ubg));
+    System.out.println("Optimal solution: " + Arrays.toString(sol.get("x").nonzeros()));
   }
 }

@@ -37,11 +37,15 @@
     return r.size() == 1 ? r.get(0) : r;
   }
 
-  /** Call with inputs by name; returns the outputs by name. */
-  public java.util.Map<String, GenericMatrix> invoke(java.util.Map<String, ?> args) {
+  /**
+   * Call with inputs by name; returns the outputs by name, of the type the result is assigned to,
+   * e.g. {@code Map<String, DM> sol = solver.invoke(Map.of("x0", 1))} (otherwise GenericMatrix).
+   */
+  @SuppressWarnings("unchecked")
+  public <M extends GenericMatrix> java.util.Map<String, M> invoke(java.util.Map<String, ?> args) {
     java.util.Map<String, GenericMatrix> in = new java.util.LinkedHashMap<>();
     for (java.util.Map.Entry<String, ?> e : args.entrySet()) in.put(e.getKey(), swigMatrix(e.getValue()));
-    return call(in);
+    return (java.util.Map<String, M>) (java.util.Map<String, ?>) call(in);
   }
 
   private static GenericMatrix swigMatrix(Object x) {
@@ -57,6 +61,9 @@
   }
   %}
 }
+// DM(List<? extends Number>) (casadi_java_post.i) has the erasure of DM(List<SX>), a DM of
+// SX scalars; new DM(SX) does the same for a matrix
+%ignore casadi::Matrix<double>::Matrix(const std::vector<casadi::SXElem>&);
 %rename(hash) __hash__;
 %rename(nonzero) __nonzero__;
 // DM truth value as Python's DM.__bool__ (an empty scalar is false)

@@ -121,15 +121,15 @@ public class dae_multiple_shooting {
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
 
     // Pass bounds, initial guess and solve NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of(
-        "lbx", toArray(lbw), // Lower variable bound
-        "ubx", toArray(ubw), // Upper variable bound
+    Map<String, DM> sol = solver.invoke(Map.of(
+        "lbx", lbw, // Lower variable bound
+        "ubx", ubw, // Upper variable bound
         "lbg", 0.0,          // Lower constraint bound
         "ubg", 0.0,          // Upper constraint bound
         "x0", 0.0));         // Initial guess
 
     // Plot the results
-    DM x_opt = (DM) sol.get("x");
+    DM x_opt = sol.get("x");
     DM tgrid = ca.linspace(0., 10., nk + 1);
     DM x0_opt = x_opt.get(new Slice(0, x_opt.numel(), 3));
     DM x1_opt = x_opt.get(new Slice(1, x_opt.numel(), 3));
@@ -144,9 +144,5 @@ public class dae_multiple_shooting {
     } catch (UnsatisfiedLinkError e) {
       return false;
     }
-  }
-
-  static double[] toArray(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 }

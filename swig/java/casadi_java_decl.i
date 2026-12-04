@@ -2,6 +2,9 @@
 %exception {
   $action
 }
+// An override that throws java.util.concurrent.CancellationException (or InterruptedException)
+// aborts the computation, as Python's KeyboardInterrupt does, rather than failing one evaluation
+%feature("director:cancel") "throw casadi::KeyboardInterruptException();";
 
 %fragment(SWIG_From_frag(bool));
 %fragment(SWIG_From_frag(long long));

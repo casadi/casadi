@@ -274,13 +274,13 @@ public class vdp_collocation {
     arg.put("ubg", new double[ng]);
 
     // Solve the problem
-    Map<String, GenericMatrix> res = solver.invoke(arg);
+    Map<String, DM> res = solver.invoke(arg);
 
     // Print the optimal cost
-    System.out.println("optimal cost:  " + ((DM) res.get("f")).to_double());
+    System.out.println("optimal cost:  " + res.get("f").to_double());
 
     // Retrieve the solution
-    double[] v_opt = ((DM) res.get("x")).nonzeros();
+    double[] v_opt = res.get("x").nonzeros();
 
     // Get values at the beginning of each finite element
     int stride = (d + 1) * nx + nu;

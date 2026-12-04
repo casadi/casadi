@@ -53,10 +53,10 @@ public class basic_mpcc {
     Map<String, Object> arg = new HashMap<>();
     arg.put("x0", new double[] {2.5, 3.0});
     arg.put("lbx", new double[] {0.0, 0.0});
-    Map<String, GenericMatrix> res = solver.invoke(arg);
+    Map<String, DM> res = solver.invoke(arg);
 
     //  Print solution
-    System.out.println("Optimal cost:                     " + ((DM) res.get("f")).to_double());
+    System.out.println("Optimal cost:                     " + res.get("f").to_double());
     System.out.println("Primal solution:                  " + res.get("x"));
     System.out.println("Dual solution (simple bounds):    " + res.get("lam_x"));
   }

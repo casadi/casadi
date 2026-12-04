@@ -606,6 +606,20 @@ public class FunctionTest extends CasadiTestCase {
     checkarray((DM) res.get(1), ca.power(c, 2));
   }
 
+  /** f(map) returns its outputs typed as the Map they are assigned to, as Python's f(x=...) */
+  @Test
+  public void test_invoke_map_typed() {
+    MX x = MX.sym("x");
+    Function f = new Function("f", List.of(x), List.of(x.times(2)), List.of("x"), List.of("y"));
+    Map<String, DM> r = f.invoke(Map.of("x", 3));
+    checkarray(r.get("y"), new DM(6));
+    Map<String, MX> s = f.invoke(Map.of("x", x));
+    MX y = s.get("y");
+    checkarray(ca.evalf(ca.substitute(y, x, new MX(3))), new DM(6));
+    Map<String, GenericMatrix> g = f.invoke(Map.of("x", 1.5));
+    checkarray((DM) g.get("y"), new DM(3));
+  }
+
   @Test
   public void test_callback_errors() {
     final class MyCallback extends Callback {
@@ -622,11 +636,97 @@ public class FunctionTest extends CasadiTestCase {
     MX x = MX.sym("x");
     MX y = m(foo.invoke(x));
     Function f = new Function("f", List.of(x), List.of(y));
-    try {
-      f.invoke(3);
-    } catch (RuntimeException e) {
-      assertTrue(e.getMessage().contains("foobar"), e.getMessage());
+    RuntimeException e = assertThrows(RuntimeException.class, () -> f.invoke(3));
+    assertTrue(e.getMessage().contains("foobar"), e.getMessage());
+  }
+
+  /** The exception an override throws: named in the message, and the cause of what the caller gets */
+  @Test
+  public void test_callback_exception_cause() {
+    final class Thrower extends Callback {
+      final RuntimeException ex;
+
+      Thrower(String name, RuntimeException ex) {
+        this.ex = ex;
+        construct(name, Map.of());
+      }
+
+      @Override
+      public List<DM> eval(List<DM> argin) {
+        throw ex;
+      }
     }
+    MX x = MX.sym("x");
+    IllegalStateException ise = new IllegalStateException("foobar");
+    Thrower foo = new Thrower("my_f", ise);
+    Function f = new Function("f", List.of(x), List.of(m(foo.invoke(x))));
+    RuntimeException e = assertThrows(RuntimeException.class, () -> f.invoke(3));
+    assertTrue(e.getMessage().contains("Java eval() threw java.lang.IllegalStateException: foobar"), e.getMessage());
+    assertTrue(e.getCause() == ise, "cause: " + e.getCause());
+    // Called directly, and without a message
+    UnsupportedOperationException uoe = new UnsupportedOperationException();
+    Thrower bar = new Thrower("my_g", uoe);
+    e = assertThrows(RuntimeException.class, () -> bar.invoke(3));
+    assertTrue(e.getMessage().contains("Java eval() threw java.lang.UnsupportedOperationException"), e.getMessage());
+    assertTrue(e.getCause() == uoe, "cause: " + e.getCause());
+    // An unrelated error later on does not pick it up
+    e = assertThrows(RuntimeException.class, () -> f.call(List.of(new DM(1), new DM(2))));
+    assertTrue(e.getCause() == null, "cause: " + e.getCause());
+  }
+
+  /** What an override receives is not pinned until the outermost call returns (JNI local references) */
+  @Test
+  public void test_callback_args_collectable() {
+    final class Keep extends Callback {
+      final List<java.lang.ref.WeakReference<Object>> seen = new ArrayList<>();
+      boolean collected = false;
+
+      Keep() {
+        construct("keep", Map.of());
+      }
+
+      @Override
+      public List<DM> eval(List<DM> arg) {
+        if (!seen.isEmpty() && !collected) {
+          System.gc();
+          collected = seen.get(0).get() == null;
+        }
+        seen.add(new java.lang.ref.WeakReference<>(arg));
+        return List.of(arg.get(0).times(2));
+      }
+    }
+    Keep k = new Keep();
+    checkarray((DM) k.map(20, "serial").invoke(DM.ones(1, 20)), DM.ones(1, 20).times(2));
+    assertTrue(k.collected, "the arguments of the first call stayed reachable");
+  }
+
+  /** An override's result that does not convert names the method, what it returned and the type expected */
+  @Test
+  public void test_callback_bad_result() {
+    final class Bad extends Callback {
+      final String mode;
+
+      Bad(String mode) {
+        this.mode = mode;
+        construct("bad_" + mode, Map.of());
+      }
+
+      @Override
+      public Sparsity get_sparsity_in(long i) {
+        return mode.equals("sparsity") ? null : Sparsity.scalar();
+      }
+
+      @Override
+      public List<DM> eval(List<DM> argin) {
+        return mode.equals("null") ? null : Arrays.asList(argin.get(0), null);
+      }
+    }
+    RuntimeException e = assertThrows(RuntimeException.class, () -> new Bad("null").invoke(3));
+    assertTrue(e.getMessage().contains("Java eval() returned null, expected List<DM>"), e.getMessage());
+    e = assertThrows(RuntimeException.class, () -> new Bad("element").invoke(3));
+    assertTrue(e.getMessage().contains("Java eval() returned ArrayList[DM, null], expected List<DM>"), e.getMessage());
+    e = assertThrows(RuntimeException.class, () -> new Bad("sparsity"));
+    assertTrue(e.getMessage().contains("Java get_sparsity_in() returned null, expected Sparsity"), e.getMessage());
   }
 
   private static final class MySVD extends Callback {

@@ -231,7 +231,7 @@ public class nlp_sensitivities {
     Function solver = ca.nlpsol("solver", "sqpmethod", prob, opts);
 
     // Solve the NLP
-    Map<String, GenericMatrix> sol = solver.invoke(Map.of("x0", w0v, "lbx", lbwv, "ubx", ubwv,
+    Map<String, DM> sol = solver.invoke(Map.of("x0", w0v, "lbx", lbwv, "ubx", ubwv,
         "lbg", lbgv, "ubg", ubgv, "p", 0));
 
     // Extract trajectories
@@ -261,11 +261,11 @@ public class nlp_sensitivities {
     System.out.println("fwd_solver generated");
 
     // Seeds, initalized to zero
-    List<DM> fwd_lbx = zeros(((DM) sol.get("x")).sparsity(), nfwd);
-    List<DM> fwd_ubx = zeros(((DM) sol.get("x")).sparsity(), nfwd);
+    List<DM> fwd_lbx = zeros(sol.get("x").sparsity(), nfwd);
+    List<DM> fwd_ubx = zeros(sol.get("x").sparsity(), nfwd);
     List<DM> fwd_p = zeros(P.sparsity(), nfwd);
-    List<DM> fwd_lbg = zeros(((DM) sol.get("g")).sparsity(), nfwd);
-    List<DM> fwd_ubg = zeros(((DM) sol.get("g")).sparsity(), nfwd);
+    List<DM> fwd_lbg = zeros(sol.get("g").sparsity(), nfwd);
+    List<DM> fwd_ubg = zeros(sol.get("g").sparsity(), nfwd);
 
     // Let's preturb P
     fwd_p.get(0).set(0, 1); // first nonzero of P
@@ -288,7 +288,7 @@ public class nlp_sensitivities {
     fwd_arg.put("fwd_ubg", ca.horzcat(fwd_ubg));
     fwd_arg.put("p", 0);
     fwd_arg.put("fwd_p", ca.horzcat(fwd_p));
-    Map<String, GenericMatrix> sol_fwd = fwd_solver.invoke(fwd_arg);
+    Map<String, DM> sol_fwd = fwd_solver.invoke(fwd_arg);
 
     // Calculate the same thing using finite differences
     h = 1e-3;
@@ -302,14 +302,14 @@ public class nlp_sensitivities {
     }
 
     // Print the result
-    DM solf = (DM) sol.get("f");
+    DM solf = sol.get("f");
     for (String s : List.of("f")) {
       System.out.println("==========");
       System.out.println("Checking " + s);
       System.out.println("finite differences");
       for (int dd = 0; dd < nfwd; dd++) System.out.println(((DM) pert.get(dd).get(s)).minus(solf).div(h));
       System.out.println("AD fwd");
-      DM M = (DM) sol_fwd.get("fwd_" + s);
+      DM M = sol_fwd.get("fwd_" + s);
       for (int dd = 0; dd < nfwd; dd++) System.out.println(Arrays.toString(M.get(new Slice(), dd).nonzeros()));
     }
 
@@ -336,9 +336,9 @@ public class nlp_sensitivities {
     System.out.println("adj_solver generated");
 
     // Seeds, initalized to zero
-    List<DM> adj_f = zeros(((DM) sol.get("f")).sparsity(), nadj);
-    List<DM> adj_g = zeros(((DM) sol.get("g")).sparsity(), nadj);
-    List<DM> adj_x = zeros(((DM) sol.get("x")).sparsity(), nadj);
+    List<DM> adj_f = zeros(sol.get("f").sparsity(), nadj);
+    List<DM> adj_g = zeros(sol.get("g").sparsity(), nadj);
+    List<DM> adj_x = zeros(sol.get("x").sparsity(), nadj);
 
     // Study which inputs influence f
     adj_f.get(0).set(0, 1);

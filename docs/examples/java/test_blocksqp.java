@@ -67,10 +67,10 @@ public class test_blocksqp {
     arg.put("x0", new double[] {10, 10});
     arg.put("lbg", 0);
     arg.put("ubg", 0);
-    Map<String, GenericMatrix> res = solver.invoke(arg);
+    Map<String, DM> res = solver.invoke(arg);
 
     //  Print solution
-    System.out.println("Optimal cost:                     " + ((DM) res.get("f")).to_double());
+    System.out.println("Optimal cost:                     " + res.get("f").to_double());
     System.out.println("Primal solution:                  " + res.get("x"));
     System.out.println("Dual solution (simple bounds):    " + res.get("lam_x"));
     System.out.println("Dual solution (nonlinear bounds): " + res.get("lam_g"));

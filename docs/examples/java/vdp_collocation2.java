@@ -220,17 +220,17 @@ public class vdp_collocation2 {
     arg.put("ubx", vars_ub);
 
     // Bounds on g
-    arg.put("lbg", lbg.stream().mapToDouble(Double::doubleValue).toArray());
-    arg.put("ubg", ubg.stream().mapToDouble(Double::doubleValue).toArray());
+    arg.put("lbg", lbg);
+    arg.put("ubg", ubg);
 
     // Solve the problem
-    Map<String, GenericMatrix> res = solver.invoke(arg);
+    Map<String, DM> res = solver.invoke(arg);
 
     // Print the optimal cost
-    System.out.println("optimal cost:  " + ((DM) res.get("f")).to_double());
+    System.out.println("optimal cost:  " + res.get("f").to_double());
 
     // Retrieve the solution
-    double[] opt = ((DM) res.get("x")).nonzeros();
+    double[] opt = res.get("x").nonzeros();
 
     // Get values at the beginning of each finite element
     double[] x0_opt = new double[nk + 1], x1_opt = new double[nk + 1], x2_opt = new double[nk + 1];

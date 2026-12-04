@@ -166,11 +166,11 @@ public class multiple_shooting_from_scratch {
     Map<String, DM> arg = new HashMap<>(), res;
 
     // Bounds and initial guess
-    arg.put("lbx", new DM(toArray(v_min)));
-    arg.put("ubx", new DM(toArray(v_max)));
+    arg.put("lbx", new DM(v_min));
+    arg.put("ubx", new DM(v_max));
     arg.put("lbg", new DM(0));
     arg.put("ubg", new DM(0));
-    arg.put("x0", new DM(toArray(v_init)));
+    arg.put("x0", new DM(v_init));
 
     // Solve the problem
     res = solver.call(arg);
@@ -196,10 +196,6 @@ public class multiple_shooting_from_scratch {
     }
     System.out.println("u_opt = ");
     System.out.println(str(u_opt));
-  }
-
-  static double[] toArray(List<Double> v) {
-    return v.stream().mapToDouble(Double::doubleValue).toArray();
   }
 
   // C++ str(): 6 significant digits, as std::ostream
