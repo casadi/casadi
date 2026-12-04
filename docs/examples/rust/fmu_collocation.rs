@@ -147,7 +147,7 @@ fn main() {
             // mode AD, e.g. us using Jacobian-times-vector products (jtimes):
             // Using the chain rule we have: d(res)/dt = d(res)/dx * dx/dt
             let x_in = ca::vertcat(dae.inputs("x"));
-            let ode = ca::vertcat(dae.outputs_with("ode"));
+            let ode = ca::vertcat(dae.outputs("ode"));
             let res1: ca::MX = ca::jtimes(&res, &x_in, &ode);
             let res2: ca::MX = ca::jtimes(&res1, &x_in, &ode);
             println!("Residual equation after index reduction: {}", res2);
