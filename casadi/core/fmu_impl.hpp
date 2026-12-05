@@ -371,6 +371,13 @@ class CASADI_EXPORT FmuInternal : public SharedObjectInternal {
   // Sparsity pattern for extended Jacobian, Hessian
   Sparsity jac_sp_, hess_sp_;
 
+  // Does any variable of an output depend on a reduced-space input: [output][input].
+  // FMI allows a known in a directional or adjoint derivative only if an unknown depends on it.
+  std::vector<std::vector<bool>> dep_;
+
+  // Calculate dep_ from jac_sp_ and ored_
+  void init_dependencies();
+
   mutable bool warning_fired_discrete_states_need_update_;
   mutable bool warning_fired_terminate_simulation_;
   mutable bool warning_fired_nominals_of_continuous_states_changed_;

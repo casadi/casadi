@@ -1154,6 +1154,24 @@ int FmuFunction::eval_all(FmuMemory* m, casadi_int n_task,
   return flag;
 }
 
+bool FmuFunction::fwd_dependency(FmuMemory* m, size_t id) const {
+  for (size_t k = 0; k < out_.size(); ++k) {
+    if (m->res[k] && out_[k].type == OutputType::FWD && fmu_.dependency(out_[k].ind, id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool FmuFunction::adj_dependency(FmuMemory* m, size_t id) const {
+  for (size_t k = 0; k < in_.size(); ++k) {
+    if (m->arg[k] && in_[k].type == InputType::ADJ && fmu_.dependency(in_[k].ind, id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 int FmuFunction::eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
     bool need_nondiff, bool need_jac, bool need_fwd, bool need_adj, bool need_hess) const {
   // Pass all regular inputs
@@ -1188,16 +1206,21 @@ int FmuFunction::eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
       // Print progress
       if (print_progress_) print("Forward sensitivities, thread %d/%d: Direction %d/%d\n",
         task + 1, n_task, d - d_begin + 1, d_end - d_begin);
-      // Pass all forward seeds
-      for (size_t k = 0; k < in_.size(); ++k) {
-        if (m->arg[k] && in_[k].type == InputType::FWD) {
-          fmu_.set_fwd(m, in_[k].ind, m->arg[k] + d * size1_in(k));
-        }
-      }
       // Request forward sensitivities
       for (size_t k = 0; k < out_.size(); ++k) {
         if (m->res[k] && out_[k].type == OutputType::FWD) {
           fmu_.request_fwd(m, out_[k].ind);
+        }
+      }
+      // Pass the forward seeds of the knowns that a requested output depends on
+      for (size_t k = 0; k < in_.size(); ++k) {
+        if (m->arg[k] && in_[k].type == InputType::FWD) {
+          const double* seed = m->arg[k] + d * size1_in(k);
+          for (size_t id : fmu_.ired(in_[k].ind)) {
+            casadi_int id1 = id;
+            if (fwd_dependency(m, id)) fmu_.set_fwd(m, 1, &id1, seed);
+            seed++;
+          }
         }
       }
       // Calculate derivatives
@@ -1224,6 +1247,8 @@ int FmuFunction::eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
           task + 1, n_task, c - c_begin + 1, c_end - c_begin);
         // Get derivative directions
         casadi_jac_pre(&jac_prob_, &m->jac_data, c);
+        // A color with structurally empty columns only
+        if (m->jac_data.nseed == 0) continue;
         // Calculate derivatives
         fmu_.set_fwd(m, m->jac_data.nseed, m->jac_data.iseed, m->jac_data.seed);
         fmu_.request_fwd(m, m->jac_data.nsens, m->jac_data.isens, m->jac_data.wrt);
@@ -1263,6 +1288,8 @@ int FmuFunction::eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
           "Seeding variable %d/%d\n", task + 1, n_task, c - c_begin + 1, c_end - c_begin);
         // Get derivative directions
         casadi_jac_pre(&adj_prob_, &m->adj_data, c);
+        // A color with structurally empty columns only
+        if (m->adj_data.nseed == 0) continue;
         // Calculate derivatives
         fmu_.set_adj(m, m->adj_data.nseed, m->adj_data.iseed, m->adj_data.seed);
         fmu_.request_adj(m, m->adj_data.nsens, m->adj_data.isens, m->adj_data.wrt);
@@ -1291,16 +1318,21 @@ int FmuFunction::eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
           fmu_.set_adj(m, in_[k].ind, m->arg[k] + d * size1_in(k));
         }
       }
-      // Request adjoint sensitivities
+      // Request the adjoint sensitivities of the knowns that a seeded output depends on,
+      // the others are zero
       casadi_int wrt_id = -1;
       for (casadi_int id : jac_in_) {
-        fmu_.request_adj(m, 1, &id, &wrt_id);
+        if (adj_dependency(m, id)) fmu_.request_adj(m, 1, &id, &wrt_id);
       }
       // Calculate derivatives
       if (fmu_.eval_adj(m)) return 1;
       // Collect adjoint sensitivities
       for (casadi_int id : jac_in_) {
-        fmu_.get_adj(m, 1, &id, &m->asens[id]);
+        if (adj_dependency(m, id)) {
+          fmu_.get_adj(m, 1, &id, &m->asens[id]);
+        } else {
+          m->asens[id] = 0;
+        }
       }
     }
   }
@@ -1373,22 +1405,25 @@ int FmuFunction::eval_task(FmuMemory* m, casadi_int task, casadi_int n_task,
             fmu_.set_adj(m, in_[k].ind, m->arg[k]);
           }
         }
-        // Request adjoint sensitivities
+        // Request the adjoint sensitivities of the knowns that a seeded output depends on,
+        // the others are zero
         casadi_int wrt_id = -1;
         for (casadi_int id : jac_in_) {
-          fmu_.request_adj(m, 1, &id, &wrt_id);
+          if (adj_dependency(m, id)) fmu_.request_adj(m, 1, &id, &wrt_id);
         }
         // Calculate derivatives
         if (fmu_.eval_adj(m)) return 1;
         // Collect adjoint sensitivities
         for (casadi_int id : jac_in_) {
-          fmu_.get_adj(m, 1, &id, &m->pert_asens[id]);
+          if (adj_dependency(m, id)) fmu_.get_adj(m, 1, &id, &m->pert_asens[id]);
         }
       } else {
         // Loop over colors of the Jacobian
         for (casadi_int c1 = 0; c1 < jac_colors_.size2(); ++c1) {
         // Get derivative directions
         casadi_jac_pre(&jac_prob_, &m->jac_data, c1);
+        // A color with structurally empty columns only
+        if (m->jac_data.nseed == 0) continue;
         // Calculate derivatives
         fmu_.set_fwd(m, m->jac_data.nseed, m->jac_data.iseed, m->jac_data.seed);
         fmu_.request_fwd(m, m->jac_data.nsens, m->jac_data.isens, m->jac_data.wrt);
@@ -1579,6 +1614,14 @@ Function FmuFunction::factory(const std::string& name,
     opts1["parallelization"] = to_string(parallelization_);
     opts1["verbose"] = verbose_;
     opts1["print_progress"] = print_progress_;
+    // Inherit the choice of derivatives (e.g. not the directional derivatives of the FMU)
+    if (opts1.find("uses_directional_derivatives") == opts1.end()
+        && opts1.find("enable_ad") == opts1.end()) {
+      opts1["uses_directional_derivatives"] = uses_directional_derivatives_;
+    }
+    if (opts1.find("uses_adjoint_derivatives") == opts1.end()) {
+      opts1["uses_adjoint_derivatives"] = uses_adjoint_derivatives_;
+    }
     // Replace ':' with '_' in s_in and s_out
     std::vector<std::string> s_in_mod = s_in, s_out_mod = s_out;
     for (std::string& s : s_in_mod) std::replace(s.begin(), s.end(), ':', '_');
