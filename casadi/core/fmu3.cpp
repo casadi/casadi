@@ -43,6 +43,7 @@ int Fmu3::init_mem(FmuMemory* mem) const {
   /// Allocate numerical values for initial auxiliary variables
   m->aux_value.v_real.resize(off_aux_real_.back());
   m->aux_value.v_integer.resize(off_aux_integer_.back());
+  m->aux_value.v_int64.resize(off_aux_int64_.back());
   m->aux_value.v_boolean.resize(off_aux_boolean_.back());
   m->aux_value.v_string.resize(off_aux_string_.back());
   return 0;
@@ -70,10 +71,12 @@ void Fmu3::init(const DaeBuilderInternal* dae) {
   // Collect input and parameter values
   vr_real_.clear();
   vr_integer_.clear();
+  vr_int64_.clear();
   vr_boolean_.clear();
   vr_string_.clear();
   init_real_.clear();
   init_integer_.clear();
+  init_int64_.clear();
   init_boolean_.clear();
   init_string_.clear();
   vr_enable_dae_.clear();
@@ -93,6 +96,11 @@ void Fmu3::init(const DaeBuilderInternal* dae) {
     if (v.variability == Variability::CONSTANT) continue;
     // Value reference
     fmi3ValueReference vr = v.value_reference;
+    if (v.type == Type::INT64) {
+      init_int64_.insert(init_int64_.end(), v.value.begin(), v.value.end());
+      vr_int64_.push_back(vr);
+      continue;
+    }
     // Get value
     switch (to_fmi2(v.type)) {
       case TypeFmi2::REAL:
@@ -131,10 +139,19 @@ void Fmu3::init(const DaeBuilderInternal* dae) {
   off_aux_integer_ = {0};
   off_aux_boolean_ = {0};
   off_aux_string_ = {0};
+  vn_aux_int64_.clear();
+  vr_aux_int64_.clear();
+  off_aux_int64_ = {0};
   for (auto&& s : aux_) {
     const Variable& v = dae->variable(s);
     // Convert to expected type
     fmi3ValueReference vr = v.value_reference;
+    if (v.type == Type::INT64) {
+      vn_aux_int64_.push_back(v.name);
+      vr_aux_int64_.push_back(vr);
+      off_aux_int64_.push_back(off_aux_int64_.back() + v.numel);
+      continue;
+    }
     // Sort by type
     switch (to_fmi2(v.type)) {
       case TypeFmi2::REAL:
@@ -172,6 +189,7 @@ void Fmu3::finalize() {
   /// Allocate numerical values for initial auxiliary variables
   aux_value_.v_real.resize(off_aux_real_.back());
   aux_value_.v_integer.resize(off_aux_integer_.back());
+  aux_value_.v_int64.resize(off_aux_int64_.back());
   aux_value_.v_boolean.resize(off_aux_boolean_.back());
   aux_value_.v_string.resize(off_aux_string_.back());
 
@@ -203,6 +221,11 @@ void Fmu3::load_functions() {
   set_float64_ = load_function<fmi3SetFloat64TYPE>("fmi3SetFloat64");
   get_int32_ = load_function<fmi3GetInt32TYPE>("fmi3GetInt32");
   set_int32_ = load_function<fmi3SetInt32TYPE>("fmi3SetInt32");
+  // Only needed (and so only required) for Int64 variables
+  if (!vr_int64_.empty() || !vr_aux_int64_.empty()) {
+    get_int64_ = load_function<fmi3GetInt64TYPE>("fmi3GetInt64");
+    set_int64_ = load_function<fmi3SetInt64TYPE>("fmi3SetInt64");
+  }
   get_boolean_ = load_function<fmi3GetBooleanTYPE>("fmi3GetBoolean");
   set_boolean_ = load_function<fmi3SetBooleanTYPE>("fmi3SetBoolean");
   get_string_ = load_function<fmi3GetStringTYPE>("fmi3GetString");
@@ -418,6 +441,14 @@ int Fmu3::set_values(void* instance) const {
       return 1;
     }
   }
+  if (!vr_int64_.empty()) {
+    fmi3Status status = set_int64_(c, get_ptr(vr_int64_), vr_int64_.size(),
+      get_ptr(init_int64_), init_int64_.size());
+    if (status != fmi3OK) {
+      casadi_warning("fmi3SetInt64 failed");
+      return 1;
+    }
+  }
   // Pass boolean values before initialization
   if (!vr_boolean_.empty()) {
     static_assert(sizeof(fmi3Boolean) == sizeof(unsigned char),
@@ -464,6 +495,14 @@ int Fmu3::get_aux_impl(void* instance, Value& aux_value) const {
       get_ptr(aux_value.v_integer), off_aux_integer_.back());
     if (status != fmi3OK) {
       casadi_warning("fmi3GetInt32 failed");
+      return 1;
+    }
+  }
+  if (!vr_aux_int64_.empty()) {
+    fmi3Status status = get_int64_(c, get_ptr(vr_aux_int64_), vr_aux_int64_.size(),
+      get_ptr(aux_value.v_int64), off_aux_int64_.back());
+    if (status != fmi3OK) {
+      casadi_warning("fmi3GetInt64 failed");
       return 1;
     }
   }
@@ -519,6 +558,15 @@ void Fmu3::get_stats(FmuMemory* m, Dict* stats,
       aux[n] = std::vector<casadi_int>(v.v_integer.begin() + begin, v.v_integer.begin() + end);
     }
   }
+  for (size_t k = 0; k < vn_aux_int64_.size(); ++k) {
+    auto& n = vn_aux_int64_[k];
+    casadi_int begin = off_aux_int64_[k], end = off_aux_int64_[k + 1];
+    if (end == begin + 1) {
+      aux[n] = static_cast<casadi_int>(v.v_int64[begin]);
+    } else {
+      aux[n] = std::vector<casadi_int>(v.v_int64.begin() + begin, v.v_int64.begin() + end);
+    }
+  }
   // Boolean
   for (size_t k = 0; k < vn_aux_boolean_.size(); ++k) {
     auto& n = vn_aux_boolean_[k];
@@ -567,6 +615,8 @@ Fmu3::Fmu3(const std::string& name,
   enter_continuous_time_mode_ = nullptr;
   set_time_ = nullptr;
   set_float64_ = nullptr;
+  get_int64_ = nullptr;
+  set_int64_ = nullptr;
   set_boolean_ = nullptr;
   get_float64_ = nullptr;
   get_directional_derivative_ = nullptr;
@@ -593,13 +643,15 @@ Fmu3::Fmu3(DeserializingStream& s) : FmuInternal(s) {
   enter_continuous_time_mode_ = nullptr;
   set_time_ = nullptr;
   set_float64_ = nullptr;
+  get_int64_ = nullptr;
+  set_int64_ = nullptr;
   set_boolean_ = nullptr;
   get_float64_ = nullptr;
   get_directional_derivative_ = nullptr;
   get_adjoint_derivative_ = nullptr;
   update_discrete_states_ = nullptr;
 
-  int version = s.version("Fmu3", 1, 3);
+  int version = s.version("Fmu3", 1, 4);
   s.unpack("Fmu3::vr_real", vr_real_);
   s.unpack("Fmu3::vr_integer", vr_integer_);
   s.unpack("Fmu3::vr_boolean", vr_boolean_);
@@ -634,13 +686,23 @@ Fmu3::Fmu3(DeserializingStream& s) : FmuInternal(s) {
   if (version >= 3) {
     s.unpack("Fmu3::vr_enable_dae", vr_enable_dae_);
   }
+  off_aux_int64_ = {0};
+  if (version >= 4) {
+    s.unpack("Fmu3::vr_int64", vr_int64_);
+    std::vector<casadi_int> init_int64;
+    s.unpack("Fmu3::init_int64", init_int64);
+    init_int64_.assign(init_int64.begin(), init_int64.end());
+    s.unpack("Fmu3::vn_aux_int64", vn_aux_int64_);
+    s.unpack("Fmu3::vr_aux_int64", vr_aux_int64_);
+    s.unpack("Fmu3::off_aux_int64", off_aux_int64_);
+  }
 }
 
 
 void Fmu3::serialize_body(SerializingStream &s) const {
   FmuInternal::serialize_body(s);
 
-  s.version("Fmu3", 3);
+  s.version("Fmu3", 4);
   s.pack("Fmu3::vr_real", vr_real_);
   s.pack("Fmu3::vr_integer", vr_integer_);
   s.pack("Fmu3::vr_boolean", vr_boolean_);
@@ -665,6 +727,11 @@ void Fmu3::serialize_body(SerializingStream &s) const {
   s.pack("Fmu3::off_aux_boolean", off_aux_boolean_);
   s.pack("Fmu3::off_aux_string", off_aux_string_);
   s.pack("Fmu3::vr_enable_dae", vr_enable_dae_);
+  s.pack("Fmu3::vr_int64", vr_int64_);
+  s.pack("Fmu3::init_int64", std::vector<casadi_int>(init_int64_.begin(), init_int64_.end()));
+  s.pack("Fmu3::vn_aux_int64", vn_aux_int64_);
+  s.pack("Fmu3::vr_aux_int64", vr_aux_int64_);
+  s.pack("Fmu3::off_aux_int64", off_aux_int64_);
 }
 
 } // namespace casadi

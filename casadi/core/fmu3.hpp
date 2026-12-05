@@ -79,9 +79,10 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   void load_functions() override;
 
   // Variables used for initialization, by type
-  std::vector<fmi3ValueReference> vr_real_, vr_integer_, vr_boolean_, vr_string_;
+  std::vector<fmi3ValueReference> vr_real_, vr_integer_, vr_int64_, vr_boolean_, vr_string_;
   std::vector<fmi3Float64> init_real_;
   std::vector<fmi3Int32> init_integer_;
+  std::vector<fmi3Int64> init_int64_;
   // fmi3Boolean is bool: unsigned char, as std::vector<bool> has no contiguous storage
   std::vector<unsigned char> init_boolean_;
   std::vector<std::string> init_string_;
@@ -93,6 +94,10 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   std::vector<std::string> vn_aux_real_, vn_aux_integer_, vn_aux_boolean_, vn_aux_string_;
   std::vector<fmi3ValueReference> vr_aux_real_, vr_aux_integer_, vr_aux_boolean_, vr_aux_string_;
   std::vector<casadi_int> off_aux_real_, off_aux_integer_, off_aux_boolean_, off_aux_string_;
+  // Int64 variables have no FMI 2 counterpart: a class of their own
+  std::vector<std::string> vn_aux_int64_;
+  std::vector<fmi3ValueReference> vr_aux_int64_;
+  std::vector<casadi_int> off_aux_int64_;
 
   // Following members set in finalize
 
@@ -113,6 +118,8 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   fmi3SetBooleanTYPE* set_boolean_;
   fmi3GetInt32TYPE* get_int32_;
   fmi3SetInt32TYPE* set_int32_;
+  fmi3GetInt64TYPE* get_int64_;
+  fmi3SetInt64TYPE* set_int64_;
   fmi3GetStringTYPE* get_string_;
   fmi3SetStringTYPE* set_string_;
   fmi3GetDirectionalDerivativeTYPE* get_directional_derivative_;
@@ -123,6 +130,7 @@ class CASADI_EXPORT Fmu3 : public FmuInternal {
   struct Value {
     std::vector<fmi3Float64> v_real;
     std::vector<fmi3Int32> v_integer;
+    std::vector<fmi3Int64> v_int64;
     // fmi3Boolean is bool: unsigned char, as std::vector<bool> has no contiguous storage
     std::vector<unsigned char> v_boolean;
     std::vector<std::string> v_string;
