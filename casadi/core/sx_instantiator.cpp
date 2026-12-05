@@ -1173,6 +1173,15 @@ namespace casadi {
 
   template<>
   SX CASADI_EXPORT SX::hessian(const SX &ex, const SX &arg, const Dict& opts) {
+    // Edge pushing, unless a Jacobian option asks for the colouring path
+    Dict h_opts;
+    Dict opts_remainder = extract_from_dict(opts, "helper_options", h_opts);
+    if (opts_remainder.empty() && ex.is_scalar()) {
+      h_opts["allow_free"] = true;
+      Function h("hess_helper", {arg}, {ex}, h_opts);
+      SX H;
+      if (h.get<SXFunction>()->hessian_ep(H)) return H;
+    }
     SX g;
     return hessian(ex, arg, g, opts);
   }
