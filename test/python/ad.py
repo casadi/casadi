@@ -401,6 +401,22 @@ class ADtests(casadiTestCase):
     #print array(JT_out[0])
     #print array(H_out[0])
 
+  def test_same_operand_derivative(self):
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x")
+      y = X.sym("y")
+      v = X.sym("v")
+      e = x*ca.atan2(y, y)
+      self.assertTrue(ca.gradient(e, y).is_zero())
+      self.assertTrue(ca.jtimes(e, y, v).is_zero())
+      xy = ca.vertcat(x, y)
+      self.assertTrue(ca.jacobian(ca.gradient(e, xy), xy).is_zero())
+      e = x*y**y + x*ca.hypot(y, y)
+      f = ca.Function("f", [x, y, v], [ca.gradient(e, y), ca.jtimes(e, y, v)])
+      g = 0.7*(1.3**1.3*(1 + numpy.log(1.3)) + numpy.sqrt(2))
+      self.checkarray(f(0.7, 1.3, 2)[0], g)
+      self.checkarray(f(0.7, 1.3, 2)[1], 2*g)
+
   def test_bugshape(self):
     self.message("shape bug")
     x=ca.SX.sym("x")

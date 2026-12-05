@@ -1231,6 +1231,14 @@ namespace casadi {
     return true;
   }
 
+  // Same operand twice: combine the partial derivatives
+  static void merge_der(unsigned char op, const SXElem& f, SXElem* d) {
+    if (op==OP_CALL || op==OP_IF_ELSE_ZERO || casadi_math<double>::ndeps(op)!=2) return;
+    if (f->dep(0).get()!=f->dep(1).get()) return;
+    d[0] += d[1];
+    d[1] = 0;
+  }
+
   void SXFunction::ad_forward(const std::vector<std::vector<SX> >& fseed,
                                 std::vector<std::vector<SX> >& fsens) const {
     if (verbose_) casadi_message(name_ + "::ad_forward");
@@ -1296,10 +1304,11 @@ namespace casadi {
         {
           const SXElem& f=*b_it++;
           switch (e.op) {
-            CASADI_MATH_DER_BUILTIN(f->dep(0), f->dep(1), f, it1++->d)
+            CASADI_MATH_DER_BUILTIN(f->dep(0), f->dep(1), f, it1->d)
             case OP_CALL:
-              it1++->d[0] = f;
+              it1->d[0] = f;
           }
+          merge_der(e.op, f, it1++->d);
         }
       }
     }
@@ -1485,10 +1494,11 @@ namespace casadi {
         {
           const SXElem& f=*b_it++;
           switch (a.op) {
-            CASADI_MATH_DER_BUILTIN(f->dep(0), f->dep(1), f, it1++->d)
+            CASADI_MATH_DER_BUILTIN(f->dep(0), f->dep(1), f, it1->d)
             case OP_CALL:
-              it1++->d[0] = f;
+              it1->d[0] = f;
           }
+          merge_der(a.op, f, it1++->d);
         }
       }
     }
