@@ -2458,12 +2458,18 @@ namespace casadi {
         Largest absolute value among all entries. For a matrix this is the entrywise norm,
         not the induced (maximum row sum) matrix norm. Nonsmooth.
 
+        The reduction can ignore NaN entries in numerical inputs. Check a numerical
+        residual with \c is_regular() before comparing its norm with a stopping tolerance.
+
         \lang{python}
         \doctest
         >>> norm_inf(DM([[1, -2], [3, 4]]))
         DM(4)
         >>> norm_inf(SX.sym("x", 2))
         SX(fmax(fmax(0,fabs(x_0)),fabs(x_1)))
+        >>> residual = DM([float("nan"), 0])
+        >>> residual.is_regular() and float(norm_inf(residual)) <= 1e-6
+        False
         \enddoctest
         \endlang
 
