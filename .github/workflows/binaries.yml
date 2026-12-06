@@ -122,7 +122,7 @@ jobs:
 
     - name: build archives
       run: |
-        zip -rq ../casadi_source.zip . --exclude '.*' --exclude '*/.*' --exclude 'appveyor.yml'
+        zip -rq ../casadi_source.zip . --exclude '.*' --exclude '*/.*'
         mv ../casadi_source.zip casadi_source.zip
     
     - name: Inject slug/short variables

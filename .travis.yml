@@ -405,10 +405,6 @@ matrix:
         - pushd test && make octave && popd
         - pushd test && make user_guide_snippets_oct && popd
 
-branches:
-  except:
-    - /.*appveyor.*/
-
 before_install:
   - shell_session_update() { :; } # Workaround for travis-ci/travis-ci#6522
   - pushd ../../ && git clone https://github.com/casadi/testbot.git
