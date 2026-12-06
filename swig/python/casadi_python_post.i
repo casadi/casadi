@@ -242,11 +242,17 @@ namespace casadi{
   %}
   // buffer() returns (FunctionBuffer, callable)
   %stub_method0(buffer, %arg(tuple[FunctionBuffer, Any]))
-  // __call__ narrows per homogeneous input type; f() and f(**kw) give dicts
+  // __call__ follows its arguments like the *cat stubs; f() and f(**kw) give dicts
+  %stub_overload_method(__call__, _T, __arg0: _T, *args: _T)
+  %stub_overload_method(__call__, _T, __arg0: _T, *args: _T | _DM)
   %stub_overload_method(__call__, DM, __arg0: _DM, *args: _DM)
-  %stub_overload_method(__call__, SX, __arg0: _SX, *args: _SX)
-  %stub_overload_method(__call__, MX, __arg0: _MX, *args: _MX)
+  %stub_overload_method(__call__, _T, __arg0: _DM, *args: _T | _DM)
+  %stub_overload_method(__call__, SX, __arg0: SX | _SupportsSX, *args: _SX)
+  %stub_overload_method(__call__, SX, __arg0: _DM, *args: _SX)
+  %stub_overload_method(__call__, MX, __arg0: MX | _SupportsMX, *args: _MX)
+  %stub_overload_method(__call__, MX, __arg0: _DM, *args: _MX)
   %stub_overload_method(__call__, %arg(dict[builtins.str, DM]), **kwargs: _DM)
+  %stub_overload_method(__call__, %arg(dict[builtins.str, _T]), **kwargs: _T | _DM)
   %stub_overload_method(__call__, %arg(dict[builtins.str, SX]), **kwargs: _SX)
   %stub_overload_method(__call__, %arg(dict[builtins.str, MX]), **kwargs: _MX)
   %stub_overload_method(__call__, %arg(dict[builtins.str, DM | SX | MX]), **kwargs: float | DM | SX | MX)
@@ -708,3 +714,15 @@ namespace casadi {
   %python_array_wrappers(1001.0, Any)
 }
 } // namespace casadi
+
+// Stubs for the numpy-flavoured names: the overloads of their casadi names
+#ifdef SWIG_STUBS_ENABLED
+%stubcode %{arcsin = asin
+arccos = acos
+arctan = atan
+arcsinh = asinh
+arccosh = acosh
+arctanh = atanh
+arctan2 = atan2
+%}
+#endif // SWIG_STUBS_ENABLED

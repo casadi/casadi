@@ -1094,7 +1094,7 @@ jobs:
           python-version: 3.12
           activate-environment: 3.12
           auto-update-conda: true
-      - run: pip install casadi-*.tar.gz numpy scipy pandas looseversion pyright
+      - run: pip install casadi-*.tar.gz numpy scipy pandas looseversion pyright ty pyrefly
         shell: bash -el {0}
       - run: cd test/python && python alltests.py
         shell: bash -el {0}
@@ -2318,11 +2318,11 @@ jobs:
         shell: bash -el {0}
         if: contains(matrix.image, 'macos')
       - run: |
-          pip install numpy scipy pandas looseversion pyright
+          pip install numpy scipy pandas looseversion pyright ty pyrefly
         shell: bash -el {0}
         if: "!contains(matrix.image, 'windows')"
       - run: |
-          pip install numpy scipy pandas looseversion pyright
+          pip install numpy scipy pandas looseversion pyright ty pyrefly
         shell: pwsh
         if: contains(matrix.image, 'windows')
       - run: pip install --no-deps --require-hashes -r test/python/requirements_onnx.txt && pip install coloredlogs flatbuffers packaging protobuf sympy typing_extensions ml_dtypes || true

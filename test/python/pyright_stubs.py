@@ -43,8 +43,44 @@ _PY310 = sys.version_info >= (3, 10)
 PYRIGHT_ERROR_BUDGET = 0
 
 
+# Overload sets of casadi.pyi that pyright still reports as overlapping with
+# different return types (test_pyright_stub_overlap), by reason.  An argument
+# typed as a union picks the widest overload of these instead of one per
+# member.  Do not add to this; a new set means the emitter lost an overload
+# family (see %stub_typevar in swig/casadi.i).
+OVERLAP_KNOWN = {
+    # The result follows the symbolic element, wherever it is in the list:
+    # an element type cannot say "at least one".
+    "list": """
+        vcat hcat dcat vvcat _vertcat _horzcat _diagcat _veccat blockcat mtimes
+        conditional cse dplesol extract extract_parametric forward reverse
+        separate_linear shared substitute substitute_inplace transform
+        dae_map_semi_expl dae_reduce_index MX.join_primitives DM.call SX.call
+        Function.call Function.convert_in Function.convert_out""".split(),
+    # Same, for *args and **kwargs.  Only the first argument decides.
+    "varargs": "vertcat horzcat diagcat veccat Function.__call__".split(),
+    # A str is a Sequence[str].
+    "str": """
+        DaeBuilder.attribute DaeBuilder.der DaeBuilder.pre DaeBuilder.min
+        DaeBuilder.max DaeBuilder.nominal""".split(),
+    # Anything that is not an SX or MX.
+    "fallback": ["ArrayInterface.__new__"],
+}
+# Number of such reports.  Ratchet DOWN; never raise it silently.
+PYRIGHT_OVERLAP_BUDGET = 151
+
+
 def _have_pyright():
   return shutil.which("pyright") is not None
+
+
+def _search_path():
+  """Directory to hand a type checker so it finds an uninstalled casadi, or
+  None when casadi sits in the interpreter's site-packages."""
+  import sysconfig
+  parent = os.path.realpath(os.path.dirname(_casadi_package_dir()))
+  site = {os.path.realpath(sysconfig.get_paths()[k]) for k in ("purelib", "platlib")}
+  return None if parent in site else parent
 
 
 def _casadi_package_dir():
@@ -191,6 +227,13 @@ SMOKE_SRC = textwrap.dedent(
     decision = opti.variable()
     assert_type(decision, ca.MX)
     assert_type(opti.solve(), ca.OptiSol)
+
+    # A list or dict that holds a generic value next to plain numbers
+    # (issue #4493).  ty and pyrefly cannot follow this one.
+    from typing import TypeVar
+    M = TypeVar("M", ca.MX, ca.DM)
+    def mixed(F: ca.Function, x: M) -> M:
+        return F.call([x, 0])[0] + F.call({"x": x, "p": 0})["f"] + ca.mtimes([x, 2, x])
     """
 )
 
@@ -206,6 +249,12 @@ NEGATIVE_CASES = [
     "ca.SX.sym('x') + ca.MX.sym('y')",
     "ca.MX.sym('x') * ca.SX.sym('y')",
     "ca.MX.sym('x') - ca.SX.sym('y')",
+    # Same for the free functions, generic overloads included (issue #4493).
+    "ca.fmax(ca.MX.sym('x'), ca.SX.sym('y'))",
+    "ca.vertcat(ca.MX.sym('x'), ca.SX.sym('y'))",
+    "ca.mtimes(ca.SX.sym('x'), ca.MX.sym('y'))",
+    "ca.Function('f', [ca.MX.sym('x')], [])(ca.MX.sym('x'), ca.SX.sym('y'))",
+    "ca.sin('a')",
 ]
 
 
@@ -235,22 +284,12 @@ class TypingTests(casadiTestCase):
       "reportRedeclaration",
   )
 
-  def test_pyright_stub_itself(self):
-    """pyright must find no structural defect in casadi.pyi itself.
+  def _pyright_on_stub(self):
+    """pyright's diagnostics on casadi.pyi itself, and the text checked.
 
-    test_pyright_suite only counts diagnostics in tracked *test* files, so
-    anything wrong inside casadi.pyi is invisible to it -- and a broken
-    annotation is silent at the call site too, because the result just
-    degrades to Unknown.  That blind spot shipped `-> [int]` and an
-    undefined `IM` in 3.8 (issues #4390, #4391).  So check the stub
-    directly.
-
-    Rules NOT in STUB_FATAL_RULES are excluded on purpose:
-      reportOverlappingOverload       narrowest-first _DM subset-of _SX
-                                      subset-of _MX overload ordering
-      reportIncompatibleMethodOverride  __eq__/__ne__ return DM/SX/MX
-                                        elementwise, not bool
-      reportInconsistentOverload      single-@overload __getitem__/__setitem__
+    The shipped stub carries a file-level `# pyright:` pragma that hides the
+    remaining overlap/override reports from anyone opening it; check a copy
+    without it.
     """
     if not _have_pyright():
       self.skipTest("pyright not installed")
@@ -258,10 +297,6 @@ class TypingTests(casadiTestCase):
     if not os.path.exists(pyi):
       self.skipTest("casadi.pyi not installed; stubs are disabled in this build")
     env = os.environ.copy()
-    env.setdefault("PYTHONPATH", os.path.dirname(_casadi_package_dir()))
-    # The shipped stub carries a file-level `# pyright:` pragma that hides the
-    # deliberate overlap/override reports from anyone opening it; check a copy
-    # without it so the dead-overload detection below still sees everything.
     with open(pyi) as fh:
       stripped = "".join(l for l in fh if not l.startswith("# pyright:"))
     with tempfile.TemporaryDirectory() as td:
@@ -281,11 +316,28 @@ class TypingTests(casadiTestCase):
       diagnostics = json.loads(result.stdout).get("generalDiagnostics", [])
     except ValueError as e:
       self.fail("could not parse pyright output: %s\n%s" % (e, result.stdout[:2000]))
-    # A dead overload ("will never be used") is a real defect even though it
-    # shares the reportOverlappingOverload rule with the deliberate
-    # narrowest-first ordering: the emitter sorted a wider signature (Any,
-    # Sequence[str] vs str) ahead of a narrower one, so calls resolve to
-    # the wrong return type.
+    return diagnostics, stripped.split("\n")
+
+  def test_pyright_stub_itself(self):
+    """pyright must find no structural defect in casadi.pyi itself.
+
+    test_pyright_suite only counts diagnostics in tracked *test* files, so
+    anything wrong inside casadi.pyi is invisible to it -- and a broken
+    annotation is silent at the call site too, because the result just
+    degrades to Unknown.  That blind spot shipped `-> [int]` and an
+    undefined `IM` in 3.8 (issues #4390, #4391).  So check the stub
+    directly.
+
+    Rules NOT in STUB_FATAL_RULES are excluded on purpose:
+      reportOverlappingOverload       has its own test, test_pyright_stub_overlap
+      reportIncompatibleMethodOverride  __eq__/__ne__ return DM/SX/MX
+                                        elementwise, not bool
+      reportInconsistentOverload      single-@overload __getitem__/__setitem__
+    """
+    diagnostics, _ = self._pyright_on_stub()
+    # A dead overload ("will never be used") is a real defect: the emitter
+    # sorted a wider signature (Any, Sequence[str] vs str) ahead of a
+    # narrower one, so calls resolve to the wrong return type.
     offenders = [
         "line %d %s: %s" % (d["range"]["start"]["line"] + 1, d.get("rule"),
                             d.get("message", "").splitlines()[0])
@@ -300,6 +352,84 @@ class TypingTests(casadiTestCase):
         "annotation is not a type.  This usually means a typemap is missing "
         "pystub_in=/pystub_out=, or an alias references a class SWIG never "
         "generates.  Offenders:\n  " + "\n  ".join(offenders))
+
+  def test_pyright_stub_overlap(self):
+    """Overloads that return different types do not share arguments.
+
+    A type checker tries each overload with the argument types as written,
+    and splits a union only when none accepts it whole.  Where `sin(x: _MX)
+    -> MX` also takes a DM, `sin(x)` for `x: DM | MX` (or a TypeVar over
+    both) is typed MX (issue #4493).  pyright reports exactly that shape as
+    an overlapping overload, so count its reports: none outside the sets in
+    OVERLAP_KNOWN, and no more than PYRIGHT_OVERLAP_BUDGET in all.
+    """
+    diagnostics, lines = self._pyright_on_stub()
+    known = {name: why for why, names in OVERLAP_KNOWN.items() for name in names}
+    count, sets = 0, {}
+    for d in diagnostics:
+      m = re.search(r'for "(\w+)" overlaps overload', d.get("message", ""))
+      if d.get("rule") != "reportOverlappingOverload" or m is None:
+        continue
+      count += 1
+      # Qualify a method by its class: the last `class` line above it.
+      line = d["range"]["start"]["line"]
+      name = m.group(1)
+      if lines[line].startswith(" "):
+        while not lines[line].startswith("class "):
+          line -= 1
+        name = lines[line][len("class "):].split("(")[0].rstrip(":") + "." + name
+      sets[name] = sets.get(name, 0) + 1
+    report = "overlapping overloads in casadi.pyi: %d reports in %d sets (%s)" % (
+        count, len(sets), ", ".join(
+            "%s %d" % (why, sum(1 for n in sets if known.get(n) == why))
+            for why in OVERLAP_KNOWN))
+    print(report, file=sys.stderr)
+    new = sorted(n for n in sets if n not in known)
+    self.assertEqual(
+        new, [],
+        "these overload sets take the same arguments for different return "
+        "types, so a union or TypeVar argument gets the widest of them.  "
+        "Either the emitter no longer recognises the set as one generic "
+        "function, or a hand-written %%stub_overload_* set lists the same "
+        "type twice.  %s" % report)
+    self.assertLessEqual(
+        count, PYRIGHT_OVERLAP_BUDGET,
+        "overlap reports regressed: %d > budget %d.  %s" % (count, PYRIGHT_OVERLAP_BUDGET, report))
+    if count < PYRIGHT_OVERLAP_BUDGET:
+      print(
+          "overlap count improved: %d < budget %d -- consider lowering "
+          "PYRIGHT_OVERLAP_BUDGET in %s" % (count, PYRIGHT_OVERLAP_BUDGET, os.path.basename(__file__)),
+          file=sys.stderr)
+
+  def _check_probe(self, tool, args):
+    """Run another type checker on mypy_probe.py; it must report nothing."""
+    exe = shutil.which(tool)
+    if exe is None:
+      self.skipTest("%s not installed" % tool)
+    here = os.path.dirname(os.path.abspath(__file__))
+    result = subprocess.run(
+        [exe] + args + [os.path.join(here, "mypy_probe.py")],
+        capture_output=True, text=True, cwd=here)
+    self.assertEqual(
+        result.returncode, 0,
+        "%s rejects mypy_probe.py against the installed stubs:\n%s\n%s"
+        % (tool, result.stdout[-4000:], result.stderr[-2000:]))
+
+  # pyright and mypy each have a way of their own to check a function that is
+  # generic over DM/MX; ty and pyrefly follow the typing spec to the letter
+  # and need the generic overloads.  So they are the ones that notice when a
+  # function loses them.
+  def test_ty_probe(self):
+    """ty accepts mypy_probe.py, the generic code of issue #4493 included."""
+    extra = _search_path()
+    self._check_probe("ty", ["check", "--python", sys.executable, "--output-format", "concise"]
+                      + (["--extra-search-path", extra] if extra else []))
+
+  def test_pyrefly_probe(self):
+    """pyrefly accepts mypy_probe.py, the generic code of issue #4493 included."""
+    extra = _search_path()
+    self._check_probe("pyrefly", ["check", "--preset", "default", "--python-interpreter-path", sys.executable]
+                      + (["--search-path", extra] if extra else []))
 
   # stubtest cross-checks the stub against the *runtime* module: every
   # stub symbol must exist at runtime and vice versa, with compatible

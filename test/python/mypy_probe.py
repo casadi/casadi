@@ -110,3 +110,78 @@ if TYPE_CHECKING:
   assert_type(ca.Slice(1) != "s", bool)
   opti.subject_to(opti.variable() >= 0, {"linear_scale": 2.0})
   assert_type(sp.dim(), str)                       # with_nz: bool = False
+
+  # issue #4493: code that is generic over the matrix type keeps that type.
+  # pyright_stubs.py runs ty and pyrefly on this file as well: they take a
+  # TypeVar argument only where the stub has a generic overload for it.
+  from typing import TypeVar, Union
+
+  M = TypeVar("M", ca.MX, ca.DM)
+  M3 = TypeVar("M3", ca.DM, ca.SX, ca.MX)
+  MF = TypeVar("MF", ca.MX, float)
+
+  def sin_preserving_type(x: M) -> M:
+    result = ca.sin(x)
+    return result
+
+  def power_sold(pv_area: MF) -> MF:
+    balance = pv_area * 10 - 12
+    return ca.fmax(0, balance)
+
+  def power_bought(pv_area: MF) -> MF:
+    balance = pv_area * 10 - 12
+    return -ca.fmin(0, balance)
+
+  def reductions(x: M) -> M:
+    return ca.sum1(ca.sum2(x * 0.003)) - ca.sumsqr(ca.vec(x))
+
+  def binary(x: M, y: M) -> M:
+    return ca.mtimes(x, y) + ca.fmax(x, 0) + ca.atan2(1, y) + ca.arctan2(x, y)
+
+  def three_way(x: M3, y: M3) -> M3:
+    return ca.hypot(ca.cos(x), y) + ca.dot(x, y)
+
+  def concatenated(x: M, y: M) -> M:
+    return ca.vertcat(x, y, 0) + ca.horzcat(x, 1) + ca.vcat([x, y])
+
+  def split(x: M) -> M:
+    return ca.horzsplit(ca.reshape(x, 2, 2))[0]
+
+  def called(F: ca.Function, x: M, y: M3) -> M:
+    y2 = F(y, y)
+    return F(x) + F(x, 0) + F.call([x, x])[0]
+
+  def unions(u: Union[ca.DM, ca.MX], f: Union[float, ca.DM], F: ca.Function) -> None:
+    assert_type(ca.sin(u), Union[ca.DM, ca.MX])
+    assert_type(ca.sum1(u), Union[ca.DM, ca.MX])
+    assert_type(ca.fmax(u, 0), Union[ca.DM, ca.MX])
+    assert_type(ca.fmax(0, u), Union[ca.DM, ca.MX])
+    assert_type(ca.mtimes(u, u), Union[ca.DM, ca.MX])
+    assert_type(ca.sin(f), Union[float, ca.DM])
+    assert_type(ca.fmax(f, 1.0), Union[float, ca.DM])
+    assert_type(ca.vertcat(u, 0), Union[ca.DM, ca.MX])
+    assert_type(F(u, 1), Union[ca.DM, ca.MX])
+
+  # One type per argument: the result is that of the "largest" argument.
+  d = ca.DM([1.0, 2.0])
+  assert_type(ca.sin(1), float)
+  assert_type(ca.sin([1.0, 2.0]), ca.DM)
+  assert_type(ca.sin(np.array([1.0, 2.0])), ca.DM)
+  assert_type(ca.sin(sp), ca.DM)
+  assert_type(ca.arcsin(0.5), float)
+  assert_type(ca.fmax(1.0, 2), float)
+  assert_type(ca.fmax(1.0, d), ca.DM)
+  assert_type(ca.fmax(mx, d), ca.MX)
+  assert_type(ca.fmax([1.0, 2.0], x), ca.SX)
+  assert_type(ca.sum1(sp), ca.Sparsity)
+  assert_type(ca.mtimes(sp, sp), ca.Sparsity)
+  assert_type(ca.mtimes(sp, d), ca.DM)
+  assert_type(ca.if_else(d, 1, mx), ca.MX)
+  assert_type(ca.vertcat(), ca.DM)
+  assert_type(ca.vertcat(1, 2), ca.DM)
+  assert_type(ca.vertcat(sp, sp), ca.Sparsity)
+  assert_type(ca.vertcat(1, d, x), ca.SX)
+  assert_type(ca.vcat([1, mx]), ca.MX)
+  assert_type(f(1.0), ca.DM)
+  assert_type(f(d, x), ca.SX)
+  assert_type(f(x=mx), dict[str, ca.MX])

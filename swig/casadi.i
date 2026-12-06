@@ -80,6 +80,12 @@
 %define %ts_alias_out(NAME) %enddef
 #endif
 
+// %stub_alias, %stub_typevar: only the Python stub emitter has them
+#if !defined(SWIGPYTHON) || !defined(SWIG_STUBS_ENABLED)
+%define %stub_alias(NAME, TYPES...) %enddef
+%define %stub_typevar(NAME, CONSTRAINTS...) %enddef
+#endif
+
   /// Data structure in the target language holding data; targets define it in their head file
 #ifndef GUESTOBJECT
 #define GUESTOBJECT void
@@ -965,9 +971,9 @@ CASADI_TARGET_TEMPLATE_VEC(xJSName, xElemType)
 #ifdef SWIG_STUBS_ENABLED
 
 %insert("stubs_preamble") %{
-# Overloads are ordered narrowest-first on purpose (`sin(float) -> float`
-# before `sin(_DM) -> DM`), and DM/SX/MX compare elementwise; pyright
-# reports both as overlap/override defects when this file itself is opened.
+# Functions of a list (`vcat([1, x])`) or of *args have overloads that
+# share arguments, and DM/SX/MX compare elementwise; pyright reports both
+# as overlap/override defects when this file itself is opened.
 # test/python/pyright_stubs.py checks the stub with this line stripped.
 # pyright: reportOverlappingOverload=false, reportIncompatibleMethodOverride=false
 # `str` is also a method name on DM/SX/Opti/...; inside those class bodies a
@@ -977,7 +983,6 @@ import numpy as np
 from numpy.typing import NDArray
 from collections.abc import Callable
 from typing import Protocol, runtime_checkable
-_T = TypeVar("_T", DM, SX, MX)
 # NZproxy is parameterised with Self, so its TypeVar is bounded, not
 # value-constrained: a constrained one only accepts its exact constraints.
 _TNZ = TypeVar("_TNZ", bound=DM | SX | MX)
@@ -991,6 +996,8 @@ class _SupportsDM(Protocol):
 @runtime_checkable
 class _SupportsTocsc(Protocol):
     """A scipy.sparse matrix or array, which casadi converts to a DM."""
+    @property
+    def nnz(self) -> int: ...
     def tocsc(self) -> Any: ...
 
 @runtime_checkable
@@ -1003,10 +1010,17 @@ class _SupportsMX(Protocol):
 
 %}
 
+// Functions that keep the type of their argument, constraints narrowest first
+%stub_typevar(_T, DM, SX, MX)
+%stub_typevar(_TF, float, DM, SX, MX)
+
 // issue #2959: stub for casadi.ArrayInterface (a %pythoncode class)
 
 // Matrix input aliases; SX and MX do not accept each other
-%stub_alias_in(DM, bool | int | float | DM | Sparsity | _SupportsDM | _SupportsTocsc | Sequence[bool | int | float] | Sequence[Sequence[bool | int | float]] | NDArray[Any] | %arg(np.floating[Any]) | %arg(np.integer[Any]) | np.bool_)
+// _DMArray, _DMLike: what converts to a DM, as named parts of _DM
+%stub_alias(_DMArray, _SupportsDM | _SupportsTocsc | Sequence[bool | int | float] | Sequence[Sequence[bool | int | float]] | NDArray[Any] | %arg(np.floating[Any]) | %arg(np.integer[Any]) | np.bool_)
+%stub_alias(_DMLike, bool | int | float | Sparsity | _DMArray)
+%stub_alias_in(DM, DM | _DMLike)
 %stub_alias_in(SX, SX | _SupportsSX | _DM)
 %stub_alias_in(MX, MX | _SupportsMX | _DM)
 // IM has no Python class: list what swig::asref<IM> accepts

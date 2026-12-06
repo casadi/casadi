@@ -283,26 +283,11 @@ PyOS_setsig(SIGINT, SigIntHandler);
 
 // No inf/pi stubs: they would clash with numpy's Final declarations
 
-// Stubs for the numpy-flavoured aliases above
-%define %stub_unary_math(NAME)
-%stub_overload_func(NAME, DM, x: _DM)
-%stub_overload_func(NAME, SX, x: _SX)
-%stub_overload_func(NAME, MX, x: _MX)
-%enddef
-%stub_unary_math(arcsin)
-%stub_unary_math(arccos)
-%stub_unary_math(arctan)
-%stub_unary_math(arctanh)
-%stub_unary_math(arcsinh)
-%stub_unary_math(arccosh)
 /* Re-exported from numpy at runtime (`from numpy import pi, inf`). */
 #ifdef SWIG_STUBS_ENABLED
 %stubcode %{pi: float
 inf: float
 %}
-%stub_overload_func(arctan2, DM, x: _DM, y: _DM)
-%stub_overload_func(arctan2, SX, x: _SX, y: _SX)
-%stub_overload_func(arctan2, MX, x: _MX, y: _MX)
 #endif // SWIG_STUBS_ENABLED
 
 %ignore T;
@@ -378,39 +363,35 @@ def dcat(args):
     return _diagcat(args)
 %}
 
-// Stubs for the *cat wrappers above, narrowest first
-%stub_overload_func(veccat,  Sparsity, *args: Sparsity)
-%stub_overload_func(veccat,  DM,       *args: _DM)
-%stub_overload_func(veccat,  SX,       *args: _SX)
-%stub_overload_func(veccat,  MX,       *args: _MX)
-%stub_overload_func(vertcat, Sparsity, *args: Sparsity)
-%stub_overload_func(vertcat, DM,       *args: _DM)
-%stub_overload_func(vertcat, SX,       *args: _SX)
-%stub_overload_func(vertcat, MX,       *args: _MX)
-%stub_overload_func(horzcat, Sparsity, *args: Sparsity)
-%stub_overload_func(horzcat, DM,       *args: _DM)
-%stub_overload_func(horzcat, SX,       *args: _SX)
-%stub_overload_func(horzcat, MX,       *args: _MX)
-%stub_overload_func(diagcat, Sparsity, *args: Sparsity)
-%stub_overload_func(diagcat, DM,       *args: _DM)
-%stub_overload_func(diagcat, SX,       *args: _SX)
-%stub_overload_func(diagcat, MX,       *args: _MX)
-%stub_overload_func(vvcat, Sparsity, args: Sequence[Sparsity])
-%stub_overload_func(vvcat, DM,       args: Sequence[_DM])
-%stub_overload_func(vvcat, SX,       args: Sequence[_SX])
-%stub_overload_func(vvcat, MX,       args: Sequence[_MX])
-%stub_overload_func(vcat,  Sparsity, args: Sequence[Sparsity])
-%stub_overload_func(vcat,  DM,       args: Sequence[_DM])
-%stub_overload_func(vcat,  SX,       args: Sequence[_SX])
-%stub_overload_func(vcat,  MX,       args: Sequence[_MX])
-%stub_overload_func(hcat,  Sparsity, args: Sequence[Sparsity])
-%stub_overload_func(hcat,  DM,       args: Sequence[_DM])
-%stub_overload_func(hcat,  SX,       args: Sequence[_SX])
-%stub_overload_func(hcat,  MX,       args: Sequence[_MX])
-%stub_overload_func(dcat,  Sparsity, args: Sequence[Sparsity])
-%stub_overload_func(dcat,  DM,       args: Sequence[_DM])
-%stub_overload_func(dcat,  SX,       args: Sequence[_SX])
-%stub_overload_func(dcat,  MX,       args: Sequence[_MX])
+// Stubs for the *cat wrappers above: the first argument decides where it can
+%define %stub_cat(NAME)
+%stub_overload_func(NAME, DM)
+%stub_overload_func(NAME, Sparsity, *args: Sparsity)
+%stub_overload_func(NAME, _T, *args: _T)
+%stub_overload_func(NAME, _T, __x: _T, *args: _T | _DM)
+%stub_overload_func(NAME, DM, *args: _DM)
+%stub_overload_func(NAME, _T, __x: _DM, *args: _T | _DM)
+%stub_overload_func(NAME, SX, __x: SX | _SupportsSX, *args: _SX)
+%stub_overload_func(NAME, SX, __x: _DM, *args: _SX)
+%stub_overload_func(NAME, MX, __x: MX | _SupportsMX, *args: _MX)
+%stub_overload_func(NAME, MX, __x: _DM, *args: _MX)
+%enddef
+%stub_cat(veccat)
+%stub_cat(vertcat)
+%stub_cat(horzcat)
+%stub_cat(diagcat)
+%define %stub_cat_list(NAME)
+%stub_overload_func(NAME, Sparsity, args: Sequence[Sparsity])
+%stub_overload_func(NAME, _T, args: Sequence[_T])
+%stub_overload_func(NAME, DM, args: Sequence[_DM])
+%stub_overload_func(NAME, _T, args: Sequence[_T | _DM])
+%stub_overload_func(NAME, SX, args: Sequence[_SX])
+%stub_overload_func(NAME, MX, args: Sequence[_MX])
+%enddef
+%stub_cat_list(vvcat)
+%stub_cat_list(vcat)
+%stub_cat_list(hcat)
+%stub_cat_list(dcat)
 
 // Non-fatal errors (returning NotImplemented singleton)
 %feature("python:maybecall") casadi_plus;
