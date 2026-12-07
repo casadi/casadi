@@ -124,6 +124,8 @@ void casadi_jac_pre(const casadi_jac_prob<T1>* p, casadi_jac_data<T1>* d, casadi
   d->nseed = d->nsens = 0;
   for (kc = color_colind[c]; kc < color_colind[c + 1]; ++kc) {
     vin = color_row[kc];
+    // A structurally empty column has nothing to calculate: no seed
+    if (jac_colind[vin] == jac_colind[vin + 1]) continue;
     // Nominal value, used as a seed for the column
     nom = p->nom_in ? p->nom_in[vin] : 1;
     inv_nom = 1. / nom;

@@ -115,6 +115,9 @@ class CASADI_EXPORT Fmu
   // Get all reduced space indices for an output
   const std::vector<size_t>& ored(size_t ind) const;
 
+  // Does any variable of an output depend on a reduced-space input?
+  bool dependency(size_t oind, size_t id_in) const;
+
   // Get nominal value for reduced-space input
   double nominal_in(size_t ind) const;
 

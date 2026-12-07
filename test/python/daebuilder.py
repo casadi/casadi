@@ -97,6 +97,79 @@ class Daebuildertests(casadiTestCase):
     self.assertEqual(dae.aliases("y"), [])
 
   @memory_heavy() # FMU has a memleak
+  def test_fmi3_missing_dependencies(self):
+    # A ModelStructure element without the 'dependencies' attribute depends on all knowns: time,
+    # states, inputs and parameters. With an empty attribute, on none.
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="missing" instantiationToken="{0}">
+  <ModelExchange modelIdentifier="missing"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="u" valueReference="3" causality="input" variability="continuous" start="0"/>
+    <Float64 name="p" valueReference="4" causality="parameter" variability="tunable" start="2"/>
+    <Float64 name="y1" valueReference="5" causality="output" variability="continuous"/>
+    <Float64 name="y2" valueReference="6" causality="output" variability="continuous"/>
+    <Float64 name="y3" valueReference="7" causality="output" variability="continuous"/>
+  </ModelVariables>
+  <ModelStructure>
+    <Output valueReference="5"/>
+    <Output valueReference="6" dependencies=""/>
+    <Output valueReference="7" dependencies="3" dependenciesKind="dependent"/>
+    <ContinuousStateDerivative valueReference="2"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    with tempfile.TemporaryDirectory() as folder:
+      with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+      dae = ca.DaeBuilder("missing", folder)
+      knowns = ["time", "x", "u", "p"]
+      # Missing: all knowns, also for an element that comes before the state derivatives
+      self.assertEqual(dae.jac_sparsity(["y1"], knowns).nnz(), 4)
+      self.assertEqual(dae.jac_sparsity(["der(x)"], knowns).nnz(), 4)
+      # Empty: none
+      self.assertEqual(dae.jac_sparsity(["y2"], knowns).nnz(), 0)
+      # Given: those listed
+      sp = dae.jac_sparsity(["y3"], knowns)
+      self.assertEqual((sp.nnz(), sp.get_col()), (1, [2]))
+
+  def test_fmi3_unlisted_unknown_detect_quad(self):
+    # A local variable without a ModelStructure element may depend on every known: with it, no
+    # state is taken for a quadrature
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="unlisted" instantiationToken="{{0}}">
+  <ModelExchange modelIdentifier="unlisted"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="q" valueReference="3" causality="local" variability="continuous" initial="exact" start="0"/>
+    <Float64 name="der(q)" valueReference="4" causality="local" variability="continuous" derivative="3"/>
+    <Float64 name="u" valueReference="5" causality="input" variability="continuous" start="0"/>{local}
+  </ModelVariables>
+  <ModelStructure>
+    <ContinuousStateDerivative valueReference="2" dependencies="1"/>
+    <ContinuousStateDerivative valueReference="4" dependencies="5"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    local = """
+    <Float64 name="w" valueReference="6" causality="local" variability="continuous"/>"""
+    for with_local in [False, True]:
+      with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "modelDescription.xml"), "w") as f:
+          f.write(md.format(local=local if with_local else ""))
+        dae = ca.DaeBuilder("unlisted", folder, {"detect_quad": True})
+        if with_local:
+          self.assertEqual((dae.x(), dae.q()), (["x", "q"], []))
+          self.assertEqual(dae.jac_sparsity(["w"], ["time", "x", "q", "u"]).nnz(), 4)
+        else:
+          # No right-hand side depends on q
+          self.assertEqual((dae.x(), dae.q()), (["x"], ["q"]))
+
   def test_fmu_export_compile_pack_roundtrip(self):
     # Roundtrip the three packaging steps: export_fmu -> compile_fmu -> pack_fmu, then
     # load the produced .fmu back and check it evaluates like the symbolic model.
@@ -276,6 +349,74 @@ class Daebuildertests(casadiTestCase):
     gc.collect()
     if os.path.exists(fmu_file):
         os.remove(fmu_file)
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmu_unlisted_known(self):
+    # FMI 3.0 allows a known in a directional or adjoint derivative only if the dependencies
+    # list it. Time is an input of the Function, but the FMU lists it for no unknown: its
+    # seed must not reach the FMU, which then reports an error.
+    feats = ca.CasadiMeta.feature_list()
+    if "ghc-filesystem" not in feats or "libzip" not in feats:
+        print("Skipping test_fmu_unlisted_known: ghc-filesystem/libzip not available")
+        return
+    fmi_headers = os.path.abspath("../../external_packages/FMI-Standard-3.0/headers")
+    src = "../data/fmu_unlisted_known/"
+    files = {}
+    for local, arc in [("unlisted_known.c", "sources/unlisted_known.c"),
+                       ("modelDescription.xml", "modelDescription.xml")]:
+        with open(src + local) as f_in, open(local, "w") as f_out: f_out.write(f_in.read())
+        files[local] = arc
+    try:
+        files = ca.DaeBuilder("unlisted_known").compile_fmu(files, {"include_dirs": [fmi_headers]})
+    except Exception as e:
+        for local in files.keys():
+            if os.path.exists(local): os.remove(local)
+        print("Skipping test_fmu_unlisted_known: C compilation unavailable:", e)
+        return
+    fmu_file = ca.DaeBuilder("unlisted_known").pack_fmu(files, {"path": "unlisted_known.fmu"})
+    dae = ca.DaeBuilder("unlisted_known", fmu_file)
+    t = ca.SX.sym("t")
+    x = ca.SX.sym("x", 2)
+    u = ca.SX.sym("u")
+    f_ref = ca.Function("f_ref", [t, x, u], [ca.vertcat(2 * x[1], 3 * x[0] + 5 * x[1] + u)])
+    test_point = [0.5, ca.vertcat(1.1, 0.3), 0.7]
+    for adjoint in [False, True]:
+        f = dae.create("f", ["t", "x", "u"], ["ode"],
+          {"uses_directional_derivatives": True, "uses_adjoint_derivatives": adjoint})
+        self.checkfunction(f, f_ref, inputs=test_point, digits=10, hessian=False,
+          sens_der=False, evals=1)
+    # Directional derivatives with the second output, y = a. With one of the two outputs only,
+    # the knowns passed are those that this output depends on: the FMU refuses any other
+    f = dae.create("f", ["t", "x", "u"], ["ode", "y"],
+      {"uses_directional_derivatives": True, "uses_adjoint_derivatives": True})
+    point = dict(t=0.5, x=[1.1, 0.3], u=0.7)
+    fwd = f.forward(1)
+    seeds = dict(fwd_t=1, fwd_x=[0.5, -1], fwd_u=2)
+    for name, ref in [("fwd_ode", [-2, -1.5]), ("fwd_y", [0.5])]:
+        g = fwd.factory("g", fwd.name_in(), [name])
+        self.checkarray(g(**point, **seeds)[name], ca.DM(ref), digits=10)
+    res = fwd(**point, **seeds)
+    self.checkarray(res["fwd_ode"], ca.DM([-2, -1.5]), digits=10)
+    self.checkarray(res["fwd_y"], 0.5, digits=10)
+    # Adjoint seeds on one output only, and a zero seed within an output
+    adj = f.reverse(1)
+    for seeds, adj_x, adj_u in [(dict(adj_ode=[1, 0], adj_y=0), [0, 2], 0),
+                                (dict(adj_ode=[0, 1], adj_y=0), [3, 5], 1),
+                                (dict(adj_ode=[0, 0], adj_y=1), [1, 0], 0),
+                                (dict(adj_ode=[1, 1], adj_y=1), [4, 7], 1)]:
+        res = adj(**point, **seeds)
+        self.checkarray(res["adj_x"], ca.DM(adj_x), digits=10)
+        self.checkarray(res["adj_u"], adj_u, digits=10)
+        self.checkarray(res["adj_t"], 0, digits=10)
+    # The local c, which the derivatives of the FMU refuse: a Jacobian from factory follows
+    # the choice of finite differences of the Function it is made from
+    f = dae.create("f", ["t", "x", "u"], ["y"],
+      {"scheme_out": ["y"], "scheme": {"t": ["time"], "x": ["a", "b"], "u": ["u"], "y": ["c"]},
+       "uses_directional_derivatives": False, "uses_adjoint_derivatives": False})
+    J = f.factory("J", ["t", "x", "u"], ["jac:y:x", "jac:y:u"])
+    dcdx, dcdu = J(*test_point)
+    self.checkarray(dcdx, ca.DM([[1, 0]]), digits=5)
+    self.checkarray(dcdu, 2, digits=5)
 
   def test_fmi2_independent_var_order(self):
     # Check FMI index conversion without a platform-specific FMU binary (#4270).
