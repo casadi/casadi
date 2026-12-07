@@ -35,7 +35,8 @@
     Smooth hat function (SHF) approximation of the piecewise-linear interpolant:
     C^k, coincides with the look-up table outside epsilon-balls around the interior
     grid points, no fitting step. Wraps shf_spline.
-*/
+
+    \identifier{2qp} */
 
 /** \pluginsection{Interpolant,shf} */
 

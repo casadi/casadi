@@ -205,6 +205,12 @@
     "RuntimeIntegrator": [
       1
     ],
+    "SHFInterpolant": [
+      1
+    ],
+    "SHFSplineFunction": [
+      1
+    ],
     "SLEQPInterface": [
       1
     ],
@@ -1128,6 +1134,12 @@
       2
     ],
     "RuntimeIntegrator": [
+      1
+    ],
+    "SHFInterpolant": [
+      1
+    ],
+    "SHFSplineFunction": [
       1
     ],
     "SLEQPInterface": [
@@ -9414,6 +9426,98 @@
           "type": "bool"
         }
       ],
+      "SHFInterpolant::serialize_body": [
+        {
+          "layout": "Interpolant::serialize_body",
+          "op": "call"
+        },
+        {
+          "name": "SHFInterpolant",
+          "op": "version",
+          "value": 1
+        },
+        {
+          "name": "SHFInterpolant::s",
+          "op": "field",
+          "type": "Function"
+        },
+        {
+          "name": "SHFInterpolant::epsilon_parametric",
+          "op": "field",
+          "type": "bool"
+        }
+      ],
+      "SHFSplineFunction::serialize_body": [
+        {
+          "layout": "FunctionInternal::serialize_body",
+          "op": "call"
+        },
+        {
+          "name": "SHFSplineFunction",
+          "op": "version",
+          "value": 1
+        },
+        {
+          "name": "SHFSplineFunction::grid",
+          "op": "field",
+          "type": {
+            "element": "double",
+            "name": "std::vector"
+          }
+        },
+        {
+          "name": "SHFSplineFunction::offset",
+          "op": "field",
+          "type": {
+            "element": "casadi_int",
+            "name": "std::vector"
+          }
+        },
+        {
+          "name": "SHFSplineFunction::k",
+          "op": "field",
+          "type": "casadi_int"
+        },
+        {
+          "name": "SHFSplineFunction::m",
+          "op": "field",
+          "type": "casadi_int"
+        },
+        {
+          "name": "SHFSplineFunction::values",
+          "op": "field",
+          "type": {
+            "element": "double",
+            "name": "std::vector"
+          }
+        },
+        {
+          "name": "SHFSplineFunction::parametric",
+          "op": "field",
+          "type": "bool"
+        },
+        {
+          "name": "SHFSplineFunction::order",
+          "op": "field",
+          "type": "casadi_int"
+        },
+        {
+          "name": "SHFSplineFunction::lookup_modes",
+          "op": "field",
+          "type": {
+            "element": "std::string",
+            "name": "std::vector"
+          }
+        },
+        {
+          "name": "SHFSplineFunction::lookup_mode",
+          "op": "field",
+          "type": {
+            "element": "casadi_int",
+            "name": "std::vector"
+          }
+        }
+      ],
       "SLEQPInterface::serialize_body": [
         {
           "layout": "Nlpsol::serialize_body",
@@ -11591,6 +11695,12 @@
                               "LinearInterpolant::type"
                             ]
                           }
+                        ],
+                        "shf": [
+                          {
+                            "layout": "SHFInterpolant::serialize_body",
+                            "op": "call"
+                          }
                         ]
                       },
                       "op": "select",
@@ -11852,6 +11962,12 @@
                         "field",
                         "PluginInterface::plugin_name"
                       ]
+                    }
+                  ],
+                  "SHFSplineFunction": [
+                    {
+                      "layout": "SHFSplineFunction::serialize_body",
+                      "op": "call"
                     }
                   ],
                   "SXFunction": [

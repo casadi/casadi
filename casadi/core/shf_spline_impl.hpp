@@ -52,7 +52,8 @@ namespace casadi {
 
       \author Joris Gillis
       \date 2026
-  */
+
+      \identifier{2qq} */
   class CASADI_EXPORT SHFSplineFunction : public FunctionInternal {
   public:
     /// Constructor, fixed table values

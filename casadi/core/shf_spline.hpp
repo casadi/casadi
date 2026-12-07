@@ -83,7 +83,8 @@ namespace casadi {
    * (1, 0.6875, 0, -1)
    * \enddoctest
    * \endlang
-   */
+
+      \identifier{2qr} */
   CASADI_EXPORT Function shf_spline(const std::string& name,
     const std::vector< std::vector<double> >& grid,
     const std::vector<double>& values,
@@ -94,7 +95,8 @@ namespace casadi {
    *
    * Like shf_spline with fixed values, but the table values arrive as an
    * additional (non-differentiable) input: inputs are (x, C, eps).
-   */
+
+      \identifier{2qs} */
   CASADI_EXPORT Function shf_spline(const std::string& name,
     const std::vector< std::vector<double> >& grid,
     casadi_int k, casadi_int m,
