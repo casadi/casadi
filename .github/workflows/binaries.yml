@@ -2074,7 +2074,7 @@ jobs:
               # x86_64 mac (macos-15-intel) is excluded in nominal mode — it
               # isn't built by matrix-arch-py2-mac nominal, and skipping it
               # here also cuts release-upload concurrency.
-              py2: ["314"]
+              py2: ["315"]
               image: ["windows-2022","macos-15"]
               bit: [64]
               manylinux_target: [""]
@@ -2082,7 +2082,7 @@ jobs:
               - type: append
                 matrix:
                   image: ["ubuntu-24.04"]
-                  py2: ["314"]
+                  py2: ["315"]
                   bit: [64]
                   manylinux_target: ["manylinux_2_28"]
       - id: slow
@@ -2104,20 +2104,20 @@ jobs:
                   manylinux_target: ["manylinux2014"]
               - type: append
                 matrix:
-                  py2: ["38","39","310","311","313","314"]
+                  py2: ["38","39","310","311","313","314","315"]
                   image: ["windows-2022","macos-15-intel","macos-15"]
                   bit: [64]
                   manylinux_target: [""]
               - type: append
                 matrix:
-                  py2: ["38","39","310","311","313","314"]
+                  py2: ["38","39","310","311","313","314","315"]
                   image: ["ubuntu-24.04"]
                   bit: [64]
                   manylinux_target: ["manylinux2014"]
               - type: append
                 matrix:
                   image: ["ubuntu-24.04","ubuntu-24.04-arm"]
-                  py2: ["311","313","314"]
+                  py2: ["311","313","314","315"]
                   bit: [64]
                   manylinux_target: ["manylinux_2_28"]
     outputs:
@@ -2148,10 +2148,10 @@ jobs:
           export_to: env
       - uses: actions/download-artifact@v8.0.1
         with:
-          name: casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ (matrix.py2 == '313' || matrix.py2 == '314') && '311' || matrix.py2 }}
+          name: casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ (matrix.py2 == '313' || matrix.py2 == '314' || matrix.py2 == '315') && '311' || matrix.py2 }}
       - run: ls
       - name: Unpack source
-        run: unzip casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ (matrix.py2 == '313' || matrix.py2 == '314') && '311' || matrix.py2 }}.zip -d casadi
+        run: unzip casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ (matrix.py2 == '313' || matrix.py2 == '314' || matrix.py2 == '315') && '311' || matrix.py2 }}.zip -d casadi
       - uses: ./.github/actions/verify-windows-signatures
         with:
           dir: casadi
@@ -2208,7 +2208,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/casadi
         run: python docs/api/extra/doctest_headers.py --lang python
         shell: bash -el {0}
-        if: matrix.image == 'ubuntu-24.04' && matrix.py2 == '314'
+        if: matrix.image == 'ubuntu-24.04' && matrix.py2 == '315'
 
   matrix-test-python-long:
     runs-on: ubuntu-24.04
