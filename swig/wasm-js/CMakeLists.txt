@@ -151,7 +151,7 @@ function(wasmjs_finalize_plugins wasm_dir)
       "conic::qrqp" "conic::ipqp" "conic::nlpsol"
       "nlpsol::sqpmethod" "nlpsol::qrsqp" "nlpsol::scpgen" "nlpsol::feasiblesqpmethod"
       "linsol::qr" "linsol::ldl" "linsol::tridiag" "linsol::lsqr" "linsol::symbolicqr"
-      "interpolant::linear" "interpolant::bspline"
+      "interpolant::linear" "interpolant::bspline" "interpolant::shf"
       "rootfinder::newton" "rootfinder::fast_newton" "rootfinder::nlpsol"
       "rootfinder::bisection")
     string(REPLACE "::" ";" _parts "${_entry}")
