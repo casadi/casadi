@@ -72,6 +72,27 @@ namespace casadi {
 */
 
 
+  /// Flag entries of g that bound a single entry of x; sp: sparsity of jacobian(g, x).T()
+  template <class T>
+  std::vector<bool> detect_simple_bounds_is_simple(const T& g, const T& x, const Sparsity& sp) {
+    // Read dimensions
+    casadi_int ng = g.size1();
+
+    // Reset result vector
+    std::vector<bool> is_simple(ng, true);
+
+    // Check nonlinearity
+    std::vector<bool> is_nonlin = which_depends(g, x, 2, true);
+
+    const casadi_int* row = sp.colind();
+    for (casadi_int i=0;i<ng;++i) {
+      // Check if each row of jac_g_x only depends on one column
+      bool single_dependency = row[i+1]-row[i]==1;
+      is_simple[i] = single_dependency && !is_nonlin[i];
+    }
+    return is_simple;
+  }
+
   /** \brief Check sos structure and generate defaults
 
       \identifier{1sx} */

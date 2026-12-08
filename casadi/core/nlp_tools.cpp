@@ -53,18 +53,9 @@ void detect_simple_bounds_gen(const T& x, const T& p,
     Sparsity sp = temp.jac_sparsity().at(0);
     Sparsity spT = sp.T();
 
-    // Reset result vector
-    std::vector<bool> is_simple(ng, true);
-
-    // Check nonlinearity
-    std::vector<bool> is_nonlin = which_depends(g, x, 2, true);
-
+    // Detect simple bounds
+    std::vector<bool> is_simple = detect_simple_bounds_is_simple(g, x, spT);
     const casadi_int* row = spT.colind();
-    for (casadi_int i=0;i<ng;++i) {
-      // Check if each row of jac_g_x only depends on one column
-      bool single_dependency = row[i+1]-row[i]==1;
-      is_simple[i] = single_dependency && !is_nonlin[i];
-    }
 
     // Full-indices of all simple constraints
     std::vector<casadi_int> sgi = boolvec_to_index(is_simple);
