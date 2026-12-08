@@ -49,13 +49,29 @@ struct casadi_mosek_prob {
 
   // SOCP support.  Null if no SOC cones.
   const casadi_socp_prob<T1> *socp;
+
+  // Generic psd support: F x + g in one svec psd cone per block.  0 blocks if absent.
+  casadi_int psd_n_blocks;
+  // Affine expression offsets of the blocks (psd_n_blocks+1)
+  const casadi_int *psd_r;
+  // Sparsity of F
+  const casadi_int *psd_sp;
+  // Nonzeros of Q (P) -> nonzeros of F (entries of g)
+  casadi_int psd_nnz_q, psd_nnz_p;
+  const casadi_int *psd_map_q, *psd_map_p;
+  // svec scaling per affine expression
+  const T1 *psd_scale;
+
+  // Derived (filled by casadi_mosek_setup): rows and nonzeros of F
+  casadi_int psd_n_afe, psd_nnz;
 };
 // C-REPLACE "casadi_mosek_prob<T1>" "struct casadi_mosek_prob"
 
 // SYMBOL "mosek_setup"
 template<typename T1>
 void casadi_mosek_setup(casadi_mosek_prob<T1>* p) {
-
+  p->psd_n_afe = p->psd_n_blocks ? p->psd_sp[0] : 0;
+  p->psd_nnz = p->psd_n_blocks ? p->psd_sp[2 + p->psd_sp[1]] : 0;
 }
 
 // SYMBOL "mosek_data"
@@ -80,6 +96,10 @@ struct casadi_mosek_data {
 
   // SOCP runtime data (only meaningful when prob->socp != NULL)
   casadi_socp_data<T1> socp;
+
+  // Generic psd: inputs q and p, nonzeros of F and g
+  const T1 *q, *p;
+  T1 *psd_f, *psd_g;
 
   // 0 until the first solve has appended vars/cons/cones to the task;
   // gates the one-shot model-building path inside solve.
@@ -137,6 +157,9 @@ void casadi_mosek_work(const casadi_mosek_prob<T1>* p,
     // Cone variable index scratch, sized to the largest cone block.
     *sz_iw += p->socp->max_block;
   }
+
+  *sz_w += p->psd_nnz;               // psd_f
+  *sz_w += p->psd_n_afe;             // psd_g
 }
 
 // SYMBOL "mosek_set_work"
@@ -155,6 +178,9 @@ void casadi_mosek_set_work(casadi_mosek_data<T1>* d,
     casadi_socp_init(&d->socp, iw, w);
     d->cone_idx = reinterpret_cast<int*>(*iw);  *iw += p->socp->max_block;
   }
+
+  d->psd_f = *w; *w += p->psd_nnz;
+  d->psd_g = *w; *w += p->psd_n_afe;
 }
 
 
@@ -308,6 +334,33 @@ int casadi_mosek_solve(casadi_mosek_data<T1>* d,
         MSK_appendcone(task, MSK_CT_QUAD, 0.0, static_cast<int>(bs), d->cone_idx);
       }
     }
+  }
+
+  // Generic psd: F x + g in one svec psd cone per block
+  if (p->psd_n_blocks) {
+    const casadi_int *colind = p->psd_sp + 2, *row = colind + p->psd_sp[1] + 1;
+    casadi_int b, c, e;
+    if (!d->model_built) {
+      MSKint64t domidx;
+      if (MSK_appendafes(task, p->psd_n_afe) != MSK_RES_OK) return 1;
+      for (b = 0; b < p->psd_n_blocks; ++b) {
+        e = p->psd_r[b + 1] - p->psd_r[b];
+        if (MSK_appendsvecpsdconedomain(task, e, &domidx) != MSK_RES_OK) return 1;
+        if (MSK_appendaccseq(task, domidx, e, p->psd_r[b], 0) != MSK_RES_OK) return 1;
+      }
+    }
+    for (e = 0; e < p->psd_nnz; ++e) d->psd_f[e] = 0;
+    for (e = 0; e < p->psd_n_afe; ++e) d->psd_g[e] = 0;
+    if (d->q) for (e = 0; e < p->psd_nnz_q; ++e) d->psd_f[p->psd_map_q[e]] += d->q[e];
+    if (d->p) for (e = 0; e < p->psd_nnz_p; ++e) d->psd_g[p->psd_map_p[e]] += d->p[e];
+    for (c = 0; c < p->psd_sp[1]; ++c) {
+      for (e = colind[c]; e < colind[c + 1]; ++e) {
+        if (MSK_putafefentry(task, row[e], static_cast<int>(c),
+            p->psd_scale[row[e]] * d->psd_f[e]) != MSK_RES_OK) return 1;
+      }
+    }
+    for (e = 0; e < p->psd_n_afe; ++e) d->psd_g[e] *= p->psd_scale[e];
+    if (MSK_putafegslice(task, 0, p->psd_n_afe, d->psd_g) != MSK_RES_OK) return 1;
   }
 
   // MIP integer flags (model structure, set once)

@@ -39,7 +39,7 @@ namespace casadi {
     \par
 
       Interface to the MOSEK Optimizer for sparse Linear, Quadratic,
-      Mixed-Integer and Second-Order Cone Programs.  See
+      Mixed-Integer, Second-Order Cone and Semidefinite Programs.  See
       https://www.mosek.com for details and the MOSEK reference manual
       for the list of parameters that may be passed via the ``mosek``
       option dict (e.g. ``MSK_IPAR_LOG``, ``MSK_DPAR_INTPNT_QO_TOL_REL_GAP``).
@@ -180,6 +180,13 @@ namespace casadi {
     casadi_socp_prob<double> socp_;
     // Backing storage for socp_ (must outlive socp_)
     SDPToSOCPMem sdp_to_socp_mem_;
+
+    // Generic psd mapping, for psd constraints without the sparsity of soc()
+    bool has_psd_;
+    SDPSvecMem sdp_svec_mem_;
+
+    // SOCP mapping if detected, generic psd mapping otherwise
+    void init_psd();
   };
 } // end namespace casadi
 /// \endcond

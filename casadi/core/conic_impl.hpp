@@ -256,6 +256,21 @@ namespace casadi {
     void set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const;
     void set_socp_prob(CodeGenerator& g, const SDPToSOCPMem& mem) const;
 
+    /// Generic psd constraints as F x + g in svec psd cones, one per block
+    struct SDPSvecMem {
+      // Offsets of the blocks in svec space
+      std::vector<casadi_int> r;
+      // Sparsity of F
+      Sparsity F;
+      // Nonzeros of Q -> nonzeros of F, nonzeros of P -> entries of g
+      std::vector<casadi_int> map_Q, map_P;
+      // Scaling per svec entry, applied after summing over map_Q / map_P
+      std::vector<double> scale;
+    };
+
+    /// Generic psd constraints initialization
+    void sdp_svec_init(SDPSvecMem& mem) const;
+
     void serialize(SerializingStream &s, const SDPToSOCPMem& m) const;
     void deserialize(DeserializingStream &s, SDPToSOCPMem& m);
 

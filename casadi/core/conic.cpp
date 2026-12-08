@@ -1032,6 +1032,51 @@ namespace casadi {
     g << "casadi_socp_setup(&socp_p);\n";
   }
 
+  void Conic::sdp_svec_init(SDPSvecMem& mem) const {
+    // Independent blocks
+    std::vector<casadi_int> p, r;
+    sdp_blocks(p, r);
+    std::vector<casadi_int> pinv = invert_permutation(p);
+    casadi_int nb = r.size()-1;
+
+    // Lower triangle of the permuted blocks: the nonzeros are in svec order
+    std::vector<Sparsity> blocks;
+    mem.r.assign(1, 0);
+    for (casadi_int b=0; b<nb; ++b) {
+      blocks.push_back(Sparsity::lower(r[b+1]-r[b]));
+      mem.r.push_back(mem.r.back() + blocks.back().nnz());
+    }
+    Sparsity L = diagcat(blocks);
+
+    // Off-diagonals: svec scales by sqrt(2), averaged over both triangles
+    mem.scale.resize(L.nnz());
+    for (casadi_int j=0; j<np_; ++j) {
+      for (casadi_int k=L.colind(j); k<L.colind(j+1); ++k) {
+        mem.scale[k] = L.row(k)==j ? 1 : 1/sqrt(2.0);
+      }
+    }
+
+    // F
+    std::vector<casadi_int> row, col;
+    for (casadi_int j=0; j<nx_; ++j) {
+      for (casadi_int k=Q_.colind(j); k<Q_.colind(j+1); ++k) {
+        casadi_int rr = pinv[Q_.row(k) % np_], cc = pinv[Q_.row(k) / np_];
+        row.push_back(L.get_nz(std::max(rr, cc), std::min(rr, cc)));
+        col.push_back(j);
+      }
+    }
+    mem.F = Sparsity::triplet(L.nnz(), nx_, row, col, mem.map_Q, true);
+
+    // g
+    mem.map_P.resize(P_.nnz());
+    for (casadi_int j=0; j<np_; ++j) {
+      for (casadi_int k=P_.colind(j); k<P_.colind(j+1); ++k) {
+        casadi_int rr = pinv[P_.row(k)], cc = pinv[j];
+        mem.map_P[k] = L.get_nz(std::max(rr, cc), std::min(rr, cc));
+      }
+    }
+  }
+
   Dict Conic::get_stats(void* mem) const {
     Dict stats = FunctionInternal::get_stats(mem);
     auto *m = static_cast<ConicMemory*>(mem);

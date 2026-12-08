@@ -87,10 +87,9 @@ namespace casadi {
       }
     }
 
-    // Pre-compute SOCP mapping (must run before set_mosek_prob so the
+    // Pre-compute psd mapping (must run before set_mosek_prob so the
     // socp pointer is resolved in p_)
-    has_socp_ = !Q_.is_null() && Q_.nnz() > 0;
-    if (has_socp_) set_socp_prob(socp_, sdp_to_socp_mem_);
+    init_psd();
 
     init_dependent();
     set_mosek_prob();
@@ -156,6 +155,19 @@ namespace casadi {
 
     p_.socp = has_socp_ ? &socp_ : nullptr;
 
+    p_.psd_n_blocks = 0;
+    if (has_psd_) {
+      const SDPSvecMem& sm = sdp_svec_mem_;
+      p_.psd_n_blocks = sm.r.size()-1;
+      p_.psd_r = get_ptr(sm.r);
+      p_.psd_sp = sm.F;
+      p_.psd_nnz_q = Q_.nnz();
+      p_.psd_nnz_p = P_.nnz();
+      p_.psd_map_q = get_ptr(sm.map_Q);
+      p_.psd_map_p = get_ptr(sm.map_P);
+      p_.psd_scale = get_ptr(sm.scale);
+    }
+
     casadi_mosek_setup(&p_);
   }
 
@@ -195,6 +207,20 @@ namespace casadi {
       g << "p.socp = 0;\n";
     }
 
+    if (has_psd_) {
+      const SDPSvecMem& sm = sdp_svec_mem_;
+      g << "p.psd_n_blocks = " << sm.r.size()-1 << ";\n";
+      g << "p.psd_r = " << g.constant(sm.r) << ";\n";
+      g << "p.psd_sp = " << g.sparsity(sm.F) << ";\n";
+      g << "p.psd_nnz_q = " << Q_.nnz() << ";\n";
+      g << "p.psd_nnz_p = " << P_.nnz() << ";\n";
+      g << "p.psd_map_q = " << g.constant(sm.map_Q) << ";\n";
+      g << "p.psd_map_p = " << (sm.map_P.empty() ? "0" : g.constant(sm.map_P)) << ";\n";
+      g << "p.psd_scale = " << g.constant(sm.scale) << ";\n";
+    } else {
+      g << "p.psd_n_blocks = 0;\n";
+    }
+
     g << "casadi_mosek_setup(&p);\n";
   }
 
@@ -230,6 +256,8 @@ namespace casadi {
       g << "d->socp.p = arg[" << CONIC_P << "];\n";
       g << "if (casadi_socp_check(&d->socp)) return 1;\n";
     }
+    g << "d->q = arg[" << CONIC_Q << "];\n";
+    g << "d->p = arg[" << CONIC_P << "];\n";
 
     // Apply user options.  Resolve the parameter's type at runtime via
     // MSK_getparamname/MSK_getparamtype is awkward; the simplest robust
@@ -260,6 +288,14 @@ namespace casadi {
     }
     g << "}\n";
     g << "return 0;\n";
+  }
+
+  void MosekInterface::init_psd() {
+    bool has_h = !Q_.is_null() && Q_.nnz() > 0;
+    has_socp_ = has_h && sdp_is_socp();
+    has_psd_ = has_h && !has_socp_;
+    if (has_socp_) set_socp_prob(socp_, sdp_to_socp_mem_);
+    if (has_psd_) sdp_svec_init(sdp_svec_mem_);
   }
 
   static void mosek_stream_cb(void* /*h*/, const char* s) { std::fputs(s, stderr); }
@@ -309,6 +345,10 @@ namespace casadi {
       m->d.socp.q = arg[CONIC_Q];
       m->d.socp.p = arg[CONIC_P];
     }
+
+    // Generic psd inputs
+    m->d.q = arg[CONIC_Q];
+    m->d.p = arg[CONIC_P];
 
     // Push user parameters to MOSEK using typed setters dispatched on
     // CasADi-side value type.  The "na" (name-addressed) variants accept
@@ -364,8 +404,7 @@ namespace casadi {
   MosekInterface::MosekInterface(DeserializingStream& s) : Conic(s) {
     s.version("MosekInterface", 1);
     s.unpack("MosekInterface::opts", opts_);
-    has_socp_ = !Q_.is_null() && Q_.nnz() > 0;
-    if (has_socp_) set_socp_prob(socp_, sdp_to_socp_mem_);
+    init_psd();
     init_dependent();
     set_mosek_prob();
   }
