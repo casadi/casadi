@@ -1557,7 +1557,7 @@ void OptiNode::set_value_internal(const MX& x, const DM& v,
     "Use symbols or simple mappings of symbols.";
 
   // Assert x is linear in its symbolic primitives
-  for (bool b : which_depends(x, symbols_cat, 2, false)) casadi_assert(!b, failmessage);
+  casadi_assert(is_linear(x, symbols_cat), failmessage);
 
   // Evaluate jacobian of expr wrt symbols
   Dict opts = {{"compact", true}};
