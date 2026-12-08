@@ -1485,6 +1485,29 @@ class ConicTests(casadiTestCase):
       if aux_options["codegen"]:
         self.check_codegen(solver,{},**aux_options["codegen"])
 
+      if conic!="mosek": continue
+
+      # SOCP sparsity, but not SOCP values
+      y = ca.MX.sym("y",2)
+      h = ca.blockcat([[1+y[0],y[1]],[y[1],2-y[0]]])
+      solver = ca.qpsol("mysolver",conic,{'h':h,'x':y,"f": y[1]},qp_options)
+      with self.assertInException("detect_socp"):
+        solver()
+
+      opts = {**qp_options, "detect_socp": False}
+      solver = ca.qpsol("mysolver",conic,{'h':h,'x':y,"f": y[1]},opts)
+      res = solver()
+      self.checkarray(res["x"],ca.DM([0.5,-1.5]),conic,digits=5)
+      self.check_serialize(solver,{})
+      if aux_options["codegen"]:
+        self.check_codegen(solver,{},**aux_options["codegen"])
+
+      # SOCP passed as generic psd constraint
+      h = ca.soc(ca.vertcat(y[0]-5,y[1]-7),4)
+      solver = ca.qpsol("mysolver",conic,{'h':h,'x':y,"f": 2*y[0]+y[1]},opts)
+      res = solver()
+      self.checkarray(res["x"],ca.DM([5-8/ca.sqrt(5),7-4/ca.sqrt(5)]),conic,digits=5)
+
   def test_no_success(self):
 
     x=ca.SX.sym("x")

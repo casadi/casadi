@@ -250,7 +250,8 @@ namespace casadi {
     void sdp_to_socp_check_init(SDPToSOCPMem& mem) const;
 
     /// Check that Q and P have the values of soc()
-    void sdp_to_socp_check(const SDPToSOCPMem& mem, const double* q, const double* p) const;
+    void sdp_to_socp_check(const SDPToSOCPMem& mem, const double* q, const double* p,
+      const std::string& remedy="") const;
 
     /// Set up a casadi_socp_prob, backed by mem
     void set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const;

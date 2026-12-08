@@ -185,6 +185,9 @@ namespace casadi {
     bool has_psd_;
     SDPSvecMem sdp_svec_mem_;
 
+    // Try to pass psd constraints as second-order cones
+    bool detect_socp_;
+
     // SOCP mapping if detected, generic psd mapping otherwise
     void init_psd();
   };

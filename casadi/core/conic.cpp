@@ -991,11 +991,12 @@ namespace casadi {
     }
   }
 
-  void Conic::sdp_to_socp_check(const SDPToSOCPMem& mem, const double* q, const double* p) const {
+  void Conic::sdp_to_socp_check(const SDPToSOCPMem& mem, const double* q, const double* p,
+      const std::string& remedy) const {
     casadi_assert(!casadi_socp_pairs_differ(q, mem.chk_Q.size()/2, get_ptr(mem.chk_Q))
       && !casadi_socp_pairs_differ(p, mem.chk_P.size()/2, get_ptr(mem.chk_P)),
       "psd constraint has SOCP sparsity but not SOCP values "
-      "(each block must be soc(x, y) = [y*I, x; x', y]).");
+      "(each block must be soc(x, y) = [y*I, x; x', y])." + remedy);
   }
 
   void Conic::set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const {

@@ -73,6 +73,13 @@ namespace casadi {
         "the value's type must match the parameter's type "
         "(int parameters take int, dpar take double, spar take string)."
         }},
+      {"detect_socp",
+       {OT_BOOL,
+        "Pass psd constraints with the sparsity of soc() as second-order cones, "
+        "verifying at runtime that they have the values of soc() [true]. "
+        "If false, or if any block lacks that sparsity, "
+        "all blocks are passed as generic psd cones, which is slower for second-order cones."
+        }},
      }
    };
 
@@ -80,10 +87,15 @@ namespace casadi {
     // Call the init method of the base class
     Conic::init(opts);
 
+    // Default options
+    detect_socp_ = true;
+
     // Read user options
     for (auto&& op : opts) {
       if (op.first=="mosek") {
         opts_ = op.second;
+      } else if (op.first=="detect_socp") {
+        detect_socp_ = op.second;
       }
     }
 
@@ -292,7 +304,7 @@ namespace casadi {
 
   void MosekInterface::init_psd() {
     bool has_h = !Q_.is_null() && Q_.nnz() > 0;
-    has_socp_ = has_h && sdp_is_socp();
+    has_socp_ = has_h && detect_socp_ && sdp_is_socp();
     has_psd_ = has_h && !has_socp_;
     if (has_socp_) set_socp_prob(socp_, sdp_to_socp_mem_);
     if (has_psd_) sdp_svec_init(sdp_svec_mem_);
@@ -378,7 +390,10 @@ namespace casadi {
   solve(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const {
     auto m = static_cast<MosekMemory*>(mem);
 
-    if (has_socp_) sdp_to_socp_check(sdp_to_socp_mem_, arg[CONIC_Q], arg[CONIC_P]);
+    if (has_socp_) {
+      sdp_to_socp_check(sdp_to_socp_mem_, arg[CONIC_Q], arg[CONIC_P],
+        " Set option 'detect_socp' to false to pass it as a generic psd constraint.");
+    }
 
     m->fstats.at("solver").tic();
     int rc = casadi_mosek_solve(&m->d, arg, res, iw, w);
@@ -402,8 +417,10 @@ namespace casadi {
   }
 
   MosekInterface::MosekInterface(DeserializingStream& s) : Conic(s) {
-    s.version("MosekInterface", 1);
+    int version = s.version("MosekInterface", 1, 2);
     s.unpack("MosekInterface::opts", opts_);
+    detect_socp_ = true;
+    if (version>=2) s.unpack("MosekInterface::detect_socp", detect_socp_);
     init_psd();
     init_dependent();
     set_mosek_prob();
@@ -412,8 +429,9 @@ namespace casadi {
   void MosekInterface::serialize_body(SerializingStream &s) const {
     Conic::serialize_body(s);
 
-    s.version("MosekInterface", 1);
+    s.version("MosekInterface", 2);
     s.pack("MosekInterface::opts", opts_);
+    s.pack("MosekInterface::detect_socp", detect_socp_);
   }
 
 } // end namespace casadi
