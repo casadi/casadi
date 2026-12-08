@@ -30,6 +30,7 @@ import os
 import unittest
 from helpers import casadiTestCase, memory_heavy, requires_integrator, requires_modelicaparser, requires_nlpsol, requires_rootfinder
 import glob
+import re
 import gc
 
 # The onnx python package builds test models
@@ -97,6 +98,79 @@ class Daebuildertests(casadiTestCase):
     self.assertEqual(dae.aliases("y"), [])
 
   @memory_heavy() # FMU has a memleak
+  def test_fmi3_missing_dependencies(self):
+    # A ModelStructure element without the 'dependencies' attribute depends on all knowns: time,
+    # states, inputs and parameters. With an empty attribute, on none.
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="missing" instantiationToken="{0}">
+  <ModelExchange modelIdentifier="missing"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="u" valueReference="3" causality="input" variability="continuous" start="0"/>
+    <Float64 name="p" valueReference="4" causality="parameter" variability="tunable" start="2"/>
+    <Float64 name="y1" valueReference="5" causality="output" variability="continuous"/>
+    <Float64 name="y2" valueReference="6" causality="output" variability="continuous"/>
+    <Float64 name="y3" valueReference="7" causality="output" variability="continuous"/>
+  </ModelVariables>
+  <ModelStructure>
+    <Output valueReference="5"/>
+    <Output valueReference="6" dependencies=""/>
+    <Output valueReference="7" dependencies="3" dependenciesKind="dependent"/>
+    <ContinuousStateDerivative valueReference="2"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    with tempfile.TemporaryDirectory() as folder:
+      with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+      dae = ca.DaeBuilder("missing", folder)
+      knowns = ["time", "x", "u", "p"]
+      # Missing: all knowns, also for an element that comes before the state derivatives
+      self.assertEqual(dae.jac_sparsity(["y1"], knowns).nnz(), 4)
+      self.assertEqual(dae.jac_sparsity(["der(x)"], knowns).nnz(), 4)
+      # Empty: none
+      self.assertEqual(dae.jac_sparsity(["y2"], knowns).nnz(), 0)
+      # Given: those listed
+      sp = dae.jac_sparsity(["y3"], knowns)
+      self.assertEqual((sp.nnz(), sp.get_col()), (1, [2]))
+
+  def test_fmi3_unlisted_unknown_detect_quad(self):
+    # A local variable without a ModelStructure element may depend on every known: with it, no
+    # state is taken for a quadrature
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="unlisted" instantiationToken="{{0}}">
+  <ModelExchange modelIdentifier="unlisted"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="q" valueReference="3" causality="local" variability="continuous" initial="exact" start="0"/>
+    <Float64 name="der(q)" valueReference="4" causality="local" variability="continuous" derivative="3"/>
+    <Float64 name="u" valueReference="5" causality="input" variability="continuous" start="0"/>{local}
+  </ModelVariables>
+  <ModelStructure>
+    <ContinuousStateDerivative valueReference="2" dependencies="1"/>
+    <ContinuousStateDerivative valueReference="4" dependencies="5"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    local = """
+    <Float64 name="w" valueReference="6" causality="local" variability="continuous"/>"""
+    for with_local in [False, True]:
+      with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "modelDescription.xml"), "w") as f:
+          f.write(md.format(local=local if with_local else ""))
+        dae = ca.DaeBuilder("unlisted", folder, {"detect_quad": True})
+        if with_local:
+          self.assertEqual((dae.x(), dae.q()), (["x", "q"], []))
+          self.assertEqual(dae.jac_sparsity(["w"], ["time", "x", "q", "u"]).nnz(), 4)
+        else:
+          # No right-hand side depends on q
+          self.assertEqual((dae.x(), dae.q()), (["x"], ["q"]))
+
   def test_fmu_export_compile_pack_roundtrip(self):
     # Roundtrip the three packaging steps: export_fmu -> compile_fmu -> pack_fmu, then
     # load the produced .fmu back and check it evaluates like the symbolic model.
@@ -192,6 +266,190 @@ class Daebuildertests(casadiTestCase):
         self.assertEqual(dae.start("e"), [2])
         self.assertEqual(dae.start("p"), [1.5])
         if dae.has("m"): self.assertEqual(dae.start("m"), [1, 2])
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmi_ls_dae_mode(self):
+    # fmi-ls-dae FMU laid out like an OpenModelica --daeMode export: flat <Residual>
+    # elements, der(x) among the algebraic variables, and DAE mode switched on by a
+    # structural parameter that may only be set in Configuration Mode
+    feats = ca.CasadiMeta.feature_list()
+    if "ghc-filesystem" not in feats or "libzip" not in feats:
+        print("Skipping test_fmi_ls_dae_mode: ghc-filesystem/libzip not available")
+        return
+    fmi_headers = os.path.abspath("../../external_packages/FMI-Standard-3.0/headers")
+    src = "../data/fmi_ls_dae/"
+    files = {}
+    for local, arc in [("lsdae_test.c", "sources/lsdae_test.c"),
+                       ("modelDescription.xml", "modelDescription.xml"),
+                       ("fmi-ls-manifest.xml",
+                        "extra/org.fmi-standard.fmi-ls-dae/fmi-ls-manifest.xml")]:
+        with open(src + local) as f_in, open(local, "w") as f_out: f_out.write(f_in.read())
+        files[local] = arc
+    try:
+        files = ca.DaeBuilder("lsdae_test").compile_fmu(files, {"include_dirs": [fmi_headers]})
+    except Exception as e:
+        for local in files.keys():
+            if os.path.exists(local): os.remove(local)
+        print("Skipping test_fmi_ls_dae_mode: C compilation unavailable:", e)
+        return
+    fmu_file = ca.DaeBuilder("lsdae_test").pack_fmu(files, {"path": "lsdae_test.fmu"})
+
+    # With the manifest: residuals as 'alg', der(x) and z as algebraic variables
+    dae = ca.DaeBuilder("lsdae_test", fmu_file)
+    self.assertEqual(dae.x(), ["x"])
+    self.assertEqual(dae.z(), ["der(x)", "z"])
+    self.assertEqual([str(r) for r in dae.alg()], ["_D_DAEres0", "_D_DAEres1"])
+    f = dae.create("f", ["x", "z"], ["alg"])
+    x = ca.SX.sym("x")
+    dx = ca.SX.sym("dx")
+    z = ca.SX.sym("z")
+    f_ref = ca.Function("f_ref", [x, ca.vertcat(dx, z)],
+      [ca.vertcat(z**3 + z - x, 2 * (dx + 2 * x - z))])
+    # Residual is evaluated in DAE mode: not zero at an inconsistent point
+    test_point = [1.1, ca.vertcat(0.3, 0.7)]
+    self.checkfunction(f, f_ref, inputs=test_point, digits=7, hessian=False,
+      sens_der=False, evals=1, digits_sens=5)
+    self.check_serialize(f, inputs=test_point)
+
+    # Without the manifest: an ordinary ODE FMU, z solved internally
+    dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
+    self.assertEqual(dae.z(), [])
+    f = dae.create("f", ["x", "p"], ["ode"])
+    xdot = f(1.1, 2.5)
+    zs = ca.rootfinder("zs", "newton", ca.Function("g", [z, x], [z**3 + z - x]))(0, 1.1)
+    self.checkarray(xdot, -2.5 * 1.1 + zs, digits=10)
+
+    # A structural parameter stays at its start value, and is a constant
+    self.assertEqual(dae.causality("_D_daeMode"), "structuralParameter")
+    self.assertEqual(dae.p(), ["p"])
+    dae.set("_D_daeMode", 0)
+    dae.set_start("_D_daeMode", 0)
+    self.checkarray(dae.create("f", ["x", "p"], ["ode"])(1.1, 2.5), xdot, digits=10)
+    for change in (lambda: dae.set("_D_daeMode", 1), lambda: dae.set_start("_D_daeMode", 1)):
+      with self.assertRaisesRegex(RuntimeError, "Cannot change structural parameter _D_daeMode"):
+        change()
+    with self.assertRaisesRegex(RuntimeError, "can only come from an imported FMU"):
+      ca.DaeBuilder("new").add("n", "structuralParameter")
+
+    # A value set for a variable with an initial value reaches the FMU: here the state x,
+    # which is no input of the function, so the FMU evaluates at its own value of x
+    solve_z = ca.rootfinder("zs", "newton", ca.Function("g", [z, x], [z**3 + z - x]))
+    dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
+    self.checkarray(dae.create("f", ["p"], ["ode"])(2.5), -2.5 * 1 + solve_z(0, 1), digits=10)
+    dae.set("x", 3)
+    self.checkarray(dae.create("f", ["p"], ["ode"])(2.5), -2.5 * 3 + solve_z(0, 3), digits=10)
+
+    # Cleanup
+    f = None
+    dae = None
+    gc.collect()
+    if os.path.exists(fmu_file):
+        os.remove(fmu_file)
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmi_ls_dae_missing_dependencies(self):
+    # A missing 'dependencies' attribute means dependent on all knowns, also on parameters:
+    # a sparsity without them gives a wrong, zero derivative
+    feats = ca.CasadiMeta.feature_list()
+    if "ghc-filesystem" not in feats or "libzip" not in feats:
+        print("Skipping test_fmi_ls_dae_missing_dependencies: ghc-filesystem/libzip not available")
+        return
+    fmi_headers = os.path.abspath("../../external_packages/FMI-Standard-3.0/headers")
+    src = "../data/fmi_ls_dae/"
+    files = {}
+    for local, arc in [("lsdae_test.c", "sources/lsdae_test.c"),
+                       ("modelDescription.xml", "modelDescription.xml"),
+                       ("fmi-ls-manifest.xml",
+                        "extra/org.fmi-standard.fmi-ls-dae/fmi-ls-manifest.xml")]:
+        with open(src + local) as f_in, open(local, "w") as f_out:
+          text = f_in.read()
+          if local == "fmi-ls-manifest.xml":
+            # The second residual, 2*(der(x) + p*x - z), and an empty attribute on the first
+            text, n = re.subn(r'(<Residual valueReference="7") dependencies="[^"]*" dependenciesKind="[^"]*"', r"\1", text)
+            self.assertEqual(n, 1)
+            text, n = re.subn(r'(<Residual valueReference="6") dependencies="[^"]*" dependenciesKind="[^"]*"', r'\1 dependencies=""', text)
+            self.assertEqual(n, 1)
+          f_out.write(text)
+        files[local] = arc
+    try:
+        files = ca.DaeBuilder("lsdae_test").compile_fmu(files, {"include_dirs": [fmi_headers]})
+    except Exception as e:
+        for local in files.keys():
+            if os.path.exists(local): os.remove(local)
+        print("Skipping test_fmi_ls_dae_missing_dependencies: C compilation unavailable:", e)
+        return
+    fmu_file = ca.DaeBuilder("lsdae_test").pack_fmu(files, {"path": "lsdae_missing_deps.fmu"})
+
+    dae = ca.DaeBuilder("lsdae_test", fmu_file)
+    f = dae.create("f", ["x", "z", "p"], ["alg"])
+    J = f.factory("J", f.name_in(), ["jac:alg:p", "jac:alg:x", "jac:alg:z"])
+    x, z, p = 1.1, ca.DM([0.3, 0.7]), 2.5
+    [dp, dx, dz] = J(x, z, p)
+    # The missing attribute gives the true derivatives
+    self.checkarray(dp[1], 2 * x, digits=5)
+    self.checkarray(dx[1], 2 * p, digits=5)
+    self.checkarray(dz[1, :], ca.DM([[2, -2]]), digits=5)
+    # The empty attribute, however, is a promise of no dependencies at all
+    self.assertEqual(dp[0, :].nnz(), 0)
+    self.assertEqual(dx[0, :].nnz(), 0)
+    self.assertEqual(dz[0, :].nnz(), 0)
+
+    # Cleanup
+    f = None
+    J = None
+    dae = None
+    gc.collect()
+    if os.path.exists(fmu_file):
+        os.remove(fmu_file)
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmu_local_outputs(self):
+    # A local variable, which the FMU gives no dependencies for, as an output: it depends on
+    # all knowns
+    feats = ca.CasadiMeta.feature_list()
+    if "ghc-filesystem" not in feats or "libzip" not in feats:
+        print("Skipping test_fmu_local_outputs: ghc-filesystem/libzip not available")
+        return
+    fmi_headers = os.path.abspath("../../external_packages/FMI-Standard-3.0/headers")
+    src = "../data/fmi_ls_dae/"
+    files = {}
+    for local, arc in [("lsdae_test.c", "sources/lsdae_test.c"),
+                       ("modelDescription.xml", "modelDescription.xml"),
+                       ("fmi-ls-manifest.xml",
+                        "extra/org.fmi-standard.fmi-ls-dae/fmi-ls-manifest.xml")]:
+        with open(src + local) as f_in, open(local, "w") as f_out: f_out.write(f_in.read())
+        files[local] = arc
+    try:
+        files = ca.DaeBuilder("lsdae_test").compile_fmu(files, {"include_dirs": [fmi_headers]})
+    except Exception as e:
+        for local in files.keys():
+            if os.path.exists(local): os.remove(local)
+        print("Skipping test_fmu_local_outputs: C compilation unavailable:", e)
+        return
+    fmu_file = ca.DaeBuilder("lsdae_test").pack_fmu(files, {"path": "lsdae_local_outputs.fmu"})
+
+    # ODE mode: z is a local variable, solved for inside the FMU from z^3 + z = x
+    dae = ca.DaeBuilder("lsdae_test", fmu_file, {"enable_ls_dae": False})
+    opts = {"scheme_in": ["x", "p"], "scheme_out": ["y"],
+            "scheme": {"x": ["x"], "p": ["p"], "y": ["z"]},
+            "uses_directional_derivatives": False, "uses_adjoint_derivatives": False}
+    f = dae.create("f", ["x", "p"], ["y"], opts)
+    x, p = 1.1, 2.5
+    z = float(f(x, p))
+    self.checkarray(z**3 + z, x, digits=10)
+    J = f.factory("J", ["x", "p"], ["jac:y:x", "jac:y:p"])
+    dzdx, dzdp = J(x, p)
+    self.checkarray(dzdx, 1 / (3 * z**2 + 1), digits=5)
+    self.assertEqual(dzdp.nnz(), 1)
+    self.checkarray(dzdp, 0, digits=8)
+
+    # Cleanup
+    f = None
+    J = None
+    dae = None
+    gc.collect()
+    if os.path.exists(fmu_file):
+        os.remove(fmu_file)
 
   @memory_heavy() # FMU has a memleak
   def test_cstr(self):
