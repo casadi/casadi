@@ -806,39 +806,50 @@ namespace casadi {
     return Function(name, arg, asens, inames, onames, options);
   }
 
-  void Conic::sdp_to_socp_init(SDPToSOCPMem& mem) const {
-
+  Sparsity Conic::sdp_blocks(std::vector<casadi_int>& p, std::vector<casadi_int>& r) const {
     Sparsity qsum = reshape(sum2(Q_), np_, np_);
 
     // Block detection
     Sparsity aggregate = qsum+P_;
+    aggregate.scc(p, r);
+    return aggregate;
+  }
 
-    std::vector<casadi_int> p;
-    casadi_int nb = aggregate.scc(p, mem.r);
+  bool Conic::sdp_is_socp() const {
+    std::vector<casadi_int> p, r;
+    Sparsity aggregate = sdp_blocks(p, r);
+    casadi_int nb = r.size()-1;
 
-    std::string pattern_message = "Pattern not recognised";
-
-    casadi_assert(p==range(p.size()), pattern_message);
+    if (p!=range(p.size())) return false;
 
     const casadi_int* row = aggregate.row();
     const casadi_int* colind = aggregate.colind();
 
     // Check fishbone-structure
     for (casadi_int i=0;i<nb;++i) {
-      casadi_int block_size = mem.r[i+1]-mem.r[i];
-      // number of nonzeros in column mem.r[i+1]-1
-      casadi_int nz = colind[mem.r[i+1]]-colind[mem.r[i+1]-1];
+      casadi_int block_size = r[i+1]-r[i];
+      // number of nonzeros in column r[i+1]-1
+      casadi_int nz = colind[r[i+1]]-colind[r[i+1]-1];
       // Last column of block should be dense
-      casadi_assert(nz==block_size, pattern_message);
+      if (nz!=block_size) return false;
       for (casadi_int k=0;k<block_size-1;++k) {
-        casadi_assert(colind[mem.r[i]+k+1]-colind[mem.r[i]+k], pattern_message);
-        casadi_assert(*(row++)==k+mem.r[i], pattern_message);
-        casadi_assert(*(row++)==mem.r[i]+block_size-1, pattern_message);
+        if (colind[r[i]+k+1]==colind[r[i]+k]) return false;
+        if (*(row++)!=k+r[i]) return false;
+        if (*(row++)!=r[i]+block_size-1) return false;
       }
 
       for (casadi_int k=0;k<block_size;++k)
-        casadi_assert(*(row++)==k+mem.r[i], pattern_message);
+        if (*(row++)!=k+r[i]) return false;
     }
+    return true;
+  }
+
+  void Conic::sdp_to_socp_init(SDPToSOCPMem& mem) const {
+    casadi_assert(sdp_is_socp(), "Pattern not recognised");
+
+    std::vector<casadi_int> p;
+    sdp_blocks(p, mem.r);
+    casadi_int nb = mem.r.size()-1;
 
     /**
       general soc constraints:
@@ -878,7 +889,7 @@ namespace casadi {
     // Lookup vector for target start and end
     std::vector<casadi_int> target_start(nb), target_stop(nb);
     for (casadi_int i=0;i<nb;++i) {
-      target_start[i] = (mem.r[i+1]-1)*aggregate.size1()+mem.r[i];
+      target_start[i] = (mem.r[i+1]-1)*np_+mem.r[i];
       target_stop[i] = target_start[i]+mem.r[i+1]-mem.r[i];
     }
 

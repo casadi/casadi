@@ -234,6 +234,12 @@ namespace casadi {
       casadi_int indval_size;
     };
 
+    /// Independent blocks of the psd constraint: aggregate pattern, scc permutation and offsets
+    Sparsity sdp_blocks(std::vector<casadi_int>& p, std::vector<casadi_int>& r) const;
+
+    /// Do all blocks of the psd constraint have the sparsity of soc()?
+    bool sdp_is_socp() const;
+
     /// SDP to SOCP conversion initialization
     void sdp_to_socp_init(SDPToSOCPMem& mem) const;
 
