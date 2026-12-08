@@ -370,6 +370,8 @@ namespace casadi {
     auto m = static_cast<GurobiMemory*>(mem);
     const SDPToSOCPMem& sm = sdp_to_socp_mem_;
 
+    sdp_to_socp_check(sm, arg[CONIC_Q], arg[CONIC_P]);
+
     // Statistics
     m->fstats.at("preprocessing").tic();
 

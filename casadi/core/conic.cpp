@@ -946,6 +946,56 @@ namespace casadi {
 
     // Get the transpose and mapping
     mem.AT = A_.transpose(mem.A_mapping);
+
+    sdp_to_socp_check_init(mem);
+  }
+
+  // Nonzeros of columns c1 and c2, paired by row (-1: structural zero)
+  static void column_pairs(const Sparsity& sp, casadi_int c1, casadi_int c2,
+      std::vector<casadi_int>& pairs) {
+    const casadi_int *colind = sp.colind(), *row = sp.row();
+    casadi_int k1 = colind[c1], k2 = colind[c2];
+    while (k1<colind[c1+1] || k2<colind[c2+1]) {
+      casadi_int r1 = k1<colind[c1+1] ? row[k1] : sp.size1();
+      casadi_int r2 = k2<colind[c2+1] ? row[k2] : sp.size1();
+      pairs.push_back(r1<=r2 ? k1++ : -1);
+      pairs.push_back(r2<=r1 ? k2++ : -1);
+    }
+  }
+
+  void Conic::sdp_to_socp_check_init(SDPToSOCPMem& mem) const {
+    // One column per entry of the psd constraint
+    std::vector<casadi_int> mapping;
+    Sparsity QT = Q_.transpose(mapping);
+    Sparsity PT = reshape(P_, 1, np_*np_);
+
+    mem.chk_Q.clear();
+    mem.chk_P.clear();
+    casadi_int nb = mem.r.size()-1;
+    for (casadi_int b=0; b<nb; ++b) {
+      // Each block is soc(X, Z) = [Z I, X; X', Z]
+      casadi_int e = mem.r[b+1]-1;
+      for (casadi_int i=mem.r[b]; i<e; ++i) {
+        // Constant diagonal
+        column_pairs(QT, i+i*np_, e+e*np_, mem.chk_Q);
+        column_pairs(PT, i+i*np_, e+e*np_, mem.chk_P);
+        // Last row == last column
+        column_pairs(QT, e+i*np_, i+e*np_, mem.chk_Q);
+        column_pairs(PT, e+i*np_, i+e*np_, mem.chk_P);
+      }
+    }
+
+    // Nonzeros of QT -> nonzeros of Q
+    for (casadi_int& k : mem.chk_Q) {
+      if (k>=0) k = mapping[k];
+    }
+  }
+
+  void Conic::sdp_to_socp_check(const SDPToSOCPMem& mem, const double* q, const double* p) const {
+    casadi_assert(!casadi_socp_pairs_differ(q, mem.chk_Q.size()/2, get_ptr(mem.chk_Q))
+      && !casadi_socp_pairs_differ(p, mem.chk_P.size()/2, get_ptr(mem.chk_P)),
+      "psd constraint has SOCP sparsity but not SOCP values "
+      "(each block must be soc(x, y) = [y*I, x; x', y]).");
   }
 
   void Conic::set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const {
@@ -958,6 +1008,10 @@ namespace casadi {
     p.mq_row = mem.map_Q.row();
     p.mq_data = mem.map_Q.ptr();
     p.map_P = get_ptr(mem.map_P);
+    p.n_chk_q = mem.chk_Q.size()/2;
+    p.n_chk_p = mem.chk_P.size()/2;
+    p.chk_q = get_ptr(mem.chk_Q);
+    p.chk_p = get_ptr(mem.chk_P);
     casadi_socp_setup(&p);
   }
 
@@ -971,6 +1025,10 @@ namespace casadi {
     g << "socp_p.mq_row = " << g.constant(mem.map_Q.sparsity().get_row()) << ";\n";
     g << "socp_p.mq_data = " << g.constant(mem.map_Q.nonzeros()) << ";\n";
     g << "socp_p.map_P = " << g.constant(mem.map_P) << ";\n";
+    g << "socp_p.n_chk_q = " << mem.chk_Q.size()/2 << ";\n";
+    g << "socp_p.n_chk_p = " << mem.chk_P.size()/2 << ";\n";
+    g << "socp_p.chk_q = " << (mem.chk_Q.empty() ? "0" : g.constant(mem.chk_Q)) << ";\n";
+    g << "socp_p.chk_p = " << (mem.chk_P.empty() ? "0" : g.constant(mem.chk_P)) << ";\n";
     g << "casadi_socp_setup(&socp_p);\n";
   }
 
@@ -999,6 +1057,7 @@ namespace casadi {
     s.unpack("Conic::SDPToSOCPMem::map_Q", m.map_Q);
     s.unpack("Conic::SDPToSOCPMem::map_P", m.map_P);
     s.unpack("Conic::SDPToSOCPMem::indval_size", m.indval_size);
+    sdp_to_socp_check_init(m);
   }
 
   void Conic::serialize_body(SerializingStream &s) const {

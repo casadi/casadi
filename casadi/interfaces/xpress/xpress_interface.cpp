@@ -309,6 +309,7 @@ namespace casadi {
     if (has_socp_) {
       g << "d->socp.q = arg[" << CONIC_Q << "];\n";
       g << "d->socp.p = arg[" << CONIC_P << "];\n";
+      g << "if (casadi_socp_check(&d->socp)) return 1;\n";
     }
 
     g << "d->x0 = " << (mip_start_ ? ("arg[" + str(CONIC_X0) + "]") : std::string("0")) << ";\n";
@@ -452,6 +453,8 @@ namespace casadi {
   int XpressInterface::
   solve(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const {
     auto m = static_cast<XpressMemory*>(mem);
+
+    if (has_socp_) sdp_to_socp_check(sdp_to_socp_mem_, arg[CONIC_Q], arg[CONIC_P]);
 
     m->fstats.at("solver").tic();
     int rc = casadi_xpress_solve(&m->d, arg, res, iw, w);

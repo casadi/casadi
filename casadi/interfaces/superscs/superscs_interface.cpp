@@ -316,6 +316,8 @@ namespace casadi {
     auto m = static_cast<SuperscsMemory*>(mem);
     const SDPToSOCPMem& sm = sdp_to_socp_mem_;
 
+    sdp_to_socp_check(sm, arg[CONIC_Q], arg[CONIC_P]);
+
     // Perform LDL factorization
     bool H_all_zero = true;
     for (casadi_int k=0;k<H_.nnz();++k) {

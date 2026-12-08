@@ -228,6 +228,7 @@ namespace casadi {
     if (has_socp_) {
       g << "d->socp.q = arg[" << CONIC_Q << "];\n";
       g << "d->socp.p = arg[" << CONIC_P << "];\n";
+      g << "if (casadi_socp_check(&d->socp)) return 1;\n";
     }
 
     // Apply user options.  Resolve the parameter's type at runtime via
@@ -336,6 +337,8 @@ namespace casadi {
   int MosekInterface::
   solve(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const {
     auto m = static_cast<MosekMemory*>(mem);
+
+    if (has_socp_) sdp_to_socp_check(sdp_to_socp_mem_, arg[CONIC_Q], arg[CONIC_P]);
 
     m->fstats.at("solver").tic();
     int rc = casadi_mosek_solve(&m->d, arg, res, iw, w);

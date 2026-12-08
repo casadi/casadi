@@ -230,6 +230,9 @@ namespace casadi {
       // Aggregate SOCP helper constraints (rhs)
       std::vector<casadi_int> map_P;
 
+      // Nonzero pairs (-1: structural zero) of Q and P that soc() makes equal
+      std::vector<casadi_int> chk_Q, chk_P;
+
       // Maximum size of ind/val vectors
       casadi_int indval_size;
     };
@@ -242,6 +245,12 @@ namespace casadi {
 
     /// SDP to SOCP conversion initialization
     void sdp_to_socp_init(SDPToSOCPMem& mem) const;
+
+    /// Nonzero pairs that soc() makes equal: constant diagonal, last row == last column
+    void sdp_to_socp_check_init(SDPToSOCPMem& mem) const;
+
+    /// Check that Q and P have the values of soc()
+    void sdp_to_socp_check(const SDPToSOCPMem& mem, const double* q, const double* p) const;
 
     /// Set up a casadi_socp_prob, backed by mem
     void set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const;

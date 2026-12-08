@@ -362,6 +362,8 @@ namespace casadi {
     auto m = static_cast<CplexMemory*>(mem);
     const SDPToSOCPMem& sm = sdp_to_socp_mem_;
 
+    sdp_to_socp_check(sm, arg[CONIC_Q], arg[CONIC_P]);
+
     m->fstats.at("preprocessing").tic();
 
     // Problem has not been solved at this point

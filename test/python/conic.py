@@ -1428,6 +1428,13 @@ class ConicTests(casadiTestCase):
 
       self.checkarray(res["x"][:-1],x0,conic,digits=4)
 
+      # SOCP sparsity, but not SOCP values
+      y = ca.MX.sym("y",2)
+      h = ca.blockcat([[1+y[0],y[1]],[y[1],2-y[0]]])
+      solver = ca.qpsol("mysolver",conic,{'h':h,'x':y,"f": y[1]},qp_options)
+      with self.assertInException("not SOCP values"):
+        solver()
+
   def test_no_success(self):
 
     x=ca.SX.sym("x")
