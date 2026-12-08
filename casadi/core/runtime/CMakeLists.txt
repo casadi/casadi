@@ -99,6 +99,7 @@ set(RUNTIME_SRC
   casadi_cache.hpp
   casadi_convexify.hpp
   casadi_socp.hpp
+  casadi_qp_slack.hpp
   casadi_logsumexp.hpp
   casadi_sparsity.hpp
   casadi_jac.hpp

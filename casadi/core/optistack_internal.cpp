@@ -1279,9 +1279,6 @@ MX OptiNode::slack(casadi_int n, casadi_int m) {
 }
 
 MX OptiNode::slack(const Sparsity& sp) {
-  casadi_assert(problem_type_!="conic",
-    "Soft constraints are not supported for conic problems.");
-
   MX symbol = MX::sym(name_prefix() + "s_" + str(count_slack_+1), sp);
 
   MetaVar meta_data;

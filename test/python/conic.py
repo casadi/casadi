@@ -1708,6 +1708,257 @@ class ConicTests(casadiTestCase):
       F = ca.Function("F",[p],[r["x"]])
       self.checkfunction(F,R,inputs=[0.5],digits=digits-aux_options.get("less_digits",0))
 
+  # ---------------------------------------------------------------------
+  # Soft constraints (the 'S' option / 'hs', 'gs', 'ubs' / 's', 'lam_s')
+  #
+  #   lba - S_lo,a s <= A x <= uba + S_up,a s
+  #   lbx - S_lo,x s <=   x <= ubx + S_up,x s        0 <= s <= ubs
+  #
+  # with S = [S_lo; S_up] a 2*(na+nx)-by-ns Sparsity, mirroring nlpsol.
+  # The unconstrained optimum of slack_qp() sits at (3, 2). a[0] and the
+  # upper bound on x[0] push down on it while a[2] pushes up, so lower AND
+  # upper sides end up relaxed once the sides are priced differently. a[1]
+  # and the bounds on x[1] stay hard (and inactive, keeping the vertex
+  # nondegenerate for the interior-point solvers).
+  # ---------------------------------------------------------------------
+  def slack_qp(self):
+    return {"h": ca.DM([[2, 0], [0, 2]]), "g": ca.DM([-6, -4]),
+            "a": ca.DM([[1, 1], [1, -1], [1, 2]]),
+            "lba": ca.DM([-inf, -inf, 4.0]), "uba": ca.DM([1.0, 2.0, inf]),
+            "lbx": ca.DM([-10, -10]), "ubx": ca.DM([0.5, 10])}
+
+  # The rows of [a; x] that slack_qp() softens: a[0], a[2], x[0]
+  slack_rows = [0, 2, 3]
+
+  slack_kinds = ["pair", "sym", "lo", "up",
+                 "shared_pair", "shared_sym", "shared_lo", "shared_up"]
+
+  def slack_S(self, kind, n, rows):
+    """S = [S_lo; S_up] for 'kind' over 'rows' (indices into [a; x], n = na+nx),
+    plus the columns on lower and on upper sides (see nlp.py)"""
+    shared = kind.startswith("shared")
+    base = kind.replace("shared_", "")
+    R, C, lo_cols, up_cols = [], [], [], []
+    for k, r in enumerate(rows):
+      if base == "pair":
+        cl, cu = (0, 1) if shared else (2*k, 2*k+1)
+        R += [r, n+r]; C += [cl, cu]
+        lo_cols.append(cl); up_cols.append(cu)
+      else:
+        c = 0 if shared else k
+        if base in ("sym", "lo"): R.append(r);   C.append(c); lo_cols.append(c)
+        if base in ("sym", "up"): R.append(n+r); C.append(c); up_cols.append(c)
+    S = ca.Sparsity.triplet(2*n, max(C)+1, R, C)
+    return S, sorted(set(lo_cols)), sorted(set(up_cols))
+
+  def slack_cost(self, name, ns, lo_cols, up_cols):
+    """(hs, gs) for
+         L1    sum(s)                    L2   s's + 0.1*sum(s)
+         wL1   a different weight per column, so a permuted column is visible
+         asym  cheap lower sides, expensive upper sides; only for one-sided columns
+       or None when the cost does not apply to this layout"""
+    if name == "L1": return ca.DM(ns, ns), ca.DM.ones(ns)
+    if name == "L2": return 2*ca.DM.eye(ns), 0.1*ca.DM.ones(ns)
+    if name == "wL1": return ca.DM(ns, ns), ca.DM([0.4 + 0.3*j for j in range(ns)])
+    if name == "asym":
+      if set(lo_cols) & set(up_cols): return None
+      gs = ca.DM.zeros(ns)
+      for j in lo_cols: gs[j] = 0.45
+      for j in up_cols: gs[j] = 2.5
+      return ca.DM(ns, ns), gs
+    raise ValueError(name)
+
+  def slack_cases(self):
+    """The factorial: (tag, S, hs, gs, ubs)"""
+    qp = self.slack_qp()
+    n = qp["a"].size1() + qp["a"].size2()
+    for kind in self.slack_kinds:
+      S, lo_cols, up_cols = self.slack_S(kind, n, self.slack_rows)
+      ns = S.size2()
+      for name in ["L1", "L2", "wL1", "asym"]:
+        cost = self.slack_cost(name, ns, lo_cols, up_cols)
+        if cost is None: continue
+        for cap in [None, "finite", "zero"]:
+          if cap is not None and name != "L2": continue
+          ubs = None
+          if cap == "finite": ubs = ca.DM([0.15 + 0.1*j for j in range(ns)])
+          if cap == "zero": ubs = ca.DM.zeros(ns)
+          tag = "%s/%s%s" % (kind, name, "" if cap is None else "/ubs_"+cap)
+          yield tag, S, cost[0], cost[1], ubs
+
+  # The reference relaxes every row, so it is full of redundant rows; an
+  # active-set solver like qrqp runs singular on those. HiGHS does not.
+  if ca.has_conic("highs"):
+    slack_ref_solver = ("highs", {"highs": {"output_flag": False}})
+  else:
+    slack_ref_solver = ("nlpsol", {"nlpsol": "ipopt", "nlpsol_options": {"print_time": False,
+                        "ipopt": {"print_level": 0, "sb": "yes", "tol": 1e-14,
+                                  "bound_relax_factor": 0}}})
+
+  def slack_reference(self, qp, S, hs, gs, ubs):
+    """Hand-augmented reference. Every row is relaxed here, the empty rows of S
+    reproducing the original bound, so agreement is not an artefact of a shared
+    layout with the internal de-sugaring."""
+    A = qp["a"]
+    na, nx = A.shape
+    n, ns = na+nx, S.size2()
+    Sd = ca.DM.ones(S)
+    S_lo, S_up = Sd[:n, :], Sd[n:, :]
+    I, Z = ca.DM.eye(nx), ca.DM(na, nx)
+    Aaug = ca.vertcat(ca.horzcat(A, S_lo[:na, :]), ca.horzcat(A, -S_up[:na, :]),
+                      ca.horzcat(I, S_lo[na:, :]), ca.horzcat(I, -S_up[na:, :]))
+    lba = ca.vertcat(qp["lba"], -inf*ca.DM.ones(na), qp["lbx"], -inf*ca.DM.ones(nx))
+    uba = ca.vertcat(inf*ca.DM.ones(na), qp["uba"], inf*ca.DM.ones(nx), qp["ubx"])
+    if ubs is None: ubs = inf*ca.DM.ones(ns)
+    H = ca.diagcat(qp["h"], hs)
+    RefSolver, ref_options = self.slack_ref_solver
+    solver = ca.conic("reference", RefSolver, {"h": H.sparsity(), "a": Aaug.sparsity()},
+                      ref_options)
+    r = solver(h=H, g=ca.vertcat(qp["g"], gs), a=Aaug, lba=lba, uba=uba,
+               lbx=ca.vertcat(-inf*ca.DM.ones(nx), ca.DM.zeros(ns)),
+               ubx=ca.vertcat(inf*ca.DM.ones(nx), ubs))
+    self.assertTrue(solver.stats()["success"])
+    z, lamZ, lamA = r["x"], r["lam_x"], r["lam_a"]
+    return {"cost": r["cost"], "x": z[:nx], "s": z[nx:], "lam_s": lamZ[nx:],
+            "lam_a": lamA[:na] + lamA[na:2*na],
+            "lam_x": lamZ[:nx] + lamA[2*na:2*na+nx] + lamA[2*na+nx:]}
+
+  def slack_check(self, sol, ref, aux_options, tag, digits=5):
+    for k in ["x", "cost"]:
+      self.checkarray(sol[k], ref[k], tag + ": " + k, digits=digits)
+    # A shared or capped budget need not be unique in s; the objective is
+    if aux_options["dual"]:
+      for k in ["lam_a", "lam_x", "lam_s"]:
+        self.checkarray(sol[k], ref[k], tag + ": " + k, digits=digits)
+
+  def test_slacks(self):
+    qp = self.slack_qp()
+    for conic, qp_options, aux_options in conics:
+      if not aux_options["quadratic"]: continue
+      self.message("test_slacks: " + conic)
+      # Mapping mistakes show up at O(0.1); interior-point solvers reach ~1e-6
+      digits = max(1, 4-aux_options.get("less_digits", 0))
+      for tag, S, hs, gs, ubs in self.slack_cases():
+        # qrqp cycles between enforcing and dropping a dependent constraint
+        if conic == "qrqp" and tag == "up/L2/ubs_finite": continue
+        # daqp needs a positive definite Hessian; linearly priced slacks make it singular
+        if conic == "daqp" and hs.nnz()==0: continue
+        ref = self.slack_reference(qp, S, hs, gs, ubs)
+        opts = dict(qp_options)
+        opts["S"] = S
+        solver = ca.conic("solver", conic,
+                          {"h": qp["h"].sparsity(), "a": qp["a"].sparsity(),
+                           "hs": hs.sparsity()}, opts)
+        args = dict(qp, hs=hs, gs=gs)
+        if ubs is not None: args["ubs"] = ubs
+        sol = solver(**args)
+        self.assertTrue(solver.stats()["success"], conic + " " + tag)
+        self.slack_check(sol, ref, aux_options, conic + " " + tag, digits)
+        if tag in ["pair/L2/ubs_finite", "shared_sym/L1"]:
+          if aux_options["codegen"]:
+            self.check_codegen(solver, args, **aux_options["codegen"])
+          # A fresh instance: some plugins hot-start from the previous call
+          solver = ca.conic("solver", conic, {"h": qp["h"].sparsity(), "a": qp["a"].sparsity(),
+                            "hs": hs.sparsity()}, opts)
+          self.check_serialize(solver, args)
+
+  def test_slacks_guesses(self):
+    # A warm start through x0/s0/lam_*0 must not change the solution
+    qp = self.slack_qp()
+    S, lo_cols, up_cols = self.slack_S("pair", 5, self.slack_rows)
+    hs, gs = self.slack_cost("L2", S.size2(), lo_cols, up_cols)
+    solver = ca.conic("solver", "qrqp", {"h": qp["h"].sparsity(), "a": qp["a"].sparsity(),
+                      "hs": hs.sparsity()}, {"S": S, "print_iter": False, "print_header": False})
+    sol = solver(hs=hs, gs=gs, **qp)
+    sol2 = solver(hs=hs, gs=gs, x0=sol["x"], s0=sol["s"], lam_x0=sol["lam_x"],
+                  lam_a0=sol["lam_a"], lam_s0=sol["lam_s"], **qp)
+    for k in ["x", "s", "cost", "lam_x", "lam_a", "lam_s"]:
+      self.checkarray(sol2[k], sol[k], k, digits=10)
+    self.check_codegen(solver, dict(qp, hs=hs, gs=gs, x0=sol["x"], s0=sol["s"],
+                                    lam_x0=sol["lam_x"], lam_a0=sol["lam_a"],
+                                    lam_s0=sol["lam_s"]), std="c99")
+
+  def test_slacks_qpsol(self):
+    # The symbolic front-end: 's', 'f_s' and option 'S', as for nlpsol
+    qp = self.slack_qp()
+    S, lo_cols, up_cols = self.slack_S("pair", 5, self.slack_rows)
+    ns = S.size2()
+    hs, gs = self.slack_cost("L2", ns, lo_cols, up_cols)
+    x = ca.MX.sym("x", 2)
+    s = ca.MX.sym("s", ns)
+    p = ca.MX.sym("p")
+    f = 0.5*ca.bilin(qp["h"], x, x) + ca.dot(qp["g"], x)
+    f_s = p*(0.5*ca.bilin(hs, s, s) + ca.dot(gs, s)) + 7
+    ref = self.slack_reference(qp, S, 2*hs, 2*gs, None)
+    for expand in [False, True]:
+      for conic in ["qrqp", "highs"]:
+        if not ca.has_conic(conic): continue
+        solver = ca.qpsol("solver", conic, {"x": x, "p": p, "s": s, "f": f, "f_s": f_s,
+                          "g": ca.mtimes(qp["a"], x)},
+                          {"S": S, "expand": expand, "print_time": False})
+        self.assertEqual(solver.name_in(), ca.nlpsol_in())
+        self.assertEqual(solver.name_out(), ca.nlpsol_out())
+        args = dict(p=2, lbx=qp["lbx"], ubx=qp["ubx"], lbg=qp["lba"], ubg=qp["uba"])
+        sol = solver(**args)
+        digits = 6
+        self.checkarray(sol["x"], ref["x"], conic, digits=digits)
+        self.checkarray(sol["s"], ref["s"], conic, digits=digits)
+        self.checkarray(sol["f"], ref["cost"] + 7, conic, digits=digits)
+        self.checkarray(sol["lam_g"], ref["lam_a"], conic, digits=digits)
+        self.checkarray(sol["lam_x"], ref["lam_x"], conic, digits=digits)
+        self.checkarray(sol["lam_s"], ref["lam_s"], conic, digits=digits)
+        if conic == "qrqp": self.check_codegen(solver, args, std="c99")
+
+  def test_slacks_options(self):
+    qp = self.slack_qp()
+    S, lo_cols, up_cols = self.slack_S("pair", 5, self.slack_rows)
+    ns = S.size2()
+    hs, gs = self.slack_cost("L2", ns, lo_cols, up_cols)
+    st = {"h": qp["h"].sparsity(), "a": qp["a"].sparsity(), "hs": hs.sparsity()}
+    ref = self.slack_reference(qp, S, hs, gs, None)
+
+    # 'equality' refers to the user's rows; a softened row is never an equality
+    solver = ca.conic("solver", "qrqp", st, {"S": S, "equality": [False, True, False],
+                      "print_iter": False, "print_header": False})
+    self.checkarray(solver(hs=hs, gs=gs, **qp)["x"], ref["x"], digits=6)
+
+    # 'discrete' refers to the user's variables; the slacks stay continuous
+    for conic, qp_options, aux_options in conics:
+      if not aux_options["discrete"] or not aux_options["quadratic"]: continue
+      # No mixed-integer QP
+      if conic == "highs": continue
+      opts = dict(qp_options)
+      opts["S"] = S
+      opts["discrete"] = [True, False]
+      solver = ca.conic("solver", conic, st, opts)
+      sol = solver(hs=hs, gs=gs, **qp)
+      self.assertTrue(solver.stats()["success"], conic)
+      self.assertAlmostEqual(float(sol["x"][0]), round(float(sol["x"][0])), 6)
+      self.assertTrue(float(ca.mmax(sol["s"])) > 0.1, conic)
+
+    # Native mode is only for plugins that declare it
+    with self.assertInException("does not handle slacks natively"):
+      ca.conic("solver", "qrqp", st, {"S": S, "expand_slacks": False})
+
+    # Slacks in the psd constraints are part of the API, but not supported
+    with self.assertInException("not implemented"):
+      ca.conic("solver", "qrqp", dict(st, q=ca.Sparsity.dense(4, 2),
+               p=ca.Sparsity.dense(2, 2), qs=ca.Sparsity.dense(4, ns)), {"S": S})
+
+    with self.assertInException("Expected option 'S'"):
+      ca.conic("solver", "qrqp", st, {"S": ca.Sparsity(9, ns)})
+
+    solver = ca.conic("solver", "qrqp", st, {"S": S})
+    with self.assertInException("UBS"):
+      solver(hs=hs, gs=gs, ubs=-1, **qp)
+
+    x = ca.MX.sym("x", 2)
+    s = ca.MX.sym("s", ns)
+    with self.assertInException("'f' must not depend on 's'"):
+      ca.qpsol("solver", "qrqp", {"x": x, "s": s, "f": ca.sumsqr(x) + ca.sum1(s)}, {"S": S})
+    with self.assertInException("Option 'S' is required"):
+      ca.qpsol("solver", "qrqp", {"x": x, "s": s, "f": ca.sumsqr(x), "f_s": ca.sum1(s)})
+
   @requires_conic("osqp")
   def test_postpone_expand(self):
 

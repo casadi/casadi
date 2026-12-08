@@ -214,6 +214,7 @@ void ClarabelInterface::codegen_body(CodeGenerator& g) const {
   g << "casadi_clarabel_set_work(d, &arg, &res, &iw, &w);\n";
 
   g << "casadi_clarabel_solve(d, arg, res, iw, w);\n";
+  codegen_slack_exit(g);
   g << "if (!d_qp.success) {\n";
   if (error_on_fail_) {
     g << "return -1000;\n";

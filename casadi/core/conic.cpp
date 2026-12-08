@@ -83,6 +83,12 @@ namespace casadi {
     case CONIC_X0:     return "x0";
     case CONIC_LAM_X0: return "lam_x0";
     case CONIC_LAM_A0: return "lam_a0";
+    case CONIC_HS:     return "hs";
+    case CONIC_GS:     return "gs";
+    case CONIC_QS:     return "qs";
+    case CONIC_UBS:    return "ubs";
+    case CONIC_S0:     return "s0";
+    case CONIC_LAM_S0: return "lam_s0";
     case CONIC_NUM_IN: break;
     }
     return std::string();
@@ -94,6 +100,8 @@ namespace casadi {
     case CONIC_COST:  return "cost";
     case CONIC_LAM_A: return "lam_a";
     case CONIC_LAM_X: return "lam_x";
+    case CONIC_S:     return "s";
+    case CONIC_LAM_S: return "lam_s";
     case CONIC_NUM_OUT: break;
     }
     return std::string();
@@ -123,8 +131,11 @@ namespace casadi {
     extract_from_dict_inplace(opt, "postpone_expand", postpone_expand);
     bool error_on_fail = get_from_dict(opts, "error_on_fail", true);
 
+    bool has_s = qp.find("s")!=qp.end();
     if (expand && !postpone_expand && M::type_name()=="MX") {
-      Function f = Function("f", qp, {"x", "p"}, {"f", "g", "h"});
+      Function f = has_s ?
+        Function("f", qp, {"x", "p", "s"}, {"f", "g", "h", "f_s"}) :
+        Function("f", qp, {"x", "p"}, {"f", "g", "h"});
       std::vector<SX> arg = f.sx_in();
       std::vector<SX> res = f(arg);
       SXDict qp_mod;
@@ -133,7 +144,7 @@ namespace casadi {
       return qpsol_nlp(name, solver, qp_mod, opt);
     }
 
-    M x, p, f, g, h;
+    M x, p, f, g, h, s, f_s;
     for (auto&& i : qp) {
       if (i.first=="x") {
         x = i.second;
@@ -145,6 +156,10 @@ namespace casadi {
         g = i.second;
       } else if (i.first=="h") {
         h = i.second;
+      } else if (i.first=="s") {
+        s = i.second;
+      } else if (i.first=="f_s") {
+        f_s = i.second;
       } else {
         casadi_error("No such field: " + i.first);
       }
@@ -152,6 +167,24 @@ namespace casadi {
 
     if (f.is_empty()) f = 0;
     if (g.is_empty()) g = M(0, 1);
+
+    // Slacks, see the extended formulation in nlpsol
+    bool has_S = opt.find("S")!=opt.end();
+    casadi_assert(has_s || (f_s.is_empty() && !has_S),
+      "Field 's' is required when 'f_s' or option 'S' is given.");
+    casadi_assert(!has_s || has_S, "Option 'S' is required when field 's' is given.");
+    if (s.is_empty()) s = M(0, 1);
+    if (f_s.is_empty()) f_s = 0;
+    casadi_assert(s.is_column() && s.is_dense(),
+      "Expected a dense column vector 's', but got " + s.dim(true) + ".");
+    casadi_assert(f_s.is_dense() && f_s.is_scalar(),
+      "Expected a dense scalar 'f_s', but got " + f_s.dim() + ".");
+    if (s.numel()>0) {
+      casadi_assert(!depends_on(f, s),
+        "'f' must not depend on 's'; put the slack objective in 'f_s'.");
+      casadi_assert(!depends_on(g, s), "'g' must not depend on 's'.");
+      casadi_assert(!depends_on(f_s, x), "'f_s' must not depend on 'x'.");
+    }
 
     // Dimension checks
     casadi_assert(g.is_dense() && g.is_vector(),
@@ -193,8 +226,22 @@ namespace casadi {
     M Q = M::jacobian(h, x);
 
     // Create a function for calculating the required matrices vectors
-    Function prob(name + "_qp", {x, p}, {H, c, A, b, Q, P},
-      {"x", "p"}, {"H", "c", "A", "b", "Q", "P"});
+    Function prob, rs;
+    M Hs, Qs;
+    if (has_s) {
+      // Slack objective: 1/2 s' Hs s + gs' s + constant
+      M gf_s = M::gradient(f_s, s);
+      M cs = substitute(gf_s, s, M::zeros(s.sparsity()));
+      Hs = M::jacobian(gf_s, s, {{"symmetric", true}});
+      rs = Function("constant_qp_s", {s, p}, {substitute(f_s, s, M::zeros(s.sparsity()))});
+      // Slack part of the psd constraints
+      Qs = M::jacobian(h, s);
+      prob = Function(name + "_qp", {x, p, s}, {H, c, A, b, Q, P, Hs, cs, Qs},
+        {"x", "p", "s"}, {"H", "c", "A", "b", "Q", "P", "Hs", "cs", "Qs"});
+    } else {
+      prob = Function(name + "_qp", {x, p}, {H, c, A, b, Q, P},
+        {"x", "p"}, {"H", "c", "A", "b", "Q", "P"});
+    }
     if (expand && postpone_expand) prob = prob.expand();
 
     // Make sure that the problem is sound
@@ -202,9 +249,13 @@ namespace casadi {
                           "since " + str(prob.get_free()) + " are free.");
 
     // Create the QP solver
-    Function conic_f = conic(name + "_qpsol", solver,
-                             {{"h", H.sparsity()}, {"a", A.sparsity()},
-                              {"p", P.sparsity()}, {"q", Q.sparsity()}}, opt);
+    SpDict st = {{"h", H.sparsity()}, {"a", A.sparsity()},
+                 {"p", P.sparsity()}, {"q", Q.sparsity()}};
+    if (has_s) {
+      st["hs"] = Hs.sparsity();
+      st["qs"] = Qs.sparsity();
+    }
+    Function conic_f = conic(name + "_qpsol", solver, st, opt);
 
     // Create an MXFunction with the right signature
     std::vector<MX> ret_in(NLPSOL_NUM_IN);
@@ -216,6 +267,11 @@ namespace casadi {
     ret_in[NLPSOL_UBG] = MX::sym("ubg", g.sparsity());
     ret_in[NLPSOL_LAM_X0] = MX::sym("lam_x0", x.sparsity());
     ret_in[NLPSOL_LAM_G0] = MX::sym("lam_g0", g.sparsity());
+    if (has_s) {
+      ret_in[NLPSOL_S0] = MX::sym("s0", s.sparsity());
+      ret_in[NLPSOL_UBS] = MX::sym("ubs", s.sparsity());
+      ret_in[NLPSOL_LAM_S0] = MX::sym("lam_s0", s.sparsity());
+    }
     std::vector<MX> ret_out(NLPSOL_NUM_OUT);
 
 
@@ -224,6 +280,10 @@ namespace casadi {
     v[NL_P] = ret_in[NLPSOL_P];
     // Evaluate constant part of objective
     MX rv = r(v)[0];
+    if (has_s) {
+      rv += rs(std::vector<MX>{ret_in[NLPSOL_S0], ret_in[NLPSOL_P]})[0];
+      v.push_back(ret_in[NLPSOL_S0]);
+    }
     // Get expressions for the QP matrices and vectors
     v = prob(v);
 
@@ -241,6 +301,14 @@ namespace casadi {
     w[CONIC_X0] = ret_in[NLPSOL_X0];
     w[CONIC_LAM_X0] = ret_in[NLPSOL_LAM_X0];
     w[CONIC_LAM_A0] = ret_in[NLPSOL_LAM_G0];
+    if (has_s) {
+      w[CONIC_HS] = v.at(6);
+      w[CONIC_GS] = v.at(7);
+      w[CONIC_QS] = v.at(8);
+      w[CONIC_UBS] = ret_in[NLPSOL_UBS];
+      w[CONIC_S0] = ret_in[NLPSOL_S0];
+      w[CONIC_LAM_S0] = ret_in[NLPSOL_LAM_S0];
+    }
     w = conic_f(w);
 
     // Get expressions for the solution
@@ -250,6 +318,10 @@ namespace casadi {
     ret_out[NLPSOL_LAM_X] = reshape(w[CONIC_LAM_X], x.size());
     ret_out[NLPSOL_LAM_G] = reshape(w[CONIC_LAM_A], g.size());
     ret_out[NLPSOL_LAM_P] = MX::nan(p.sparsity());
+    if (has_s) {
+      ret_out[NLPSOL_S] = w[CONIC_S];
+      ret_out[NLPSOL_LAM_S] = w[CONIC_LAM_S];
+    }
 
     Dict fun_opts;
     fun_opts["default_in"] = nlpsol_default_in();
@@ -285,6 +357,10 @@ namespace casadi {
         Q_ = i->second;
       } else if (i->first=="p") {
         P_ = i->second;
+      } else if (i->first=="hs") {
+        Hs_ = i->second;
+      } else if (i->first=="qs") {
+        Qs_ = i->second;
       } else {
         casadi_error("Unrecognized field in QP structure: " + str(i->first));
       }
@@ -350,6 +426,14 @@ namespace casadi {
       "P: " + P_.dim() +
       "We need P " + str(np_) + "-by-" + str(np_) + ".");
 
+    // Until the slack structure is known (Conic::init), the plugin sees the user's problem
+    Hu_ = H_;
+    Au_ = A_;
+    Qu_ = Q_;
+    nxu_ = nx_;
+    nau_ = na_;
+    ns_ = 0;
+    slack_native_ = false;
   }
 
   Sparsity Conic::get_sparsity_in(casadi_int i) {
@@ -361,7 +445,7 @@ namespace casadi {
     case CONIC_LAM_X0:
       return get_sparsity_out(CONIC_X);
     case CONIC_Q:
-      return Q_;
+      return Qu_;
     case CONIC_P:
       return P_;
     case CONIC_LBA:
@@ -369,9 +453,18 @@ namespace casadi {
     case CONIC_LAM_A0:
       return get_sparsity_out(CONIC_LAM_A);
     case CONIC_A:
-      return A_;
+      return Au_;
     case CONIC_H:
-      return H_;
+      return Hu_;
+    case CONIC_HS:
+      return Hs_;
+    case CONIC_QS:
+      return Qs_;
+    case CONIC_GS:
+    case CONIC_UBS:
+    case CONIC_S0:
+    case CONIC_LAM_S0:
+      return get_sparsity_out(CONIC_S);
     case CONIC_NUM_IN: break;
     }
     return Sparsity();
@@ -383,9 +476,13 @@ namespace casadi {
       return Sparsity::scalar();
     case CONIC_X:
     case CONIC_LAM_X:
-      return Sparsity::dense(nx_, 1);
+      return Sparsity::dense(nxu_, 1);
     case CONIC_LAM_A:
-      return Sparsity::dense(na_, 1);
+      return Sparsity::dense(nau_, 1);
+    case CONIC_S:
+    case CONIC_LAM_S:
+      // Like q/p without psd constraints: 0x0 keeps slack-free call sites unchanged
+      return ns_>0 ? Sparsity::dense(ns_, 1) : Sparsity(0, 0);
     case CONIC_NUM_OUT: break;
     }
     return Sparsity();
@@ -422,11 +519,36 @@ namespace casadi {
         "Linear solver used for parametric sensitivities (default 'qr')."}},
       {"sens_linsol_options",
        {OT_DICT,
-        "Linear solver options used for parametric sensitivities."}}
+        "Linear solver options used for parametric sensitivities."}},
+      {"S",
+       {OT_SPARSITY,
+        "Slack incidence matrix [S_lo;S_up], 2*(na+nx)-by-ns, each block "
+        "stacking [S_a;S_x]: lba-S_lo,a*s <= A*x <= uba+S_up,a*s and "
+        "lbx-S_lo,x*s <= x <= ubx+S_up,x*s, with 0 <= s <= ubs. A row that is "
+        "structurally empty leaves that side hard. Structural only, its entries "
+        "count as 1. The slack cost 1/2 s'*hs*s + gs'*s is set through the inputs "
+        "'hs' and 'gs'; the sparsity of 'hs' is passed in the structure dictionary."}},
+      {"expand_slacks",
+       {OT_BOOL,
+        "De-sugar the slack layer into an augmented plain QP before handing it "
+        "to the plugin (default: true, unless the plugin declares it handles "
+        "slacks natively). Set to false to hand the slack structure to the plugin "
+        "intact; only plugins that declare support for it accept that."}}
      }
   };
 
   void Conic::init(const Dict& opts) {
+    // The slack structure determines what the plugin sees and the IO sparsities,
+    // so it must be known before the base class queries the latter
+    slack_S_ = get_from_dict(opts, "S", Sparsity());
+    bool handles_slacks = Conic::getPlugin(plugin_name()).exposed.handles_slacks;
+    bool expand_slacks = get_from_dict(opts, "expand_slacks", !handles_slacks);
+    casadi_assert(expand_slacks || handles_slacks,
+      "Option 'expand_slacks' was set to false, but conic plugin '" +
+      std::string(plugin_name()) + "' does not handle slacks natively.");
+    slack_native_ = !expand_slacks;
+    set_slack_prob();
+
     // Call the init method of the base class
     FunctionInternal::init(opts);
 
@@ -461,23 +583,171 @@ namespace casadi {
 
     // Check options
     if (!discrete_.empty()) {
-      casadi_assert(discrete_.size()==nx_, "\"discrete\" option has wrong length");
+      casadi_assert(discrete_.size()==nxu_, "\"discrete\" option has wrong length");
       if (std::find(discrete_.begin(), discrete_.end(), true)!=discrete_.end()) {
         casadi_assert(integer_support(),
                               "Discrete variables require a solver with integer support");
       }
+      // Slacks are continuous
+      discrete_.resize(nx_, false);
     }
 
     if (!equality_.empty()) {
-      casadi_assert(equality_.size()==na_, "\"equality\" option has wrong length. "
-                                           "Expected " + str(na_) + " elements, but got " +
+      casadi_assert(equality_.size()==nau_, "\"equality\" option has wrong length. "
+                                           "Expected " + str(nau_) + " elements, but got " +
                                             str(equality_.size()) + " instead.");
+      if (slack_expanded()) {
+        // Relaxation rows are one-sided and hence never equalities
+        std::vector<bool> equality(na_, false);
+        for (casadi_int k=0; k<slack_hard_a_.size(); ++k) {
+          equality[k] = equality_[slack_hard_a_[k]];
+        }
+        equality_ = equality;
+      }
     }
 
     casadi_assert(np_==0 || psd_support(),
       "Selected solver does not support psd constraints.");
 
     set_qp_prob();
+
+    if (slack_expanded()) {
+      // The plugin works on arg/res/w shifted past the expanded problem
+      alloc_arg(n_in_, true);
+      alloc_res(n_out_, true);
+      casadi_int sz_arg=0, sz_res=0, sz_iw=0, sz_w=0;
+      casadi_qp_slack_work(&p_slack_, &sz_arg, &sz_res, &sz_iw, &sz_w);
+      alloc_w(sz_w, true);
+    }
+  }
+
+  static void conic_slack_triplet(std::vector<casadi_int>& tr, std::vector<casadi_int>& tc,
+      std::vector<casadi_int>& tv, casadi_int r, casadi_int c, casadi_int v) {
+    tr.push_back(r);
+    tc.push_back(c);
+    tv.push_back(v);
+  }
+
+  static std::string conic_slack_constant(CodeGenerator& g, const std::vector<casadi_int>& v) {
+    return v.empty() ? std::string("0") : g.constant(v);
+  }
+
+  void Conic::set_slack_prob() {
+    ns_ = slack_S_.is_null() ? 0 : slack_S_.size2();
+    if (Hs_.is_null()) Hs_ = Sparsity(ns_, ns_);
+    if (Qs_.is_null()) Qs_ = Sparsity(Qu_.size1(), ns_);
+    casadi_assert(Hs_.size1()==ns_ && Hs_.size2()==ns_ && Hs_.is_symmetric(),
+      "Expected a symmetric 'hs' of shape " + str(ns_) + "-by-" + str(ns_) +
+      ", but got " + Hs_.dim(true) + ".");
+    casadi_assert(Qs_.size1()==Qu_.size1() && Qs_.size2()==ns_,
+      "Expected 'qs' of shape " + str(Qu_.size1()) + "-by-" + str(ns_) +
+      ", but got " + Qs_.dim(true) + ".");
+    if (Qs_.nnz()>0) casadi_error("Slacks in psd constraints ('qs') are not implemented.");
+
+    slack_hard_a_.clear();
+    slack_target_a_.clear();
+    slack_target_x_.clear();
+    slack_amap_.clear();
+
+    if (ns_>0) {
+      casadi_assert(slack_S_.size1()==2*(nau_+nxu_),
+        "Expected option 'S' (i.e. [S_lo;S_up], each [S_a;S_x]) of shape "
+        + str(2*(nau_+nxu_)) + "-by-" + str(ns_) + ", but got " + slack_S_.dim(true) + ".");
+    }
+
+    if (ns_==0 || slack_native_) {
+      H_ = Hu_;
+      A_ = Au_;
+      Q_ = Qu_;
+      nx_ = nxu_;
+      na_ = nau_;
+      p_slack_ = casadi_qp_slack_prob<double>();
+      return;
+    }
+
+    // Classify rows as hard or softened (on either side). S is structural: a row
+    // structurally empty in both blocks stays hard.
+    casadi_int nr = nau_ + nxu_;
+    const casadi_int *S_colind = slack_S_.colind(), *S_row = slack_S_.row();
+    std::vector<bool> a_soft(nau_, false), x_soft(nxu_, false);
+    for (casadi_int k=0; k<slack_S_.nnz(); ++k) {
+      casadi_int r = S_row[k] % nr;
+      if (r<nau_) {
+        a_soft[r] = true;
+      } else {
+        x_soft[r-nau_] = true;
+      }
+    }
+    slack_target_a_ = boolvec_to_index(a_soft);
+    slack_target_x_ = boolvec_to_index(x_soft);
+    slack_hard_a_ = boolvec_to_index(boolvec_not(a_soft));
+    casadi_int nah = slack_hard_a_.size(), nas = slack_target_a_.size();
+    casadi_int nxs = slack_target_x_.size();
+
+    // Position of each user row among the augmented rows
+    std::vector<casadi_int> pos_a(nau_), pos_x(nxu_, -1);
+    for (casadi_int k=0; k<nah; ++k) pos_a[slack_hard_a_[k]] = k;
+    for (casadi_int k=0; k<nas; ++k) pos_a[slack_target_a_[k]] = nah + k;
+    for (casadi_int k=0; k<nxs; ++k) pos_x[slack_target_x_[k]] = nah + 2*nas + k;
+
+    // Augmented A as triplets, z = [x; s]:
+    //   [A_h  0     ]   hard rows
+    //   [A_s  S_lo,a]   lba <= A_s x + S_lo,a s
+    //   [A_s -S_up,a]          A_s x - S_up,a s <= uba
+    //   [I_s  S_lo,x]   lbx <= x_s + S_lo,x s
+    //   [I_s -S_up,x]          x_s - S_up,x s <= ubx
+    // Value code: k+1 for nonzero k of A, -1 for +1, -2 for -1
+    std::vector<casadi_int> tr, tc, tv;
+    const casadi_int *A_colind = Au_.colind(), *A_row = Au_.row();
+    for (casadi_int c=0; c<nxu_; ++c) {
+      for (casadi_int k=A_colind[c]; k<A_colind[c+1]; ++k) {
+        casadi_int r = A_row[k];
+        conic_slack_triplet(tr, tc, tv, pos_a[r], c, k+1);
+        if (a_soft[r]) conic_slack_triplet(tr, tc, tv, pos_a[r]+nas, c, k+1);
+      }
+    }
+    for (casadi_int k=0; k<nxs; ++k) {
+      casadi_int i = slack_target_x_[k];
+      conic_slack_triplet(tr, tc, tv, pos_x[i], i, -1);
+      conic_slack_triplet(tr, tc, tv, pos_x[i]+nxs, i, -1);
+    }
+    for (casadi_int c=0; c<ns_; ++c) {
+      for (casadi_int k=S_colind[c]; k<S_colind[c+1]; ++k) {
+        bool up = S_row[k] >= nr;
+        casadi_int r = S_row[k] % nr;
+        if (r<nau_) {
+          conic_slack_triplet(tr, tc, tv, pos_a[r] + (up ? nas : 0), nxu_+c, up ? -2 : -1);
+        } else {
+          conic_slack_triplet(tr, tc, tv, pos_x[r-nau_] + (up ? nxs : 0), nxu_+c, up ? -2 : -1);
+        }
+      }
+    }
+    nx_ = nxu_ + ns_;
+    na_ = nah + 2*nas + 2*nxs;
+    IM Aaug = IM::triplet(tr, tc, IM(tv), na_, nx_);
+    casadi_assert_dev(Aaug.nnz()==tr.size());
+    slack_amap_ = Aaug.nonzeros();
+    for (casadi_int& e : slack_amap_) if (e>0) e--;
+
+    A_ = Aaug.sparsity();
+    H_ = diagcat(Hu_, Hs_);
+    // Appending (empty) slack columns leaves the nonzeros of Q in place
+    Q_ = np_>0 ? horzcat(Qu_, Qs_) : Qu_;
+
+    p_slack_.nx = nxu_;
+    p_slack_.na = nau_;
+    p_slack_.ns = ns_;
+    p_slack_.nnz_h = Hu_.nnz();
+    p_slack_.nnz_hs = Hs_.nnz();
+    p_slack_.nah = nah;
+    p_slack_.nas = nas;
+    p_slack_.nxs = nxs;
+    p_slack_.hard_a = get_ptr(slack_hard_a_);
+    p_slack_.target_a = get_ptr(slack_target_a_);
+    p_slack_.target_x = get_ptr(slack_target_x_);
+    p_slack_.amap = get_ptr(slack_amap_);
+    p_slack_.nnz_a = A_.nnz();
+    casadi_qp_slack_setup(&p_slack_);
   }
 
   void Conic::finalize() {
@@ -527,14 +797,16 @@ namespace casadi {
 
   void Conic::check_inputs(const double* lbx, const double* ubx,
                           const double* lba, const double* uba) const {
-    for (casadi_int i=0; i<nx_; ++i) {
+    // With expanded slacks, a plugin may pass the augmented bounds; their leading part
+    // is the user's own
+    for (casadi_int i=0; i<nxu_; ++i) {
       double lb = lbx ? lbx[i] : 0., ub = ubx ? ubx[i] : 0.;
       casadi_assert(lb <= ub && lb!=inf && ub!=-inf,
         "Ill-posed problem detected: "
         "LBX[" + str(i) + "] <= UBX[" + str(i) + "] was violated. "
         "Got LBX[" + str(i) + "]=" + str(lb) + " and UBX[" + str(i) + "] = " + str(ub) + ".");
     }
-    for (casadi_int i=0; i<na_; ++i) {
+    for (casadi_int i=0; i<nau_; ++i) {
       double lb = lba ? lba[i] : 0., ub = uba ? uba[i] : 0.;
       casadi_assert(lb <= ub && lb!=inf && ub!=-inf,
         "Ill-posed problem detected: "
@@ -562,6 +834,7 @@ namespace casadi {
       return -std::numeric_limits<double>::infinity();
     case CONIC_UBX:
     case CONIC_UBA:
+    case CONIC_UBS:
       return std::numeric_limits<double>::infinity();
     default:
       return 0;
@@ -570,6 +843,85 @@ namespace casadi {
 
   int Conic::
   eval(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const {
+    auto *m = static_cast<ConicMemory*>(mem);
+
+    if (inputs_check_) {
+      check_inputs(arg[CONIC_LBX], arg[CONIC_UBX], arg[CONIC_LBA], arg[CONIC_UBA]);
+      for (casadi_int i=0; i<ns_; ++i) {
+        double ub = arg[CONIC_UBS] ? arg[CONIC_UBS][i] : inf;
+        casadi_assert(ub >= 0,
+          "Ill-posed problem detected: "
+          "0 <= UBS[" + str(i) + "] was violated. Got UBS[" + str(i) + "] = " + str(ub) + ".");
+      }
+    }
+
+    if (slack_expanded()) {
+      // Scatter the user-facing problem onto the augmented one, which the plugin
+      // reads from arg/res shifted past this function's own IO
+      casadi_qp_slack_data<double>& d = m->d_slack;
+      d.prob = &p_slack_;
+      d.h = arg[CONIC_H];
+      d.g = arg[CONIC_G];
+      d.a = arg[CONIC_A];
+      d.lba = arg[CONIC_LBA];
+      d.uba = arg[CONIC_UBA];
+      d.lbx = arg[CONIC_LBX];
+      d.ubx = arg[CONIC_UBX];
+      d.x0 = arg[CONIC_X0];
+      d.lam_x0 = arg[CONIC_LAM_X0];
+      d.lam_a0 = arg[CONIC_LAM_A0];
+      d.hs = arg[CONIC_HS];
+      d.gs = arg[CONIC_GS];
+      d.ubs = arg[CONIC_UBS];
+      d.s0 = arg[CONIC_S0];
+      d.lam_s0 = arg[CONIC_LAM_S0];
+      d.f = res[CONIC_COST];
+      d.x = res[CONIC_X];
+      d.lam_a = res[CONIC_LAM_A];
+      d.lam_x = res[CONIC_LAM_X];
+      d.s = res[CONIC_S];
+      d.lam_s = res[CONIC_LAM_S];
+      casadi_qp_slack_set_work(&d, &arg, &res, &iw, &w);
+      casadi_qp_slack_expand(&d);
+
+      const double** arg_aug = arg + n_in_;
+      double** res_aug = res + n_out_;
+      std::fill_n(arg_aug, n_in_, nullptr);
+      std::fill_n(res_aug, n_out_, nullptr);
+      arg_aug[CONIC_H] = d.aug_h;
+      arg_aug[CONIC_G] = d.aug_g;
+      arg_aug[CONIC_A] = d.aug_a;
+      arg_aug[CONIC_LBA] = d.aug_lba;
+      arg_aug[CONIC_UBA] = d.aug_uba;
+      arg_aug[CONIC_LBX] = d.aug_lbz;
+      arg_aug[CONIC_UBX] = d.aug_ubz;
+      // Guesses stay absent when absent, which some plugins distinguish
+      arg_aug[CONIC_X0] = d.x0 || d.s0 ? d.aug_z0 : nullptr;
+      arg_aug[CONIC_LAM_X0] = d.lam_x0 || d.lam_s0 ? d.aug_lam_z0 : nullptr;
+      arg_aug[CONIC_LAM_A0] = d.lam_a0 || d.lam_x0 ? d.aug_lam_a0 : nullptr;
+      arg_aug[CONIC_Q] = arg[CONIC_Q];
+      arg_aug[CONIC_P] = arg[CONIC_P];
+      res_aug[CONIC_COST] = d.aug_f;
+      res_aug[CONIC_X] = d.aug_z;
+      res_aug[CONIC_LAM_X] = d.aug_lam_z;
+      res_aug[CONIC_LAM_A] = d.aug_lam_a;
+      int ret = eval_plugin(arg_aug, res_aug, iw, w, mem);
+      casadi_qp_slack_collect(&d);
+      if (error_on_fail_ && !m->d_qp.success)
+        casadi_error("conic process failed. "
+                     "Set 'error_on_fail' option to false to ignore this error.");
+      return ret;
+    }
+
+    int ret = eval_plugin(arg, res, iw, w, mem);
+    if (error_on_fail_ && !m->d_qp.success)
+      casadi_error("conic process failed. "
+                   "Set 'error_on_fail' option to false to ignore this error.");
+    return ret;
+  }
+
+  int Conic::eval_plugin(const double** arg, double** res, casadi_int* iw, double* w,
+      void* mem) const {
     if (print_problem_) {
       uout() << "H:";
       DM::print_dense(uout(), H_, arg[CONIC_H], false);
@@ -585,19 +937,11 @@ namespace casadi {
     }
     auto *m = static_cast<ConicMemory*>(mem);
 
-    if (inputs_check_) {
-      check_inputs(arg[CONIC_LBX], arg[CONIC_UBX], arg[CONIC_LBA], arg[CONIC_UBA]);
-    }
-
     setup(mem, arg, res, iw, w);
 
     int ret = solve(arg, res, iw, w, mem);
 
     if (m->d_qp.success) m->d_qp.unified_return_status = SOLVER_RET_SUCCESS;
-
-    if (error_on_fail_ && !m->d_qp.success)
-      casadi_error("conic process failed. "
-                   "Set 'error_on_fail' option to false to ignore this error.");
     return ret;
   }
 
@@ -1109,7 +1453,7 @@ namespace casadi {
   void Conic::serialize_body(SerializingStream &s) const {
     FunctionInternal::serialize_body(s);
 
-    s.version("Conic", 6);
+    s.version("Conic", 7);
     s.pack("Conic::discrete", discrete_);
     s.pack("Conic::equality", equality_);
     s.pack("Conic::print_problem", print_problem_);
@@ -1126,6 +1470,13 @@ namespace casadi {
     s.pack("Conic::nx", nx_);
     s.pack("Conic::na", na_);
     s.pack("Conic::np", np_);
+    s.pack("Conic::Hu", Hu_);
+    s.pack("Conic::Au", Au_);
+    s.pack("Conic::Qu", Qu_);
+    s.pack("Conic::Hs", Hs_);
+    s.pack("Conic::Qs", Qs_);
+    s.pack("Conic::slack_S", slack_S_);
+    s.pack("Conic::slack_native", slack_native_);
   }
 
   void Conic::serialize_type(SerializingStream &s) const {
@@ -1138,7 +1489,7 @@ namespace casadi {
   }
 
   Conic::Conic(DeserializingStream & s) : FunctionInternal(s) {
-    int version = s.version("Conic", 1, 6);
+    int version = s.version("Conic", 1, 7);
     s.unpack("Conic::discrete", discrete_);
     if (version>=3) {
       s.unpack("Conic::equality", equality_);
@@ -1174,6 +1525,24 @@ namespace casadi {
     s.unpack("Conic::nx", nx_);
     s.unpack("Conic::na", na_);
     s.unpack("Conic::np", np_);
+    if (version>=7) {
+      s.unpack("Conic::Hu", Hu_);
+      s.unpack("Conic::Au", Au_);
+      s.unpack("Conic::Qu", Qu_);
+      s.unpack("Conic::Hs", Hs_);
+      s.unpack("Conic::Qs", Qs_);
+      s.unpack("Conic::slack_S", slack_S_);
+      s.unpack("Conic::slack_native", slack_native_);
+    } else {
+      Hu_ = H_;
+      Au_ = A_;
+      Qu_ = Q_;
+      slack_native_ = false;
+    }
+    nxu_ = Au_.size2();
+    nau_ = Au_.size1();
+    // Re-derived rather than packed, exactly as in Conic::init
+    set_slack_prob();
   }
 
   void Conic::set_qp_prob() {
@@ -1182,7 +1551,73 @@ namespace casadi {
     casadi_qp_setup(&p_qp_);
   }
 
+  void Conic::codegen_slack_enter(CodeGenerator& g) const {
+    if (!slack_expanded()) return;
+    // Mirror of the slack branch in Conic::eval: the plugin code that follows
+    // reads the augmented problem from arg/res shifted past this function's IO
+    g.add_auxiliary(CodeGenerator::AUX_QP_SLACK);
+    g.local("d_slack", "struct casadi_qp_slack_data");
+    g.local("p_slack", "struct casadi_qp_slack_prob");
+    g.local("conic_arg", "const casadi_real", "**");
+    g << "p_slack.nx = " << nxu_ << ";\n";
+    g << "p_slack.na = " << nau_ << ";\n";
+    g << "p_slack.ns = " << ns_ << ";\n";
+    g << "p_slack.nnz_h = " << p_slack_.nnz_h << ";\n";
+    g << "p_slack.nnz_hs = " << p_slack_.nnz_hs << ";\n";
+    g << "p_slack.nah = " << p_slack_.nah << ";\n";
+    g << "p_slack.nas = " << p_slack_.nas << ";\n";
+    g << "p_slack.nxs = " << p_slack_.nxs << ";\n";
+    g << "p_slack.hard_a = " << conic_slack_constant(g, slack_hard_a_) << ";\n";
+    g << "p_slack.target_a = " << conic_slack_constant(g, slack_target_a_) << ";\n";
+    g << "p_slack.target_x = " << conic_slack_constant(g, slack_target_x_) << ";\n";
+    g << "p_slack.amap = " << conic_slack_constant(g, slack_amap_) << ";\n";
+    g << "p_slack.nnz_a = " << p_slack_.nnz_a << ";\n";
+    g << "casadi_qp_slack_setup(&p_slack);\n";
+    g << "d_slack.prob = &p_slack;\n";
+    for (auto&& e : std::vector<std::pair<std::string, casadi_int>>{
+        {"h", CONIC_H}, {"g", CONIC_G}, {"a", CONIC_A}, {"lba", CONIC_LBA},
+        {"uba", CONIC_UBA}, {"lbx", CONIC_LBX}, {"ubx", CONIC_UBX}, {"x0", CONIC_X0},
+        {"lam_x0", CONIC_LAM_X0}, {"lam_a0", CONIC_LAM_A0}, {"hs", CONIC_HS},
+        {"gs", CONIC_GS}, {"ubs", CONIC_UBS}, {"s0", CONIC_S0}, {"lam_s0", CONIC_LAM_S0}}) {
+      g << "d_slack." << e.first << " = arg[" << e.second << "];\n";
+    }
+    for (auto&& e : std::vector<std::pair<std::string, casadi_int>>{
+        {"f", CONIC_COST}, {"x", CONIC_X}, {"lam_a", CONIC_LAM_A}, {"lam_x", CONIC_LAM_X},
+        {"s", CONIC_S}, {"lam_s", CONIC_LAM_S}}) {
+      g << "d_slack." << e.first << " = res[" << e.second << "];\n";
+    }
+    g << "casadi_qp_slack_set_work(&d_slack, &arg, &res, &iw, &w);\n";
+    g << "casadi_qp_slack_expand(&d_slack);\n";
+    g << "conic_arg = arg;\n";
+    g << "arg += " << n_in_ << ";\n";
+    g << "res += " << n_out_ << ";\n";
+    g.local("conic_i", "casadi_int");
+    g << "for (conic_i=0; conic_i<" << n_in_ << "; ++conic_i) arg[conic_i] = 0;\n";
+    g << "for (conic_i=0; conic_i<" << n_out_ << "; ++conic_i) res[conic_i] = 0;\n";
+    for (auto&& e : std::vector<std::pair<casadi_int, std::string>>{
+        {CONIC_H, "d_slack.aug_h"}, {CONIC_G, "d_slack.aug_g"}, {CONIC_A, "d_slack.aug_a"},
+        {CONIC_LBA, "d_slack.aug_lba"}, {CONIC_UBA, "d_slack.aug_uba"},
+        {CONIC_LBX, "d_slack.aug_lbz"}, {CONIC_UBX, "d_slack.aug_ubz"},
+        {CONIC_X0, "d_slack.x0 || d_slack.s0 ? d_slack.aug_z0 : 0"},
+        {CONIC_LAM_X0, "d_slack.lam_x0 || d_slack.lam_s0 ? d_slack.aug_lam_z0 : 0"},
+        {CONIC_LAM_A0, "d_slack.lam_a0 || d_slack.lam_x0 ? d_slack.aug_lam_a0 : 0"},
+        {CONIC_Q, "conic_arg[" + str(CONIC_Q) + "]"},
+        {CONIC_P, "conic_arg[" + str(CONIC_P) + "]"}}) {
+      g << "arg[" << e.first << "] = " << e.second << ";\n";
+    }
+    g << "res[" << CONIC_COST << "] = d_slack.aug_f;\n";
+    g << "res[" << CONIC_X << "] = d_slack.aug_z;\n";
+    g << "res[" << CONIC_LAM_X << "] = d_slack.aug_lam_z;\n";
+    g << "res[" << CONIC_LAM_A << "] = d_slack.aug_lam_a;\n";
+  }
+
+  void Conic::codegen_slack_exit(CodeGenerator& g) const {
+    if (!slack_expanded()) return;
+    g << "casadi_qp_slack_collect(&d_slack);\n";
+  }
+
   void Conic::qp_codegen_body(CodeGenerator& g) const {
+    codegen_slack_enter(g);
     g.add_auxiliary(CodeGenerator::AUX_QP);
     g.local("d_qp", "struct casadi_qp_data");
     g.local("p_qp", "struct casadi_qp_prob");

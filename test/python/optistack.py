@@ -1745,6 +1745,60 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
                         for v, t in zip(vs, ts):
                             self.checkarray(sol.value(v), solr.value(t), tag+":v", digits=5)
 
+    @requires_conic("highs")
+    def test_slack_conic(self):
+        """The same corridor through Opti('conic'), i.e. qpsol and the conic slack
+        layer, against a plain-variable reference solved by HiGHS"""
+        lo, hi = ca.DM([4, -9, 6]), ca.DM([10, -5, 10])
+        cap = 1.5
+        solvers = [("highs", {"highs": {"output_flag": False}}),
+                   ("qrqp", {"print_iter": False, "print_header": False})]
+        solvers = [(n, o) for n, o in solvers if ca.has_conic(n)]
+
+        def build(o, mk, sides, grouping, kind, capped):
+            x = o.variable(3)
+            n = 3 if grouping == "per-row" else 1
+            vs = []
+            if sides in ("lower", "both"):
+                vs.append(mk(o, n))
+                o.subject_to(x >= lo - vs[-1])
+            else:
+                o.subject_to(x >= lo)
+            if sides in ("upper", "both"):
+                vs.append(mk(o, n))
+                o.subject_to(x <= hi + vs[-1])
+            else:
+                o.subject_to(x <= hi)
+            if capped:
+                for v in vs:
+                    o.subject_to(v <= cap)
+            if kind == "linear":
+                pen = 2*sum(ca.sum1(v) for v in vs)
+            else:
+                pen = 0.5*sum(ca.sumsqr(v) for v in vs)
+            o.minimize(ca.sumsqr(x) + pen)
+            return x, vs
+
+        for sides in ["lower", "upper", "both"]:
+          for grouping in ["per-row", "shared"]:
+            for kind in ["linear", "quadratic"]:
+              for capped in [False, True]:
+                tag = "%s|%s|%s|%s" % (sides, grouping, kind, "cap" if capped else "nocap")
+                case = (sides, grouping, kind, capped)
+                ref = ca.Opti('conic')
+                y, ts = build(ref, self._plain, *case)
+                ref.solver(*solvers[0])
+                solr = ref.solve()
+                for name, popts in solvers:
+                    opti = ca.Opti('conic')
+                    x, vs = build(opti, lambda o, n: o.slack(n), *case)
+                    opti.solver(name, popts)
+                    sol = opti.solve()
+                    self.checkarray(sol.value(opti.f), solr.value(ref.f), tag+":f", digits=6)
+                    self.checkarray(sol.value(x), solr.value(y), tag+":x", digits=6)
+                    for v, t in zip(vs, ts):
+                        self.checkarray(sol.value(v), solr.value(t), tag+":v", digits=6)
+
     @requires_nlpsol("ipopt")
     def test_slack_shared_across_sides(self):
         """One slack may relax the lower side of some rows and the upper side of

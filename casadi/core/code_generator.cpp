@@ -1805,6 +1805,14 @@ namespace casadi {
       add_auxiliary(AUX_INF);
       this->auxiliaries << sanitize_source(casadi_socp_str, inst);
       break;
+    case AUX_QP_SLACK:
+      add_auxiliary(AUX_COPY);
+      add_auxiliary(AUX_FILL);
+      add_auxiliary(AUX_FMIN);
+      add_auxiliary(AUX_FMAX);
+      add_auxiliary(AUX_INF);
+      this->auxiliaries << sanitize_source(casadi_qp_slack_str, inst);
+      break;
     case AUX_QRQP:
       add_auxiliary(AUX_QP);
       add_auxiliary(AUX_COPY);

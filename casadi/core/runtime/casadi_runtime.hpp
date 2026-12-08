@@ -472,6 +472,7 @@ namespace casadi {
   #include "casadi_cache.hpp"
   #include "casadi_convexify.hpp"
   #include "casadi_socp.hpp"
+  #include "casadi_qp_slack.hpp"
   #include "casadi_logsumexp.hpp"
   #include "casadi_sum.hpp"
   #include "casadi_sparsity.hpp"

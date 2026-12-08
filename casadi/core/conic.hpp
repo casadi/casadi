@@ -406,6 +406,37 @@ namespace casadi {
       |  Exception org.casadi.CasadiException: ...integer support...
       \enddoctest
       \endlang
+      There is also support for slacks through an extended formulation:
+
+      \verbatim
+      min          1/2 x' H x + g' x + 1/2 s' Hs s + gs' s
+      x, s
+
+      subject to
+      LBA - S_lo,a s <= A x <= UBA + S_up,a s
+      LBX - S_lo,x s <=   x <= UBX + S_up,x s
+      0              <=   s <= UBS
+
+      resize(Q x + Qs s, np, np) + P >= 0 (psd)
+
+      with S = [S_lo; S_up], S_lo = [S_lo,a; S_lo,x], S_up = [S_up,a; S_up,x]
+
+      ns: number of slacks; s is ns x 1
+      Hs sparse (ns x ns) positive semi-definite
+      gs dense  (ns x 1)
+      Qs sparse (np^2 x ns), not yet supported
+
+      \endverbatim
+
+      Which rows the slacks relax, and on which side, is declared through the
+      'S' option, a Sparsity of shape 2*(nc+n)-by-ns holding [S_lo; S_up].
+      Structural only, its entries count as 1. The sparsity of Hs (and Qs) is
+      passed in the structure dictionary as 'hs' (and 'qs').
+
+      The solver reports the total cost in 'cost'; 'lam_a' and 'lam_x' refer
+      to the constraints as written, and the multipliers of the slack bounds
+      are reported in 'lam_s'.
+
 
       \generalsection{Conic}
       \pluginssection{Conic}
@@ -1017,6 +1048,18 @@ enum ConicInput {
   CONIC_Q,
   /// The matrix P: sparse symmetric, (np x np)
   CONIC_P,
+  /// The slack Hessian Hs: sparse symmetric, (ns x ns)
+  CONIC_HS,
+  /// The slack gradient gs: dense, (ns x 1)
+  CONIC_GS,
+  /// The slack part of the psd constraints Qs: sparse, (np^2 x ns)
+  CONIC_QS,
+  /// Slack variables upper bound: dense, (ns x 1), default +inf
+  CONIC_UBS,
+  /// Slack variables, initial guess: dense, (ns x 1)
+  CONIC_S0,
+  /// Lagrange multipliers for bounds on S, initial guess: dense, (ns x 1)
+  CONIC_LAM_S0,
   CONIC_NUM_IN};
 
 /// Output arguments of an QP Solver
@@ -1030,6 +1073,10 @@ enum ConicOutput {
   CONIC_LAM_A,
   /// The dual solution corresponding to simple bounds; same sign convention
   CONIC_LAM_X,
+  /// The slack variables at the solution (ns x 1)
+  CONIC_S,
+  /// The dual solution corresponding to bounds on the slacks (ns x 1)
+  CONIC_LAM_S,
   CONIC_NUM_OUT};
 #endif // SWIG
 

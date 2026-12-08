@@ -281,6 +281,7 @@ namespace casadi {
     Highs_destroy(h);
 
     g << "casadi_highs_solve(d, arg, res, iw, w);\n";
+    codegen_slack_exit(g);
 
     g << "if (!d_qp.success) {\n";
     if (error_on_fail_) {

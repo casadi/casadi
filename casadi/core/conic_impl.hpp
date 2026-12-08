@@ -38,6 +38,8 @@ namespace casadi {
     // Problem data structure
     casadi_qp_data<double> d_qp;
 
+    // Slack expansion data structure
+    casadi_qp_slack_data<double> d_slack;
   };
 
   /// Internal class
@@ -45,6 +47,9 @@ namespace casadi {
   public:
     // Memory structure
     casadi_qp_prob<double> p_qp_;
+
+    // Slack expansion structure
+    casadi_qp_slack_prob<double> p_slack_;
 
     // Constructor
     Conic(const std::string& name, const std::map<std::string, Sparsity> &st);
@@ -87,6 +92,10 @@ namespace casadi {
     /// Solve the QP
     int eval(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const final;
 
+    /// Solve the QP as seen by the plugin
+    int eval_plugin(const double** arg, double** res,
+      casadi_int* iw, double* w, void* mem) const;
+
     /// Solve the QP
     virtual int solve(const double** arg, double** res,
       casadi_int* iw, double* w, void* mem) const = 0;
@@ -119,8 +128,12 @@ namespace casadi {
     typedef Conic* (*Creator)(const std::string& name,
                               const std::map<std::string, Sparsity>& st);
 
-    // No static functions exposed
-    struct Exposed{ };
+    // Per-plugin capabilities, consulted before the plugin object is initialized
+    struct Exposed{
+      /// The plugin implements the slack formulation itself and wants the
+      /// structure unexpanded. Flips the default of the 'expand_slacks' option.
+      bool handles_slacks = false;
+    };
 
     /// Collection of solvers
     static std::map<std::string, Plugin> solvers_;
@@ -192,6 +205,18 @@ namespace casadi {
         \identifier{24y} */
     void qp_codegen_body(CodeGenerator& g) const;
 
+    /** \brief Generate code that maps the expanded slack problem back
+
+        Called by plugins after the solution has been written to res,
+        before any return statement. No-op without (expanded) slacks. */
+    void codegen_slack_exit(CodeGenerator& g) const;
+
+    /** \brief Generate code that expands the slack problem
+
+        Called by qp_codegen_body; plugins that do not use qp_codegen_body
+        call it directly. No-op without (expanded) slacks. */
+    void codegen_slack_enter(CodeGenerator& g) const;
+
   protected:
     /// Options
     std::vector<bool> discrete_;
@@ -203,8 +228,29 @@ namespace casadi {
     std::string sens_linsol_;
     Dict sens_linsol_options_;
 
-    /// Problem structure
+    /// Problem structure, as seen by the plugin (augmented when slacks are expanded)
     Sparsity H_, A_, Q_, P_;
+
+    /// User-facing problem structure
+    Sparsity Hu_, Au_, Qu_;
+
+    /// Slack structure: Hessian, psd part and incidence [S_lo;S_up]
+    Sparsity Hs_, Qs_, slack_S_;
+
+    /// User-facing number of decision variables and constraints
+    casadi_int nxu_, nau_;
+
+    /// Number of slacks
+    casadi_int ns_;
+
+    /// Is the slack structure handed to the plugin unexpanded?
+    bool slack_native_;
+
+    /// Hard and softened constraint rows, softened simple bounds
+    std::vector<casadi_int> slack_hard_a_, slack_target_a_, slack_target_x_;
+
+    /// Source of each nonzero of the augmented A, see casadi_qp_slack_prob
+    std::vector<casadi_int> slack_amap_;
 
     /// Number of decision variables
     casadi_int nx_;
@@ -302,6 +348,8 @@ namespace casadi {
     explicit Conic(DeserializingStream& s);
   private:
     void set_qp_prob();
+    void set_slack_prob();
+    bool slack_expanded() const { return ns_>0 && !slack_native_;}
   };
 
 

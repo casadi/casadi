@@ -484,6 +484,7 @@ namespace casadi {
   }
 
   void OsqpInterface::codegen_body(CodeGenerator& g) const {
+    codegen_slack_enter(g);
     g.add_include("osqp/osqp.h");
     g.add_auxiliary(CodeGenerator::AUX_INF);
 
@@ -572,6 +573,7 @@ namespace casadi {
     g.copy_check("work->solution->x", nx_, g.res(CONIC_X), false, true);
     g.copy_check("work->solution->y", nx_, g.res(CONIC_LAM_X), false, true);
     g.copy_check("work->solution->y+" + str(nx_), na_, g.res(CONIC_LAM_A), false, true);
+    codegen_slack_exit(g);
 
     g << "if (work->info->status_val != OSQP_SOLVED) {\n";
     if (error_on_fail_) {

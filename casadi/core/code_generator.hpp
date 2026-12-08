@@ -741,6 +741,7 @@ namespace casadi {
       AUX_QP,
       AUX_QRQP,
       AUX_SOCP,
+      AUX_QP_SLACK,
       AUX_NLP,
       AUX_SQPMETHOD,
       AUX_FEASIBLESQPMETHOD,

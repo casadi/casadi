@@ -332,6 +332,7 @@ namespace casadi {
     g.copy_check("d.z", nx_, g.res(CONIC_X), false, true);
     g.copy_check("d.lam", nx_, g.res(CONIC_LAM_X), false, true);
     g.copy_check("d.lam+"+str(nx_), na_, g.res(CONIC_LAM_A), false, true);
+    codegen_slack_exit(g);
 
     g << "if (d.status == QP_SUCCESS) {;\n";
     g << "return 0;\n";
