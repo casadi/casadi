@@ -751,10 +751,10 @@ int casadi_qrqp_pr_direction(casadi_qrqp_data<T1>* d) {
   for (i=0; i<p->qp->nz; ++i) {
     if (d->lbz[i] - d->z[i] >= d->epr) {
       // Prevent further violation of lower bound
-      if (d->dz[i] < 0 || d->dlam[i] > 0) return 1;
+      if (d->dz[i] < 0) return 1;
     } else if (d->z[i] - d->ubz[i] >= d->epr) {
       // Prevent further violation of upper bound
-      if (d->dz[i] > 0 || d->dlam[i] < 0) return 1;
+      if (d->dz[i] > 0) return 1;
     }
   }
   return 0;
@@ -891,6 +891,9 @@ int casadi_qrqp_singular_step(casadi_qrqp_data<T1>* d) {
             }
           }
         } else if (!d->neverzero[i]) {
+          // Never drop a violated constraint
+          if (d->lam[i] > 0 ? d->z[i] - d->ubz[i] >= d->epr
+                            : d->lbz[i] - d->z[i] >= d->epr) continue;
           // Drop a constraint?
           if (d->lam[i] > 0 ? d->dlam[i] < -1e-12 : d->dlam[i] > 1e-12) {
             if ((tau_test = -d->lam[i] / d->dlam[i]) < tau) {
@@ -1024,6 +1027,8 @@ void casadi_qrqp_linesearch(casadi_qrqp_data<T1>* d) {
   casadi_qrqp_take_step(d);
   // Handle dual blocking constraints
   if (du_index >= 0) {
+    // Dual infeasibility after the step
+    casadi_qrqp_du(d);
     // Sensitivity in decreasing du_index
     casadi_qrqp_calc_sens(d, du_index);
     // Find corresponding index

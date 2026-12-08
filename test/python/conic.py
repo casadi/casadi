@@ -1560,6 +1560,33 @@ class ConicTests(casadiTestCase):
     self.assertTrue(solver.stats()["success"])
     self.assertTrue(solver.stats()["iter_count"]>0)
 
+  @requires_conic("qrqp")
+  def test_qrqp_degenerate(self):
+    # Free and duplicated rows: converged at |pr|=3, resp. no search direction
+    A = ca.DM([[1,-1,0,0,0],[1,1,0,0,0],[1,1,-1,0,0],[1,2,0,0,0],[1,2,0,-1,0],[1,0,0,0,0],[1,0,0,0,-1]])
+    qp1 = dict(h=ca.diag([2,2,0,0,0]),g=ca.DM([-6,-4,2.5,2.5,2.5]),a=A,
+               lba=ca.DM([-inf,-inf,-inf,4,-inf,-10,-inf]),uba=ca.DM([2,inf,1,inf,inf,inf,0.5]),
+               lbx=ca.DM([-inf,-10,0,0,0]),ubx=ca.DM([inf,10,inf,inf,inf]))
+    A = ca.DM([[1,1],[1,-1],[1,2]])
+    S_lo = ca.DM([[1,0,0,0,0,0],[0,0,0,0,0,0],[0,0,1,0,0,0],[0,0,0,0,1,0],[0,0,0,0,0,0]])
+    S_up = ca.DM([[0,1,0,0,0,0],[0,0,0,0,0,0],[0,0,0,1,0,0],[0,0,0,0,0,1],[0,0,0,0,0,0]])
+    I = ca.DM.eye(2)
+    qp2 = dict(h=2*ca.DM.eye(8),g=ca.DM([-6,-4]+[0.1]*6),
+               a=ca.vertcat(ca.horzcat(A,S_lo[:3,:]),ca.horzcat(A,-S_up[:3,:]),
+                            ca.horzcat(I,S_lo[3:,:]),ca.horzcat(I,-S_up[3:,:])),
+               lba=ca.DM([-inf,-inf,4]+[-inf]*3+[-10,-10]+[-inf]*2),
+               uba=ca.DM([inf]*3+[1,2,inf]+[inf]*2+[0.5,10]),
+               lbx=ca.DM([-inf,-inf]+[0]*6),ubx=ca.DM([inf,inf,0.15,0.25,0.35,0.45,0.55,0.65]))
+    for args, x_ref, cost_ref in [(qp1, [0.9,1.55,1.45,0,0.4], -3.7625),
+                                  (qp2, [-1.15,2.4,0,0.25,0.35,0,0,0], 4.6275)]:
+      solver = ca.conic("solver","qrqp",{"h":args["h"].sparsity(),"a":args["a"].sparsity()},
+                        {"print_iter":False,"print_header":False})
+      res = solver(**args)
+      self.assertTrue(solver.stats()["success"])
+      self.checkarray(res["x"],ca.DM(x_ref),digits=8)
+      self.checkarray(res["cost"],ca.DM(cost_ref),digits=8)
+      self.check_codegen(solver,args,std="c99")
+
   @requires_conic("proxqp")
   def test_proxqp_mixed_multipliers(self):
     # Equality constraint between inequality constraints
