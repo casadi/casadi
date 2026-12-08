@@ -195,6 +195,7 @@ jobs:
             export FC=/usr/local/bin/flang-emcc F77=/usr/local/bin/flang-emcc &&
             emmake cmake --build build -j\$(nproc)
           "
+      - uses: ./.github/actions/prune-build-dir
       - run: tar --format=posix -czf core-wasm.tar.gz build
       - uses: actions/upload-artifact@v7.0.1
         with:
@@ -1154,6 +1155,7 @@ jobs:
         if: failure()
         run: |
             more build/external_projects/src/*-build/config.log | cat
+      - uses: ./.github/actions/prune-build-dir
       # Graft (and sign) the installed core once: frontends graft only what they add
       - uses: jgillis/universal_grafter@master
         with:
@@ -1225,6 +1227,7 @@ jobs:
           # In MXE land, (cross).pkg-config does not listen to PKG_CONFIG_PATH straight see https://mxe.cc/#tutorial-4
           # Needed to make CoinUtils work
           ./dockcross --args "--env PKG_CONFIG_PATH_x86_64_w64_mingw32_shared_posix=/work/build/external_projects/lib64/pkgconfig:/work/build/external_projects/lib/pkgconfig:/work/build/external_projects/share/pkgconfig" -- /work/.github/workflows/patch_toolchain cmake --build build -v
+      - uses: ./.github/actions/prune-build-dir
       # Sign the binaries that get installed, in the build tree shared by the wrapper jobs
       - run: ./dockcross cmake --install build --prefix /work/stage > /dev/null
         if: needs.version.outputs.sign_windows == 'true' && contains(matrix.target, 'windows')

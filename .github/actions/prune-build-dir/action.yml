@@ -1,0 +1,13 @@
+name: Prune build dir
+description: >
+  Drop what a finished external project never reads again (clone history, object files)
+  from the build dir that gets cached and uploaded as core artifact.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        du -sh build
+        sudo find build/external_projects/src \( -name .git -prune -exec rm -rf {} + \) -o \( -type f \( -name '*.o' -o -name '*.obj' \) -delete \)
+        du -sh build
