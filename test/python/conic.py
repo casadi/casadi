@@ -1351,6 +1351,10 @@ class ConicTests(casadiTestCase):
       self.checkarray(res["x"],ca.DM([5-8/ca.sqrt(5),7-4/ca.sqrt(5)]),conic,digits=7)
       self.checkarray(res["f"],10-16/ca.sqrt(5)+7-4/ca.sqrt(5),conic,digits=7)
 
+      self.check_serialize(solver,{})
+      if aux_options["codegen"]:
+        self.check_codegen(solver,{},**aux_options["codegen"])
+
       #  min  2 x + y
       #
       #    ||  x , y ||_2 <= ax+4

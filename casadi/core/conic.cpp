@@ -937,6 +937,32 @@ namespace casadi {
     mem.AT = A_.transpose(mem.A_mapping);
   }
 
+  void Conic::set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const {
+    sdp_to_socp_init(mem);
+    p.n_blocks = mem.r.size()-1;
+    p.r = get_ptr(mem.r);
+    p.n_lifted = mem.r.back();
+    p.nx = nx_;
+    p.mq_colind = mem.map_Q.colind();
+    p.mq_row = mem.map_Q.row();
+    p.mq_data = mem.map_Q.ptr();
+    p.map_P = get_ptr(mem.map_P);
+    casadi_socp_setup(&p);
+  }
+
+  void Conic::set_socp_prob(CodeGenerator& g, const SDPToSOCPMem& mem) const {
+    g.local("socp_p", "struct casadi_socp_prob");
+    g << "socp_p.n_blocks = " << mem.r.size()-1 << ";\n";
+    g << "socp_p.n_lifted = " << mem.r.back() << ";\n";
+    g << "socp_p.nx = " << nx_ << ";\n";
+    g << "socp_p.r = " << g.constant(mem.r) << ";\n";
+    g << "socp_p.mq_colind = " << g.constant(mem.map_Q.sparsity().get_colind()) << ";\n";
+    g << "socp_p.mq_row = " << g.constant(mem.map_Q.sparsity().get_row()) << ";\n";
+    g << "socp_p.mq_data = " << g.constant(mem.map_Q.nonzeros()) << ";\n";
+    g << "socp_p.map_P = " << g.constant(mem.map_P) << ";\n";
+    g << "casadi_socp_setup(&socp_p);\n";
+  }
+
   Dict Conic::get_stats(void* mem) const {
     Dict stats = FunctionInternal::get_stats(mem);
     auto *m = static_cast<ConicMemory*>(mem);

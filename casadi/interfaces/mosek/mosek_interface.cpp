@@ -90,7 +90,7 @@ namespace casadi {
     // Pre-compute SOCP mapping (must run before set_mosek_prob so the
     // socp pointer is resolved in p_)
     has_socp_ = !Q_.is_null() && Q_.nnz() > 0;
-    if (has_socp_) build_socp_config();
+    if (has_socp_) set_socp_prob(socp_, sdp_to_socp_mem_);
 
     init_dependent();
     set_mosek_prob();
@@ -189,16 +189,7 @@ namespace casadi {
     }
 
     if (has_socp_) {
-      g.local("socp_p", "struct casadi_socp_prob");
-      g << "socp_p.n_blocks = " << socp_.n_blocks << ";\n";
-      g << "socp_p.n_lifted = " << socp_.n_lifted << ";\n";
-      g << "socp_p.nx = " << socp_.nx << ";\n";
-      g << "socp_p.r = " << g.constant(socp_r_) << ";\n";
-      g << "socp_p.mq_colind = " << g.constant(socp_mq_colind_) << ";\n";
-      g << "socp_p.mq_row = " << g.constant(socp_mq_row_) << ";\n";
-      g << "socp_p.mq_data = " << g.constant(socp_mq_data_) << ";\n";
-      g << "socp_p.map_P = " << g.constant(socp_map_P_) << ";\n";
-      g << "casadi_socp_setup(&socp_p);\n";
+      set_socp_prob(g, sdp_to_socp_mem_);
       g << "p.socp = &socp_p;\n";
     } else {
       g << "p.socp = 0;\n";
@@ -268,28 +259,6 @@ namespace casadi {
     }
     g << "}\n";
     g << "return 0;\n";
-  }
-
-  void MosekInterface::build_socp_config() {
-    SDPToSOCPMem sm;
-    sdp_to_socp_init(sm);
-
-    socp_r_ = sm.r;
-    casadi_int n_eq = sm.map_Q.size2();
-    socp_mq_colind_.assign(sm.map_Q.colind(), sm.map_Q.colind() + n_eq + 1);
-    socp_mq_row_.assign(sm.map_Q.row(), sm.map_Q.row() + sm.map_Q.nnz());
-    socp_mq_data_.assign(sm.map_Q.ptr(), sm.map_Q.ptr() + sm.map_Q.nnz());
-    socp_map_P_ = sm.map_P;
-
-    socp_.n_blocks = static_cast<casadi_int>(sm.r.size() - 1);
-    socp_.r = get_ptr(socp_r_);
-    socp_.n_lifted = sm.r.back();
-    socp_.nx = nx_;
-    socp_.mq_colind = get_ptr(socp_mq_colind_);
-    socp_.mq_row = get_ptr(socp_mq_row_);
-    socp_.mq_data = get_ptr(socp_mq_data_);
-    socp_.map_P = get_ptr(socp_map_P_);
-    casadi_socp_setup(&socp_);
   }
 
   static void mosek_stream_cb(void* /*h*/, const char* s) { std::fputs(s, stderr); }
@@ -393,7 +362,7 @@ namespace casadi {
     s.version("MosekInterface", 1);
     s.unpack("MosekInterface::opts", opts_);
     has_socp_ = !Q_.is_null() && Q_.nnz() > 0;
-    if (has_socp_) build_socp_config();
+    if (has_socp_) set_socp_prob(socp_, sdp_to_socp_mem_);
     init_dependent();
     set_mosek_prob();
   }

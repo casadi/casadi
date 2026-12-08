@@ -237,6 +237,10 @@ namespace casadi {
     /// SDP to SOCP conversion initialization
     void sdp_to_socp_init(SDPToSOCPMem& mem) const;
 
+    /// Set up a casadi_socp_prob, backed by mem
+    void set_socp_prob(casadi_socp_prob<double>& p, SDPToSOCPMem& mem) const;
+    void set_socp_prob(CodeGenerator& g, const SDPToSOCPMem& mem) const;
+
     void serialize(SerializingStream &s, const SDPToSOCPMem& m) const;
     void deserialize(DeserializingStream &s, SDPToSOCPMem& m);
 
