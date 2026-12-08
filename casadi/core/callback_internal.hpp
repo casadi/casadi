@@ -132,6 +132,12 @@ namespace casadi {
     ///@}
 
     ///@{
+    /// Jump sparsity of an output with respect to an input
+    bool has_jump_sparsity(casadi_int oind, casadi_int iind) const override;
+    Sparsity get_jump_sparsity(casadi_int oind, casadi_int iind) const override;
+    ///@}
+
+    ///@{
     /** \brief Return function that calculates forward derivatives
 
         \identifier{189} */

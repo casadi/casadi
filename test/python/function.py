@@ -4988,6 +4988,33 @@ class Functiontests(casadiTestCase):
       F = ca.Function("F",[x,y],[f.map(2)(ca.repmat(x,1,2),y)[0]],["x","y"],["g"])
       self.assertEqual(F.which_jump("x",["g"],True),[True,False,False]*2)
 
+    # Callback: dense unless declared
+    class Fun(ca.Callback):
+      def __init__(self, declared):
+        ca.Callback.__init__(self)
+        self.declared = declared
+        self.construct("Fun", {})
+      def get_n_in(self): return 2
+      def get_n_out(self): return 2
+      def get_sparsity_in(self, i): return ca.Sparsity.dense(2,1)
+      def get_sparsity_out(self, i): return ca.Sparsity.dense(2,1)
+      def eval(self, arg): return [ca.floor(arg[0])+arg[1], arg[0]]
+      def has_jump_sparsity(self, oind, iind): return (oind, iind) in self.declared
+      def get_jump_sparsity(self, oind, iind): return self.declared[(oind, iind)]
+    a = ca.MX.sym("a",2)
+    b = ca.MX.sym("b",2)
+    for declared, ref in [
+        ({}, [[True]*4, [True]*4]),
+        ({(0,0): ca.Sparsity.diag(2), (1,0): ca.Sparsity(2,2), (1,1): ca.Sparsity(2,2)}, [[True,True,False,False]]*2),
+        ({(i,j): ca.Sparsity(2,2) for i in range(2) for j in range(2)}, [[False]*4, [False]*4])]:
+      cb = Fun(declared)
+      for i, v in enumerate([a, b]):
+        self.assertEqual(ca.which_jump(ca.vertcat(*cb(a,b)),v,True),ref[i])
+      self.assertEqual(ca.jumps_in(ca.vertcat(*cb(a,b)),a),any(ref[0]))
+      for (oind, iind), sp in declared.items():
+        self.assertTrue(cb.jump_sparsity(oind,iind)==sp)
+      self.assertEqual(cb.jump_sparsity(0,1)==ca.Sparsity.dense(2,2),(0,1) not in declared)
+
     if not args.run_slow: return
     # Generated code carries the jump sparsity, so a loaded External is not taken as jumping everywhere
     f = f.expand()

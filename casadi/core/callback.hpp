@@ -1652,6 +1652,20 @@ namespace casadi {
     virtual Sparsity get_jac_sparsity(casadi_int oind, casadi_int iind, bool symmetric) const {
       return Sparsity(); }
     ///@}
+
+    ///@{
+    /** \brief Return which input elements may make which output elements jump
+
+        Override has_jump_sparsity(oind, iind) to return true and get_jump_sparsity() to
+        return the pattern, laid out as in get_jac_sparsity, of the entries of input \p iind
+        in which output \p oind may be discontinuous. An all-zero pattern declares the block
+        jump-free. Without it every entry of the output is assumed to jump in every entry of the input.
+
+        \sa which_jump, is_linear */
+    virtual bool has_jump_sparsity(casadi_int oind, casadi_int iind) const { return false; }
+    virtual Sparsity get_jump_sparsity(casadi_int oind, casadi_int iind) const {
+      return Sparsity(); }
+    ///@}
   };
 
 } // namespace casadi

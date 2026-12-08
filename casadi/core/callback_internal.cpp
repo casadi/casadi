@@ -83,6 +83,14 @@ Sparsity CallbackInternal::get_jac_sparsity(casadi_int oind, casadi_int iind,
   TRY_CALL(get_jac_sparsity, self_, oind, iind, symmetric);
 }
 
+bool CallbackInternal::has_jump_sparsity(casadi_int oind, casadi_int iind) const {
+  TRY_CALL(has_jump_sparsity, self_, oind, iind);
+}
+
+Sparsity CallbackInternal::get_jump_sparsity(casadi_int oind, casadi_int iind) const {
+  TRY_CALL(get_jump_sparsity, self_, oind, iind);
+}
+
 void CallbackInternal::init(const Dict& opts) {
   // Initialize the base classes
   FunctionInternal::init(opts);
