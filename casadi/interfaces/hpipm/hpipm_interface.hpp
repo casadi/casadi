@@ -54,6 +54,11 @@ In order to use this interface, you must:
    where I must be a diagonal sparse matrix
  - Either supply all of N, nx, ng, nu options or rely on automatic detection
 
+Slacks (option 'S') map onto HPIPM's soft constraints when each slack relaxes
+a single bound or lincon row, hs is diagonal and ubs is infinite; a slack on one
+side only needs the other side unbounded. Expanding the slacks instead breaks
+the OCP structure.
+
     \identifier{242} */
 
 #include <blasfeo_d_aux_ext_dep.h>
@@ -199,7 +204,16 @@ namespace casadi {
     std::vector<int> nxs_;
     std::vector<int> nus_;
     std::vector<int> ngs_;
-    std::vector<int> zeros_;
+
+    /// Soft constraints per stage, and their constraint index within the stage
+    std::vector<int> nss_, idxs_;
+    /// Per soft constraint: slack column of its lower/upper side (-1: none), row of [A; x]
+    std::vector<casadi_int> soft_lo_, soft_up_, soft_row_;
+    /// Per slack column: nonzero of the diagonal of hs (-1: none)
+    std::vector<casadi_int> hs_diag_;
+
+    /// Map the slack structure onto HPIPM's soft constraints
+    void set_soft();
     casadi_int N_;
     casadi_int print_level_;
 

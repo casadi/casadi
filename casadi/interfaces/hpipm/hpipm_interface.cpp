@@ -24,6 +24,7 @@
 
 #include "hpipm_interface.hpp"
 #include <numeric>
+#include <algorithm>
 #include <cstring>
 
 #include <hpipm_runtime_str.h>
@@ -38,6 +39,7 @@ namespace casadi {
     plugin->doc = HpipmInterface::meta_doc.c_str();
     plugin->version = CASADI_VERSION;
     plugin->options = &HpipmInterface::options_;
+    plugin->exposed.handles_slacks = true;
     return 0;
   }
 
@@ -456,7 +458,8 @@ namespace casadi {
     theirs_Usp_ = Sparsity::dense(std::accumulate(nu.begin(), nu.end(), 0), 1);  // NOLINT
 
     nus_.push_back(0);
-    zeros_.resize(N_+1, 0);
+
+    set_soft();
 
     set_hpipm_prob();
 
@@ -471,6 +474,90 @@ namespace casadi {
 
 
 
+  }
+
+  static const std::string hpipm_slack_advice =
+    "Use another conic solver: expanding the slacks breaks HPIPM's OCP structure.";
+
+  void HpipmInterface::set_soft() {
+    nss_.assign(N_+1, 0);
+    idxs_.clear();
+    soft_lo_.clear();
+    soft_up_.clear();
+    soft_row_.clear();
+    hs_diag_.assign(ns_, -1);
+    if (!slack_native_ || ns_==0) return;
+
+    // HPIPM soft constraints: per stage, a constraint index into [bounds on u;
+    // bounds on x; general constraints], whose lower and upper side each get a slack
+    casadi_int nr = na_ + nx_;
+    std::vector<casadi_int> stage(nr, -1), index(nr, -1);
+    for (casadi_int k=0; k<=N_; ++k) {
+      casadi_int nb = nxs_[k] + nus_[k];
+      for (casadi_int i=0; i<x_blocks[k].rows; ++i) {
+        casadi_int r = na_ + x_blocks[k].offset_r + i;
+        stage[r] = k;
+        index[r] = nus_[k] + i;
+      }
+      for (casadi_int i=0; i<u_blocks[k].rows; ++i) {
+        casadi_int r = na_ + u_blocks[k].offset_r + i;
+        stage[r] = k;
+        index[r] = i;
+      }
+      for (casadi_int i=0; i<lug_blocks[k].rows; ++i) {
+        casadi_int r = lug_blocks[k].offset_r + i;
+        stage[r] = k;
+        index[r] = nb + i;
+      }
+    }
+
+    // Each slack column must relax a single row, on one or both of its sides
+    std::vector<casadi_int> lo(nr, -1), up(nr, -1), col_row(ns_, -1);
+    const casadi_int *colind = slack_S_.colind(), *row = slack_S_.row();
+    for (casadi_int c=0; c<ns_; ++c) {
+      for (casadi_int k=colind[c]; k<colind[c+1]; ++k) {
+        bool upper = row[k]>=nr;
+        casadi_int r = row[k] % nr;
+        casadi_assert(stage[r]>=0,
+          "HPIPM: slack " + str(c) + " relaxes a dynamics constraint (row " + str(r) +
+          " of A), which HPIPM cannot soften. " + hpipm_slack_advice);
+        casadi_assert(col_row[c]<0 || col_row[c]==r,
+          "HPIPM: slack " + str(c) + " relaxes more than one row; HPIPM's slacks belong to "
+          "a single constraint. " + hpipm_slack_advice);
+        col_row[c] = r;
+        casadi_int& side = upper ? up[r] : lo[r];
+        casadi_assert(side<0,
+          "HPIPM: the " + std::string(upper ? "upper" : "lower") + " side of row " + str(r) +
+          " is relaxed by more than one slack. " + hpipm_slack_advice);
+        side = c;
+      }
+    }
+
+    // HPIPM's slack cost is diagonal
+    for (casadi_int c=0; c<ns_; ++c) {
+      for (casadi_int k=Hs_.colind(c); k<Hs_.colind(c+1); ++k) {
+        casadi_assert(Hs_.row(k)==c,
+          "HPIPM: 'hs' must be diagonal; HPIPM prices each slack separately. " +
+          hpipm_slack_advice);
+        hs_diag_[c] = k;
+      }
+    }
+
+    // Soft constraints ordered by stage, then by constraint index
+    std::vector<std::vector<std::pair<casadi_int, casadi_int> > > soft(N_+1);
+    for (casadi_int r=0; r<nr; ++r) {
+      if (lo[r]>=0 || up[r]>=0) soft[stage[r]].push_back({index[r], r});
+    }
+    for (casadi_int k=0; k<=N_; ++k) {
+      std::sort(soft[k].begin(), soft[k].end());
+      nss_[k] = soft[k].size();
+      for (auto&& e : soft[k]) {
+        idxs_.push_back(e.first);
+        soft_lo_.push_back(lo[e.second]);
+        soft_up_.push_back(up[e.second]);
+        soft_row_.push_back(e.second);
+      }
+    }
   }
 
   std::vector<casadi_int> hpipm_blocks_pack(const std::vector<casadi_hpipm_block>& blocks) {
@@ -515,14 +602,27 @@ namespace casadi {
     codegen_local(g, "nx", nxs_);
     codegen_local(g, "nu", nus_);
     codegen_local(g, "ng", ngs_);
-    codegen_local(g, "zeros", zeros_);
+    // Slack fields are only read when there are soft constraints
+    bool soft = slack_native_ && ns_>0;
+    codegen_local(g, soft ? "ns" : "zeros", nss_);
+    if (!idxs_.empty()) codegen_local(g, "idxs", idxs_);
     g << "p.nx = nx;\n";
     g << "p.nu = nu;\n";
     g << "p.ng = ng;\n";
 
     g << "p.nbx = nx;\n";
     g << "p.nbu = nu;\n";
-    g << "p.ns = zeros;\n";
+    g << "p.ns = " << (soft ? "ns" : "zeros") << ";\n";
+    g << "p.n_slack = " << (soft ? ns_ : 0) << ";\n";
+    if (soft) {
+      bool any = !idxs_.empty();
+      g << "p.idxs = " << (any ? "idxs" : "0") << ";\n";
+      g << "p.soft_lo = " << (any ? g.constant(soft_lo_) : "0") << ";\n";
+      g << "p.soft_up = " << (any ? g.constant(soft_up_) : "0") << ";\n";
+      g << "p.soft_row = " << (any ? g.constant(soft_row_) : "0") << ";\n";
+      g << "p.hs_diag = " << g.constant(hs_diag_) << ";\n";
+      g << "p.sp_hs = " << g.sparsity(Hs_) << ";\n";
+    }
 
     g << "p.sp_x = " << g.sparsity(Sparsity::dense(nx_, 1)) << ";\n";
     g << "p.sp_ba = " << g.sparsity(Sparsity::dense(na_, 1)) << ";\n";
@@ -620,7 +720,14 @@ namespace casadi {
 
     p_.nbx = get_ptr(nxs_);
     p_.nbu = get_ptr(nus_);
-    p_.ns  = get_ptr(zeros_);
+    p_.ns  = get_ptr(nss_);
+    p_.idxs = get_ptr(idxs_);
+    p_.soft_lo = get_ptr(soft_lo_);
+    p_.soft_up = get_ptr(soft_up_);
+    p_.soft_row = get_ptr(soft_row_);
+    p_.hs_diag = get_ptr(hs_diag_);
+    p_.sp_hs = Hs_;
+    p_.n_slack = slack_native_ ? ns_ : 0;
 
     p_.sp_x = Sparsity::dense(nx_, 1);
     p_.sp_ba = Sparsity::dense(na_, 1);
@@ -700,12 +807,28 @@ namespace casadi {
 
     m->d.prob = &p_;
     m->d.qp = &m->d_qp;
+    bool native = slack_native_ && ns_>0;
+    m->d.hs = native ? arg[CONIC_HS] : nullptr;
+    m->d.gs = native ? arg[CONIC_GS] : nullptr;
+    m->d.ubs = native ? arg[CONIC_UBS] : nullptr;
+    m->d.s = native ? res[CONIC_S] : nullptr;
+    m->d.lam_s = native ? res[CONIC_LAM_S] : nullptr;
     casadi_hpipm_set_work(&m->d, &arg, &res, &iw, &w);
   }
 
   int HpipmInterface::
   solve(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const {
     auto m = static_cast<HpipmMemory*>(mem);
+
+    casadi_int flag = casadi_hpipm_slack_check(&m->d);
+    if (flag) {
+      casadi_int c = flag-1;
+      casadi_error("HPIPM cannot relax slack " + str(c) + " exactly: " +
+        std::string(m->d.ubs && m->d.ubs[c]<inf_ ? "its upper bound 'ubs' is finite"
+          : "it relaxes one side of a row whose other side has a finite bound, "
+            "while HPIPM's soft constraints relax both sides") +
+        ". " + hpipm_slack_advice);
+    }
 
     // Statistics
     m->fstats.at("solver").tic();
@@ -787,6 +910,7 @@ namespace casadi {
     g.add_auxiliary(CodeGenerator::AUX_CLIP_MAX);
     g.add_auxiliary(CodeGenerator::AUX_DOT);
     g.add_auxiliary(CodeGenerator::AUX_BILIN);
+    g.add_auxiliary(CodeGenerator::AUX_COPY);
     g.add_include("blasfeo_d_aux_ext_dep.h");
     g.add_include("hpipm_d_ocp_qp_ipm.h");
     g.add_include("hpipm_d_ocp_qp_dim.h");
@@ -807,9 +931,19 @@ namespace casadi {
     // Setup data structure (corresponds to set_work)
     g << "d.prob = &p;\n";
     g << "d.qp = &d_qp;\n";
+    bool native = slack_native_ && ns_>0;
+    if (native) {
+      g << "d.hs = " << g.arg(CONIC_HS) << ";\n";
+      g << "d.gs = " << g.arg(CONIC_GS) << ";\n";
+      g << "d.ubs = " << g.arg(CONIC_UBS) << ";\n";
+      g << "d.s = " << g.res(CONIC_S) << ";\n";
+      g << "d.lam_s = " << g.res(CONIC_LAM_S) << ";\n";
+    }
     g << "casadi_hpipm_set_work(&d, &arg, &res, &iw, &w);\n";
+    if (native) g << "if (casadi_hpipm_slack_check(&d)) return 1;\n";
 
     g << "casadi_hpipm_solve(&d, arg, res, iw, w);\n";
+    codegen_slack_exit(g);
 
     g << "if (d.return_status!=0) {\n";
     if (error_on_fail_) {

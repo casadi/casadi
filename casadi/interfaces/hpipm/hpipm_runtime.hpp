@@ -103,8 +103,15 @@ struct casadi_hpipm_prob {
   const casadi_int *theirs_xsp, *theirs_usp, *theirs_Xsp, *theirs_Usp;
   const casadi_int *lamg_gapsp, *lugsp;
 
+  // Native slacks: per soft constraint (stacked over stages, as idxs) the slack
+  // column relaxing its lower and upper side (-1: none), and the row of [A; x] it
+  // belongs to; per slack column the nonzero of the diagonal of hs (-1: none)
+  const int *idxs;
+  const casadi_int *soft_lo, *soft_up, *soft_row, *hs_diag, *sp_hs;
+  casadi_int n_slack;
+
   casadi_int N;
-  casadi_int nx_total, nu_total, ng_total;
+  casadi_int nx_total, nu_total, ng_total, ns_total;
   casadi_hpipm_block *A, *B, *C, *D;
   casadi_hpipm_block *R, *I, *S, *Q;
   casadi_hpipm_block *b, *lug;
@@ -127,6 +134,8 @@ void casadi_hpipm_setup(casadi_hpipm_prob<T1>* p) {
   p->nx_total = 0;
   p->nu_total = 0;
   p->ng_total = 0;
+  p->ns_total = 0;
+  for (i=0;i<p->N+1;++i) p->ns_total+= p->ns[i];
   for (i=0;i<p->N+1;++i) p->nx_total+= p->nx[i];
   for (i=0;i<p->N+1;++i) p->nu_total+= p->nu[i];
   for (i=0;i<p->N+1;++i) p->ng_total+= p->ng[i];
@@ -150,6 +159,10 @@ struct casadi_hpipm_data {
   T1 *lg, *ug;
   T1 *pi;
   T1 *lbx, *ubx, *lbu, *ubu, *lam;
+  T1 *Zl, *Zu, *zl, *zu, *lls, *lus, *s_sol, *lam_s_sol;
+  // Native slacks, pointers to arg/res
+  const T1 *hs, *gs, *ubs;
+  T1 *s, *lam_s;
 
   T1 **hA, **hB, **hC, **hD;
   T1 **hR, **hI, **hQ, **hS;
@@ -183,6 +196,7 @@ void casadi_hpipm_work(const casadi_hpipm_prob<T1>* p, casadi_int* sz_arg, casad
 
   // Temporary work vectors
   *sz_w = casadi_max(*sz_w, 2*(p->qp->nx+p->qp->na)); // pv
+  *sz_w = casadi_max(*sz_w, 4*p->ns_total); // pv
   // Persistent work vectors
   *sz_res += p->N; // hA
   *sz_res += p->N; // hB
@@ -239,6 +253,8 @@ void casadi_hpipm_work(const casadi_hpipm_prob<T1>* p, casadi_int* sz_arg, casad
   *sz_w += p->nu_total; // lbu
   *sz_w += p->nu_total; // ubu
   *sz_w += p->nx_total+p->ng_total; // lam
+  *sz_w += 6*p->ns_total; // Zl, Zu, zl, zu, lls, lus
+  *sz_w += 2*p->n_slack; // s_sol, lam_s_sol
 
   *sz_iw += p->nx_total; // iidxbx
   *sz_iw += p->nu_total; // iidxbu
@@ -308,6 +324,14 @@ void casadi_hpipm_set_work(casadi_hpipm_data<T1>* d, const T1*** arg, T1*** res,
   d->lbu = *w; *w += p->nu_total;
   d->ubu = *w; *w += p->nu_total;
   d->lam = *w; *w += p->nx_total+p->ng_total;
+  d->Zl = *w; *w += p->ns_total;
+  d->Zu = *w; *w += p->ns_total;
+  d->zl = *w; *w += p->ns_total;
+  d->zu = *w; *w += p->ns_total;
+  d->lls = *w; *w += p->ns_total;
+  d->lus = *w; *w += p->ns_total;
+  d->s_sol = *w; *w += p->n_slack;
+  d->lam_s_sol = *w; *w += p->n_slack;
 
   d->iidxbx = reinterpret_cast<int*>(*iw); *iw += p->nx_total;
   d->iidxbu = reinterpret_cast<int*>(*iw); *iw += p->nu_total;
@@ -330,13 +354,18 @@ void casadi_hpipm_set_work(casadi_hpipm_data<T1>* d, const T1*** arg, T1*** res,
   casadi_hpipm_ptr_block(p->N+1, d->hug, d->ug, p->lug, 0);
   casadi_hpipm_ptr_block(p->N, d->hb, d->b, p->b, 0);
 
-  // Slack variables features not currently interfaced
-  for(i=0;i<p->N+1;++i) d->hZl[i] = 0;
-  for(i=0;i<p->N+1;++i) d->hZu[i] = 0;
-  for(i=0;i<p->N+1;++i) d->hzl[i] = 0;
-  for(i=0;i<p->N+1;++i) d->hzu[i] = 0;
-  for(i=0;i<p->N+1;++i) d->hlls[i] = 0;
-  for(i=0;i<p->N+1;++i) d->hlus[i] = 0;
+  // Soft constraints, see casadi_hpipm_slack_expand
+  offset = 0;
+  for (k=0;k<p->N+1;++k) {
+    d->hidxs[k] = p->ns_total ? const_cast<int*>(p->idxs) + offset : 0;
+    d->hZl[k] = d->Zl + offset;
+    d->hZu[k] = d->Zu + offset;
+    d->hzl[k] = d->zl + offset;
+    d->hzu[k] = d->zu + offset;
+    d->hlls[k] = d->lls + offset;
+    d->hlus[k] = d->lus + offset;
+    offset += p->ns[k];
+  }
 
   offset = 0;
   for (k=0;k<p->N;++k) {
@@ -371,6 +400,54 @@ void casadi_hpipm_set_work(casadi_hpipm_data<T1>* d, const T1*** arg, T1*** res,
 
 }
 
+
+// SYMBOL "hpipm_slack_check"
+template<typename T1>
+int casadi_hpipm_slack_check(casadi_hpipm_data<T1>* d) {
+  // HPIPM relaxes both sides of a soft constraint and has no upper bound on its
+  // slacks: return 1 + the slack column whose relaxation would not be exact
+  casadi_int j, r, na;
+  T1 lb, ub;
+  const casadi_hpipm_prob<T1>* p = d->prob;
+  casadi_qp_data<T1>* d_qp = d->qp;
+  na = p->qp->na;
+  if (d->ubs) {
+    for (j=0;j<p->n_slack;++j) if (d->ubs[j]<p->inf) return 1+j;
+  }
+  for (j=0;j<p->ns_total;++j) {
+    r = p->soft_row[j];
+    if (r<na) {
+      lb = d_qp->lba ? d_qp->lba[r] : -p->inf;
+      ub = d_qp->uba ? d_qp->uba[r] : p->inf;
+    } else {
+      lb = d_qp->lbx ? d_qp->lbx[r-na] : -p->inf;
+      ub = d_qp->ubx ? d_qp->ubx[r-na] : p->inf;
+    }
+    if (p->soft_lo[j]<0 && lb>-p->inf) return 1+p->soft_up[j];
+    if (p->soft_up[j]<0 && ub<p->inf) return 1+p->soft_lo[j];
+  }
+  return 0;
+}
+
+// SYMBOL "hpipm_slack_expand"
+template<typename T1>
+void casadi_hpipm_slack_expand(casadi_hpipm_data<T1>* d) {
+  // Costs carry the factor 0.5 of the rest of the HPIPM problem. A side without
+  // a slack is unbounded (see casadi_hpipm_slack_check); its slack gets a unit
+  // linear cost so that it settles at zero rather than drift.
+  casadi_int j, c;
+  const casadi_hpipm_prob<T1>* p = d->prob;
+  for (j=0;j<p->ns_total;++j) {
+    c = p->soft_lo[j];
+    d->Zl[j] = c>=0 && d->hs && p->hs_diag[c]>=0 ? 0.5*d->hs[p->hs_diag[c]] : 0;
+    d->zl[j] = c>=0 ? (d->gs ? 0.5*d->gs[c] : 0) : 1;
+    c = p->soft_up[j];
+    d->Zu[j] = c>=0 && d->hs && p->hs_diag[c]>=0 ? 0.5*d->hs[p->hs_diag[c]] : 0;
+    d->zu[j] = c>=0 ? (d->gs ? 0.5*d->gs[c] : 0) : 1;
+    d->lls[j] = 0;
+    d->lus[j] = 0;
+  }
+}
 
 // SYMBOL "hpipm_solve"
 template<typename T1>
@@ -463,6 +540,8 @@ int casadi_hpipm_solve(casadi_hpipm_data<T1>* d, const double** arg, double** re
     casadi_fill(d->pi, casadi_sp_nnz(p->pisp), 0.0);
     casadi_fill(d->lam, p->nx_total+p->ng_total, 0.0);
 
+    casadi_hpipm_slack_expand(d);
+
     d_ocp_qp_set_all(d->hA, d->hB, d->hb,
       d->hQ, d->hS, d->hR,
       d->hq, d->hr,
@@ -475,7 +554,9 @@ int casadi_hpipm_solve(casadi_hpipm_data<T1>* d, const double** arg, double** re
       d->hlls, d->hlus, &qp);
 
     // Drop infinite bounds rather than keep them at +-inf: their multipliers
-    // bottom out at lam_min, and so would the complementarity residual
+    // bottom out at lam_min, and so would the complementarity residual. This
+    // includes the side of a soft constraint without a slack (see
+    // casadi_hpipm_slack_check).
     for (i=0; i<p->N+1; ++i) {
       nb = p->nbx[i]+p->nbu[i];
       for (k=0;k<p->nbu[i];++k) {
@@ -536,6 +617,37 @@ int casadi_hpipm_solve(casadi_hpipm_data<T1>* d, const double** arg, double** re
 
 
 	for(i=0; i<p->N+1; ++i) d_ocp_qp_sol_get_u(i, &qp_sol, d->hu[i]);
+
+  // Slacks: one column may relax both sides of its row, at most one is nonzero
+  casadi_fill(d->s_sol, p->n_slack, 0.0);
+  casadi_fill(d->lam_s_sol, p->n_slack, 0.0);
+  offset = 0;
+  for (i=0; i<p->N+1; ++i) {
+    if (p->ns[i]==0) continue;
+    d_ocp_qp_sol_get_sl(i, &qp_sol, d->pv);
+    d_ocp_qp_sol_get_su(i, &qp_sol, d->pv+p->ns[i]);
+    d_ocp_qp_sol_get_lam_ls(i, &qp_sol, d->pv+2*p->ns[i]);
+    d_ocp_qp_sol_get_lam_us(i, &qp_sol, d->pv+3*p->ns[i]);
+    for (k=0;k<p->ns[i];++k) {
+      j = p->soft_lo[offset+k];
+      if (j>=0) {
+        d->s_sol[j] += d->pv[k];
+        d->lam_s_sol[j] -= 2*d->pv[2*p->ns[i]+k];
+      }
+      j = p->soft_up[offset+k];
+      if (j>=0) {
+        d->s_sol[j] += d->pv[p->ns[i]+k];
+        d->lam_s_sol[j] -= 2*d->pv[3*p->ns[i]+k];
+        // Both sides' multipliers carry the linear slack cost; the column has it once
+        if (j==p->soft_lo[offset+k]) d->lam_s_sol[j] += 2*d->zl[offset+k];
+      }
+    }
+    offset += p->ns[i];
+  }
+  if (p->n_slack) {
+    casadi_copy(d->s_sol, p->n_slack, d->s);
+    casadi_copy(d->lam_s_sol, p->n_slack, d->lam_s);
+  }
 	for(i=0; i<p->N+1; ++i) d_ocp_qp_sol_get_x(i, &qp_sol, d->hx[i]);
 	for(i=0; i<p->N; ++i) d_ocp_qp_sol_get_pi(i, &qp_sol, d->pis[i]);
 
@@ -594,6 +706,10 @@ int casadi_hpipm_solve(casadi_hpipm_data<T1>* d, const double** arg, double** re
     // Construct f
     f = casadi_dot(p_qp->nx, d_qp->g, d_qp->x);
     f += 0.5*casadi_bilin(d_qp->h, p_qp->sp_h, d_qp->x, d_qp->x);
+    if (p->n_slack) {
+      if (d->gs) f += casadi_dot(p->n_slack, d->gs, d->s_sol);
+      if (d->hs) f += 0.5*casadi_bilin(d->hs, p->sp_hs, d->s_sol, d->s_sol);
+    }
 
     if (d_qp->f) d_qp->f[0] = f;
 

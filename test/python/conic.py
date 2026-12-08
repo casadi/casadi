@@ -1179,6 +1179,98 @@ class ConicTests(casadiTestCase):
     self.checkarray(sol_ref["lam_x"], sol["lam_x"],digits=8)
     self.checkarray(sol_ref["f"], sol["f"],digits=8)
 
+  def hpipm_soft_ocp(self):
+    """An OCP in HPIPM's layout whose path and terminal constraints are too tight
+    to hold; returns the problem, its bounds and the rows of [g; x] to soften"""
+    N = 4
+    x1 = ca.MX.sym('x1')
+    x2 = ca.MX.sym('x2')
+    x = ca.vertcat(x1, x2)
+    u = ca.MX.sym('u')
+    xdot = ca.vertcat(0.6*x1 - 1.11*x2 + 0.3*u-0.03, 0.7*x1+0.01)
+    L = x1**2 + 3*x2**2 + 7*u**2 -0.4*x1*x2-0.3*x1*u+u -x1-2*x2
+    F = ca.Function('F', [x, u], [x+xdot, L])
+    w, lbw, ubw, g, lbg, ubg = [], [], [], [], [], []
+    J = 0
+    Xs = ca.SX.sym('X', 2, 1, N+1)
+    Us = ca.SX.sym('U', 1, 1, N+1)
+    for k in range(N):
+      w += [Xs[k]]
+      if k==0:
+        lbw += [-inf, 1]; ubw += [inf, 1]
+      elif k==2:
+        lbw += [0, -inf]; ubw += [0, inf]
+      else:
+        lbw += [-inf, -inf]; ubw += [inf, inf]
+      w += [Us[k]]
+      lbw += [-inf]
+      ubw += [0.05 if k==1 else inf]
+      xplus, l = F(Xs[k], Us[k])
+      J += l
+      g += [3*(xplus-Xs[k+1])]; lbg += [0, 0]; ubg += [0, 0]
+      g += [0.1*Xs[k][1]-0.05*Us[k]]; lbg += [-0.5*k-0.1]; ubg += [0.02]
+    g += [0.1*Xs[-1][1]]; lbg += [0.15]; ubg += [inf]
+    J += Xs[-1].T @ Xs[-1]
+    w += [Xs[-1]]; lbw += [-inf, -inf]; ubw += [inf, inf]
+    prob = {"x": ca.vertcat(*w), "f": J, "g": ca.vertcat(*g)}
+    bounds = dict(lbx=lbw, ubx=ubw, lbg=lbg, ubg=ubg)
+    ng = prob["g"].numel()
+    # path rows of g, the terminal row (lower side only: its upper side is
+    # infinite), x1 at stage 2 (fixed) and u at stage 1 (upper side only)
+    return prob, bounds, [2, 5, 8, 11], 12, ng+6, ng+5
+
+  @requires_conic("hpipm")
+  @requires_conic("qpoases")
+  def test_hpipm_slacks(self):
+    prob, bounds, path, term, x_fixed, u_cap = self.hpipm_soft_ocp()
+    n = prob["g"].numel() + prob["x"].numel()
+    R, C = [], []
+    c = 0
+    for r in path[:2]:      # pair: one slack per side
+      R += [r, n+r]; C += [c, c+1]; c += 2
+    for r in path[2:]:      # sym: one slack on both sides
+      R += [r, n+r]; C += [c, c]; c += 1
+    R += [term]; C += [c]; c += 1
+    R += [x_fixed, n+x_fixed]; C += [c, c+1]; c += 2
+    R += [n+u_cap]; C += [c]; c += 1
+    S = ca.Sparsity.triplet(2*n, c, R, C)
+    s = ca.SX.sym("s", c)
+    f_s = ca.dot(ca.DM([1+0.5*j for j in range(c)]), s) + 0.5*ca.sumsqr(s)
+    sprob = dict(prob, s=s, f_s=f_s)
+
+    # qpoases on the expanded problem: an active-set reference for HPIPM's native one
+    ref = ca.qpsol("ref", "qpoases", sprob, {"S": S, "printLevel": "none"})(**bounds)
+    tight = {"iter_max": 100, "res_g_max": 1e-10, "res_b_max": 1e-10,
+             "res_d_max": 1e-10, "res_m_max": 1e-10}
+    solver = ca.qpsol("solver", "hpipm", sprob, {"S": S, "hpipm": tight})
+    sol = solver(**bounds)
+    self.assertTrue(solver.stats()["success"])
+    for k in ["f", "x", "s", "lam_g", "lam_x", "lam_s"]:
+      self.checkarray(sol[k], ref[k], k, digits=8)
+    # Interior-point iterates of the compiled code and the VM drift apart ~1e-9
+    self.check_codegen(solver, bounds, std="c99", extralibs=["hpipm", "blasfeo"],
+                       extra_options=fatrop_flags, digits=8)
+
+    # What HPIPM's soft constraints cannot express
+    def make(R, C, ns, f_s=None):
+      s = ca.SX.sym("s", ns)
+      return ca.qpsol("solver", "hpipm", dict(prob, s=s, f_s=ca.sum1(s) if f_s is None else f_s(s)),
+                      {"S": ca.Sparsity.triplet(2*n, ns, R, C), "hpipm": tight})
+    with self.assertInException("relaxes more than one row"):
+      make([path[0], path[1]], [0, 0], 1)
+    with self.assertInException("dynamics constraint"):
+      make([0], [0], 1)
+    with self.assertInException("relaxed by more than one slack"):
+      make([path[0], path[0]], [0, 1], 2)
+    with self.assertInException("'hs' must be diagonal"):
+      make([path[0], path[1]], [0, 1], 2, lambda s: s[0]*s[1] + ca.sumsqr(s))
+    solver = make([path[0], n+path[0]], [0, 1], 2)
+    with self.assertInException("'ubs' is finite"):
+      solver(ubs=[1, inf], **bounds)
+    solver = make([path[0]], [0], 1)
+    with self.assertInException("relaxes one side of a row whose other side has a finite bound"):
+      solver(**bounds)
+
   @requires_conic("hpipm")
   @requires_conic("qpoases")
   def test_hpipm_infinite_bounds(self):
