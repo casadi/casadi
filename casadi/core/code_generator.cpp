@@ -396,7 +396,23 @@ namespace casadi {
     return fname;
   }
 
-    void CodeGenerator::add(const Function& f, bool with_jac_sparsity) {
+  void CodeGenerator::add(const Function& f, bool with_jac_sparsity) {
+    add(f, Dict{{"with_jac_sparsity", with_jac_sparsity}});
+  }
+
+  void CodeGenerator::add(const Function& f, const Dict& opts) {
+    // Default options
+    bool with_jac_sparsity = false;
+
+    // Read options
+    for (auto&& op : opts) {
+      if (op.first=="with_jac_sparsity") {
+        with_jac_sparsity = op.second;
+      } else {
+        casadi_error("Unknown option '" + op.first + "'.");
+      }
+    }
+
     // Add if not already added
     std::string codegen_name = add_dependency(f);
     casadi_assert(!external_names_.count(f.name()),

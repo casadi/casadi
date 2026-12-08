@@ -856,7 +856,7 @@ class casadiTestCase(unittest.TestCase):
       cg_names = []
       cg = ca.CodeGenerator(name,opts)
       for f in ([e[0] for e in batched] if batched else [F]):
-        cg.add(f,with_jac_sparsity)
+        cg.add(f,dict(with_jac_sparsity=with_jac_sparsity))
         cg_names.append(f.name())
       if with_jac_sparsity: cg_names.append("jac_"+F.name())
       if with_reverse:

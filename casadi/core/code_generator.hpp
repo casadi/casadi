@@ -49,6 +49,11 @@ namespace casadi {
     /// Add a function (name generated)
     void add(const Function& f, bool with_jac_sparsity=false);
 
+    /** \brief Add a function (name generated), with options
+
+        with_jac_sparsity: Export the Jacobian sparsity [false] */
+    void add(const Function& f, const Dict& opts);
+
 #ifndef SWIG
     /// Generate the code to a stream
     void dump(std::ostream& s);
