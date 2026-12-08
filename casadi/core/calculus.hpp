@@ -479,6 +479,7 @@ namespace casadi {
   template<>      struct JumpXChecker<OP_FMOD>{ static const bool check=true;};
   template<>      struct JumpXChecker<OP_REMAINDER>{ static const bool check=true;};
   template<>      struct JumpXChecker<OP_IF_ELSE_ZERO>{ static const bool check=true;};
+  template<>      struct JumpXChecker<OP_ATAN2>{ static const bool check=true;};
   ///@}
 
   ///@{
@@ -493,6 +494,7 @@ namespace casadi {
   template<>      struct JumpYChecker<OP_FMOD>{ static const bool check=true;};
   template<>      struct JumpYChecker<OP_REMAINDER>{ static const bool check=true;};
   template<>      struct JumpYChecker<OP_COPYSIGN>{ static const bool check=true;};
+  template<>      struct JumpYChecker<OP_ATAN2>{ static const bool check=true;};
   ///@}
 
   /// Jump discontinuity in any argument

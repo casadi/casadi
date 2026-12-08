@@ -1502,6 +1502,7 @@ class SXtests(casadiTestCase):
       self.checkarray(ca.which_jump(ca.if_else(x>0, y, 2*y), ca.vertcat(x,y)),[True, False])
       self.checkarray(ca.which_jump(ca.copysign(x, y), ca.vertcat(x,y)),[False, True])
       self.checkarray(ca.which_jump(ca.fmod(x, y), ca.vertcat(x,y)),[True, True])
+      self.checkarray(ca.which_jump(ca.atan2(x, y), ca.vertcat(x,y)),[True, True])
 
     # Nodes whose sparsity propagation drops the dependency
     x = ca.MX.sym("x",3)
