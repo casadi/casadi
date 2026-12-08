@@ -1587,6 +1587,22 @@ class ConicTests(casadiTestCase):
       self.checkarray(res["cost"],ca.DM(cost_ref),digits=8)
       self.check_codegen(solver,args,std="c99")
 
+  @requires_conic("superscs")
+  def test_superscs_small_cost(self):
+    # The epigraph variable of 1/2 x'Hx was bounded from below by 1
+    opts = {"superscs": {"eps":1e-9,"do_super_scs":1,"verbose":0}}
+    H = ca.DM(2)
+    solver = ca.conic("solver","superscs",{"h":H.sparsity(),"a":ca.Sparsity(0,1)},opts)
+    res = solver(h=H,g=-0.2,lbx=-10,ubx=10)
+    self.checkarray(res["x"],ca.DM(0.1),digits=6)
+    self.checkarray(res["cost"],ca.DM(-0.01),digits=6)
+    H = ca.diag([2,1]); A = ca.DM([[1,0]])
+    solver = ca.conic("solver","superscs",{"h":H.sparsity(),"a":A.sparsity()},opts)
+    res = solver(h=H,g=ca.DM([-6,1]),a=A,uba=1,lbx=ca.DM([-inf,0]))
+    self.checkarray(res["x"],ca.DM([1,0]),digits=6)
+    self.checkarray(res["lam_a"],ca.DM(4),digits=6)
+    self.checkarray(res["lam_x"],ca.DM([0,-1]),digits=6)
+
   @requires_conic("proxqp")
   def test_proxqp_mixed_multipliers(self):
     # Equality constraint between inequality constraints

@@ -223,7 +223,7 @@ namespace casadi {
     offset += A_.nnz();
 
     // A: quadratic reformulation (part 2)
-    // Index matrix for y<=-1
+    // Index matrix for y>=0
     IM Ae(Sparsity::unit(nx_+1, nx_).T(), offset);
     offset += 1;
 
@@ -391,7 +391,7 @@ namespace casadi {
     b_ptr += na_;
 
     // b: quadratic reformulation (part 2)
-    *b_ptr = -1;
+    *b_ptr = 0;
     b_ptr += 1;
 
     // b: conic constraints
