@@ -129,7 +129,7 @@ if "SKIP_HIGHS_TESTS" not in os.environ and ca.has_conic("highs"):
 
 if "SKIP_DAQP_TESTS" not in os.environ and ca.has_conic("daqp"):
     codegen = {"extralibs": ["daqp"], "std": "c99"}
-    conics.append(("daqp",{"daqp": {}},{"quadratic": True, "dual": True, "soc": False, "codegen": codegen, "binary":True, "discrete": False, "sos":False}))
+    conics.append(("daqp",{"daqp": {"eps_prox": 1e-6, "eta_prox": 1e-12}},{"quadratic": True, "dual": True, "soc": False, "codegen": codegen, "binary":True, "discrete": False, "sos":False}))
 
 if "SKIP_PIQP_TESTS" not in os.environ and ca.has_conic("piqp"):
   conics.append(("piqp",{"piqp":{"kkt_solver": "sparse_ldlt"}}, {"quadratic": True, "dual": False, "soc": False, "codegen": False,"binary":False,"discrete":False,"sos":False}))
@@ -169,24 +169,23 @@ class ConicTests(casadiTestCase):
     for conic, qp_options, aux_options in conics:
       if not aux_options["binary"]: continue
       
-      if conic not in ["daqp"]:
-        solver = ca.qpsol('solver', conic,
-                          {'f': f.T @ x, 'x': x, "g": A @ x},
-                          {'discrete': [1] * ms + [0] * (n-ms)}
-                          )
-                          
-        solver(**solver_in)
+      solver = ca.qpsol('solver', conic,
+                        {'f': f.T @ x, 'x': x, "g": A @ x},
+                        dict(qp_options, discrete=[1] * ms + [0] * (n-ms))
+                        )
+                        
+      solver(**solver_in)
 
-        if aux_options["codegen"]:
-          self.check_codegen(solver,solver.convert_in(solver_in),**aux_options["codegen"])        
-                   
+      if aux_options["codegen"]:
+        self.check_codegen(solver,solver.convert_in(solver_in),**aux_options["codegen"])        
+                 
       if not aux_options["quadratic"]: continue
       if conic not in ["highs"]:
 
         # Using casadi qpsol
         solver = ca.qpsol('solver', conic,
                           {'f': 0.5*(x.T @ H @ x) + f.T @ x, 'x': x, "g": A @ x},
-                          {'discrete': [1] * ms + [0] * (n-ms)}
+                          dict(qp_options, discrete=[1] * ms + [0] * (n-ms))
                           )
         solver(**solver_in)
 
@@ -214,7 +213,6 @@ class ConicTests(casadiTestCase):
   def test_opti(self):
     for conic, qp_options, aux_options in conics:
       if conic in ["qrqp"]: continue
-      if conic in ["daqp"]: continue
       opti = ca.Opti('conic')
       x = opti.variable()
       opti.minimize(x)
@@ -412,7 +410,6 @@ class ConicTests(casadiTestCase):
       if conic == "nlpsol": continue
       if not aux_options["quadratic"]: continue
       print("test_general_convex_dense",conic,qp_options)
-      if conic in ["daqp"]: continue
 
       solver = ca.conic("mysolver",conic,{'h':H.sparsity(),'a':A.sparsity()},qp_options)
       try:
@@ -685,7 +682,6 @@ class ConicTests(casadiTestCase):
       if not aux_options["quadratic"]: continue
       qp_options["dump_in"] = True
       if 'qcqp' in str(conic): continue
-      if conic in ["daqp"]: continue
       print("test_degenerate_hessian",conic,qp_options)
       solver = ca.conic("mysolver",conic,{'h':H.sparsity(),'a':A.sparsity()},qp_options)
 
@@ -921,7 +917,6 @@ class ConicTests(casadiTestCase):
         if not aux_options["quadratic"]: continue
         if 'qcqp' in str(conic): continue
         print("test_redundant",conic,qp_options)
-        if conic in ["daqp"]: continue
         solver = ca.conic("qpsol",conic,{'h':H.sparsity(),'a':A.sparsity()},qp_options)
 
         try:
@@ -956,7 +951,6 @@ class ConicTests(casadiTestCase):
 
     for conic, qp_options, aux_options in conics:
       if 'qcqp' in str(conic): continue
-      if conic in ["daqp"]: continue
       print("test_linear",conic,qp_options)
       solver = ca.conic("mysolver",conic,{'h':H.sparsity(),'a':A.sparsity()},qp_options)
 
@@ -1005,7 +999,6 @@ class ConicTests(casadiTestCase):
     for conic, qp_options, aux_options in conics:
       if 'qcqp' in str(conic): continue
       if 'nlp' in str(conic): continue
-      if conic in ["daqp"]: continue
       print("test_linear2",conic,qp_options)
       solver = ca.conic("msyolver",conic,{'h':H.sparsity(),'a':A.sparsity()},qp_options)
 

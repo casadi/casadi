@@ -31,6 +31,7 @@ struct casadi_daqp_prob {
 
   DAQPSettings settings;
   const int *integrality;
+  int verbose;
 };
 // C-REPLACE "casadi_daqp_prob<T1>" "struct casadi_daqp_prob"
 
@@ -166,9 +167,12 @@ int casadi_daqp_solve(casadi_daqp_data<T1>* d, const double** arg, double** res,
   d->daqp.f = const_cast<T1*>(d_qp->g);
 
   flag = setup_daqp(&d->daqp,&d->work,&(d->res.setup_time));
-  if (flag<0) return 1;
+  if (flag<0) {
+    d->return_status = flag;
+    return 1;
+  }
 
-  if (d->work.bnb) {
+  if (d->work.bnb && p->verbose) {
     casadi_message("DAQP BnB workspace detected - branch-and-bound will run.");
   }
 
@@ -182,7 +186,15 @@ int casadi_daqp_solve(casadi_daqp_data<T1>* d, const double** arg, double** res,
     d->nodecount = 0;
     d->bnb_itercount = 0;
   }
-  if (d_qp->f) *d_qp->f = d->res.fval;
+  if (d_qp->f) {
+    // fval includes the proximal term
+    if (p->settings.eps_prox) {
+      *d_qp->f = casadi_bilin(d_qp->h, p_qp->sp_h, d_qp->x, d_qp->x)/2
+        + casadi_dot(p_qp->nx, d_qp->x, d_qp->g);
+    } else {
+      *d_qp->f = d->res.fval;
+    }
+  }
   d->work.settings = 0;
   free_daqp_workspace(&d->work);
   free_daqp_ldp(&d->work);

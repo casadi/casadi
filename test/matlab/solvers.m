@@ -55,7 +55,7 @@ for i=1:length(plugins)
   end
   
   if strcmp(type,'Conic')
-      if ismember(name, {'hpipm', 'nlpsol', 'qrqp', 'ipqp', 'fatrop', 'daqp'})
+      if ismember(name, {'hpipm', 'nlpsol', 'qrqp', 'ipqp', 'fatrop'})
          continue 
       end
       disp(['Solver:' name])
@@ -66,8 +66,13 @@ for i=1:length(plugins)
       nlp.f = x;
       nlp.g = 2*x+1;
       
+      opts = struct;
+      if strcmp(name,'daqp')
+        opts.daqp = struct('eps_prox', 1e-6);
+      end
+
       try
-        solver = qpsol('solver',name, nlp);
+        solver = qpsol('solver',name, nlp, opts);
         solver('lbg',0,'ubg',2);
       catch E
         disp(['Failure for qpsol ' name])

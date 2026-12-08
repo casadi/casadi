@@ -113,6 +113,7 @@ namespace casadi {
   void DaqpInterface::set_daqp_prob(CodeGenerator& g) const {
     g << "p.qp = &p_qp;\n";
     g << "daqp_default_settings(&p.settings);\n";
+    g << "p.verbose = " << verbose_ << ";\n";
     if (!discrete_.empty()) {
       codegen_local(g, "integrality", integrality_);
     }
@@ -205,6 +206,7 @@ namespace casadi {
       }
     }
     p_.integrality  = get_ptr(integrality_);
+    p_.verbose = verbose_;
 
     casadi_daqp_setup(&p_);
   }
@@ -265,6 +267,8 @@ namespace casadi {
     g.add_auxiliary(CodeGenerator::AUX_DENSIFY);
     g.add_auxiliary(CodeGenerator::AUX_COPY);
     g.add_auxiliary(CodeGenerator::AUX_FABS);
+    g.add_auxiliary(CodeGenerator::AUX_BILIN);
+    g.add_auxiliary(CodeGenerator::AUX_DOT);
     g.add_include("daqp/api.h");
     g.add_include("stdio.h");
 
