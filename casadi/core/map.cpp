@@ -205,6 +205,68 @@ namespace casadi {
     return 0;
   }
 
+  Function Map::sparsify_in(const std::vector<Sparsity>& sp_in) const {
+    // Patterns per instance
+    std::vector<std::vector<Sparsity> > sp(n_, std::vector<Sparsity>(n_in_));
+    for (casadi_int i=0; i<n_in_; ++i) {
+      std::vector<Sparsity> s = horzsplit(sp_in[i], f_.size2_in(i));
+      for (casadi_int k=0; k<n_; ++k) sp[k][i] = s[k];
+    }
+
+    // Group the instances that drop the same nonzeros
+    std::vector<std::vector<casadi_int> > group;
+    for (casadi_int k=0; k<n_; ++k) {
+      bool found = false;
+      for (auto&& g : group) {
+        if (sp[g.front()]==sp[k]) {
+          g.push_back(k);
+          found = true;
+          break;
+        }
+      }
+      if (!found) group.push_back({k});
+    }
+
+    // All instances alike
+    if (group.size()==1) {
+      Function g = f_->sparsify_in(sp[0]);
+      if (g.is_null()) return g;
+      return g.map(n_, parallelization());
+    }
+
+    // A map for every group
+    std::vector<MX> arg(n_in_);
+    std::vector<std::vector<MX> > arg_split(n_in_);
+    for (casadi_int i=0; i<n_in_; ++i) {
+      arg[i] = MX::sym(name_in_[i], sp_in[i]);
+      arg_split[i] = horzsplit(arg[i], f_.size2_in(i));
+    }
+    std::vector<std::vector<MX> > res_split(n_out_, std::vector<MX>(n_));
+    for (auto&& g : group) {
+      Function fg = f_->sparsify_in(sp[g.front()]);
+      if (fg.is_null()) return fg;
+      if (g.size()>1) fg = fg.map(g.size(), parallelization());
+      std::vector<MX> a(n_in_);
+      for (casadi_int i=0; i<n_in_; ++i) {
+        std::vector<MX> v;
+        for (casadi_int k : g) v.push_back(arg_split[i][k]);
+        a[i] = horzcat(v);
+      }
+      std::vector<MX> r = fg(a);
+      for (casadi_int j=0; j<n_out_; ++j) {
+        std::vector<MX> v = horzsplit(r[j], f_.size2_out(j));
+        for (casadi_int t=0; t<g.size(); ++t) res_split[j][g[t]] = v[t];
+      }
+    }
+    std::vector<MX> res(n_out_);
+    for (casadi_int j=0; j<n_out_; ++j) res[j] = horzcat(res_split[j]);
+
+    // Unique name
+    std::size_t h = 0;
+    for (auto&& e : sp_in) hash_combine(h, e.hash());
+    return Function(name_ + "_sz" + str(h), arg, res, name_in_, name_out_);
+  }
+
   int Map::sp_forward_jump(const bvec_t** arg, bvec_t** res,
       casadi_int* iw, bvec_t* w, void* mem) const {
     const bvec_t** arg1 = arg+n_in_;
