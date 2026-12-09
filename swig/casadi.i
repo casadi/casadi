@@ -1621,6 +1621,10 @@ DECL bool casadi_jumps_in(const M& expr, const M& var) {
   return jumps_in(expr, var);
 }
 
+DECL bool casadi_is_continuous(const M& expr, const M& var, casadi_int order=0) {
+  return is_continuous(expr, var, order);
+}
+
 DECL bool casadi_is_quadratic(const M& expr, const M& var) {
   return is_quadratic(expr, var);
 }

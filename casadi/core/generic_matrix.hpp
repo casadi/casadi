@@ -794,6 +794,7 @@ namespace casadi {
 
     static bool is_linear(const MatType &expr, const MatType &var);
     static bool jumps_in(const MatType &expr, const MatType &var);
+    static bool is_continuous(const MatType &expr, const MatType &var, casadi_int order);
     static bool is_quadratic(const MatType &expr, const MatType &var);
     static void quadratic_coeff(const MatType &expr, const MatType &var,
         MatType& A, MatType& b, MatType& c, bool check);
@@ -4792,6 +4793,16 @@ namespace casadi {
       return MatType::jumps_in(expr, var);
     }
 
+    /** \brief Is expr continuous in var, together with its derivatives up to order?
+     *
+     * order=0: \p expr cannot jump in \p var (see jumps_in).
+     * order=1: neither can its first derivative with respect to \p var, and so on.
+     * False negatives are possible, false positives not. */
+    inline friend bool is_continuous(const MatType &expr, const MatType &var,
+        casadi_int order=0) {
+      return MatType::is_continuous(expr, var, order);
+    }
+
     /** \brief Get the sparsity pattern of a jacobian
 
         Equivalent to, but cheaper to compute than, jacobian(f,x).sparsity()
@@ -6786,6 +6797,20 @@ namespace casadi {
   template<typename MatType>
   bool GenericMatrix<MatType>::jumps_in(const MatType &expr, const MatType &var) {
     return any(MatType::which_jump(expr, var, true));
+  }
+
+  template<typename MatType>
+  bool GenericMatrix<MatType>::is_continuous(const MatType &expr, const MatType &var,
+      casadi_int order) {
+    casadi_assert(order>=0,
+      "is_continuous: order argument must be non-negative, got " + str(order) + " instead.");
+    MatType e = expr;
+    for (casadi_int i=0; i<=order; ++i) {
+      if (jumps_in(e, var)) return false;
+      // Directional derivative
+      if (i<order) e = jtimes(e, var, MatType::sym("v", var.sparsity()));
+    }
+    return true;
   }
 
   template<typename MatType>

@@ -1509,6 +1509,22 @@ class SXtests(casadiTestCase):
       self.assertFalse(ca.jumps_in(ca.fabs(x)+ca.fmax(x, y), ca.vertcat(x,y)))
       self.assertFalse(ca.jumps_in(X(2,1), x))
 
+      # Continuity of derivatives
+      self.assertTrue(ca.is_continuous(ca.fabs(x)+y, x))
+      self.assertFalse(ca.is_continuous(ca.fabs(x)+y, x, 1))
+      self.assertTrue(ca.is_continuous(ca.fabs(x)+y, y, 1))
+      self.assertTrue(ca.is_continuous(ca.floor(x)*y, y, 2))
+      self.assertTrue(ca.is_continuous(ca.fabs(p)*x**2, x, 2))
+      self.assertFalse(ca.is_continuous(ca.fabs(x)*y, ca.vertcat(x,y), 1))
+      self.assertFalse(ca.is_continuous(ca.floor(x)+y, x))
+      self.assertFalse(ca.is_continuous(ca.floor(x)+y, x, 1))
+      self.assertTrue(ca.is_continuous(ca.fmax(x, y)**2, ca.vertcat(x,y)))
+      self.assertFalse(ca.is_continuous(ca.fmax(x, y)**2, ca.vertcat(x,y), 1))
+      self.assertTrue(ca.is_continuous(ca.sin(x)*y, ca.vertcat(x,y), 3))
+      self.assertTrue(ca.is_continuous(X(2,1), x, 2))
+      with self.assertInException("non-negative"):
+        ca.is_continuous(x, x, -1)
+
       # Per-argument jumps
       self.checkarray(ca.which_jump(ca.if_else(x>0, y, 2*y), ca.vertcat(x,y)),[True, False])
       self.checkarray(ca.which_jump(ca.copysign(x, y), ca.vertcat(x,y)),[False, True])
