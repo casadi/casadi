@@ -6233,6 +6233,25 @@ class Functiontests(casadiTestCase):
     x2 = ca.MX.sym("x2", 2)
     check(ca.Function("pc", [x2], [x2*ca.densify(ca.MX(ca.DM([0, 5])))]), all_masks(2))
 
+    # map: every instance propagates its own activity; a reduced output is active with any term
+    xs = ca.SX.sym("x"); ys = ca.SX.sym("y")
+    fm = ca.Function("f", [xs, ys], [xs*ys, ca.cos(xs)+ys])
+    check(fm.map(2), all_masks(4))
+    check(fm.map(2, [False, True], [True, False]), all_masks(3))
+    check(fm.map("ms", "serial", 2, [1], [0]), all_masks(3))
+
+    # dot, bilin, rank1: a term is active only when all its factors are
+    xv = ca.MX.sym("xv", 2); yv = ca.MX.sym("yv", 2)
+    Am = ca.MX.sym("Am", 2, 2); al = ca.MX.sym("al")
+    check(ca.Function("dot", [xv, yv], [ca.dot(xv, yv)]), all_masks(4))
+    check(ca.Function("bilin", [Am, xv, yv], [ca.bilin(Am, xv, yv)]), all_masks(8))
+    check(ca.Function("rank1", [Am, al, xv, yv], [ca.rank1(Am, al, xv, yv)]), all_masks(9))
+
+    # norms are zero only when every entry is; an assertion passes its value through
+    for norm in [ca.norm_fro, ca.norm_1, ca.norm_inf]:
+        check(ca.Function("norm", [xv], [norm(xv)]), all_masks(2))
+    check(ca.Function("assert", [xv], [xv.attachAssert(xv[0]>=0, "")]), all_masks(2))
+
     # mtimes: minimally conservative (a term is active only iff BOTH factors are); a
     # dependency analysis combining factors with OR would over-report e.g. [T,T,F,F].
     xr = ca.MX.sym("xr", 1, 2); yc = ca.MX.sym("yc", 2, 1)

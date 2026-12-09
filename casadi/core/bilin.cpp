@@ -98,6 +98,19 @@ namespace casadi {
     return 0;
   }
 
+  int Bilin::eval_activity(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
+    // A term x(rr)*A(rr,cc)*y(cc) is active only when all its factors are
+    SparsityStruct sp_A = dep(0).sparsity();
+    *res[0] = 0;
+    for (casadi_int cc=0; cc<sp_A.ncol; ++cc) {
+      for (casadi_int el=sp_A.colind[cc]; el<sp_A.colind[cc+1]; ++el) {
+        casadi_int rr=sp_A.row[el];
+        if (arg[1][rr] && arg[0][el] && arg[2][cc]) *res[0] = ~static_cast<bvec_t>(0);
+      }
+    }
+    return 0;
+  }
+
   int Bilin::sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
     /* Seed */
     bvec_t s_r=res[0][0]; res[0][0] = 0;

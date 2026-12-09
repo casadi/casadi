@@ -96,6 +96,17 @@ namespace casadi {
     return 0;
   }
 
+  int Dot::eval_activity(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
+    // A term is active only when both its factors are
+    const bvec_t *a0=arg[0], *a1=arg[1];
+    const casadi_int n = dep(0).nnz();
+    *res[0] = 0;
+    for (casadi_int i=0; i<n; ++i) {
+      if (a0[i] && a1[i]) *res[0] = ~static_cast<bvec_t>(0);
+    }
+    return 0;
+  }
+
   int Dot::sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
     bvec_t *a0=arg[0], *a1=arg[1], *r=res[0];
     const casadi_int n = dep(0).nnz();

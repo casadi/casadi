@@ -32,6 +32,14 @@ namespace casadi {
     set_sparsity(Sparsity::scalar());
   }
 
+  int Norm::eval_activity(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
+    // A norm is zero only when every entry is zero
+    const casadi_int n = dep(0).nnz();
+    *res[0] = std::find_if(arg[0], arg[0]+n, [](bvec_t a) { return a!=0;})!=arg[0]+n
+      ? ~static_cast<bvec_t>(0) : 0;
+    return 0;
+  }
+
   std::string NormF::disp(const std::vector<std::string>& arg) const {
     return "||" + arg.at(0) + "||_F";
   }

@@ -85,6 +85,11 @@ namespace casadi {
     return 0;
   }
 
+  int Assertion::eval_activity(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
+    // The value passes through
+    return sp_forward(arg, res, iw, w);
+  }
+
   int Assertion::sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
     bvec_t *a = arg[0];
     bvec_t *r = res[0];

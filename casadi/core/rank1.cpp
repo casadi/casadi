@@ -100,6 +100,20 @@ namespace casadi {
     return 0;
   }
 
+  int Rank1::eval_activity(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
+    // A passes through; a term alpha*x(rr)*y(cc) is active only when all its factors are
+    if (arg[0]!=res[0]) std::copy(arg[0], arg[0]+dep(0).nnz(), res[0]);
+    casadi_int ncol_A = sparsity().size2();
+    const casadi_int *colind_A = sparsity().colind(), *row_A = sparsity().row();
+    for (casadi_int cc=0; cc<ncol_A; ++cc) {
+      for (casadi_int el=colind_A[cc]; el<colind_A[cc+1]; ++el) {
+        casadi_int rr = row_A[el];
+        if (*arg[1] && arg[2][rr] && arg[3][cc]) res[0][el] = ~static_cast<bvec_t>(0);
+      }
+    }
+    return 0;
+  }
+
   int Rank1::sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const {
     /* Get sparsities */
     casadi_int ncol_A = sparsity().size2();

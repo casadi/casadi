@@ -128,6 +128,10 @@ namespace casadi {
         \identifier{50} */
     int sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w, void* mem) const override;
 
+    /// Propagate signal activity forward
+    int eval_activity(const bvec_t** arg, bvec_t** res,
+                    casadi_int* iw, bvec_t* w, void* mem) const override;
+
     /** \brief Propagate jumps forward */
     int sp_forward_jump(const bvec_t** arg, bvec_t** res,
                         casadi_int* iw, bvec_t* w, void* mem) const override;
