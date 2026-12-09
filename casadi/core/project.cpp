@@ -64,7 +64,8 @@ namespace casadi {
   }
 
   MX Project::get_project(const Sparsity& sp, bool unique) const {
-    if (unique && sp.is_subset(dep(0).sparsity())) {
+    // Entries outside of the pattern of this node must stay zero
+    if (unique && sp.is_subset(sparsity())) {
       return dep(0)->get_project(sp);
     } else {
       return MXNode::get_project(sp, unique);

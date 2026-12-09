@@ -295,6 +295,26 @@ class MXtests(casadiTestCase):
     self.assertAlmostEqual(z2, 21,10)
     self.assertAlmostEqual(z1, 10,10)
 
+  def test_project_project(self):
+    y = ca.MX.sym("y", 2, 2)
+    v = ca.DM([[1, 2], [3, 4]])
+    # The inner pattern is the smallest: its zeros must survive
+    f = ca.Function("f", [y], [ca.densify(ca.project(y, ca.Sparsity.diag(2)))])
+    self.checkarray(f(v), ca.DM([[1, 0], [0, 4]]))
+    for g in [f.transform(), f.transform([["simplify", "ref_count"]])]:
+      self.checkfunction_light(f, g, inputs=[v])
+    # The outer pattern is the smallest: one projection suffices
+    f = ca.Function("f", [y], [ca.project(ca.project(y, ca.Sparsity.lower(2)), ca.Sparsity.diag(2))])
+    g = f.transform()
+    self.assertEqual(g.n_instructions(), 3)
+    self.checkfunction_light(f, g, inputs=[v])
+    # Back to the original pattern: nothing left
+    x = ca.MX.sym("x", ca.Sparsity.diag(2))
+    f = ca.Function("f", [x], [ca.project(ca.densify(x), x.sparsity())])
+    g = f.transform()
+    self.assertEqual(g.n_instructions(), 2)
+    self.checkfunction_light(f, g, inputs=[ca.DM(x.sparsity(), [1, 4])])
+
   def test_which_depends_empty(self):
     for X in [ca.SX,ca.MX]:
       x=X.sym("x")
