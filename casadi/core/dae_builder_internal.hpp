@@ -761,6 +761,42 @@ protected:
   // Read symbolic initial equations
   void import_initial_equations(const XmlNode& eqs);
 
+  /// What an output of an ONNX graph of the model equations is
+  enum class OnnxRole {RESIDUAL, INITIAL_RESIDUAL, START, MIN, MAX, NOMINAL, DELAY_EXPR,
+    DELAY_TIME, IGNORED};
+
+  /// Binding of an ONNX graph of the model equations to the variables
+  struct OnnxBinding {
+    /// Variable of each input, for an input that is a variable or the time
+    std::vector<size_t> in_var;
+    /// Number of the delay of each input, -1 for an input that is not a delay
+    std::vector<casadi_int> in_delay;
+    /// Role of each output
+    std::vector<OnnxRole> out_role;
+    /// Variable of each output that is an attribute
+    std::vector<size_t> out_var;
+    /// Number of the delay of each output that is a delayed expression or a delay time
+    std::vector<casadi_int> out_delay;
+  };
+
+  /** Binding of an ONNX graph by the names of its inputs and outputs, the legacy form
+      org.lacemodelica.ls-onnx-serialization: an input is the variable of that name, or the
+      delay __delay_N; eq[k] and init_eq[k] are residuals; start[N], min[N], max[N] and
+      nominal[N] belong to the variable of input N; delay_expr[N] and delay_time[N] to delay N */
+  void onnx_binding_from_names(const Function& oracle, OnnxBinding& b) const;
+
+  /** Binding of an ONNX graph by the manifest of com.yacoda.fmi-ls-onnx: its Inputs and Outputs
+      elements name each input and output of the graph, with the value reference of its variable */
+  void onnx_binding_from_manifest(const XmlNode& manifest, const Function& oracle,
+    OnnxBinding& b) const;
+
+  /// Variable with a value reference named by an element of the manifest
+  size_t onnx_manifest_variable(const XmlNode& e, const std::string& att) const;
+
+  /// Index of an output of the graph named by an attribute of an element of the manifest
+  casadi_int onnx_manifest_output(const XmlNode& e, const std::string& att,
+    const Function& oracle, std::vector<bool>& bound) const;
+
   /// Problem structure has changed: Clear cache
   void clear_cache() const;
 
