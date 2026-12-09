@@ -730,6 +730,12 @@ namespace casadi {
 
         Unknown keys raise an error.
 
+        One more task is only available in the passes form:
+        - structural_zeros: a nonzero that is zero for any value of the inputs is dropped
+          from the sparsity, and a call that receives such zeros is redirected to a copy of
+          the callee without those input nonzeros. Sparsity propagation is sharper on the
+          result, e.g. for the Jacobian of a call obtained in forward mode
+
         The passes form runs an explicit list of passes in order. Each pass is a list whose
         first entry is the verb:
         - ["simplify", task, ...] with tasks from the list above; an integer before a task

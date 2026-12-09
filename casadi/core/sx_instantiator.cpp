@@ -1670,6 +1670,127 @@ namespace casadi {
   }
 
   template<>
+  bool CASADI_EXPORT SX::simplify_structural_zeros(std::vector<SX>& arg,
+                                   std::vector<SX>& res,
+                                   const Dict& opts) {
+    Dict temp_opts = {{"live_variables", false},
+                      {"max_io", 0},
+                      {"cse", false},
+                      {"allow_free", true}};
+    Function f("temp", arg, res, temp_opts);
+    SXFunction *ff = f.get<SXFunction>();
+    const auto& algorithm_ = ff->algorithm_;
+
+    std::vector<const SXElem*> argp(f.sz_arg());
+    for (casadi_int i=0;i<arg.size();++i) {
+      argp[i] = get_ptr(arg.at(i).nonzeros());
+    }
+
+    std::vector<SXElem*> resp(f.sz_res());
+    for (casadi_int i=0;i<res.size();++i) {
+      resp[i] = get_ptr(res.at(i).nonzeros());
+    }
+
+    std::vector<SXElem> w(ff->worksize_);
+
+    // Iterator to the binary operations
+    std::vector<SXElem>::const_iterator b_it = ff->operations_.begin();
+
+    // Iterator to stack of constants
+    std::vector<SXElem>::const_iterator c_it = ff->constants_.begin();
+
+    // Iterator to free variables
+    std::vector<SXElem>::const_iterator p_it = ff->free_vars_.begin();
+
+    bool changed = false;
+
+    for (auto&& a : algorithm_) {
+      switch (a.op) {
+      case OP_INPUT:
+        w[a.i0] = argp[a.i1]==nullptr ? 0 : argp[a.i1][a.i2];
+        break;
+      case OP_OUTPUT:
+        if (resp[a.i0]!=nullptr) resp[a.i0][a.i2] = w[a.i1];
+        break;
+      case OP_CONST:
+        w[a.i0] = *c_it++;
+        break;
+      case OP_PARAMETER:
+        w[a.i0] = *p_it++; break;
+      case OP_CALL:
+        {
+          const auto& m = ff->call_.el.at(a.i1);
+          const SXElem& orig = *b_it++;
+
+          // A call with zero arguments gets a callee without them
+          Function g;
+          std::vector<SXElem> deps;
+          std::vector<Sparsity> sp_in(m.f_n_in);
+          casadi_int k = 0;
+          for (casadi_int i=0; i<m.f_n_in; ++i) {
+            const Sparsity& sp = m.f.sparsity_in(i);
+            std::vector<casadi_int> row = sp.get_row(), col = sp.get_col(), r, c;
+            for (casadi_int el=0; el<m.f_nnz_in[i]; ++el, ++k) {
+              if (w[m.dep[k]].is_zero()) continue;
+              r.push_back(row[el]);
+              c.push_back(col[el]);
+              deps.push_back(w[m.dep[k]]);
+            }
+            sp_in[i] = Sparsity::triplet(sp.size1(), sp.size2(), r, c);
+          }
+          if (deps.size()<static_cast<size_t>(m.n_dep)) g = m.f->sparsify_in(sp_in);
+
+          std::vector<SXElem> ret;
+          if (g.is_null()) {
+            bool identical = true;
+            for (casadi_int i=0;i<m.n_dep;++i) {
+              identical &= SXElem::is_equal(w[m.dep.at(i)], orig->dep(i), 2);
+            }
+            if (identical) {
+              ret = OutputSX::split(orig, m.n_res);
+            } else {
+              deps.resize(m.n_dep);
+              for (casadi_int i=0;i<m.n_dep;++i) deps[i] = w[m.dep[i]];
+              ret = SXElem::call(m.f, deps);
+            }
+          } else {
+            ret = SXElem::call(g, deps);
+            changed = true;
+          }
+          for (casadi_int i=0;i<m.n_res;++i) {
+            if (m.res[i]>=0) w[m.res[i]] = ret[i];
+          }
+        }
+        break;
+      default:
+        {
+          // Evaluate the function to a temporary value
+          // (as it might overwrite the children in the work vector)
+          SXElem f;
+          if (casadi_math<MX>::is_binary(a.op)) {
+            f = SXElem::binary(a.op, w[a.i1], w[a.i2]);
+          } else if (casadi_math<MX>::is_unary(a.op)) {
+            f = SXElem::unary(a.op, w[a.i1]);
+          } else {
+            switch (a.op) {
+              CASADI_MATH_FUN_BUILTIN(w[a.i1], w[a.i2], f)
+            }
+          }
+
+          // If this new expression is identical to the expression used
+          // to define the algorithm, then reuse
+          const casadi_int depth = 2; // NOTE: a higher depth could possibly give more savings
+          f.assignIfDuplicate(*b_it++, depth);
+
+          // Finally save the function value
+          w[a.i0] = f;
+        }
+      }
+    }
+    return changed;
+  }
+
+  template<>
   bool CASADI_EXPORT SX::simplify_ref_count(std::vector<SX>& arg,
                                    std::vector<SX>& res,
                                    const Dict& opts) {

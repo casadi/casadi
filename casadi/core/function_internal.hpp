@@ -399,6 +399,9 @@ namespace casadi {
     virtual Function simplify_passes(
         const std::vector<std::pair<std::string, casadi_int> >& tasks) const;
 
+    /// Same function, with the nonzeros missing from sp_in dropped from the inputs; null if n/a
+    virtual Function sparsify_in(const std::vector<Sparsity>& sp_in) const { return Function();}
+
     ///@{
     /** \brief  Is the class able to propagate seeds through the algorithm?
 

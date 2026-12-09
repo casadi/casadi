@@ -2584,6 +2584,13 @@ namespace casadi {
     casadi_error("'simplify_ref_count' not defined for " + type_name());
   }
 
+  template<typename Scalar>
+  bool Matrix<Scalar>::simplify_structural_zeros(std::vector< Matrix<Scalar> >& arg,
+                                   std::vector< Matrix<Scalar> >& res,
+                                   const Dict& opts) {
+    casadi_error("'simplify_structural_zeros' not defined for " + type_name());
+  }
+
   /** \brief   Simplification with reference counting awareness
 
       \identifier{2el} */
