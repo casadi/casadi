@@ -705,6 +705,122 @@ static bool is_unbound_dependent(const Variable& v) {
   return (v.category == Category::W || v.category == Category::Z) && !v.has_beq();
 }
 
+// Index N of an output name such as start[N], or -1
+static casadi_int onnx_name_index(const std::string& name) {
+  size_t open = name.find('['), close = name.find(']');
+  if (open == std::string::npos || close == std::string::npos) return -1;
+  return std::stoi(name.substr(open + 1, close - open - 1));
+}
+
+void DaeBuilderInternal::onnx_binding_from_names(const Function& oracle,
+    std::vector<size_t>& in_var, std::vector<OnnxRole>& out_role,
+    std::vector<size_t>& out_var) const {
+  for (casadi_int i = 0; i < oracle.n_in(); ++i) in_var[i] = find(oracle.name_in(i));
+  for (casadi_int i = 0; i < oracle.n_out(); ++i) {
+    std::string name = oracle.name_out(i);
+    // Delays need a value from the past, which a DaeBuilder variable cannot express
+    casadi_assert(name.substr(0, 11) != "delay_expr[",
+      "The delay operator is not supported by DaeBuilder");
+    if (name.substr(0, 8) == "init_eq[") {
+      out_role[i] = OnnxRole::INITIAL_RESIDUAL;
+    } else if (name.substr(0, 3) == "eq[") {
+      out_role[i] = OnnxRole::RESIDUAL;
+    } else if (name.substr(0, 6) == "start[" || name.substr(0, 4) == "min["
+        || name.substr(0, 4) == "max[") {
+      // An attribute of the variable at input index N
+      casadi_int n = onnx_name_index(name);
+      if (n < 0 || n >= oracle.n_in()) continue;
+      out_var[i] = in_var[n];
+      out_role[i] = name[0] == 's' ? OnnxRole::START
+        : name[1] == 'i' ? OnnxRole::MIN : OnnxRole::MAX;
+    }
+  }
+}
+
+size_t DaeBuilderInternal::onnx_manifest_variable(const XmlNode& e,
+    const std::string& att) const {
+  auto it = vrmap_.find(static_cast<unsigned int>(e.attribute<size_t>(att)));
+  casadi_assert(it != vrmap_.end(), "fmi-ls-manifest.xml: " + e.name + " '"
+    + e.attribute<std::string>("tensor") + "' has the " + att + " "
+    + e.attribute<std::string>(att) + ", which is not a variable of the model description");
+  return it->second;
+}
+
+void DaeBuilderInternal::onnx_binding_from_manifest(const XmlNode& manifest,
+    const Function& oracle, std::vector<size_t>& in_var, std::vector<OnnxRole>& out_role,
+    std::vector<size_t>& out_var) const {
+  // While the major version is 0, a minor version is a version of its own
+  std::string version = manifest.attribute<std::string>("fmi-ls:fmi-ls-version");
+  casadi_assert(version.rfind("0.2.", 0) == 0, "Version " + version
+    + " of the layered standard com.yacoda.fmi-ls-onnx is not supported: expected 0.2");
+  casadi_assert(!manifest.has_child("Dimensions"),
+    "Symbolic dimensions of an ONNX graph are not supported by DaeBuilder");
+
+  // Inputs
+  std::vector<bool> bound(oracle.n_in(), false);
+  for (const XmlNode& e : manifest["Inputs"].children) {
+    std::string tensor = e.attribute<std::string>("tensor");
+    casadi_assert(oracle.has_in(tensor), "fmi-ls-manifest.xml: " + e.name + " '" + tensor
+      + "' is not an input of the ONNX graph");
+    casadi_int i = oracle.index_in(tensor);
+    casadi_assert(!bound[i], "fmi-ls-manifest.xml names the input '" + tensor + "' twice");
+    bound[i] = true;
+    if (e.name == "Time") {
+      casadi_assert(size(Category::T) == 1, "The model has no independent variable for the "
+        "time input '" + tensor + "'");
+      in_var[i] = indices(Category::T).at(0);
+    } else if (e.name == "Variable") {
+      in_var[i] = onnx_manifest_variable(e, "valueReference");
+    } else if (e.name == "Delay") {
+      // Delays need a value from the past, which a DaeBuilder variable cannot express
+      casadi_error("The delay operator is not supported by DaeBuilder");
+    } else {
+      casadi_error("fmi-ls-manifest.xml: unknown input element " + e.name);
+    }
+  }
+  for (casadi_int i = 0; i < oracle.n_in(); ++i) {
+    casadi_assert(bound[i], "fmi-ls-manifest.xml does not name the input '"
+      + oracle.name_in(i) + "' of the ONNX graph");
+  }
+
+  // Outputs
+  bound.assign(oracle.n_out(), false);
+  for (const XmlNode& e : manifest["Outputs"].children) {
+    std::string tensor = e.attribute<std::string>("tensor");
+    casadi_assert(oracle.has_out(tensor), "fmi-ls-manifest.xml: " + e.name + " '" + tensor
+      + "' is not an output of the ONNX graph");
+    casadi_int i = oracle.index_out(tensor);
+    casadi_assert(!bound[i], "fmi-ls-manifest.xml names the output '" + tensor + "' twice");
+    bound[i] = true;
+    if (e.name == "Residual") {
+      // solvedFor is a hint: the form variable - expression is recognized from the residual
+      out_role[i] = OnnxRole::RESIDUAL;
+    } else if (e.name == "InitialResidual") {
+      out_role[i] = OnnxRole::INITIAL_RESIDUAL;
+    } else if (e.name == "Assertion") {
+      out_role[i] = OnnxRole::IGNORED;
+    } else {
+      // The value of a calculated parameter is its start value, as a start output
+      if (e.name == "Value" || e.name == "Start") {
+        out_role[i] = OnnxRole::START;
+      } else if (e.name == "Min") {
+        out_role[i] = OnnxRole::MIN;
+      } else if (e.name == "Max") {
+        out_role[i] = OnnxRole::MAX;
+      } else if (e.name == "Nominal") {
+        out_role[i] = OnnxRole::NOMINAL;
+      } else {
+        casadi_error("fmi-ls-manifest.xml: unknown output element " + e.name);
+      }
+      out_var[i] = onnx_manifest_variable(e, "valueReference");
+    }
+  }
+  for (casadi_int i = 0; i < oracle.n_out(); ++i) {
+    casadi_assert(bound[i], "fmi-ls-manifest.xml does not name the output '"
+      + oracle.name_out(i) + "' of the ONNX graph");
+  }
+}
+
 void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
   // Check if file exists
   if (!Filesystem::exists(filename)) {
@@ -854,8 +970,13 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
   }
 
 
-  std::string onnx_filename = resource_.path()
-    + "/extra/org.lacemodelica.ls-onnx-serialization/model.onnx";
+  // The equations of the model as an ONNX graph: the layered standard com.yacoda.fmi-ls-onnx,
+  // whose manifest binds the inputs and outputs of the graph to the variables, or its legacy
+  // form org.lacemodelica.ls-onnx-serialization, which binds them by name
+  std::string onnx_dir = resource_.path() + "/extra/com.yacoda.fmi-ls-onnx";
+  bool onnx_manifest = Filesystem::exists(onnx_dir + "/model.onnx");
+  if (!onnx_manifest) onnx_dir = resource_.path() + "/extra/org.lacemodelica.ls-onnx-serialization";
+  std::string onnx_filename = onnx_dir + "/model.onnx";
   if (Filesystem::exists(onnx_filename)) {
     // Load and symbolically import the ONNX model
     GraphBuilder b(onnx_filename);
@@ -865,26 +986,30 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
     auto oracle_in = oracle.mx_in();
     auto oracle_out = oracle(oracle_in);
 
-    // Build mapping from input index to variable name
-    std::vector<std::string> input_var_names;
-    for (casadi_int i = 0; i < oracle.n_in(); ++i) {
-      input_var_names.push_back(oracle.name_in(i));
+    // The variable of each input, and the role and variable of each output
+    std::vector<size_t> in_var(oracle.n_in(), static_cast<size_t>(-1));
+    std::vector<OnnxRole> out_role(oracle.n_out(), OnnxRole::IGNORED);
+    std::vector<size_t> out_var(oracle.n_out(), static_cast<size_t>(-1));
+    if (onnx_manifest) {
+      XmlNode manifest = xml_file.parse(onnx_dir + "/fmi-ls-manifest.xml")[0];
+      onnx_binding_from_manifest(manifest, oracle, in_var, out_role, out_var);
+    } else {
+      onnx_binding_from_names(oracle, in_var, out_role, out_var);
     }
 
     // Get all substitutions: map oracle variables to DaeBuilder variables
     std::vector<MX> v, vdef;
-    for (auto& arg : oracle_in) {
+    for (casadi_int i = 0; i < oracle.n_in(); ++i) {
       // Loop over symbolic primitives
-      for (auto& vp : arg.primitives()) {
-        // Find the variable by name
-        size_t ind = find(vp.name());
+      for (auto& vp : oracle_in[i].primitives()) {
         // Add to list of replacements. A variable is a vector of its elements in row-major
         // (FMI) order, while the ONNX import takes a tensor [d0, d1, ..., dk] as the matrix
         // with rows d0 and columns d1*...*dk: fill it row by row.
-        MX vd = var(ind);
+        MX vd = var(in_var[i]);
         if (vd.size() != vp.size()) {
-          casadi_assert(vd.numel() == vp.numel(), "Variable '" + vp.name() + "' has "
-            + str(vd.numel()) + " elements, but the ONNX graph input has " + str(vp.numel()));
+          casadi_assert(vd.numel() == vp.numel(), "Variable '" + variable(in_var[i]).name
+            + "' has " + str(vd.numel()) + " elements, but the ONNX graph input '" + vp.name()
+            + "' has " + str(vp.numel()));
           vd = reshape(vd, vp.size2(), vp.size1()).T();
         }
         v.push_back(vp);
@@ -895,28 +1020,14 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
     // Substitute expressions in oracle outputs
     oracle_out = substitute(oracle_out, v, vdef);
 
-    // Process each output based on its category
-    // Output naming convention from Lace Modelica:
-    //   eq[N]      - equation residual (lhs - rhs = 0)
-    //   init_eq[N] - initial equation residual
-    //   start[N]   - start value for variable at input index N
-    //   min[N]     - minimum bound for variable at input index N
-    //   max[N]     - maximum bound for variable at input index N
+    // Process each output by its role
     for (size_t i = 0; i < oracle_out.size(); ++i) {
       std::string out_name = oracle.name_out(i);
       MX expr = oracle_out[i];
       // A residual of array equations is a column of their elements
       if (!expr.is_column()) expr = vec(expr);
 
-      // Parse the output name to determine category
-      bool is_init_eq = out_name.substr(0, 8) == "init_eq[";
-      bool is_dyn_eq = out_name.substr(0, 3) == "eq[" && !is_init_eq;
-
-      // Delays need a value from the past, which a DaeBuilder variable cannot express
-      casadi_assert(out_name.substr(0, 11) != "delay_expr[",
-        "The delay operator is not supported by DaeBuilder");
-
-      if (is_dyn_eq || is_init_eq) {
+      if (out_role[i] == OnnxRole::RESIDUAL || out_role[i] == OnnxRole::INITIAL_RESIDUAL) {
         // Equation residual: (lhs - rhs) = 0. Read it as var = rhs if that is what it is, keeping
         // in mind that expression simplification has been at work: x - 0 is x, x - (-y) is x + y,
         // and a product or a call with two arguments is no difference at all.
@@ -932,7 +1043,7 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
           rhs = -expr.dep(1);
         }
 
-        if (is_init_eq) {
+        if (out_role[i] == OnnxRole::INITIAL_RESIDUAL) {
           // Initial equation: set initial value for the variable
           casadi_assert(!lhs.is_empty(), "Only an initial equation of the form "
             "variable = expression is supported: " + out_name);
@@ -947,58 +1058,23 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
           // Anything else (e.g., m*c_p*der(T) - h): use implicit residual form
           eq(MX(0), expr, Dict());
         }
-      } else if (out_name.substr(0, 6) == "start[") {
-        // Start value: start[N] where N is the input index
-        size_t bracket_pos = out_name.find('[');
-        size_t close_pos = out_name.find(']');
-        if (bracket_pos != std::string::npos && close_pos != std::string::npos) {
-          casadi_int idx = std::stoi(out_name.substr(bracket_pos + 1, close_pos - bracket_pos - 1));
-          if (idx >= 0 && idx < static_cast<casadi_int>(input_var_names.size())) {
-            std::string var_name = input_var_names[idx];
-            Variable& var_ref = variable(var_name);
-            // If it's known (an expression of constants), we can evaluate it; an array in
-            // row-major (FMI) order
-            if (symvar(oracle_out[i]).empty()) {
-              DM dm_val = densify(evalf(oracle_out[i]).T());
-              var_ref.start = std::vector<double>(dm_val->begin(), dm_val->end());
-            }
-            // TODO(jgillis): Handle symbolic start expressions
-          }
+      } else if (out_role[i] == OnnxRole::START) {
+        // If it's known (an expression of constants), we can evaluate it; an array in
+        // row-major (FMI) order
+        if (symvar(oracle_out[i]).empty()) {
+          DM dm_val = densify(evalf(oracle_out[i]).T());
+          variable(out_var[i]).start = std::vector<double>(dm_val->begin(), dm_val->end());
         }
-      } else if (out_name.substr(0, 4) == "min[") {
-        // Minimum bound: min[N] where N is the input index
-        size_t bracket_pos = out_name.find('[');
-        size_t close_pos = out_name.find(']');
-        if (bracket_pos != std::string::npos && close_pos != std::string::npos) {
-          casadi_int idx = std::stoi(out_name.substr(bracket_pos + 1, close_pos - bracket_pos - 1));
-          if (idx >= 0 && idx < static_cast<casadi_int>(input_var_names.size())) {
-            std::string var_name = input_var_names[idx];
-            Variable& var_ref = variable(var_name);
-            // If it's a constant, we can evaluate it
-            if (expr.is_constant()) {
-              DM dm_val = static_cast<DM>(expr);
-              var_ref.min = static_cast<double>(dm_val);
-            }
-            // TODO(jgillis): Handle symbolic min expressions
-          }
-        }
-      } else if (out_name.substr(0, 4) == "max[") {
-        // Maximum bound: max[N] where N is the input index
-        size_t bracket_pos = out_name.find('[');
-        size_t close_pos = out_name.find(']');
-        if (bracket_pos != std::string::npos && close_pos != std::string::npos) {
-          casadi_int idx = std::stoi(out_name.substr(bracket_pos + 1, close_pos - bracket_pos - 1));
-          if (idx >= 0 && idx < static_cast<casadi_int>(input_var_names.size())) {
-            std::string var_name = input_var_names[idx];
-            Variable& var_ref = variable(var_name);
-            // If it's a constant, we can evaluate it
-            if (expr.is_constant()) {
-              DM dm_val = static_cast<DM>(expr);
-              var_ref.max = static_cast<double>(dm_val);
-            }
-            // TODO(jgillis): Handle symbolic max expressions
-          }
-        }
+        // TODO(jgillis): Handle symbolic start expressions
+      } else if (out_role[i] == OnnxRole::MIN) {
+        // If it's a constant, we can evaluate it
+        if (expr.is_constant()) variable(out_var[i]).min = static_cast<double>(DM(expr));
+        // TODO(jgillis): Handle symbolic min expressions
+      } else if (out_role[i] == OnnxRole::MAX) {
+        if (expr.is_constant()) variable(out_var[i]).max = static_cast<double>(DM(expr));
+        // TODO(jgillis): Handle symbolic max expressions
+      } else if (out_role[i] == OnnxRole::NOMINAL) {
+        if (expr.is_constant()) variable(out_var[i]).nominal = static_cast<double>(DM(expr));
       }
     }
 

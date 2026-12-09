@@ -1246,5 +1246,83 @@ class Daebuildertests(casadiTestCase):
     ref = numpy.concatenate([(dA - k * A * W2).ravel(), (dB - B * W3).ravel()])
     self.checkarray(numpy.sort(r), numpy.sort(-ref), "residuals", digits=12)
 
+  @unittest.skipUnless(have_onnx and have_graph_onnx, "needs onnx and the ONNX symbolic import")
+  def test_onnx_manifest(self):
+    """An FMU folder with the layered standard com.yacoda.fmi-ls-onnx: the manifest binds the
+    inputs and outputs of the graph to the variables by value reference, whatever their names"""
+    import tempfile
+    import numpy
+    from onnx import helper, TensorProto  # type: ignore
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="tank" instantiationToken="{0}">
+  <ModelExchange modelIdentifier="tank"/>
+  <ModelVariables>
+    <Float64 name="A" valueReference="10" causality="parameter" variability="tunable" start="2"/>
+    <Float64 name="hmax" valueReference="11" causality="calculatedParameter" variability="tunable"/>
+    <Float64 name="h" valueReference="12" causality="local" variability="continuous"
+      initial="exact" start="1"/>
+    <Float64 name="q" valueReference="13" causality="local" variability="continuous"/>
+    <Float64 name="der(h)" valueReference="14" causality="local" variability="continuous"
+      derivative="12"/>
+  </ModelVariables>
+  <ModelStructure/>
+</fmiModelDescription>
+"""
+    # A*der(h) + q = sin(time) and q = 0.5*h, with names that say nothing: the inputs are named
+    # after other variables on purpose
+    manifest = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiLayeredStandardManifest xmlns:fmi-ls="http://fmi-standard.org/fmi-ls-manifest"
+    fmi-ls:fmi-ls-name="com.yacoda.fmi-ls-onnx" fmi-ls:fmi-ls-version="0.2.0"
+    fmi-ls:fmi-ls-description="Layered standard for ONNX-serialized symbolic expressions in FMU">
+  <Inputs>
+    <Time tensor="q"/>
+    <Variable tensor="h" valueReference="10"/>
+    <Variable tensor="A" valueReference="12"/>
+    <Variable tensor="i3" valueReference="13"/>
+    <Variable tensor="i4" valueReference="14"/>
+  </Inputs>
+  <Outputs>
+    <Residual tensor="o0"/>
+    <Residual tensor="o1" solvedFor="13"/>
+    <Max tensor="o2" valueReference="12"/>
+    %s
+  </Outputs>
+</fmiLayeredStandardManifest>
+"""
+    vi = lambda n: helper.make_tensor_value_info(n, TensorProto.DOUBLE, [])
+    half = helper.make_tensor("half", TensorProto.DOUBLE, [], [0.5])
+    five = helper.make_tensor("five", TensorProto.DOUBLE, [], [5.0])
+    graph = helper.make_graph(
+      [helper.make_node("Mul", ["h", "i4"], ["Adh"]), helper.make_node("Add", ["Adh", "i3"], ["l"]),
+       helper.make_node("Sin", ["q"], ["s"]), helper.make_node("Sub", ["l", "s"], ["o0"]),
+       helper.make_node("Mul", ["half", "A"], ["hh"]), helper.make_node("Sub", ["i3", "hh"], ["o1"]),
+       helper.make_node("Identity", ["five"], ["o2"]), helper.make_node("Mul", ["five", "h"], ["o3"])],
+      "tank", [vi("q"), vi("h"), vi("A"), vi("i3"), vi("i4")],
+      [vi("o0"), vi("o1"), vi("o2"), vi("o3")], [half, five])
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 18)])
+    model.ir_version = 8
+    for value, error in [('<Value tensor="o3" valueReference="11"/>', None),
+                         ("", "does not name the output 'o3'"),
+                         ('<Value tensor="o3" valueReference="99"/>', "not a variable")]:
+      with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+        ls = os.path.join(folder, "extra", "com.yacoda.fmi-ls-onnx")
+        os.makedirs(ls)
+        onnx.save(model, os.path.join(ls, "model.onnx"))
+        with open(os.path.join(ls, "fmi-ls-manifest.xml"), "w") as f: f.write(manifest % value)
+        if error:
+          with self.assertInException(error):
+            ca.DaeBuilder("tank", folder)
+          continue
+        dae = ca.DaeBuilder("tank", folder)
+    self.assertEqual(dae.max("h"), 5)
+    # q = 0.5*h is taken as the definition of q; the other residual, at q = 0.5*h
+    self.assertTrue(dae.has_beq("q"))
+    t, A, h, dh = 0.3, 2.0, 1.7, -0.4
+    res = ca.Function("res", [dae.time(), dae.var("A"), dae.var("h"), dae.var("der(h)")],
+      [ca.substitute(ca.vertcat(*dae.alg()), dae.var("q"), dae.beq("q"))])
+    self.checkarray(ca.fabs(res(t, A, h, dh)), abs(A * dh + 0.5 * h - numpy.sin(t)), "residual",
+                    digits=12)
+
 if __name__ == '__main__':
     unittest.main()
