@@ -24,6 +24,8 @@
 
 
 #include "xml_node.hpp"
+
+#include <limits>
 #include "casadi_misc.hpp"
 
 namespace casadi {
@@ -132,18 +134,37 @@ void XmlNode::read(const std::string& str, casadi_int* val) {
   buffer >> *val;
 }
 
+// A value of XML Schema's xs:double, which FMI uses for floating-point attributes: a number, or
+// INF, +INF, -INF or NaN, which a stream does not read. False if str is none of these.
+static bool read_xs_double(const std::string& str, double* val) {
+  if (str == "INF" || str == "+INF") {
+    *val = std::numeric_limits<double>::infinity();
+  } else if (str == "-INF") {
+    *val = -std::numeric_limits<double>::infinity();
+  } else if (str == "NaN") {
+    *val = std::numeric_limits<double>::quiet_NaN();
+  } else {
+    std::istringstream buffer(str);
+    buffer >> *val;
+    return !buffer.fail();
+  }
+  return true;
+}
+
 void XmlNode::read(const std::string& str, double* val) {
   std::istringstream buffer(str);
-  buffer >> *val;
+  std::string s;
+  buffer >> s;
+  read_xs_double(s, val);
 }
 
 void XmlNode::read(const std::string& str, std::vector<double>* val) {
   val->clear();
   std::istringstream buffer(str);
-  while (true) {
+  std::string s;
+  while (buffer >> s) {
     double v;
-    buffer >> v;
-    if (buffer.fail()) break;
+    if (!read_xs_double(s, &v)) break;
     val->push_back(v);
   }
 }

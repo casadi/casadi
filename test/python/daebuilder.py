@@ -193,6 +193,48 @@ class Daebuildertests(casadiTestCase):
         self.assertEqual(dae.start("p"), [1.5])
         if dae.has("m"): self.assertEqual(dae.start("m"), [1, 2])
 
+  def test_fmi_infinite_values(self):
+    # INF, -INF and NaN as XML Schema (xs:double) spells them, without an FMU binary
+    import tempfile
+    md3 = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="inf" instantiationToken="{0}">
+  <ModelExchange modelIdentifier="inf"/>
+  <ModelVariables>
+    <Float64 name="d" valueReference="1" causality="parameter" variability="tunable" start="INF"/>
+    <Float64 name="x" valueReference="2" causality="local" variability="continuous" start="1.5" min="-INF" max="+INF"/>
+    <Float64 name="v" valueReference="3" causality="parameter" variability="tunable" start="1.5 -INF NaN INF">
+      <Dimension start="4"/>
+    </Float64>
+  </ModelVariables>
+  <ModelStructure/>
+</fmiModelDescription>
+"""
+    md2 = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="2.0" modelName="inf" guid="{0}" numberOfEventIndicators="0">
+  <ModelExchange modelIdentifier="inf"/>
+  <ModelVariables>
+    <ScalarVariable name="d" valueReference="1" causality="parameter" variability="tunable"><Real start="INF"/></ScalarVariable>
+    <ScalarVariable name="x" valueReference="2" causality="local" variability="continuous"><Real start="1.5" min="-INF" max="+INF"/></ScalarVariable>
+  </ModelVariables>
+  <ModelStructure/>
+</fmiModelDescription>
+"""
+    for md in [md3, md2]:
+      with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+        dae = ca.DaeBuilder("inf", folder)
+        self.assertEqual(dae.start("d"), [ca.inf])
+        self.assertEqual(dae.start("x"), [1.5])
+        self.assertEqual(dae.min("x"), -ca.inf)
+        self.assertEqual(dae.max("x"), ca.inf)
+        if dae.has("v"):
+          v = dae.start("v")
+          self.assertEqual(len(v), 4)
+          self.assertEqual(v[0], 1.5)
+          self.assertEqual(v[1], -ca.inf)
+          self.assertTrue(v[2] != v[2])  # NaN
+          self.assertEqual(v[3], ca.inf)
+
   @memory_heavy() # FMU has a memleak
   def test_cstr(self):
     fmu_file = "../data/cstr.fmu"
