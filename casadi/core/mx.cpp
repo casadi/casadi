@@ -2512,6 +2512,133 @@ namespace casadi {
     return performed_folding;
   }
 
+  // Pattern sp without the nonzeros that are definitely zero according to activity a
+  static Sparsity active_pattern(const Sparsity& sp, const bvec_t* a) {
+    casadi_int nnz = sp.nnz();
+    if (std::find(a, a+nnz, 0)==a+nnz) return sp;
+    std::vector<casadi_int> row = sp.get_row(), col = sp.get_col(), r, c;
+    for (casadi_int k=0; k<nnz; ++k) {
+      if (a[k]) {
+        r.push_back(row[k]);
+        c.push_back(col[k]);
+      }
+    }
+    return Sparsity::triplet(sp.size1(), sp.size2(), r, c);
+  }
+
+  bool MX::simplify_structural_zeros(std::vector<MX>& arg,
+                              std::vector<MX>& res,
+                              const Dict& opts) {
+    Dict temp_opts = {{"live_variables", false},
+                      {"max_io", 0},
+                      {"cse", false},
+                      {"allow_free", true}};
+    Function f("temp", arg, res, temp_opts);
+    MXFunction *ff = f.get<MXFunction>();
+    const std::vector<casadi_int>& workloc_ = ff->workloc_;
+    const auto& algorithm_ = ff->algorithm_;
+
+    // Activity: work vector and temporaries to hold pointers to operation input and outputs
+    const bvec_t nz = ~static_cast<bvec_t>(0);
+    std::vector<bvec_t> a_vec(f.sz_w());
+    bvec_t* a = get_ptr(a_vec);
+    std::vector<casadi_int> iw(f.sz_iw());
+    std::vector<const bvec_t*> arg_a(f.sz_arg());
+    std::vector<bvec_t*> res_a(f.sz_res());
+
+    // Symbolic work, without the nonzeros that are definitely zero
+    std::vector<MX> swork(workloc_.size()-1);
+
+    // Split up inputs analogous to symbolic primitives
+    std::vector<std::vector<MX> > arg_split(arg.size());
+    for (casadi_int i=0; i<arg.size(); ++i) arg_split[i] = arg[i].split_primitives(arg[i]);
+
+    // Allocate storage for split outputs
+    std::vector<std::vector<MX> > res_split(res.size());
+    for (casadi_int i=0; i<res.size(); ++i) res_split[i].resize(res[i].n_primitives());
+
+    std::vector<MX> arg1, res1;
+    std::vector<Sparsity> sp_in;
+
+    bool changed = false;
+
+    // Loop over computational nodes in forward order
+    for (auto it=algorithm_.begin(); it!=algorithm_.end(); ++it) {
+      if (it->op == OP_INPUT) {
+        swork[it->res.front()] = project(arg_split.at(it->data->ind()).at(it->data->segment()),
+                                          it->data.sparsity(), true);
+        std::fill_n(a + workloc_[it->res.front()], it->data.nnz(), nz);
+      } else if (it->op==OP_OUTPUT) {
+        // Collect the results
+        res_split.at(it->data->ind()).at(it->data->segment()) =
+          project(swork[it->arg.front()], it->data->dep().sparsity());
+      } else if (it->op==OP_PARAMETER) {
+        // Fetch parameter
+        swork[it->res.front()] = it->data;
+        std::fill_n(a + workloc_[it->res.front()], it->data.nnz(), nz);
+      } else {
+        // Point pointers to the data corresponding to the element
+        for (casadi_int i=0; i<it->arg.size(); ++i)
+          arg_a[i] = it->arg[i]>=0 ? a+workloc_[it->arg[i]] : nullptr;
+        for (casadi_int i=0; i<it->res.size(); ++i)
+          res_a[i] = it->res[i]>=0 ? a+workloc_[it->res[i]] : nullptr;
+
+        // Arguments of the operation
+        arg1.resize(it->arg.size());
+        for (casadi_int i=0; i<arg1.size(); ++i) {
+          casadi_int el = it->arg[i];
+          arg1[i] = el<0 ? MX(it->data->dep(i).size()) : swork[el];
+        }
+        res1.resize(it->res.size());
+
+        // A call with definitely zero arguments gets a callee without them
+        Function g;
+        if (it->op==OP_CALL) {
+          sp_in.resize(arg1.size());
+          bool any_zero = false;
+          for (casadi_int i=0; i<arg1.size(); ++i) {
+            const Sparsity& sp = it->data->dep(i).sparsity();
+            sp_in[i] = it->arg[i]>=0 ? active_pattern(sp, arg_a[i]) : sp;
+            if (sp_in[i].nnz()<sp.nnz()) any_zero = true;
+          }
+          if (any_zero) g = it->data->which_function()->sparsify_in(sp_in);
+        }
+
+        // Perform the operation
+        if (g.is_null()) {
+          for (casadi_int i=0; i<arg1.size(); ++i) {
+            arg1[i] = project(arg1[i], it->data->dep(i).sparsity());
+          }
+          it->data->eval_mx(arg1, res1);
+        } else {
+          for (casadi_int i=0; i<arg1.size(); ++i) arg1[i] = project(arg1[i], sp_in[i]);
+          res1 = g(arg1);
+          changed = true;
+        }
+
+        // Propagate activity
+        if (it->data->eval_activity(get_ptr(arg_a), get_ptr(res_a), get_ptr(iw), a)) {
+          casadi_error("eval_activity failed");
+        }
+
+        // Get the result, without the nonzeros that are definitely zero
+        for (casadi_int i=0; i<res1.size(); ++i) {
+          casadi_int el = it->res[i]; // index of the output
+          if (el>=0) {
+            Sparsity sp = active_pattern(it->data->sparsity(i), res_a[i]);
+            if (sp.nnz()<it->data->sparsity(i).nnz()) changed = true;
+            swork[el] = project(res1[i], sp);
+          }
+        }
+      }
+    }
+
+    // Join split outputs
+    for (casadi_int i=0; i<res.size(); ++i) res[i] = res[i].join_primitives(res_split[i]);
+
+    return changed;
+  }
+
   bool MX::simplify_ref_count(std::vector<MX>& arg,
                               std::vector<MX>& res,
                               const Dict& opts) {

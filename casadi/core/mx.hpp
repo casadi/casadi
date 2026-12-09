@@ -4277,6 +4277,11 @@ namespace casadi {
                                    std::vector<MX>& res,
                                    const Dict& opts = Dict());
 
+    // Simplification that makes definitely zero nonzeros structural
+    static bool simplify_structural_zeros(std::vector<MX>& arg,
+                                   std::vector<MX>& res,
+                                   const Dict& opts = Dict());
+
     // Simplification with constant folding
     static bool simplify_const_folding(std::vector<MX>& arg,
                                    std::vector<MX>& res,

@@ -315,6 +315,37 @@ class MXtests(casadiTestCase):
     self.assertEqual(g.n_instructions(), 2)
     self.checkfunction_light(f, g, inputs=[ca.DM(x.sparsity(), [1, 4])])
 
+  def test_structural_zeros(self):
+    # issue #4533: a derivative call with dense seeds makes constant entries depend on x
+    passes = [["simplify", "structural_zeros"]]
+    x = ca.MX.sym("x", 2)
+    X = ca.MX.sym("X", 2, 3)
+    for sym in [ca.SX.sym, ca.MX.sym]:
+      v = sym("v", 2)
+      F = ca.Function("F", [v], [ca.sin(v[0]) + v[1]])
+      # Called from an SX function
+      G = ca.Function("G", [v], [2*F(v)], {"never_inline": True})
+      vs = ca.SX.sym("vs", 2)
+      H = ca.Function("H", [vs], [G(vs)+1])
+      for opts in [{}, {"allow_reverse": False}, {"allow_forward": False}]:
+        for arg, e, ref in [(x, F(x), [True, False]), (x, H(x), [True, False]),
+                            (X, F.map(3)(X), [True, False]*3)]:
+          J = ca.jacobian(e, arg, opts)
+          f = ca.Function("f", [arg], [J])
+          ft = f.transform(passes)
+          self.assertEqual(ca.which_depends(ft(arg), arg, 1, True), ref)
+          self.assertEqual(ft.jac_sparsity(0, 0).nnz(), sum(ref))
+          self.checkfunction_light(f, ft, inputs=[ca.DM.rand(arg.sparsity())])
+      # Map instances that receive different zeros
+      s = sym("s")
+      M = ca.Function("M", [v, s], [ca.sin(v[0])*s]).map(2)
+      Y = ca.MX.sym("Y", 2, 2)
+      f = ca.Function("f", [Y], [M(Y, ca.MX(ca.DM([[1, 0]])))])
+      ft = f.transform(passes)
+      self.assertEqual(ca.which_depends(f(Y), Y, 1, False), [True, False, True, False])
+      self.assertEqual(ca.which_depends(ft(Y), Y, 1, False), [True, False, False, False])
+      self.checkfunction_light(f, ft, inputs=[ca.DM.rand(2, 2)])
+
   def test_which_depends_empty(self):
     for X in [ca.SX,ca.MX]:
       x=X.sym("x")

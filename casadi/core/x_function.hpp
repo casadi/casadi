@@ -160,6 +160,9 @@ namespace casadi {
     Function slice(const std::string& name, const std::vector<casadi_int>& order_in,
                    const std::vector<casadi_int>& order_out, const Dict& opts) const override;
 
+    /// Same function, with the nonzeros missing from sp_in dropped from the inputs
+    Function sparsify_in(const std::vector<Sparsity>& sp_in) const override;
+
     /** \brief Apply an ordered list of simplify passes
 
         \identifier{2io} */
@@ -1077,6 +1080,8 @@ namespace casadi {
           MatType::simplify_ref_count(new_in, new_out);
         } else if (task=="const_folding") {
           MatType::simplify_const_folding(new_in, new_out);
+        } else if (task=="structural_zeros") {
+          MatType::simplify_structural_zeros(new_in, new_out);
         } else {
           casadi_error("No such simplify task: '" + task + "'.\n");
         }
@@ -1087,6 +1092,41 @@ namespace casadi {
         prev_nodes = nodes;
       }
     }
+  }
+
+  template<typename DerivedType, typename MatType, typename NodeType>
+  Function XFunction<DerivedType, MatType, NodeType>
+  ::sparsify_in(const std::vector<Sparsity>& sp_in) const {
+    // Unique name
+    std::size_t h = 0;
+    for (auto&& sp : sp_in) hash_combine(h, sp.hash());
+    std::string suffix = "_sz" + str(h);
+    Function ret;
+    if (incache(name_ + suffix, ret, suffix)) {
+      // Guard against hash collisions
+      bool match = true;
+      for (casadi_int i=0; i<n_in_; ++i) match = match && ret.sparsity_in(i)==sp_in[i];
+      if (match) return ret;
+    }
+
+    // Symbolic inputs without the dropped nonzeros
+    std::vector<MatType> arg(n_in_), arg_full(n_in_);
+    for (casadi_int i=0; i<n_in_; ++i) {
+      arg[i] = MatType::sym(name_in_[i], sp_in[i]);
+      arg_full[i] = project(arg[i], sparsity_in(i));
+    }
+
+    // Evaluate symbolically, same outputs
+    std::vector<MatType> res = MatType::substitute(out_, in_, arg_full);
+    for (casadi_int i=0; i<n_out_; ++i) res[i] = project(res[i], sparsity_out(i));
+
+    // Zeros that reach calls further down
+    apply_simplify_passes({{"structural_zeros", 1}}, arg, res);
+
+    Dict opts = {{"allow_free", true}, {"allow_duplicate_io_names", true}};
+    ret = Function(name_ + suffix, arg, res, name_in_, name_out_, opts);
+    tocache_if_missing(ret, suffix);
+    return ret;
   }
 
   template<typename DerivedType, typename MatType, typename NodeType>
