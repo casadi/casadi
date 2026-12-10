@@ -35,7 +35,7 @@
       6
     ],
     "ConoptInterface": [
-      1
+      2
     ],
     "CplexInterface": [
       1
@@ -310,6 +310,11 @@
         4,
         5,
         6
+      ]
+    },
+    "ConoptInterface": {
+      "ConoptInterface::subset_eval": [
+        2
       ]
     },
     "CvodesInterface": {
@@ -931,7 +936,8 @@
       6
     ],
     "ConoptInterface": [
-      1
+      1,
+      2
     ],
     "CplexInterface": [
       1
@@ -2501,9 +2507,10 @@
           "op": "call"
         },
         {
+          "minimum": 1,
           "name": "ConoptInterface",
           "op": "version",
-          "value": 1
+          "value": 2
         },
         {
           "name": "ConoptInterface::exact_hessian",
@@ -2544,6 +2551,27 @@
           "name": "ConoptInterface::debug",
           "op": "field",
           "type": "bool"
+        },
+        {
+          "body": [
+            {
+              "name": "ConoptInterface::subset_eval",
+              "op": "field",
+              "type": "bool"
+            }
+          ],
+          "condition": [
+            "greater_equal",
+            [
+              "version",
+              "ConoptInterface"
+            ],
+            [
+              "literal",
+              2
+            ]
+          ],
+          "op": "if"
         }
       ],
       "Constant<Value>::serialize_body": [
