@@ -97,6 +97,79 @@ class Daebuildertests(casadiTestCase):
     self.assertEqual(dae.aliases("y"), [])
 
   @memory_heavy() # FMU has a memleak
+  def test_fmi3_missing_dependencies(self):
+    # A ModelStructure element without the 'dependencies' attribute depends on all knowns: time,
+    # states, inputs and parameters. With an empty attribute, on none.
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="missing" instantiationToken="{0}">
+  <ModelExchange modelIdentifier="missing"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="u" valueReference="3" causality="input" variability="continuous" start="0"/>
+    <Float64 name="p" valueReference="4" causality="parameter" variability="tunable" start="2"/>
+    <Float64 name="y1" valueReference="5" causality="output" variability="continuous"/>
+    <Float64 name="y2" valueReference="6" causality="output" variability="continuous"/>
+    <Float64 name="y3" valueReference="7" causality="output" variability="continuous"/>
+  </ModelVariables>
+  <ModelStructure>
+    <Output valueReference="5"/>
+    <Output valueReference="6" dependencies=""/>
+    <Output valueReference="7" dependencies="3" dependenciesKind="dependent"/>
+    <ContinuousStateDerivative valueReference="2"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    with tempfile.TemporaryDirectory() as folder:
+      with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+      dae = ca.DaeBuilder("missing", folder)
+      knowns = ["time", "x", "u", "p"]
+      # Missing: all knowns, also for an element that comes before the state derivatives
+      self.assertEqual(dae.jac_sparsity(["y1"], knowns).nnz(), 4)
+      self.assertEqual(dae.jac_sparsity(["der(x)"], knowns).nnz(), 4)
+      # Empty: none
+      self.assertEqual(dae.jac_sparsity(["y2"], knowns).nnz(), 0)
+      # Given: those listed
+      sp = dae.jac_sparsity(["y3"], knowns)
+      self.assertEqual((sp.nnz(), sp.get_col()), (1, [2]))
+
+  def test_fmi3_unlisted_unknown_detect_quad(self):
+    # A local variable without a ModelStructure element may depend on every known: with it, no
+    # state is taken for a quadrature
+    import tempfile
+    md = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="unlisted" instantiationToken="{{0}}">
+  <ModelExchange modelIdentifier="unlisted"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x" valueReference="1" causality="local" variability="continuous" initial="exact" start="1"/>
+    <Float64 name="der(x)" valueReference="2" causality="local" variability="continuous" derivative="1"/>
+    <Float64 name="q" valueReference="3" causality="local" variability="continuous" initial="exact" start="0"/>
+    <Float64 name="der(q)" valueReference="4" causality="local" variability="continuous" derivative="3"/>
+    <Float64 name="u" valueReference="5" causality="input" variability="continuous" start="0"/>{local}
+  </ModelVariables>
+  <ModelStructure>
+    <ContinuousStateDerivative valueReference="2" dependencies="1"/>
+    <ContinuousStateDerivative valueReference="4" dependencies="5"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    local = """
+    <Float64 name="w" valueReference="6" causality="local" variability="continuous"/>"""
+    for with_local in [False, True]:
+      with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "modelDescription.xml"), "w") as f:
+          f.write(md.format(local=local if with_local else ""))
+        dae = ca.DaeBuilder("unlisted", folder, {"detect_quad": True})
+        if with_local:
+          self.assertEqual((dae.x(), dae.q()), (["x", "q"], []))
+          self.assertEqual(dae.jac_sparsity(["w"], ["time", "x", "q", "u"]).nnz(), 4)
+        else:
+          # No right-hand side depends on q
+          self.assertEqual((dae.x(), dae.q()), (["x"], ["q"]))
+
   def test_fmu_export_compile_pack_roundtrip(self):
     # Roundtrip the three packaging steps: export_fmu -> compile_fmu -> pack_fmu, then
     # load the produced .fmu back and check it evaluates like the symbolic model.
