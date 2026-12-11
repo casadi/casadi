@@ -715,6 +715,25 @@ protected:
   // Read symbolic initial equations
   void import_initial_equations(const XmlNode& eqs);
 
+  /// What an output of an ONNX graph of the model equations is
+  enum class OnnxRole {RESIDUAL, INITIAL_RESIDUAL, START, MIN, MAX, NOMINAL, IGNORED};
+
+  /** Binding of an ONNX graph by the names of its inputs and outputs, the legacy form
+      org.lacemodelica.ls-onnx-serialization: an input is the variable of that name; eq[k] and
+      init_eq[k] are residuals; start[N], min[N] and max[N] belong to the variable of input N.
+      in_var: the variable of each input; out_role, out_var: role and variable of each output */
+  void onnx_binding_from_names(const Function& oracle, std::vector<size_t>& in_var,
+    std::vector<OnnxRole>& out_role, std::vector<size_t>& out_var) const;
+
+  /** Binding of an ONNX graph by the manifest of com.yacoda.fmi-ls-onnx: its Inputs and Outputs
+      elements name each input and output of the graph, with the value reference of its variable */
+  void onnx_binding_from_manifest(const XmlNode& manifest, const Function& oracle,
+    std::vector<size_t>& in_var, std::vector<OnnxRole>& out_role,
+    std::vector<size_t>& out_var) const;
+
+  /// Variable with a value reference named by an element of the manifest
+  size_t onnx_manifest_variable(const XmlNode& e, const std::string& att) const;
+
   /// Problem structure has changed: Clear cache
   void clear_cache() const;
 
