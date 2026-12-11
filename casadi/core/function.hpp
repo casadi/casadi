@@ -1429,6 +1429,7 @@ namespace casadi {
     Sparsity jac_sparsity(casadi_int oind, casadi_int iind, bool compact = false) const;
 
     /** \brief Get the sparsity pattern of the entries of input \p iind
+
         that may make output \p oind jump (discontinuously)
 
         Same layout as jac_sparsity. False positives are possible, false negatives not.
