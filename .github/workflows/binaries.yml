@@ -677,6 +677,8 @@ jobs:
       - uses: actions/download-artifact@v8.0.1
         with:
           name: ${{ matrix.artifact }}
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
       - run: unzip -q ${{ matrix.artifact }}.zip -d casadi
       - name: C# tests
         run: CASADI_DOTNET_TEST_TRACE=1 CASADI_DOTNET_TEST_OUT=$RUNNER_TEMP/cstest test/dotnet/run.sh casadi
@@ -800,6 +802,8 @@ jobs:
       - uses: actions/download-artifact@v8.0.1
         with:
           name: ${{ matrix.artifact }}
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
       - run: unzip -q ${{ matrix.artifact }}.zip -d casadi
       - name: JUnit tests
         run: JUNIT_DETAILS=testfeed CASADI_JAVA_TEST_OUT=$RUNNER_TEMP/jt test/java/run.sh casadi
@@ -1013,6 +1017,8 @@ jobs:
       - uses: actions/download-artifact@v8.0.1
         with:
           name: ${{ matrix.artifact }}
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
       - run: unzip -q ${{ matrix.artifact }}.zip -d casadi
       - name: Crate tests and examples against the unpacked zip
         run: test/rust/check.sh casadi
