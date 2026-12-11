@@ -290,6 +290,8 @@ jobs:
       - uses: actions/download-artifact@v8.0.1
         with:
           name: casadi-wasm
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
       - name: Stage the built module where the JS tests expect it
         run: |
           unzip -q casadi-wasm-v${{ needs.version.outputs.casadi }}.zip
@@ -2434,6 +2436,9 @@ jobs:
         with:
           name: casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ (matrix.py2 == '313' || matrix.py2 == '314' || matrix.py2 == '315') && '311' || matrix.py2 }}
       - run: ls
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
+        shell: bash
       - name: Unpack source
         run: unzip casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ (matrix.py2 == '313' || matrix.py2 == '314' || matrix.py2 == '315') && '311' || matrix.py2 }}.zip -d casadi
       - uses: ./.github/actions/verify-windows-signatures
@@ -2563,6 +2568,9 @@ jobs:
         with:
           name: casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ matrix.py2 == '312' && '311' || matrix.py2 }}
       - run: ls
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
+        shell: bash
       - name: Unpack source
         run: unzip casadi-${{env.os}}${{env.suffix}}${{ matrix.manylinux_target != '' && format('-{0}', matrix.manylinux_target) || '' }}-py${{ matrix.py2 == '312' && '311' || matrix.py2 }}.zip -d casadi
       - uses: casadi/commercial_solvers@master
