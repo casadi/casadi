@@ -9,5 +9,5 @@ runs:
     - shell: bash
       run: |
         du -sh build
-        sudo find build/external_projects/src \( -name .git -prune -exec rm -rf {} + \) -o \( -type f \( -name '*.o' -o -name '*.obj' \) -delete \)
+        sudo find build/external_projects/src \( -name .git -prune -exec rm -rf {} + \) -o \( -type f \( -name '*.o' -o -name '*.obj' \) -exec rm -f {} + \)
         du -sh build

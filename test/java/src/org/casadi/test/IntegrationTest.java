@@ -2301,7 +2301,7 @@ public class IntegrationTest extends CasadiTestCase {
         Map<String, MX> r = F.call(mxd("x0", sl(v, 0, 2), "z0", v.get(1), "p", v.get(2)));
         MX obj = ca.sum1(ca.sum2(ca.times(wts, r.get("xf")))).plus(ca.sumsqr(r.get("qf")));
         Function G = new Function("G", List.of(v), List.of(ca.jtimes(obj, v, MX.ones(1, 1), true),
-            ca.jtimes(obj, v, MX.eye(3)).T(), (MX) ca.hessian(obj, v).get(0)));
+            ca.jtimes(obj, v, MX.eye(3)).T(), ca.hessian(obj, v).get(0)));
         DM v0 = dm(2, 0.3, 0.8);
         List<DM> Go = G.call(List.of(v0));
         chk(Go.get(0), Go.get(1), 9, E.name);

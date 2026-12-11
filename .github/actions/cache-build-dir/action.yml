@@ -16,15 +16,21 @@ runs:
         key: ${{ inputs.key }}
         path: |
           build
-          .cache_head
+          .cache_tree
     - shell: bash
       run: |
-        if [ -f .cache_head ] && git cat-file -e "$(cat .cache_head)^{commit}" 2>/dev/null; then
-          git diff --name-only "$(cat .cache_head)" HEAD | while read -r f; do
+        export LC_ALL=C
+        # Caches saved before the manifest existed
+        if [ ! -f .cache_tree ] && [ -f .cache_head ]; then
+          git ls-tree -r "$(cat .cache_head)" 2>/dev/null | sort > .cache_tree || rm -f .cache_tree
+        fi
+        git ls-tree -r HEAD | sort > .cache_tree.new
+        if [ -f .cache_tree ]; then
+          comm -13 .cache_tree .cache_tree.new | cut -f2- | while read -r f; do
             if [ -f "$f" ]; then touch "$f"; fi
           done
         elif [ -d build ]; then
-          echo "Cached build of unknown commit: starting from scratch"
+          echo "Cached build without manifest: starting from scratch"
           sudo rm -rf build
         fi
-        git rev-parse HEAD > .cache_head
+        mv .cache_tree.new .cache_tree

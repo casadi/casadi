@@ -716,8 +716,8 @@ public class MX2Test extends CasadiTestCase {
   public void test_exprjac() {
     List<UnaryOperator<MX>> funmx = List.of(x -> x.get(0).times(x.get(1)), x -> x.get(0).times(ca.sin(x.get(1))));
     List<UnaryOperator<SX>> funsx = List.of(x -> x.get(0).times(x.get(1)), x -> x.get(0).times(ca.sin(x.get(1))));
-    List<java.util.function.BinaryOperator<MX>> opmx = List.of(ca::gradient, ca::jacobian, (f, x) -> (MX) ca.hessian(f, x).get(0));
-    List<java.util.function.BinaryOperator<SX>> opsx = List.of(ca::gradient, ca::jacobian, (f, x) -> (SX) ca.hessian(f, x).get(0));
+    List<java.util.function.BinaryOperator<MX>> opmx = List.of(ca::gradient, ca::jacobian, (f, x) -> ca.hessian(f, x).get(0));
+    List<java.util.function.BinaryOperator<SX>> opsx = List.of(ca::gradient, ca::jacobian, (f, x) -> ca.hessian(f, x).get(0));
     for (int k = 0; k < 2; k++) {
       for (int o = 0; o < 3; o++) {
         MX x = MX.sym("x", 2);
@@ -2793,9 +2793,9 @@ public class MX2Test extends CasadiTestCase {
     MX J_v_u = ca.solve(new MX(DM.eye(vdefc.size1())).minus(ca.jacobian(vdefc, vc)), ca.jacobian(vdefc, u));
     MX J = ca.jacobian(vexprc, u).plus(ca.mtimes(ca.jacobian(vexprc, vc), J_v_u));
 
-    vexpr = (List<MX>) res.get(0);
-    v = (List<MX>) res.get(1);
-    vdef = (List<MX>) res.get(2);
+    vexpr = res.get(0);
+    v = res.get(1);
+    vdef = res.get(2);
 
     J = ((List<MX>) ca.substitute_inplace(v, vdef, List.of(J)).get(1)).get(0);
 

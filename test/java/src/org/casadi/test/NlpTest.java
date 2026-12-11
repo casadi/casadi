@@ -1875,7 +1875,7 @@ public class NlpTest extends CasadiTestCase {
     F = ca.sin(x.minus(vc(0.22, 0.72, 0.2))).minus(vc(0.1, 0.5, 0.99));
     J = ca.jacobian(F, x);
     f = ca.times(0.5, ca.dot(F, F));
-    Function Hf = new Function("H", List.of(x), List.of((SX) ca.hessian(f, x).get(0)));
+    Function Hf = new Function("H", List.of(x), List.of(ca.hessian(f, x).get(0)));
     DM H = (DM) Hf.invoke(0);
     double[] eig = eigh(H.full())[0][0];
     assertTrue(Arrays.stream(eig).anyMatch(e -> e < 0));
@@ -1906,7 +1906,7 @@ public class NlpTest extends CasadiTestCase {
     F = ca.sin(x.minus(vc(0.22, 0.72, 0.2))).minus(vc(0.1, 0.5, 0.99));
     J = ca.jacobian(F, x);
     f = ca.times(0.5, ca.dot(F, F));
-    Function Hf = new Function("H", List.of(x), List.of((SX) ca.hessian(f, x).get(0)));
+    Function Hf = new Function("H", List.of(x), List.of(ca.hessian(f, x).get(0)));
     DM H = (DM) Hf.invoke(0);
     double[] eig = eigh(H.full())[0][0];
     assertTrue(Arrays.stream(eig).anyMatch(e -> e < 0));

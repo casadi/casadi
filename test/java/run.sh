@@ -14,7 +14,7 @@ CACHE=$(nat "${CASADI_JAVA_TEST_CACHE:-$HOME/.cache/casadi-java-test}")
 JUNIT=$CACHE/junit-platform-console-standalone-$V.jar
 if [ ! -f "$JUNIT" ]; then
   mkdir -p "$CACHE"
-  curl -fsSL --retry 5 --retry-all-errors -o "$JUNIT.part" https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/$V/junit-platform-console-standalone-$V.jar
+  curl -fsSL --retry 5 --retry-all-errors -o "$JUNIT.part" https://github.com/casadi/artifacts/releases/download/evergreen/junit-platform-console-standalone-$V.jar
   echo "$SHA1  $JUNIT.part" | sha1sum -c - >/dev/null
   mv "$JUNIT.part" "$JUNIT"
 fi

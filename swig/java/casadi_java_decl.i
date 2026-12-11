@@ -134,6 +134,7 @@
   public static SX veccat(SX... x) { return veccat(java.util.Arrays.asList(x)); }
   public static MX veccat(MX... x) { return veccat(java.util.Arrays.asList(x)); }
   // Varargs over a type variable, e.g. M extends Matrix<M>
+  // The elements are copied: passing the array on makes javac warn of heap pollution
   @SafeVarargs
   public static <T extends SparsityInterfaceCommon> T vertcat(T... x) { return vertcat(java.util.Arrays.asList(x)); }
   @SafeVarargs

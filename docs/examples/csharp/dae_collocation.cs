@@ -51,7 +51,6 @@ public static class dae_collocation {
     int nk = 50;
     int ndstate = 6;
     int nastate = 1;
-    int ninput = 1;
 
     // Degree of interpolating polynomial
     int deg = 4;

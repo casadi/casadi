@@ -397,7 +397,7 @@ public class SparsityTest extends CasadiTestCase {
       Sparsity sp = Sparsity.banded(4129, 1);
       MX x = MX.sym("x", sp.size1());
       MX H = ca.bilin(MX.ones(sp), x, x);
-      Sparsity sp2 = ((MX) ca.hessian(H, x).get(0)).sparsity();
+      Sparsity sp2 = (ca.hessian(H, x).get(0)).sparsity();
       assertTrue(sp.is_equal(sp2));
     } finally {
       GlobalOptions.setHierarchicalSparsity(true);

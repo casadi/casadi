@@ -1884,6 +1884,9 @@ jobs:
         with:
           name: casadi-${{env.os}}${{env.suffix}}-matlab${{matrix.matlab}}
       - run: ls
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
+        shell: bash
       - name: Unpack source
         run: unzip casadi-${{env.os}}${{env.suffix}}-matlab${{matrix.matlab}}.zip -d casadi
       - uses: ./.github/actions/verify-windows-signatures
@@ -1961,6 +1964,9 @@ jobs:
         with:
           name: casadi-${{env.os}}${{env.suffix}}-octave${{matrix.version}}
       - run: ls
+      - run: command -v unzip >/dev/null || choco install unzip -y --no-progress
+        if: contains(matrix.image, 'windows')
+        shell: bash
       - name: Unpack source
         run: unzip casadi-${{env.os}}${{env.suffix}}-octave${{matrix.version}}.zip -d casadi
       - uses: ./.github/actions/verify-windows-signatures

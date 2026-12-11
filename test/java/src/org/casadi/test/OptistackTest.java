@@ -256,7 +256,7 @@ public class OptistackTest extends CasadiTestCase {
     checkarray(sol.value(jac_g), sol.value((MX) ((List<?>) solver.get_function("nlp_jac_g").invoke(opti.x(), opti.p())).get(1)));
     MX grad_f = ca.gradient(opti.f(), opti.x());
     checkarray(sol.value(grad_f), sol.value((MX) ((List<?>) solver.get_function("nlp_grad_f").invoke(opti.x(), opti.p())).get(1)));
-    DM hess_lag = sol.value((MX) ca.hessian(opti.f().plus(ca.dot(opti.lam_g(), opti.g())), opti.x()).get(0));
+    DM hess_lag = sol.value(ca.hessian(opti.f().plus(ca.dot(opti.lam_g(), opti.g())), opti.x()).get(0));
     MX h = (MX) solver.get_function("nlp_hess_l").invoke(opti.x(), opti.p(), 1, opti.lam_g());
     checkarray(sol.value(hess_lag), sol.value(ca.tril2symm(h.T())));
   }

@@ -2198,8 +2198,15 @@ namespace casadi {
       break;
     case AUX_BLAZING_COMMON:
       add_auxiliary(AUX_LOW);
+      // simde's NaN constants make clang warn under -ffast-math
+      this->includes << "#if defined(__clang__)\n"
+                        "#pragma clang diagnostic push\n"
+                        "#pragma clang diagnostic ignored \"-Wunknown-warning-option\"\n"
+                        "#pragma clang diagnostic ignored \"-Wnan-infinity-disabled\"\n"
+                        "#endif\n";
       add_include("simde/x86/avx2.h");
       add_include("simde/x86/fma.h");
+      this->includes << "#if defined(__clang__)\n#pragma clang diagnostic pop\n#endif\n";
       this->auxiliaries << sanitize_source(casadi_blazing_common_str, inst);
       break;
     case AUX_BLAZING_1D_BOOR_EVAL:

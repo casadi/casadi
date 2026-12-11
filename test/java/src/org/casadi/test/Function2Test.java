@@ -3029,7 +3029,7 @@ public class Function2Test extends CasadiTestCase {
           for (long i = 0; i < df.n_in(); i++) assertTrue(restored.sparsity_in(i).is_equal(df.sparsity_in(i)));
         }
         MX result = f.call(List.of(x, p)).get(0);
-        Function D = new Function("D", List.of(x, p), List.of(ca.jacobian(result, x), (MX) ca.hessian(result, x).get(0), ca.jacobian(result, p)));
+        Function D = new Function("D", List.of(x, p), List.of(ca.jacobian(result, x), ca.hessian(result, x).get(0), ca.jacobian(result, p)));
         Function restored = Function.deserialize(D.serialize());
         List<DM> got = restored.call(values), expected = D.call(values);
         for (int i = 0; i < got.size(); i++) checkarray(got.get(i), expected.get(i), 1e-12, "");
@@ -3223,7 +3223,7 @@ public class Function2Test extends CasadiTestCase {
     MX x = MX.sym("x", 2);
     MX lam = MX.sym("lam", 2), sig = MX.sym("sig");
     MX L = sig.times(ca.sumsqr(x.minus(2.0))).plus(ca.dot(lam, ca.no_hess(foo.call(List.of(x.power(2.0))).get(0))));
-    MX H = (MX) ca.hessian(L, x).get(0);
+    MX H = ca.hessian(L, x).get(0);
     Function Hf = new Function("H", List.of(x, lam, sig), List.of(H));
     assertEquals(0, Hf.get_function().size());
     assertEquals(2, H.nnz());

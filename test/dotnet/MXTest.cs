@@ -1662,7 +1662,9 @@ public class MXTest : CasadiTestCase {
       s(false, true, (x, y, z, X, Y) => ca.cosh(x * 0), (x, y, z, X, Y) => x * 0 + 1),
       s(false, true, (x, y, z, X, Y) => x / 0.5, (x, y, z, X, Y) => 2 * x),
       s(false, true, (x, y, z, X, Y) => x + x, (x, y, z, X, Y) => 2 * x),
+#pragma warning disable CS1718 // x < x is the point: it folds to 0
       s(false, true, (x, y, z, X, Y) => x < x, (x, y, z, X, Y) => "0"),
+#pragma warning restore CS1718
       s(false, true, (x, y, z, X, Y) => 2 * x + x, (x, y, z, X, Y) => 3 * x),
       s(false, true, (x, y, z, X, Y) => x + 2 * x, (x, y, z, X, Y) => 3 * x),
       s(false, isMX, (x, y, z, X, Y) => 2 * x - x, (x, y, z, X, Y) => x),

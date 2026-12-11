@@ -60,7 +60,6 @@ public static class lqr_control {
     // System dimensions
     int ns = 3;  // number of states
     int nu = 2;  // number of controls
-    int ny = 2;  // number of outputs
     int N = 21;  // number of control intervals
     double te = 10; // end time [s]
 

@@ -43,7 +43,7 @@ public class ControlTest extends CasadiTestCase {
       while (Math.abs(eig) <= minimal) eig = random.nextDouble() * r * 2 - r;
       A_.set(i, i, new DM(eig));
     }
-    DM Q = (DM) ca.qr(uniform(n, n)).get(0);
+    DM Q = ca.qr(uniform(n, n)).get(0);
     return ca.mtimes(List.of(Q, A_, Q.T()));
   }
 

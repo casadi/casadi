@@ -1532,7 +1532,7 @@ public class SXTest extends CasadiTestCase {
 
       SX z2 = base.minus(p.times(y)).plus(ca.times(7.0, x)).plus(ca.times(6.0, y)).plus(7);
       ABc = ca.quadratic_coeff(z2, xy);
-      SX A = (SX) ABc.get(0), b = (SX) ABc.get(1), c = (SX) ABc.get(2);
+      SX A = ABc.get(0), b = ABc.get(1), c = ABc.get(2);
       SX e = ca.times(0.5, ca.bilin(A, xy, xy)).plus(ca.dot(b, xy)).plus(c);
       Function f = new Function("f", List.of(xy, p), List.of(z2));
       Function f2 = new Function("f", List.of(xy, p), List.of(e));
@@ -1543,7 +1543,7 @@ public class SXTest extends CasadiTestCase {
 
       SX z3 = vcat(ca.times(7.0, x).plus(ca.times(6.0, y)).plus(7), ca.minus(5.0, p.times(y)));
       List<SX> Ab = ca.linear_coeff(z3, xy);
-      e = ca.mtimes((SX) Ab.get(0), xy).plus((SX) Ab.get(1));
+      e = ca.mtimes(Ab.get(0), xy).plus(Ab.get(1));
       f = new Function("f", List.of(xy, p), List.of(z3));
       f2 = new Function("f", List.of(xy, p), List.of(e));
       checkfunction(f, f2, dms(new DM(1.1), new DM(1.3)));
@@ -1583,7 +1583,7 @@ public class SXTest extends CasadiTestCase {
 
       MX z2 = base.minus(p.times(y)).plus(ca.times(7.0, x)).plus(ca.times(6.0, y)).plus(7);
       ABc = ca.quadratic_coeff(z2, xy);
-      MX A = (MX) ABc.get(0), b = (MX) ABc.get(1), c = (MX) ABc.get(2);
+      MX A = ABc.get(0), b = ABc.get(1), c = ABc.get(2);
       MX e = ca.times(0.5, ca.bilin(A, xy, xy)).plus(ca.dot(b, xy)).plus(c);
       Function f = new Function("f", List.of(xy, p), List.of(z2));
       Function f2 = new Function("f", List.of(xy, p), List.of(e));
@@ -1594,7 +1594,7 @@ public class SXTest extends CasadiTestCase {
 
       MX z3 = vcat(ca.times(7.0, x).plus(ca.times(6.0, y)).plus(7), ca.minus(5.0, p.times(y)));
       List<MX> Ab = ca.linear_coeff(z3, xy);
-      e = ca.mtimes((MX) Ab.get(0), xy).plus((MX) Ab.get(1));
+      e = ca.mtimes(Ab.get(0), xy).plus(Ab.get(1));
       f = new Function("f", List.of(xy, p), List.of(z3));
       f2 = new Function("f", List.of(xy, p), List.of(e));
       checkfunction(f, f2, dms(new DM(1.1), new DM(1.3)));
