@@ -236,11 +236,11 @@ function test_xfunction(M) {
   const x_sx = M.SX.sym("x", 3);
   const y_sx = M.SX.sym("y", 2);
   const f = M.Function("f", [x_sx, y_sx],
-    [M.times(x_sx, x_sx), y_sx, M.times(x_sx, y_sx.get(false, M.Slice(0n, false)))]);
+    [M.times(x_sx, x_sx), y_sx, M.times(x_sx, y_sx.get(M.Slice(0n, false)))]);
   const X = M.MX.sym("X", 3);
   const Y = M.MX.sym("Y", 2);
   const F = M.Function("F", [X, Y],
-    [M.times(X, X), Y, M.times(X, Y.get(false, M.Slice(0n, false)))]);
+    [M.times(X, X), Y, M.times(X, Y.get(M.Slice(0n, false)))]);
   const inA = M.DM([0.1, 0.7, 1.3]);
   const inB = M.DM([7.1, 2.9]);
   const r_f = f.call([inA, inB]);
@@ -428,8 +428,8 @@ function test_size_in_out(M) {
   const f = M.Function("f", [x], [x]);
   const si = f.size_in(0n), so = f.size_out(0n);
   assertTrue(Array.isArray(si) && si.length === 2, "size_in returns a pair");
-  assertTrue(si[0] === 3n && si[1] === 2n, `size_in is [3n, 2n] (got [${si}])`);
-  assertTrue(so[0] === 3n && so[1] === 2n, `size_out is [3n, 2n] (got [${so}])`);
+  assertTrue(si[0] === 3 && si[1] === 2, `size_in is [3, 2] (got [${si}])`);
+  assertTrue(so[0] === 3 && so[1] === 2, `size_out is [3, 2] (got [${so}])`);
   assertEqual(f.size1_in(0n), 3n, "size1_in");
   assertEqual(f.size2_in(0n), 2n, "size2_in");
   assertEqual(f.nnz_in(0n),   6n, "nnz_in 3x2");
@@ -542,13 +542,13 @@ function test_options_sanitize_basic(M) {
     ? Object.keys(e).sort().map((k) => [k, canonical(e[k])]) : e;
   const str = (e) => JSON.stringify(canonical(e), (k, v) => typeof v === "bigint" ? `${v}n` : v);
   const cmp = (a, b, msg) => assertEqual(str(a), str(b), msg);
-  cmp(M.Options.sanitize({ foo: { bar: { "baz.goot": 7 } } }), { foo: { bar: { baz: { goot: 7n } } } }, "nested dotted key");
-  cmp(M.Options.sanitize({ "foo.baz": 1, foo: { bar: 9 } }), { foo: { bar: 9n, baz: 1n } }, "merge, dotted first");
-  cmp(M.Options.sanitize({ "foo.baz.bar": 1, foo: { baz: { go: 8 } } }), { foo: { baz: { bar: 1n, go: 8n } } }, "deep merge");
-  cmp(M.Options.sanitize({ foo: { bar: 9 }, "foo.baz": 1 }), { foo: { bar: 9n, baz: 1n } }, "merge, dotted last");
+  cmp(M.Options.sanitize({ foo: { bar: { "baz.goot": 7 } } }), { foo: { bar: { baz: { goot: 7 } } } }, "nested dotted key");
+  cmp(M.Options.sanitize({ "foo.baz": 1, foo: { bar: 9 } }), { foo: { bar: 9, baz: 1 } }, "merge, dotted first");
+  cmp(M.Options.sanitize({ "foo.baz.bar": 1, foo: { baz: { go: 8 } } }), { foo: { baz: { bar: 1, go: 8 } } }, "deep merge");
+  cmp(M.Options.sanitize({ foo: { bar: 9 }, "foo.baz": 1 }), { foo: { bar: 9, baz: 1 } }, "merge, dotted last");
   cmp(M.Options.sanitize({ "foo.bar.baz": 1, "foo.bar.mat": 3, "foo.lib": 5, "foo.bar.qint.pad": 5,
                            foo: { bar: { got: 9 } }, bar: { "abc.def": 7 } }),
-      { bar: { abc: { def: 7n } }, foo: { bar: { baz: 1n, mat: 3n, got: 9n, qint: { pad: 5n } }, lib: 5n } }, "everything");
+      { bar: { abc: { def: 7 } }, foo: { bar: { baz: 1, mat: 3, got: 9, qint: { pad: 5 } }, lib: 5 } }, "everything");
   cmp(M.Options.sanitize({ "foo.bar.baz": "hello", "foo.on": true }), { foo: { bar: { baz: "hello" }, on: true } }, "strings and bools");
 }
 
@@ -570,6 +570,36 @@ function test_jacobian_function(M) {
 }
 
 // ----- driver -----
+
+function test_errors_are_errors(M) {
+  // casadi errors are Error objects with casadi's message, as Python's RuntimeError
+  const x = M.SX.sym("x");
+  let e = null;
+  try { M.Function("my func", [x], [x]); } catch (err) { e = err; }
+  if (!(e instanceof Error)) throw new Error("expected an Error, got " + e);
+  if (!e.message.includes("Function name is not valid")) throw new Error("message: " + e.message);
+  try { M.DM.eye(2).get(7); e = null; } catch (err) { e = err; }
+  if (!(e instanceof Error) || !e.message.includes("out of bounds")) throw new Error("index error: " + e);
+}
+
+function test_callback_callable(M) {
+  // Instances of Callback subclasses are callable, as Function instances
+  class Sq extends M.Callback {
+    constructor(name) { super(); this.k = 2; this.construct(name, {}); }
+    get_n_in() { return 1; }
+    get_n_out() { return 1; }
+    eval(arg) { return [M.times(M.DM(this.k), arg[0])]; }
+  }
+  const f = new Sq("f");
+  if (String(f(3)) !== "6") throw new Error("f(3): " + f(3));
+  if (!(f instanceof Sq) || !(f instanceof M.Function)) throw new Error("instanceof");
+  const x = M.MX.sym("x");
+  if (String(M.Function("g", [x], [f(x)])(4)) !== "8") throw new Error("f(MX)");
+  /** @type {any} */ (f).delete();
+  let threw = false;
+  try { f.name(); } catch (err) { threw = err instanceof TypeError; }
+  if (!threw) throw new Error("a deleted object must throw a TypeError");
+}
 
 const tests = [
   ["test_call_empty",            test_call_empty],
@@ -611,6 +641,8 @@ const tests = [
   ["test_sparsity_cast_input",   test_sparsity_cast_input],
   ["test_options_sanitize_basic", test_options_sanitize_basic],
   ["test_jacobian_function",     test_jacobian_function],
+  ["test_errors_are_errors",     test_errors_are_errors],
+  ["test_callback_callable",     test_callback_callable],
 ];
 
 (async () => {

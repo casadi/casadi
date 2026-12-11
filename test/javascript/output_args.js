@@ -116,7 +116,7 @@ function test_sparsity_btf(M) {
   // casadi_int natural return + six vector outputs
   const r = M.Sparsity.diag(3).btf();
   assertTuple(r, 7, "btf");
-  assertEqual(typeof r[0], "bigint", "btf: block count is a bigint");
+  assertEqual(typeof r[0], "number", "btf: block count is a number");
   assertEqual(r[0], 3, "btf: three diagonal blocks");
   for (let i = 1; i < 7; ++i) assertTrue(Array.isArray(r[i]), `btf[${i}] is an array`);
 }

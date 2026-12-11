@@ -17,8 +17,8 @@ const create = require(modulePath);
       super();
       this.construct("JacCB", null);
     }
-    get_n_in()  { return 1n; }
-    get_n_out() { return 1n; }
+    get_n_in()  { return 1; }
+    get_n_out() { return 1; }
     has_jacobian() { return true; }
     get_jacobian(name, inames, onames, opts) {
       jac_call_log = {
@@ -90,7 +90,7 @@ const create = require(modulePath);
     if (Object.keys(s).length === 0) throw new Error("stats empty");
     if (typeof s.return_status !== "string") throw new Error("return_status not string");
     if (typeof s.success !== "boolean") throw new Error("success not boolean");
-    if (typeof s.iter_count !== "bigint") throw new Error("iter_count not bigint (casadi_int)");
+    if (typeof s.iter_count !== "number") throw new Error("iter_count not a number (casadi_int)");
     console.log("ok -- Function.stats() returns native JS object with typed primitive values");
     pass++;
   } catch (e) {

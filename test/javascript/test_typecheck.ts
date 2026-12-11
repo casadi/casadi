@@ -28,8 +28,8 @@ declare const mx: MX;
 declare const dm: DM;
 
 // ---- Primitive return-type pinning --------------------------------------
-const n_in:   bigint  = f.n_in();
-const n_out:  bigint  = f.n_out();
+const n_in:   number  = f.n_in();
+const n_out:  number  = f.n_out();
 const fname:  string  = f.name();
 
 // ---- Container return types ---------------------------------------------
@@ -47,8 +47,8 @@ const dict: Record<string, GenericType> = d;
 // Each `@ts-expect-error` MUST produce a tsc error; if any compiles
 // the assertion below it would silently pass invalid types.
 
-// @ts-expect-error -- n_in returns bigint, not number
-const bad_nin: number = f.n_in();
+// @ts-expect-error -- n_in returns number, not bigint
+const bad_nin: bigint = f.n_in();
 
 // @ts-expect-error -- name() returns string, not bigint
 const bad_name: bigint = f.name();

@@ -9,12 +9,18 @@
       const pending = Promise.resolve().then(async () => {
         if (!M.FS.analyzePath("/" + soname).exists) {
           let bytes;
+          // casadi's message for a plugin that is not there, with the cause
+          const notFound = (why) => new Error("Plugin '" + name + "' is not found: " + soname + ": " + why);
           if (typeof process !== "undefined" && process.versions && process.versions.node) {
-            bytes = require("fs").readFileSync(__path.join(__dirname, soname));
+            try {
+              bytes = require("fs").readFileSync(__path.join(__dirname, soname));
+            } catch (e) {
+              throw notFound(e.code || e.message);
+            }
           } else {
             const url = M.locateFile ? M.locateFile(soname, "") : soname;
             const response = await fetch(url);
-            if (!response.ok) throw new Error("Failed to fetch plugin " + soname + ": " + response.status);
+            if (!response.ok) throw notFound(response.status);
             bytes = new Uint8Array(await response.arrayBuffer());
           }
           M.FS.writeFile("/" + soname, bytes);

@@ -7,7 +7,6 @@
 // Source/Modules/wasm_js.cxx.)
 //
 // Skipped:
-//   test_callback        -- OptiCallback subclassing
 //   test_print           -- capture_stdout
 //   test_to_function     -- Opti::to_function
 //   test_sparse, test_structure, test_warmstart, test_set_value_expr,
@@ -110,6 +109,35 @@ function test_conic(M) {
   assertTrue(msg.includes("conic"), `Opti('foo') names the valid problem types (got "${msg.slice(0, 80)}")`);
 }
 
+function test_callback(M) {
+  // opti.callback(f): f(iteration) at every iteration, as in Python
+  const opti = new M.Opti();
+  const x = opti.variable();
+  opti.minimize(M.power(M.minus(x, 1), 2));
+  const iters = [];
+  opti.callback((i) => iters.push(i));
+  opti.solver("ipopt", { ipopt: { print_level: 0, sb: "yes" }, print_time: false });
+  opti.solve();
+  assertTrue(iters.length > 0 && iters[0] === 0, "callback called with the iteration");
+  opti.callback();
+  const n = iters.length;
+  opti.solve();
+  assertTrue(iters.length === n, "callback removed");
+}
+
+function test_stacktrace(M) {
+  // Opti records the caller in the user dict, as Python
+  const opti = new M.Opti();
+  const x = opti.variable();
+  opti.subject_to(M.le(x, 1));
+  assertTrue(opti.debug().x_describe(0).includes("called from optistack.js:"), "variable caller");
+  assertTrue(opti.debug().g_describe(0).includes("optistack.js:"), "constraint caller");
+  const c = opti.debug().canon_expr(M.le(0, M.le(x, 1)));
+  assertTrue(String(c.lb) === "0" && String(c.ub) === "1", "MetaCon fields");
+  const p = opti.parameter();
+  assertTrue(String(opti.debug().symvar(M.plus(x, p), M.OPTI_PAR)).includes("_p_1"), "enum argument");
+}
+
 runTests([
   ["test_basic_unconstrained",   test_basic_unconstrained],
   ["test_inequality_constraint", test_inequality_constraint],
@@ -117,4 +145,6 @@ runTests([
   ["test_variable_vector",       test_variable_vector],
   ["test_bounded",               test_bounded],
   ["test_conic",                 test_conic],
+  ["test_callback",              test_callback],
+  ["test_stacktrace",            test_stacktrace],
 ]);

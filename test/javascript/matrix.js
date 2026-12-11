@@ -99,7 +99,7 @@ function test_kron(M) {
 }
 
 function test_veccat(M) {
-  const r = M.veccat([M.DM([1, 2]), M.DM([3, 4, 5])]);
+  const r = M.vvcat([M.DM([1, 2]), M.DM([3, 4, 5])]);
   assertEqual(r.numel(), 5n, "veccat numel");
   assertArrayAlmostEqual(r.nonzeros(), [1, 2, 3, 4, 5], 10, "veccat values");
 }
@@ -127,10 +127,10 @@ function test_vertcat_dm(M) {
 }
 
 function test_truth_dm(M) {
-  assertTrue(M.DM([1]).__nonzero__(), "DM([1]) truthy");
-  assertFalse(M.DM([0]).__nonzero__(), "DM([0]) falsy");
-  assertTrue(M.DM([0.2]).__nonzero__(), "DM([0.2]) truthy");
-  assertTrue(M.DM([-0.2]).__nonzero__(), "DM([-0.2]) truthy");
+  assertTrue(M.DM([1]).nonzero(), "DM([1]) truthy");
+  assertFalse(M.DM([0]).nonzero(), "DM([0]) falsy");
+  assertTrue(M.DM([0.2]).nonzero(), "DM([0.2]) truthy");
+  assertTrue(M.DM([-0.2]).nonzero(), "DM([-0.2]) truthy");
 }
 
 function test_inv_dm(M) {
@@ -204,7 +204,7 @@ function test_det_diag(M) {
   // matrix.py:test_det -- diagonal DM determinant.
   const a = M.DM.zeros(5n, 5n);
   for (let i = 0; i < 5; ++i) {
-    a.set(M.DM(i + 1), false, BigInt(i), BigInt(i));
+    a.set(BigInt(i), BigInt(i), M.DM(i + 1));
   }
   const d = M.det(a);
   const dn = Number(d.nonzeros()[0]);
@@ -257,6 +257,89 @@ function test_tril2symm_basic(M) {
 
 // ----- driver -----
 
+function test_vector_bool(M) {
+  // std::vector<bool> crosses as an array of booleans, both ways
+  const x = M.SX.sym("x"), y = M.SX.sym("y");
+  const f = M.Function("f", [x, y], [M.times(x, y)]);
+  assertEqual(String(f.is_diff_in()), "true,true", "is_diff_in()");
+  const g = M.Function("g", [x, y], [x, y]);
+  const m = g.map(3, [false, true], [true, false]);
+  assertEqual(m.name(), "wrap_mapsum_3_g", "map with reduce flags");
+  assertEqual(String(M.which_depends(M.times(x, y), M.vcat([x, y]), 1, false)), "true,true", "which_depends");
+}
+
+function test_python_names(M) {
+  // logic_and/logic_or/logic_not, nonzero, uminus and fabs, as in Python
+  assertEqual(String(M.logic_and(M.DM([1, 2, 0]), M.DM([3, 0, 0]))), "[1, 0, 0]", "logic_and");
+  assertEqual(String(M.logic_or(M.DM([1, 0]), M.DM([0, 0]))), "[1, 0]", "logic_or");
+  assertEqual(String(M.logic_not(M.DM([1, 0]))), "[0, 1]", "logic_not");
+  assertTrue(M.DM(2).nonzero() && !M.DM(0).nonzero(), "nonzero");
+  const z = M.SX.sym("z");
+  assertEqual(String(z.uminus()), "(-z)", "uminus");
+  assertEqual(String(M.fabs(z)), "fabs(z)", "fabs");
+  assertEqual(M.Operation.OP_ADD, M.OP_ADD, "enum values at module level");
+}
+
+function test_dm_promotes(M) {
+  // A DM where SX/MX is expected converts, as in Python; numbers pick the
+  // numeric overloads (typecheck precedence), not the symbolic ones
+  const p = M.SX.sym("p", 2);
+  assertEqual(String(M.substitute(M.sumsqr(p), p, M.DM([1, 2]))), "5", "substitute DM into SX");
+  const h = M.horzcat(M.SX.sym("x", 2), M.DM.ones(2, 1));
+  assertEqual(h.size2(), 2n, "horzcat SX with DM");
+  assertTrue(h instanceof M.SX, "horzcat SX with DM is SX");
+  assertTrue(M.linspace(0, 1, 5) instanceof M.DM, "linspace of numbers is DM");
+  assertEqual(String(M.linspace(0, 1, 5)), "[0, 0.25, 0.5, 0.75, 1]", "linspace");
+  assertEqual(typeof M.sin(2), "number", "sin of a number is a number");
+  assertTrue(M.blockcat([[M.DM(1), M.DM(2)], [M.DM(3), M.DM(4)]]) instanceof M.DM, "blockcat of DM");
+  const A = M.DM([[1, 2, 3], [4, 5, 6]]);
+  assertEqual(String(A.get(M.Sparsity.diag(2, 3))), "\n[[1, 00, 00], \n [00, 5, 00]]", "Sparsity index");
+}
+
+function test_nz_slices(M) {
+  // x.nz takes slices as the element indexer does; length is nnz
+  const S = M.DM([1, 2, 3, 4]);
+  assertEqual(String(S.nz["1:3"]), "[2, 3]", "nz slice");
+  assertEqual(String(S.nz[":"]), "[1, 2, 3, 4]", "nz all");
+  assertEqual(S.nz.length, 4, "nz length");
+  S.nz["2:"] = 0;
+  assertEqual(String(S), "[1, 2, 0, 0]", "nz slice assignment");
+}
+
+function test_value_returns(M) {
+  // Results the typemaps convert are JS values: nested arrays, IM, size_t, vectors in dicts
+  const x = M.SX.sym("x"), y = M.SX.sym("y");
+  const f = M.Function("f", [x, y], [x]);
+  assertEqual(String([f.sz_arg(), f.sz_res(), f.sz_iw(), f.sz_w()]), "2,1,0,1", "size_t");
+  const s = M.MX.sym("s", 1, 1, 2, 2);
+  assertEqual(s.length, 2, "vector<vector<MX>> outer");
+  assertEqual(String(s[1][0]), "s_10", "vector<vector<MX>> inner");
+  assertEqual(String(M.forward([M.times(x, y)], [x, y], [[1, 0]])[0][0]), "y", "forward");
+  const X = M.MX.sym("X", 3, 3);
+  assertEqual(String(X.get([0, 1]).mapping()), "[0, 1]", "IM");
+  assertEqual(String(M.SX.sym("v", 2).nonzeros()), "v_0,v_1", "vector<SXElem>");
+  assertEqual(String(M.Sparsity.diag(2, 3).info().colind), "0,1,2,2", "vector in a dict");
+  const sp = M.Sparsity.diag(2, 3);
+  assertEqual(sp.hash(), sp.hash(), "hash is deterministic");
+  assertEqual(M.Sparsity.banded(4, 1).star_coloring().size2(), 3n, "numeric_limits default");
+}
+
+function test_int64_numbers(M) {
+  // casadi_int results are numbers: exact up to 2^53, the limits as -Infinity / Infinity,
+  // a RangeError beyond; arguments take numbers or bigints
+  const x = M.SX.sym("x", 2, 3);
+  assertEqual(typeof x.nnz(), "number", "nnz is a number");
+  assertTrue(x.nnz() + 1 === 7 && x.size()[1] === 3, "arithmetic and === on results");
+  assertEqual(JSON.stringify(M.Sparsity.diag(2, 3).info().colind), "[0,1,2,2]", "JSON of an int vector");
+  assertEqual(M.Slice().stop, Infinity, "open slice stop");
+  assertEqual(String(M.DM([1, 2, 3, 4]).get(M.Slice(1, Infinity))), "[2, 3, 4]", "Infinity as stop");
+  assertEqual(M.SX.sym("y").op(), M.OP_PARAMETER, "enum constants are numbers");
+  assertEqual(M.SX.sym("z", 2n, 3n).numel(), 6, "bigint arguments");
+  let threw = false;
+  try { M.Slice(1, 2 ** 60).stop; } catch (e) { threw = e instanceof RangeError; }
+  assertTrue(threw, "beyond 2^53 is a RangeError");
+}
+
 const tests = [
   ["test_trans",        test_trans],
   ["test_sum",          test_sum],
@@ -277,6 +360,12 @@ const tests = [
   ["test_sprank_basic", test_sprank_basic],
   ["test_tril2symm_basic", test_tril2symm_basic],
   ["test_slice_strided_open", test_slice_strided_open],
+  ["test_vector_bool",           test_vector_bool],
+  ["test_python_names",          test_python_names],
+  ["test_dm_promotes",           test_dm_promotes],
+  ["test_nz_slices",             test_nz_slices],
+  ["test_value_returns",         test_value_returns],
+  ["test_int64_numbers",         test_int64_numbers],
 ];
 
 (async () => {

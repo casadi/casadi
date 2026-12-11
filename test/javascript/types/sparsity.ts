@@ -9,7 +9,7 @@ function expectType<T>(_v: T): void {}
 // ============================================================
 expectType<Sparsity>(Sparsity.dense(3, 4));
 expectType<Sparsity>(Sparsity.dense(3));            // square shorthand
-expectType<Sparsity>(Sparsity.dense([3, 4]));      // [bigint, bigint] form
+expectType<Sparsity>(Sparsity.dense([3, 4]));      // [number, number] form
 expectType<Sparsity>(Sparsity.scalar());
 expectType<Sparsity>(Sparsity.scalar(true));
 expectType<Sparsity>(Sparsity.unit(5, 2));
@@ -23,17 +23,17 @@ expectType<Sparsity>(Sparsity.triplet(3, 3, [0, 1], [0, 2]));
 // triplet with invert_mapping returns tuple [Sparsity, mapping]
 const [sp_tri, mapping] = Sparsity.triplet(3, 3, [0, 1], [0, 2], true);
 expectType<Sparsity>(sp_tri);
-expectType<bigint[]>(mapping);
+expectType<number[]>(mapping);
 
 // ============================================================
 // Introspection
 // ============================================================
 const sp = Sparsity.dense(3, 4);
-expectType<bigint>(sp.size1());
-expectType<bigint>(sp.size2());
-expectType<bigint>(sp.numel());
-expectType<bigint>(sp.nnz());
-expectType<[bigint, bigint]>(sp.size());
+expectType<number>(sp.size1());
+expectType<number>(sp.size2());
+expectType<number>(sp.numel());
+expectType<number>(sp.nnz());
+expectType<[number, number]>(sp.size());
 expectType<boolean>(sp.is_dense());
 expectType<boolean>(sp.is_scalar());
 expectType<boolean>(sp.is_vector());

@@ -165,8 +165,8 @@ async function example(ca, log) {
   const fwd_lbg = ca.DM.zeros(ng, nfwd);
   const fwd_ubg = ca.DM.zeros(ng, nfwd);
   const fwd_p = ca.DM.zeros(2, nfwd);   // perturb P
-  fwd_p.set(1, false, 0, 0);           // fwd_p[0][0] = 1
-  fwd_p.set(1, false, 1, 1);           // fwd_p[1][1] = 1
+  fwd_p.set(0, 0, 1);           // fwd_p[0][0] = 1
+  fwd_p.set(1, 1, 1);           // fwd_p[1][1] = 1
 
   const fwd_solver = solver.forward(nfwd);
   log("fwd_solver generated");
@@ -195,7 +195,7 @@ async function example(ca, log) {
   // Reverse AD: which inputs influence f
   const nadj = 1;
   const adj_f = ca.DM.zeros(1, nadj);
-  adj_f.set(1, false, 0, 0);
+  adj_f.set(0, 0, 1);
   const adj_solver = solver.reverse(nadj);
   log("adj_solver generated");
   const sol_adj = adj_solver.call({

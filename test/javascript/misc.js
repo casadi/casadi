@@ -110,6 +110,38 @@ function test_simplify_no_crash(M) {
   assertEqual(String(M.simplify(M.plus(M.times(x, x), M.SX(0)))), "sq(x)", "simplify(x*x + 0)");
 }
 
+function test_printout(M) {
+  // casadi printout goes to process.stdout at call time, incomplete last line included
+  let cap = "";
+  const w = process.stdout.write;
+  process.stdout.write = (t) => { cap += t; return true; };
+  try { M.DM(3).print_scalar(); } finally { process.stdout.write = w; }
+  assertEqual(cap, "3", "print_scalar");
+}
+
+function test_fs(M) {
+  // M.FS reads and writes the files casadi sees
+  M.Sparsity.diag(2, 3).to_file("p.mtx");
+  assertTrue(M.FS.readFile("p.mtx", { encoding: "utf8" }).startsWith("%%MatrixMarket"), "read a casadi file");
+  M.FS.writeFile("a.txt", "1 2\n3 4\n");
+  assertEqual(String(M.DM.from_file("a.txt")), "\n[[1, 2], \n [3, 4]]", "write a file for casadi");
+}
+
+function test_dae_der(M) {
+  // A non-const overload with the parameters of a const one is reachable
+  const dae = M.DaeBuilder("m");
+  const x = dae.add("x");
+  assertEqual(String(dae.der(x)), "der(x)", "der");
+}
+
+function test_other_realm(M) {
+  // Arrays of another realm (vm context, iframe) convert as arrays
+  const vm = require("vm");
+  const x = M.SX.sym("x");
+  const f = vm.runInNewContext("ca.Function('f', [x], [x, [1, 2]])", { ca: M, x });
+  assertEqual(String(f.n_out()), "2", "Function from another realm's arrays");
+}
+
 runTests([
   ["test_issue179B",            test_issue179B],
   ["test_sanity",               test_sanity],
@@ -120,6 +152,10 @@ runTests([
   ["test_DM_zeros_matches_shape", test_DM_zeros_matches_shape],
   ["test_GenericType_passthrough", test_GenericType_passthrough],
   ["test_simplify_no_crash",    test_simplify_no_crash],
+  ["test_printout",              test_printout],
+  ["test_fs",                    test_fs],
+  ["test_dae_der",               test_dae_der],
+  ["test_other_realm",           test_other_realm],
 ]);
 
 // ===========================================================================

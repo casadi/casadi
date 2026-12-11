@@ -33,24 +33,24 @@ expectType<CFn>(jf);
 // ============================================================
 // Introspection
 // ============================================================
-expectType<bigint>(f.n_in());
-expectType<bigint>(f.n_out());
+expectType<number>(f.n_in());
+expectType<number>(f.n_out());
 expectType<string[]>(f.name_in());
 expectType<string[]>(f.name_out());
 expectType<string>(f.name_in(0));
 expectType<string>(f.name_out(0));
-expectType<bigint>(f.index_in("a"));
-expectType<bigint>(f.index_out("s"));
+expectType<number>(f.index_in("a"));
+expectType<number>(f.index_out("s"));
 expectType<Sparsity>(f.sparsity_in(0));
 expectType<Sparsity>(f.sparsity_in("a"));
 expectType<Sparsity>(f.sparsity_out(0));
-expectType<[bigint, bigint]>(f.size_in(0));
-expectType<[bigint, bigint]>(f.size_in("a"));
-expectType<[bigint, bigint]>(f.size_out(0));
-expectType<bigint>(f.nnz_in());
-expectType<bigint>(f.nnz_in(0));
-expectType<bigint>(f.numel_in());
-expectType<bigint>(f.numel_in(0));
+expectType<[number, number]>(f.size_in(0));
+expectType<[number, number]>(f.size_in("a"));
+expectType<[number, number]>(f.size_out(0));
+expectType<number>(f.nnz_in());
+expectType<number>(f.nnz_in(0));
+expectType<number>(f.numel_in());
+expectType<number>(f.numel_in(0));
 // info() returns a primitive-valued dict (GenericType variants are
 // unwrapped at the JS marshaling boundary; see %ts_alias_out wiring).
 // Verify the returned-type allows JSON-shaped destructuring.
@@ -119,7 +119,7 @@ expectType<string>(f.generate("f_codegen", { with_header: true }));
 // stats() has the same shape as info() -- primitive-valued dict.
 const s = f.stats();
 const iter_count = s["iter_count"];
-if (typeof iter_count === "bigint") expectType<bigint>(iter_count);
+if (typeof iter_count === "number") expectType<number>(iter_count);
 
 // ============================================================
 // Factory / wrap / oracle
@@ -158,8 +158,8 @@ import { Callback } from "./casadi";
 class MyCb extends Callback {
   // Subclass MUST override these to surface its API; the d.ts
   // declares them as overridable virtuals.
-  override get_n_in(): bigint { return 1n; }
-  override get_n_out(): bigint { return 1n; }
+  override get_n_in(): number { return 1; }
+  override get_n_out(): number { return 1; }
   override eval(arg: DM[]): DM[] {
     const x: DM = arg[0];
     return [x];  // identity
@@ -167,7 +167,7 @@ class MyCb extends Callback {
 }
 const cb = new MyCb();
 expectType<Callback>(cb);
-expectType<bigint>(cb.get_n_in());
+expectType<number>(cb.get_n_in());
 expectType<DM[]>(cb.eval([DM(1)]));
 
 // ============================================================

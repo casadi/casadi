@@ -52,7 +52,7 @@ const qp_conic = { h: H, a: A };
 expectType<CFn>(conic("qp", "qrqp", qp_conic));
 
 const x_qp = MX.sym("x", 2);
-const qp_mx = { x: x_qp, f: sumsqr(x_qp), g: plus(x_qp.get(false, 0), x_qp.get(false, 1)) };
+const qp_mx = { x: x_qp, f: sumsqr(x_qp), g: plus(x_qp.get(0), x_qp.get(1)) };
 expectType<CFn>(qpsol("qp", "qrqp", qp_mx));
 
 // ============================================================

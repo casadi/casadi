@@ -1072,18 +1072,20 @@ class _SupportsMX(Protocol):
 %casadi_template(LPAIR(LDICT("Sparsity"),"[" L_STR "]"), "tuple[Mapping[builtins.str, Sparsity], Sequence[builtins.str]]", "tuple[dict[builtins.str, Sparsity], list[builtins.str]]", "[Record<string, Sparsity>, string[]]", PREC_SPARSITY, std::pair<std::map<std::string, casadi::Sparsity >, std::vector<std::string> >)
 #ifndef CASADI_TARGET_SCALAR_TYPEMAPS
 %casadi_typemaps(L_BOOL, "bool", "bool", "boolean", SWIG_TYPECHECK_BOOL, bool)
+#endif
 %casadi_template("[" L_BOOL "]", "Sequence[bool | int] | NDArray[Any]", "list[bool]", "boolean[]", SWIG_TYPECHECK_BOOL, std::vector<bool>)
 %casadi_template("[[" L_BOOL "]]", "Sequence[Sequence[bool | int]] | Sequence[NDArray[Any]]", "list[list[bool]]", "boolean[][]", SWIG_TYPECHECK_BOOL, std::vector<std::vector<bool> >)
+#ifndef CASADI_TARGET_SCALAR_TYPEMAPS
 %casadi_typemaps( L_INT , "int", "int", "bigint", SWIG_TYPECHECK_INTEGER, casadi_int)
 #endif
 
 #ifndef LABEL
 #define LABEL LPAIR("int","int")
 #endif
-%casadi_template(LABEL, "tuple[int, int]", "tuple[int, int]", "[bigint, bigint]", SWIG_TYPECHECK_INTEGER, std::pair<casadi_int,casadi_int>)
+%casadi_template(LABEL, "tuple[int, int]", "tuple[int, int]", "[int64, int64]", SWIG_TYPECHECK_INTEGER, std::pair<casadi_int,casadi_int>)
 #undef LABEL
-%casadi_template_vec("[" L_INT "]", "Sequence[bool | int] | NDArray[Any]", "list[int]", "bigint[]", PREC_IVector, IntVector, casadi_int)
-%casadi_template(LL "[" L_INT "]" LR, "Sequence[Sequence[bool | int] | NDArray[Any]]", "list[list[int]]", "bigint[][]", PREC_IVectorVector, std::vector<std::vector<casadi_int> >)
+%casadi_template_vec("[" L_INT "]", "Sequence[bool | int] | NDArray[Any]", "list[int]", "int64[]", PREC_IVector, IntVector, casadi_int)
+%casadi_template(LL "[" L_INT "]" LR, "Sequence[Sequence[bool | int] | NDArray[Any]]", "list[list[int]]", "int64[][]", PREC_IVectorVector, std::vector<std::vector<casadi_int> >)
 #ifndef CASADI_TARGET_SCALAR_TYPEMAPS
 %casadi_typemaps(L_DOUBLE, "float", "float", "number", SWIG_TYPECHECK_DOUBLE, double)
 #endif
@@ -1154,6 +1156,31 @@ class _SupportsMX(Protocol):
 // Indexing helpers of the matrix classes; targets define their own
 #ifndef %matrix_helpers
 %define %matrix_helpers(Type, xIndex) %enddef
+#endif
+
+// casadi's ind1 flag stays internal where the helpers are the indexing API: get0 etc. take the public names
+#if defined(SWIG_JAVASCRIPT_WASM)
+%ignore casadi::Matrix::get;
+%ignore casadi::Matrix::set;
+%ignore casadi::Matrix::get_nz;
+%ignore casadi::Matrix::set_nz;
+%ignore casadi::MX::get;
+%ignore casadi::MX::set;
+%ignore casadi::MX::get_nz;
+%ignore casadi::MX::set_nz;
+%rename(get) get0;
+%rename(set) set0;
+%rename(get_nz) get_nz0;
+%rename(set_nz) set_nz0;
+// Symbolic indices of MX, as Python's x[k] with k an MX
+%extend casadi::MX {
+  casadi::MX get0(const casadi::MX& rr) const { casadi::MX m; $self->get(m, false, rr); return m; }
+  casadi::MX get0(const casadi::MX& rr, const casadi::Slice& cc) const { casadi::MX m; $self->get(m, false, rr, cc); return m; }
+  casadi::MX get0(const casadi::Slice& rr, const casadi::MX& cc) const { casadi::MX m; $self->get(m, false, rr, cc); return m; }
+  casadi::MX get0(const casadi::MX& rr, const casadi::MX& cc) const { casadi::MX m; $self->get(m, false, rr, cc); return m; }
+  casadi::MX get_nz0(const casadi::MX& kk) const { casadi::MX m; $self->get_nz(m, false, kk); return m; }
+  void set_nz0(const casadi::MX& kk, const casadi::MX& m) { $self->set_nz(m, false, kk); }
+}
 #endif
 
 

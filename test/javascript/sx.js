@@ -141,8 +141,8 @@ function test_SX_dependencies(M) {
 function test_SX_jacobian(M) {
   // M.jacobian(expr, var) computes symbolic Jacobian.
   const x = M.SX.sym("x", 2);
-  const f = M.vcat([M.times(x.get(false, M.Slice(0n, false)), x.get(false, M.Slice(0n, false))),
-                     M.times(x.get(false, M.Slice(1n, false)), x.get(false, M.Slice(1n, false)))]);
+  const f = M.vcat([M.times(x.get(M.Slice(0n, false)), x.get(M.Slice(0n, false))),
+                     M.times(x.get(M.Slice(1n, false)), x.get(M.Slice(1n, false)))]);
   const J = M.jacobian(f, x);
   // J is symbolic 2x2.  Build a Function and evaluate.
   const fn = M.Function("J", [x], [J]);
@@ -283,7 +283,7 @@ function test_SX_indexing_limits(M) {
   let threw = false;
   try {
     // Use Slice to construct an index that goes past the end.
-    y.get(false, M.Slice(5n, 6n));
+    y.get(M.Slice(5n, 6n));
   } catch (e) {
     threw = true;
   }

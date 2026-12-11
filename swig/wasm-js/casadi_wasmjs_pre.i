@@ -1,6 +1,52 @@
 // Docstrings keep the \lang groups of the target language
 %feature("docstring:lang", "javascript");
 
+// Indexing without casadi's ind1 flag (0-based), as Java and C#: get(rr[, cc]), set(rr[, cc], m)
+%define %wasmjs_index_pair(Type, R, C)
+    Type get0(const R& rr, const C& cc) const {
+      Type m;
+      $self->get(m, false, rr, cc);
+      return m;
+    }
+    void set0(const R& rr, const C& cc, const Type& m) { $self->set(m, false, rr, cc); }
+%enddef
+%define %matrix_helpers(Type, xIndex)
+    Type get0(const casadi::Slice& rr) const {
+      Type m;
+      $self->get(m, false, rr);
+      return m;
+    }
+    Type get0(const casadi::Matrix<casadi_int>& rr) const {
+      Type m;
+      $self->get(m, false, rr);
+      return m;
+    }
+    Type get0(const casadi::Sparsity& sp) const {
+      Type m;
+      $self->get(m, false, sp);
+      return m;
+    }
+    void set0(const casadi::Slice& rr, const Type& m) { $self->set(m, false, rr); }
+    void set0(const casadi::Matrix<casadi_int>& rr, const Type& m) { $self->set(m, false, rr); }
+    void set0(const casadi::Sparsity& sp, const Type& m) { $self->set(m, false, sp); }
+    %wasmjs_index_pair(Type, casadi::Slice, casadi::Slice)
+    %wasmjs_index_pair(Type, casadi::Slice, casadi::Matrix<casadi_int>)
+    %wasmjs_index_pair(Type, casadi::Matrix<casadi_int>, casadi::Slice)
+    %wasmjs_index_pair(Type, casadi::Matrix<casadi_int>, casadi::Matrix<casadi_int>)
+    Type get_nz0(const casadi::Slice& kk) const {
+      Type m;
+      $self->get_nz(m, false, kk);
+      return m;
+    }
+    Type get_nz0(const casadi::Matrix<casadi_int>& kk) const {
+      Type m;
+      $self->get_nz(m, false, kk);
+      return m;
+    }
+    void set_nz0(const casadi::Slice& kk, const Type& m) { $self->set_nz(m, false, kk); }
+    void set_nz0(const casadi::Matrix<casadi_int>& kk, const Type& m) { $self->set_nz(m, false, kk); }
+%enddef
+
 // Director typemaps handing wrapped proxies to JS
 
 %define %casadi_director_class(xType...)
@@ -41,7 +87,7 @@
 %typemap(directorout, noblock=1) std::vector< xElemType > {
   {
     emscripten::val __r = emscripten::val::take_ownership($input);
-    if (!__r.isArray()) %dirout_fail(SWIG_TypeError, "std::vector< " #xElemType " >");
+    if (!SWIG_WASMJS_IsArray(__r)) %dirout_fail(SWIG_TypeError, "std::vector< " #xElemType " >");
     std::vector< xElemType > __v;
     size_t __n = __r["length"].as<size_t>();
     for (size_t __i = 0; __i < __n; ++__i) {
@@ -210,18 +256,18 @@
     inline int casadi_host_conv(GUESTOBJECT* p, casadi::DM* m) {
       // JS Array of numbers -> column vector; nested [[a,b],[c,d]] -> dense matrix, row-major in JS
       emscripten::val v = SWIG_WASMJS_Borrow(p);
-      if (!v.isArray()) return false;
+      if (!SWIG_WASMJS_IsArray(v)) return false;
       unsigned n = v["length"].as<unsigned>();
       bool nested = false;
       if (n > 0) {
         emscripten::val first = v[0];
-        nested = first.isArray();
+        nested = SWIG_WASMJS_IsArray(first);
       }
       if (nested) {
         unsigned ncols = 0;
         for (unsigned i = 0; i < n; ++i) {
           emscripten::val row = v[i];
-          if (!row.isArray()) return false;
+          if (!SWIG_WASMJS_IsArray(row)) return false;
           unsigned w = row["length"].as<unsigned>();
           if (i == 0) ncols = w;
           else if (w != ncols) return false;
@@ -245,6 +291,16 @@
       }
       if (m) *m = casadi::Matrix<double>(data);
       return true;
+    }
+
+    inline GUESTOBJECT* casadi_host_from(const casadi::GenericType& a) {
+      using namespace casadi;
+      switch (a.getType()) {
+      case OT_NULL:
+      case OT_VOIDPTR:
+        return emscripten::val::null().release_ownership();
+      default: return 0;
+      }
     }
   } // namespace swig
 }

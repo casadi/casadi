@@ -54,8 +54,8 @@ function test_director_eval_override(M) {
       super();
       this.construct("DoubleCB", null);
     }
-    get_n_in()  { return 1n; }
-    get_n_out() { return 1n; }
+    get_n_in()  { return 1; }
+    get_n_out() { return 1; }
     eval(arg) {
       // arg: the inputs, as an array of DM (C++ std::vector<DM>)
       const x = arg[0].nonzeros()[0];
@@ -80,8 +80,8 @@ function test_director_bad_result(M) {
   for (const ret of ["not a list", [M.DM(1), 5]]) {
     class BadCB extends M.Callback {
       constructor() { super(); this.construct("BadCB", {}); }
-      get_n_in() { return 1n; }
-      get_n_out() { return 1n; }
+      get_n_in() { return 1; }
+      get_n_out() { return 1; }
       // @ts-expect-error -- deliberately returns the wrong type
       eval(arg) { return ret; }
     }
@@ -92,6 +92,76 @@ function test_director_bad_result(M) {
   }
 }
 
+function test_director_eval_buffer(M) {
+  // has_eval_buffer: eval_buffer receives arrays of Float64Array views over casadi's memory
+  const seen = [];
+  class Sq extends M.Callback {
+    constructor(name) { super(); this.construct(name, {}); }
+    get_n_out() { return 2; }
+    get_sparsity_in(i) { return M.Sparsity.dense(3, 1); }
+    get_sparsity_out(i) { return M.Sparsity.dense(3, 1); }
+    has_eval_buffer() { return true; }
+    eval_buffer(arg, res) {
+      seen.push(res.map((r) => r !== null));
+      const a = arg[0];
+      if (!(a instanceof Float64Array) || a.length !== 3) throw new Error("arg[0]: " + a);
+      for (let i = 0; i < a.length; i++) {
+        if (res[0]) res[0][i] = a[i] * a[i];
+        if (res[1]) res[1][i] = 2 * a[i];
+      }
+      return 0;
+    }
+  }
+  const f = new Sq("f");
+  const [y0, y1] = f([1, 2, 3]);
+  assertEqual(String(y0), "[1, 4, 9]", "f(x)[0]");
+  assertEqual(String(y1), "[2, 4, 6]", "f(x)[1]");
+  // Embedded in an MX graph; the second output is not requested: res[1] is null
+  const x = M.MX.sym("x", 3);
+  const g = M.Function("g", [x], [M.times(3, f.call([x])[0])]);
+  assertEqual(String(g([1, 2, 3])), "[3, 12, 27]", "g(x)");
+  assertEqual(JSON.stringify(seen), "[[true,true],[true,false]]", "res requested");
+}
+
+function test_director_derivatives(M) {
+  // get_forward / get_reverse / get_jacobian overrides; opts arrive as a plain object
+  const calls = [];
+  class Sq extends M.Callback {
+    constructor(name) { super(); this.construct(name, {}); }
+    eval(arg) { return [M.times(M.DM(arg[0]), arg[0])]; }
+    has_forward(nfwd) { return nfwd == 1; }
+    get_forward(nfwd, name, inames, onames, opts) {
+      calls.push(["fwd", nfwd, name, inames.join(), onames.join(), opts.derivative_of instanceof M.Function]);
+      const x = M.SX.sym("x"), y = M.SX.sym("y", M.Sparsity(1, 1)), xd = M.SX.sym("xd");
+      return M.Function(name, [x, y, xd], [M.times(M.times(2, x), xd)], inames, onames, opts);
+    }
+    has_reverse(nadj) { return nadj == 1; }
+    get_reverse(nadj, name, inames, onames, opts) {
+      calls.push(["adj", nadj, name, inames.join(), onames.join(), opts.derivative_of instanceof M.Function]);
+      const x = M.SX.sym("x"), y = M.SX.sym("y", M.Sparsity(1, 1)), yb = M.SX.sym("yb");
+      return M.Function(name, [x, y, yb], [M.times(M.times(2, x), yb)], inames, onames, opts);
+    }
+    has_jacobian() { return true; }
+    get_jacobian(name, inames, onames, opts) {
+      calls.push(["jac", name, inames.join(), onames.join(), opts.derivative_of instanceof M.Function]);
+      const x = M.SX.sym("x"), y = M.SX.sym("y", M.Sparsity(1, 1));
+      return M.Function(name, [x, y], [M.times(2, x)], inames, onames, opts);
+    }
+  }
+  const f = new Sq("f");
+  const x = M.MX.sym("x");
+  const fx = f.call([x])[0];
+  const fwd = M.Function("fwd", [x], [M.jtimes(fx, x, M.MX(1))]);
+  assertEqual(String(fwd(3)), "6", "forward");
+  assertEqual(String(f.forward(1)(3, 9, 1)), "6", "forward(1)");
+  assertEqual(String(f.reverse(1)(3, 9, 1)), "6", "reverse(1)");
+  assertEqual(String(f.jacobian()(3, 9)), "6", "jacobian()");
+  assertEqual(JSON.stringify(calls), JSON.stringify([
+    ["fwd", 1, "fwd1_f", "i0,out_o0,fwd_i0", "fwd_o0", true],
+    ["adj", 1, "adj1_f", "i0,out_o0,adj_o0", "adj_i0", true],
+    ["jac", "jac_f", "i0,out_o0", "jac_o0_i0", true]]), "derivative calls");
+}
+
 // ----- driver -----
 
 const tests = [
@@ -99,6 +169,8 @@ const tests = [
   ["test_director_is_null",       test_director_is_null],
   ["test_director_eval_override", test_director_eval_override],
   ["test_director_bad_result",    test_director_bad_result],
+  ["test_director_eval_buffer",   test_director_eval_buffer],
+  ["test_director_derivatives",   test_director_derivatives],
 ];
 
 (async () => {

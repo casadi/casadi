@@ -85,10 +85,10 @@ expectType<MX>(x.T);
 // Sparsity / shape introspection
 // ============================================================
 expectType<Sparsity>(x.sparsity());
-expectType<bigint>(x.size1());
-expectType<bigint>(x.size2());
-expectType<bigint>(x.numel());
-expectType<bigint>(x.nnz());
+expectType<number>(x.size1());
+expectType<number>(x.size2());
+expectType<number>(x.numel());
+expectType<number>(x.nnz());
 expectType<boolean>(x.is_dense());
 expectType<boolean>(x.is_scalar());
 expectType<boolean>(x.is_vector());
@@ -99,8 +99,8 @@ expectType<boolean>(x.is_square());
 // ============================================================
 const f = CFn("f", [x, y], [plus(x, y), times(x, y)]);
 expectType<CFn>(f);
-expectType<bigint>(f.n_in());
-expectType<bigint>(f.n_out());
+expectType<number>(f.n_in());
+expectType<number>(f.n_out());
 expectType<Sparsity>(f.sparsity_in(0));
 expectType<Sparsity>(f.sparsity_in("i0"));
 
@@ -143,7 +143,7 @@ expectType<MX>(dot(x, y));
 const M = MX.sym("M", 3, 3);
 // scalar element via two-index get -- _Slice = Slice | number | bigint
 // so passing a bare bigint works without wrapping in `Slice(...)`.
-expectType<MX>(M.get(false, 0, 1));
+expectType<MX>(M.get(0, 1));
 // row slice
 const Mt: MX = M.T;
 expectType<MX>(Mt);
@@ -225,12 +225,12 @@ expectType<number[]>(dnum.nonzeros());
 const dscalar = DM(5);
 const nz: number = dscalar.nonzeros()[0];
 expectType<number>(nz);
-expectType<[bigint, bigint]>(dnum.size());
-expectType<bigint>(dnum.size(0));
+expectType<[number, number]>(dnum.size());
+expectType<number>(dnum.size(0));
 
 // set: mutates in place, returns void
 const dtarget = DM(3);
-dtarget.set(DM(7), false, 0);
+dtarget.set(0, DM(7));
 
 // ============================================================
 // Function I/O bookkeeping

@@ -34,8 +34,8 @@ expectType<DM>(DM(5));                                   // scalar
 expectType<DM>(DM(2.3));                                 // scalar (float)
 expectType<DM>(DM([1, 2, 3]));                           // 1D number[]
 expectType<DM>(DM([[1, 2], [3, 4]]));                    // 2D number[][]
-expectType<DM>(DM(Sparsity.dense(3n, 2n)));              // sparsity-only
-expectType<DM>(DM(Sparsity.dense(3n, 2n), DM(1)));       // (sp, val)
+expectType<DM>(DM(Sparsity.dense(3, 2)));              // sparsity-only
+expectType<DM>(DM(Sparsity.dense(3, 2), DM(1)));       // (sp, val)
 expectType<DM>(DM(DM(7)));                               // copy
 
 // `new`-form regression guard -- must remain accepted:
@@ -47,11 +47,11 @@ expectType<DM>(new DM([1, 2, 3]));
 // ============================================================
 const d = new DM([[1, 2, 3], [4, 5, 6]]);
 expectType<number[]>(d.nonzeros());
-expectType<[bigint, bigint]>(d.size());
-expectType<bigint>(d.size1());
-expectType<bigint>(d.size2());
-expectType<bigint>(d.numel());
-expectType<bigint>(d.nnz());
+expectType<[number, number]>(d.size());
+expectType<number>(d.size1());
+expectType<number>(d.size2());
+expectType<number>(d.numel());
+expectType<number>(d.nnz());
 
 // ============================================================
 // Cross-type construction (SX from DM, MX from DM, etc.)
@@ -72,7 +72,7 @@ const x = MX.sym("x");
 expectType<MX>(plus(x, 2.3));                            // number coerced
 expectType<MX>(plus(x, [1, 2, 3]));                      // number[] coerced
 expectType<MX>(plus(x, [[1, 2], [3, 4]]));               // number[][] coerced
-expectType<MX>(plus(x, Sparsity.dense(1n)));             // Sparsity coerced
+expectType<MX>(plus(x, Sparsity.dense(1)));             // Sparsity coerced
 expectType<MX>(times(2.3, x));                           // commute
 expectType<MX>(times([1, 2], x));
 expectType<MX>(minus(x, 1));
@@ -94,16 +94,16 @@ expectType<DM>(mtimes(A, 2));
 // ============================================================
 // Sparsity construction from triplets
 // ============================================================
-expectType<Sparsity>(Sparsity.triplet(3n, 3n, [0n, 1n], [0n, 2n]));
+expectType<Sparsity>(Sparsity.triplet(3, 3, [0, 1], [0, 2]));
 // triplet with invert_mapping returns tuple
-const [sp_tri, mapping] = Sparsity.triplet(3n, 3n, [0n, 1n], [0n, 2n], true);
+const [sp_tri, mapping] = Sparsity.triplet(3, 3, [0, 1], [0, 2], true);
 expectType<Sparsity>(sp_tri);
-expectType<bigint[]>(mapping);
+expectType<number[]>(mapping);
 
 // DM/SX triplet (values-keyed)
-expectType<DM>(DM.triplet([0n, 1n], [0n, 2n], new DM([1.0, 2.0])));
-expectType<DM>(DM.triplet([0n, 1n], [0n, 2n], new DM([1.0, 2.0]), 3n, 3n));
-expectType<SX>(SX.triplet([0n, 1n], [0n, 2n], SX.sym("v", 2n)));
+expectType<DM>(DM.triplet([0, 1], [0, 2], new DM([1.0, 2.0])));
+expectType<DM>(DM.triplet([0, 1], [0, 2], new DM([1.0, 2.0]), 3, 3));
+expectType<SX>(SX.triplet([0, 1], [0, 2], SX.sym("v", 2)));
 
 // ============================================================
 // blockcat -- both varargs-4 and array-2D forms
@@ -117,7 +117,7 @@ expectType<DM>(blockcat([[A, B], [A, B]]));              // 2D array form
 expectType<DM>(vertcat(A, A));
 expectType<DM>(vertcat(A, A));
 expectType<MX>(vertcat(x, x));
-expectType<Sparsity>(vertcat(Sparsity.dense(2n), Sparsity.dense(2n)));
+expectType<Sparsity>(vertcat(Sparsity.dense(2), Sparsity.dense(2)));
 
 // ============================================================
 // Function eval with mixed-type inputs
@@ -164,7 +164,7 @@ expectType<SX[]>(sxin);
 // f.call(f.sx_in()) returns SX[] with the constant lifted to SX flavor
 const w_sx_arr = f_const_sx.call(sxin);
 expectType<SX[]>(w_sx_arr);
-expectType<bigint>(w_sx_arr[0].size1());
+expectType<number>(w_sx_arr[0].size1());
 
 // Same with MX flavor
 const x_mx = MX.sym("x");
@@ -178,12 +178,12 @@ expectType<MX[]>(w_mx_arr);
 // set / get / set_nz / get_nz (DM mutation surface)
 // ============================================================
 const target = new DM([[0, 0], [0, 0]]);
-target.set(new DM(5), false, 0n, 0n);   // set scalar at (0,0)
-target.set(new DM([1, 2]), false, 0n);  // set row
-expectType<DM>(target.get(false, 0n, 0n));
-expectType<DM>(target.get(false, 0n));
-expectType<DM>(target.get_nz(false, 0n));
-target.set_nz(new DM(7), false, 0n);
+target.set(0, 0, new DM(5));   // set scalar at (0,0)
+target.set(0, new DM([1, 2]));  // set row
+expectType<DM>(target.get(0, 0));
+expectType<DM>(target.get(0));
+expectType<DM>(target.get_nz(0));
+target.set_nz(0, new DM(7));
 
 void [d, x, A, B, sp_tri, mapping, u, f, r_sym, r_num, r_dict, xMX, fMX, r_chain,
       w_dm, x_sx, f_const_sx, sxin, w_sx_arr, x_mx, f_const_mx, mxin, w_mx_arr, target];

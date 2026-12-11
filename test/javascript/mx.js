@@ -99,8 +99,8 @@ function test_MXfunction2(M) {
 
 function test_MXfunction3(M) {
   const xy = M.MX.sym("xy", 2n, 1n);
-  const xy0 = xy.get(false, M.Slice(0n, false));
-  const xy1 = xy.get(false, M.Slice(1n, false));
+  const xy0 = xy.get(M.Slice(0n, false));
+  const xy1 = xy.get(M.Slice(1n, false));
   const f = M.Function("f", [xy],
     [M.plus(xy0, xy1), M.times(xy0, xy1)]);
   const outs = f([3, 7]);
@@ -110,8 +110,8 @@ function test_MXfunction3(M) {
 
 function test_MXfunction3b(M) {
   const xy = M.MX.sym("xy", 1n, 2n);
-  const xy00 = xy.get(false, M.Slice(0n, false));
-  const xy01 = xy.get(false, M.Slice(1n, false));
+  const xy00 = xy.get(M.Slice(0n, false));
+  const xy01 = xy.get(M.Slice(1n, false));
   const f = M.Function("f", [xy],
     [M.plus(xy00, xy01), M.times(xy00, xy01)]);
   // Nested array [[3, 7]] is row-major in JS: a 1x2 row DM.
@@ -122,8 +122,8 @@ function test_MXfunction3b(M) {
 
 function test_MXfunction4(M) {
   const xy = M.MX.sym("xy", 2n, 1n);
-  const xy0 = xy.get(false, M.Slice(0n, false));
-  const xy1 = xy.get(false, M.Slice(1n, false));
+  const xy0 = xy.get(M.Slice(0n, false));
+  const xy1 = xy.get(M.Slice(1n, false));
   const z = M.vcat([M.plus(xy0, xy1), M.times(xy0, xy1)]);
   const f = M.Function("f", [xy], [z]);
   const out = f([3, 7]);
@@ -137,8 +137,8 @@ function test_MXfunction4(M) {
 
 function test_MXfunction5(M) {
   const xy = M.MX.sym("xy", 2n, 1n);
-  const xy0 = xy.get(false, M.Slice(0n, false));
-  const xy1 = xy.get(false, M.Slice(1n, false));
+  const xy0 = xy.get(M.Slice(0n, false));
+  const xy1 = xy.get(M.Slice(1n, false));
   const z = M.hcat([M.plus(xy0, xy1), M.times(xy0, xy1)]);
   const f = M.Function("f", [xy], [z]);
   const out = f([3, 7]);
@@ -187,7 +187,7 @@ function test_MXd_trivial(M) {
 
 function test_issue184(M) {
   const x = M.MX.sym("x", 3n, 1n);
-  const y = x.get(false, M.Slice(0n, 0n, 1n));
+  const y = x.get(M.Slice(0n, 0n, 1n));
   assertEqual(y.nnz(), 0, "empty slice nnz");
 }
 
@@ -229,8 +229,8 @@ function test_is_regular(M) {
 function test_vertcat(M) {
   const X = M.MX.sym("X", 10n, 1n);
   const T = M.vcat([
-    X.get(false, M.Slice(4n, false)),
-    X.get(false, M.Slice(2n, false)),
+    X.get(M.Slice(4n, false)),
+    X.get(M.Slice(2n, false)),
   ]);
   const q = M.times(T, T);
   const f = M.Function("f", [X], [q]);
@@ -481,7 +481,7 @@ function test_indexingOutOfBounds(M) {
   // slice indexing.
   const y = M.DM.zeros(4n, 5n);
   let threw = false;
-  try { y.get(false, M.Slice(12n, 13n), M.Slice(0n, 1n)); } catch (e) { threw = true; }
+  try { y.get(M.Slice(12n, 13n), M.Slice(0n, 1n)); } catch (e) { threw = true; }
   if (!threw) throw new Error("y[12, 0] should throw");
 }
 
@@ -500,7 +500,7 @@ function test_conversion_operators(M) {
   try { M.plus(M.MX.sym("x"), 1).to_DM(); } catch (e) { threw = String(e.message || e).includes("get_DM"); }
   if (!threw) throw new Error("to_DM() of a symbolic expression must throw");
   if (M.DM(2.5).to_double() !== 2.5) throw new Error("DM.to_double()");
-  if (M.DM(7).to_int() !== 7n) throw new Error("DM.to_int() is not 7n");
+  if (M.DM(7).to_int() !== 7) throw new Error("DM.to_int() is not 7");
   if (M.SX(3).to_double() !== 3) throw new Error("SX.to_double()");
   if (M.MX(4).to_double() !== 4) throw new Error("MX.to_double()");
 }

@@ -49,7 +49,7 @@ expectType<SX>(mtimes(sx, sy.T));
 // SX-only DAG introspection
 // ============================================================
 const expr = sin(sx);
-expectType<bigint>(expr.n_dep());
+expectType<number>(expr.n_dep());
 expectType<SX>(expr.dep(0));
 expectType<string>(expr.name());
 expectType<boolean>(expr.is_op(0));

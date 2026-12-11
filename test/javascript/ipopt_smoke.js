@@ -29,8 +29,8 @@ function test_ipopt_iteration_callback(M) {
   const iterates = [];
   class IterCB extends M.Callback {
     constructor() { super(); this.construct("IterCB", {}); }
-    get_n_in() { return 6n; }
-    get_n_out() { return 1n; }
+    get_n_in() { return 6; }
+    get_n_out() { return 1; }
     get_name_in(i) { return names[Number(i)]; }
     get_name_out(i) { return "ret"; }
     get_sparsity_in(i) {
