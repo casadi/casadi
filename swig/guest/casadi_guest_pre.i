@@ -6,7 +6,7 @@
     }
 
     GUESTOBJECT* full(const DM& m, bool simplify) {
-      SwigRV *p = SWIG_Rust_NewNum(SWIG_RV_F64, m.size1(), m.size2());
+      SwigRV *p = SWIG_Guest_NewNum(SWIG_RV_F64, m.size1(), m.size2());
       if (m.numel()) casadi_densify(m.ptr(), m.sparsity(), &p->f64[0], false);
       return p;
     }
@@ -46,7 +46,7 @@
     inline int casadi_host_conv(GUESTOBJECT* p, casadi::DM* m) {
       using namespace casadi;
       // Numeric matrix (dense or sparse)
-      if (SWIG_Rust_IsNum(p)) {
+      if (SWIG_Guest_IsNum(p)) {
         if (m) {
           *m = DM(get_sparsity(p));
           if (p->elem==SWIG_RV_F64) std::copy(p->f64.begin(), p->f64.end(), m->ptr());
@@ -57,11 +57,11 @@
       if (p->kind!=SWIG_RV_LIST) return false;
 
       // List of equally long numeric rows
-      if (!p->items.empty() && SWIG_Rust_IsVector(p->items[0]) && p->items[0]->numel()!=1) {
+      if (!p->items.empty() && SWIG_Guest_IsVector(p->items[0]) && p->items[0]->numel()!=1) {
         casadi_int ncol = p->items[0]->numel();
         std::vector<double> rows, r;
         for (SwigRV* e : p->items) {
-          if (!SWIG_Rust_IsVector(e) || e->numel()!=ncol || !swig::assign(e, &r)) return false;
+          if (!SWIG_Guest_IsVector(e) || e->numel()!=ncol || !swig::assign(e, &r)) return false;
           rows.insert(rows.end(), r.begin(), r.end());
         }
         if (m) *m = DM::reshape(DM(rows), ncol, p->items.size()).T();
@@ -78,7 +78,7 @@
     inline int casadi_host_conv(GUESTOBJECT* p, casadi::IM* m) {
       using namespace casadi;
       // Integer or bool matrix (dense or sparse)
-      if (SWIG_Rust_IsNum(p) && p->elem!=SWIG_RV_F64) {
+      if (SWIG_Guest_IsNum(p) && p->elem!=SWIG_RV_F64) {
         if (m) {
           *m = IM(get_sparsity(p));
           std::copy(p->i64.begin(), p->i64.end(), m->ptr());

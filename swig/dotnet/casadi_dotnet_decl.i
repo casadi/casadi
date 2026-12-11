@@ -587,8 +587,8 @@ public static class SwigListDeconstruct {
 %{
 namespace casadi {
   SwigRV* dotnet_buffers(double** p, const std::vector<casadi_int>& sz) {
-    SwigRV* r = SWIG_Dotnet_NewList(sz.size());
-    for (size_t i = 0; i < sz.size(); ++i) r->items[i] = SWIG_Dotnet_NewF64Buffer(p[i], sz[i]);
+    SwigRV* r = SWIG_Guest_NewList(sz.size());
+    for (size_t i = 0; i < sz.size(); ++i) r->items[i] = SWIG_Guest_NewF64Buffer(p[i], sz[i]);
     return r;
   }
   // Pointers and lengths of a list of buffers (as received from casadi) or nulls

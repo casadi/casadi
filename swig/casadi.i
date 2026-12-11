@@ -37,8 +37,9 @@
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_head.i"
 #elif defined(SWIGRUST)
-%include "rust/casadi_rust_head.i"
+%include "guest/casadi_guest_head.i"
 #elif defined(SWIGDOTNET)
+%include "guest/casadi_guest_head.i"
 %include "dotnet/casadi_dotnet_head.i"
 #endif
 
@@ -201,8 +202,9 @@ namespace std {
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_pre.i"
 #elif defined(SWIGRUST)
-%include "rust/casadi_rust_pre.i"
+%include "guest/casadi_guest_pre.i"
 #elif defined(SWIGDOTNET)
+%include "guest/casadi_guest_pre.i"
 %include "dotnet/casadi_dotnet_pre.i"
 #endif
 %include "stl.i"
