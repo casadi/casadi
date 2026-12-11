@@ -78,7 +78,9 @@ namespace casadi {
         \identifier{1gp} */
     casadi_int op() const override { return Add ? OP_ADDNONZEROS_PARAM : OP_SETNONZEROS_PARAM;}
 
-    /** \brief Jumps in the indices, which sp_forward drops */
+    /** \brief Jumps in the indices, which sp_forward drops
+
+        \identifier{2ra} */
     bool has_jump(casadi_int i) const override { return i>=2;}
     bool has_dense_jump() const override { return true;}
 

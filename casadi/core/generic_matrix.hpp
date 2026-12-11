@@ -1693,7 +1693,9 @@ namespace casadi {
     /** \brief Find out which variables enter with a possible jump (discontinuity)
      *
      * tr=false: per nonzero of var, tr=true: per nonzero of expr.
-     * False positives are possible, false negatives not. */
+     * False positives are possible, false negatives not.
+
+        \identifier{2qv} */
     inline friend std::vector<bool> which_jump(const MatType &expr, const MatType &var,
         bool tr=false) {
       return MatType::which_jump(expr, var, tr);
@@ -1701,7 +1703,9 @@ namespace casadi {
 
     /** \brief Can expr jump (discontinuously) in var?
      *
-     * False positives are possible, false negatives not. */
+     * False positives are possible, false negatives not.
+
+        \identifier{2qw} */
     inline friend bool jumps_in(const MatType &expr, const MatType &var) {
       return MatType::jumps_in(expr, var);
     }
@@ -1710,7 +1714,9 @@ namespace casadi {
      *
      * order=0: \p expr cannot jump in \p var (see jumps_in).
      * order=1: neither can its first derivative with respect to \p var, and so on.
-     * False negatives are possible, false positives not. */
+     * False negatives are possible, false positives not.
+
+        \identifier{2qx} */
     inline friend bool is_continuous(const MatType &expr, const MatType &var,
         casadi_int order=0) {
       return MatType::is_continuous(expr, var, order);

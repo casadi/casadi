@@ -1026,7 +1026,9 @@ namespace casadi {
         \enddoctest
         \endlang
 
-        \sa which_depends, jump_sparsity, jumps_in */
+        \sa which_depends, jump_sparsity, jumps_in
+
+        \identifier{2rc} */
     std::vector<bool> which_jump(const std::string& s_in,
                                  const std::vector<std::string>& s_out, bool tr=false) const;
 
@@ -1612,19 +1614,27 @@ namespace casadi {
 
     /** \brief Propagate jumps forward
      *
-     * arg: dependency bits, res: bits for dependencies that may jump */
+     * arg: dependency bits, res: bits for dependencies that may jump
+
+        \identifier{2rd} */
     int jump_fwd(const bvec_t** arg, bvec_t** res,
         casadi_int* iw, bvec_t* w, int mem=0) const;
 
-    /** \brief Propagate jumps forward with temporary memory allocation */
+    /** \brief Propagate jumps forward with temporary memory allocation
+
+        \identifier{2re} */
     int jump_fwd(std::vector<const bvec_t*> arg, std::vector<bvec_t*> res) const;
 
     /** \brief Propagate jumps backward
      *
-     * res: dependency seeds (cleared), arg: bits for dependencies that may jump (accumulated) */
+     * res: dependency seeds (cleared), arg: bits for dependencies that may jump (accumulated)
+
+        \identifier{2rf} */
     int jump_rev(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w, int mem=0) const;
 
-    /** \brief Propagate jumps backward with temporary memory allocation */
+    /** \brief Propagate jumps backward with temporary memory allocation
+
+        \identifier{2rg} */
     int jump_rev(std::vector<bvec_t*> arg, std::vector<bvec_t*> res) const;
 
 #endif // SWIG
@@ -2294,7 +2304,9 @@ namespace casadi {
         \enddoctest
         \endlang
 
-        \sa jac_sparsity, which_jump */
+        \sa jac_sparsity, which_jump
+
+        \identifier{2rh} */
     Sparsity jump_sparsity(casadi_int oind, casadi_int iind, bool compact = false) const;
 
     /** \brief Generate self-contained C code for the function

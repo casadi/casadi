@@ -7756,6 +7756,7 @@
 <tr><td>custom_jacobian</td><td>OT_FUNCTION</td><td>Override CasADi's AD. Use together with 'jac_penalty': 0. Note: Highly experimental. Syntax may break often.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>der_options</td><td>OT_DICT</td><td>Default options to be used to populate forward_options, reverse_options, and jacobian_options before those options are merged in.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>derivative_of</td><td>OT_FUNCTION</td><td>The function is a derivative of another function. The type of derivative (directional derivative, Jacobian) is inferred from the function name.</td><td>casadi::FunctionInternal</td></tr>
+<tr><td>detect_socp</td><td>OT_BOOL</td><td>Pass psd constraints with the sparsity of soc() as second-order cones, verifying at runtime that they have the values of soc() [true]. If false, or if any block lacks that sparsity, all blocks are passed as generic psd cones, which is slower for second-order cones.</td><td>casadi::MosekInterface</td></tr>
 <tr><td>discrete</td><td>OT_BOOLVECTOR</td><td>Indicates which of the variables are discrete, i.e. integer-valued</td><td>casadi::Conic</td></tr>
 <tr><td>dump</td><td>OT_BOOL</td><td>Dump function to file upon first evaluation. [false]</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>dump_dir</td><td>OT_STRING</td><td>Directory to dump inputs/outputs and traces to. Make sure the directory exists [.]</td><td>casadi::FunctionInternal</td></tr>
@@ -7814,6 +7815,7 @@
 <a name='options'></a><table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
+<tr><td>detect_socp</td><td>OT_BOOL</td><td>Pass psd constraints with the sparsity of soc() as second-order cones, verifying at runtime that they have the values of soc() [true]. If false, or if any block lacks that sparsity, all blocks are passed as generic psd cones, which is slower for second-order cones.</td></tr>
 <tr><td>mosek</td><td>OT_DICT</td><td>Options to be passed to MOSEK.  Each entry's key is the MOSEK parameter name (e.g. \"MSK_IPAR_LOG\", \"MSK_DPAR_INTPNT_QO_TOL_REL_GAP\"); the value's type must match the parameter's type (int parameters take int, dpar take double, spar take string).</td></tr>
 </table>
 */
@@ -7832,6 +7834,7 @@
 <tr><td>custom_jacobian</td><td>OT_FUNCTION</td><td>Override CasADi's AD. Use together with 'jac_penalty': 0. Note: Highly experimental. Syntax may break often.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>der_options</td><td>OT_DICT</td><td>Default options to be used to populate forward_options, reverse_options, and jacobian_options before those options are merged in.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>derivative_of</td><td>OT_FUNCTION</td><td>The function is a derivative of another function. The type of derivative (directional derivative, Jacobian) is inferred from the function name.</td><td>casadi::FunctionInternal</td></tr>
+<tr><td>detect_socp</td><td>OT_BOOL</td><td>Pass psd constraints with the sparsity of soc() as second-order cones, verifying at runtime that they have the values of soc() [true]. If false, or if any block lacks that sparsity, all blocks are passed as generic psd cones, which is slower for second-order cones.</td><td>casadi::MosekInterface</td></tr>
 <tr><td>discrete</td><td>OT_BOOLVECTOR</td><td>Indicates which of the variables are discrete, i.e. integer-valued</td><td>casadi::Conic</td></tr>
 <tr><td>dump</td><td>OT_BOOL</td><td>Dump function to file upon first evaluation. [false]</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>dump_dir</td><td>OT_STRING</td><td>Directory to dump inputs/outputs and traces to. Make sure the directory exists [.]</td><td>casadi::FunctionInternal</td></tr>

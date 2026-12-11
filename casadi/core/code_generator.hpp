@@ -52,7 +52,9 @@ namespace casadi {
     /** \brief Add a function (name generated), with options
 
         with_jac_sparsity: Export the Jacobian sparsity [false]
-        with_jump_sparsity: Export the jump sparsity [false] */
+        with_jump_sparsity: Export the jump sparsity [false]
+
+        \identifier{2rl} */
     void add(const Function& f, const Dict& opts);
 
 #ifndef SWIG

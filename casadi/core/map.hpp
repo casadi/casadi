@@ -137,11 +137,15 @@ namespace casadi {
     int eval_activity(const bvec_t** arg, bvec_t** res,
                     casadi_int* iw, bvec_t* w, void* mem) const override;
 
-    /** \brief Propagate jumps forward */
+    /** \brief Propagate jumps forward
+
+        \identifier{2qt} */
     int sp_forward_jump(const bvec_t** arg, bvec_t** res,
                         casadi_int* iw, bvec_t* w, void* mem) const override;
 
-    /** \brief Propagate jumps backwards */
+    /** \brief Propagate jumps backwards
+
+        \identifier{2qu} */
     int sp_reverse_jump(bvec_t** arg, bvec_t** res,
                         casadi_int* iw, bvec_t* w, void* mem) const override;
 

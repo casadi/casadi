@@ -955,7 +955,9 @@ namespace casadi {
         in which output \p oind may be discontinuous. An all-zero pattern declares the block
         jump-free. Without it every entry of the output is assumed to jump in every entry of the input.
 
-        \sa which_jump, is_linear */
+        \sa which_jump, is_linear
+
+        \identifier{2r7} */
     virtual bool has_jump_sparsity(casadi_int oind, casadi_int iind) const { return false; }
     virtual Sparsity get_jump_sparsity(casadi_int oind, casadi_int iind) const {
       return Sparsity(); }

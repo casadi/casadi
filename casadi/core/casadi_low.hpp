@@ -89,7 +89,9 @@ namespace casadi {
         \identifier{15n} */
     casadi_int op() const override { return OP_LOW;}
 
-    /** \brief Piecewise constant: dependencies are dropped by sp_forward */
+    /** \brief Piecewise constant: dependencies are dropped by sp_forward
+
+        \identifier{2rb} */
     bool has_jump(casadi_int i) const override { return true;}
     bool has_dense_jump() const override { return true;}
 

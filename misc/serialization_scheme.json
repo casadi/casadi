@@ -146,7 +146,7 @@
       2
     ],
     "MosekInterface": [
-      1
+      2
     ],
     "Mumps": [
       1
@@ -555,6 +555,11 @@
       ],
       "MadnlpInterface::nzj_j": [
         1
+      ]
+    },
+    "MosekInterface": {
+      "MosekInterface::detect_socp": [
+        2
       ]
     },
     "Nlpsol": {
@@ -1067,7 +1072,8 @@
       2
     ],
     "MosekInterface": [
-      1
+      1,
+      2
     ],
     "Mumps": [
       1
@@ -7527,14 +7533,36 @@
           "op": "call"
         },
         {
+          "minimum": 1,
           "name": "MosekInterface",
           "op": "version",
-          "value": 1
+          "value": 2
         },
         {
           "name": "MosekInterface::opts",
           "op": "field",
           "type": "Dict"
+        },
+        {
+          "body": [
+            {
+              "name": "MosekInterface::detect_socp",
+              "op": "field",
+              "type": "bool"
+            }
+          ],
+          "condition": [
+            "greater_equal",
+            [
+              "version",
+              "MosekInterface"
+            ],
+            [
+              "literal",
+              2
+            ]
+          ],
+          "op": "if"
         }
       ],
       "MultipleOutput::serialize_body": [

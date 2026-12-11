@@ -248,7 +248,9 @@ namespace casadi {
         \identifier{1qz} */
     virtual int sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const;
 
-    /** \brief Can the output jump (discontinuously) in dependency i? */
+    /** \brief Can the output jump (discontinuously) in dependency i?
+
+        \identifier{2r2} */
     virtual bool has_jump(casadi_int i) const {
       if (i==0) return operation_checker<JumpXChecker>(op());
       if (i==1) return operation_checker<JumpYChecker>(op());
@@ -257,23 +259,31 @@ namespace casadi {
 
     /** \brief Does sp_forward drop the dependencies on the jump arguments?
      *
-     * If so, they reach every output as jumps (piecewise constant nodes) */
+     * If so, they reach every output as jumps (piecewise constant nodes)
+
+        \identifier{2r3} */
     virtual bool has_dense_jump() const { return false;}
 
     /** \brief Propagate jumps forward
      *
      * arg/res: dependencies, arg_j/res_j: dependencies through a jump (set = may jump).
-     * Temporaries: sz_arg() entries after arg_j, sz_res() after res_j, sz_w_jump() in wj */
+     * Temporaries: sz_arg() entries after arg_j, sz_res() after res_j, sz_w_jump() in wj
+
+        \identifier{2r4} */
     virtual int sp_forward_jump(const bvec_t** arg, const bvec_t** arg_j,
       bvec_t** res, bvec_t** res_j, casadi_int* iw, bvec_t* w, bvec_t* wj) const;
 
     /** \brief Propagate jumps backwards, transpose of sp_forward_jump
      *
-     * arg/res: adjoints of the dependencies, arg_j/res_j: adjoints of the jumps */
+     * arg/res: adjoints of the dependencies, arg_j/res_j: adjoints of the jumps
+
+        \identifier{2r5} */
     virtual int sp_reverse_jump(bvec_t** arg, bvec_t** arg_j,
       bvec_t** res, bvec_t** res_j, casadi_int* iw, bvec_t* w, bvec_t* wj) const;
 
-    /** \brief Size of the wj temporary of sp_forward_jump/sp_reverse_jump */
+    /** \brief Size of the wj temporary of sp_forward_jump/sp_reverse_jump
+
+        \identifier{2r6} */
     size_t sz_w_jump() const;
 
     /** \brief  Get the name
