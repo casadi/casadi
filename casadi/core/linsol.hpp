@@ -53,7 +53,6 @@ namespace casadi {
 
       \snippetdoc linsol.dox L_1kh
 
-      \generalsection{Linsol}
       \pluginssection{Linsol}
 
       \author Joel Andersson

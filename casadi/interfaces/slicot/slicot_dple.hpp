@@ -89,7 +89,6 @@ namespace casadi {
    *
    * An efficient solver for Discrete Periodic Lyapunov Equations using SLICOT
    *
-   * @copydoc Dple_doc
    * @copydoc plugin_Dple_slicot
 
        \author Joris Gillis

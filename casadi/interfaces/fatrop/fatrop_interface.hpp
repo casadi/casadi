@@ -92,7 +92,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Nlpsol,fatrop}
 
-      @copydoc Nlpsol_doc
       @copydoc plugin_Nlpsol_fatrop
   */
   class CASADI_NLPSOL_FATROP_EXPORT FatropInterface : public Nlpsol {

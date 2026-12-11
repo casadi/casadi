@@ -90,7 +90,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,qpoases}
    *
-   * @copydoc QPSolver_doc
    * @copydoc plugin_Conic_qpoases
    *
    * \author Joris Gillis, Joel Andersson

@@ -81,7 +81,6 @@ namespace casadi {
     static const std::string meta_doc;
 
     const Options& get_options() const override { return options_;}
-    ///@}
 
     // Initialize the solver
     void init(const Dict& opts) override;

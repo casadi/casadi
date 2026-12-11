@@ -30,7 +30,7 @@
 #include "casadi/core/nlpsol_impl.hpp"
 #include <casadi/solvers/casadi_nlpsol_feasiblesqpmethod_export.h>
 
-/** \defgroup plugin_Nlpsol_feasiblesqpmethod
+/** \defgroup plugin_Nlpsol_feasiblesqpmethod Title
     \par
  A textbook FeasibleSQPMethod
 
@@ -59,7 +59,6 @@ namespace casadi {
   };
 
   /** \brief  \pluginbrief{Nlpsol,feasiblesqpmethod}
-  *  @copydoc NLPSolver_doc
   *  @copydoc plugin_Nlpsol_feasiblesqpmethod
   */
   class CASADI_NLPSOL_FEASIBLESQPMETHOD_EXPORT Feasiblesqpmethod : public Nlpsol {

@@ -30,7 +30,7 @@
 #include "casadi/core/linsol.hpp"
 #include <casadi/interfaces/fatrop/casadi_conic_fatrop_export.h>
 
-/** \defgroup plugin_Conic_fatrop
+/** \defgroup plugin_Conic_fatrop Title
     \par
 Interface to Fatrop Solver
 
@@ -87,7 +87,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,fatrop}
    *
-   * @copydoc QPSolver_doc
    * @copydoc plugin_Conic_fatrop
    *
    * \author Joris Gillis

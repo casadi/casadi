@@ -42,7 +42,6 @@
 namespace casadi {
 
   /** \brief \pluginbrief{ModelicaParser,lacemodelica}
-   * @copydoc ModelicaParser_doc
    * @copydoc plugin_ModelicaParser_lacemodelica
    */
   class CASADI_MODELICAPARSER_LACEMODELICA_EXPORT LaceModelica : public ModelicaParserInternal {

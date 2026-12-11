@@ -76,7 +76,6 @@ struct CASADI_INTEGRATOR_IDAS_EXPORT IdasMemory : public SundialsMemory {
 
 /** \brief \pluginbrief{Integrator,idas}
 
-    @copydoc IdasIntegrator_doc
     @copydoc plugin_Integrator_idas
 
     \author Joel Andersson

@@ -77,7 +77,6 @@ namespace casadi {
    \author Joris Gillis
    \date 2015
    *
-   @copydoc Importer_doc
    @copydoc plugin_Importer_clang
    * */
   class CASADI_IMPORTER_CLANG_EXPORT ClangCompiler : public ImporterInternal {

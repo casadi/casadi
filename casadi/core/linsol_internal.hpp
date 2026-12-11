@@ -43,7 +43,6 @@ namespace casadi {
   };
 
   /** Internal class
-      @copydoc Linsol_doc
   */
   class CASADI_EXPORT LinsolInternal
     : public ProtoFunction, public PluginInterface<LinsolInternal> {

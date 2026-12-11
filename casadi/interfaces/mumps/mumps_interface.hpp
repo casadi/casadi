@@ -67,7 +67,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Linsol,mumps}
-   * @copydoc Linsol_doc
    * @copydoc plugin_Linsol_mumps
    */
   class CASADI_LINSOL_MUMPS_EXPORT MumpsInterface : public LinsolInternal {

@@ -74,7 +74,6 @@ namespace casadi {
 
       Just-in-time compilation of code
 
-      \generalsection{Importer}
       \pluginssection{Importer}
 
       \author Joris Gillis

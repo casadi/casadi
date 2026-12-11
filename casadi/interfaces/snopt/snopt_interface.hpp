@@ -81,7 +81,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Nlpsol,snopt}
-     @copydoc Nlpsol_doc
      @copydoc plugin_Nlpsol_snopt
   */
   class CASADI_NLPSOL_SNOPT_EXPORT SnoptInterface : public Nlpsol {

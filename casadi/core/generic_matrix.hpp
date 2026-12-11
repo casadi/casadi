@@ -1604,7 +1604,7 @@ namespace casadi {
     * Returns A = hessian(expr, var), b = jacobian(expr, var) at var = 0 as a column, and
     * c = expr at var = 0. A non-scalar \p expr raises an error.
     *
-    * \param check[in] When true (default), A is checked to be independent of x and an
+    * \param[in] check When true (default), A is checked to be independent of x and an
     *                  error is raised otherwise ("called on non-quadratic expression").
     *                  Provided to deal with false positive dependency checks.
     *
@@ -1625,7 +1625,7 @@ namespace casadi {
     * Returns A = jacobian(expr, var) at var = 0 and b = vec(expr) at var = 0.
     * \p expr must be a vector (a matrix raises an error).
     *
-    * \param check[in] When true (default), \p expr is checked to be linear in \p var
+    * \param[in] check When true (default), \p expr is checked to be linear in \p var
     *                  (is_linear) and an error is raised otherwise.
     *                  Provided to deal with false positive dependency checks.
     *
@@ -1730,12 +1730,12 @@ namespace casadi {
 
     /** \brief Separate an expression into subexpressions that are constant, linear and nonlinear
     *
-    * \param expr[in] The expression to be separated
-    * \param sym_lin[in] The symbolic variables w.r.t. which linearity should be checked
-    * \param sym_const[in] The symbolic variables that are deemed constant
-    * \param expr_const[out] The constant part of the expression
-    * \param expr_lin[out] The linear part of the expression
-    * \param expr_nonlin[out] The nonlinear part of the expression
+    * \param[in] expr The expression to be separated
+    * \param[in] sym_lin The symbolic variables w.r.t. which linearity should be checked
+    * \param[in] sym_const The symbolic variables that are deemed constant
+    * \param[out] expr_const The constant part of the expression
+    * \param[out] expr_lin The linear part of the expression
+    * \param[out] expr_nonlin The nonlinear part of the expression
     *
     * Every symbol in \p expr must be listed in \p sym_lin or \p sym_const; otherwise an
     * error about free variables is raised.

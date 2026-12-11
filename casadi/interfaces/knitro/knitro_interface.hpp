@@ -68,7 +68,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Nlpsol,knitro}
-     @copydoc Nlpsol_doc
      @copydoc plugin_Nlpsol_knitro
   */
   class CASADI_NLPSOL_KNITRO_EXPORT KnitroInterface : public Nlpsol {

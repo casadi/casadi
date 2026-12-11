@@ -202,7 +202,7 @@ int casadi_daqp_solve(casadi_daqp_data<T1>* d, const double** arg, double** res,
   d->return_status = d->res.exitflag;
   d_qp->success = d->res.exitflag==EXIT_OPTIMAL;
 
-/**
+/*
 #define EXIT_SOFT_OPTIMAL 2
 #define EXIT_OPTIMAL 1
 #define EXIT_INFEASIBLE -1

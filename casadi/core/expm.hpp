@@ -37,7 +37,8 @@ namespace casadi {
       expm(A)
 
 
-      \generalsection{Expm}
+      ### General information
+      @copydoc general_Expm
       \pluginssection{Expm}
 
       \author Joris Gillis

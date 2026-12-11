@@ -46,7 +46,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Interpolant,shf}
 
-    @copydoc Interpolant_doc
     @copydoc plugin_Interpolant_shf
     \author Joris Gillis
     \date 2026

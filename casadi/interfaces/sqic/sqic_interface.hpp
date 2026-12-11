@@ -43,7 +43,6 @@ namespace casadi {
 
   /**  \brief \pluginbrief{Conic,sqic}
 
-       @copydoc Conic_doc
        @copydoc plugin_Conic_sqic
        \author Joris Gillis
        \date 2013

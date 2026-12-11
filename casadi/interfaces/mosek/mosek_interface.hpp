@@ -59,7 +59,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,mosek}
 
-      @copydoc Mosek_doc
       @copydoc plugin_Conic_mosek
 
       \author Joris Gillis

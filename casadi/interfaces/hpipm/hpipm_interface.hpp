@@ -30,7 +30,7 @@
 #include "casadi/core/linsol.hpp"
 #include <casadi/interfaces/hpipm/casadi_conic_hpipm_export.h>
 
-/** \defgroup plugin_Conic_hpipm
+/** \defgroup plugin_Conic_hpipm Title
     \par
 Interface to HPIPM Solver
 
@@ -90,7 +90,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,hpipm}
    *
-   * @copydoc QPSolver_doc
    * @copydoc plugin_Conic_hpipm
    *
    * \author Joris Gillis

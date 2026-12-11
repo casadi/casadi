@@ -35,7 +35,6 @@ namespace casadi {
       \par
       
 
-      \generalsection{Filesystem}
       \pluginssection{Filesystem}
 
       \author Joris Gillis

@@ -79,7 +79,6 @@ namespace casadi {
     configured into the CasADi build (typically OpenBLAS, but any
     Fortran-ABI BLAS will do).
 
-    @copydoc Blas_doc
     @copydoc plugin_Blas_classic
     \author Joris Gillis
     \date 2026

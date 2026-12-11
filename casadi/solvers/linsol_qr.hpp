@@ -49,7 +49,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Linsol,qr}
-   * @copydoc LinsolInternal_doc
    * @copydoc plugin_Linsol_qr
    */
   class CASADI_LINSOL_QR_EXPORT LinsolQr : public LinsolInternal {

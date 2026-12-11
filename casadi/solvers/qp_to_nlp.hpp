@@ -55,7 +55,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,nlpsol}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_nlpsol
 
       \author Joris Gillis

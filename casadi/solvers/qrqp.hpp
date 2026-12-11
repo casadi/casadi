@@ -49,7 +49,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,qrqp}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_qrqp
 
       \author Joel Andersson

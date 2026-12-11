@@ -42,7 +42,6 @@ namespace casadi {
 
      Interface to libzip functionality
 
-     @copydoc Archiver_doc
      @copydoc plugin_Archiver_libzip
      \author Joris Gillis
      \date 2025

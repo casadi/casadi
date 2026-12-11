@@ -42,17 +42,17 @@ class AlpaqaProblem : public alpaqa::BoxConstrProblem<alpaqa::DefaultConfig> {
     void eval_hess_ψ(crvec x, crvec y, crvec Σ, real_t scale, rindexvec inner_idx, rindexvec outer_ptr, rvec H_values) const;
     // clang-format on
 
-    /// @see @ref TypeErasedProblem::provides_eval_grad_gi
+    /// @see TypeErasedProblem::provides_eval_grad_gi
     [[nodiscard]] bool provides_eval_grad_gi() const { return false; }
-    /// @see @ref TypeErasedProblem::provides_eval_jac_g
+    /// @see TypeErasedProblem::provides_eval_jac_g
     [[nodiscard]] bool provides_eval_jac_g() const { return true; }
-    /// @see @ref TypeErasedProblem::provides_eval_hess_L_prod
+    /// @see TypeErasedProblem::provides_eval_hess_L_prod
     [[nodiscard]] bool provides_eval_hess_L_prod() const { return true; }
-    /// @see @ref TypeErasedProblem::provides_eval_hess_L
+    /// @see TypeErasedProblem::provides_eval_hess_L
     [[nodiscard]] bool provides_eval_hess_L() const { return true; }
-    /// @see @ref TypeErasedProblem::provides_eval_hess_ψ_prod
+    /// @see TypeErasedProblem::provides_eval_hess_ψ_prod
     [[nodiscard]] bool provides_eval_hess_ψ_prod() const { return true; }
-    /// @see @ref TypeErasedProblem::provides_eval_hess_ψ
+    /// @see TypeErasedProblem::provides_eval_hess_ψ
     [[nodiscard]] bool provides_eval_hess_ψ() const { return true; }
 
   private:

@@ -43,7 +43,6 @@ namespace casadi {
     Implements a multilinear interpolant: For 1D, the interpolating polynomial
     will be linear. For 2D, the interpolating polynomial will be bilinear, etc.
 
-    @copydoc Interpolant_doc
     @copydoc plugin_Interpolant_linear
     \author Joel Andersson
     \date 2016

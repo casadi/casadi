@@ -72,7 +72,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Nlpsol,worhp}
-     @copydoc Nlpsol_doc
      @copydoc plugin_Nlpsol_worhp
   */
   class CASADI_NLPSOL_WORHP_EXPORT WorhpInterface : public Nlpsol {

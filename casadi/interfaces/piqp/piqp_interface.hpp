@@ -35,7 +35,7 @@
 // PIQP header
 #include <piqp/piqp.hpp> // NOLINT(build/include)
 
-/** \defgroup plugin_Conic_piqp
+/** \defgroup plugin_Conic_piqp Title
     \par
     Interface to the PIQP Solver for quadratic programming
 
@@ -80,7 +80,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,piqp}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_piqp
 
   */

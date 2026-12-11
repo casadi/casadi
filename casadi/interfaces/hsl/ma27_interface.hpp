@@ -111,7 +111,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Linsol,ma27}
-   * @copydoc Linsol_doc
    * @copydoc plugin_Linsol_ma27
    */
   class CASADI_LINSOL_MA27_EXPORT Ma27Interface : public LinsolInternal {

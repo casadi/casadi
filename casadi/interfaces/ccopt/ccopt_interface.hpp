@@ -51,7 +51,6 @@ struct CASADI_NLPSOL_CCOPT_EXPORT MadmpecMemory : public NlpsolMemory {
 
 /** \brief \pluginbrief{Nlpsol,ccopt}
 
-    @copydoc Nlpsol_doc
     @copydoc plugin_Nlpsol_ccopt
 */
 class CASADI_NLPSOL_CCOPT_EXPORT MadmpecInterface : public Nlpsol {

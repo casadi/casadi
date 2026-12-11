@@ -81,7 +81,6 @@ namespace casadi {
   };
 
   /** \brief  \pluginbrief{Nlpsol,qrsqp}
-  *  @copydoc NLPSolver_doc
   *  @copydoc plugin_Nlpsol_qrsqp
   */
   class CASADI_NLPSOL_QRSQP_EXPORT Qrsqp : public Nlpsol {

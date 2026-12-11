@@ -100,7 +100,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Linsol,lapacklu}
    *
-   * @copydoc Linsol_doc
    * @copydoc plugin_Linsol_lapacklu
    *
    */

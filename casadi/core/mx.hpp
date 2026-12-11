@@ -83,7 +83,7 @@ namespace casadi {
 
       Each node is a matrix-valued operation (symbolic primitive, constant, binary operation,
       concatenation, matrix product, call to a Function, ...), so an expression such as
-      A@b+1 is a small number of nodes regardless of the matrix sizes. The graph is immutable:
+      A\@b+1 is a small number of nodes regardless of the matrix sizes. The graph is immutable:
       every operation creates new nodes. Symbolic primitives are created with MX.sym;
       MX(...) creates constants.
 

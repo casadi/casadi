@@ -43,7 +43,6 @@ namespace casadi {
 
     Interface to ghc functionality
 
-    @copydoc Filesystem_doc
     @copydoc plugin_Filesystem_ghc
     \author Joris Gillis
     \date 2025

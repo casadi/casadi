@@ -51,7 +51,6 @@ struct CASADI_NLPSOL_MADNLP_EXPORT MadnlpMemory : public NlpsolMemory {
 
 /** \brief \pluginbrief{Nlpsol,madnlp}
 
-    @copydoc Nlpsol_doc
     @copydoc plugin_Nlpsol_madnlp
 */
 class CASADI_NLPSOL_MADNLP_EXPORT MadnlpInterface : public Nlpsol {

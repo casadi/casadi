@@ -145,7 +145,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Nlpsol,blocksqp}
-     @copydoc Nlpsol_doc
      @copydoc plugin_Nlpsol_blocksqp
   */
   class CASADI_NLPSOL_BLOCKSQP_EXPORT Blocksqp : public Nlpsol {

@@ -102,7 +102,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,gurobi}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_gurobi
 
   */

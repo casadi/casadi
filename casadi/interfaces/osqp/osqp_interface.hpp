@@ -63,7 +63,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,osqp}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_osqp
 
   */

@@ -50,7 +50,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Nlpsol,ampl}
-     @copydoc Nlpsol_doc
      @copydoc plugin_Nlpsol_ampl
   */
   class CASADI_NLPSOL_AMPL_EXPORT AmplInterface : public Nlpsol {

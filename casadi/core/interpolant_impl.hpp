@@ -35,7 +35,6 @@
 namespace casadi {
 
   /** Internal class
-      @copydoc Interpolant_doc
   */
   class CASADI_EXPORT Interpolant
   : public FunctionInternal, public PluginInterface<Interpolant> {

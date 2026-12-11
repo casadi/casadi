@@ -53,7 +53,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Conic,clarabel}
-      @copydoc Clarabel_doc
       @copydoc plugin_Conic_clarabel
 
       \author Joris Gillis

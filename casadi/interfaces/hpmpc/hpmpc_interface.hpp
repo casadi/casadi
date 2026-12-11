@@ -108,7 +108,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,hpmpc}
    *
-   * @copydoc QPSolver_doc
    * @copydoc plugin_Conic_hpmpc
    *
    * \author Joris Gillis

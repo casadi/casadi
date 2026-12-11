@@ -78,7 +78,6 @@ namespace casadi {
 
   /**  \brief \pluginbrief{Nlpsol,scpgen}
 
-     @copydoc NLPSolver_doc
      @copydoc plugin_Nlpsol_scpgen
 
      \author Joel Andersson, Attila Kozma and Joris Gillis

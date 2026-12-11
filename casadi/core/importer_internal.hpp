@@ -36,7 +36,6 @@ namespace casadi {
 
 /** \brief Importer internal class
 
-  @copydoc Importer_doc
   \author Joel Andersson
   \date 2010-2013
 

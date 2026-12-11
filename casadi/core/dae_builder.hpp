@@ -996,7 +996,7 @@ class CASADI_EXPORT DaeBuilder
       afterwards. Requires a build with `WITH_LIBZIP=ON`.
 
       \param files the {local_file -> archive path} map to pack
-      \param opts packaging options: path (default '<name>.fmu')
+      \param opts packaging options: path (default '\<name\>.fmu')
       \return Path of the created archive
 
       \sa export_fmu, compile_fmu

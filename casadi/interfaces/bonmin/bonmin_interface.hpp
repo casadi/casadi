@@ -93,7 +93,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Nlpsol,bonmin}
 
-      @copydoc Nlpsol_doc
       @copydoc plugin_Nlpsol_bonmin
   */
   class CASADI_NLPSOL_BONMIN_EXPORT BonminInterface : public Nlpsol {

@@ -54,7 +54,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Linsol,lsqr}
 
-      @copydoc Linsol_doc
       @copydoc plugin_Linsol_symbolicqr
       \author Joel Andersson
       \date 2013

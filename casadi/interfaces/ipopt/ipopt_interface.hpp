@@ -101,7 +101,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Nlpsol,ipopt}
 
-      @copydoc Nlpsol_doc
       @copydoc plugin_Nlpsol_ipopt
   */
   class CASADI_NLPSOL_IPOPT_EXPORT IpoptInterface : public Nlpsol {

@@ -60,7 +60,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,highs}
 
-      @copydoc Highs_doc
       @copydoc plugin_Conic_highs
 
 

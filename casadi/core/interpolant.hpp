@@ -47,7 +47,8 @@ namespace casadi {
    *
    * \snippetdoc interpolant.dox L_21p
    *
-   *  \generalsection{Interpolant}
+   *  ### General information
+   *  @copydoc general_Interpolant
    *  \pluginssection{Interpolant}
    * \author Joel Andersson
    * \date 2016

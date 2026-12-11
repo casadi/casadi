@@ -61,7 +61,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Linsol,csparse}
-   * @copydoc LinsolInternal_doc
    * @copydoc plugin_Linsol_csparse
    */
   class CASADI_LINSOL_CSPARSE_EXPORT CsparseInterface : public LinsolInternal {

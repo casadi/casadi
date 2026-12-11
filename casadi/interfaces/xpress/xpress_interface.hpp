@@ -63,7 +63,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,xpress}
 
-      @copydoc Xpress_doc
       @copydoc plugin_Conic_xpress
 
       \author Joris Gillis

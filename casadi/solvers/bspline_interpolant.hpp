@@ -47,7 +47,6 @@ namespace casadi {
     Uses not-a-knot conditions.
     For 1D and 2D cases, this code is equivalent to fitpack
 
-    @copydoc Interpolant_doc
     @copydoc plugin_Interpolant_bspline
     \author Joris Gillis
     \date 2017

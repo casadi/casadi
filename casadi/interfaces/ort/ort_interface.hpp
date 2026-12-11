@@ -54,7 +54,6 @@ namespace casadi {
       \author Joris Gillis
       \date 2026
 
-      @copydoc OnnxFunction_doc
       @copydoc plugin_Onnx_ort
 
       */

@@ -70,7 +70,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,superscs}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_superscs
 
   */

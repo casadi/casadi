@@ -1637,7 +1637,7 @@ namespace casadi {
 
         Sparse matrices invariable return false
 
-        \seealso is_valid_input
+        \sa is_valid_input
 
         \identifier{19r} */
     bool is_symbolic() const;
@@ -1650,7 +1650,7 @@ namespace casadi {
 
         Sparse matrices can return true if all non-zero elements are symbolic
 
-        \seealso is_symbolic
+        \sa is_symbolic
 
         \identifier{19s} */
     bool is_valid_input() const;

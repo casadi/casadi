@@ -39,7 +39,6 @@ namespace casadi {
       plugins (when built) load lazily from their respective shared
       libraries on first use.
 
-      \generalsection{Blas}
       \pluginssection{Blas}
 
       \author Joris Gillis

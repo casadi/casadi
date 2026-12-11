@@ -65,7 +65,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,cbc}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_cbc
 
 

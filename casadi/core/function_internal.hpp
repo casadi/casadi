@@ -473,8 +473,8 @@ namespace casadi {
     ///@{
     /** Helper function
      *
-     * \param npar[in] normal usage: 1, disallow pararallel calls: -1
-     * \param npar[out] required number of parallel calls (or -1)
+     * \param[in] npar normal usage: 1, disallow pararallel calls: -1
+     * \param[out] npar required number of parallel calls (or -1)
      */
     static bool check_mat(const Sparsity& arg, const Sparsity& inp, casadi_int& npar);
     ///@}
@@ -484,7 +484,7 @@ namespace casadi {
      *
      * Raises errors.
      *
-     * \param npar[in] normal usage: 1, disallow pararallel calls: -1
+     * \param[in] npar normal usage: 1, disallow pararallel calls: -1
      * \param[out] npar: max number of horizontal repetitions across all arguments (or -1)
 
         \identifier{ki} */
@@ -497,7 +497,7 @@ namespace casadi {
      *
      * Raises errors.
      *
-     * \param npar[in] normal usage: 1, disallow pararallel calls: -1
+     * \param[in] npar normal usage: 1, disallow pararallel calls: -1
      * \param[out] npar: max number of horizontal repetitions across all arguments  (or -1)
 
         \identifier{kj} */
@@ -509,7 +509,7 @@ namespace casadi {
      *
      * Raises errors
      *
-     * \param npar[in] normal usage: 1, disallow pararallel calls: -1
+     * \param[in] npar normal usage: 1, disallow pararallel calls: -1
      * \param[out] npar: max number of horizontal repetitions across all arguments  (or -1)
 
         \identifier{kk} */
@@ -520,7 +520,7 @@ namespace casadi {
      *
      * Raises errors
      *
-     * \param npar[in] normal usage: 1, disallow pararallel calls: -1
+     * \param[in] npar normal usage: 1, disallow pararallel calls: -1
      * \param[out] npar: max number of horizontal repetitions across all arguments  (or -1)
 
         \identifier{kl} */

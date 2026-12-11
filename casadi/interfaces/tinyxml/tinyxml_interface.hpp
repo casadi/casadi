@@ -49,7 +49,6 @@ typedef tinyxml2::XMLError XMLError;
 namespace casadi {
 
   /** \brief \pluginbrief{XmlFile,tinyxml}
-   * @copydoc XmlFile_doc
    * @copydoc plugin_XmlFile_tinyxml
    */
   class CASADI_XMLFILE_TINYXML_EXPORT TinyXmlInterface : public XmlFileInternal {

@@ -80,7 +80,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Rootfinder,kinsol}
   *
-  * @copydoc Rootfinder_doc
   * @copydoc plugin_Rootfinder_kinsol
   */
   class CASADI_ROOTFINDER_KINSOL_EXPORT KinsolInterface : public Rootfinder {

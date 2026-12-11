@@ -492,7 +492,7 @@ namespace casadi {
     std::string rank1(const std::string& A, const Sparsity& sp_A, const std::string& alpha,
                       const std::string& x, const std::string& y);
 
-    /** \brie LogSumExp */
+    /** \brief LogSumExp */
     std::string logsumexp(const std::string& A, casadi_int n);
 
     /** \brief Multilinear interpolation

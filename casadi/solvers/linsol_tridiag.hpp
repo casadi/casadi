@@ -47,7 +47,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Linsol,tridiag}
-   * @copydoc LinsolInternal_doc
    * @copydoc plugin_Linsol_tridiag
    */
   class CASADI_LINSOL_TRIDIAG_EXPORT LinsolTridiag : public LinsolInternal {

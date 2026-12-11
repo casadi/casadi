@@ -89,7 +89,7 @@ namespace casadi {
   };
 
 #ifndef SWIG
-  /** \Helper class for .nl import
+  /** \brief Helper class for .nl import
   The .nl format is described in "Writing .nl Files" paper by David M. Gay (2005)
   \date 2016
   \author Joel Andersson

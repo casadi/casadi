@@ -35,11 +35,11 @@ namespace casadi {
 
  * \param name Name as in the label assigned to a CasADi Function object:
  *             Function(name,...,...)
- *             Will be used to look up symbols/functions named eg. <name>_eval
+ *             Will be used to look up symbols/functions named eg. \<name\>_eval
  *             Use `nm` (linux/osx) or `depends.exe` (win) to check which symbols are present
  *             in your shared library
  *
- * File name is assumed to be ./<name>.so
+ * File name is assumed to be ./\<name\>.so
 
     \identifier{i0} */
 CASADI_EXPORT Function external(const std::string& name, const Dict& opts=Dict());
@@ -48,7 +48,7 @@ CASADI_EXPORT Function external(const std::string& name, const Dict& opts=Dict()
  *
  * \param name Name as in the label assigned to a CasADi Function object:
  *             Function(name,...,...)
- *             Will be used to look up symbols/functions named eg. <name>_eval
+ *             Will be used to look up symbols/functions named eg. \<name\>_eval
  *             Use `nm` (linux/osx) or `depends.exe` (win) to check which symbols are present
  *             in your shared library
  * \param bin_name File name of the shared library

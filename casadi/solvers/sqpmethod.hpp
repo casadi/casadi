@@ -62,7 +62,6 @@ namespace casadi {
   };
 
   /** \brief  \pluginbrief{Nlpsol,sqpmethod}
-  *  @copydoc NLPSolver_doc
   *  @copydoc plugin_Nlpsol_sqpmethod
   */
   class CASADI_NLPSOL_SQPMETHOD_EXPORT Sqpmethod : public Nlpsol {

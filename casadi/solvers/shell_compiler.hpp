@@ -47,7 +47,6 @@ namespace casadi {
    \author Joel Andersson
    \date 2015
    *
-   @copydoc Importer_doc
    @copydoc plugin_Importer_shell
    * */
   class CASADI_IMPORTER_SHELL_EXPORT ShellCompiler : public ImporterInternal {

@@ -53,7 +53,6 @@ namespace casadi {
 
   /** \brief  \pluginbrief{Rootfinder,nlpsol}
 
-   @copydoc Rootfinder_doc
    @copydoc plugin_Rootfinder_nlp
 
    \author Joris Gillis

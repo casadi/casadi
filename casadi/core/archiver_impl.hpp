@@ -39,7 +39,6 @@ namespace casadi {
 
     Zip and unzip archives without a core dependency
 
-    @copydoc Archiver_doc
     \author Joris Gillis
     \date 2025
 

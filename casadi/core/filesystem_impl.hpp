@@ -36,7 +36,6 @@ namespace casadi {
     
     Talk to the filesystem without introducing a core dependency
 
-    @copydoc Filesystem_doc
     \author Joris Gillis
     \date 2025
 

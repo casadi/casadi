@@ -63,7 +63,6 @@ namespace casadi {
     BLASFEO is tuned for small/medium dense matrices common in
     embedded optimization workloads.
 
-    @copydoc Blas_doc
     @copydoc plugin_Blas_blasfeo
     \author Joris Gillis
     \date 2026

@@ -45,7 +45,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Linsol,ldl}
-   * @copydoc LinsolInternal_doc
    * @copydoc plugin_Linsol_ldl
    */
   class CASADI_LINSOL_LDL_EXPORT LinsolLdl : public LinsolInternal {

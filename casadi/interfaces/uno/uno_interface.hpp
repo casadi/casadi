@@ -55,7 +55,6 @@ namespace casadi {
   };
 
   /** \brief \pluginbrief{Nlpsol,uno}
-     @copydoc Nlpsol_doc
      @copydoc plugin_Nlpsol_uno
   */
   class CASADI_NLPSOL_UNO_EXPORT UnoInterface : public Nlpsol {

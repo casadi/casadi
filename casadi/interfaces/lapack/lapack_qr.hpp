@@ -85,7 +85,6 @@ namespace casadi {
 
   /** \brief  \pluginbrief{Linsol,lapackqr}
    *
-   @copydoc Linsol_doc
    @copydoc plugin_Linsol_lapackqr
    *
    */

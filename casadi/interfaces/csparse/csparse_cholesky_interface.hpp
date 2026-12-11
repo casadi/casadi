@@ -66,7 +66,6 @@ namespace casadi {
   /** \brief \pluginbrief{Linsol,csparsecholesky}
    *
    *
-   @copydoc Linsol_doc
    @copydoc plugin_Linsol_csparsecholesky
    *
    */

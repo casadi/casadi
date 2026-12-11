@@ -62,7 +62,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Rootfinder,newton}
 
-      @copydoc Rootfinder_doc
       @copydoc plugin_Rootfinder_newton
 
       \author Joris Gillis

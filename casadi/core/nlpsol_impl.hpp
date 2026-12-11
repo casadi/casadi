@@ -50,7 +50,6 @@ namespace casadi {
 
   /** \brief NLP solver storage class
 
-      @copydoc Nlpsol_doc
       \author Joel Andersson
       \date 2010-2013
 

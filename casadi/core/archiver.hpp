@@ -35,7 +35,6 @@ namespace casadi {
       \par
       
 
-      \generalsection{Archiver}
       \pluginssection{Archiver}
 
       \author Joris Gillis

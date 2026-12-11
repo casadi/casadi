@@ -94,7 +94,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,cplex}
 
-      @copydoc Conic_doc
       @copydoc plugin_Conic_cplex
 
       \author Attila Kozma, Joel Andersson

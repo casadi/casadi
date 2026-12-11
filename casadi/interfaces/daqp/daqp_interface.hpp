@@ -59,7 +59,6 @@ namespace casadi {
 
   /** \brief \pluginbrief{Conic,daqp}
 
-      @copydoc Daqp_doc
       @copydoc plugin_Conic_daqp
 
 

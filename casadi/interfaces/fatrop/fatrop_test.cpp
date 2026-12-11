@@ -27,7 +27,7 @@
 #include <ocp/StageOCPApplication.hpp>
 #include <casadi/core/casadi_misc.hpp>
 
-/**
+/*
   @requires_conic("hpipm")
   @requires_conic("qpoases")
   def test_hpipm_timevarying(self):
