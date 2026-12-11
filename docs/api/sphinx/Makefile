@@ -23,16 +23,24 @@ help:
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 
+# One page per host language (C++ is the doxygen /api/); same anchors on every page
+API_LANGS = python matlab julia java javascript csharp
+# SIGNATURES=<dir> with _signatures_<lang>.json (signatures.py on that target's generated surface):
+# each page lists signatures in its language (an entry missing from its table: none)
+SIGNATURES ?=
+
 bare_body:
 	python ../extra/doctest_sidecar.py ../../../casadi source/_doctest_sidecar.json
 	sed 's/@@EXPRESSIONS@@/  :members: $(EXPRESSIONS)/g' source/api.rst.in > source/api.rst
-	rm -rf build
-	make singlehtml SPHINXOPTS="-D html_theme=bare_body "
-	sed -i 's/{{</{\&lbrace;</g' build/singlehtml/index.html
-	sed -i 's/>}}/>}\&rbrace;/g' build/singlehtml/index.html
-	mkdir -p ../../../web/content/python-api
-	echo "---\n---\n" > ../../../web/content/python-api/_index.html
-	cat build/singlehtml/index.html >> ../../../web/content/python-api/_index.html
+	if [ -n "$(SIGNATURES)" ]; then cp $(SIGNATURES)/_signatures_*.json source/; fi
+	for lang in $(API_LANGS); do \
+	  rm -rf build && \
+	  CASADI_API_LANG=$$lang $(MAKE) singlehtml SPHINXOPTS="-D html_theme=bare_body " && \
+	  sed -i 's/{{</{\&lbrace;</g; s/>}}/>}\&rbrace;/g' build/singlehtml/index.html && \
+	  mkdir -p ../../../web/content/$$lang-api && \
+	  printf -- '---\ntype: api\nlang: %s\n---\n\n' $$lang > ../../../web/content/$$lang-api/_index.html && \
+	  cat build/singlehtml/index.html >> ../../../web/content/$$lang-api/_index.html || exit 1; \
+	done
 
 bare_toc:
 	python ../extra/doctest_sidecar.py ../../../casadi source/_doctest_sidecar.json
@@ -40,4 +48,4 @@ bare_toc:
 	make singlehtml SPHINXOPTS="-D html_theme=bare_body -D 'html_theme_options.mode=toc'"
 	sed -i 's/index\.html//g' build/singlehtml/index.html
 	mkdir -p ../../../web/themes/casadi-theme/layouts/partials/
-	cat build/singlehtml/index.html > ../../../web/themes/casadi-theme/layouts/partials/python-api-sidebar.html
+	cat build/singlehtml/index.html > ../../../web/themes/casadi-theme/layouts/partials/api-sidebar.html

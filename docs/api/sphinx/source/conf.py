@@ -46,6 +46,7 @@ extensions = [
     'sphinx.ext.autosectionlabel', 
     #'sphinxcontrib.osexample',
 ]
+autosectionlabel_maxdepth = 3  # api.rst headings; plugin headings inside docstrings repeat across solvers
 
 # Napoleon settings
 napoleon_google_docstring = True
@@ -115,7 +116,8 @@ def _skip_first_literal(lines):
 
 def _fix_literals(line):
     """Repair inline literals produced from Doxygen \\p / backticks so RST accepts them."""
-    if line.lstrip().startswith(('>>>', '>> ', '...', '|', '+')):  # examples and grid tables
+    s = line.lstrip()
+    if s.startswith(('>>>', '>> ', '...')) or re.match(r'^(\| |\+[-=]|\|.*\|$)', s):  # examples, line blocks, grid tables
         return line
     line = line.replace('````', '')               # \\p a-by-\\p b: adjacent spans merge
     parts = line.split('``')
@@ -139,17 +141,59 @@ def _fix_literals(line):
     return '``'.join(parts)
 
 def _fix_prose(lines):
-    """Apply _fix_literals to prose only: skip literal blocks ('::') and directive bodies."""
-    out, skip_ind = [], None
-    for line in lines:
+    """_fix_literals on prose (not literal blocks, directive bodies); indent bullet continuations; transitions -> raw <hr>."""
+    out, skip_ind, bullet = [], None, None
+    for k, line in enumerate(lines):
         ind = len(line) - len(line.lstrip())
         if skip_ind is not None:
             if not line.strip() or ind > skip_ind:
                 out.append(line); continue
             skip_ind = None
+        if not line.strip():
+            bullet = None
+        elif re.match(r'^[-*+] \S', line.lstrip()) and (bullet == ind or not out or not out[-1].strip()):
+            bullet = ind
+        elif bullet == ind:
+            line = line[:ind] + '  ' + line[ind:]
+        if re.match(r'^-{4,}$', line.strip()) and (not out or not out[-1].strip()) and (
+                k + 1 == len(lines) or not lines[k + 1].strip()):
+            out += [line[:ind] + '.. raw:: html', '', line[:ind] + '   <hr class="docutils" />']
+            continue
         out.append(_fix_literals(line) if line.strip() else line)
         if line.rstrip().endswith('::') or line.lstrip().startswith('.. '):
             skip_ind = ind
+    return out
+
+def _escape_table_pipes(lines):
+    """Escape '|' inside grid table cells (|x| is a substitution there too), widening a column if a cell lacks room."""
+    out, i = [], 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if not (s.startswith('+-') and s.endswith('+')):
+            out.append(lines[i]); i += 1; continue
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+        j = i
+        while j < len(lines) and lines[j].startswith(ind) and lines[j].strip()[:1] in ('+', '|'):
+            j += 1
+        tab = [l[len(ind):].rstrip() for l in lines[i:j]]
+        cuts = [k for k, c in enumerate(tab[0]) if c == '+']
+        rows = [r for r in tab if r[0] == '|']
+        if any(len(r) != len(tab[0]) or any(r[k] not in '+|' for k in cuts) for r in tab):
+            out += lines[i:j]; i = j; continue  # spanning cells: leave as is
+        need = [max([0] + [r[a + 1:b].count('|') - (len(r[a + 1:b]) - len(r[a + 1:b].rstrip())) for r in rows])
+                for a, b in zip(cuts, cuts[1:])]
+        for r in tab:
+            new = r[0]
+            for (a, b), n in zip(zip(cuts, cuts[1:]), need):
+                cell = r[a + 1:b]
+                if r[0] == '+':
+                    new += cell + cell[0] * n
+                else:
+                    e = cell.replace('|', '\\|')
+                    new += e[:b - a - 1 + n] if len(e) > b - a - 1 + n else e.ljust(b - a - 1 + n)
+                new += r[b]
+            out.append(ind + new)
+        i = j
     return out
 
 def _merge_overload_groups(lines):
@@ -207,7 +251,9 @@ try:
     _SIDECAR = json.load(open(_SIDECAR_PATH))
 except (OSError, ValueError):
     _SIDECAR = {}
-_LEXER = {'matlab': 'matlabsession', 'julia': 'jlcon', 'javascript': 'javascript'}
+_LEXER = {'matlab': 'matlabsession', 'julia': 'jlcon', 'javascript': 'jsrepl', 'java': 'jshell', 'csharp': 'csharprepl'}
+# Host language of this build: one API page per language, Python examples swapped for its \lang groups
+_API_LANG = os.environ.get('CASADI_API_LANG', 'python')
 
 def _tag_prose(out, prose, pad, cls):
     """Wrap the paragraphs in prose that end out (up to blank lines) in a container tagged cls."""
@@ -249,16 +295,21 @@ def _tag_examples(lines):
         extra = _SIDECAR.get(key, [])
         prose = {' '.join(l.strip() for l in t.split('\n'))
                  for lang, parts in extra if lang == 'python' for _, t in parts}
-        extra = [e for e in extra if e[0] != 'python']
-        langs = {lang for lang, _ in extra}
         pad = ' ' * ind
-        cls = 'doctest doctest-python' + ''.join(' has-' + l for l in sorted(langs))
+        if _API_LANG == 'python':
+            out += [pad + '.. code-block:: pycon', pad + '   :class: doctest doctest-python', '']
+            cind = min(len(l) - len(l.lstrip()) for l in content)
+            out += [pad + '   ' + l[cind:] if l.strip() else '' for l in body]
+            out.append('')
+            i = j
+            continue
+        # another language: its group replaces the Python example and the Python-only prose before it
         if prose:
-            _tag_prose(out, prose, pad, cls)
-        out += [pad + '.. code-block:: pycon', pad + '   :class: ' + cls, '']
-        cind = min(len(l) - len(l.lstrip()) for l in content)
-        out += [pad + '   ' + l[cind:] if l.strip() else '' for l in body]
-        for lang, parts in extra:
+            _tag_prose(out, prose, pad, 'python-only')
+            head = pad + '.. container:: python-only'
+            if head in out:  # earlier ones are already gone: this is the prose just wrapped
+                del out[len(out) - 1 - out[::-1].index(head):]
+        for lang, parts in [e for e in extra if e[0] == _API_LANG]:
             sub = pad
             if len(parts) > 1 or parts[0][0] != 'doctest':  # prose too: one tagged container
                 out += ['', pad + '.. container:: doctest doctest-' + lang]
@@ -274,8 +325,76 @@ def _tag_examples(lines):
         i = j
     return out
 
+def _load_signatures(lang):
+    try:
+        return json.load(open(os.path.join(os.path.dirname(_SIDECAR_PATH), '_signatures_%s.json' % lang)))
+    except (OSError, ValueError):
+        return {}
+# Per-language signatures, read from the surface each target generates (signatures.py)
+_SIGS = _load_signatures(_API_LANG) if _API_LANG != 'python' else {}
+
+def _signature_key(name, what, sigs):
+    """Key of an autodoc entry in a signature table: Class.name along the class MRO, else the bare name,
+    else a *Common holder class (MATLAB keeps free functions there)."""
+    import casadi
+    parts = name.split('.')
+    m = parts[-1]
+    if what == 'class':
+        keys = [m + '.' + m]
+    else:
+        owner = getattr(casadi, parts[-2], None) if len(parts) > 1 else None
+        keys = [c.__name__ + '.' + m for c in owner.__mro__] if isinstance(owner, type) else []
+        keys.append(m)
+        keys += sorted(k for k in sigs if k.endswith('.' + m) and k.split('.')[0].endswith('Common'))
+    return next((k for k in keys if k in sigs), None)
+
+def _lang_signatures(lines, name, what):
+    """Swap SWIG's Python overload list (the first literal block) and the overload labels for the page language's."""
+    sigs = _SIGS.get(_signature_key(name, what, _SIGS)) or []
+    pysigs = []  # the Python list itself: the first literal block that is no example
+    for i, line in enumerate(lines):
+        if line.strip() == '::':
+            ind = len(line) - len(line.lstrip())
+            body = []
+            for l in lines[i + 1:]:
+                if l.strip() and len(l) - len(l.lstrip()) <= ind:
+                    break
+                if l.strip():
+                    body.append(l.strip())
+            if body and not body[0].startswith('>>>'):
+                pysigs = body
+                break
+    out, done, i = [], False, 0
+    while i < len(lines):
+        line = lines[i]
+        s = line.strip()
+        if s.startswith('**Overload') and '``' in s:
+            pos = [pysigs.index(x) for x in re.findall(r'``(.*?)``', s) if x in pysigs]
+            if len(sigs) == len(pysigs) and pos:
+                out.append(line[:len(line) - len(line.lstrip())] + '**Overload%s:** %s' % (
+                    's' if len(pos) > 1 else '', ', '.join('``%s``' % sigs[k] for k in pos)))
+            i += 1
+            continue
+        if s == '::' and not done:
+            ind = len(line) - len(line.lstrip())
+            j = i + 1
+            while j < len(lines) and (not lines[j].strip() or len(lines[j]) - len(lines[j].lstrip()) > ind):
+                j += 1
+            body = [l for l in lines[i + 1:j] if l.strip()]
+            if body and not body[0].lstrip().startswith('>>>'):
+                done = True
+                if sigs:
+                    out += [line, ''] + [' ' * (ind + 2) + x for x in sigs] + ['']
+                i = j
+                continue
+        out.append(line)
+        i += 1
+    return out
+
 def process_docstring(app, what, name, obj, options, lines):
     lines[:] = _merge_overload_groups(lines)
+    if _SIGS:
+        lines[:] = _lang_signatures(lines, name, what)
     out, links = [], []
     first, sig_done = True, False
     for i, line in enumerate(lines):
@@ -290,15 +409,21 @@ def process_docstring(app, what, name, obj, options, lines):
                 continue
         if s == '[INTERNAL]':
             continue
-        m = re.match(r'^(Julia|JavaScript|MATLAB) example:$', s)
-        if m:  # doxy2swigX label for a non-Python \doctest block; render as a tagged code block
-            lang = {'Julia': 'julia', 'JavaScript': 'javascript', 'MATLAB': 'matlab'}[m.group(1)]
+        m = re.match(r'^(Julia|JavaScript|MATLAB|Java|C#) example:$', s)
+        if m:  # doxy2swigX label for a non-Python \doctest block: shown on its own language's page only
+            lang = {'Julia': 'julia', 'JavaScript': 'javascript', 'MATLAB': 'matlab', 'Java': 'java', 'C#': 'csharp'}[m.group(1)]
             j = i + 1
             while j < len(lines) and not lines[j].strip(): j += 1
             if j < len(lines) and lines[j].strip() == '::':
                 indent = lines[j][:len(lines[j]) - len(lines[j].lstrip())]
-                lines[j] = indent + '.. code-block:: ' + lang
-                lines.insert(j + 1, indent + '   :class: doctest doctest-' + lang)
+                if lang == _API_LANG:
+                    lines[j] = indent + '.. code-block:: ' + _LEXER.get(lang, 'text')
+                    lines.insert(j + 1, indent + '   :class: doctest doctest-' + lang)
+                else:
+                    k = j + 1
+                    while k < len(lines) and (not lines[k].strip() or lines[k].startswith(indent + ' ')):
+                        k += 1
+                    lines[j:k] = [''] * (k - j)
             continue
         if s == '::':
             nxt = [l for l in lines[i+1:] if l.strip()]
@@ -333,13 +458,37 @@ def process_docstring(app, what, name, obj, options, lines):
                 seen.add(k); uniq.append((k, u))
         out += ['', '.. rst-class:: provenance', '',
                 ' | '.join('`%s <%s>`__' % (k, u) for k, u in uniq), '']
-    lines[:] = _fix_prose(_tag_examples(out))
+    lines[:] = _escape_table_pipes(_fix_prose(_tag_examples(out)))
 
 def process_signature(app, what, name, obj, options, signature, return_annotation):
     if signature == '(*args)':  # SWIG wrapper; the real overloads are listed in the docstring
         return ('(...)', None)
 
+from pygments.lexers import CSharpLexer, JavaLexer, JavascriptLexer
+from pygments.lexers.shell import ShellSessionBaseLexer
+
+class JShellLexer(ShellSessionBaseLexer):
+    """jshell transcript: 'jshell> ' prompts, '...> ' continuations, the rest output."""
+    name, aliases = 'jshell session', ['jshell']
+    _innerLexerCls, _ps1rgx, _ps2, _bare_continuation = JavaLexer, re.compile(r'^(jshell> )(.*\n?)'), '...> ', True
+    _venv = re.compile(r'(?!)')
+
+class JsReplLexer(ShellSessionBaseLexer):
+    """Node REPL transcript (nodejsrepl lexes the output as JS too): '> ' prompts, '... ' continuations."""
+    name, aliases = 'JavaScript REPL session', ['jsrepl']
+    _innerLexerCls, _ps1rgx, _ps2, _bare_continuation = JavascriptLexer, re.compile(r'^(> )(.*\n?)'), '... ', True
+    _venv = re.compile(r'(?!)')
+
+class CSharpReplLexer(ShellSessionBaseLexer):
+    """C# REPL transcript: '> ' prompts, '. ' continuations, the rest output."""
+    name, aliases = 'C# REPL session', ['csharprepl']
+    _innerLexerCls, _ps1rgx, _ps2, _bare_continuation = CSharpLexer, re.compile(r'^(> )(.*\n?)'), '. ', True
+    _venv = re.compile(r'(?!)')
+
 def setup(app):
+    app.add_lexer('jshell', JShellLexer)
+    app.add_lexer('jsrepl', JsReplLexer)
+    app.add_lexer('csharprepl', CSharpReplLexer)
     app.connect('autodoc-skip-member', skip_member)
     app.connect('autodoc-process-docstring', process_docstring)
     app.connect('autodoc-process-signature', process_signature)
@@ -366,7 +515,7 @@ master_doc = 'index'
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = 'en'
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
@@ -394,7 +543,7 @@ html_theme = 'alabaster'
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
+html_static_path = []
 
 # Custom sidebar templates, must be a dictionary that maps document names
 # to template names.

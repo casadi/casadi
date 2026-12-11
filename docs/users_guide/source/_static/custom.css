@@ -1,0 +1,4 @@
+/* Wide comparison tables scroll inside the body column instead of running off the page */
+div.body table.docutils { display: block; max-width: 100%; overflow-x: auto; }
+div.body table.docutils > caption { display: block; }
+div.body table.docutils td div.highlight pre { padding: 6px 8px; font-size: 0.8em; }
