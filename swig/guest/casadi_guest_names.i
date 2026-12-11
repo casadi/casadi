@@ -1,4 +1,4 @@
-// Names of the guest hosts (Rust, C#; Haskell joins): Python's names where C++ has none a host can spell
+// Names of the guest hosts (Rust, C#, Haskell): Python's names where C++ has none a host can spell
 %rename(logic_and) casadi_and;
 %rename(logic_or) casadi_or;
 %rename(logic_not) casadi_not;
@@ -13,7 +13,7 @@
 %rename(nonzero) __nonzero__;
 %rename(uminus) operator-() const;
 
-#if defined(SWIGRUST)
+#if defined(SWIGRUST) || defined(SWIGHASKELL)
 // Hosts without overloading: one name per form; the plain/_with rule names the rest
 %ignore casadi::Slice::Slice(casadi_int, bool);
 %ignore casadi::Function::Function(const std::string&);

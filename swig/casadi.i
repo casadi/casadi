@@ -38,6 +38,8 @@
 %include "java/casadi_java_head.i"
 #elif defined(SWIGRUST)
 %include "guest/casadi_guest_head.i"
+#elif defined(SWIGHASKELL)
+%include "guest/casadi_guest_head.i"
 #elif defined(SWIGDOTNET)
 %include "guest/casadi_guest_head.i"
 %include "dotnet/casadi_dotnet_head.i"
@@ -202,6 +204,8 @@ namespace std {
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_pre.i"
 #elif defined(SWIGRUST)
+%include "guest/casadi_guest_pre.i"
+#elif defined(SWIGHASKELL)
 %include "guest/casadi_guest_pre.i"
 #elif defined(SWIGDOTNET)
 %include "guest/casadi_guest_pre.i"
@@ -1295,6 +1299,8 @@ class _SupportsMX(Protocol):
 %include "java/casadi_java_decl.i"
 #elif defined(SWIGRUST)
 %include "rust/casadi_rust_decl.i"
+#elif defined(SWIGHASKELL)
+%include "haskell/casadi_haskell_decl.i"
 #elif defined(SWIGDOTNET)
 %include "dotnet/casadi_dotnet_decl.i"
 #endif
@@ -2242,7 +2248,7 @@ namespace casadi{
 
 
 // Extend DM with SWIG unique features
-#if !defined(SWIG_JAVASCRIPT_WASM) && !defined(SWIGJAVA) && !defined(SWIGRUST) && !defined(SWIGDOTNET)
+#if !defined(SWIG_JAVASCRIPT_WASM) && !defined(SWIGJAVA) && !defined(SWIGRUST) && !defined(SWIGHASKELL) && !defined(SWIGDOTNET)
 namespace casadi{
   %extend Matrix<double> {
     // Convert to a dense matrix
@@ -2257,7 +2263,7 @@ namespace casadi{
   }
 
 } // namespace casadi
-#elif defined(SWIGJAVA) || defined(SWIGRUST)
+#elif defined(SWIGJAVA) || defined(SWIGRUST) || defined(SWIGHASKELL)
 namespace casadi{
   %extend Matrix<double> {
     // Dense entries, one array per row

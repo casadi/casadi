@@ -497,6 +497,73 @@ println!("{}", e.message.contains("integer support"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let qp = Map.fromList [("x", (C.vcat [x, y])), ("f", ((((C.power x (2 :: SX)) + (C.power y (2 :: SX))) + (x * y)) - (3 * x))), ("g", (x + y))]
+>>> let opts = Map.fromList [("print_iter", C.toValue False), ("print_header", C.toValue False), ("print_info", C.toValue False)]
+>>> let s = C.qpsolWith "S" "qrqp" qp opts
+>>> Function.nameIn s
+["x0","p","lbx","ubx","lbg","ubg","lam_x0","lam_g0"]
+>>> Function.nameOut s
+["x","f","g","lam_x","lam_g","lam_p"]
+>>> sol <- C.orThrow (Function.call s (Map.fromList [("lbg", (1 :: DM)), ("ubg", (1 :: DM)), ("lbx", (0 :: DM))]))
+>>> ((sol Map.! "x"), (sol Map.! "f"))
+([1, 2.22045e-16],-2)
+>>> ((sol Map.! "lam_g"), (sol Map.! "lam_x"))
+(1,[0, -2])
+>>> ((sol Map.! "g"), (DM.size (sol Map.! "lam_p")))
+(1,(0,0))
+>>> st <- Function.stats s
+>>> (st Map.! "success", st Map.! "return_status")
+(VBool True,VString "success")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let h = DM.new [[2, 1], [1, 2]]
+>>> let g = DM.new [(-3), 0]
+>>> let a = DM.new [[1, 1]]
+>>> let opts = Map.fromList [("print_iter", C.toValue False), ("print_header", C.toValue False), ("print_info", C.toValue False)]
+>>> let c = C.conicWith "C" "qrqp" (Map.fromList [("h", (DM.sparsity h)), ("a", (DM.sparsity a))]) opts
+>>> c
+C:(h[2x2],g[2],a[1x2],lba,uba,lbx[2],ubx[2],x0[2],lam_x0[2],lam_a0,q[],p[])->(x[2],cost,lam_a,lam_x[2]) Qrqp
+>>> sol <- C.orThrow (Function.call c (Map.fromList [("h", h), ("g", g), ("a", a), ("lba", (1 :: DM)), ("uba", (1 :: DM)), ("lbx", (0 :: DM))]))
+>>> ((sol Map.! "x"), (sol Map.! "cost"))
+([1, 2.22045e-16],-2)
+>>> ((sol Map.! "lam_a"), (sol Map.! "lam_x"))
+(1,[0, -2])
+>>> let lP = C.conicWith "LP" "qrqp" (Map.fromList [("a", (DM.sparsity a))]) opts
+>>> v2 <- C.orThrow (Function.call lP (Map.fromList [("g", g), ("a", a), ("lba", (1 :: DM)), ("uba", (1 :: DM)), ("lbx", (0 :: DM)), ("ubx", (1 :: DM))]))
+>>> v2 Map.! "x"
+[1, 0]
+>>> C.conicWith "C" "qrqp" (Map.fromList [("h", (Sparsity.upper 2))]) opts
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let opts = Map.fromList [("print_iter", C.toValue False), ("print_header", C.toValue False), ("print_info", C.toValue False)]
+>>> let s = C.qpsolWith "S" "qrqp" (Map.fromList [("x", x), ("f", (C.power x (2 :: SX))), ("g", x)]) (Map.union (Map.fromList [("error_on_fail", C.toValue False)]) opts)
+>>> sol <- C.orThrow (Function.call s (Map.fromList [("lbx", (0 :: DM)), ("ubx", (1 :: DM)), ("lbg", (2 :: DM)), ("ubg", (3 :: DM))]))
+>>> st <- Function.stats s
+>>> st Map.! "success"
+VBool False
+>>> s <- return (C.qpsolWith "S" "qrqp" (Map.fromList [("x", x), ("f", ((C.power x (2 :: SX)) - (4 * x))), ("g", (2 * x))]) opts)
+>>> v3 <- C.orThrow (Function.call s (Map.fromList [("ubx", (1 :: DM))]))
+>>> v4 <- C.orThrow (Function.call s (Map.fromList [("lbx", (3 :: DM))]))
+>>> v5 <- C.orThrow (Function.call s (Map.fromList [("ubg", (2 :: DM))]))
+>>> ((v3 Map.! "lam_x"), (v4 Map.! "lam_x"), (v5 Map.! "lam_g"))
+(2,-2,1)
+>>> C.qpsolWith "S" "qrqp" (Map.fromList [("x", x), ("f", (C.power x (2 :: SX)))]) (Map.union (Map.fromList [("discrete", C.toValue [True])]) opts)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_21n]
 
 //! [L_1ee]
@@ -578,6 +645,13 @@ println!("{:?}", ca::conic_in());
 //> ["h", "g", "a", "lba", "uba", "lbx", "ubx", "x0", "lam_x0", "lam_a0", "q", "p"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.conicIn
+["h","g","a","lba","uba","lbx","ubx","x0","lam_x0","lam_a0","q","p"]
+\enddoctest
+\endlang
 //! [L_1ee]
 
 //! [L_1ef]
@@ -634,6 +708,13 @@ jshell> ca.conic_out()
 \doctest
 println!("{:?}", ca::conic_out());
 //> ["x", "cost", "lam_a", "lam_x"]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.conicOut
+["x","cost","lam_a","lam_x"]
 \enddoctest
 \endlang
 //! [L_1ef]
@@ -693,6 +774,13 @@ println!("{:?}", (ca::conic_in_at(0), ca::conic_in_at(11), ca::conic_in_at(12)))
 //> ("h", "p", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.conicInAt 0), (C.conicInAt 11), (C.conicInAt 12))
+("h","p","")
+\enddoctest
+\endlang
 //! [L_1eg]
 
 //! [L_1eh]
@@ -747,6 +835,13 @@ println!("{:?}", (ca::conic_out_at(1), ca::conic_out_at(4)));
 //> ("cost", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.conicOutAt 1), (C.conicOutAt 4))
+("cost","")
+\enddoctest
+\endlang
 //! [L_1eh]
 
 //! [L_1ei]
@@ -798,6 +893,13 @@ println!("{}", ca::conic_n_in());
 //> 12
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.conicNIn
+12
+\enddoctest
+\endlang
 //! [L_1ei]
 
 //! [L_1ej]
@@ -847,6 +949,13 @@ jshell> ca.conic_n_out()
 \doctest
 println!("{}", ca::conic_n_out());
 //> 4
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.conicNOut
+4
 \enddoctest
 \endlang
 //! [L_1ej]
@@ -904,6 +1013,13 @@ println!("{:?}", (o.contains(&"max_iter".to_string()), o.contains(&"discrete".to
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> (("max_iter" `elem` (C.conicOptions "qrqp")), ("discrete" `elem` (C.conicOptions "qrqp")))
+(True,False)
+\enddoctest
+\endlang
 //! [L_1ek]
 
 //! [L_1el]
@@ -958,6 +1074,13 @@ println!("{:?}", (ca::conic_option_type("qrqp", "max_iter"), ca::conic_option_ty
 //> ("OT_INT", "OT_BOOL")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.conicOptionType "qrqp" "max_iter"), (C.conicOptionType "qrqp" "print_iter"))
+("OT_INT","OT_BOOL")
+\enddoctest
+\endlang
 //! [L_1el]
 
 //! [L_1em]
@@ -1007,6 +1130,13 @@ jshell> ca.conic_option_info("qrqp", "max_iter")
 \doctest
 println!("{:?}", ca::conic_option_info("qrqp", "max_iter"));
 //> "Maximum number of iterations [1000]."
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.conicOptionInfo "qrqp" "max_iter"
+"Maximum number of iterations [1000]."
 \enddoctest
 \endlang
 //! [L_1em]
@@ -1061,6 +1191,13 @@ false
 \doctest
 println!("{:?}", (ca::has_conic("qrqp"), ca::has_conic("no_such_plugin")));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.hasConic "qrqp"), (C.hasConic "no_such_plugin"))
+(True,False)
 \enddoctest
 \endlang
 //! [L_2od]
@@ -1123,6 +1260,13 @@ println!("{}", e.message.contains("no_such_plugin"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.loadConic "no_such_plugin"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2oe]
 
 //! [L_2of]
@@ -1172,6 +1316,13 @@ true
 \doctest
 println!("{}", ca::doc_conic("qrqp").contains("active-set"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Data.List.isInfixOf "active-set" (C.docConic "qrqp")
+True
 \enddoctest
 \endlang
 //! [L_2of]
@@ -1255,6 +1406,14 @@ println!("{}", e.message.contains("generateNativeCode not defined"));
 //> true
 std::fs::remove_file(&fname).unwrap();
 std::fs::remove_dir(&d).unwrap();
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let c = C.conicWith "C" "qrqp" (Map.fromList [("h", (Sparsity.dense 1))]) (Map.fromList [("print_header", C.toValue False)])
+>>> C.conicDebug c "C_debug.txt"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2og]

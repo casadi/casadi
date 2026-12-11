@@ -50,6 +50,13 @@ println!("{:?}", ca::rootfinder_in());
 //> ["x0", "p"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.rootfinderIn
+["x0","p"]
+\enddoctest
+\endlang
 //! [L_1ty]
 
 //! [L_1tz]
@@ -100,6 +107,13 @@ jshell> ca.rootfinder_out()
 \doctest
 println!("{:?}", ca::rootfinder_out());
 //> ["x"]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.rootfinderOut
+["x"]
 \enddoctest
 \endlang
 //! [L_1tz]
@@ -159,6 +173,13 @@ println!("{:?}", (ca::rootfinder_in_at(0), ca::rootfinder_in_at(1), ca::rootfind
 //> ("x0", "p", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.rootfinderInAt 0), (C.rootfinderInAt 1), (C.rootfinderInAt 2))
+("x0","p","")
+\enddoctest
+\endlang
 //! [L_1u0]
 
 //! [L_1u1]
@@ -213,6 +234,13 @@ println!("{:?}", (ca::rootfinder_out_at(0), ca::rootfinder_out_at(1)));
 //> ("x", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.rootfinderOutAt 0), (C.rootfinderOutAt 1))
+("x","")
+\enddoctest
+\endlang
 //! [L_1u1]
 
 //! [L_1u2]
@@ -264,6 +292,13 @@ println!("{}", ca::rootfinder_n_in());
 //> 2
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.rootfinderNIn
+2
+\enddoctest
+\endlang
 //! [L_1u2]
 
 //! [L_1u3]
@@ -313,6 +348,13 @@ jshell> ca.rootfinder_n_out()
 \doctest
 println!("{}", ca::rootfinder_n_out());
 //> 1
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.rootfinderNOut
+1
 \enddoctest
 \endlang
 //! [L_1u3]
@@ -376,6 +418,14 @@ let opts = ca::rootfinder_options("newton");
 let has = |s: &str| opts.iter().any(|o| o == s);
 println!("{:?}", (has("max_iter"), has("abstol"), has("linear_solver")));
 //> (true, true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let opts = C.rootfinderOptions "newton"
+>>> (("max_iter" `elem` opts), ("abstol" `elem` opts), ("linear_solver" `elem` opts))
+(True,True,False)
 \enddoctest
 \endlang
 //! [L_1u4]
@@ -443,6 +493,15 @@ println!("{:?}", ca::rootfinder_option_type("newton", "abstol"));
 //> "OT_DOUBLE"
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.rootfinderOptionType "newton" "max_iter"
+"OT_INT"
+>>> C.rootfinderOptionType "newton" "abstol"
+"OT_DOUBLE"
+\enddoctest
+\endlang
 //! [L_1u5]
 
 //! [L_1u6]
@@ -492,6 +551,13 @@ jshell> ca.rootfinder_option_info("newton", "abstol")
 \doctest
 println!("{:?}", ca::rootfinder_option_info("newton", "abstol"));
 //> "Stopping criterion tolerance on max(|F|)"
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.rootfinderOptionInfo "newton" "abstol"
+"Stopping criterion tolerance on max(|F|)"
 \enddoctest
 \endlang
 //! [L_1u6]
@@ -546,6 +612,13 @@ false
 \doctest
 println!("{:?}", (ca::has_rootfinder("newton"), ca::has_rootfinder("no_such_plugin")));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.hasRootfinder "newton"), (C.hasRootfinder "no_such_plugin"))
+(True,False)
 \enddoctest
 \endlang
 //! [L_2ng]
@@ -612,6 +685,13 @@ println!("{}", e.message.contains("no_such_plugin"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.loadRootfinder "no_such_plugin"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2nh]
 
 //! [L_2ni]
@@ -661,6 +741,13 @@ true
 \doctest
 println!("{}", ca::doc_rootfinder("newton").contains("newton iterations"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Data.List.isInfixOf "newton iterations" (C.docRootfinder "newton")
+True
 \enddoctest
 \endlang
 //! [L_2ni]
@@ -1035,6 +1122,57 @@ println!("{}", e.message.contains("structurally rank-deficient"));
 let e = ca::catch(|| ca::rootfinder("G", "newton", dict!{"x" => &xv, "g" => xv.at(0)})).unwrap_err();
 println!("{}", e.message.contains("Dimension mismatch"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> p <- SX.sym "p"
+>>> let g = C.rootfinder "G" "newton" (Map.fromList [("x", x), ("p", p), ("g", ((C.power x (2 :: SX)) - p))])
+>>> g
+G:(x0,p)->(x) Newton
+>>> v3 <- C.orThrow (Function.call g (Map.fromList [("x0", (1 :: DM)), ("p", (2 :: DM))]))
+>>> ((v3 Map.! "x"), (C.apply1 g [1, 2 :: DM]))
+(1.41421,1.41421)
+>>> st <- Function.stats g
+>>> (st Map.! "success", st Map.! "return_status")
+(VBool True,VString "success")
+>>> pm <- MX.sym "p"
+>>> let dxdp = Function.new "dxdp" [pm] [(C.jacobian ((Function.callSymbolic g (Map.fromList [("x0", (1 :: MX)), ("p", pm)])) Map.! "x") pm)]
+>>> C.apply1 dxdp [4 :: DM]
+0.25
+>>> let f = Function.named "f" [x, p] [((C.power x (2 :: SX)) - p), (3 * x)] ["x", "p"] ["g", "h"]
+>>> g <- return (C.rootfinder "G" "newton" f)
+>>> g
+G:(x0,p)->(x,h) Newton
+>>> C.orThrow (Function.call g (Map.fromList [("x0", (1 :: DM)), ("p", (4 :: DM))]))
+fromList [("h",6),("x",2)]
+>>> f <- return (Function.named "f" [p, x] [(3 * x), ((C.power x (2 :: SX)) - p)] ["p", "x"] ["h", "g"])
+>>> g <- return (C.rootfinderWith "G" "newton" f (Map.fromList [("implicit_input", C.toValue 1), ("implicit_output", C.toValue 1)]))
+>>> g
+G:(p,x0)->(h,x) Newton
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> p <- SX.sym "p"
+>>> let g = C.rootfinderWith "G" "newton" (Map.fromList [("x", x), ("p", p), ("g", ((C.power x (2 :: SX)) - p))]) (Map.fromList [("max_iter", C.toValue 2)])
+>>> C.orThrow (Function.call g (Map.fromList [("x0", (1 :: DM)), ("p", (2 :: DM))]))
+*** Exception: RuntimeError: ...
+>>> let opts = Map.fromList [("max_iter", C.toValue 2), ("error_on_fail", C.toValue False), ("print_iteration", C.toValue False)]
+>>> g <- return (C.rootfinderWith "G" "newton" (Map.fromList [("x", x), ("p", p), ("g", ((C.power x (2 :: SX)) - p))]) opts)
+>>> v4 <- C.orThrow (Function.call g (Map.fromList [("x0", (1 :: DM)), ("p", (2 :: DM))]))
+>>> st <- Function.stats g
+>>> (v4 Map.! "x", st Map.! "return_status")
+(1.41667,VString "max_iteration_reached")
+>>> x' <- SX.symVec "x" 2
+>>> C.rootfinder "G" "newton" (Map.fromList [("x", x'), ("g", (C.vcat [((x' ! 0) - 1), 1]))])
+*** Exception: RuntimeError: ...
+>>> C.rootfinder "G" "newton" (Map.fromList [("x", x'), ("g", (x' ! 0))])
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_21r]

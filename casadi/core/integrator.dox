@@ -50,6 +50,13 @@ println!("{:?}", (ca::has_integrator("rk"), ca::has_integrator("no_such_plugin")
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.hasIntegrator "rk"), (C.hasIntegrator "no_such_plugin"))
+(True,False)
+\enddoctest
+\endlang
 //! [L_2oi]
 
 //! [L_2oj]
@@ -110,6 +117,13 @@ println!("{}", e.message.contains("no_such_plugin"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.loadIntegrator "no_such_plugin"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2oj]
 
 //! [L_2ok]
@@ -159,6 +173,13 @@ true
 \doctest
 println!("{}", ca::doc_integrator("rk").contains("Runge-Kutta"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Data.List.isInfixOf "Runge-Kutta" (C.docIntegrator "rk")
+True
 \enddoctest
 \endlang
 //! [L_2ok]
@@ -230,6 +251,13 @@ println!("{:?}", ca::integrator_in());
 //> ["x0", "z0", "p", "u", "adj_xf", "adj_zf", "adj_qf"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.integratorIn
+["x0","z0","p","u","adj_xf","adj_zf","adj_qf"]
+\enddoctest
+\endlang
 //! [L_7b]
 
 //! [L_7c]
@@ -299,6 +327,13 @@ println!("{:?}", ca::integrator_out());
 //> ["xf", "zf", "qf", "adj_x0", "adj_z0", "adj_p", "adj_u"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.integratorOut
+["xf","zf","qf","adj_x0","adj_z0","adj_p","adj_u"]
+\enddoctest
+\endlang
 //! [L_7c]
 
 //! [L_7d]
@@ -354,6 +389,13 @@ jshell> ca.integrator_in(7)
 \doctest
 println!("{:?}", (ca::integrator_in_at(0), ca::integrator_in_at(6), ca::integrator_in_at(7)));
 //> ("x0", "adj_qf", "")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.integratorInAt 0), (C.integratorInAt 6), (C.integratorInAt 7))
+("x0","adj_qf","")
 \enddoctest
 \endlang
 //! [L_7d]
@@ -413,6 +455,13 @@ println!("{:?}", (ca::integrator_out_at(0), ca::integrator_out_at(6), ca::integr
 //> ("xf", "adj_u", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.integratorOutAt 0), (C.integratorOutAt 6), (C.integratorOutAt 7))
+("xf","adj_u","")
+\enddoctest
+\endlang
 //! [L_7e]
 
 //! [L_7f]
@@ -464,6 +513,13 @@ println!("{}", ca::integrator_n_in());
 //> 7
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.integratorNIn
+7
+\enddoctest
+\endlang
 //! [L_7f]
 
 //! [L_7g]
@@ -513,6 +569,13 @@ jshell> ca.integrator_n_out()
 \doctest
 println!("{}", ca::integrator_n_out());
 //> 7
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.integratorNOut
+7
 \enddoctest
 \endlang
 //! [L_7g]
@@ -573,6 +636,13 @@ jshell> ca.dyn_in()
 \doctest
 println!("{:?}", ca::dyn_in());
 //> ["t", "x", "z", "p", "u"]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.dynIn
+["t","x","z","p","u"]
 \enddoctest
 \endlang
 //! [L_25p]
@@ -664,6 +734,20 @@ println!("{}", r["xf"]);
 //> 0.3679
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.dynOut
+["ode","alg","quad","zero"]
+>>> x <- SX.sym "x"
+>>> t <- SX.sym "t"
+>>> let e = SX.newWith 0 1
+>>> let dae = Function.named "dae" [t, x, e, e, e] [(-x), e, x, e] (C.dynIn ) (C.dynOut )
+>>> v3 <- C.orThrow (Function.call (C.integrator "F" "rk" dae) (Map.fromList [("x0", (1 :: DM))]))
+>>> v3 Map.! "xf"
+0.367879
+\enddoctest
+\endlang
 //! [L_25q]
 
 //! [L_25r]
@@ -716,6 +800,13 @@ jshell> ca.dyn_in(5)
 \doctest
 println!("{:?}", (ca::dyn_in_at(1), ca::dyn_in_at(5)));
 //> ("x", "")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.dynInAt 1), (C.dynInAt 5))
+("x","")
 \enddoctest
 \endlang
 //! [L_25r]
@@ -772,6 +863,13 @@ println!("{:?}", (ca::dyn_out_at(0), ca::dyn_out_at(4)));
 //> ("ode", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.dynOutAt 0), (C.dynOutAt 4))
+("ode","")
+\enddoctest
+\endlang
 //! [L_25s]
 
 //! [L_25t]
@@ -823,6 +921,13 @@ println!("{}", ca::dyn_n_in());
 //> 5
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.dynNIn
+5
+\enddoctest
+\endlang
 //! [L_25t]
 
 //! [L_25u]
@@ -872,6 +977,13 @@ jshell> ca.dyn_n_out()
 \doctest
 println!("{}", ca::dyn_n_out());
 //> 4
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.dynNOut
+4
 \enddoctest
 \endlang
 //! [L_25u]
@@ -936,6 +1048,13 @@ println!("{:?}", ca::event_in());
 //> ["index", "t", "x", "z", "p", "u"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.eventIn
+["index","t","x","z","p","u"]
+\enddoctest
+\endlang
 //! [L_2b4]
 
 //! [L_2b5]
@@ -988,6 +1107,13 @@ jshell> ca.event_out()
 \doctest
 println!("{:?}", ca::event_out());
 //> ["post_x", "post_z"]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.eventOut
+["post_x","post_z"]
 \enddoctest
 \endlang
 //! [L_2b5]
@@ -1434,6 +1560,49 @@ let j = ca::Function::new("J", vec![&pm], vec![ca::jacobian(&r["xf"], &pm)]);
 let v: ca::DM = j.eval([1]);
 println!("{v}");
 //> -0.3679
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> z <- SX.sym "z"
+>>> u <- SX.sym "u"
+>>> let f = C.integrator "F" "idas" (Map.fromList [("x", x), ("z", z), ("ode", (-z)), ("alg", ((C.power z (2 :: SX)) - x))])
+>>> r <- C.orThrow (Function.call f (Map.fromList [("x0", (1 :: DM)), ("z0", (1 :: DM))]))
+>>> ((r Map.! "xf"), (r Map.! "zf"))
+(0.250001,0.500001)
+>>> v5 <- C.orThrow (Function.call f (Map.fromList [("x0", (1 :: DM)), ("z0", ((-1) :: DM))]))
+>>> v5 Map.! "zf"
+-1.5
+>>> f <- return (C.integratorGrid "F" "rk" (Map.fromList [("x", x), ("u", u), ("ode", u)]) 0 [1, 2, 3])
+>>> v6 <- C.orThrow (Function.call f (Map.fromList [("x0", (0 :: DM)), ("u", DM.new [1, 2, 3])]))
+>>> v7 <- C.orThrow (Function.call f (Map.fromList [("x0", (0 :: DM)), ("u", (1 :: DM))]))
+>>> ((v6 Map.! "xf"), (v7 Map.! "xf"))
+([[1, 3, 6]],[[1, 2, 3]])
+>>> C.integrator "F" "cvodes" (Map.fromList [("x", x), ("z", z), ("ode", (-z)), ("alg", (z - x))])
+*** Exception: RuntimeError: ...
+>>> C.integrator "F" "cvodes" (Map.fromList [("x", x), ("ode", (C.vcat [x, x]))])
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> p <- SX.sym "p"
+>>> let dae = Map.fromList [("x", x), ("p", p), ("ode", ((-p) * x)), ("quad", x)]
+>>> let f = C.integratorWith "F" "cvodes" dae (Map.fromList [("nadj", C.toValue 1)])
+>>> f
+F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,adj_z0[0],adj_p,adj_u[0]) CvodesInterface
+>>> r <- C.orThrow (Function.call f (Map.fromList [("x0", (1 :: DM)), ("p", (1 :: DM)), ("adj_xf", (1 :: DM))]))
+>>> ((r Map.! "adj_x0"), (r Map.! "adj_p"))
+(0.367878,-0.367878)
+>>> f <- return (C.integrator "F" "cvodes" dae)
+>>> pm <- MX.sym "p"
+>>> let j = Function.new "J" [pm] [(C.jacobian ((Function.callSymbolic f (Map.fromList [("x0", (1 :: MX)), ("p", pm)])) Map.! "xf") pm)]
+>>> C.apply1 j [1 :: DM]
+-0.367881
 \enddoctest
 \endlang
 //! [L_21k]

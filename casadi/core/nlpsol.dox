@@ -471,6 +471,71 @@ println!("{}", e.message.contains("No such field: h"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> p <- SX.sym "p"
+>>> let nlp = Map.fromList [("x", (C.vcat [x, y])), ("p", p), ("f", ((C.power (1 - x) (2 :: SX)) + (p * (C.power (y - (C.power x (2 :: SX))) (2 :: SX))))), ("g", (x + y))]
+>>> let opts = Map.fromList [("ipopt.print_level", C.toValue 0), ("ipopt.sb", C.toValue "yes"), ("print_time", C.toValue False)]
+>>> let s = C.nlpsolWith "S" "ipopt" nlp opts
+>>> s
+S:(x0[2],p,lbx[2],ubx[2],lbg,ubg,lam_x0[2],lam_g0)->(x[2],f,g,lam_x[2],lam_g,lam_p) IpoptInterface
+>>> sol <- C.orThrow (Function.call s (Map.fromList [("x0", DM.new [2.5, 3.0]), ("p", (100 :: DM)), ("lbg", ((-1) :: DM)), ("ubg", (1 :: DM))]))
+>>> ((sol Map.! "f"), (sol Map.! "x"))
+(0.145607,[0.618796, 0.381204])
+>>> st <- Function.stats s
+>>> (st Map.! "success", st Map.! "return_status")
+(VBool True,VString "Solve_Succeeded")
+>>> [x_opt, f_opt, g_opt, lam_x, lam_g, lam_p] <- return (C.apply s [DM.new [2.5, 3.0], 100, (-1 / 0), (1 / 0), (-1), 1, 0, 0])
+>>> (f_opt, lam_g)
+(0.145607,0.340728)
+>>> v5 <- C.orThrow (Function.call s (Map.fromList [("p", (100 :: DM))]))
+>>> v5 Map.! "x"
+[1, 1]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> p <- SX.sym "p"
+>>> let opts = Map.fromList [("ipopt.print_level", C.toValue 0), ("ipopt.sb", C.toValue "yes"), ("print_time", C.toValue False)]
+>>> let s = C.nlpsolWith "S" "ipopt" (Map.fromList [("x", x), ("p", p), ("f", ((C.power (x - p) (2 :: SX)) + (3 * p))), ("g", (2 * x))]) opts
+>>> sol <- C.orThrow (Function.call s (Map.fromList [("p", (1 :: DM)), ("lbg", (4 :: DM))]))
+>>> ((sol Map.! "x"), (sol Map.! "lam_g"))
+(2,-1)
+>>> sol Map.! "lam_p"
+-1
+>>> v4 <- C.orThrow (Function.call s (Map.fromList [("p", (1 :: DM)), ("ubx", (0 :: DM))]))
+>>> v4 Map.! "lam_x"
+2
+>>> pm <- MX.sym "p"
+>>> let dxdp = Function.new "dxdp" [pm] [(C.jacobian ((Function.callSymbolic s (Map.fromList [("p", pm)])) Map.! "x") pm)]
+>>> C.apply1 dxdp [5 :: DM]
+1
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let opts = Map.fromList [("ipopt.print_level", C.toValue 0), ("ipopt.sb", C.toValue "yes"), ("print_time", C.toValue False)]
+>>> let s = C.nlpsolWith "S" "ipopt" (Map.fromList [("x", x), ("f", x), ("g", x)]) opts
+>>> sol <- C.orThrow (Function.call s (Map.fromList [("lbx", (0 :: DM)), ("ubx", (1 :: DM)), ("lbg", (2 :: DM)), ("ubg", (3 :: DM))]))
+>>> st <- Function.stats s
+>>> (st Map.! "success", st Map.! "return_status")
+(VBool False,VString "Infeasible_Problem_Detected")
+>>> s <- return (C.nlpsolWith "S" "ipopt" (Map.fromList [("x", x), ("f", x), ("g", x)]) (Map.fromList [("error_on_fail", C.toValue True)]))
+>>> C.orThrow (Function.call s (Map.fromList [("lbx", (0 :: DM)), ("ubx", (1 :: DM)), ("lbg", (2 :: DM)), ("ubg", (3 :: DM))]))
+...*** Exception: RuntimeError: ...
+>>> C.orThrow (Function.call s (Map.fromList [("lbx", (1 :: DM)), ("ubx", (0 :: DM))]))
+*** Exception: RuntimeError: ...
+>>> C.nlpsolWith "S" "ipopt" (Map.fromList [("x", x), ("f", x), ("h", x)]) opts
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_21q]
 
 //! [L_1t2]
@@ -524,6 +589,13 @@ println!("{:?}", (ca::nlpsol_n_in(), ca::nlpsol_in().len()));
 //> (8, 8)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.nlpsolNIn ), (length (C.nlpsolIn )))
+(8,8)
+\enddoctest
+\endlang
 //! [L_1t2]
 
 //! [L_1t3]
@@ -575,6 +647,13 @@ jshell> ca.nlpsol_out().size()
 \doctest
 println!("{:?}", (ca::nlpsol_n_out(), ca::nlpsol_out().len()));
 //> (6, 6)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.nlpsolNOut ), (length (C.nlpsolOut )))
+(6,6)
 \enddoctest
 \endlang
 //! [L_1t3]
@@ -650,6 +729,15 @@ println!("{}", ca::nlpsol_default_in_with(3));
 //> inf
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.nlpsolDefaultIn
+[0.0,0.0,-Infinity,Infinity,-Infinity,Infinity,0.0,0.0]
+>>> C.nlpsolDefaultInWith 3
+Infinity
+\enddoctest
+\endlang
 //! [L_1t4]
 
 //! [L_1t5]
@@ -712,6 +800,14 @@ println!("{:?}", (opts.iter().any(|o| o == "max_iter"), opts.iter().any(|o| o ==
 //> (true, true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let opts = C.nlpsolOptions "sqpmethod"
+>>> (("max_iter" `elem` opts), ("qpsol" `elem` opts), ("print_time" `elem` opts))
+(True,True,False)
+\enddoctest
+\endlang
 //! [L_1t5]
 
 //! [L_1t6]
@@ -767,6 +863,13 @@ println!("{:?}", (ca::nlpsol_option_type("sqpmethod", "max_iter"), ca::nlpsol_op
 //> ("OT_INT", "OT_DICT")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.nlpsolOptionType "sqpmethod" "max_iter"), (C.nlpsolOptionType "ipopt" "ipopt"))
+("OT_INT","OT_DICT")
+\enddoctest
+\endlang
 //! [L_1t6]
 
 //! [L_1t7]
@@ -816,6 +919,13 @@ jshell> ca.nlpsol_option_info("sqpmethod", "max_iter")
 \doctest
 println!("{}", ca::nlpsol_option_info("sqpmethod", "max_iter"));
 //> Maximum number of SQP iterations
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.nlpsolOptionInfo "sqpmethod" "max_iter"
+"Maximum number of SQP iterations"
 \enddoctest
 \endlang
 //! [L_1t7]
@@ -870,6 +980,13 @@ false
 \doctest
 println!("{:?}", (ca::has_nlpsol("ipopt"), ca::has_nlpsol("no_such_plugin")));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.hasNlpsol "ipopt"), (C.hasNlpsol "no_such_plugin"))
+(True,False)
 \enddoctest
 \endlang
 //! [L_2pb]
@@ -932,6 +1049,13 @@ println!("{}", e.message.contains("no_such_plugin"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.loadNlpsol "no_such_plugin"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2pc]
 
 //! [L_2pd]
@@ -981,6 +1105,13 @@ true
 \doctest
 println!("{}", ca::doc_nlpsol("sqpmethod").contains("max_iter"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Data.List.isInfixOf "max_iter" (C.docNlpsol "sqpmethod")
+True
 \enddoctest
 \endlang
 //! [L_2pd]
@@ -1054,6 +1185,13 @@ println!("{:?}", ca::nlpsol_in());
 //> ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.nlpsolIn
+["x0","p","lbx","ubx","lbg","ubg","lam_x0","lam_g0"]
+\enddoctest
+\endlang
 //! [L_1sy]
 
 //! [L_1sz]
@@ -1116,6 +1254,13 @@ println!("{:?}", ca::nlpsol_out());
 //> ["x", "f", "g", "lam_x", "lam_g", "lam_p"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.nlpsolOut
+["x","f","g","lam_x","lam_g","lam_p"]
+\enddoctest
+\endlang
 //! [L_1sz]
 
 //! [L_1t0]
@@ -1173,6 +1318,13 @@ println!("{:?}", (ca::nlpsol_in_at(0), ca::nlpsol_in_at(7), ca::nlpsol_in_at(8))
 //> ("x0", "lam_g0", "")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.nlpsolInAt 0), (C.nlpsolInAt 7), (C.nlpsolInAt 8))
+("x0","lam_g0","")
+\enddoctest
+\endlang
 //! [L_1t0]
 
 //! [L_1t1]
@@ -1228,6 +1380,13 @@ jshell> ca.nlpsol_out(6)
 \doctest
 println!("{:?}", (ca::nlpsol_out_at(0), ca::nlpsol_out_at(5), ca::nlpsol_out_at(6)));
 //> ("x", "lam_p", "")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.nlpsolOutAt 0), (C.nlpsolOutAt 5), (C.nlpsolOutAt 6))
+("x","lam_p","")
 \enddoctest
 \endlang
 //! [L_1t1]

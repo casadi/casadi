@@ -111,6 +111,16 @@ println!("{}", g.name());
 //> f
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> f <- new sq "f" Map.empty
+>>> putStrLn (Callback.str f)
+f:(i0)->(o0) CallbackInternal
+\enddoctest
+\endlang
 //! [L_o3]
 
 //! [L_o6]
@@ -262,6 +272,19 @@ println!("after construct");
 //> init 1
 //> finalize
 //> after construct
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let traced = sq { CallbackImpl.init = Just (putStrLn "init"), CallbackImpl.finalize = Just (putStrLn "finalize") }
+>>> f <- do { putStrLn "before construct"; cb <- new traced "f" Map.empty; putStrLn "after construct"; pure cb }
+before construct
+init
+finalize
+after construct
 \enddoctest
 \endlang
 //! [L_o6]
@@ -474,6 +497,20 @@ println!("{}", e.message.contains("Shape mismatch"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let scale = CallbackImpl.defImpl { CallbackImpl.getNIn = Just (pure 2), CallbackImpl.getSparsityIn = Just (\i -> pure (if i == 0 then Sparsity.denseWith 2 1 else Sparsity.denseWith 1 1)), CallbackImpl.getSparsityOut = Just (\_ -> pure (Sparsity.denseWith 2 1)), CallbackImpl.eval = Just (\[a, b] -> pure [a * b]) }
+>>> f <- new scale "f" Map.empty
+>>> C.apply1 f [DM.new [1, 2 :: Double], 3]
+[3, 6]
+>>> b <- new scale { CallbackImpl.eval = Just (\[_, b'] -> pure [b']) } "b" Map.empty
+>>> C.apply1 b [DM.new [1, 2 :: Double], 3]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_o8]
 
 //! [L_o9]
@@ -599,6 +636,16 @@ println!("{r}");
 //> [1, 4, 9]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> f <- new sq { CallbackImpl.getSparsityIn = Just (\_ -> pure (Sparsity.denseWith 3 1)), CallbackImpl.getSparsityOut = Just (\_ -> pure (Sparsity.denseWith 3 1)) } "f" Map.empty
+>>> C.apply1 f [DM.new [1, 2, 3 :: Double]]
+[1, 4, 9]
+\enddoctest
+\endlang
 //! [L_o9]
 
 //! [L_ob]
@@ -718,6 +765,16 @@ f.construct("f");
 let r: (ca::DM, ca::DM) = f.eval([3]);
 println!("{r:?}");
 //> (9, -3)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> f <- new CallbackImpl.defImpl { CallbackImpl.getNIn = Just (pure 1), CallbackImpl.getNOut = Just (pure 2), CallbackImpl.eval = Just (\[x] -> pure [x ** 2, negate x]) } "f" Map.empty
+>>> C.apply f [3 :: DM]
+[9,-3]
 \enddoctest
 \endlang
 //! [L_ob]
@@ -846,6 +903,17 @@ f.construct("f");
 let r: ca::DM = f.eval([ca::DM::ones_with(3, 3)]);
 println!("{:?}", (f.sparsity_in(0), r));
 //> (3x3,3nz, 3)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let trace n = CallbackImpl.defImpl { CallbackImpl.getSparsityIn = Just (\_ -> pure (Sparsity.diag n)), CallbackImpl.eval = Just (\[x] -> pure [C.sum1 (C.diag x)]) }
+>>> f <- new (trace 3) "f" Map.empty
+>>> (Callback.sparsityIn f 0, C.apply1 f [DM.onesWith 3 3])
+(3x3,3nz,3)
 \enddoctest
 \endlang
 //! [L_oc]
@@ -992,6 +1060,19 @@ println!("{f}");
 let r: std::collections::BTreeMap<String, ca::DM> = f.eval(dict!{"x" => 2, "a" => 3});
 println!("{r:?}");
 //> {"y": 6}
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let lin = CallbackImpl.defImpl { CallbackImpl.getNIn = Just (pure 2), CallbackImpl.getNameIn = Just (\i -> pure (["x", "a"] !! i)), CallbackImpl.getNameOut = Just (\_ -> pure "y"), CallbackImpl.eval = Just (\[x, a] -> pure [a * x]) }
+>>> f <- new lin "f" Map.empty
+>>> putStrLn (Callback.str f)
+f:(x,a)->(y) CallbackInternal
+>>> C.orThrow (Function.call f (Map.fromList [("x", 2 :: DM), ("a", 3)]))
+fromList [("y",6)]
 \enddoctest
 \endlang
 //! [L_oe]
@@ -1157,6 +1238,18 @@ let fu = ca::Callback::from_impl(Sq { u: true });
 fu.construct("f");
 println!("{:?}", (f.jacobian().sparsity_in(1), fu.jacobian().sparsity_in(1)));
 //> (1x1,0nz, 1x1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let jacSq useOut = sq { CallbackImpl.usesOutput = Just (pure useOut), CallbackImpl.hasJacobian = Just (pure True), CallbackImpl.getJacobian = Just (\name inames onames opts -> do { x <- SX.sym "x"; y <- SX.symSparsity "y" (if useOut then Sparsity.denseWith 1 1 else Sparsity.new 1 1); pure (Function.namedWith name [x, y] [2 * x] inames onames opts) }) }
+>>> f <- new (jacSq False) "f" Map.empty
+>>> g <- new (jacSq True) "f" Map.empty
+>>> (Function.sparsityIn (Callback.jacobian f) 1, Function.sparsityIn (Callback.jacobian g) 1)
+(1x1,0nz,1x1)
 \enddoctest
 \endlang
 //! [L_og]
@@ -1410,6 +1503,34 @@ println!("{r}");
 //> [0, 4, 5, 0]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let split4 v = case C.vertsplit v of { [a, b, c, d] -> (a, b, c, d); _ -> error "4 entries" }
+>>> let f43 = CallbackImpl.defImpl
+...       { CallbackImpl.getSparsityIn = Just (\_ -> pure (Sparsity.denseWith 4 1))
+...       , CallbackImpl.getSparsityOut = Just (\_ -> pure (Sparsity.denseWith 3 1))
+...       , CallbackImpl.eval = Just (\[v] -> let (a, b, c, d) = split4 v in pure [C.vcat [sin c * d + d ** 2, 2 * a + c, b ** 2 + 5 * c]])
+...       , CallbackImpl.hasJacobian = Just (pure True)
+...       , CallbackImpl.getJacobian = Just (\name inames onames opts -> do
+...           putStrLn (name ++ " " ++ show inames ++ " " ++ show onames)
+...           x <- SX.symVec "x" 4
+...           y <- SX.symSparsity "y" (Sparsity.new 3 1)
+...           let (a, b, c, d) = split4 x
+...               j = C.blockcat [[0, 0, d * cos c, sin c + 2 * d], [2, 0, 1, 0], [0, 2 * b, 5, 0 :: SX]]
+...           pure (Function.namedWith name [x, y] [j] inames onames opts)) }
+>>> f <- new f43 "f" Map.empty
+>>> x <- MX.symVec "x" 4
+>>> let jJ = Function.new "J" [x] [C.jacobian (C.apply1 f [x]) x]
+>>> C.apply1 jJ [DM.new [1, 2, 0, 3 :: Double]]
+jac_f ["i0","out_o0"] ["jac_o0_i0"]
+[[0, 0, 3, 6],
+[2, 0, 1, 0],
+[0, 4, 5, 0]]
+\enddoctest
+\endlang
 //! [L_oh]
 
 //! [L_oi]
@@ -1583,6 +1704,20 @@ println!("{r}");
 //> 6
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let fwdSq = sq { CallbackImpl.hasForward = Just (\n -> pure (n == 1)), CallbackImpl.getForward = Just (\n name inames onames opts -> do { putStrLn (show n ++ " " ++ name ++ " " ++ show inames ++ " " ++ show onames); x <- SX.sym "x"; y <- SX.symSparsity "y" (Sparsity.new 1 1); xd <- SX.sym "xd"; pure (Function.namedWith name [x, y, xd] [2 * x * xd] inames onames opts) }) }
+>>> f <- new fwdSq "f" Map.empty
+>>> x <- MX.sym "x"
+>>> let jJ = Function.new "J" [x] [C.jacobian (C.apply1 f [x]) x]
+>>> C.apply1 jJ [3 :: DM]
+1 fwd1_f ["i0","out_o0","fwd_i0"] ["fwd_o0"]
+6
+\enddoctest
+\endlang
 //! [L_oi]
 
 //! [L_oj]
@@ -1754,6 +1889,20 @@ let g = ca::Function::new("G", vec![&x], vec![ca::gradient(&fx, &x)]);
 let r: ca::DM = g.eval([3]);
 println!("{r}");
 //> 6
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let revSq = sq { CallbackImpl.hasReverse = Just (\n -> pure (n == 1)), CallbackImpl.getReverse = Just (\n name inames onames opts -> do { putStrLn (show n ++ " " ++ name ++ " " ++ show inames ++ " " ++ show onames); x <- SX.sym "x"; y <- SX.symSparsity "y" (Sparsity.new 1 1); yb <- SX.sym "yb"; pure (Function.namedWith name [x, y, yb] [2 * x * yb] inames onames opts) }) }
+>>> f <- new revSq "f" Map.empty
+>>> x <- MX.sym "x"
+>>> let gG = Function.new "G" [x] [C.gradient (C.apply1 f [x]) x]
+>>> C.apply1 gG [3 :: DM]
+1 adj1_f ["i0","out_o0","adj_o0"] ["adj_i0"]
+6
 \enddoctest
 \endlang
 //! [L_oj]
@@ -1940,6 +2089,23 @@ println!("{r}");
 //> [[2, 00, 00],
 //> [00, 4, 00],
 //> [00, 00, 6]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let diagCb = sq { CallbackImpl.getSparsityIn = Just (\_ -> pure (Sparsity.denseWith 3 1)), CallbackImpl.getSparsityOut = Just (\_ -> pure (Sparsity.denseWith 3 1)), CallbackImpl.hasJacSparsity = Just (\_ _ -> pure True), CallbackImpl.getJacSparsity = Just (\_ _ _ -> pure (Sparsity.diag 3)) }
+>>> f <- new diagCb "f" (Map.fromList [("enable_fd", C.toValue True)])
+>>> x <- MX.symVec "x" 3
+>>> let jJ = C.jacobian (C.apply1 f [x]) x
+>>> MX.sparsity jJ
+3x3,3nz
+>>> C.apply1 (Function.new "J" [x] [jJ]) [DM.new [1, 2, 3 :: Double]]
+[[2, 00, 00],
+[00, 4, 00],
+[00, 00, 6]]
 \enddoctest
 \endlang
 //! [L_ok]
@@ -2448,6 +2614,54 @@ println!("{:?}", opti.solve().value(&v));
 //> 1.0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> let myCallback d = CallbackImpl.defImpl { CallbackImpl.getNIn = Just (pure 1), CallbackImpl.getNOut = Just (pure 1), CallbackImpl.eval = Just (\[x] -> pure [sin (DM.new (d :: Double) * x)]) }
+>>> f <- new (myCallback 0.5) "f" Map.empty
+>>> putStrLn (Callback.str f)
+f:(i0)->(o0) CallbackInternal
+>>> C.apply1 f [2 :: DM]
+0.841471
+>>> x <- MX.sym "x"
+>>> C.apply1 f [x]
+f(x){0}
+>>> C.jacobian (C.apply1 f [x]) x
+*** Exception: RuntimeError: ...
+>>> g <- new (myCallback 0.5) "f" (Map.fromList [("enable_fd", C.toValue True)])
+>>> C.apply1 (Function.new "J" [x] [C.jacobian (C.apply1 g [x]) x]) [2 :: DM]
+0.270151
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> x <- MX.sym "x"
+>>> f <- new sq "f" Map.empty
+>>> let fF = Function.new "F" [x] [C.apply1 f [x]]
+>>> C.apply1 fF [3 :: DM]
+9
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> f <- new sq "f" (Map.fromList [("enable_fd", C.toValue True)])
+>>> opti <- Opti.new
+>>> v <- Opti.variable opti
+>>> Opti.minimize opti (C.apply1 f [v - 1])
+>>> Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue (0 :: Int)), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> OptiSol.value sol v
+1
+\enddoctest
+\endlang
 //! [L_o0_3]
 
 //! [L_o5]
@@ -2574,6 +2788,18 @@ println!("{:?}", (f.name(), f.n_in(), f.n_out()));
 let e = ca::catch(|| f.construct("g")).unwrap_err();
 println!("{}", e.message.contains("Internal class already created"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sq = CallbackImpl.defImpl { CallbackImpl.eval = Just (\[x] -> pure [x ** 2]) }
+>>> let new impl name opts = do { cb <- CallbackImpl.fromImpl impl; Callback.constructWith cb name opts; pure cb }
+>>> f <- new sq "f" (Map.fromList [("enable_fd", C.toValue True), ("fd_method", C.toValue "forward")])
+>>> (Callback.name f, Callback.nIn f, Callback.nOut f)
+("f",1,1)
+>>> Callback.construct f "g"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_o5]

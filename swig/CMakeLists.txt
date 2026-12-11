@@ -75,6 +75,10 @@ if(WITH_RUST)
    add_subdirectory(rust)
 endif()
 
+if(WITH_HASKELL)
+   add_subdirectory(haskell)
+endif()
+
 if(WITH_WASM_JS)
    add_subdirectory(wasm-js)
 endif()

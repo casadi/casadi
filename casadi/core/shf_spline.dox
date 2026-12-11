@@ -97,4 +97,18 @@ println!("{} {} {} {}", r[0], r[1], r[2], r[3]);
 //> 1 0.6875 0 -1
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let f = C.shfSplineWith "F" [[0, 1, 2, 3]] [0, 1, 0, 2] 2 1 Map.empty
+>>> f
+F:(x,#eps)->(f) SHFSplineFunction
+>>> ((C.apply1 f [0.5, 0.2 :: DM]), (C.apply1 f [1, 0.2 :: DM]))
+(0.5,0.925)
+>>> x <- MX.sym "x"
+>>> let dF = Function.new "dF" [x] [(C.jacobian (C.apply1 f [x, (0.2 :: MX)]) x)]
+>>> ((C.apply1 dF [0.75 :: DM]), (C.apply1 dF [0.9 :: DM]), (C.apply1 dF [1 :: DM]), (C.apply1 dF [1.25 :: DM]))
+(1,0.6875,0,-1)
+\enddoctest
+\endlang
 //! [L_2qr]

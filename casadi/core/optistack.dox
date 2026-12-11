@@ -118,6 +118,45 @@ println!("{}", sol.value(opti.f()));
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> y <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (y - (C.power x (2 :: MX))) (2 :: MX))
+>>> _ <- Opti.subjectTo opti (((C.power x (2 :: MX)) + (C.power y (2 :: MX))) .== 1)
+>>> _ <- Opti.subjectTo opti ((x + y) .>= 1)
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v9 <- OptiSol.value sol x
+>>> v10 <- OptiSol.value sol y
+>>> (v9, v10)
+(0.786151,0.618034)
+>>> v11 <- Opti.f opti
+>>> OptiSol.value sol v11
+8.8029e-20
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.minimize opti (C.sumsqr (x - p))
+>>> _ <- Opti.subjectTo opti (1 .<= ((C.sum1 x) .<= 2))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> _ <- Opti.setValue opti p 3
+>>> sol <- Opti.solve opti
+>>> OptiSol.value sol (C.sum1 x)
+2
+>>> _ <- Opti.setValue opti p 0
+>>> sol <- Opti.solve opti
+>>> OptiSol.value sol (C.sum1 x)
+1
+\enddoctest
+\endlang
 //! [L_16]
 
 //! [L_16_2]
@@ -498,6 +537,24 @@ println!("{}", opti.nx());
 let e = ca::catch(|| opti.variable_with(2, 3, "symmetric")).unwrap_err();
 println!("{}", e.message.lines().last().unwrap());
 //> You specified attribute 'symmetric', while matrix is not even square, but 2-by-3.
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> x' <- Opti.variableWith opti 3 2 "full"
+>>> ((MX.size x), (MX.size x'), (MX.isSymbolic x'))
+((1,1),(3,2),True)
+>>> s <- Opti.variableWith opti 2 2 "symmetric"
+>>> ((MX.size s), (MX.isSymbolic s))
+((2,2),False)
+>>> _ <- Opti.minimize opti (((C.sumsqr x') + (C.power x (2 :: MX))) + (C.sumsqr s))
+>>> Opti.nx opti
+10
+>>> Opti.variableWith opti 2 3 "symmetric"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_18]
@@ -988,6 +1045,24 @@ println!("{}", opti.solve().value(&x));
 //> 2
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (x - 2) (2 :: MX))
+>>> Opti.solve opti
+*** Exception: RuntimeError: ...
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> v6 <- Opti.solve opti
+>>> OptiSol.value v6 x
+2
+>>> _ <- Opti.solverWith opti "sqpmethod" (Map.fromList [("print_time", C.toValue False), ("print_header", C.toValue False), ("print_iteration", C.toValue False), ("print_status", C.toValue False), ("qpsol", C.toValue "qrqp"), ("qpsol_options", C.toValue (Map.fromList [("print_iter", C.toValue False), ("print_header", C.toValue False), ("print_info", C.toValue False)]))]) Map.empty
+>>> v9 <- Opti.solve opti
+>>> OptiSol.value v9 x
+2
+\enddoctest
+\endlang
 //! [L_1c]
 
 //! [L_2mt]
@@ -1114,6 +1189,22 @@ println!("{}", e.message.lines().last().unwrap());
 let e = ca::catch(|| opti.set_initial(x.at(0) * x.at(1), 1.0)).unwrap_err();
 println!("{}", e.message.contains("Use symbols or simple mappings of symbols"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.setInitial opti x 1
+>>> _ <- Opti.setInitial opti (10 * (x ! 0)) 2
+>>> Opti.initial opti
+[([0.2, 1]==opti..._x_1)]
+>>> Opti.setInitial opti p 1
+*** Exception: RuntimeError: ...
+>>> Opti.setInitial opti ((x ! 0) * (x ! 1)) 1
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2mt]
@@ -1479,6 +1570,20 @@ println!("{}", e.message.contains("Unknown domain 'binary'. Known values are 're
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.setDomain opti x "integer"
+>>> _ <- Opti.minimize opti (C.power (x - 1.4) (2 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> Opti.solve opti
+*** Exception: RuntimeError: ...
+>>> Opti.setDomain opti x "binary"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_27t]
 
 //! [L_2bs]
@@ -1585,6 +1690,26 @@ println!("{:?}", (sol.value(&T), opti.x_linear_scale(), opti.x_linear_scale_offs
 //> (300, 20, 273.15)
 println!("{}", opti.debug().arg()["x0"]);
 //> -13.6575
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> t <- Opti.variable opti
+>>> _ <- Opti.setLinearScaleWith opti t 20 273.15
+>>> _ <- Opti.minimize opti (C.power (t - 300) (2 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v7 <- OptiSol.value sol t
+>>> v8 <- Opti.xLinearScale opti
+>>> v9 <- Opti.xLinearScaleOffset opti
+>>> (v7, v8, v9)
+(300,20,273.15)
+>>> v10 <- Opti.debug opti
+>>> v11 <- OptiAdvanced.arg v10
+>>> v11 Map.! "x0"
+-13.6575
 \enddoctest
 \endlang
 //! [L_2bs]
@@ -1725,6 +1850,28 @@ println!("{:?}", (sol.value(&x), &sol.stats()["success"]));
 //> (0.985588, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (x - 1) (6 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("max_iter", C.toValue 2), ("sb", C.toValue "yes")])
+>>> Opti.solve opti
+*** Exception: RuntimeError: ...
+>>> v6 <- Opti.debug opti
+>>> v7 <- OptiAdvanced.value v6 x
+>>> v8 <- Opti.returnStatus opti
+>>> (v7, v8)
+(0.36,"Maximum_Iterations_Exceeded")
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v11 <- OptiSol.value sol x
+>>> v12 <- OptiSol.stats sol
+>>> (v11, (v12 Map.! "success"))
+(0.985588,VBool True)
+\enddoctest
+\endlang
 //! [L_2mu]
 
 //! [L_1e]
@@ -1815,6 +1962,20 @@ opti.solver_with("ipopt", dict!{"print_time" => false},
 let sol = opti.solve_limited();
 println!("{:?}", (&sol.stats()["unified_return_status"], sol.value(&x)));
 //> ("SOLVER_RET_LIMITED", 0.36)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (x - 1) (6 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("max_iter", C.toValue 2), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solveLimited opti
+>>> v6 <- OptiSol.stats sol
+>>> v7 <- OptiSol.value sol x
+>>> ((v6 Map.! "unified_return_status"), v7)
+(VString "SOLVER_RET_LIMITED",0.36)
 \enddoctest
 \endlang
 //! [L_1e]
@@ -2095,6 +2256,19 @@ println!("{:?}", (&s["success"], &s["return_status"], &s["unified_return_status"
 //> (true, "Solve_Succeeded", "SOLVER_RET_SUCCESS", 1)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (x - 1) (2 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> s <- OptiSol.stats sol
+>>> ((s Map.! "success"), (s Map.! "return_status"), (s Map.! "unified_return_status"), (s Map.! "iter_count"))
+(VBool True,VString "Solve_Succeeded",VString "SOLVER_RET_SUCCESS",VInt 1)
+\enddoctest
+\endlang
 //! [L_1f]
 
 //! [L_1g]
@@ -2198,6 +2372,21 @@ if ca::catch(|| opti.solve()).is_err() {
 //> Infeasible_Problem_Detected
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> Opti.returnStatus opti
+"unknown"
+>>> _ <- Opti.subjectTo opti (x .>= 1)
+>>> _ <- Opti.subjectTo opti (x .<= (-1))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> Opti.solve opti
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1g]
 
 //! [L_266]
@@ -2286,6 +2475,20 @@ println!("{:?}", opti.initial());
 //> [(2==opti..._x_1)]
 println!("{}", opti.value_with(ca::power(&x, 2.0) + 1.0, opti.initial()));
 //> 5
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.setInitial opti x 2
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> Opti.initial opti
+[(2==opti..._x_1)]
+>>> v6 <- Opti.initial opti
+>>> Opti.valueWith opti ((C.power x (2 :: MX)) + 1) v6
+5
 \enddoctest
 \endlang
 //! [L_266]
@@ -2407,6 +2610,27 @@ println!("{}", opti.value_with(&x, opti.initial()));
 //> 2
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.minimize opti (C.power (x - p) (2 :: MX))
+>>> _ <- Opti.setValue opti p 2
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v8 <- Opti.valueVariables opti
+>>> v9 <- Opti.valueParameters opti
+>>> (v8, v9)
+([(2==opti..._x_1)],[(2==opti..._p_1)])
+>>> v10 <- OptiSol.valueVariables sol
+>>> _ <- Opti.setInitialList opti v10
+>>> v12 <- Opti.initial opti
+>>> Opti.valueWith opti x v12
+2
+\enddoctest
+\endlang
 //! [L_267]
 
 //! [L_2ci]
@@ -2518,6 +2742,26 @@ let h = ca::Function::named("nlp_jac_g", vec![opti.x(), opti.p()], vec![opti.g()
 let hs = opti.scale_helper(&h);
 println!("{:?}", hs.call(&dict!{"x" => 3, "p" => 0}).unwrap());
 //> {"g": 7, "jac_g_x": 2}
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.setLinearScaleWith opti x 2 1
+>>> _ <- Opti.minimize opti (C.power (x - p) (2 :: MX))
+>>> _ <- Opti.subjectTo opti (x .>= 0)
+>>> v7 <- Opti.x opti
+>>> v8 <- Opti.p opti
+>>> v9 <- Opti.g opti
+>>> v10 <- Opti.g opti
+>>> v11 <- Opti.x opti
+>>> let h = Function.named "nlp_jac_g" [v7, v8] [v9, (C.jacobian v10 v11)] ["x", "p"] ["g", "jac_g_x"]
+>>> hs <- Opti.scaleHelper opti h
+>>> C.orThrow (Function.call hs (Map.fromList [("x", (3 :: DM)), ("p", (0 :: DM))]))
+fromList [("g",7),("jac_g_x",2)]
 \enddoctest
 \endlang
 //! [L_2ci]
@@ -2761,6 +3005,17 @@ println!("{}", opti.nx());
 //> 3
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 3 1 "full"
+>>> y <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.sumsqr x)
+>>> Opti.nx opti
+3
+\enddoctest
+\endlang
 //! [L_268]
 
 //! [L_269]
@@ -2913,6 +3168,17 @@ println!("{}", opti.ng());
 //> 3
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> _ <- Opti.subjectTo opti (0 .<= (x .<= 1))
+>>> _ <- Opti.subjectTo opti ((x ! 0) .== (x ! 1))
+>>> Opti.ng opti
+3
+\enddoctest
+\endlang
 //! [L_26a]
 
 //! [L_26b]
@@ -3018,6 +3284,24 @@ opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0
 let sol = opti.solve();
 println!("{}", sol.value(ca::jacobian(opti.f(), opti.x())));
 //> [[0, 0, 0]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> y <- Opti.variable opti
+>>> _ <- Opti.minimize opti ((C.sumsqr x) + (C.power y (2 :: MX)))
+>>> v5 <- Opti.x opti
+>>> MX.size v5
+(3,1)
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v8 <- Opti.f opti
+>>> v9 <- Opti.x opti
+>>> OptiSol.value sol (C.jacobian v8 v9)
+[[0, 0, 0]]
 \enddoctest
 \endlang
 //! [L_26b]
@@ -3179,6 +3463,19 @@ println!("{}", opti.g());
 //> vertcat(opti..._x_1, sq(opti..._x_1))
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.subjectTo opti (x .>= 1)
+>>> _ <- Opti.subjectTo opti ((C.power x (2 :: MX)) .== 4)
+>>> _ <- Opti.minimize opti x
+>>> v6 <- Opti.g opti
+>>> print v6
+vertcat(opti..._x_1, sq(opti..._x_1))
+\enddoctest
+\endlang
 //! [L_26d]
 
 //! [L_26e]
@@ -3260,6 +3557,19 @@ println!("{}", opti.f());
 opti.minimize(ca::power(&x, 2.0));
 println!("{}", opti.f());
 //> sq(opti..._x_1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> Opti.f opti
+0
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> v5 <- Opti.f opti
+>>> print v5
+sq(opti..._x_1)
 \enddoctest
 \endlang
 //! [L_26e]
@@ -3475,6 +3785,28 @@ println!("{}", sol.value(opti.lam_g()));
 let (H, _) = ca::hessian(opti.f() + ca::dot(opti.lam_g(), opti.g()), opti.x());
 println!("{}", sol.value(&H));
 //> 2
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> _ <- Opti.subjectTo opti (x .>= p)
+>>> _ <- Opti.setValue opti p 1
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v9 <- Opti.lamG opti
+>>> OptiSol.value sol v9
+-2
+>>> v11 <- Opti.f opti
+>>> v12 <- Opti.lamG opti
+>>> v13 <- Opti.g opti
+>>> v14 <- Opti.x opti
+>>> OptiSol.value sol (fst (C.hessian (v11 + (C.dot v12 v13)) v14))
+2
 \enddoctest
 \endlang
 //! [L_1i]
@@ -3918,6 +4250,17 @@ println!("{:?}", opti.advanced().symvar());
 //> [opti..._x_1]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> v4 <- Opti.advanced opti
+>>> OptiAdvanced.symvar v4
+[opti..._x_1]
+\enddoctest
+\endlang
 //! [L_1m]
 
 //! [L_1n]
@@ -3998,6 +4341,20 @@ let opti2 = opti.copy();
 opti2.subject_to(ca::ge(&x, 2.0));
 println!("{:?}", (opti.ng(), opti2.ng()));
 //> (0, 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> opti2 <- Opti.copy opti
+>>> _ <- Opti.subjectTo opti2 (x .>= 2)
+>>> v6 <- Opti.ng opti
+>>> v7 <- Opti.ng opti2
+>>> (v6, v7)
+(0,1)
 \enddoctest
 \endlang
 //! [L_1n]
@@ -4314,6 +4671,23 @@ println!("{}", opti.str());
 //> }
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> _ <- Opti.minimize opti (C.sumsqr x)
+>>> _ <- Opti.subjectTo opti ((x ! 0) .>= 1)
+>>> Opti.str opti >>= putStrLn
+Opti {
+instance #...
+#variables: 1 (nx = 2)
+#parameters: 0 (np = 0)
+#constraints: 1 (ng = 1)
+CasADi solver needs updating.
+}
+\enddoctest
+\endlang
 //! [L_2mx]
 
 //! [L_2n0]
@@ -4425,6 +4799,21 @@ println!("{:?}", (S.name(), S.class_name(), S.name_in()));
 //> ("solver", "IpoptInterface", ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> _ <- Opti.minimize opti (C.sumsqr x)
+>>> _ <- Opti.subjectTo opti ((x ! 0) .>= 1)
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v7 <- Opti.debug opti
+>>> s <- OptiAdvanced.casadiSolver v7
+>>> ((Function.name s), (Function.className s), (Function.nameIn s))
+("solver","IpoptInterface",["x0","p","lbx","ubx","lbg","ubg","lam_x0","lam_g0"])
+\enddoctest
+\endlang
 //! [L_2n0]
 
 //! [L_2n1]
@@ -4494,6 +4883,20 @@ let x = opti.variable();
 let p = opti.parameter();
 println!("{:?}", (opti.debug().is_parametric(2.0 * &p), opti.debug().is_parametric(&x * &p)));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> p <- Opti.parameter opti
+>>> v4 <- Opti.debug opti
+>>> v5 <- OptiAdvanced.isParametric v4 (2 * p)
+>>> v6 <- Opti.debug opti
+>>> v7 <- OptiAdvanced.isParametric v6 (x * p)
+>>> (v5, v7)
+(True,False)
 \enddoctest
 \endlang
 //! [L_2n1]
@@ -4784,6 +5187,23 @@ println!("{:?} {:?}", d.active_symvar(ca::OPTI_VAR), d.active_values(ca::OPTI_VA
 //> [opti..._x_1] [0]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> y <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power x (2 :: MX))
+>>> d <- Opti.debug opti
+>>> OptiAdvanced.activeSymvar d C.optiVar
+[]
+>>> _ <- OptiAdvanced.bake d
+>>> v8 <- OptiAdvanced.activeSymvar d C.optiVar
+>>> v9 <- OptiAdvanced.activeValues d C.optiVar
+>>> (v8, v9)
+([opti..._x_1],[0])
+\enddoctest
+\endlang
 //! [L_2n3]
 
 //! [L_2n4]
@@ -4938,6 +5358,19 @@ opti.subject_to(ca::ge(&x, 0.0));
 opti.subject_to(ca::eq(x.at(0) + x.at(1), 1.0));
 println!("{}", opti.debug().g_lookup(2));
 //> (1==(opti..._x_1[0]+opti..._x_1[1]))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> _ <- Opti.subjectTo opti (x .>= 0)
+>>> _ <- Opti.subjectTo opti (((x ! 0) + (x ! 1)) .== 1)
+>>> v5 <- Opti.debug opti
+>>> v6 <- OptiAdvanced.gLookup v5 2
+>>> print v6
+(1==(opti..._x_1[0]+opti..._x_1[1]))
 \enddoctest
 \endlang
 //! [L_2n5]
@@ -5550,6 +5983,18 @@ println!("{:?}", opti.debug().constraints());
 //> [(0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4))]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.subjectTo opti (x .>= 0)
+>>> _ <- Opti.subjectTo opti (1 .<= ((C.power x (2 :: MX)) .<= 4))
+>>> v5 <- Opti.debug opti
+>>> OptiAdvanced.constraints v5
+[(0<=opti..._x_1),(1<=(sq(opti..._x_1)<=4))]
+\enddoctest
+\endlang
 //! [L_2nb]
 
 //! [L_1v]
@@ -5660,6 +6105,24 @@ opti.set_value(&p, 2.0);
 let sol2 = opti.solve();
 println!("{:?}", (sol1.value(&x), sol2.value(&x)));
 //> (1, 2)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.minimize opti (C.power (x - p) (2 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> _ <- Opti.setValue opti p 1
+>>> sol1 <- Opti.solve opti
+>>> _ <- Opti.setValue opti p 2
+>>> sol2 <- Opti.solve opti
+>>> v10 <- OptiSol.value sol1 x
+>>> v11 <- OptiSol.value sol2 x
+>>> (v10, v11)
+(1,2)
 \enddoctest
 \endlang
 //! [L_1v]
@@ -5826,6 +6289,34 @@ println!("{:?}", sol.value(ca::jacobian(opti.g(), opti.x())).size());
 //> (2, 2)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> y <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (y - (C.power x (2 :: MX))) (2 :: MX))
+>>> _ <- Opti.subjectTo opti (((C.power x (2 :: MX)) + (C.power y (2 :: MX))) .== 1)
+>>> _ <- Opti.subjectTo opti ((x + y) .>= 1)
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v9 <- OptiSol.value sol x
+>>> v10 <- OptiSol.value sol (C.vcat [x, y])
+>>> (v9, (DM.size v10))
+(0.786151,(2,1))
+>>> v11 <- Opti.f opti
+>>> OptiSol.valueWith sol v11 [(y .== 2)]
+1.90983
+>>> v13 <- Opti.initial opti
+>>> OptiSol.valueWith sol ((C.power x (2 :: MX)) + y) v13
+0
+>>> v15 <- Opti.g opti
+>>> v16 <- Opti.x opti
+>>> v17 <- OptiSol.value sol (C.jacobian v15 v16)
+>>> DM.size v17
+(2,2)
+\enddoctest
+\endlang
 //! [L_2nd]
 
 //! [L_2ne]
@@ -5946,6 +6437,28 @@ println!("{:?}", opti.solve().stats()["iter_count"]);
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> p <- Opti.parameter opti
+>>> _ <- Opti.minimize opti (C.power (x - p) (2 :: MX))
+>>> _ <- Opti.setValue opti p 2
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v8 <- OptiSol.valueVariables sol
+>>> v9 <- OptiSol.valueParameters sol
+>>> (v8, v9)
+([(2==opti..._x_1)],[(2==opti..._p_1)])
+>>> v10 <- OptiSol.valueVariables sol
+>>> _ <- Opti.setInitialList opti v10
+>>> v12 <- Opti.solve opti
+>>> v13 <- OptiSol.stats v12
+>>> v13 Map.! "iter_count"
+VInt 0
+\enddoctest
+\endlang
 //! [L_2ne]
 
 //! [L_1w]
@@ -6029,6 +6542,20 @@ opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0
 let sol = opti.solve();
 println!("{:?}", (&sol.stats()["success"], &sol.stats()["return_status"]));
 //> (true, "Solve_Succeeded")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (x - 1) (2 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v6 <- OptiSol.stats sol
+>>> v7 <- OptiSol.stats sol
+>>> ((v6 Map.! "success"), (v7 Map.! "return_status"))
+(VBool True,VString "Solve_Succeeded")
 \enddoctest
 \endlang
 //! [L_1w]
@@ -6115,6 +6642,23 @@ opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0
 let sol = opti.solve();
 println!("{:?}", (sol.opti().return_status(), sol.opti().debug().value(&x)));
 //> ("Solve_Succeeded", 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> x <- Opti.variable opti
+>>> _ <- Opti.minimize opti (C.power (x - 1) (2 :: MX))
+>>> _ <- Opti.solverWith opti "ipopt" (Map.fromList [("print_time", C.toValue False)]) (Map.fromList [("print_level", C.toValue 0), ("sb", C.toValue "yes")])
+>>> sol <- Opti.solve opti
+>>> v6 <- OptiSol.opti sol
+>>> v7 <- Opti.returnStatus v6
+>>> v8 <- OptiSol.opti sol
+>>> v9 <- Opti.debug v8
+>>> v10 <- OptiAdvanced.value v9 x
+>>> (v7, v10)
+("Solve_Succeeded",1)
 \enddoctest
 \endlang
 //! [L_2nf]
@@ -6257,6 +6801,27 @@ println!("{}", opti.solve().value(&x));
 let e = ca::catch(|| ca::Opti::new("lp")).unwrap_err();
 println!("{}", e.message.lines().last().unwrap());
 //> Specified problem type 'lp'unknown. Choose 'nlp' (default) or 'conic'.
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> opti <- Opti.new
+>>> v2 <- Opti.nx opti
+>>> v3 <- Opti.np opti
+>>> v4 <- Opti.ng opti
+>>> (v2, v3, v4)
+(0,0,0)
+>>> opti <- Opti.newWith "conic"
+>>> x <- Opti.variableWith opti 2 1 "full"
+>>> _ <- Opti.minimize opti (C.sumsqr (x - 1))
+>>> _ <- Opti.subjectTo opti (((x ! 0) + (x ! 1)) .<= 1)
+>>> _ <- Opti.solverWith opti "qrqp" (Map.fromList [("print_time", C.toValue False), ("print_iter", C.toValue False), ("print_header", C.toValue False), ("print_info", C.toValue False)]) Map.empty
+>>> v10 <- Opti.solve opti
+>>> OptiSol.value v10 x
+[0.5, 0.5]
+>>> Opti.newWith "lp"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_17]

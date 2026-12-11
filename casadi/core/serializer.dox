@@ -106,4 +106,19 @@ println!("{:?}", (a, b));
 //> (x, sin(x))
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> s <- StringSerializer.new
+>>> StringSerializer.pack s x
+>>> StringSerializer.pack s (C.sin x)
+>>> dat <- StringSerializer.encode s
+>>> d <- StringDeserializer.newWith dat
+>>> a <- StringDeserializer.unpackSx d
+>>> b <- StringDeserializer.unpackSx d
+>>> (a, b)
+(x,sin(x))
+\enddoctest
+\endlang
 //! [L_7o]

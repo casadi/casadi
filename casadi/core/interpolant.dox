@@ -132,4 +132,19 @@ println!("{r}");
 //> 0.245507
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let xgrid = [1, 2, 3, 4, 5, 6]
+>>> let lut = C.interpolantWith "LUT" "bspline" [xgrid] [-1, -1, -2, -3, 0, 2 :: Double] Map.empty
+>>> C.apply1 lut [2.5 :: DM]
+-1.35
+>>> let xs = [-5 .. 5] :: [Double]
+>>> let ys = [-4 .. 4] :: [Double]
+>>> let v = [Prelude.sin r / r | y <- ys, x <- xs, let r = Prelude.sqrt (5 * x * x + y * y) + 1]
+>>> let lut2 = C.interpolantWith "LUT" "bspline" [xs, ys] v Map.empty
+>>> C.apply1 lut2 [DM.new [0.5, 1 :: Double]]
+0.245507
+\enddoctest
+\endlang
 //! [L_21p]

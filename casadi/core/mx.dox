@@ -104,6 +104,21 @@ println!("{r}");
 //> [4, 8]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> a <- MX.symMat "A" 2 2
+>>> let e = (C.mtimes a x) + 1
+>>> e
+(ones(2x1)+mac(A,x,zeros(2x1)))
+>>> ((MX.size e), (MX.nDep e), (MX.isSymbolic e))
+((2,1),2,False)
+>>> let f = Function.new "f" [a, x] [e]
+>>> C.apply1 f [(DM.new [[1, 2], [3, 4]]), (DM.new [1, 1])]
+[4, 8]
+\enddoctest
+\endlang
 //! [L_py]
 
 //! [L_q0]
@@ -159,6 +174,13 @@ true
 \doctest
 println!("{:?}", (ca::MX::default(), ca::MX::default().size(), ca::MX::default().is_constant()));
 //> (0x0, (0, 0), true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.def), (MX.size (MX.def)), (MX.isConstant (MX.def)))
+(0x0,(0,0),True)
 \enddoctest
 \endlang
 //! [L_q0]
@@ -243,6 +265,18 @@ println!("{}", z.sparsity());
 //> 2x3,1nz
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let z = MX.newWith 2 3
+>>> (z, (MX.nnz z), (MX.isZero z))
+(zeros(2x3,0nz),0,True)
+>>> v1 <- MX.sym "x"
+>>> z <- return (C.modify z (\m -> C.writeAt2 m 1 2 v1))
+>>> MX.sparsity z
+2x3,1nz
+\enddoctest
+\endlang
 //! [L_q1]
 
 //! [L_q3]
@@ -316,6 +350,16 @@ println!("{}", ca::evalf(ca::MX::new(ca::Sparsity::lower(2))));
 //>
 //> [[1, 00],
 //>  [1, 1]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> MX.new (Sparsity.lower 2)
+ones(2x2,3nz)
+>>> C.evalf (MX.new (Sparsity.lower 2))
+[[1, 00],
+[1, 1]]
 \enddoctest
 \endlang
 //! [L_q3]
@@ -434,6 +478,21 @@ println!("{}", ca::evalf(ca::MX::new_with(ca::Sparsity::lower(2), ca::MX::new(7.
 //>  [7, 7]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v <- MX.symVec "v" 3
+>>> let l = MX.newWith (Sparsity.lower 2) v
+>>> ((MX.sparsity l), (MX.isConstant l))
+(2x2,3nz,False)
+>>> C.apply1 (Function.new "f" [v] [l]) [(DM.new [1, 2, 3])]
+[[1, 00],
+[2, 3]]
+>>> C.evalf (MX.newWith (Sparsity.lower 2) (MX.new 7))
+[[7, 00],
+[7, 7]]
+\enddoctest
+\endlang
 //! [L_q4]
 
 //! [L_q5]
@@ -495,6 +554,13 @@ CasADi.SwigException: ...Cannot open file...
 let e = ca::catch(|| ca::MX::new_with(ca::Sparsity::lower(2), "no_such_file.txt")).unwrap_err();
 println!("{}", e.message.contains("Cannot open file"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> MX.newWith (Sparsity.lower 2) "no_such_file.txt"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_q5]
@@ -570,6 +636,16 @@ println!("{}", ca::evalf(2.0 * &p));
 //> [2, 4]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let p = MX.newWith (DM.new [1, 2]) "p"
+>>> (p, (MX.isConstant p))
+(constant_pool('p'): [1, 2],True)
+>>> C.evalf (2 * p)
+[2, 4]
+\enddoctest
+\endlang
 //! [L_2aa]
 
 //! [L_q6]
@@ -633,6 +709,14 @@ jshell> c.to_double()
 let c = ca::MX::new(3.5);
 println!("{:?}", (&c, c.is_constant(), c.size(), c.to_double()));
 //> (3.5, true, (1, 1), 3.5)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let c = MX.new 3.5
+>>> (c, (MX.isConstant c), (MX.size c), (MX.toDouble c))
+(3.5,True,(1,1),3.5)
 \enddoctest
 \endlang
 //! [L_q6]
@@ -732,6 +816,19 @@ println!("{}", ca::MX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]));
 //>  [3, 4]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let c = MX.new (DM.newWith (Sparsity.diag 2) (DM.new [1, 2]))
+>>> ((MX.sparsity c), (MX.isConstant c))
+(2x2,2nz,True)
+>>> MX.size (MX.new [1, 2, 3])
+(3,1)
+>>> MX.new [[1, 2], [3, 4]]
+[[1, 2],
+[3, 4]]
+\enddoctest
+\endlang
 //! [L_q8]
 
 //! [L_qc]
@@ -796,6 +893,17 @@ println!("{}", ca::MX::sym_sparsity("S", ca::Sparsity::lower(2)).sparsity());
 //> 2x2,3nz
 println!("{}", (ca::MX::sym_sparsity("S", ca::Sparsity::lower(2)) + 1.0).sparsity());
 //> 2x2
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- MX.symSparsity "S" (Sparsity.lower 2)
+>>> MX.sparsity v1
+2x2,3nz
+>>> v2 <- MX.symSparsity "S" (Sparsity.lower 2)
+>>> MX.sparsity (v2 + 1)
+2x2
 \enddoctest
 \endlang
 //! [L_qc]
@@ -866,6 +974,16 @@ println!("{}", e.message.contains("Can only determine truth value of a numeric M
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.nonzero (MX.new 2)), (MX.nonzero (MX.new 0)))
+(True,False)
+>>> v1 <- MX.sym "x"
+>>> MX.nonzero v1
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2pp]
 
 //! [L_qe]
@@ -932,6 +1050,15 @@ let b = ca::MX::sym_mat("B", 3, 3);
 b.erase(vec![0], vec![1]);
 println!("{:?}", (b.sparsity(), b.size()));
 //> (3x3,8nz, (3, 3))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> b <- MX.symMat "B" 3 3
+>>> b <- return (C.modify b (\m -> MX.erase m [0] [1]))
+>>> ((MX.sparsity b), (MX.size b))
+(3x3,8nz,(3,3))
 \enddoctest
 \endlang
 //! [L_qe]
@@ -1070,6 +1197,15 @@ println!("{:?}", (b.size(), b.nnz(), b.sparsity().row()));
 //> ((3, 3), 4, [0, 2, 0, 2])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> b <- MX.symMat "B" 2 2
+>>> b <- return (C.modify b (\m -> MX.enlarge m 3 3 [0, 2] [0, 2]))
+>>> ((MX.size b), (MX.nnz b), (Sparsity.row (MX.sparsity b)))
+((3,3),4,[0,2,0,2])
+\enddoctest
+\endlang
 //! [L_qg]
 
 //! [L_2pq]
@@ -1129,6 +1265,14 @@ println!("{:?}", (-&x, -(-&x)));
 //> ((-x), x)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> ((-x), (-(-x)))
+((-x),x)
+\enddoctest
+\endlang
 //! [L_2pq]
 
 //! [L_2dz]
@@ -1179,6 +1323,16 @@ println!("{:?}", (a.inv(), a.inv().inv()));
 //> ((1./A), A)
 println!("{}", ca::evalf(ca::MX::new(4.0).inv()));
 //> 0.25
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symMat "A" 2 2
+>>> ((MX.inv a), (MX.inv (MX.inv a)))
+((1./A),A)
+>>> C.evalf (MX.inv (MX.new 4))
+0.25
 \enddoctest
 \endlang
 //! [L_2dz]
@@ -1264,6 +1418,18 @@ println!("{:?}", (e.n_dep(), e.dep_with(0), e.dep_with(1)));
 //> (2, 1, (x*y))
 println!("{:?}", (e.dep_with(1).dep_with(0), x.n_dep()));
 //> (x, 0)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> let e = (x * y) + 1
+>>> ((MX.nDep e), (MX.depWith e 0), (MX.depWith e 1))
+(2,1,(x*y))
+>>> ((MX.depWith (MX.depWith e 1) 0), (MX.nDep x))
+(x,0)
 \enddoctest
 \endlang
 //! [L_qj]
@@ -1539,6 +1705,17 @@ println!("{:?}", (ca::mtimes(&a, &a).n_dep(), a.at((0, 0)).n_dep(), ca::MX::new(
 //> (3, 1, 0)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> a <- MX.symMat "A" 2 2
+>>> ((MX.nDep x), (MX.nDep (C.sin x)), (MX.nDep (x + 1)), (MX.nDep (C.vcat [x, x, x])))
+(0,1,2,3)
+>>> ((MX.nDep (C.mtimes a a)), (MX.nDep (a !. (0, 0))), (MX.nDep (MX.new 1)))
+(3,1,0)
+\enddoctest
+\endlang
 //! [L_qm]
 
 //! [L_2pr]
@@ -1624,6 +1801,16 @@ println!("{}", e.message.contains("'name' not defined"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> MX.name x
+"x"
+>>> MX.name (x + 1)
+"*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2pr]
 
 //! [L_2ps]
@@ -1699,6 +1886,16 @@ println!("{}", ca::MX::new(2.0).to_double());
 let e = ca::catch(|| ca::MX::sym("x").to_double()).unwrap_err();
 println!("{}", e.message.contains("'to_double' not defined"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> MX.toDouble (MX.new 2)
+2.0
+>>> v1 <- MX.sym "x"
+>>> MX.toDouble v1
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2ps]
@@ -1789,6 +1986,17 @@ println!("{}", e.message.contains("'get_DM' not defined"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> MX.toDm (MX.new (DM.new [[1, 2], [3, 4]]))
+[[1, 2],
+[3, 4]]
+>>> v1 <- MX.sym "x"
+>>> MX.toDm (v1 + 1)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2pt]
 
 //! [L_2pu]
@@ -1863,6 +2071,17 @@ println!("{}", ca::MX::sym_mat("e", 2, 0).is_symbolic());
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> ((MX.isSymbolic x), (MX.isSymbolic (x + 1)), (MX.isSymbolic (C.vcat [x, x])))
+(True,False,False)
+>>> v2 <- MX.symMat "e" 2 0
+>>> MX.isSymbolic v2
+False
+\enddoctest
+\endlang
 //! [L_2pu]
 
 //! [L_2pv]
@@ -1931,6 +2150,16 @@ println!("{}", (ca::MX::new(1.0) + ca::MX::new(2.0)).is_constant());
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- MX.sym "x"
+>>> ((MX.isConstant (MX.new 1)), (MX.isConstant (MX.newWith 2 2)), (MX.isConstant v1))
+(True,True,False)
+>>> MX.isConstant ((MX.new 1) + (MX.new 2))
+True
+\enddoctest
+\endlang
 //! [L_2pv]
 
 //! [L_2pw]
@@ -1982,6 +2211,14 @@ jshell> List.of(ca.MX(3).is_integer(), ca.MX(3.5).is_integer(), MX.sym("x").is_i
 \doctest
 println!("{:?}", (ca::MX::new(3.0).is_integer(), ca::MX::new(3.5).is_integer(), ca::MX::sym("x").is_integer()));
 //> (true, false, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- MX.sym "x"
+>>> ((MX.isInteger (MX.new 3)), (MX.isInteger (MX.new 3.5)), (MX.isInteger v1))
+(True,False,False)
 \enddoctest
 \endlang
 //! [L_2pw]
@@ -2046,6 +2283,15 @@ let x = ca::MX::sym("x");
 let y = ca::MX::sym("y");
 println!("{:?}", ((&x + &x).is_doubled(), (2.0 * &x).is_doubled(), (&x + &y).is_doubled()));
 //> (true, true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> ((MX.isDoubled (x + x)), (MX.isDoubled (2 * x)), (MX.isDoubled (x + y)))
+(True,True,False)
 \enddoctest
 \endlang
 //! [L_2e0]
@@ -2249,6 +2495,19 @@ println!("{}", r.dep().which_function().name());
 let e = ca::catch(|| r.which_function()).unwrap_err();
 println!("{}", e.message.contains("'which_function' not defined"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- SX.sym "a"
+>>> let f = Function.new "f" [a] [(2 * a)]
+>>> x <- MX.sym "x"
+>>> let r = C.apply1 f [x]
+>>> Function.name (MX.whichFunction (MX.depWith r 0))
+"f"
+>>> MX.whichFunction r
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2py]
@@ -2592,6 +2851,16 @@ println!("{:?}", (x.at(0).is_op(ca::OP_GETNONZEROS), ca::MX::new(1.0).is_op(ca::
 //> (true, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> ((MX.isOp (x + 1) C.opAdd), (MX.isOp (C.sin x) C.opSin), (MX.isOp x C.opParameter))
+(True,True,True)
+>>> ((MX.isOp (x ! 0) C.opGetnonzeros), (MX.isOp (MX.new 1) C.opConst))
+(True,True)
+\enddoctest
+\endlang
 //! [L_2q1]
 
 //! [L_2q2]
@@ -2650,6 +2919,14 @@ jshell> List.of(ca.mtimes(A, A).is_multiplication(), A.times(A).is_multiplicatio
 let a = ca::MX::sym_mat("A", 2, 2);
 println!("{:?}", (ca::mtimes(&a, &a).is_multiplication(), (&a * &a).is_multiplication()));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symMat "A" 2 2
+>>> ((MX.isMultiplication (C.mtimes a a)), (MX.isMultiplication (a * a)))
+(True,False)
 \enddoctest
 \endlang
 //! [L_2q2]
@@ -2715,6 +2992,15 @@ println!("{:?}", ((&x + &y).is_commutative(), (&x - &y).is_commutative()));
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> ((MX.isCommutative (x + y)), (MX.isCommutative (x - y)))
+(True,False)
+\enddoctest
+\endlang
 //! [L_2q3]
 
 //! [L_2q4]
@@ -2774,6 +3060,14 @@ jshell> List.of(ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot
 let a = ca::MX::sym_mat("A", 2, 2);
 println!("{:?}", (ca::norm_2(&a).is_norm(), ca::norm_fro(&a).is_norm(), ca::sqrt(ca::dot(&a, &a)).is_norm()));
 //> (true, true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symMat "A" 2 2
+>>> ((MX.isNorm (C.norm2 a)), (MX.isNorm (C.normFro a)), (MX.isNorm (C.sqrt (C.dot a a))))
+(True,True,False)
 \enddoctest
 \endlang
 //! [L_2q4]
@@ -2856,6 +3150,17 @@ println!("{:?}", ((&x + 1.0).is_valid_input(), ca::MX::new(1.0).is_valid_input()
 //> (false, false, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> y <- MX.symVec "y" 3
+>>> ((MX.isValidInput (C.vcat [x, y])), (MX.isValidInput (C.transpose (C.vcat [x, y]))))
+(True,True)
+>>> ((MX.isValidInput (x + 1)), (MX.isValidInput (MX.new 1)), (MX.isValidInput (MX.newWith 2 2)))
+(False,False,True)
+\enddoctest
+\endlang
 //! [L_qn]
 
 //! [L_qo]
@@ -2917,6 +3222,15 @@ let x = ca::MX::sym_vec("x", 2);
 let y = ca::MX::sym_vec("y", 3);
 println!("{:?}", (ca::vcat(vec![&x, &y]).n_primitives(), x.n_primitives()));
 //> (2, 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> y <- MX.symVec "y" 3
+>>> ((MX.nPrimitives (C.vcat [x, y])), (MX.nPrimitives x))
+(2,1)
 \enddoctest
 \endlang
 //! [L_qo]
@@ -3001,6 +3315,17 @@ println!("{:?}", ca::vcat(vec![&x, &y]).primitives());
 //> [x, y]
 println!("{:?}", ca::reshape(&x, 1, 2).primitives());
 //> [x]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> y <- MX.symVec "y" 3
+>>> MX.primitives (C.vcat [x, y])
+[x,y]
+>>> MX.primitives (C.reshape x 1 2)
+[x]
 \enddoctest
 \endlang
 //! [L_qp]
@@ -3091,6 +3416,19 @@ println!("{:?}", xy.split_primitives(ca::DM::new(vec![1.0, 2.0, 3.0, 4.0, 5.0]))
 //> [[1, 2], [3, 4, 5]]
 println!("{:?}", xy.split_primitives(ca::SX::sym_vec("z", 5)));
 //> [[z_0, z_1], [z_2, z_3, z_4]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> y <- MX.symVec "y" 3
+>>> let x' = C.vcat [x, y]
+>>> MX.splitPrimitives x' (DM.new [1, 2, 3, 4, 5])
+[[1, 2],[3, 4, 5]]
+>>> v3 <- SX.symVec "z" 5
+>>> MX.splitPrimitives x' v3
+[[z_0, z_1],[z_2, z_3, z_4]]
 \enddoctest
 \endlang
 //! [L_qq]
@@ -3185,6 +3523,18 @@ println!("{}", xy.join_primitives(vec![ca::DM::new(vec![1.0, 2.0]), ca::DM::new(
 let e = ca::catch(|| xy.join_primitives(vec![ca::DM::new(vec![1.0, 2.0])])).unwrap_err();
 println!("{}", e.message.contains("Wrong number of primitives"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> y <- MX.symVec "y" 3
+>>> let x' = C.vcat [x, y]
+>>> MX.joinPrimitives x' [(DM.new [1, 2]), (DM.new [3, 4, 5])]
+[1, 2, 3, 4, 5]
+>>> MX.joinPrimitives x' [(DM.new [1, 2])]
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_qr]
@@ -3320,6 +3670,13 @@ println!("{:?}", (ca::MX::eye(2).is_eye(), ca::MX::new(vec![vec![1.0, 0.0], vec!
 //> (true, false, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isEye (MX.eye 2)), (MX.isEye (MX.new (DM.new [[1, 0], [0, 1]]))), (MX.isEye (MX.new 1)))
+(True,False,True)
+\enddoctest
+\endlang
 //! [L_qu]
 
 //! [L_qv]
@@ -3395,6 +3752,17 @@ println!("{}", ca::MX::sym_mat("e", 2, 0).is_zero());
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> ((MX.isZero (MX.new 0)), (MX.isZero (MX.newWith 2 2)), (MX.isZero (x - x)), (MX.isZero x))
+(True,True,True,False)
+>>> v2 <- MX.symMat "e" 2 0
+>>> MX.isZero v2
+True
+\enddoctest
+\endlang
 //! [L_qv]
 
 //! [L_qw]
@@ -3449,6 +3817,13 @@ println!("{:?}", (ca::MX::new(1.0).is_one(), ca::MX::ones_with(2, 2).is_one(), c
 //> (true, true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isOne (MX.new 1)), (MX.isOne (MX.onesWith 2 2)), (MX.isOne (MX.new (Sparsity.lower 2))))
+(True,True,False)
+\enddoctest
+\endlang
 //! [L_qw]
 
 //! [L_qx]
@@ -3501,6 +3876,13 @@ jshell> List.of(ca.MX(-1).is_minus_one(), ca.MX(1).unaryMinus().is_minus_one(), 
 \doctest
 println!("{:?}", (ca::MX::new(-1.0).is_minus_one(), (-ca::MX::new(1.0)).is_minus_one(), ca::MX::new(1.0).is_minus_one()));
 //> (true, true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isMinusOne (MX.new (-1))), (MX.isMinusOne (-(MX.new 1))), (MX.isMinusOne (MX.new 1)))
+(True,True,False)
 \enddoctest
 \endlang
 //! [L_qx]
@@ -3572,6 +3954,16 @@ println!("{}", ca::MX::sym("x").is_value(3.0));
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isValue (MX.new 3) 3), (MX.isValue (MX.new (DM.new [3, 3])) 3), (MX.isValue (MX.new (DM.new [3, 4])) 3))
+(True,True,False)
+>>> v1 <- MX.sym "x"
+>>> MX.isValue v1 3
+False
+\enddoctest
+\endlang
 //! [L_2eq]
 
 //! [L_2e1]
@@ -3625,6 +4017,13 @@ println!("{:?}", (ca::MX::inf().is_inf(), ca::MX::inf_with(2, 2).is_inf(), ca::M
 //> (true, true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isInf (MX.inf)), (MX.isInf (MX.infWith 2 2)), (MX.isInf (MX.new 1)))
+(True,True,False)
+\enddoctest
+\endlang
 //! [L_2e1]
 
 //! [L_2e2]
@@ -3676,6 +4075,13 @@ jshell> List.of(MX.inf().unaryMinus().is_minus_inf(), MX.inf().is_minus_inf())
 \doctest
 println!("{:?}", ((-ca::MX::inf()).is_minus_inf(), ca::MX::inf().is_minus_inf()));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isMinusInf (-(MX.inf))), (MX.isMinusInf (MX.inf)))
+(True,False)
 \enddoctest
 \endlang
 //! [L_2e2]
@@ -3736,6 +4142,15 @@ jshell> List.of(A.T().is_transpose(), A.is_transpose(), MX.sym("v", 2).T().is_tr
 let a = ca::MX::sym_mat("A", 2, 2);
 println!("{:?}", (a.T().is_transpose(), a.is_transpose(), ca::MX::sym_vec("v", 2).T().is_transpose()));
 //> (true, false, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symMat "A" 2 2
+>>> v2 <- MX.symVec "v" 2
+>>> ((MX.isTranspose (C.transpose a)), (MX.isTranspose a), (MX.isTranspose (C.transpose v2)))
+(True,False,False)
 \enddoctest
 \endlang
 //! [L_qy]
@@ -3818,6 +4233,16 @@ println!("{}", e.message.contains("Cannot check regularity for symbolic MX"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.isRegular (MX.new 1)), (MX.isRegular (MX.inf)), (MX.isRegular (MX.new (DM.new [1, (0 / 0)]))))
+(True,False,False)
+>>> v1 <- MX.sym "x"
+>>> MX.isRegular v1
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2q5]
 
 //! [L_2q6]
@@ -3884,6 +4309,16 @@ let y = ca::MX::sym("y");
 let a = ca::MX::sym_mat("A", 2, 2);
 println!("{:?}", ((&x + &y).is_binary(), ca::power(&x, &y).is_binary(), ca::mtimes(&a, &a).is_binary(), (&x + &x).is_binary()));
 //> (true, true, false, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> a <- MX.symMat "A" 2 2
+>>> ((MX.isBinary (x + y)), (MX.isBinary (C.power x y)), (MX.isBinary (C.mtimes a a)), (MX.isBinary (x + x)))
+(True,True,False,False)
 \enddoctest
 \endlang
 //! [L_2q6]
@@ -3963,6 +4398,16 @@ println!("{:?}", (x.is_nonnegative(), ca::MX::new(-3.0).is_nonnegative(), ca::MX
 //> (false, false, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> ((MX.isNonnegative (C.power x (2 :: MX))), (MX.isNonnegative (C.abs x)), (MX.isNonnegative (C.exp x)))
+(True,True,True)
+>>> ((MX.isNonnegative x), (MX.isNonnegative (MX.new (-3))), (MX.isNonnegative (MX.new 0)))
+(False,False,True)
+\enddoctest
+\endlang
 //! [L_2e3]
 
 //! [L_2q7]
@@ -4026,6 +4471,15 @@ let x = ca::MX::sym("x");
 let a = ca::MX::sym_mat("A", 2, 2);
 println!("{:?}", (ca::sin(&x).is_unary(), (-&x).is_unary(), x.is_unary(), a.T().is_unary()));
 //> (true, true, false, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> a <- MX.symMat "A" 2 2
+>>> ((MX.isUnary (C.sin x)), (MX.isUnary (-x)), (MX.isUnary x), (MX.isUnary (C.transpose a)))
+(True,True,False,False)
 \enddoctest
 \endlang
 //! [L_2q7]
@@ -4101,6 +4555,16 @@ println!("{:?}", (x.op() == ca::OP_PARAMETER, (&x + 1.0).op() == ca::OP_ADD, ca:
 //> (true, true, true)
 println!("{}", ca::print_operator(&x + 1.0, vec!["a", "b"]));
 //> (a+b)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> (((MX.op x) == C.opParameter), ((MX.op (x + 1)) == C.opAdd), ((MX.op (MX.new 1)) == C.opConst))
+(True,True,True)
+>>> C.printOperator (x + 1) ["a", "b"]
+"(a+b)"
 \enddoctest
 \endlang
 //! [L_2q8]
@@ -4361,6 +4825,23 @@ println!("{}", e.message.contains("Dimension mismatch"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> ((MX.binary C.opAdd x y), (MX.unary C.opSin x))
+((x+y),sin(x))
+>>> v3 <- MX.symMat "V" 2 4
+>>> v4 <- MX.symMat "W" 2 2
+>>> MX.binary C.opAdd v3 v4
+(V+repmat(W, 2))
+>>> v5 <- MX.symVec "v" 2
+>>> v6 <- MX.symVec "w" 3
+>>> MX.binary C.opAdd v5 v6
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_r1]
 
 //! [L_r2]
@@ -4412,6 +4893,13 @@ jshell> List.of(MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2)))
 \doctest
 println!("{:?}", (ca::MX::inf(), ca::MX::inf_with(2, 1), ca::MX::inf_sparsity(ca::Sparsity::lower(2))));
 //> (inf, inf(2x1), inf(2x2,3nz))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.inf), (MX.infWith 2 1), (MX.infSparsity (Sparsity.lower 2)))
+(inf,inf(2x1),inf(2x2,3nz))
 \enddoctest
 \endlang
 //! [L_r2]
@@ -4466,6 +4954,13 @@ println!("{:?}", (ca::MX::nan(), ca::MX::nan_sparsity(ca::Sparsity::lower(2))));
 //> (nan, nan(2x2,3nz))
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.nan), (MX.nanSparsity (Sparsity.lower 2)))
+(nan,nan(2x2,3nz))
+\enddoctest
+\endlang
 //! [L_r3]
 
 //! [L_r4]
@@ -4516,6 +5011,13 @@ jshell> List.of(MX.eye(2), MX.eye(2).is_eye())
 \doctest
 println!("{:?}", (ca::MX::eye(2), ca::MX::eye(2).is_eye()));
 //> (ones(2x2,2nz), true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((MX.eye 2), (MX.isEye (MX.eye 2)))
+(ones(2x2,2nz),True)
 \enddoctest
 \endlang
 //! [L_r4]
@@ -5224,6 +5726,19 @@ println!("{:?}", (&y, y.is_op(ca::OP_SETNONZEROS_PARAM)));
 //> (((Y[0] = 7)[k] = 8), true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> y <- MX.symMat "Y" 3 3
+>>> y <- return (C.modify y (\m -> MX.setNz m 7 0))
+>>> y
+(Y[0] = 7)
+>>> k <- MX.sym "k"
+>>> y <- return (C.modify y (\m -> MX.setNz m 8 k))
+>>> (y, (MX.isOp y C.opSetnonzerosParam))
+(((Y[0] = 7)[k] = 8),True)
+\enddoctest
+\endlang
 //! [L_2qf]
 
 //! [L_r5]
@@ -5342,6 +5857,23 @@ println!("{}", ca::mtimes(ca::reshape(&v, 2, 3), ca::reshape(&v, 3, 2)));
 //>  [28, 64]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symVec "A" 6
+>>> b <- MX.symVec "B" 6
+>>> let c = C.einstein a b [2, 3] [3, 2] [2, 2] [(-1), (-3)] [(-3), (-2)] [(-1), (-2)]
+>>> MX.size c
+(4,1)
+>>> let f = Function.new "f" [a, b] [c]
+>>> let r = DM.new [1, 2, 3, 4, 5, 6]
+>>> C.apply1 f [r, r]
+[22, 28, 49, 64]
+>>> C.mtimes (C.reshape r 2 3) (C.reshape r 3 2)
+[[22, 49],
+[28, 64]]
+\enddoctest
+\endlang
 //! [L_r5]
 
 //! [L_2qg]
@@ -5422,6 +5954,17 @@ println!("{:?}", (b.size(), ca::sum2(&b)));
 //> ((2, 6), [1, 1])
 println!("{}", ca::mtimes(&b, ca::DM::new(vec![0, 1, 2, 3, 4, 5])));
 //> [1.17708, 2.5]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]]
+>>> let b = MX.bsplineDual [0.5, 1.5] knots [3]
+>>> ((DM.size b), (C.sum2 b))
+((2,6),[1, 1])
+>>> C.mtimes b (DM.new [0, 1, 2, 3, 4, 5])
+[1.17708, 2.5]
 \enddoctest
 \endlang
 //! [L_2qg]
@@ -5530,6 +6073,21 @@ println!("{}", err.message.contains("Dimension mismatch"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> g <- MX.symVec "g" 3
+>>> v <- MX.symVec "v" 3
+>>> xq <- MX.symVec "xq" 2
+>>> let e = MX.interpnLinear [g] v [xq]
+>>> let f = Function.new "f" [g, v, xq] [e]
+>>> C.apply1 f [(DM.new [0, 1, 2]), (DM.new [0, 10, 40]), (DM.new [0.5, 3])]
+[5, 70]
+>>> v4 <- MX.symVec "w" 4
+>>> MX.interpnLinear [g] v4 [xq]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_r6]
 
 //! [L_2qh]
@@ -5597,6 +6155,16 @@ let y = ca::MX::sym("y");
 let e = x.printme(&y);
 println!("{:?}", (&e, e.is_op(ca::OP_PRINTME)));
 //> (printme(x,y), true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> let e = MX.printme x y
+>>> (e, (MX.isOp e C.opPrintme))
+(printme(x,y),True)
 \enddoctest
 \endlang
 //! [L_2qh]
@@ -5707,6 +6275,20 @@ println!("{}", ca::evalf(ca::find(ca::MX::new(ca::DM::new_with(ca::Sparsity::uni
 let e = ca::catch(|| ca::find(ca::MX::sym_mat("A", 2, 2))).unwrap_err();
 println!("{}", e.message.contains("Argument must be vector"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v <- MX.symVec "v" 3
+>>> let f = Function.new "f" [v] [(C.find v)]
+>>> ((MX.size (C.find v)), (C.apply1 f [(DM.new [0, 3, 1])]), (C.apply1 f [(DM.new [0, 0, 0])]))
+((1,1),1,3)
+>>> C.evalf (C.find (MX.new (DM.newWith (Sparsity.unit 3 2) (DM.new [1]))))
+2
+>>> v2 <- MX.symMat "A" 2 2
+>>> C.find v2
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_r7]
@@ -5851,6 +6433,24 @@ println!("{}", err.message.contains("Inconsistent shapes"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> let s = x + y
+>>> let e = (C.sin s) + s
+>>> C.graphSubstitute e [s] [(MX.new 3)]
+3.14112
+>>> C.graphSubstitute e [(x + y)] [(MX.new 3)]
+@1=(x+y), (sin(@1)+@1)
+>>> C.substitute e s (MX.new 3)
+*** Exception: RuntimeError: ...
+>>> v3 <- MX.symVec "z" 2
+>>> C.graphSubstitute e [s] [v3]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_r9]
 
 //! [L_ra]
@@ -5918,6 +6518,15 @@ let x = ca::MX::sym("x");
 let s = &x + 1.0;
 println!("{:?}", ca::graph_substitute_list(vec![ca::sin(&s), 2.0 * &s], vec![&s], vec![ca::MX::new(3.0)]));
 //> [0.14112, 6]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let s = x + 1
+>>> C.graphSubstituteList [(C.sin s), (2 * s)] [s] [(MX.new 3)]
+[0.14112,6]
 \enddoctest
 \endlang
 //! [L_ra]
@@ -6045,6 +6654,22 @@ println!("{}", ca::matrix_expand_with(&e, vec![&sx], None).dep().which_function(
 //> expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let g = Function.new "g" [x] [((C.power x (2 :: MX)) + 1)]
+>>> let sx = C.sin x
+>>> let e = (C.apply1 g [x]) + sx
+>>> let r = C.matrixExpand e
+>>> (r, (MX.isOutput r), (MX.whichFunction (MX.depWith r 0)))
+(expand_tmp_matrix_expand(x){0},True,expand_tmp_matrix_expand:(i0)->(o0) SXFunction)
+>>> C.apply1 (Function.new "f" [x] [r]) [2 :: DM]
+5.9093
+>>> MX.whichFunction (MX.depWith (C.matrixExpandWith e [sx] Map.empty) 0)
+expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
+\enddoctest
+\endlang
 //! [L_rb]
 
 //! [L_2qj]
@@ -6137,6 +6762,19 @@ println!("{r}");
 //> 2.5
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> c <- MX.symVec "C" 6
+>>> let knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]]
+>>> let y = C.bspline x c knots [3] 1
+>>> y
+BSplineParametric(x, C)
+>>> C.apply1 (Function.new "f" [x, c] [y]) [1.5, (DM.new [0, 1, 2, 3, 4, 5])]
+2.5
+\enddoctest
+\endlang
 //! [L_2qj]
 
 //! [L_2qk]
@@ -6216,6 +6854,18 @@ let f = ca::Function::new("f", vec![&x, &c, &k], vec![&y]);
 let r: ca::DM = f.eval((1.5, vec![0, 1, 2, 3, 4, 5], vec![0, 0, 0, 0, 1, 2, 3, 3, 3, 3]));
 println!("{r}");
 //> 2.5
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> c <- MX.symVec "C" 6
+>>> k <- MX.symVec "K" 10
+>>> let y = C.bspline x c [k] [3] 1
+>>> let f = Function.new "f" [x, c, k] [y]
+>>> C.apply1 f [1.5, (DM.new [0, 1, 2, 3, 4, 5]), (DM.new [0, 0, 0, 0, 1, 2, 3, 3, 3, 3])]
+2.5
 \enddoctest
 \endlang
 //! [L_2qk]
@@ -6306,6 +6956,17 @@ println!("{:?}", (ca::inv_node(&a), ca::inv_node(&a).is_op(ca::OP_INVERSE), ca::
 let e = ca::catch(|| ca::inv_node(ca::MX::sym_mat("B", 2, 3))).unwrap_err();
 println!("{}", e.message.contains("must be square"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symMat "A" 2 2
+>>> ((C.invNode a), (MX.isOp (C.invNode a) C.opInverse), (MX.size (C.jacobian (C.invNode a) a)))
+(inv(A),True,(4,4))
+>>> v2 <- MX.symMat "B" 2 3
+>>> C.invNode v2
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_re]
@@ -6407,6 +7068,19 @@ println!("{}", ca::evalf(ca::MX::new(ca::Sparsity::lower(2)) * 2.0));
 let e = ca::catch(|| ca::evalf(ca::MX::sym("x") + 1.0)).unwrap_err();
 println!("{}", e.message.contains("are free"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.evalf (C.mtimes (MX.new (DM.new [[1, 2], [3, 4]])) (MX.new [1, 1]))
+[3, 7]
+>>> C.evalf ((MX.new (Sparsity.lower 2)) * 2)
+[[2, 00],
+[2, 2]]
+>>> v1 <- MX.sym "x"
+>>> C.evalf (v1 + 1)
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_rf]
@@ -6560,6 +7234,17 @@ println!("{:?}", (r, ca::jacobian(&y, &x).nnz()));
 let r: ca::DM = ca::Function::new("f", vec![&x], vec![ca::jacobian(&x * &y, &x)]).eval([3.0]);
 println!("{r}");
 //> 9
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let y = C.noGrad (C.power x (2 :: MX))
+>>> ((C.apply1 (Function.new "f" [x] [y]) [3 :: DM]), (MX.nnz (C.jacobian y x)))
+(9,0)
+>>> C.apply1 (Function.new "f" [x] [(C.jacobian (x * y) x)]) [3 :: DM]
+9
 \enddoctest
 \endlang
 //! [L_25m]
@@ -6773,6 +7458,15 @@ println!("{:?}", (ca::difference(vec![&x, &y, &x], vec![&y]), ca::difference(vec
 //> ([x, x], [(1+x)])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> ((C.difference [x, y, x] [y]), (C.difference [(x + 1)] [(x + 1)]))
+([x,x],[(1+x)])
+\enddoctest
+\endlang
 //! [L_2qm]
 
 //! [L_rg]
@@ -6886,6 +7580,20 @@ println!("{}", err.message.contains("Assertion error: x must be positive"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let e = MX.attachAssertWith x (x .> 0) "x must be positive"
+>>> e
+assertion(x, (0<x))
+>>> let f = Function.new "f" [x] [e]
+>>> C.apply1 f [1 :: DM]
+1
+>>> C.apply1 f [(-1) :: DM]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_rg]
 
 //! [L_rh]
@@ -6952,6 +7660,15 @@ println!("{:?}", (&e, e.is_op(ca::OP_MONITOR)));
 //> (monitor(x, value of x), true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let e = MX.monitor x "value of x"
+>>> (e, (MX.isOp e C.opMonitor))
+(monitor(x, value of x),True)
+\enddoctest
+\endlang
 //! [L_rh]
 
 //! [L_2qn]
@@ -7015,6 +7732,14 @@ A
 let a = ca::MX::sym_mat("A", 2, 3);
 println!("{:?}", (a.T(), a.T().size(), a.T().T()));
 //> (A', (3, 2), A)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.symMat "A" 2 3
+>>> ((C.transpose a), (MX.size (C.transpose a)), (C.transpose (C.transpose a)))
+(A',(3,2),A)
 \enddoctest
 \endlang
 //! [L_2qn]
@@ -7099,6 +7824,16 @@ println!("{:?}", (xx.at((0, 1)).mapping(), xx.at((.., 1)).mapping()));
 let e = ca::catch(|| xx.mapping()).unwrap_err();
 println!("{}", e.message.contains("'mapping' not defined"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symMat "X" 3 3
+>>> ((MX.mapping (x !. (0, 1))), (MX.mapping (x !. (C.all_, 1))))
+(3,[3, 4, 5])
+>>> MX.mapping x
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_ri]
@@ -7371,6 +8106,18 @@ println!("{}", e.message.contains("variables [y] are free"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> let f = Function.newWith "f" [x] [(x + y)] (Map.fromList [("allow_free", C.toValue True)])
+>>> ((MX.getFree f), (MX.getFree (Function.new "g" [x] [x])))
+([y],[])
+>>> Function.new "f" [x] [(x + y)]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_rm]
 
 //! [L_rn]
@@ -7451,6 +8198,18 @@ println!("{:?}", ((&x * &y).eval_mx(vec![ca::MX::new(2.0), ca::MX::new(3.0)]), (
 //> ([6], [(y+x)])
 println!("{:?}", ca::MX::sym_vec("v", 3).at(1).eval_mx(vec![ca::MX::new(vec![4.0, 5.0, 6.0])]));
 //> [[4, 5, 6][1]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> y <- MX.sym "y"
+>>> ((MX.evalMx (x * y) [(MX.new 2), (MX.new 3)]), (MX.evalMx (x + y) [y, x]))
+([6],[(y+x)])
+>>> v3 <- MX.symVec "v" 3
+>>> MX.evalMx (v3 ! 1) [(MX.new [4, 5, 6])]
+[[4, 5, 6][1]]
 \enddoctest
 \endlang
 //! [L_rn]
@@ -7668,6 +8427,20 @@ println!("{}", e.message.contains("Invalid lookup mode"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> g <- MX.symVec "g" 4
+>>> p <- MX.symVec "p" 5
+>>> let f = Function.new "f" [g, p] [(C.low g p)]
+>>> C.apply1 f [(DM.new [0, 1, 2, 3]), (DM.new [(-1), 0, 1.5, 3, 4])]
+[0, 0, 1, 2, 2]
+>>> MX.nnz (C.jacobian (C.low g p) p)
+0
+>>> C.lowWith g p (Map.fromList [("lookup_mode", C.toValue "foo")])
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_r8]
 
 //! [L_2qi]
@@ -7797,6 +8570,23 @@ println!("{r}");
 let e = ca::catch(|| ca::bspline(ca::MX::sym_vec("v", 2), &c, &knots, vec![3], 1)).unwrap_err();
 println!("{}", e.message.contains("must match"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]]
+>>> let c = DM.new [0, 1, 2, 3, 4, 5]
+>>> let y = C.bspline x c knots [3] 1
+>>> let f = Function.new "f" [x] [y]
+>>> (y, (C.apply1 f [1.5 :: DM]), (C.apply1 f [4 :: DM]))
+(BSpline(x),2.5,0)
+>>> C.apply1 (Function.new "df" [x] [(C.jacobian y x)]) [1.5 :: DM]
+1.125
+>>> v2 <- MX.symVec "v" 2
+>>> C.bspline v2 c knots [3] 1
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2qi]
@@ -7966,6 +8756,26 @@ println!("{r}");
 let e = ca::catch(|| ca::convexify_with(&h, dict! {"strategy" => "foo"})).unwrap_err();
 println!("{}", e.message.contains("Invalid convexify strategy"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> h <- MX.symMat "H" 2 2
+>>> let f = Function.new "f" [h] [(C.convexify h)]
+>>> C.apply1 f [(DM.new [[1, 0], [0, (-2)]])]
+[[1, 0],
+[0, 1e-07]]
+>>> f <- return (Function.new "f" [h] [(C.convexifyWith h (Map.fromList [("strategy", C.toValue "eigen-reflect")]))])
+>>> C.apply1 f [(DM.new [[1, 0], [0, (-2)]])]
+[[1, 0],
+[0, 2]]
+>>> f <- return (Function.new "f" [h] [(C.convexifyWith h (Map.fromList [("strategy", C.toValue "regularize"), ("margin", C.toValue 0.5)]))])
+>>> C.apply1 f [(DM.new [[1, 0], [0, (-2)]])]
+[[3.5, 0],
+[0, 0.5]]
+>>> C.convexifyWith h (Map.fromList [("strategy", C.toValue "foo")])
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2ql]

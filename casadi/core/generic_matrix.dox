@@ -75,6 +75,18 @@ println!("{}", ca::MX::sym_mat("x", 2, 0).nnz());
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.nnz (DM.eye 3)), (DM.nnz (DM.onesWith 3 3)), (DM.nnz (DM.newWith 3 3)))
+(3,9,0)
+>>> DM.nnz (DM.new [[1, 0], [0, 2]])
+4
+>>> v1 <- MX.symMat "x" 2 0
+>>> MX.nnz v1
+0
+\enddoctest
+\endlang
 //! [L_1an]
 
 //! [L_1ao]
@@ -126,6 +138,13 @@ jshell> List.of(DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).
 \doctest
 println!("{:?}", (ca::DM::ones_with(3, 3).nnz_lower(), ca::DM::eye(3).nnz_lower(), ca::DM::ones_with(2, 3).nnz_lower()));
 //> (6, 3, 3)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.nnzLower (DM.onesWith 3 3)), (DM.nnzLower (DM.eye 3)), (DM.nnzLower (DM.onesWith 2 3)))
+(6,3,3)
 \enddoctest
 \endlang
 //! [L_1ao]
@@ -181,6 +200,13 @@ println!("{:?}", (ca::DM::ones_with(3, 3).nnz_upper(), ca::DM::eye(3).nnz_upper(
 //> (6, 3, 5)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.nnzUpper (DM.onesWith 3 3)), (DM.nnzUpper (DM.eye 3)), (DM.nnzUpper (DM.onesWith 2 3)))
+(6,3,5)
+\enddoctest
+\endlang
 //! [L_1ap]
 
 //! [L_1aq]
@@ -234,6 +260,13 @@ println!("{:?}", (ca::DM::ones_with(3, 3).nnz_diag(), ca::DM::eye(3).nnz_diag(),
 //> (3, 3, 2)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.nnzDiag (DM.onesWith 3 3)), (DM.nnzDiag (DM.eye 3)), (DM.nnzDiag (DM.onesWith 2 3)))
+(3,3,2)
+\enddoctest
+\endlang
 //! [L_1aq]
 
 //! [L_1ar]
@@ -285,6 +318,15 @@ jshell> List.of(DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel(
 \doctest
 println!("{:?}", (ca::DM::eye(3).numel(), ca::MX::sym_mat("x", 2, 0).numel(), ca::SX::sym("x").numel()));
 //> (9, 0, 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- MX.symMat "x" 2 0
+>>> v2 <- SX.sym "x"
+>>> ((DM.numel (DM.eye 3)), (MX.numel v1), (SX.numel v2))
+(9,0,1)
 \enddoctest
 \endlang
 //! [L_1ar]
@@ -345,6 +387,14 @@ println!("{:?}", (x.size1(), x.size2()));
 //> (2, 3)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symMat "x" 2 3
+>>> ((MX.size1 x), (MX.size2 x))
+(2,3)
+\enddoctest
+\endlang
 //! [L_1as]
 
 //! [L_1aw]
@@ -394,6 +444,13 @@ jshell> List.of(DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
 \doctest
 println!("{:?}", (ca::DM::eye(3).dim(), ca::DM::eye(3).dim_with(true), ca::DM::ones_with(3, 3).dim_with(true)));
 //> ("3x3", "3x3,3nz", "3x3,9nz")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.dim (DM.eye 3)), (DM.dimWith (DM.eye 3) True), (DM.dimWith (DM.onesWith 3 3) True))
+("3x3","3x3,3nz","3x3,9nz")
 \enddoctest
 \endlang
 //! [L_1aw]
@@ -456,6 +513,14 @@ jshell> List.of(x.size(1), x.size(2))
 let x = ca::MX::sym_mat("x", 2, 3);
 println!("{:?}", (x.size(), x.size_with(1), x.size_with(2)));
 //> ((2, 3), 2, 3)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symMat "x" 2 3
+>>> ((MX.size x), (MX.sizeWith x 1), (MX.sizeWith x 2))
+((2,3),2,3)
 \enddoctest
 \endlang
 //! [L_1ax]
@@ -525,6 +590,15 @@ println!("{}", ca::DM::new_with(1, 1).is_empty());
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.isEmpty (DM.newWith 0 3)), (DM.isEmptyWith (DM.newWith 0 3) True), (DM.isEmptyWith (DM.newWith 0 0) True))
+(True,False,True)
+>>> DM.isEmpty (DM.newWith 1 1)
+False
+\enddoctest
+\endlang
 //! [L_1az]
 
 //! [L_1b0]
@@ -575,6 +649,13 @@ jshell> List.of(DM.zeros(2, 2).is_dense(), ca.DM(2, 2).is_dense(), ca.DM(0, 3).i
 \doctest
 println!("{:?}", (ca::DM::zeros_with(2, 2).is_dense(), ca::DM::new_with(2, 2).is_dense(), ca::DM::new_with(0, 3).is_dense()));
 //> (true, false, true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.isDense (DM.zerosWith 2 2)), (DM.isDense (DM.newWith 2 2)), (DM.isDense (DM.newWith 0 3)))
+(True,False,True)
 \enddoctest
 \endlang
 //! [L_1b0]
@@ -633,6 +714,15 @@ jshell> List.of(x.is_scalar(), x.is_scalar(true), SX.sym("y").is_scalar(true))
 let x = ca::SX::sym_sparsity("x", ca::Sparsity::new(1, 1));
 println!("{:?}", (x.is_scalar(), x.is_scalar_with(true), ca::SX::sym("y").is_scalar_with(true)));
 //> (true, false, true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.symSparsity "x" (Sparsity.new 1 1)
+>>> v2 <- SX.sym "y"
+>>> ((SX.isScalar x), (SX.isScalarWith x True), (SX.isScalarWith v2 True))
+(True,False,True)
 \enddoctest
 \endlang
 //! [L_1b1]
@@ -700,6 +790,15 @@ println!("{:?}", (ca::DM::new_with(3, 3).is_vector(), ca::DM::new_with(0, 1).is_
 //> (false, true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.isVector (DM.newWith 3 1)), (DM.isVector (DM.newWith 1 3)), (DM.isVector (DM.newWith 1 1)))
+(True,True,True)
+>>> ((DM.isVector (DM.newWith 3 3)), (DM.isVector (DM.newWith 0 1)), (DM.isVector (DM.newWith 0 0)))
+(False,True,False)
+\enddoctest
+\endlang
 //! [L_1b3]
 
 //! [L_1b6]
@@ -751,6 +850,13 @@ jshell> List.of(ca.DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(),
 \doctest
 println!("{:?}", (ca::DM::new_with(ca::Sparsity::upper(3), 1.0).is_triu(), ca::DM::zeros_with(2, 2).is_triu(), ca::DM::new_with(2, 2).is_triu()));
 //> (true, false, true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.isTriu (DM.newWith (Sparsity.upper 3) 1)), (DM.isTriu (DM.zerosWith 2 2)), (DM.isTriu (DM.newWith 2 2)))
+(True,False,True)
 \enddoctest
 \endlang
 //! [L_1b6]
@@ -828,6 +934,16 @@ println!("{:?}", (x.row_with(1), x.colind_with(2)));
 //> (1, 2)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.newWith (Sparsity.diag 2) [5, 6]
+>>> ((DM.row x), (DM.colind x))
+([0,1],[0,1,2])
+>>> ((DM.rowWith x 1), (DM.colindWith x 2))
+(1,2)
+\enddoctest
+\endlang
 //! [L_1b8]
 
 //! [L_1b9]
@@ -891,6 +1007,15 @@ println!("{}", ca::DM::eye(2).sparsity());
 //> 2x2,2nz
 println!("{}", ca::DM::eye(2).sparsity() == ca::Sparsity::diag(2));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.sparsity (DM.eye 2)
+2x2,2nz
+>>> Sparsity.isEqual (DM.sparsity (DM.eye 2)) (Sparsity.diag 2)
+True
 \enddoctest
 \endlang
 //! [L_1b9]
@@ -1008,6 +1133,23 @@ println!("{}", ca::interp1d(vec![0.0, 1.0, 2.0], ca::DM::new(vec![0, 10, 20]), v
 //> [0, 20]
 println!("{}", ca::interp1d(vec![0.0, 1.0, 2.0], ca::SX::sym_vec("v", 3), vec![0.5]));
 //> @1=0.5, ((@1*v_0)+(@1*v_1))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.interp1d [0, 1, 2] (DM.new [0, 10, 20 :: Double]) [0.5, 1.5] :: DM
+[5, 15]
+>>> C.interp1dWith [0, 1, 2] (DM.new [0, 10, 20 :: Double]) [0.5, 1.5] "floor" False :: DM
+[0, 10]
+>>> C.interp1d [0, 1, 2] (DM.new [[0, 1], [10, 11], [20, 21 :: Double]]) [0.5, 2] :: DM
+[[5, 6],
+[20, 21]]
+>>> C.interp1d [0, 1, 2] (DM.new [0, 10, 20 :: Double]) [-1, 3] :: DM
+[0, 20]
+>>> v <- SX.symVec "v" 3
+>>> C.interp1d [0, 1, 2] v [0.5]
+@1=0.5, ((@1*v_0)+(@1*v_1))
 \enddoctest
 \endlang
 //! [L_1bh]
@@ -1161,6 +1303,25 @@ if ca::catch(|| ca::mpower(&a, 0.5)).is_err() {
 //> error
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.mpower a (2 :: DM)
+[[7, 10],
+[15, 22]]
+>>> C.mpower a (0 :: DM)
+[[1, 00],
+[00, 1]]
+>>> C.mpower a ((-1) :: DM)
+[[-2, 1],
+[1.5, -0.5]]
+>>> C.mpower (DM.new 2) (0.5 :: DM)
+1.41421
+>>> C.mpower a (0.5 :: DM)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1bi]
 
 //! [L_1bj]
@@ -1227,6 +1388,15 @@ println!("{}", ca::soc(ca::DM::new(vec![1, 2]), 3));
 //> [[3, 00, 1],
 //>  [00, 3, 2],
 //>  [1, 2, 3]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.soc (DM.new [1, 2]) (3 :: DM)
+[[3, 00, 1],
+[00, 3, 2],
+[1, 2, 3]]
 \enddoctest
 \endlang
 //! [L_1bj]
@@ -1325,6 +1495,19 @@ println!("{}", ca::einstein(ca::DM::new(vec![1, 2, 3]), ca::DM::new(vec![4, 5, 6
 //> 32
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [1, 2, 3, 4]
+>>> C.einstein a a [2, 2] [2, 2] [2, 2] [(-1), (-2)] [(-2), (-3)] [(-1), (-3)]
+[7, 10, 15, 22]
+>>> C.mtimes (DM.new [[1, 3], [2, 4]]) (DM.new [[1, 3], [2, 4]])
+[[7, 15],
+[10, 22]]
+>>> C.einstein (DM.new [1, 2, 3]) (DM.new [4, 5, 6]) [3] [3] [] [(-1)] [(-1)] []
+32
+\enddoctest
+\endlang
 //! [L_1bk]
 
 //! [L_1bl]
@@ -1383,6 +1566,14 @@ println!("{}", ca::mrdivide(ca::DM::new(vec![vec![1, 2]]), &a));
 //> [[1, 0]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.mrdivide (DM.new [[1, 2]]) a
+[[1, 0]]
+\enddoctest
+\endlang
 //! [L_1bl]
 
 //! [L_1bm]
@@ -1439,6 +1630,14 @@ jshell> ca.mldivide(A, ca.DM(List.of(1, 2)))
 let a = ca::DM::new(vec![vec![1, 2], vec![3, 4]]);
 println!("{}", ca::mldivide(&a, ca::DM::new(vec![1, 2])));
 //> [0, 0.5]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.mldivide a (DM.new [1, 2])
+[0, 0.5]
 \enddoctest
 \endlang
 //! [L_1bm]
@@ -1559,6 +1758,24 @@ println!("{:?}", ca::symvar(ca::SX::new(3.0)));
 //> []
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> z <- SX.sym "z"
+>>> C.symvar (C.vcat [(z * x), y])
+[z,x,y]
+>>> v4 <- SX.symVec "v" 2
+>>> C.symvar (v4 * 3)
+[v_0,v_1]
+>>> v <- MX.symVec "v" 2
+>>> C.symvar ((v ! 0) * 3)
+[v]
+>>> C.symvar (SX.new 3)
+[]
+\enddoctest
+\endlang
 //! [L_1bn]
 
 //! [L_1bo]
@@ -1645,6 +1862,21 @@ println!("{}", ca::bilin_with(ca::MX::sym_mat("A", 2, 2), ca::MX::sym_vec("x", 2
 //> bilin(A, x, y)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.bilinWith a (DM.new [1, 1]) (DM.new [1, 2])
+16
+>>> C.bilin a (DM.new [1, 1])
+10
+>>> v1 <- MX.symMat "A" 2 2
+>>> v2 <- MX.symVec "x" 2
+>>> v3 <- MX.symVec "y" 2
+>>> C.bilinWith v1 v2 v3
+bilin(A, x, y)
+\enddoctest
+\endlang
 //! [L_1bo]
 
 //! [L_1bp]
@@ -1727,6 +1959,21 @@ println!("{}", ca::rank1(ca::MX::sym_mat("A", 2, 2), ca::MX::sym("a"), ca::MX::s
 //> rank1(A, a, x, y)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.rank1 a (2 :: DM) (DM.new [1, 0]) (DM.new [0, 1])
+[[1, 4],
+[3, 4]]
+>>> v1 <- MX.symMat "A" 2 2
+>>> v2 <- MX.sym "a"
+>>> v3 <- MX.symVec "x" 2
+>>> v4 <- MX.symVec "y" 2
+>>> C.rank1 v1 v2 v3 v4
+rank1(A, a, x, y)
+\enddoctest
+\endlang
 //! [L_1bp]
 
 //! [L_1bq]
@@ -1804,6 +2051,19 @@ println!("{}", ca::sumsqr(ca::SX::sym_vec("x", 2)));
 //> (sq(x_0)+sq(x_1))
 println!("{}", ca::sumsqr(ca::MX::sym_vec("x", 2)));
 //> dot(x, x)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.sumsqr (DM.new [[1, 2], [3, 4]])
+30
+>>> v1 <- SX.symVec "x" 2
+>>> C.sumsqr v1
+(sq(x_0)+sq(x_1))
+>>> v2 <- MX.symVec "x" 2
+>>> C.sumsqr v2
+dot(x, x)
 \enddoctest
 \endlang
 //! [L_1bq]
@@ -1906,6 +2166,20 @@ if ca::catch(|| ca::logsumexp(ca::DM::new(vec![1, 2, 3]).T())).is_err() {
 //> error
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.logsumexp (DM.new [1, 2, 3])
+3.40761
+>>> C.logsumexp (DM.new [1000, 1000])
+1000.69
+>>> v1 <- MX.symVec "x" 3
+>>> C.logsumexp v1
+logsumexp(x)
+>>> C.logsumexp (C.transpose (DM.new [1, 2, 3]))
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1br]
 
 //! [L_1bs]
@@ -1955,6 +2229,13 @@ jshell> ca.logsumexp(ca.DM(List.of(1, 2, 3)), 0.1)
 \doctest
 println!("{}", ca::logsumexp_with(ca::DM::new(vec![1, 2, 3]), 0.1));
 //> 3
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.logsumexpWith (DM.new [1, 2, 3]) (0.1 :: DM)
+3
 \enddoctest
 \endlang
 //! [L_1bs]
@@ -2034,6 +2315,19 @@ println!("{}", ca::linspace(ca::SX::sym("a"), ca::SX::sym("b"), 3));
 //> [a, (a+((b-a)/2)), b]
 println!("{}", ca::linspace(ca::DM::new(vec![0, 0]), ca::DM::new(vec![1, 2]), 3));
 //> [0, 0, 0.5, 1, 1, 2]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.linspace (0 :: DM) (1 :: DM) 5
+[0, 0.25, 0.5, 0.75, 1]
+>>> v1 <- SX.sym "a"
+>>> v2 <- SX.sym "b"
+>>> C.linspace v1 v2 3
+[a, (a+((b-a)/2)), b]
+>>> C.linspace (DM.new [0, 0]) (DM.new [1, 2]) 3
+[0, 0, 0.5, 1, 1, 2]
 \enddoctest
 \endlang
 //! [L_1bt]
@@ -2125,6 +2419,20 @@ println!("{}", ca::cross(ca::SX::sym_vec("a", 3), ca::SX::sym_vec("b", 3)));
 //> [((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.cross (DM.new [1, 0, 0]) (DM.new [0, 1, 0])
+[0, 0, 1]
+>>> C.cross (DM.new [[1, 0, 0], [0, 1, 0]]) (DM.new [[0, 1, 0], [0, 0, 1]])
+[[0, 0, 1],
+[1, 0, 0]]
+>>> v1 <- SX.symVec "a" 3
+>>> v2 <- SX.symVec "b" 3
+>>> C.cross v1 v2
+[((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
+\enddoctest
+\endlang
 //! [L_1bu]
 
 //! [L_1bv]
@@ -2207,6 +2515,17 @@ println!("{}", ca::inv_skew(ca::skew(ca::DM::new(vec![1, 2, 3]))));
 //> [1, 2, 3]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.skew (DM.new [1, 2, 3])
+[[0, -3, 2],
+[3, 0, -1],
+[-2, 1, 0]]
+>>> C.invSkew (C.skew (DM.new [1, 2, 3]))
+[1, 2, 3]
+\enddoctest
+\endlang
 //! [L_1bv]
 
 //! [L_1bx]
@@ -2286,6 +2605,19 @@ println!("{}", ca::det(ca::MX::sym_mat("A", 2, 2)));
 //> det(A)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.det (DM.new [[1, 2], [3, 4]])
+-2
+>>> v1 <- SX.symMat "A" 2 2
+>>> C.det v1
+((A_0*A_3)-(A_2*A_1))
+>>> v2 <- MX.symMat "A" 2 2
+>>> C.det v2
+det(A)
+\enddoctest
+\endlang
 //! [L_1bx]
 
 //! [L_2hx]
@@ -2335,6 +2667,13 @@ jshell> ca.det(ca.DM(new double[][]{{1, 2}, {3, 4}}), "qr")
 \doctest
 println!("{}", ca::det_with(ca::DM::new(vec![vec![1, 2], vec![3, 4]]), "qr", None));
 //> -2
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.detWith (DM.new [[1, 2], [3, 4]]) "qr" Map.empty
+-2
 \enddoctest
 \endlang
 //! [L_2hx]
@@ -2396,6 +2735,14 @@ println!("{}", ca::inv_minor(ca::DM::new(vec![vec![1, 2], vec![3, 4]])));
 //>
 //> [[-2, 1],
 //>  [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.invMinor (DM.new [[1, 2], [3, 4]])
+[[-2, 1],
+[1.5, -0.5]]
 \enddoctest
 \endlang
 //! [L_1by]
@@ -2510,6 +2857,22 @@ println!("{}", ca::inv(ca::DM::new_with(ca::Sparsity::diag(2), vec![2.0, 4.0])))
 //>  [00, 0.25]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.inv (DM.new [[1, 2], [3, 4]])
+[[-2, 1],
+[1.5, -0.5]]
+>>> v1 <- SX.symMat "A" 2 2
+>>> C.inv v1
+@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+[(-(A_1/@1)), (A_0/@1)]]
+>>> C.inv (DM.newWith (Sparsity.diag 2) [2, 4])
+[[0.5, 00],
+[00, 0.25]]
+\enddoctest
+\endlang
 //! [L_1bz]
 
 //! [L_1c0]
@@ -2568,6 +2931,14 @@ println!("{}", ca::inv_with(ca::DM::new(vec![vec![1, 2], vec![3, 4]]), "qr", Non
 //>
 //> [[-2, 1],
 //>  [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.invWith (DM.new [[1, 2], [3, 4]]) "qr" Map.empty
+[[-2, 1],
+[1.5, -0.5]]
 \enddoctest
 \endlang
 //! [L_1c0]
@@ -2633,6 +3004,16 @@ println!("{}", ca::trace(ca::DM::new(vec![vec![1, 2], vec![3, 4]])));
 //> 5
 println!("{}", ca::trace(ca::SX::sym_mat("A", 2, 2)));
 //> (A_0+A_3)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.trace (DM.new [[1, 2], [3, 4]])
+5
+>>> v1 <- SX.symMat "A" 2 2
+>>> C.trace v1
+(A_0+A_3)
 \enddoctest
 \endlang
 //! [L_1c1]
@@ -2734,6 +3115,20 @@ println!("{}", ca::tril2symm(ca::SX::sym_sparsity("L", ca::Sparsity::lower(2))))
 //>  [L_1, L_2]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let l = DM.newWith (Sparsity.lower 3) [1, 2, 3, 4, 5, 6]
+>>> C.tril2symm l
+[[1, 2, 3],
+[2, 4, 5],
+[3, 5, 6]]
+>>> v1 <- SX.symSparsity "L" (Sparsity.lower 2)
+>>> C.tril2symm v1
+[[L_0, L_1],
+[L_1, L_2]]
+\enddoctest
+\endlang
 //! [L_1c2]
 
 //! [L_1c3]
@@ -2802,6 +3197,15 @@ println!("{}", ca::triu2symm(&u));
 //>  [2, 3]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let u = DM.newWith (Sparsity.upper 2) [1, 2, 3]
+>>> C.triu2symm u
+[[1, 2],
+[2, 3]]
+\enddoctest
+\endlang
 //! [L_1c3]
 
 //! [L_1c4]
@@ -2865,6 +3269,16 @@ println!("{}", ca::norm_fro(ca::DM::new(vec![vec![1, -2], vec![3, 4]])));
 //> 5.47723
 println!("{}", ca::norm_fro(ca::SX::sym_vec("x", 2)));
 //> sqrt((sq(x_0)+sq(x_1)))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.normFro (DM.new [[1, (-2)], [3, 4]])
+5.47723
+>>> v1 <- SX.symVec "x" 2
+>>> C.normFro v1
+sqrt((sq(x_0)+sq(x_1)))
 \enddoctest
 \endlang
 //! [L_1c4]
@@ -2953,6 +3367,18 @@ if ca::catch(|| ca::norm_2(ca::DM::new(vec![vec![1, 2], vec![3, 4]]))).is_err() 
 //> error
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.norm2 (DM.new [3, 4])
+5
+>>> v1 <- MX.symVec "x" 2
+>>> C.norm2 v1
+||x||_F
+>>> C.norm2 (DM.new [[1, 2], [3, 4]])
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1c5]
 
 //! [L_1c6]
@@ -3016,6 +3442,16 @@ println!("{}", ca::norm_1(ca::DM::new(vec![vec![1, -2], vec![3, 4]])));
 //> 10
 println!("{}", ca::norm_1(ca::SX::sym_vec("x", 2)));
 //> (fabs(x_0)+fabs(x_1))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.norm1 (DM.new [[1, (-2)], [3, 4]])
+10
+>>> v1 <- SX.symVec "x" 2
+>>> C.norm1 v1
+(fabs(x_0)+fabs(x_1))
 \enddoctest
 \endlang
 //! [L_1c6]
@@ -3093,6 +3529,16 @@ println!("{}", ca::norm_inf(ca::SX::sym_vec("x", 2)));
 let residual = ca::DM::new(vec![f64::NAN, 0.0]);
 println!("{}", residual.is_regular() && ca::norm_inf(&residual).to_double() <= 1e-6);
 //> false
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.normInf (DM.new [[1, -2], [3, 4 :: Double]])
+4
+>>> x <- SX.symVec "x" 2
+>>> C.normInf x
+fmax(fmax(0,fabs(x_0)),fabs(x_1))
 \enddoctest
 \endlang
 //! [L_1c7]
@@ -3200,6 +3646,22 @@ println!("{}", ca::diff(ca::SX::sym_vec("x", 3)));
 //> [(x_1-x_0), (x_2-x_1)]
 println!("{:?}", ca::diff(ca::DM::new(3.0)).dim());
 //> "0x0"
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.diff (DM.new [1, 4, 9, 16 :: Double])
+[3, 5, 7]
+>>> C.diffWith (DM.new [1, 4, 9, 16 :: Double]) 2 0
+[2, 2]
+>>> C.diffWith (DM.new [[1, 2], [4, 8], [9, 10 :: Double]]) 1 1
+[1, 4, 1]
+>>> x <- SX.symVec "x" 3
+>>> C.diff x
+[(x_1-x_0), (x_2-x_1)]
+>>> DM.dim (C.diff (DM.new (3 :: Double)))
+"0x0"
 \enddoctest
 \endlang
 //! [L_1c8]
@@ -3315,6 +3777,22 @@ println!("{}", ca::cumsum(ca::SX::sym_vec("x", 3)));
 //> @1=(x_1+x_0), [x_0, @1, (x_2+@1)]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.cumsum (DM.new [1, 2, 3])
+[1, 3, 6]
+>>> C.cumsum (DM.new [[1, 2], [3, 4]])
+[[1, 2],
+[4, 6]]
+>>> C.cumsumWith (DM.new [[1, 2], [3, 4]]) 1
+[[1, 3],
+[3, 7]]
+>>> v1 <- SX.symVec "x" 3
+>>> C.cumsum v1
+@1=(x_1+x_0), [x_0, @1, (x_2+@1)]
+\enddoctest
+\endlang
 //! [L_1c9]
 
 //! [L_1ca]
@@ -3408,6 +3886,21 @@ println!("{}", ca::dot(ca::SX::sym_vec("x", 2), ca::SX::sym_vec("y", 2)));
 //> ((x_0*y_0)+(x_1*y_1))
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.dot (DM.new [1, 2]) (DM.new [3, 4])
+11
+>>> C.dot (DM.new [[1, 2], [3, 4]]) (DM.new [[1, 1], [1, 1]])
+10
+>>> C.dot (DM.newWith (Sparsity.diag 2) [1, 2]) (DM.new [[1, 1], [1, 1]])
+3
+>>> v1 <- SX.symVec "x" 2
+>>> v2 <- SX.symVec "y" 2
+>>> C.dot v1 v2
+((x_0*y_0)+(x_1*y_1))
+\enddoctest
+\endlang
 //! [L_1ca]
 
 //! [L_1cb]
@@ -3472,6 +3965,15 @@ let a = ca::DM::new(vec![vec![1, 2, 3], vec![4, 5, 6]]);
 let z = ca::nullspace(&a);
 println!("{:?}", (z.dim(), ca::norm_1(ca::mtimes(&a, &z))));
 //> ("3x1", 0)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2, 3], [4, 5, 6]]
+>>> let z = C.nullspace a
+>>> ((DM.dim z), (C.norm1 (C.mtimes a z)))
+("3x1",2.22045e-16)
 \enddoctest
 \endlang
 //! [L_1cb]
@@ -3551,6 +4053,19 @@ println!("{}", ca::polyval(ca::DM::new(vec![1, 0, -1]), ca::DM::new(vec![0, 1, 2
 //> [-1, 0, 3]
 println!("{}", ca::polyval(ca::SX::sym_vec("p", 3), ca::SX::sym("x")));
 //> ((((p_0*x)+p_1)*x)+p_2)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.polyval (DM.new [1, 2, 3]) (2 :: DM)
+11
+>>> C.polyval (DM.new [1, 0, (-1)]) (DM.new [0, 1, 2])
+[-1, 0, 3]
+>>> v1 <- SX.symVec "p" 3
+>>> v2 <- SX.sym "x"
+>>> C.polyval v1 v2
+((((p_0*x)+p_1)*x)+p_2)
 \enddoctest
 \endlang
 //! [L_1cc]
@@ -3656,6 +4171,20 @@ println!("{}", ca::diag(ca::DM::ones_with(2, 3)));
 //> [1, 1]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.diag (DM.new [1, 2])
+[[1, 00],
+[00, 2]]
+>>> C.diag (DM.new [[1, 2], [3, 4]])
+[1, 4]
+>>> C.diag (DM.newWith (Sparsity.upper 2) [1, 2, 3])
+[1, 3]
+>>> C.diag (DM.onesWith 2 3)
+[1, 1]
+\enddoctest
+\endlang
 //! [L_1cd]
 
 //! [L_1ce]
@@ -3750,6 +4279,18 @@ if ca::catch(|| ca::unite(ca::DM::eye(2), ca::DM::eye(2))).is_err() {
     println!("error");
 }
 //> error
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.newWith (Sparsity.upper 2) [1, 2, 3]
+>>> let b = DM.newWith (Sparsity.triplet 2 2 [1] [0]) [4]
+>>> C.unite a b
+[[1, 2],
+[4, 3]]
+>>> C.unite (DM.eye 2) (DM.eye 2)
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_1ce]
@@ -3853,6 +4394,22 @@ println!("{}", ca::densify(ca::SX::sym_sparsity("x", ca::Sparsity::diag(2))));
 //>  [@1, x_1]]
 println!("{}", ca::densify(ca::MX::sym_sparsity("x", ca::Sparsity::diag(2))));
 //> dense(x)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.densify (DM.eye 2)
+[[1, 0],
+[0, 1]]
+>>> v1 <- SX.symSparsity "x" (Sparsity.diag 2)
+>>> C.densify v1
+@1=0,
+[[x_0, @1],
+[@1, x_1]]
+>>> v2 <- MX.symSparsity "x" (Sparsity.diag 2)
+>>> C.densify v2
+dense(x)
 \enddoctest
 \endlang
 //! [L_1cf]
@@ -3962,6 +4519,20 @@ println!("{}", ca::project_with(ca::DM::new_with(ca::Sparsity::diag(2), vec![1, 
 //>
 //> [[1, 00],
 //>  [00, 2]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.project (DM.new [[1, 2], [3, 4]]) (Sparsity.diag 2)
+[[1, 00],
+[00, 4]]
+>>> C.project (DM.eye 2) (Sparsity.denseWith 2 2)
+[[1, 0],
+[0, 1]]
+>>> C.projectWith (DM.newWith (Sparsity.diag 2) [1, 2]) (Sparsity.upper 2) True
+[[1, 00],
+[00, 2]]
 \enddoctest
 \endlang
 //! [L_1ch]
@@ -4097,6 +4668,24 @@ println!("{}", ca::if_else_with(ca::gt(&xx, 0.0), &xx, -&xx, true));
 //> switch((0<X), X){0}
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.ifElse (DM.new 1) (DM.new 10) (DM.new 20)), (C.ifElse (DM.new 0) (DM.new 10) (DM.new 20)))
+(10,20)
+>>> C.ifElse (DM.new [1, 0]) (DM.new [1, 2]) (DM.new [3, 4])
+[1, 4]
+>>> x <- SX.sym "x"
+>>> C.ifElse (x .> 0) x (-x)
+@1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
+>>> let f = Function.new "f" [x] [(C.ifElse (x .>= 0) (C.sqrt x) (0 :: SX))]
+>>> C.apply1 f [(-1.0) :: DM]
+0
+>>> x' <- MX.sym "X"
+>>> C.ifElseWith (x' .> 0) x' (-x') True
+switch((0<X), X){0}
+\enddoctest
+\endlang
 //! [L_1ci]
 
 //! [L_1cj]
@@ -4207,6 +4796,24 @@ println!("{}", ca::conditional_with(&xx, vec![yy.clone(), 2.0 * &yy], 0.0, true)
 //> switch(X, Y){0}
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.conditional (DM.new 1) [(DM.new 10), (DM.new 20)] (DM.new (-1))
+20
+>>> C.conditional (DM.new 5) [(DM.new 10), (DM.new 20)] (DM.new (-1))
+-1
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> z <- SX.sym "z"
+>>> C.conditional x [y, z] (0 :: SX)
+@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
+>>> x' <- MX.sym "X"
+>>> y' <- MX.sym "Y"
+>>> C.conditionalWith x' [y', (2 * y')] (0 :: MX) True
+switch(X, Y){0}
+\enddoctest
+\endlang
 //! [L_1cj]
 
 //! [L_1ck]
@@ -4313,6 +4920,23 @@ println!("{}", ca::depends_on(ca::vcat(vec![x.clone(), ca::SX::new(3.0)]), ca::v
 let v = ca::MX::sym_vec("v", 2);
 println!("{}", ca::depends_on(v.at(0), &v));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> v3 <- SX.sym "z"
+>>> ((C.dependsOn (x * y) x), (C.dependsOn (x * y) v3))
+(True,False)
+>>> ((C.dependsOn (0 * x) x), (C.dependsOn (x - x) x), (C.dependsOn (SX.new 3) x))
+(False,False,False)
+>>> C.dependsOn (C.vcat [x, 3]) (C.vcat [x, y])
+True
+>>> v <- MX.symVec "v" 2
+>>> C.dependsOn (v ! 0) v
+True
 \enddoctest
 \endlang
 //! [L_1ck]
@@ -4432,6 +5056,25 @@ println!("{}", ca::substitute(&xx * &yy + &xx, &xx, &yy));
 //> (sq(Y)+Y)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> z <- SX.sym "z"
+>>> C.substitute ((x * y) + x) x (2 :: SX)
+((2.*y)+2)
+>>> C.substitute ((x * y) + x) x (C.power z (2 :: SX))
+@1=sq(z), ((@1*y)+@1)
+>>> p <- SX.symVec "p" 2
+>>> C.substitute (C.sumsqr p) p (DM.new [1, 2])
+5
+>>> x' <- MX.sym "X"
+>>> y' <- MX.sym "Y"
+>>> C.substitute ((x' * y') + x') x' y'
+(sq(Y)+Y)
+\enddoctest
+\endlang
 //! [L_1cl]
 
 //! [L_1cm]
@@ -4509,6 +5152,17 @@ println!("{:?}", ca::substitute_list(vec![&x * &y, &x + &y], vec![&x, &y], vec![
 //> [2, 3]
 println!("{:?}", ca::substitute_list(vec![&x + &y], vec![&x, &y], vec![&y, &x]));
 //> [(x+y)]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.substituteList [x * y, x + y] [x, y] [1, 2 :: SX]
+[2,3]
+>>> C.substituteList [x + y] [x, y] [y, x]
+[(x+y)]
 \enddoctest
 \endlang
 //! [L_1cm]
@@ -4598,6 +5252,19 @@ println!("{:?}", ca::substitute_inplace(vec![&xx, &yy], vec![&yy + 1.0, ca::MX::
 //> ([1, 3], [00])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.substituteInplace [x, y] [(y + 1), 3] [(x * y)]
+([4,3],[12])
+>>> x' <- MX.sym "X"
+>>> y' <- MX.sym "Y"
+>>> C.substituteInplace [x', y'] [(y' + 1), 3] [(x' * y')]
+([1,3],[00])
+\enddoctest
+\endlang
 //! [L_1cn]
 
 //! [L_1co]
@@ -4678,6 +5345,18 @@ println!("{:?}", (ca::n_nodes(&e), ca::n_nodes(ca::cse(&e))));
 //> (7, 6)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let e = (C.sin (x + y)) * (C.cos (x + y))
+>>> C.cse e
+@1=(x+y), (sin(@1)*cos(@1))
+>>> ((C.nNodes e), (C.nNodes (C.cse e)))
+(7,6)
+\enddoctest
+\endlang
 //! [L_1co]
 
 //! [L_1cp]
@@ -4750,6 +5429,17 @@ println!("{}", ca::vcat(vec![ca::sin(&xx + &yy), ca::cos(&xx + &yy)]));
 //> vertcat(sin((X+Y)), cos((X+Y)))
 println!("{}", ca::vcat(ca::cse_list(vec![ca::sin(&xx + &yy), ca::cos(&xx + &yy)])));
 //> @1=(X+Y), vertcat(sin(@1), cos(@1))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "X"
+>>> y <- MX.sym "Y"
+>>> C.vcat [C.sin (x + y), C.cos (x + y)]
+vertcat(sin((X+Y)), cos((X+Y)))
+>>> C.vcat (C.cseList [C.sin (x + y), C.cos (x + y)])
+@1=(X+Y), vertcat(sin(@1), cos(@1))
 \enddoctest
 \endlang
 //! [L_1cp]
@@ -4878,6 +5568,27 @@ println!("{}", ca::solve(ca::DM::new(2.0), ca::DM::new(vec![1, 2])));
 //> [0.5, 1]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.solve a (DM.new [1, 2])
+[0, 0.5]
+>>> C.solve a (DM.eye 2)
+[[-2, 1],
+[1.5, -0.5]]
+>>> v1 <- SX.symMat "A" 2 2
+>>> v2 <- SX.symVec "b" 2
+>>> C.solve v1 v2
+@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
+>>> v3 <- MX.symMat "A" 2 2
+>>> v4 <- MX.symVec "b" 2
+>>> C.solve v3 v4
+(A\b)
+>>> C.solve (DM.new 2) (DM.new [1, 2])
+[0.5, 1]
+\enddoctest
+\endlang
 //! [L_1cq]
 
 //! [L_1cr]
@@ -4948,6 +5659,18 @@ println!("{}", ca::solve_with(&a, ca::DM::new(vec![1, 2]), "qr", None));
 //> [0, 0.5]
 println!("{}", ca::solve_with(ca::MX::sym_mat("A", 2, 2), ca::MX::sym_vec("b", 2), "qr", None));
 //> (A\b)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.solveWith a (DM.new [1, 2]) "qr" Map.empty
+[0, 0.5]
+>>> v1 <- MX.symMat "A" 2 2
+>>> v2 <- MX.symVec "b" 2
+>>> C.solveWith v1 v2 "qr" Map.empty
+(A\b)
 \enddoctest
 \endlang
 //! [L_1cr]
@@ -5063,6 +5786,22 @@ println!("{}", ca::pinv(ca::SX::sym_mat("A", 1, 2)));
 //> @1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 0, 0], [0, 2, 0]]
+>>> C.pinv a
+[[1, 0],
+[0, 0.5],
+[0, 0]]
+>>> C.mtimes a (C.pinv a)
+[[1, 0],
+[0, 1]]
+>>> v1 <- SX.symMat "A" 1 2
+>>> C.pinv v1
+@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
+\enddoctest
+\endlang
 //! [L_1ct]
 
 //! [L_1cu]
@@ -5128,6 +5867,15 @@ println!("{}", ca::pinv_with(ca::DM::new(vec![vec![1, 0, 0], vec![0, 2, 0]]), "q
 //> [[1, 0],
 //>  [0, 0.5],
 //>  [0, 0]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.pinvWith (DM.new [[1, 0, 0], [0, 2, 0]]) "qr" Map.empty
+[[1, 0],
+[0, 0.5],
+[0, 0]]
 \enddoctest
 \endlang
 //! [L_1cu]
@@ -5254,6 +6002,24 @@ println!("{:?}", ca::jacobian(ca::SX::new_with(0, 1), ca::vcat(vec![&x, &y])).di
 //> "0x2"
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let j = C.jacobian (C.vcat [(x * y), (C.power x (2 :: SX))]) (C.vcat [x, y])
+>>> j
+[[y, x],
+[(2.*x), 00]]
+>>> SX.dimWith j True
+"2x2,3nz"
+>>> a <- SX.symMat "A" 2 2
+>>> SX.dim (C.jacobian (2 * a) a)
+"4x4"
+>>> SX.dim (C.jacobian (SX.newWith 0 1) (C.vcat [x, y]))
+"0x2"
+\enddoctest
+\endlang
 //! [L_1cv]
 
 //! [L_23x]
@@ -5358,6 +6124,21 @@ println!("{}", ca::gradient(ca::sumsqr(&a), &a));
 //>  [(2.*A_1), (2.*A_3)]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.gradient ((x * y) + (C.power x (2 :: SX))) (C.vcat [x, y])
+[((2.*x)+y), x]
+>>> C.gradient (C.power x (2 :: SX)) (C.vcat [x, y])
+[(2.*x), 0]
+>>> a <- SX.symMat "A" 2 2
+>>> C.gradient (C.sumsqr a) a
+[[(2.*A_0), (2.*A_2)],
+[(2.*A_1), (2.*A_3)]]
+\enddoctest
+\endlang
 //! [L_23x]
 
 //! [L_23y]
@@ -5414,6 +6195,14 @@ jshell> ca.tangent(ca.vcat(List.of(x.power(2), ca.times(3, x))), x)
 let x = ca::SX::sym("x");
 println!("{}", ca::tangent(ca::vcat(vec![ca::power(&x, 2.0), 3.0 * &x]), &x));
 //> [(2.*x), 3]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> C.tangent (C.vcat [(C.power x (2 :: SX)), (3 * x)]) x
+[(2.*x), 3]
 \enddoctest
 \endlang
 //! [L_23y]
@@ -5535,6 +6324,25 @@ println!("{}", ca::jtimes(&ex, &arg, ca::SX::sym_vec("v", 2)));
 //> [((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let ex = C.vcat [(x * y), (C.power x (2 :: SX))]
+>>> let arg = C.vcat [x, y]
+>>> C.jtimes ex arg (DM.new [1, 0])
+[y, (2.*x)]
+>>> C.jtimesWith ex arg (DM.new [1, 0]) True Map.empty
+[y, x]
+>>> C.jtimes ex arg (DM.eye 2)
+[[y, x],
+[(2.*x), 0]]
+>>> v3 <- SX.symVec "v" 2
+>>> C.jtimes ex arg v3
+[((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
+\enddoctest
+\endlang
 //! [L_1cw]
 
 //! [L_1cx]
@@ -5616,6 +6424,17 @@ println!("{:?}", ca::forward(vec![&x * &y, ca::power(&x, 2.0)], vec![&x, &y], ve
 //> [[y, (2.*x)], [x, 0]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.forward [x * y, x ** 2] [x, y] [[1, 0 :: SX]]
+[[y,(2.*x)]]
+>>> C.forward [x * y, x ** 2] [x, y] [[1, 0], [0, 1 :: SX]]
+[[y,(2.*x)],[x,0]]
+\enddoctest
+\endlang
 //! [L_1cx]
 
 //! [L_1cy]
@@ -5693,6 +6512,17 @@ println!("{:?}", ca::reverse(vec![&x * &y, ca::power(&x, 2.0)], vec![&x, &y], ve
 //> [[y, x]]
 println!("{:?}", ca::reverse(vec![&x * &y, ca::power(&x, 2.0)], vec![&x, &y], vec![vec![1.0, 1.0]]));
 //> [[((2.*x)+y), x]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.reverse [x * y, x ** 2] [x, y] [[1, 0 :: SX]]
+[[y,x]]
+>>> C.reverse [x * y, x ** 2] [x, y] [[1, 1 :: SX]]
+[[((2.*x)+y),x]]
 \enddoctest
 \endlang
 //! [L_1cy]
@@ -5788,6 +6618,20 @@ println!("{h}");
 //>  [@1, 00]]
 println!("{g}");
 //> [((2.*x)*y), sq(x)]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> (h, g) <- return (C.hessian ((C.power x (2 :: SX)) * y) (C.vcat [x, y]))
+>>> h
+@1=(2.*x),
+[[(2.*y), @1],
+[@1, 00]]
+>>> g
+[((2.*x)*y), sq(x)]
 \enddoctest
 \endlang
 //! [L_23z]
@@ -5892,6 +6736,20 @@ println!("{:?}", ca::which_depends_with(&e, ca::vcat(vec![&x, &y]), 2, true));
 //> [true, true, false]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let e = C.vcat [(x * y), (C.power x (2 :: SX)), (3 * x)]
+>>> C.whichDependsWith e (C.vcat [x, y]) 1 False
+[True,True]
+>>> C.whichDependsWith e (C.vcat [x, y]) 1 True
+[True,True,True]
+>>> C.whichDependsWith e (C.vcat [x, y]) 2 True
+[True,True,False]
+\enddoctest
+\endlang
 //! [L_1cz]
 
 //! [L_259]
@@ -5949,6 +6807,15 @@ let x = ca::SX::sym("x");
 let y = ca::SX::sym("y");
 println!("{}", ca::jacobian_sparsity(ca::vcat(vec![&x * &y, ca::power(&x, 2.0), ca::SX::new(3.0)]), ca::vcat(vec![&x, &y])));
 //> 3x2,3nz
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.jacobianSparsity (C.vcat [(x * y), (C.power x (2 :: SX)), 3]) (C.vcat [x, y])
+3x2,3nz
 \enddoctest
 \endlang
 //! [L_259]
@@ -6024,6 +6891,17 @@ println!("{}", ca::n_nodes(ca::SX::new_with(0, 1)));
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> ((C.nNodes x), (C.nNodes (x + y)), (C.nNodes (C.vcat [(x + y), (x + y)])))
+(1,3,4)
+>>> C.nNodes (SX.newWith 0 1)
+0
+\enddoctest
+\endlang
 //! [L_2mp]
 
 //! [L_2mq]
@@ -6084,6 +6962,15 @@ println!("{:?}", (ca::simplify(&x * 2.0 * 3.0), ca::simplify(&x * 0.0 + &y * 1.0
 //> ((6*x), y)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> ((C.simplify ((x * 2) * 3)), (C.simplify ((x * 0) + (y * 1))))
+((6*x),y)
+\enddoctest
+\endlang
 //! [L_2mq]
 
 //! [L_2mr]
@@ -6140,6 +7027,14 @@ jshell> ca.transform(x.times(2).times(3))
 let x = ca::SX::sym("x");
 println!("{}", ca::transform(&x * 2.0 * 3.0));
 //> (6*x)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> C.transform ((x * 2) * 3)
+(6*x)
 \enddoctest
 \endlang
 //! [L_2mr]
@@ -6223,6 +7118,19 @@ let xx = ca::MX::sym("X");
 let yy = ca::MX::sym("Y");
 println!("{:?}", ca::print_operator(ca::vcat(vec![&xx, &yy]), vec!["a", "b"]));
 //> "vertcat(a, b)"
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> ((C.printOperator (x + y) ["a", "b"]), (C.printOperator (C.sin x) ["a"]))
+("(a+b)","sin(a)")
+>>> x' <- MX.sym "X"
+>>> y' <- MX.sym "Y"
+>>> C.printOperator (C.vcat [x', y']) ["a", "b"]
+"vertcat(a, b)"
 \enddoctest
 \endlang
 //! [L_1d4]
@@ -6311,6 +7219,18 @@ println!("{:?}", ca::shared_with(vec![ca::sin(&e), ca::cos(&e)], "w_", "_s"));
 //> ([sin(w_0_s), cos(w_0_s)], [w_0_s], [(x+y)])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let e = x + y
+>>> C.shared [(((C.sin e) * (C.cos e)) + e)]
+([((sin(v_0)*cos(v_0))+v_0)],[v_0],[(x+y)])
+>>> C.sharedWith [(C.sin e), (C.cos e)] "w_" "_s"
+([sin(w_0_s),cos(w_0_s)],[w_0_s],[(x+y)])
+\enddoctest
+\endlang
 //! [L_1d6]
 
 //! [L_1d7]
@@ -6384,6 +7304,17 @@ println!("{}", ca::repsum_with(ca::DM::new(vec![vec![1, 2, 3, 4], vec![5, 6, 7, 
 //>  [12, 14]]
 println!("{}", ca::repsum(ca::SX::sym_vec("x", 4), 2));
 //> [(x_0+x_2), (x_1+x_3)]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.repsumWith (DM.new [[1, 2, 3, 4], [5, 6, 7, 8]]) 1 2
+[[4, 6],
+[12, 14]]
+>>> v1 <- SX.symVec "x" 4
+>>> C.repsum v1 2
+[(x_0+x_2), (x_1+x_3)]
 \enddoctest
 \endlang
 //! [L_1d7]
@@ -6468,6 +7399,18 @@ println!("{}", ca::mmin(ca::SX::sym_vec("x", 3)));
 //> fmin(fmin(x_0,x_1),x_2)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((C.mmin (DM.new [[3, (-1)], [2, 5]])), (C.mmax (DM.new [[3, (-1)], [2, 5]])))
+(-1,5)
+>>> C.mmin (DM.newWith (Sparsity.diag 2) [3, 4])
+0
+>>> v1 <- SX.symVec "x" 3
+>>> C.mmin v1
+fmin(fmin(x_0,x_1),x_2)
+\enddoctest
+\endlang
 //! [L_1d8]
 
 //! [L_1d9]
@@ -6531,6 +7474,16 @@ println!("{}", ca::mmax(ca::DM::new_with(ca::Sparsity::diag(2), vec![-3, -4])));
 //> 0
 println!("{}", ca::mmax(ca::MX::sym_vec("x", 3)));
 //> max(x)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.mmax (DM.newWith (Sparsity.diag 2) [(-3), (-4)])
+0
+>>> v1 <- MX.symVec "x" 3
+>>> C.mmax v1
+max(x)
 \enddoctest
 \endlang
 //! [L_1d9]
@@ -6637,6 +7590,24 @@ println!("{}", ca::is_equal(ca::SX::sym("x"), ca::SX::sym("x")));
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- MX.symMat "x" 2 3
+>>> (v1, (MX.dim v2))
+(x,"2x3")
+>>> SX.symMat "x" 2 2
+[[x_0, x_2],
+[x_1, x_3]]
+>>> SX.symVec "[a,b,c]" 3
+[a, b, c]
+>>> v5 <- SX.sym "x"
+>>> v6 <- SX.sym "x"
+>>> C.isEqual v5 v6
+False
+\enddoctest
+\endlang
 //! [L_1da]
 
 //! [L_1dc]
@@ -6712,6 +7683,17 @@ println!("{:?}", ca::MX::sym_sparsity("p", ca::Sparsity::diag(2)).dim_with(true)
 //> "2x2,2nz"
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> SX.symSparsity "p" (Sparsity.diag 2)
+[[p_0, 00],
+[00, p_1]]
+>>> v2 <- MX.symSparsity "p" (Sparsity.diag 2)
+>>> MX.dimWith v2 True
+"2x2,2nz"
+\enddoctest
+\endlang
 //! [L_1dc]
 
 //! [L_1dd]
@@ -6769,6 +7751,13 @@ println!("{:?}", ca::MX::sym_sparsity_list("x", ca::Sparsity::dense_with(2, 1), 
 //> [x0, x1, x2]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> MX.symSparsityList "x" (Sparsity.denseWith 2 1) 3
+[x0,x1,x2]
+\enddoctest
+\endlang
 //! [L_1dd]
 
 //! [L_1de]
@@ -6822,6 +7811,13 @@ jshell> SX.sym("x", 1, 1, 2)
 \doctest
 println!("{:?}", ca::SX::sym_vec_list("x", 1, 2));
 //> [x0, x1]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> SX.symVecList "x" 1 2
+[x0,x1]
 \enddoctest
 \endlang
 //! [L_1de]
@@ -6878,6 +7874,13 @@ jshell> MX.sym("x", 1, 1, 2, 2)
 \doctest
 println!("{:?}", ca::MX::sym_vec_list_list("x", 1, 2, 2));
 //> [[x_00, x_01], [x_10, x_11]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> MX.symVecListList "x" 1 2 2
+[[x_00,x_01],[x_10,x_11]]
 \enddoctest
 \endlang
 //! [L_1dg]
@@ -6945,6 +7948,15 @@ println!("{:?}", (ca::DM::zeros_with(2, 2).nnz(), ca::DM::zeros_sparsity(ca::Spa
 //> (4, 2, 0)
 println!("{}", ca::MX::zeros_with(2, 3));
 //> zeros(2x3)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((DM.nnz (DM.zerosWith 2 2)), (DM.nnz (DM.zerosSparsity (Sparsity.diag 2))), (DM.nnz (DM.newWith 2 2)))
+(4,2,0)
+>>> MX.zerosWith 2 3
+zeros(2x3)
 \enddoctest
 \endlang
 //! [L_1dh]
@@ -7030,6 +8042,17 @@ println!("{}", ca::DM::ones_sparsity(ca::Sparsity::diag(2)));
 //>
 //> [[1, 00],
 //>  [00, 1]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.onesWith 2 3
+[[1, 1, 1],
+[1, 1, 1]]
+>>> DM.onesSparsity (Sparsity.diag 2)
+[[1, 00],
+[00, 1]]
 \enddoctest
 \endlang
 //! [L_1di]
@@ -7159,6 +8182,28 @@ println!("{:?}", (ca::contains(vec![&xx, &yy], &yy), ca::contains(vec![&xx + &yy
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> z <- SX.sym "z"
+>>> let e = x + y
+>>> ((C.contains [x, y] y), (C.contains [e] y), (C.contains [e] e))
+(True,False,True)
+>>> v4 <- SX.sym "x"
+>>> C.contains [v4] x
+False
+>>> ((C.containsAll [x, y, z] [x, y]), (C.containsAll [x, y] [x, z]))
+(True,False)
+>>> ((C.containsAny [x, y] [x, z]), (C.containsAny [x, y] [z]))
+(True,False)
+>>> x' <- MX.sym "X"
+>>> y' <- MX.sym "Y"
+>>> ((C.contains [x', y'] y'), (C.contains [(x' + y')] y'))
+(True,False)
+\enddoctest
+\endlang
 //! [L_2c8]
 
 //! [L_1cs]
@@ -7216,6 +8261,15 @@ let x = ca::SX::sym("x");
 let y = ca::SX::sym("y");
 println!("{}", ca::linearize(ca::sin(&x), &x, &y));
 //> (sin(y)+(cos(y)*x))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> C.linearize (C.sin x) x y
+(sin(y)+(cos(y)*x))
 \enddoctest
 \endlang
 //! [L_1cs]
@@ -7291,6 +8345,17 @@ println!("{:?}", (ca::is_linear(ca::sin(&y) * &x, &x), ca::is_linear(&x * &x / &
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> ((C.isLinear ((2 * x) + y) (C.vcat [x, y])), (C.isLinear (x * y) (C.vcat [x, y])))
+(True,False)
+>>> ((C.isLinear ((C.sin y) * x) x), (C.isLinear ((x * x) / x) x))
+(True,False)
+\enddoctest
+\endlang
 //! [L_1d0]
 
 //! [L_1d1]
@@ -7362,6 +8427,17 @@ println!("{:?}", (ca::is_quadratic(&x * &y + ca::power(&x, 2.0), ca::vcat(vec![&
 //> (true, false)
 println!("{}", ca::is_quadratic(&x, &x));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> ((C.isQuadratic ((x * y) + (C.power x (2 :: SX))) (C.vcat [x, y])), (C.isQuadratic (C.power x (3 :: SX)) x))
+(True,False)
+>>> C.isQuadratic x x
+True
 \enddoctest
 \endlang
 //! [L_1d1]
@@ -7480,6 +8556,22 @@ if ca::catch(|| ca::quadratic_coeff(ca::power(&x, 3.0), &x)).is_err() {
 //> error
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> (a, b, c) <- return (C.quadraticCoeff ((((C.power x (2 :: SX)) + ((2 * x) * y)) + (3 * x)) + 4) (C.vcat [x, y]))
+>>> a
+@1=2,
+[[@1, @1],
+ [@1, 00]]
+>>> (b, c)
+([3, 0],4)
+>>> C.quadraticCoeff (C.power x (3 :: SX)) x
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1d2]
 
 //! [L_1d3]
@@ -7568,6 +8660,19 @@ println!("{a}");
 //>  [00, 3]]
 println!("{b}");
 //> [1, 0]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> (a, b) <- return (C.linearCoeff (C.vcat [(((2 * x) + y) + 1), (3 * y)]) (C.vcat [x, y]))
+>>> a
+[[2, 1],
+ [00, 3]]
+>>> b
+[1, 0]
 \enddoctest
 \endlang
 //! [L_1d3]
@@ -7687,6 +8792,23 @@ println!("{:?}", ca::extract_parametric_with(&x * &p, &p, dict! {"extract_trivia
 //> ((x*e_0), [e_0], [p])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> p <- SX.sym "p"
+>>> (expr_ret, symbols, parametric) <- return (C.extractParametric (((x - (C.sqrt p)) * y) + (C.power (C.cos p) (2 :: SX))) p)
+>>> expr_ret
+(((x-e_0)*y)+e_1)
+>>> (symbols, parametric)
+([e_0,e_1],[sqrt(p),sq(cos(p))])
+>>> C.extractParametric (x * p) p
+((x*p),[],[])
+>>> C.extractParametricWith (x * p) p (Map.fromList [("extract_trivial", C.toValue True)])
+((x*e_0),[e_0],[p])
+\enddoctest
+\endlang
 //! [L_288]
 
 //! [L_2mo]
@@ -7765,6 +8887,18 @@ println!("{:?}", ca::separate_linear(ca::cos(&p) + 7.0 * &x + &x * &y, ca::vcat(
 //> (cos(p), (7*x), (x*y))
 println!("{:?}", ca::separate_linear(&p * &x, &x, &p));
 //> (0, (p*x), 0)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> p <- SX.sym "p"
+>>> C.separateLinear (((C.cos p) + (7 * x)) + (x * y)) (C.vcat [x, y]) p
+(cos(p),(7*x),(x*y))
+>>> C.separateLinear (p * x) x p
+(0,(p*x),0)
 \enddoctest
 \endlang
 //! [L_2mo]
@@ -7902,6 +9036,26 @@ let ee = &xx + &yy;
 let (f1, f2): (ca::MX, ca::MX) = (f.eval([&ee]), f.eval([&ee]));
 println!("{:?}", ca::extract_with(vec![&f1 * &f2], dict! {"lift_shared" => false, "lift_calls" => true}));
 //> ([(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let e = x + y
+>>> C.extract [(C.sin e), (C.cos e)]
+([sin(v_0),cos(v_0)],[v_0],[(x+y)])
+>>> C.extractWith [(C.sin e), (C.cos e)] (Map.fromList [("prefix", C.toValue "w_"), ("offset", C.toValue 3)])
+([sin(w_3),cos(w_3)],[w_3],[(x+y)])
+>>> C.extract [(C.sin (x + y)), (C.cos (x + y))]
+([sin((x+y)),cos((x+y))],[],[])
+>>> x' <- MX.sym "X"
+>>> y' <- MX.sym "Y"
+>>> let f = Function.new "f" [x'] [(C.sin x')]
+>>> let e' = x' + y'
+>>> C.extractWith [((C.apply1 f [e']) * (C.apply1 f [e']))] (Map.fromList [("lift_shared", C.toValue False), ("lift_calls", C.toValue True)])
+([(v_1*v_2)],[v_0,v_1,v_2],[(X+Y),f(v_0){0},f(v_0){0}])
 \enddoctest
 \endlang
 //! [L_1d5]

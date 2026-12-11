@@ -89,43 +89,48 @@ jobs:
           
     - name: generate Python 3
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF -DWITH_PYTHON_GIL_RELEASE=OFF .. && make python_source && cd .. && rm -rf build"
 
     - name: generate Python 3
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF -DWITH_PYTHON_GIL_RELEASE=ON .. && make python_source && cd .. && rm -rf build"
   
     - name: generate Matlab
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_MATLAB=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make matlab_source && cd .. && rm -rf build"
     
     - name: generate wasm-js
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_WASM_JS=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make wasm_source && cd .. && rm -rf build"
 
     - name: generate julia
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_JULIA=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make julia_source && cd .. && rm -rf build"
 
     - name: generate java
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_JAVA=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make java_source && cd .. && rm -rf build"
 
     - name: generate rust
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_RUST=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make rust_source && cd .. && rm -rf build"
 
     - name: generate dotnet
       run: >
-        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v34 /bin/bash -c
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
         "mkdir build && cd build && cmake -DWITH_DOTNET=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make dotnet_source && cd .. && rm -rf build"
+
+    - name: generate haskell
+      run: >
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
+        "mkdir build && cd build && cmake -DWITH_HASKELL=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF .. && make haskell_source && cd .. && rm -rf build"
 
     - name: set CMAKE default options
       run: |
@@ -1022,6 +1027,180 @@ jobs:
         run: CASADI_RUST_PATH=$PWD/casadi python3 docs/api/extra/doctest_headers.py --lang rust
         if: matrix.image == 'ubuntu-24.04'
 
+  # The Haskell runtime opens the wrapper with System.Posix.DynamicLinker: Linux and macOS
+  haskell-dockcross:
+    needs: [core-dockcross,swig,version]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: casadi_source_wrapper
+      - name: Unpack source
+        run: unzip -q casadi_source.zip
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: core-dockcross-manylinux_2_28-x64
+      - run: tar -xzf core-dockcross-manylinux_2_28-x64.tar.gz
+      - name: Setup dockcross
+        run: |
+          docker pull ghcr.io/jgillis/manylinux_2_28-x64:production
+          docker run --rm --env DEFAULT_DOCKCROSS_IMAGE=ghcr.io/jgillis/manylinux_2_28-x64:production ghcr.io/jgillis/manylinux_2_28-x64:production > dockcross
+          chmod +x dockcross
+      - uses: casadi/mockups@master
+        with:
+          tag: manylinux_2_28-x64
+      - name: Build
+        run: |
+          ./dockcross cmake -Bbuild -DWITH_HASKELL=ON -USWIG_IMPORT -DCMAKE_INSTALL_PREFIX=/work/install -DSKIP_CONFIG_H_GENERATION=ON -DCMAKE_PREFIX_PATH=/work/mockups/cmake
+          ./dockcross cmake --build build --target install -v
+      - uses: jgillis/universal_grafter@master
+        id: graft
+        with:
+          source_path: install/casadi
+          destination_path: install/casadi
+          dockcross: manylinux_2_28-x64
+          bitness: 64
+          provided_path: stage
+      - run: cd install/casadi && zip -rq ../../casadi-linux64-haskell.zip .
+      - name: Inject slug/short variables
+        uses: rlespinasse/github-slug-action@v4.4.1
+      - run: cp casadi-linux64-haskell.zip casadi-${{ needs.version.outputs.casadi }}-linux64-haskell.zip
+      - name: Delete old release assets
+        uses: jgillis/delete-release-assets@codex/bump-runtime-node24
+        with:
+          token: ${{ github.token }}
+          tag: nightly-${{ env.GITHUB_REF_SLUG }}
+          assets: casadi-*-linux64-haskell.zip
+          fail-if-no-release: false
+          fail-if-no-assets: false
+        if: github.event_name != 'pull_request'
+      - name: Upload files to a GitHub release
+        uses: svenstaro/upload-release-action@2.11.5
+        with:
+          overwrite: true
+          tag: nightly-${{ env.GITHUB_REF_SLUG }}
+          file: casadi-${{ needs.version.outputs.casadi }}-linux64-haskell.zip
+          prerelease: true
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: casadi-linux64-haskell
+          path: casadi-linux64-haskell.zip
+          retention-days: 5
+
+  haskell-osx:
+    needs: [core-osx,swig,version]
+    runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      DEVELOPMENT_CERTIFICATE_DATA_AVAILABLE: ${{ secrets.DEVELOPMENT_CERTIFICATE_DATA != '' }}
+    steps:
+      - uses: casadi/action-setup-compiler@master
+        with:
+          cache-suffix: ''
+          target: arm64
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: casadi_source_wrapper
+      - name: Unpack source
+        run: unzip -q casadi_source.zip
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: core-osx-macos-15-arm64
+      - run: unzip -q core-osx-macos-15-arm64.zip
+      - uses: casadi/mockups@master
+        with:
+          tag: macos-15_arm64
+      - name: Build
+        run: |
+          CC=${{ env.CC }} FC=${{ env.FC }} CXX=${{ env.CXX }} cmake -DCMAKE_OSX_SYSROOT=${{env.SDKROOT}} -Bbuild -DWITH_HASKELL=ON -USWIG_IMPORT -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/install -DSKIP_CONFIG_H_GENERATION=ON -DCMAKE_PREFIX_PATH=${{ github.workspace }}/mockups/cmake
+          cmake --build build --target install -v
+      - uses: jgillis/universal_grafter@master
+        id: graft
+        with:
+          source_path: install/casadi
+          destination_path: install/casadi
+          search_paths: "${{env.COMPILER_LIB_SEARCH_PATH}}"
+          provided_path: stage
+      - uses: jgillis/import-codesign-certs@master
+        with:
+          p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATE_DATA }}
+          p12-password: ${{ secrets.P12_PASSWORD }}
+          keychain-password: ${{ secrets.KEYCHAIN_PASSWORD }}
+        if: ${{ env.DEVELOPMENT_CERTIFICATE_DATA_AVAILABLE == 'true' }}
+      - run: cd install/casadi && zip -rq ../../casadi-osx-arm64-haskell.zip .
+      - run: python misc/certify.py "${{ secrets.CODESIGN_IDENTITY }}" casadi-osx-arm64-haskell.zip "${{ secrets.APPLE_ID }}" "${{ secrets.APPLE_TEAM_ID }}" "${{ secrets.NOTARIZE_PASSWORD }}" ${{ steps.graft.outputs.new_files }}
+        shell: bash -el {0}
+        if: ${{ env.DEVELOPMENT_CERTIFICATE_DATA_AVAILABLE == 'true' && contains(github.event.head_commit.message, '[ci:run_slow]') }}
+      - name: Inject slug/short variables
+        uses: rlespinasse/github-slug-action@v4.4.1
+      - run: cp casadi-osx-arm64-haskell.zip casadi-${{ needs.version.outputs.casadi }}-osx-arm64-haskell.zip
+      - name: Delete old release assets
+        uses: jgillis/delete-release-assets@codex/bump-runtime-node24
+        with:
+          token: ${{ github.token }}
+          tag: nightly-${{ env.GITHUB_REF_SLUG }}
+          assets: casadi-*-osx-arm64-haskell.zip
+          fail-if-no-release: false
+          fail-if-no-assets: false
+        if: github.event_name != 'pull_request'
+      - name: Upload files to a GitHub release
+        uses: svenstaro/upload-release-action@2.11.5
+        with:
+          overwrite: true
+          tag: nightly-${{ env.GITHUB_REF_SLUG }}
+          file: casadi-${{ needs.version.outputs.casadi }}-osx-arm64-haskell.zip
+          prerelease: true
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: casadi-osx-arm64-haskell
+          path: casadi-osx-arm64-haskell.zip
+          retention-days: 5
+
+  # GHC 9.10.3, the compiler of Ubuntu 26.04 LTS (apt in its container; ghcup on macOS)
+  test-haskell:
+    if: ${{ !cancelled() && (needs.haskell-dockcross.result == 'success' || needs.haskell-osx.result == 'success') }}
+    needs: [haskell-dockcross,haskell-osx]
+    runs-on: ${{ matrix.image }}
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS with [ci:run_slow] only
+        include: ${{ fromJson(contains(github.event.head_commit.message, '[ci:run_slow]') && '[{"image":"ubuntu-24.04","container":"ubuntu:26.04","artifact":"casadi-linux64-haskell"},{"image":"macos-15","container":"","artifact":"casadi-osx-arm64-haskell"}]' || '[{"image":"ubuntu-24.04","container":"ubuntu:26.04","artifact":"casadi-linux64-haskell"}]') }}
+    defaults:
+      run:
+        shell: bash
+    # The container has no locale: GHC would read and write ASCII
+    env:
+      LANG: C.UTF-8
+    steps:
+      - run: apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ghc zip unzip python3 git ca-certificates
+        if: matrix.container != ''
+      - run: ghcup install ghc 9.10.3 --set
+        if: matrix.container == ''
+      - uses: actions/checkout@v6.0.2
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: ${{ matrix.artifact }}
+      - run: unzip -q ${{ matrix.artifact }}.zip -d casadi
+      # The shipped casadi.cabal, with the Cabal library of GHC (no Hackage index needed)
+      - name: Build the package library
+        run: |
+          cd casadi/haskell
+          printf 'import Distribution.Simple\nmain = defaultMain\n' > $RUNNER_TEMP/Setup.hs
+          runghc $RUNNER_TEMP/Setup.hs configure --user --builddir=$RUNNER_TEMP/hsdist
+          runghc $RUNNER_TEMP/Setup.hs build --builddir=$RUNNER_TEMP/hsdist
+      - name: Tests and examples against the unpacked zip
+        run: CASADI_HASKELL_TEST_TRACE=1 CASADI_HASKELL_CHECK_OUT=$RUNNER_TEMP/hscheck test/haskell/check.sh casadi
+      - name: Haskell doctests of the C++ headers
+        run: CASADI_HASKELL_PATH=$PWD/casadi CASADI_HASKELL_OBJ=$RUNNER_TEMP/hscheck/obj python3 docs/api/extra/doctest_headers.py --lang haskell
+        if: matrix.container != ''
+
   publish-npm:
     needs: [version, javascript]
     runs-on: ubuntu-24.04
@@ -1202,7 +1381,7 @@ jobs:
       matrix:
         # Default mode only builds the cores consumed downstream:
         # manylinux2014-x64 (matlab-dockcross), manylinux_2_28-x64
-        # (python-dockcross nominal + docs, java/dotnet/rust-dockcross),
+        # (python-dockcross nominal + docs, java/dotnet/rust/haskell-dockcross),
         # windows-shared-x64-posix (all).
         # The aarch64 / x86 cores are slow-mode-only.
         target: ${{ fromJson(contains(github.event.head_commit.message, '[ci:run_slow]') && '["manylinux2014-x64","manylinux2014-x86","manylinux2014-aarch64","manylinux_2_28-x64","manylinux_2_28-aarch64","windows-shared-x64-posix"]' || '["manylinux2014-x64","manylinux_2_28-x64","windows-shared-x64-posix"]') }}

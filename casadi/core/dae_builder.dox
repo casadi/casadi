@@ -145,6 +145,33 @@ println!("{r}");
 //> [0, -8.81, -1]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "rocket"
+>>> a <- DaeBuilder.addVar dae "a" "parameter" "tunable"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> h <- DaeBuilder.addWith dae "h" (Map.fromList [("start", C.toValue 0)])
+>>> v <- DaeBuilder.addWith dae "v" (Map.fromList [("start", C.toValue 0), ("unit", C.toValue "m/s")])
+>>> m <- DaeBuilder.addWith dae "m" (Map.fromList [("start", C.toValue 1)])
+>>> v7 <- DaeBuilder.derWith dae h
+>>> _ <- DaeBuilder.eq dae v7 v
+>>> v9 <- DaeBuilder.derWith dae v
+>>> _ <- DaeBuilder.eq dae v9 (((u - (a * (C.power v (2 :: MX)))) / m) - 9.81)
+>>> v11 <- DaeBuilder.derWith dae m
+>>> _ <- DaeBuilder.eq dae v11 (-(C.power u (2 :: MX)))
+>>> v13 <- DaeBuilder.x dae
+>>> v14 <- DaeBuilder.u dae
+>>> v15 <- DaeBuilder.p dae
+>>> (v13, v14, v15)
+(["h","v","m"],["u"],["a"])
+>>> f <- DaeBuilder.createIo dae "f" ["x", "u", "p"] ["ode"]
+>>> f
+f:(x[3],u,p)->(ode[3]) MXFunction
+>>> C.apply1 f [DM.new [0, 0, 1], 1, 0.5]
+[0, -8.81, -1]
+\enddoctest
+\endlang
 //! [L_5c]
 
 //! [L_5d]
@@ -215,6 +242,16 @@ println!("{}", dae.name());
 //> rocket
 println!("{}", dae.create_default());
 //> rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "rocket"
+>>> DaeBuilder.name dae
+"rocket"
+>>> DaeBuilder.createDefault dae
+rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
 \enddoctest
 \endlang
 //! [L_5d]
@@ -341,6 +378,28 @@ println!("{}", e.message.contains("No explicit time variable"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> t <- DaeBuilder.addCausality dae "t" "independent"
+>>> x <- DaeBuilder.add dae "x"
+>>> v4 <- DaeBuilder.time dae
+>>> v5 <- DaeBuilder.hasT dae
+>>> v6 <- DaeBuilder.tNew dae
+>>> (v4, v5, v6)
+(t,True,["t"])
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> v9 <- DaeBuilder.all dae
+>>> v10 <- DaeBuilder.hasT dae
+>>> v11 <- DaeBuilder.tNew dae
+>>> (v9, v10, v11)
+(["time","x"],False,[])
+>>> DaeBuilder.time dae
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2by]
 
 //! [L_5f]
@@ -433,6 +492,25 @@ println!("{:?}", (dae.x(), dae.z()));
 dae.eq(dae.der_with(&x), -&y);
 println!("{:?}", (dae.x(), dae.z(), dae.nx()));
 //> (["x"], ["y"], 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> v4 <- DaeBuilder.x dae
+>>> v5 <- DaeBuilder.z dae
+>>> (v4, v5)
+([],["x","y"])
+>>> v6 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v6 (-y)
+>>> v8 <- DaeBuilder.x dae
+>>> v9 <- DaeBuilder.z dae
+>>> v10 <- DaeBuilder.nx dae
+>>> (v8, v9, v10)
+(["x"],["y"],1)
 \enddoctest
 \endlang
 //! [L_5f]
@@ -574,6 +652,31 @@ println!("{:?}", (dae.y(), dae.ny()));
 //> (["x"], 1)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.addCausality dae "x" "output"
+>>> y <- DaeBuilder.addCausality dae "y" "output"
+>>> w <- DaeBuilder.add dae "w"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-w)
+>>> _ <- DaeBuilder.eq dae w (C.power x (2 :: MX))
+>>> _ <- DaeBuilder.eq dae y (2 * x)
+>>> v9 <- DaeBuilder.y dae
+>>> v10 <- DaeBuilder.x dae
+>>> v11 <- DaeBuilder.w dae
+>>> (v9, v10, v11)
+(["x","y"],["x"],["der(x)","w","y"])
+>>> DaeBuilder.outputs dae "y"
+[x,y]
+>>> _ <- DaeBuilder.setCausality dae "y" "local"
+>>> v14 <- DaeBuilder.y dae
+>>> v15 <- DaeBuilder.ny dae
+>>> (v14, v15)
+(["x"],1)
+\enddoctest
+\endlang
 //! [L_2fu]
 
 //! [L_2fw]
@@ -679,6 +782,28 @@ println!("{:?}", (dae.x(), dae.q()));
 dae.set_category("q", "q");
 println!("{:?}", (dae.x(), dae.q(), dae.outputs("quad")));
 //> (["x"], ["q"], [sq(x)])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> q <- DaeBuilder.add dae "q"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 (-x)
+>>> v6 <- DaeBuilder.derWith dae q
+>>> _ <- DaeBuilder.eq dae v6 (C.power x (2 :: MX))
+>>> v8 <- DaeBuilder.x dae
+>>> v9 <- DaeBuilder.q dae
+>>> (v8, v9)
+(["x","q"],[])
+>>> _ <- DaeBuilder.setCategory dae "q" "q"
+>>> v11 <- DaeBuilder.x dae
+>>> v12 <- DaeBuilder.q dae
+>>> v13 <- DaeBuilder.outputs dae "quad"
+>>> (v11, v12, v13)
+(["x"],["q"],[sq(x)])
 \enddoctest
 \endlang
 //! [L_2fw]
@@ -793,6 +918,25 @@ println!("{}", e.message.contains("No input category"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> z <- DaeBuilder.add dae "z"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 ((-x) + (z * u))
+>>> _ <- DaeBuilder.eq dae 0 (x - (2 * z))
+>>> v8 <- DaeBuilder.outputs dae "ode"
+>>> v9 <- DaeBuilder.outputs dae "alg"
+>>> v10 <- DaeBuilder.outputs dae "y"
+>>> (v8, v9, v10)
+([((z*u)-x)],[(-(x-(2.*z)))],[])
+>>> DaeBuilder.outputs dae "x"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2fy]
 
 //! [L_5o]
@@ -869,6 +1013,20 @@ let c = dae.add_var("c", "parameter", "fixed");
 let u = dae.add_causality("u", "input");
 println!("{:?}", (dae.p(), dae.c(), dae.u()));
 //> (["p"], ["c"], ["u"])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> c <- DaeBuilder.addVar dae "c" "parameter" "fixed"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> v5 <- DaeBuilder.p dae
+>>> v6 <- DaeBuilder.c dae
+>>> v7 <- DaeBuilder.u dae
+>>> (v5, v6, v7)
+(["p"],["c"],["u"])
 \enddoctest
 \endlang
 //! [L_5o]
@@ -973,6 +1131,21 @@ println!("{:?}", dae.wdef());
 //> [sin(x), (-w)]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> w <- DaeBuilder.add dae "w"
+>>> _ <- DaeBuilder.eq dae w (C.sin x)
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-w)
+>>> DaeBuilder.w dae
+["w","der(x)"]
+>>> DaeBuilder.wdef dae
+[sin(x),(-w)]
+\enddoctest
+\endlang
 //! [L_5t]
 
 //! [L_2b1]
@@ -1053,6 +1226,21 @@ dae.eq(dae.der_with(&x), -&x);
 dae.set_init("x", 2.0 * &p);
 println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
 //> ([x], [(2.*p)])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 (-x)
+>>> _ <- DaeBuilder.setInit dae "x" (2 * p)
+>>> v7 <- DaeBuilder.initLhs dae
+>>> v8 <- DaeBuilder.initRhs dae
+>>> (v7, v8)
+([x],[(2.*p)])
 \enddoctest
 \endlang
 //! [L_2b1]
@@ -1875,6 +2063,33 @@ dae.disp_with(true);
 //>     b := 1
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.addWith dae "x" (Map.fromList [("start", C.toValue 0)])
+>>> b <- DaeBuilder.addWith dae "b" (Map.fromList [("type", C.toValue "Boolean"), ("start", C.toValue False)])
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 1
+>>> DaeBuilder.assign dae "b" 1
+"__assign__b__"
+>>> v7 <- DaeBuilder.assign dae "b" 1
+>>> _ <- DaeBuilder.when dae (x .> 1) [v7]
+>>> DaeBuilder.dispWith dae True
+nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
+Model variables:
+x = [x, b]
+w = [der(x)]
+List of dependent variables (w):
+der(x) := 1
+Time derivatives of differential states (x):
+x: der(x)
+b: 0
+When equations:
+when (1-x) < 0 :
+b := 1
+\enddoctest
+\endlang
 //! [L_2kv]
 
 //! [L_2kw]
@@ -1984,6 +2199,25 @@ println!("{:?}", (&r, dae.category(&r)));
 dae.when(ca::lt(&h, 0.0), vec![&r]);
 println!("{}", dae.nzero());
 //> 1
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "ball"
+>>> h <- DaeBuilder.addWith dae "h" (Map.fromList [("start", C.toValue 5)])
+>>> v <- DaeBuilder.addWith dae "v" (Map.fromList [("start", C.toValue 0)])
+>>> v4 <- DaeBuilder.derWith dae h
+>>> _ <- DaeBuilder.eq dae v4 v
+>>> v6 <- DaeBuilder.derWith dae v
+>>> _ <- DaeBuilder.eq dae v6 (-9.81)
+>>> r <- DaeBuilder.reinit dae "v" ((-0.8) * v)
+>>> v9 <- DaeBuilder.category dae r
+>>> (r, v9)
+("__reinit__v__0","calculated")
+>>> _ <- DaeBuilder.when dae (h .< 0) [r]
+>>> DaeBuilder.nzero dae
+1
 \enddoctest
 \endlang
 //! [L_2kw]
@@ -2106,6 +2340,30 @@ println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
 //> ([], [])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 (-x)
+>>> v6 <- DaeBuilder.initLhs dae
+>>> v7 <- DaeBuilder.initRhs dae
+>>> (v6, v7)
+([],[])
+>>> _ <- DaeBuilder.setInit dae "x" (2 * p)
+>>> v9 <- DaeBuilder.initLhs dae
+>>> v10 <- DaeBuilder.initRhs dae
+>>> (v9, v10)
+([x],[(2.*p)])
+>>> _ <- DaeBuilder.setInit dae "x" (MX.def)
+>>> v12 <- DaeBuilder.initLhs dae
+>>> v13 <- DaeBuilder.initRhs dae
+>>> (v12, v13)
+([],[])
+\enddoctest
+\endlang
 //! [L_2kx]
 
 //! [L_2ky]
@@ -2155,6 +2413,13 @@ jshell> dae.sanity_check();
 \doctest
 let dae = ca::DaeBuilder::new("m");
 dae.sanity_check();
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> _ <- DaeBuilder.sanityCheck dae
 \enddoctest
 \endlang
 //! [L_2ky]
@@ -2287,6 +2552,29 @@ println!("{:?}", (dae.x(), dae.outputs("ode")));
 let e = ca::catch(|| dae.reorder("x", vec!["y"])).unwrap_err();
 println!("{}", e.message.contains("1 elements provided for 2 components"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 (-y)
+>>> v6 <- DaeBuilder.derWith dae y
+>>> _ <- DaeBuilder.eq dae v6 x
+>>> v8 <- DaeBuilder.x dae
+>>> v9 <- DaeBuilder.outputs dae "ode"
+>>> (v8, v9)
+(["x","y"],[(-y),x])
+>>> _ <- DaeBuilder.reorder dae "x" ["y", "x"]
+>>> v11 <- DaeBuilder.x dae
+>>> v12 <- DaeBuilder.outputs dae "ode"
+>>> (v11, v12)
+(["y","x"],[x,(-y)])
+>>> DaeBuilder.reorder dae "x" ["y"]
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2kz]
@@ -2447,6 +2735,36 @@ println!("{}", e.message.contains("Duplicate names"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> u1 <- DaeBuilder.addCausality dae "u1" "input"
+>>> p1 <- DaeBuilder.addVar dae "p1" "parameter" "tunable"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 ((-x) + (u1 * p1))
+>>> _ <- DaeBuilder.setAll dae "u" ["p1", "u1"]
+>>> v8 <- DaeBuilder.u dae
+>>> v9 <- DaeBuilder.p dae
+>>> v10 <- DaeBuilder.c dae
+>>> (v8, v9, v10)
+(["p1","u1"],[],[])
+>>> _ <- DaeBuilder.setAll dae "p" ["u1"]
+>>> v12 <- DaeBuilder.u dae
+>>> v13 <- DaeBuilder.p dae
+>>> v14 <- DaeBuilder.c dae
+>>> (v12, v13, v14)
+(["p1"],["u1"],[])
+>>> _ <- DaeBuilder.setAll dae "y" ["x"]
+>>> v16 <- DaeBuilder.y dae
+>>> v17 <- DaeBuilder.causality dae "x"
+>>> (v16, v17)
+(["x"],"output")
+>>> DaeBuilder.setAll dae "x" ["x", "x"]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2l0]
 
 //! [L_2l1]
@@ -2572,6 +2890,27 @@ println!("{}", e.message.contains("Elimination not supported"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> w1 <- DaeBuilder.add dae "w1"
+>>> w2 <- DaeBuilder.add dae "w2"
+>>> _ <- DaeBuilder.eq dae w2 (C.power w1 (2 :: MX))
+>>> _ <- DaeBuilder.eq dae w1 (2 * x)
+>>> v7 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v7 (-w2)
+>>> _ <- DaeBuilder.eliminate dae "w"
+>>> v10 <- DaeBuilder.w dae
+>>> v11 <- DaeBuilder.outputs dae "ode"
+>>> v12 <- DaeBuilder.category dae "w1"
+>>> (v10, v11, v12)
+([],[(-sq((2.*x)))],"calculated")
+>>> DaeBuilder.eliminate dae "x"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2l1]
 
 //! [L_2l2]
@@ -2694,6 +3033,28 @@ println!("{:?}", (dae.w(), dae.wdef()));
 dae.sort("w");
 println!("{:?}", (dae.w(), dae.wdef()));
 //> (["w1", "w2", "der(x)"], [(2.*x), sq(w1), (-w2)])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> w1 <- DaeBuilder.add dae "w1"
+>>> w2 <- DaeBuilder.add dae "w2"
+>>> _ <- DaeBuilder.eq dae w2 (C.power w1 (2 :: MX))
+>>> _ <- DaeBuilder.eq dae w1 (2 * x)
+>>> v7 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v7 (-w2)
+>>> v9 <- DaeBuilder.w dae
+>>> v10 <- DaeBuilder.wdef dae
+>>> (v9, v10)
+(["w2","w1","der(x)"],[sq(w1),(2.*x),(-w2)])
+>>> _ <- DaeBuilder.sort dae "w"
+>>> v12 <- DaeBuilder.w dae
+>>> v13 <- DaeBuilder.wdef dae
+>>> (v12, v13)
+(["w1","w2","der(x)"],[(2.*x),sq(w1),(-w2)])
 \enddoctest
 \endlang
 //! [L_2l2]
@@ -2862,6 +3223,27 @@ println!("{}", dae.create_io("f", vec!["z", "w"], vec!["alg", "wdef"]));
 //> f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.sym "a"
+>>> let f = Function.new "F" [a] [((C.sin a) + (C.power a (2 :: MX)))]
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> _ <- DaeBuilder.eq dae 0 (x - (C.apply1 f [y]))
+>>> _ <- DaeBuilder.eq dae 0 ((y - (C.power (C.apply1 f [x]) (2 :: MX))) - (C.apply1 f [y]))
+>>> _ <- DaeBuilder.lift dae
+>>> DaeBuilder.w dae
+["w_0","w_1","w_2","w_3","w_4"]
+>>> DaeBuilder.wdef dae
+[x,y,F(w_1){0},F(w_0){0},F(w_1){0}]
+>>> DaeBuilder.outputs dae "alg"
+[(-(w_0-w_2)),(-((w_1-sq(w_3))-w_4))]
+>>> DaeBuilder.createIo dae "f" ["z", "w"] ["alg", "wdef"]
+f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
+\enddoctest
+\endlang
 //! [L_2l3]
 
 //! [L_2l6]
@@ -2984,6 +3366,26 @@ println!("{:?}", (dae.has_fun("wfun"), dae.has_fun("nope")));
 let e = ca::catch(|| dae.add_fun_3("bad", vec!["x"], vec!["x"])).unwrap_err();
 println!("{}", e.message.contains("Cannot find dependent"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> w <- DaeBuilder.add dae "w"
+>>> _ <- DaeBuilder.eq dae w (C.sin x)
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-w)
+>>> f <- DaeBuilder.addFun3 dae "wfun" ["x"] ["w"]
+>>> f
+wfun:(x)->(w) MXFunction
+>>> v8 <- DaeBuilder.hasFun dae "wfun"
+>>> v9 <- DaeBuilder.hasFun dae "nope"
+>>> (v8, v9)
+(True,False)
+>>> DaeBuilder.addFun3 dae "bad" ["x"] ["x"]
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2l6]
@@ -3163,6 +3565,18 @@ println!("{}", dae.fun_with("F"));
 let e = ca::catch(|| dae.fun_with("nope")).unwrap_err();
 println!("{}", e.message.contains("No such function"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> a <- MX.sym "a"
+>>> dae <- DaeBuilder.new "m"
+>>> f <- DaeBuilder.addFun dae (Function.new "F" [a] [(C.power a (2 :: MX))])
+>>> DaeBuilder.funWith dae "F"
+F:(i0)->(o0) MXFunction
+>>> DaeBuilder.funWith dae "nope"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2la]
@@ -3518,6 +3932,27 @@ println!("{}", e.message.contains("cannot be both input and output"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> w1 <- DaeBuilder.add dae "w1"
+>>> w2 <- DaeBuilder.add dae "w2"
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> _ <- DaeBuilder.eq dae w1 (2 * x)
+>>> _ <- DaeBuilder.eq dae w2 ((C.power w1 (2 :: MX)) + p)
+>>> v8 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v8 (-w2)
+>>> f <- DaeBuilder.dependentFun dae "f" ["x", "p"] ["w"]
+>>> f
+f:(x,p)->(w[3]) MXFunction
+>>> C.apply1 f [1, 3 :: DM]
+[2, 7, -7]
+>>> DaeBuilder.dependentFun dae "f" ["x", "w"] ["w"]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2lh]
 
 //! [L_2li]
@@ -3758,6 +4193,25 @@ println!("{}", dae.transition_1("tr"));
 //> tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "ball"
+>>> h <- DaeBuilder.addWith dae "h" (Map.fromList [("start", C.toValue 5)])
+>>> v <- DaeBuilder.addWith dae "v" (Map.fromList [("start", C.toValue 0)])
+>>> v4 <- DaeBuilder.derWith dae h
+>>> _ <- DaeBuilder.eq dae v4 v
+>>> v6 <- DaeBuilder.derWith dae v
+>>> _ <- DaeBuilder.eq dae v6 (-9.81)
+>>> v8 <- DaeBuilder.transition dae
+>>> Function.isNull v8
+True
+>>> v9 <- DaeBuilder.reinit dae "v" ((-0.8) * v)
+>>> _ <- DaeBuilder.when dae (h .< 0) [v9]
+>>> DaeBuilder.transition1 dae "tr"
+tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+\enddoctest
+\endlang
 //! [L_2lj]
 
 //! [L_2ll]
@@ -3961,6 +4415,22 @@ println!("{:?}", dae.der());
 //> ["der(x)", "der(y)"]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> DaeBuilder.der dae
+[]
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-y)
+>>> v7 <- DaeBuilder.derWith dae y
+>>> _ <- DaeBuilder.eq dae v7 x
+>>> DaeBuilder.der dae
+["der(x)","der(y)"]
+\enddoctest
+\endlang
 //! [L_2fz]
 
 //! [L_2lm]
@@ -4071,6 +4541,25 @@ println!("{:?}", (dae.der_with("x"), dae.der_with(vec!["x", "y"])));
 let e = ca::catch(|| dae.der_with("p")).unwrap_err();
 println!("{}", e.message.contains("No derivative expression"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-y)
+>>> v7 <- DaeBuilder.derWith dae y
+>>> _ <- DaeBuilder.eq dae v7 x
+>>> v9 <- DaeBuilder.derWith dae "x"
+>>> v10 <- DaeBuilder.derWith dae ["x", "y"]
+>>> (v9, v10)
+("der(x)",["der(x)","der(y)"])
+>>> DaeBuilder.derWith dae "p"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2lm]
@@ -4255,6 +4744,30 @@ println!("{}", e.message.contains("No such variable"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> DaeBuilder.derWith dae x
+der(x)
+>>> DaeBuilder.derWith dae (C.vcat [x, y])
+vertcat(der(x), der(y))
+>>> DaeBuilder.derWith dae ((x * y) + p)
+((y*der(x))+(x*der(y)))
+>>> DaeBuilder.derWith dae p
+0
+>>> DaeBuilder.z dae
+["x","y","der(x)","der(y)"]
+>>> DaeBuilder.derWith dae (C.transpose (C.vcat [x, y]))
+*** Exception: RuntimeError: ...
+>>> v11 <- MX.sym "foo"
+>>> DaeBuilder.derWith dae v11
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2ln]
 
 //! [L_2lr]
@@ -4335,6 +4848,21 @@ dae.eq(&w, ca::sin(&x));
 dae.eq(dae.der_with(&x), -&w);
 println!("{:?}", (dae.beq("w"), dae.beq("der(x)")));
 //> (sin(x), (-w))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> w <- DaeBuilder.add dae "w"
+>>> _ <- DaeBuilder.eq dae w (C.sin x)
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-w)
+>>> v7 <- DaeBuilder.beq dae "w"
+>>> v8 <- DaeBuilder.beq dae "der(x)"
+>>> (v7, v8)
+(sin(x),(-w))
 \enddoctest
 \endlang
 //! [L_2lr]
@@ -4428,6 +4956,21 @@ println!("{}", dae.value_reference("x"));
 //> 100
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.add dae "y"
+>>> v4 <- DaeBuilder.valueReference dae "x"
+>>> v5 <- DaeBuilder.valueReference dae "y"
+>>> (v4, v5)
+(1,2)
+>>> _ <- DaeBuilder.setValueReference dae "x" 100
+>>> DaeBuilder.valueReference dae "x"
+100
+\enddoctest
+\endlang
 //! [L_2ls]
 
 //! [L_2lt]
@@ -4511,6 +5054,18 @@ println!("{}", dae.description("x"));
 dae.set_description("x", "height");
 println!("{}", dae.description("x"));
 //> height
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.addWith dae "x" (Map.fromList [("description", C.toValue "position")])
+>>> DaeBuilder.description dae "x"
+"position"
+>>> _ <- DaeBuilder.setDescription dae "x" "height"
+>>> DaeBuilder.description dae "x"
+"height"
 \enddoctest
 \endlang
 //! [L_2lt]
@@ -4705,6 +5260,20 @@ println!("{:?}", (dae.causality("t"), dae.causality("u"), dae.causality("x")));
 //> ("independent", "input", "local")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> t <- DaeBuilder.addCausality dae "t" "independent"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> x <- DaeBuilder.add dae "x"
+>>> v5 <- DaeBuilder.causality dae "t"
+>>> v6 <- DaeBuilder.causality dae "u"
+>>> v7 <- DaeBuilder.causality dae "x"
+>>> (v5, v6, v7)
+("independent","input","local")
+\enddoctest
+\endlang
 //! [L_2lv]
 
 //! [L_2lw]
@@ -4795,6 +5364,24 @@ dae.eq(dae.der_with(&x), -&x);
 dae.eq(dae.der_with(&q), ca::power(&x, 2.0));
 println!("{:?}", (dae.categories("u"), dae.categories("x"), dae.categories("q")));
 //> (["p", "u", "c"], ["x"], ["x", "q", ""])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> x <- DaeBuilder.add dae "x"
+>>> q <- DaeBuilder.add dae "q"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-x)
+>>> v7 <- DaeBuilder.derWith dae q
+>>> _ <- DaeBuilder.eq dae v7 (C.power x (2 :: MX))
+>>> v9 <- DaeBuilder.categories dae "u"
+>>> v10 <- DaeBuilder.categories dae "x"
+>>> v11 <- DaeBuilder.categories dae "q"
+>>> (v9, v10, v11)
+(["p","u","c"],["x"],["x","q",""])
 \enddoctest
 \endlang
 //! [L_2lw]
@@ -4913,6 +5500,25 @@ println!("{:?}", (dae.y(), dae.causality("y")));
 let e = ca::catch(|| dae.set_causality("x", "input")).unwrap_err();
 println!("{}", e.message.contains("Cannot change causality"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> y <- DaeBuilder.addCausality dae "y" "output"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 (-x)
+>>> _ <- DaeBuilder.eq dae y (2 * x)
+>>> _ <- DaeBuilder.setCausality dae "y" "local"
+>>> _ <- DaeBuilder.setCausality dae "x" "output"
+>>> v9 <- DaeBuilder.y dae
+>>> v10 <- DaeBuilder.causality dae "y"
+>>> (v9, v10)
+(["x"],"local")
+>>> DaeBuilder.setCausality dae "x" "input"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2c2]
@@ -5064,6 +5670,34 @@ println!("{:?}", (dae.u(), dae.causality("u")));
 let e = ca::catch(|| dae.set_variability("x", "discrete")).unwrap_err();
 println!("{}", e.message.contains("Cannot change variability"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> x <- DaeBuilder.add dae "x"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 ((-u) * x)
+>>> _ <- DaeBuilder.setVariability dae "u" "fixed"
+>>> v7 <- DaeBuilder.u dae
+>>> v8 <- DaeBuilder.c dae
+>>> v9 <- DaeBuilder.causality dae "u"
+>>> (v7, v8, v9)
+([],["u"],"parameter")
+>>> _ <- DaeBuilder.setVariability dae "u" "tunable"
+>>> v11 <- DaeBuilder.p dae
+>>> v12 <- DaeBuilder.causality dae "u"
+>>> (v11, v12)
+(["u"],"parameter")
+>>> _ <- DaeBuilder.setVariability dae "u" "continuous"
+>>> v14 <- DaeBuilder.u dae
+>>> v15 <- DaeBuilder.causality dae "u"
+>>> (v14, v15)
+(["u"],"input")
+>>> DaeBuilder.setVariability dae "x" "discrete"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2c3]
@@ -5232,6 +5866,39 @@ println!("{}", e.message.contains("Cannot change category of x from 'x' to 'q'")
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> x <- DaeBuilder.add dae "x"
+>>> q <- DaeBuilder.add dae "q"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 (-x)
+>>> v7 <- DaeBuilder.derWith dae q
+>>> _ <- DaeBuilder.eq dae v7 (C.power x (2 :: MX))
+>>> _ <- DaeBuilder.setCategory dae "q" "q"
+>>> v10 <- DaeBuilder.x dae
+>>> v11 <- DaeBuilder.q dae
+>>> (v10, v11)
+(["x"],["q"])
+>>> _ <- DaeBuilder.setCategory dae "q" ""
+>>> v13 <- DaeBuilder.x dae
+>>> v14 <- DaeBuilder.q dae
+>>> v15 <- DaeBuilder.category dae "q"
+>>> (v13, v14, v15)
+(["x"],[],"")
+>>> _ <- DaeBuilder.setCategory dae "u" "p"
+>>> v17 <- DaeBuilder.u dae
+>>> v18 <- DaeBuilder.p dae
+>>> v19 <- DaeBuilder.causality dae "u"
+>>> v20 <- DaeBuilder.variability dae "u"
+>>> (v17, v18, v19, v20)
+([],["u"],"parameter","tunable")
+>>> DaeBuilder.setCategory dae "x" "q"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2c4]
 
 //! [L_2lz]
@@ -5331,6 +5998,23 @@ println!("{}", dae.initial("x"));
 //> exact
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.addWith dae "x" (Map.fromList [("initial", C.toValue "approx")])
+>>> p <- DaeBuilder.addVar dae "p" "parameter" "tunable"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> v5 <- DaeBuilder.initial dae "x"
+>>> v6 <- DaeBuilder.initial dae "p"
+>>> v7 <- DaeBuilder.initial dae "u"
+>>> (v5, v6, v7)
+("approx","exact","na")
+>>> _ <- DaeBuilder.setInitial dae "x" "exact"
+>>> DaeBuilder.initial dae "x"
+"exact"
+\enddoctest
+\endlang
 //! [L_2lz]
 
 //! [L_2m0]
@@ -5414,6 +6098,18 @@ println!("{}", dae.unit("v"));
 dae.set_unit("v", "km/h");
 println!("{}", dae.unit("v"));
 //> km/h
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> v <- DaeBuilder.addWith dae "v" (Map.fromList [("unit", C.toValue "m/s")])
+>>> DaeBuilder.unit dae "v"
+"m/s"
+>>> _ <- DaeBuilder.setUnit dae "v" "km/h"
+>>> DaeBuilder.unit dae "v"
+"km/h"
 \enddoctest
 \endlang
 //! [L_2m0]
@@ -5841,6 +6537,26 @@ println!("{:?}", (dae.min(vec!["x"]), dae.max("x"), dae.nominal(vec!["x"])));
 //> ([0.0], 5.0, [2.0])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.addWith dae "x" (Map.fromList [("min", C.toValue (-2)), ("max", C.toValue 2), ("nominal", C.toValue 10)])
+>>> v3 <- DaeBuilder.min dae "x"
+>>> v4 <- DaeBuilder.max dae "x"
+>>> v5 <- DaeBuilder.nominal dae "x"
+>>> (v3, v4, v5)
+(-2.0,2.0,10.0)
+>>> _ <- DaeBuilder.setMin dae "x" 0
+>>> _ <- DaeBuilder.setMax dae ["x"] [5]
+>>> _ <- DaeBuilder.setNominal dae "x" 2
+>>> v9 <- DaeBuilder.min dae ["x"]
+>>> v10 <- DaeBuilder.max dae "x"
+>>> v11 <- DaeBuilder.nominal dae ["x"]
+>>> (v9, v10, v11)
+([0.0],5.0,[2.0])
+\enddoctest
+\endlang
 //! [L_2m7]
 
 //! [L_2m8]
@@ -6179,6 +6895,20 @@ println!("{:?}", dae.get(vec!["c", "x"]));
 //> [NaN, NaN]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> c <- DaeBuilder.addVar dae "c" "parameter" "fixed"
+>>> x <- DaeBuilder.add dae "x"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 ((-c) * x)
+>>> _ <- DaeBuilder.set dae "c" 3
+>>> v7 <- DaeBuilder.createIo dae "f" ["x"] ["ode"]
+>>> C.apply1 v7 [2 :: DM]
+-6
+\enddoctest
+\endlang
 //! [L_2ma]
 
 //! [L_2ma_2]
@@ -6295,6 +7025,14 @@ println!("{}", ca::DaeBuilder::new("m").symbolic());
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- DaeBuilder.new "m"
+>>> DaeBuilder.symbolic v1
+True
+\enddoctest
+\endlang
 //! [L_2mc]
 
 //! [L_2me]
@@ -6374,6 +7112,22 @@ println!("{:?}", (dae.has("x"), dae.has("der(x)"), dae.has("time")));
 //> (true, false, true)
 println!("{:?}", (dae.der_with(&x), dae.has("der(x)")));
 //> (der(x), true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> v3 <- DaeBuilder.has dae "x"
+>>> v4 <- DaeBuilder.has dae "der(x)"
+>>> v5 <- DaeBuilder.has dae "time"
+>>> (v3, v4, v5)
+(True,False,True)
+>>> v6 <- DaeBuilder.derWith dae x
+>>> v7 <- DaeBuilder.has dae "der(x)"
+>>> (v6, v7)
+(der(x),True)
 \enddoctest
 \endlang
 //! [L_2me]
@@ -6469,6 +7223,22 @@ println!("{:?}", (dae.all_with("x"), dae.all_with("w"), dae.all_with("calculated
 //> (["x"], ["der(x)"], ["__assign__der(x)__"])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> v3 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v3 (-x)
+>>> DaeBuilder.all dae
+["time","x","der(x)","__assign__der(x)__"]
+>>> v6 <- DaeBuilder.allWith dae "x"
+>>> v7 <- DaeBuilder.allWith dae "w"
+>>> v8 <- DaeBuilder.allWith dae "calculated"
+>>> (v6, v7, v8)
+(["x"],["der(x)"],["__assign__der(x)__"])
+\enddoctest
+\endlang
 //! [L_2mf]
 
 //! [L_6g]
@@ -6543,6 +7313,18 @@ let u = dae.add_causality("u", "input");
 dae.eq(dae.der_with(&x), -&x * &u);
 println!("{}", dae.jac_sparsity(vec!["der(x)"], vec!["x", "u"]));
 //> 1x2,0nz
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 ((-x) * u)
+>>> DaeBuilder.jacSparsity dae ["der(x)"] ["x", "u"]
+1x2,0nz
 \enddoctest
 \endlang
 //! [L_6g]
@@ -6649,6 +7431,21 @@ if ca::catch(|| ca::DaeBuilder::new_with("m", "/nonexistent/path", None)).is_err
 let e = ca::catch(|| ca::DaeBuilder::new_with("m", "", dict!{"foo" => true})).unwrap_err();
 println!("{}", e.message.contains("No such option"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "rocket"
+>>> v2 <- DaeBuilder.name dae
+>>> v3 <- DaeBuilder.symbolic dae
+>>> v4 <- DaeBuilder.all dae
+>>> (v2, v3, v4)
+("rocket",True,[])
+>>> DaeBuilder.newWith "m" "/nonexistent/path" Map.empty
+*** Exception: RuntimeError: ...
+>>> DaeBuilder.newWith "m" "" (Map.fromList [("foo", C.toValue True)])
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2ko]
@@ -6762,6 +7559,26 @@ println!("{:?}", (dae.inputs("x"), dae.inputs("z"), dae.inputs("u"), dae.inputs(
 let e = ca::catch(|| dae.inputs("ode")).unwrap_err();
 println!("{}", e.message.contains("not an input category"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> z <- DaeBuilder.add dae "z"
+>>> u <- DaeBuilder.addCausality dae "u" "input"
+>>> v5 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v5 ((-x) + (z * u))
+>>> _ <- DaeBuilder.eq dae 0 (x - (2 * z))
+>>> v8 <- DaeBuilder.inputs dae "x"
+>>> v9 <- DaeBuilder.inputs dae "z"
+>>> v10 <- DaeBuilder.inputs dae "u"
+>>> v11 <- DaeBuilder.inputs dae "p"
+>>> (v8, v9, v10, v11)
+([x],[z],[u],[])
+>>> DaeBuilder.inputs dae "ode"
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_2fx]
@@ -6878,6 +7695,23 @@ println!("{hf}");
 let r: (ca::DM, ca::DM) = hf.eval((1.0, 2.0, 1.0, 1.0));
 println!("{:?}", r);
 //> (2, -1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> dae <- DaeBuilder.new "m"
+>>> x <- DaeBuilder.add dae "x"
+>>> z <- DaeBuilder.add dae "z"
+>>> v4 <- DaeBuilder.derWith dae x
+>>> _ <- DaeBuilder.eq dae v4 ((-x) * z)
+>>> _ <- DaeBuilder.eq dae 0 (z - (C.power x (2 :: MX)))
+>>> _ <- DaeBuilder.addLc dae "gamma" ["ode", "alg"]
+>>> h <- DaeBuilder.createIo dae "H" ["x", "z", "lam_ode", "lam_alg"] ["hess_gamma_x_x", "hess_gamma_x_z"]
+>>> h
+H:(x,z,lam_ode,lam_alg)->(hess_gamma_x_x,hess_gamma_x_z) MXFunction
+>>> C.apply h [1, 2, 1, 1 :: DM]
+[2,-1]
 \enddoctest
 \endlang
 //! [L_2lf]

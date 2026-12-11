@@ -77,6 +77,16 @@ println!("error");
 //> error
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.def
+>>> ((Sparsity.isNull sp), sp)
+(True,NULL)
+>>> Sparsity.nnz sp
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2nj]
 
 //! [L_ba]
@@ -181,6 +191,19 @@ println!("{}", ca::DM::new_with(ca::Sparsity::new(2, 2), 1.0));
 //>
 //> [[00, 00],
 //>  [00, 00]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.new 2 3
+>>> (sp, (Sparsity.nnz sp), (Sparsity.isDense sp))
+(2x3,0nz,0,False)
+>>> ((Sparsity.new 0 0), (Sparsity.isDense (Sparsity.new 0 0)))
+(0x0,True)
+>>> DM.newWith (Sparsity.new 2 2) 1
+[[00, 00],
+[00, 00]]
 \enddoctest
 \endlang
 //! [L_ba]
@@ -491,6 +514,15 @@ println!("{:?}", ca::Sparsity::unit(4, 1).row());
 //> [1]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.unit 4 1) 1
+[00, 1, 00, 00]
+>>> Sparsity.row (Sparsity.unit 4 1)
+[1]
+\enddoctest
+\endlang
 //! [L_bf]
 
 //! [L_bg]
@@ -574,6 +606,17 @@ println!("{}", ca::DM::new_with(ca::Sparsity::upper(3), 1.0));
 //>  [00, 00, 1]]
 println!("{:?}", (ca::Sparsity::upper(3).nnz(), ca::Sparsity::upper(3).is_triu()));
 //> (6, true)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.upper 3) 1
+[[1, 1, 1],
+[00, 1, 1],
+[00, 00, 1]]
+>>> ((Sparsity.nnz (Sparsity.upper 3)), (Sparsity.isTriu (Sparsity.upper 3)))
+(6,True)
 \enddoctest
 \endlang
 //! [L_bg]
@@ -666,6 +709,18 @@ println!("{}", ca::SX::sym_sparsity("x", ca::Sparsity::lower(2)));
 //>
 //> [[x_0, 00],
 //>  [x_1, x_2]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.lower 3) 1
+[[1, 00, 00],
+[1, 1, 00],
+[1, 1, 1]]
+>>> SX.symSparsity "x" (Sparsity.lower 2)
+[[x_0, 00],
+[x_1, x_2]]
 \enddoctest
 \endlang
 //! [L_bh]
@@ -859,6 +914,17 @@ println!("{}", ca::Sparsity::rowcol(Vec::<i64>::new(), vec![1], 3, 4).nnz());
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.rowcol [0, 2] [1, 2] 3 4) 1
+[[00, 1, 1, 00],
+[00, 00, 00, 00],
+[00, 1, 1, 00]]
+>>> Sparsity.nnz (Sparsity.rowcol [] [1] 3 4)
+0
+\enddoctest
+\endlang
 //! [L_bl]
 
 //! [L_bm]
@@ -1006,6 +1072,25 @@ println!("out of bounds");
 //> out of bounds
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.triplet 3 3 [0, 2, 1] [0, 0, 2]) 1
+[[1, 00, 00],
+[00, 00, 1],
+[1, 00, 00]]
+>>> Sparsity.nnz (Sparsity.triplet 2 2 [0, 0, 1] [0, 0, 1])
+2
+>>> (sp, mapping) <- return (Sparsity.tripletWith 3 3 [2, 0, 1] [1, 0, 0] False)
+>>> mapping
+[1,2,0]
+>>> (sp, mapping) <- return (Sparsity.tripletWith 3 3 [2, 0, 1] [1, 0, 0] True)
+>>> mapping
+[2,0,1]
+>>> Sparsity.triplet 2 2 [0, 2] [0, 0]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_bm]
 
 //! [L_23g]
@@ -1093,6 +1178,18 @@ println!("{}", ca::DM::new_with(ca::Sparsity::nonzeros(3, 2, vec![0, 4]), 1.0));
 let sp = ca::Sparsity::banded(3, 1);
 println!("{}", ca::Sparsity::nonzeros(3, 3, sp.find()) == sp);
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.nonzeros 3 2 [0, 4]) 1
+[[1, 00],
+[00, 1],
+[00, 00]]
+>>> let sp = Sparsity.banded 3 1
+>>> Sparsity.isEqual (Sparsity.nonzeros 3 3 (Sparsity.find sp)) sp
+True
 \enddoctest
 \endlang
 //! [L_23g]
@@ -1232,6 +1329,24 @@ println!("not a permutation");
 //> not a permutation
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let p = Sparsity.permutation [2, 0, 1]
+>>> DM.newWith p 1
+[[00, 00, 1],
+[1, 00, 00],
+[00, 1, 00]]
+>>> C.mtimes (DM.newWith p 1) (DM.new [10, 20, 30])
+[30, 10, 20]
+>>> C.mtimes (DM.newWith (Sparsity.permutationWith [2, 0, 1] True) 1) (DM.new [10, 20, 30])
+[20, 30, 10]
+>>> Sparsity.isEqual (Sparsity.permutationWith [2, 0, 1] True) (C.transpose p)
+True
+>>> Sparsity.permutation [0, 0, 1]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_244]
 
 //! [L_245]
@@ -1321,6 +1436,17 @@ println!("{:?}", ca::Sparsity::permutation(vec![2, 0, 1]).permutation_vector_wit
 ca::catch(|| ca::Sparsity::dense_with(2, 2).permutation_vector()).unwrap_err();
 println!("not a permutation matrix");
 //> not a permutation matrix
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.permutationVector (Sparsity.permutation [2, 0, 1])
+[2,0,1]
+>>> Sparsity.permutationVectorWith (Sparsity.permutation [2, 0, 1]) True
+[1,2,0]
+>>> Sparsity.permutationVector (Sparsity.denseWith 2 2)
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_245]
@@ -1420,6 +1546,19 @@ println!("{:?}", ca::Sparsity::dense_with(2, 2).compress_with(false));
 //> [2, 2, 1]
 println!("{:?}", ca::Sparsity::new(0, 2).compress());
 //> [0, 2, 0, 0, 0]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.compress (Sparsity.diag 2)
+[2,2,0,1,2,0,1]
+>>> Sparsity.compress (Sparsity.denseWith 2 2)
+[2,2,0,2,4,0,1,0,1]
+>>> Sparsity.compressWith (Sparsity.denseWith 2 2) False
+[2,2,1]
+>>> Sparsity.compress (Sparsity.new 0 2)
+[0,2,0,0,0]
 \enddoctest
 \endlang
 //! [L_2nn]
@@ -1603,6 +1742,16 @@ println!("{}", ca::Sparsity::dense_with(2, 6).is_stacked(ca::Sparsity::diag(2), 
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = C.hcat [(Sparsity.diag 2), (Sparsity.diag 2), (Sparsity.diag 2)]
+>>> ((Sparsity.isStacked sp (Sparsity.diag 2) 3), (Sparsity.isStacked sp (Sparsity.diag 2) 2))
+(True,False)
+>>> Sparsity.isStacked (Sparsity.denseWith 2 6) (Sparsity.diag 2) 3
+False
+\enddoctest
+\endlang
 //! [L_2np]
 
 //! [L_2nq]
@@ -1667,6 +1816,14 @@ println!("{:?}", (sp.size1(), sp.rows(), sp.size2(), sp.columns()));
 //> (2, 2, 3, 3)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.diagWith 2 3
+>>> ((Sparsity.size1 sp), (Sparsity.rows sp), (Sparsity.size2 sp), (Sparsity.columns sp))
+(2,2,3,3)
+\enddoctest
+\endlang
 //! [L_2nq]
 
 //! [L_bq]
@@ -1727,6 +1884,14 @@ jshell> ca.Sparsity(0, 3).numel()
 let sp = ca::Sparsity::diag_with(2, 3);
 println!("{:?}", (sp.numel(), sp.nnz(), ca::Sparsity::new(0, 3).numel()));
 //> (6, 2, 0)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.diagWith 2 3
+>>> ((Sparsity.numel sp), (Sparsity.nnz sp), (Sparsity.numel (Sparsity.new 0 3)))
+(6,2,0)
 \enddoctest
 \endlang
 //! [L_bq]
@@ -1794,6 +1959,15 @@ println!("{:?}", (ca::Sparsity::diag(4).density(), ca::Sparsity::dense_with(2, 2
 //> (25.0, 100.0)
 println!("{:?}", ca::Sparsity::new(0, 3).density());
 //> 100.0
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.density (Sparsity.diag 4)), (Sparsity.density (Sparsity.denseWith 2 2)))
+(25.0,100.0)
+>>> Sparsity.density (Sparsity.new 0 3)
+100.0
 \enddoctest
 \endlang
 //! [L_br]
@@ -1879,6 +2053,17 @@ println!("{}", ca::Sparsity::new(0, 0).is_empty_with(true));
 //> true
 println!("{:?}", (ca::Sparsity::new(3, 3).is_empty(), ca::Sparsity::new(3, 3).nnz()));
 //> (false, 0)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isEmpty (Sparsity.new 0 3)), (Sparsity.isEmptyWith (Sparsity.new 0 3) True))
+(True,False)
+>>> Sparsity.isEmptyWith (Sparsity.new 0 0) True
+True
+>>> ((Sparsity.isEmpty (Sparsity.new 3 3)), (Sparsity.nnz (Sparsity.new 3 3)))
+(False,0)
 \enddoctest
 \endlang
 //! [L_bs]
@@ -1999,6 +2184,21 @@ println!("{:?}", (ca::Sparsity::lower(3).nnz_upper(), ca::Sparsity::lower(3).nnz
 //> (3, 0)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.denseWith 3 3
+>>> ((Sparsity.nnzUpper sp), (Sparsity.nnzUpperWith sp True), (Sparsity.nnzLower sp), (Sparsity.nnzLowerWith sp True))
+(6,3,6,3)
+>>> Sparsity.nnzDiag sp
+3
+>>> sp <- return (Sparsity.denseWith 2 4)
+>>> ((Sparsity.nnzUpper sp), (Sparsity.nnzLower sp), (Sparsity.nnzDiag sp))
+(7,3,2)
+>>> ((Sparsity.nnzUpper (Sparsity.lower 3)), (Sparsity.nnzUpperWith (Sparsity.lower 3) True))
+(3,0)
+\enddoctest
+\endlang
 //! [L_bu]
 
 //! [L_bx]
@@ -2084,6 +2284,17 @@ println!("{:?}", (ca::Sparsity::new(3, 3).bw_upper(), ca::Sparsity::dense_with(2
 //> (0, 4)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.bwUpper (Sparsity.banded 5 2)), (Sparsity.bwUpper (Sparsity.band 5 (-2))))
+(2,2)
+>>> ((Sparsity.bwUpper (Sparsity.band 5 2)), (Sparsity.bwUpper (Sparsity.diag 3)))
+(0,0)
+>>> ((Sparsity.bwUpper (Sparsity.new 3 3)), (Sparsity.bwUpper (Sparsity.denseWith 2 5)))
+(0,4)
+\enddoctest
+\endlang
 //! [L_bx]
 
 //! [L_by]
@@ -2165,6 +2376,17 @@ println!("{}", ca::Sparsity::dense_with(5, 2).bw_lower());
 //> 4
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.bwLower (Sparsity.banded 5 2)), (Sparsity.bwLower (Sparsity.band 5 2)))
+(2,2)
+>>> Sparsity.bwLower (Sparsity.band 5 (-2))
+0
+>>> Sparsity.bwLower (Sparsity.denseWith 5 2)
+4
+\enddoctest
+\endlang
 //! [L_by]
 
 //! [L_bz]
@@ -2229,6 +2451,14 @@ jshell> sp.size(2)
 let sp = ca::Sparsity::diag_with(2, 3);
 println!("{:?}", (sp.size(), sp.size_with(1), sp.size_with(2), sp.size()));
 //> ((2, 3), 2, 3, (2, 3))
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.diagWith 2 3
+>>> ((Sparsity.size sp), (Sparsity.sizeWith sp 1), (Sparsity.sizeWith sp 2))
+((2,3),2,3)
 \enddoctest
 \endlang
 //! [L_bz]
@@ -2310,6 +2540,15 @@ println!("{:?}", ca::Sparsity::diag_with(2, 3).info());
 //> {"colind": [0, 1, 2, 2], "ncol": 3, "nrow": 2, "row": [0, 1]}
 println!("{:?}", ca::Sparsity::default().info());
 //> {}
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.info (Sparsity.diagWith 2 3)
+fromList [("colind",VList [VInt 0,VInt 1,VInt 2,VInt 2]),("ncol",VInt 3),("nrow",VInt 2),("row",VList [VInt 0,VInt 1])]
+>>> Sparsity.info (Sparsity.def)
+fromList []
 \enddoctest
 \endlang
 //! [L_2nr]
@@ -2653,6 +2892,22 @@ println!("{:?}", (ca::Sparsity::new(0, 2).colind(), ca::Sparsity::new(2, 0).coli
 //> ([0, 0, 0], [0])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> DM.newWith sp 1
+[[1, 00, 00, 1],
+[00, 00, 1, 00],
+[1, 00, 00, 00]]
+>>> ((Sparsity.row sp), (Sparsity.colind sp), (Sparsity.getCol sp))
+([0,2,1,0],[0,2,2,3,4],[0,0,2,3])
+>>> ((Sparsity.row (Sparsity.denseWith 2 2)), (Sparsity.colind (Sparsity.new 2 2)))
+([0,1,0,1],[0,0,0])
+>>> ((Sparsity.colind (Sparsity.new 0 2)), (Sparsity.colind (Sparsity.new 2 0)))
+([0,0,0],[0])
+\enddoctest
+\endlang
 //! [L_c9]
 
 //! [L_2nu]
@@ -2758,6 +3013,24 @@ println!("{}", ca::DM::new_with(&sp, 1.0));
 sp.resize(0, 2);
 println!("{sp}");
 //> 0x2
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.denseWith 3 3
+>>> sp <- return (C.modify sp (\m -> Sparsity.resize m 2 2))
+>>> print sp
+2x2
+>>> sp <- return (C.modify sp (\m -> Sparsity.resize m 4 4))
+>>> print (DM.newWith sp 1)
+[[1, 1, 00, 00],
+[1, 1, 00, 00],
+[00, 00, 00, 00],
+[00, 00, 00, 00]]
+>>> sp <- return (C.modify sp (\m -> Sparsity.resize m 0 2))
+>>> print sp
+0x2
 \enddoctest
 \endlang
 //! [L_2nu]
@@ -2960,6 +3233,16 @@ println!("out of bounds");
 //> out of bounds
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> ((Sparsity.getNzWith sp 0 0), (Sparsity.getNzWith sp 2 0), (Sparsity.getNzWith sp 1 0), (Sparsity.getNzWith sp (-1) 0))
+(0,1,-1,1)
+>>> Sparsity.getNzWith sp 3 0
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_cf]
 
 //! [L_2nv]
@@ -3020,6 +3303,14 @@ println!("{:?}", (sp.has_nz(2, 0), sp.has_nz(1, 0)));
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> ((Sparsity.hasNz sp 2 0), (Sparsity.hasNz sp 1 0))
+(True,False)
+\enddoctest
+\endlang
 //! [L_2nv]
 
 //! [L_cg]
@@ -3076,6 +3367,14 @@ long[4] { 0, 1, 3, -1 }
 let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
 println!("{:?}", sp.get_nz_with(vec![0, 2], vec![0, 3]));
 //> [0, 1, 3, -1]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> Sparsity.getNzWith sp [0, 2] [0, 3]
+[0,1,3,-1]
 \enddoctest
 \endlang
 //! [L_cg]
@@ -3157,6 +3456,16 @@ println!("{:?}", ca::Sparsity::dense_with(2, 2).get_nz(vec![3, 0]));
 //> [3, 0]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> Sparsity.getNz sp [0, 2, 4, 9, 1]
+[0,1,-1,3,-1]
+>>> Sparsity.getNz (Sparsity.denseWith 2 2) [3, 0]
+[3,0]
+\enddoctest
+\endlang
 //! [L_ch]
 
 //! [L_2nw]
@@ -3235,6 +3544,16 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 2).get_lower(), ca::Sparsity::dens
 //> ([0, 1, 3], [0, 2, 3])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> ((Sparsity.getLower sp), (Sparsity.getUpper sp))
+([0,1],[0,2,3])
+>>> ((Sparsity.getLower (Sparsity.denseWith 2 2)), (Sparsity.getUpper (Sparsity.denseWith 2 2)))
+([0,1,3],[0,2,3])
+\enddoctest
+\endlang
 //! [L_2nw]
 
 //! [L_2ny]
@@ -3300,6 +3619,15 @@ let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
 let (colind, row) = sp.get_ccs();
 println!("{:?}", (colind, row));
 //> ([0, 2, 2, 3, 4], [0, 2, 1, 0])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> (colind, row) <- return (Sparsity.getCcs sp)
+>>> (colind, row)
+([0,2,2,3,4],[0,2,1,0])
 \enddoctest
 \endlang
 //! [L_2ny]
@@ -3369,6 +3697,15 @@ println!("{:?}", (rowind, col));
 //> ([0, 2, 3, 4], [0, 3, 2, 0])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> (rowind, col) <- return (Sparsity.getCrs sp)
+>>> (rowind, col)
+([0,2,3,4],[0,3,2,0])
+\enddoctest
+\endlang
 //! [L_2nz]
 
 //! [L_2o0]
@@ -3434,6 +3771,15 @@ let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
 let (row, col) = sp.get_triplet();
 println!("{:?}", (row, col));
 //> ([0, 2, 1, 0], [0, 0, 2, 3])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> (row, col) <- return (Sparsity.getTriplet sp)
+>>> (row, col)
+([0,2,1,0],[0,0,2,3])
 \enddoctest
 \endlang
 //! [L_2o0]
@@ -3552,6 +3898,21 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 3).T(), ca::Sparsity::new(0, 3).T(
 //> (3x2, 3x0)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> DM.newWith (C.transpose sp) 1
+[[1, 00, 1],
+[00, 00, 00],
+[00, 1, 00],
+[1, 00, 00]]
+>>> ((Sparsity.colind (C.transpose sp)), (Sparsity.row (C.transpose sp)))
+([0,2,3,4],[0,3,2,0])
+>>> ((C.transpose (Sparsity.denseWith 2 3)), (C.transpose (Sparsity.new 0 3)))
+(3x2,3x0)
+\enddoctest
+\endlang
 //! [L_2o1]
 
 //! [L_2o2]
@@ -3631,6 +3992,17 @@ println!("{}", ca::Sparsity::dense_with(2, 3).is_transpose(ca::Sparsity::dense_w
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.isTranspose (Sparsity.band 3 1) (Sparsity.band 3 (-1))
+True
+>>> Sparsity.isTranspose (Sparsity.band 3 1) (Sparsity.band 3 1)
+False
+>>> Sparsity.isTranspose (Sparsity.denseWith 2 3) (Sparsity.denseWith 3 2)
+True
+\enddoctest
+\endlang
 //! [L_2o2]
 
 //! [L_2o3]
@@ -3708,6 +4080,17 @@ println!("{}", ca::Sparsity::diag(2).is_reshape(ca::Sparsity::nonzeros(4, 1, vec
 //> true
 println!("{}", ca::Sparsity::diag(2).is_reshape(ca::Sparsity::nonzeros(4, 1, vec![0, 2])));
 //> false
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.isReshape (Sparsity.denseWith 2 3) (Sparsity.denseWith 6 1)
+True
+>>> Sparsity.isReshape (Sparsity.diag 2) (Sparsity.nonzeros 4 1 [0, 3])
+True
+>>> Sparsity.isReshape (Sparsity.diag 2) (Sparsity.nonzeros 4 1 [0, 2])
+False
 \enddoctest
 \endlang
 //! [L_2o3]
@@ -3795,6 +4178,17 @@ println!("{:?}", (ok, row, col));
 let (ok, row, col) = ca::Sparsity::diag(3).is_compactible();
 println!("{:?}", (ok, row, col));
 //> (false, [0, 1, 2], [0, 1, 2])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> (ok, row, col) <- return (Sparsity.isCompactible (Sparsity.rowcol [0, 2] [0, 2] 3 3))
+>>> (ok, row, col)
+(True,[0,2],[0,2])
+>>> (ok, row, col) <- return (Sparsity.isCompactible (Sparsity.diag 3))
+>>> (ok, row, col)
+(False,[0,1,2],[0,1,2])
 \enddoctest
 \endlang
 //! [L_2gf]
@@ -3980,6 +4374,16 @@ println!("{}", ca::DM::new_with(a.intersect(&b), 1.0));
 //>  [00, 1]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = Sparsity.diag 2
+>>> let b = Sparsity.triplet 2 2 [0, 1] [1, 1]
+>>> DM.newWith (Sparsity.intersect a b) 1
+[[00, 00],
+[00, 1]]
+\enddoctest
+\endlang
 //! [L_cn]
 
 //! [L_2o4]
@@ -4073,6 +4477,19 @@ println!("{}", ca::Sparsity::diag(3).is_subset(ca::Sparsity::diag(3)));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.isSubset (Sparsity.diag 3) (Sparsity.denseWith 3 3)
+True
+>>> Sparsity.isSubset (Sparsity.denseWith 3 3) (Sparsity.diag 3)
+False
+>>> Sparsity.isSubset (Sparsity.new 3 3) (Sparsity.diag 3)
+True
+>>> Sparsity.isSubset (Sparsity.diag 3) (Sparsity.diag 3)
+True
+\enddoctest
+\endlang
 //! [L_2o4]
 
 //! [L_246]
@@ -4155,6 +4572,17 @@ println!("{}", ca::DM::new_with(x.sparsity_cast_mod(&xx, &yy), 1.0));
 //>  [00, 1]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let x = Sparsity.diag 4
+>>> let y = Sparsity.denseWith 2 2
+>>> let x' = Sparsity.nonzeros 4 4 [0, 10, 15]
+>>> DM.newWith (Sparsity.sparsityCastMod x' x y) 1
+[[1, 1],
+[00, 1]]
+\enddoctest
+\endlang
 //! [L_246]
 
 //! [L_2o5]
@@ -4231,6 +4659,16 @@ println!("{}", ca::DM::new_with(ca::Sparsity::diag(2).pattern_inverse(), 1.0));
 //>  [1, 00]]
 println!("{:?}", (ca::Sparsity::dense_with(2, 2).pattern_inverse(), ca::Sparsity::new(2, 2).pattern_inverse()));
 //> (2x2,0nz, 2x2)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.patternInverse (Sparsity.diag 2)) 1
+[[00, 1],
+[1, 00]]
+>>> ((Sparsity.patternInverse (Sparsity.denseWith 2 2)), (Sparsity.patternInverse (Sparsity.new 2 2)))
+(2x2,0nz,2x2)
 \enddoctest
 \endlang
 //! [L_2o5]
@@ -4411,6 +4849,17 @@ println!("{}", ca::DM::new_with(&sp, 1.0));
 //>  [1, 1]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.denseWith 2 2
+>>> sp <- return (C.modify sp (\m -> Sparsity.enlargeRows m 3 [0, 2]))
+>>> print (DM.newWith sp 1)
+[[1, 1],
+[00, 00],
+[1, 1]]
+\enddoctest
+\endlang
 //! [L_cs]
 
 //! [L_ct]
@@ -4471,6 +4920,16 @@ println!("{}", ca::DM::new_with(&sp, 1.0));
 //>
 //> [[1, 00, 1],
 //>  [1, 00, 1]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.denseWith 2 2
+>>> sp <- return (C.modify sp (\m -> Sparsity.enlargeColumns m 3 [0, 2]))
+>>> print (DM.newWith sp 1)
+[[1, 00, 1],
+[1, 00, 1]]
 \enddoctest
 \endlang
 //! [L_ct]
@@ -4750,6 +5209,17 @@ println!("{}", ca::DM::new(vec![vec![1, 0], vec![0, 1]]).sparsity().is_dense());
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isDense (Sparsity.denseWith 2 3)), (Sparsity.isDense (Sparsity.diag 3)))
+(True,False)
+>>> ((Sparsity.isDense (Sparsity.new 0 3)), (Sparsity.isDense (Sparsity.new 1 1)))
+(True,False)
+>>> Sparsity.isDense (DM.sparsity (DM.new [[1, 0], [0, 1]]))
+True
+\enddoctest
+\endlang
 //! [L_2o9]
 
 //! [L_cx]
@@ -4817,6 +5287,15 @@ println!("{}", ca::Sparsity::new(1, 0).is_row());
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isRow (Sparsity.denseWith 1 3)), (Sparsity.isRow (Sparsity.denseWith 3 1)))
+(True,False)
+>>> Sparsity.isRow (Sparsity.new 1 0)
+True
+\enddoctest
+\endlang
 //! [L_cx]
 
 //! [L_cy]
@@ -4882,6 +5361,15 @@ println!("{:?}", (ca::Sparsity::dense_with(3, 1).is_column(), ca::Sparsity::dens
 //> (true, false)
 println!("{}", ca::Sparsity::new(1, 1).is_column());
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isColumn (Sparsity.denseWith 3 1)), (Sparsity.isColumn (Sparsity.denseWith 1 3)))
+(True,False)
+>>> Sparsity.isColumn (Sparsity.new 1 1)
+True
 \enddoctest
 \endlang
 //! [L_cy]
@@ -4965,6 +5453,17 @@ println!("{:?}", (ca::Sparsity::dense_with(1, 1).is_vector(), ca::Sparsity::dens
 //> (true, false)
 println!("{}", ca::Sparsity::new(0, 3).is_vector());
 //> false
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isVector (Sparsity.denseWith 3 1)), (Sparsity.isVector (Sparsity.denseWith 1 3)))
+(True,True)
+>>> ((Sparsity.isVector (Sparsity.denseWith 1 1)), (Sparsity.isVector (Sparsity.denseWith 2 2)))
+(True,False)
+>>> Sparsity.isVector (Sparsity.new 0 3)
+False
 \enddoctest
 \endlang
 //! [L_cz]
@@ -5052,6 +5551,17 @@ println!("{:?}", (ca::Sparsity::new(0, 0).is_diag(), ca::Sparsity::dense_with(2,
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isDiag (Sparsity.diag 3)), (Sparsity.isDiag (Sparsity.diagWith 2 3)))
+(True,False)
+>>> ((Sparsity.isDiag (Sparsity.denseWith 1 1)), (Sparsity.isDiag (Sparsity.new 2 2)))
+(True,False)
+>>> ((Sparsity.isDiag (Sparsity.new 0 0)), (Sparsity.isDiag (Sparsity.denseWith 2 2)))
+(True,False)
+\enddoctest
+\endlang
 //! [L_247]
 
 //! [L_248]
@@ -5117,6 +5627,15 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 2).is_square(), ca::Sparsity::dens
 //> (true, false)
 println!("{}", ca::Sparsity::new(0, 0).is_square());
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isSquare (Sparsity.denseWith 2 2)), (Sparsity.isSquare (Sparsity.denseWith 2 3)))
+(True,False)
+>>> Sparsity.isSquare (Sparsity.new 0 0)
+True
 \enddoctest
 \endlang
 //! [L_248]
@@ -5186,6 +5705,15 @@ println!("{:?}", (ca::Sparsity::banded(3, 1).is_symmetric(), ca::Sparsity::upper
 //> (true, false)
 println!("{:?}", (ca::Sparsity::new(3, 3).is_symmetric(), ca::Sparsity::dense_with(2, 3).is_symmetric()));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isSymmetric (Sparsity.banded 3 1)), (Sparsity.isSymmetric (Sparsity.upper 3)))
+(True,False)
+>>> ((Sparsity.isSymmetric (Sparsity.new 3 3)), (Sparsity.isSymmetric (Sparsity.denseWith 2 3)))
+(True,False)
 \enddoctest
 \endlang
 //! [L_249]
@@ -5273,6 +5801,17 @@ println!("{:?}", (ca::Sparsity::dense_with(1, 3).is_triu(), ca::Sparsity::dense_
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isTriu (Sparsity.upper 3)), (Sparsity.isTriuWith (Sparsity.upper 3) True))
+(True,False)
+>>> ((Sparsity.isTriuWith (Sparsity.band 3 (-1)) True), (Sparsity.isTriu (Sparsity.new 3 3)))
+(True,True)
+>>> ((Sparsity.isTriu (Sparsity.denseWith 1 3)), (Sparsity.isTriu (Sparsity.denseWith 3 1)))
+(True,False)
+\enddoctest
+\endlang
 //! [L_24a]
 
 //! [L_24b]
@@ -5356,6 +5895,17 @@ println!("{:?}", (ca::Sparsity::band(3, 1).is_tril_with(true), ca::Sparsity::dia
 //> (true, true)
 println!("{:?}", (ca::Sparsity::dense_with(3, 1).is_tril(), ca::Sparsity::dense_with(1, 3).is_tril()));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isTril (Sparsity.lower 3)), (Sparsity.isTrilWith (Sparsity.lower 3) True))
+(True,False)
+>>> ((Sparsity.isTrilWith (Sparsity.band 3 1) True), (Sparsity.isTril (Sparsity.diag 3)))
+(True,True)
+>>> ((Sparsity.isTril (Sparsity.denseWith 3 1)), (Sparsity.isTril (Sparsity.denseWith 1 3)))
+(True,False)
 \enddoctest
 \endlang
 //! [L_24b]
@@ -5449,6 +5999,17 @@ println!("not square");
 //> not square
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isSingular (Sparsity.diag 3)), (Sparsity.isSingular (Sparsity.new 3 3)))
+(False,True)
+>>> ((Sparsity.isSingular (Sparsity.nonzeros 3 3 [0, 1, 2])), (Sparsity.isSingular (Sparsity.new 0 0)))
+(True,False)
+>>> Sparsity.isSingular (Sparsity.denseWith 2 3)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_24c]
 
 //! [L_24d]
@@ -5528,6 +6089,17 @@ println!("{}", ca::Sparsity::diag(3).is_permutation());
 //> true
 println!("{:?}", (ca::Sparsity::dense_with(2, 2).is_permutation(), ca::Sparsity::diag_with(2, 3).is_permutation()));
 //> (false, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.isPermutation (Sparsity.permutation [1, 2, 0])
+True
+>>> Sparsity.isPermutation (Sparsity.diag 3)
+True
+>>> ((Sparsity.isPermutation (Sparsity.denseWith 2 2)), (Sparsity.isPermutation (Sparsity.diagWith 2 3)))
+(False,False)
 \enddoctest
 \endlang
 //! [L_24d]
@@ -5640,6 +6212,21 @@ println!("{:?}", (ca::Sparsity::diag_with(2, 3).is_orthonormal(), ca::Sparsity::
 //> (false, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.isOrthonormal (Sparsity.diag 3)
+True
+>>> Sparsity.isOrthonormal (Sparsity.triplet 3 3 [0, 1] [0, 1])
+False
+>>> Sparsity.isOrthonormalWith (Sparsity.triplet 3 3 [0, 1] [0, 1]) True
+True
+>>> Sparsity.isOrthonormalWith (Sparsity.triplet 3 3 [0, 0] [0, 1]) True
+False
+>>> ((Sparsity.isOrthonormal (Sparsity.diagWith 2 3)), (Sparsity.isOrthonormalWith (Sparsity.diagWith 2 3) True))
+(False,True)
+\enddoctest
+\endlang
 //! [L_24f]
 
 //! [L_24g]
@@ -5716,6 +6303,16 @@ println!("{:?}", (sp.T().is_orthonormal_rows(), sp.T().is_orthonormal_columns())
 //> (false, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.diagWith 2 3
+>>> ((Sparsity.isOrthonormalRows sp), (Sparsity.isOrthonormalColumns sp))
+(True,False)
+>>> ((Sparsity.isOrthonormalRows (C.transpose sp)), (Sparsity.isOrthonormalColumns (C.transpose sp)))
+(False,True)
+\enddoctest
+\endlang
 //! [L_24g]
 
 //! [L_d0]
@@ -5779,6 +6376,15 @@ println!("{}", ca::Sparsity::banded(3, 1).rowsSequential());
 //> true
 println!("{}", ca::Sparsity::dense_with(2, 2).rowsSequential_with(false));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.rowsSequential (Sparsity.banded 3 1)
+True
+>>> Sparsity.rowsSequentialWith (Sparsity.denseWith 2 2) False
+True
 \enddoctest
 \endlang
 //! [L_d0]
@@ -5920,6 +6526,15 @@ println!("{:?}", (ca::Sparsity::banded(4, 1).etree(), ca::Sparsity::diag(4).etre
 //> ([1, 2, 3, -1], [-1, -1, -1, -1])
 println!("{:?}", ca::Sparsity::dense_with(2, 3).etree_with(true));
 //> [1, 2, -1]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.etree (Sparsity.banded 4 1)), (Sparsity.etree (Sparsity.diag 4)))
+([1,2,3,-1],[-1,-1,-1,-1])
+>>> Sparsity.etreeWith (Sparsity.denseWith 2 3) True
+[1,2,-1]
 \enddoctest
 \endlang
 //! [L_d2]
@@ -6147,6 +6762,17 @@ println!("{:?}", (v, r, prinv, pc));
 let (v, r, prinv, pc) = ca::Sparsity::banded(4, 1).qr_sparse_with(false);
 println!("{:?}", (v, r, prinv, pc));
 //> (4x4,7nz, 4x4,9nz, [0, 1, 2, 3], [0, 1, 2, 3])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> (v, r, prinv, pc) <- return (Sparsity.qrSparse (Sparsity.denseWith 3 2))
+>>> (v, r, prinv, pc)
+(3x2,5nz,3x2,3nz,[0,1,2],[0,1])
+>>> (v, r, prinv, pc) <- return (Sparsity.qrSparseWith (Sparsity.banded 4 1) False)
+>>> (v, r, prinv, pc)
+(4x4,7nz,4x4,9nz,[0,1,2,3],[0,1,2,3])
 \enddoctest
 \endlang
 //! [L_d4]
@@ -6648,6 +7274,15 @@ println!("not symmetric");
 //> not symmetric
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.amd (Sparsity.banded 4 1)), (Sparsity.amd (Sparsity.denseWith 3 3)), (Sparsity.amd (Sparsity.new 0 0)))
+([3,2,0,1],[0,1,2],[])
+>>> Sparsity.amd (Sparsity.upper 3)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_d8]
 
 //! [L_da]
@@ -6726,6 +7361,16 @@ println!("{:?}", sp.find());
 //> [0, 2, 7, 9]
 println!("{:?}", (ca::Sparsity::dense_with(2, 2).find(), ca::Sparsity::new(2, 2).find(), ca::Sparsity::new(0, 3).find()));
 //> ([0, 1, 2, 3], [], [])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> Sparsity.find sp
+[0,2,7,9]
+>>> ((Sparsity.find (Sparsity.denseWith 2 2)), (Sparsity.find (Sparsity.new 2 2)), (Sparsity.find (Sparsity.new 0 3)))
+([0,1,2,3],[],[])
 \enddoctest
 \endlang
 //! [L_da]
@@ -6838,6 +7483,21 @@ println!("{}", ca::Sparsity::dense_with(4, 4).star_coloring_with(1, 2).is_null()
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let h = Sparsity.banded 4 1
+>>> DM.newWith (Sparsity.starColoring h) 1
+[[00, 1, 00],
+[1, 00, 00],
+[00, 1, 00],
+[00, 00, 1]]
+>>> Sparsity.starColoring (Sparsity.diag 5)
+5x1
+>>> Sparsity.isNull (Sparsity.starColoringWith (Sparsity.denseWith 4 4) 1 2)
+True
+\enddoctest
+\endlang
 //! [L_dc]
 
 //! [L_dd]
@@ -6920,6 +7580,17 @@ println!("{}", ca::DM::new_with(h.star_coloring2(), 1.0));
 //>  [00, 00, 1]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let h = Sparsity.banded 4 1
+>>> DM.newWith (Sparsity.starColoring2 h) 1
+[[00, 1, 00],
+[1, 00, 00],
+[00, 1, 00],
+[00, 00, 1]]
+\enddoctest
+\endlang
 //! [L_dd]
 
 //! [L_de]
@@ -6979,6 +7650,14 @@ long[3] { 0, 1, 2 }
 let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
 println!("{:?}", (sp.largest_first(), ca::Sparsity::diag(3).largest_first()));
 //> ([0, 2, 3, 1], [0, 1, 2])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> ((Sparsity.largestFirst sp), (Sparsity.largestFirst (Sparsity.diag 3)))
+([0,2,3,1],[0,1,2])
 \enddoctest
 \endlang
 //! [L_de]
@@ -7252,6 +7931,18 @@ println!("{:?}", sp);
 //> 2x3,2nz
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.diagWith 2 3
+>>> ((Sparsity.dim sp), (Sparsity.dimWith sp True))
+("2x3","2x3,2nz")
+>>> ((Sparsity.dim (Sparsity.denseWith 2 2)), (Sparsity.dimWith (Sparsity.denseWith 2 2) True))
+("2x2","2x2,4nz")
+>>> sp
+2x3,2nz
+\enddoctest
+\endlang
 //! [L_2oa]
 
 //! [L_dg]
@@ -7356,6 +8047,19 @@ println!("{:?}", (ca::Sparsity::dense_with(1, 5).postfix_dim(), ca::Sparsity::ne
 //> ("[1x5]", "[0x3]")
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.postfixDim (Sparsity.denseWith 1 1)), (Sparsity.postfixDim (Sparsity.new 0 0)))
+("","[]")
+>>> ((Sparsity.postfixDim (Sparsity.dense 5)), (Sparsity.postfixDim (Sparsity.denseWith 5 10)))
+("[5]","[5x10]")
+>>> ((Sparsity.postfixDim (Sparsity.diagWith 5 10)), (Sparsity.postfixDim (Sparsity.new 1 1)))
+("[5x10,5nz]","[1x1,0nz]")
+>>> ((Sparsity.postfixDim (Sparsity.denseWith 1 5)), (Sparsity.postfixDim (Sparsity.new 0 3)))
+("[1x5]","[0x3]")
+\enddoctest
+\endlang
 //! [L_dg]
 
 //! [L_2ob]
@@ -7426,6 +8130,16 @@ println!("{}", sp.repr_el(1));
 //> nonzero index 1 (row 2, col 0)
 println!("{}", ca::Sparsity::dense_with(2, 2).repr_el(3));
 //> (row 1, col 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> Sparsity.reprEl sp 1
+"nonzero index 1 (row 2, col 0)"
+>>> Sparsity.reprEl (Sparsity.denseWith 2 2) 3
+"(row 1, col 1)"
 \enddoctest
 \endlang
 //! [L_2ob]
@@ -7761,6 +8475,14 @@ println!("{:?}", (sp.hash() == ca::Sparsity::diag_with(2, 3).hash(), sp.hash() =
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.diagWith 2 3
+>>> (((Sparsity.hash sp) == (Sparsity.hash (Sparsity.diagWith 2 3))), ((Sparsity.hash sp) == (Sparsity.hash (Sparsity.denseWith 2 3))))
+(True,False)
+\enddoctest
+\endlang
 //! [L_2oc]
 
 //! [L_dk]
@@ -7879,6 +8601,21 @@ println!("{}", ca::DM::new_with(ca::Sparsity::kkt_with(ca::Sparsity::new(2, 2), 
 ca::catch(|| ca::Sparsity::kkt(ca::Sparsity::diag(2), ca::Sparsity::dense_with(1, 3))).unwrap_err();
 println!("dimension mismatch");
 //> dimension mismatch
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.kkt (Sparsity.diag 2) (Sparsity.denseWith 1 2)) 1
+[[1, 00, 1],
+[00, 1, 1],
+[1, 1, 1]]
+>>> DM.newWith (Sparsity.kktWith (Sparsity.new 2 2) (Sparsity.denseWith 1 2) False False) 1
+[[00, 00, 1],
+[00, 00, 1],
+[1, 1, 00]]
+>>> Sparsity.kkt (Sparsity.diag 2) (Sparsity.denseWith 1 3)
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_dk]
@@ -8069,6 +8806,30 @@ println!("{:?}", (ca::Sparsity::dense_with(0, 3), ca::Sparsity::default().is_nul
 //> (0x3, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> DM.newWith sp 1
+[[1, 00, 00, 1],
+[00, 00, 1, 00],
+[1, 00, 00, 00]]
+>>> sp
+3x4,4nz
+>>> (Sparsity.size1 sp, Sparsity.size2 sp, Sparsity.nnz sp, Sparsity.numel sp)
+(3,4,4,12)
+>>> (Sparsity.colind sp, Sparsity.row sp)
+([0,2,2,3,4],[0,2,1,0])
+>>> Sparsity.isEqual sp (Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3])
+True
+>>> SX.symSparsity "x" sp
+[[x_0, 00, 00, x_3],
+[00, 00, x_2, 00],
+[x_1, 00, 00, 00]]
+>>> (Sparsity.denseWith 0 3, Sparsity.isNull Sparsity.def)
+(0x3,True)
+\enddoctest
+\endlang
 //! [L_b9]
 
 //! [L_bd]
@@ -8152,6 +8913,17 @@ println!("{:?}", (ca::Sparsity::scalar_with(false), ca::Sparsity::scalar_with(fa
 //> (1x1,0nz, 0)
 println!("{}", ca::Sparsity::scalar() == ca::Sparsity::dense_with(1, 1));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.scalar), (Sparsity.nnz (Sparsity.scalar)))
+(1x1,1)
+>>> ((Sparsity.scalarWith False), (Sparsity.nnz (Sparsity.scalarWith False)))
+(1x1,0nz,0)
+>>> Sparsity.isEqual (Sparsity.scalar) (Sparsity.denseWith 1 1)
+True
 \enddoctest
 \endlang
 //! [L_bd]
@@ -8281,6 +9053,23 @@ println!("{}", ca::Sparsity::band(4, 0) == ca::Sparsity::diag(4));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.band 4 1) 1
+[[00, 00, 00, 00],
+[1, 00, 00, 00],
+[00, 1, 00, 00],
+[00, 00, 1, 00]]
+>>> DM.newWith (Sparsity.band 4 (-2)) 1
+[[00, 00, 1, 00],
+[00, 00, 00, 1],
+[00, 00, 00, 00],
+[00, 00, 00, 00]]
+>>> Sparsity.isEqual (Sparsity.band 4 0) (Sparsity.diag 4)
+True
+\enddoctest
+\endlang
 //! [L_bj]
 
 //! [L_bk]
@@ -8370,6 +9159,18 @@ println!("{}", ca::DM::new_with(ca::Sparsity::banded(4, 1), 1.0));
 //> [00, 00, 1, 1]]
 println!("{:?}", (ca::Sparsity::banded(4, 1).bw_upper(), ca::Sparsity::banded(4, 1).bw_lower()));
 //> (1, 1)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> DM.newWith (Sparsity.banded 4 1) 1
+[[1, 1, 00, 00],
+[1, 1, 1, 00],
+[00, 1, 1, 1],
+[00, 00, 1, 1]]
+>>> ((Sparsity.bwUpper (Sparsity.banded 4 1)), (Sparsity.bwLower (Sparsity.banded 4 1)))
+(1,1)
 \enddoctest
 \endlang
 //! [L_bk]
@@ -8473,6 +9274,20 @@ println!("{}", ca::Sparsity::compressed(sp.compress()) == sp);
 //> true
 println!("{}", ca::Sparsity::compressed(vec![2, 2, 0, 2, 4]));
 //> 2x2
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.compressed [3, 2, 0, 1, 2, 0, 2]
+>>> DM.newWith sp 1
+[[1, 00],
+[00, 00],
+[00, 1]]
+>>> Sparsity.isEqual (Sparsity.compressed (Sparsity.compress sp)) sp
+True
+>>> Sparsity.compressed [2, 2, 0, 2, 4]
+2x2
 \enddoctest
 \endlang
 //! [L_2nl]
@@ -8592,6 +9407,22 @@ println!("{:?}", (sp, mapping));
 //> (2x1,0nz, [])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> Sparsity.getDiag (Sparsity.banded 3 1)
+(3x1,[0,3,6])
+>>> (sp, mapping) <- return (Sparsity.getDiag (Sparsity.unit 3 1))
+>>> DM.newWith sp 1
+[[00, 00, 00],
+[00, 1, 00],
+[00, 00, 00]]
+>>> mapping
+[0]
+>>> Sparsity.getDiag (Sparsity.new 2 3)
+(2x1,0nz,[])
+\enddoctest
+\endlang
 //! [L_2nm]
 
 //! [L_cb]
@@ -8672,6 +9503,16 @@ println!("{:?}", (sp.row_with(1), sp.colind_with(1), sp.colind_with(4)));
 ca::catch(|| sp.row_with(4)).unwrap_err();
 println!("out of range");
 //> out of range
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> ((Sparsity.rowWith sp 1), (Sparsity.colindWith sp 1), (Sparsity.colindWith sp 4))
+(2,2,4)
+>>> Sparsity.rowWith sp 4
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_cb]
@@ -8812,6 +9653,24 @@ println!("out of range");
 //> out of range
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> (sub, mapping) <- return (Sparsity.sub sp [0, 2] [0, 3])
+>>> DM.newWith sub 1
+[[1, 1],
+[1, 00]]
+>>> mapping
+[0,1,3]
+>>> Sparsity.sub sp [(-1)] [0]
+(1x1,[1])
+>>> Sparsity.sub sp [0, 0] [0]
+(2x1,[0,0])
+>>> Sparsity.sub sp [3] [0]
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_ci]
 
 //! [L_cj]
@@ -8931,6 +9790,22 @@ println!("length mismatch");
 //> length mismatch
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> Sparsity.sub sp [0, 2, 9] (Sparsity.denseWith 3 1)
+(3x1,[0,1,3])
+>>> (sub, mapping) <- return (Sparsity.sub sp [0, 1, 2, 3] (Sparsity.denseWith 2 2))
+>>> DM.newWith sub 1
+[[1, 1],
+[00, 00]]
+>>> mapping
+[0,1]
+>>> Sparsity.sub sp [0, 2] (Sparsity.denseWith 3 1)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_cj]
 
 //! [L_ck]
@@ -8995,6 +9870,15 @@ let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
 let (spt, mapping) = sp.transpose();
 println!("{:?}", (spt, mapping));
 //> (4x3,4nz, [0, 3, 2, 1])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 4 [0, 2, 1, 0] [0, 0, 2, 3]
+>>> (spT, mapping) <- return (Sparsity.transpose sp)
+>>> (spT, mapping)
+(4x3,4nz,[0,3,2,1])
 \enddoctest
 \endlang
 //! [L_ck]
@@ -9177,6 +10061,15 @@ let sp = ca::Sparsity::triplet(3, 2, vec![0, 2], vec![0, 1]);
 let (dense, mapping) = sp.makeDense();
 println!("{:?}", (dense, mapping));
 //> (3x2, [0, 5])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let sp = Sparsity.triplet 3 2 [0, 2] [0, 1]
+>>> (dense, mapping) <- return (Sparsity.makeDense sp)
+>>> (dense, mapping)
+(3x2,[0,5])
 \enddoctest
 \endlang
 //! [L_cu]
@@ -9454,6 +10347,15 @@ println!("{:?}", (ca::Sparsity::new(1, 1).is_scalar_with(true), ca::Sparsity::de
 //> (false, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> ((Sparsity.isScalar (Sparsity.denseWith 1 1)), (Sparsity.isScalar (Sparsity.new 1 1)))
+(True,True)
+>>> ((Sparsity.isScalarWith (Sparsity.new 1 1) True), (Sparsity.isScalar (Sparsity.denseWith 2 1)))
+(False,False)
+\enddoctest
+\endlang
 //! [L_2o8]
 
 //! [L_24e]
@@ -9554,6 +10456,20 @@ println!("{}", ca::Sparsity::triplet(2, 3, vec![0], vec![2]).is_selection_with(t
 //> true
 println!("{}", ca::Sparsity::diag_with(3, 2).is_selection());
 //> false
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let s = Sparsity.triplet 2 3 [0, 1] [2, 0]
+>>> C.mtimes (DM.newWith s 1) (DM.new [10, 20, 30])
+[30, 10]
+>>> ((Sparsity.isSelection s), (Sparsity.isSelection (Sparsity.triplet 2 3 [0] [2])))
+(True,False)
+>>> Sparsity.isSelectionWith (Sparsity.triplet 2 3 [0] [2]) True
+True
+>>> Sparsity.isSelection (Sparsity.diagWith 3 2)
+False
 \enddoctest
 \endlang
 //! [L_24e]

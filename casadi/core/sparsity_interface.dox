@@ -513,6 +513,24 @@ println!("{:?}", ca::horzsplit(ca::MX::sym_mat("x", 2, 0)));
 //> []
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symMat "x" 1 3
+>>> C.horzsplit v1
+[x_0,x_1,x_2]
+>>> C.horzsplitWith (DM.new [[1, 2, 3, 4, 5]]) 2
+[[[1, 2]],[[3, 4]],5]
+>>> v2 <- MX.symMat "x" 2 4
+>>> C.horzsplitWith v2 2
+[horzsplit(x){0},horzsplit(x){1}]
+>>> C.horzsplitWith (Sparsity.diag 3) 2
+[3x2,2nz,3x1,1nz]
+>>> v3 <- MX.symMat "x" 2 0
+>>> C.horzsplit v3
+[]
+\enddoctest
+\endlang
 //! [L_3h]
 
 //! [L_277]
@@ -604,6 +622,17 @@ println!("{:?}", ca::horzsplit_n(ca::DM::new_with(2, 0), 3));
 let e = ca::catch(|| ca::horzsplit_n(ca::DM::new(vec![vec![1.0, 2.0, 3.0]]), 2)).unwrap_err();
 println!("{}", e.message.contains("must be a multiple of n"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.horzsplitN (DM.new [[1, 2, 3, 4]]) 2
+[[[1, 2]],[[3, 4]]]
+>>> C.horzsplitN (DM.newWith 2 0) 3
+[2x0,2x0,2x0]
+>>> C.horzsplitN (DM.new [[1, 2, 3]]) 2
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_277]
@@ -705,6 +734,19 @@ println!("{:?}", ca::vertsplit_with(ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4
 //> [[[1, 2]], [[3, 4]]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.symVec "x" 5
+>>> C.vertsplitWith x [0, 2, 5]
+[[x_0, x_1],[x_2, x_3, x_4]]
+>>> let parts = [(DM.onesWith 2 1), (DM.onesWith 3 1)]
+>>> C.vertsplitWith x (C.offset parts)
+[[x_0, x_1],[x_2, x_3, x_4]]
+>>> C.vertsplitWith (DM.new [[1, 2], [3, 4]]) [0, 1, 2]
+[[[1, 2]],[[3, 4]]]
+\enddoctest
+\endlang
 //! [L_3i]
 
 //! [L_3j]
@@ -778,6 +820,17 @@ println!("{:?}", ca::offset_with(vec![ca::DM::new_with(2, 3), ca::DM::new_with(2
 //> [0, 3, 7]
 println!("{:?}", ca::offset(Vec::<ca::DM>::new()));
 //> [0]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.offset [(DM.newWith 2 3), (DM.newWith 4 3)]
+[0,2,6]
+>>> C.offsetWith [(DM.newWith 2 3), (DM.newWith 2 4)] False
+[0,3,7]
+>>> C.offset ([] :: [DM])
+[0]
 \enddoctest
 \endlang
 //! [L_3j]
@@ -903,6 +956,25 @@ println!("{:?}", ca::vertsplit(ca::MX::sym_mat("x", 0, 2)));
 //> []
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symVec "a" 4
+>>> C.vertsplit v1
+[a_0,a_1,a_2,a_3]
+>>> v2 <- SX.symVec "a" 4
+>>> C.vertsplitWith v2 2
+[[a_0, a_1],[a_2, a_3]]
+>>> C.vertsplitWith (DM.new [0, 1, 2, 3, 4]) 2
+[[0, 1],[2, 3],4]
+>>> v3 <- MX.symVec "x" 4
+>>> C.vertsplitWith v3 2
+[vertsplit(x){0},vertsplit(x){1}]
+>>> v4 <- MX.symMat "x" 0 2
+>>> C.vertsplit v4
+[]
+\enddoctest
+\endlang
 //! [L_3k]
 
 //! [L_278]
@@ -976,6 +1048,15 @@ println!("{:?}", ca::vertsplit_n(ca::DM::new(vec![1.0, 2.0, 3.0, 4.0]), 2));
 let e = ca::catch(|| ca::vertsplit_n(ca::DM::new(vec![1.0, 2.0, 3.0]), 2)).unwrap_err();
 println!("{}", e.message.contains("must be a multiple of n"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.vertsplitN (DM.new [1, 2, 3, 4]) 2
+[[1, 2],[3, 4]]
+>>> C.vertsplitN (DM.new [1, 2, 3]) 2
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_278]
@@ -1072,6 +1153,21 @@ println!("{}", ca::blockcat(vec![vec![&a, &b], vec![&c, &d]]));
 //> horzcat(horzcat(a, b)', horzcat(c, d)')'
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.blockcat [[(DM.new 1), (DM.new [[2, 3]])], [(DM.new [4, 5]), (DM.eye 2)]]
+[[1, 2, 3],
+[4, 1, 00],
+[5, 00, 1]]
+>>> a <- MX.symMat "a" 2 2
+>>> b <- MX.symVec "b" 2
+>>> c <- MX.symMat "c" 1 2
+>>> d <- MX.sym "d"
+>>> C.blockcat [[a, b], [c, d]]
+horzcat(horzcat(a, b)', horzcat(c, d)')'
+\enddoctest
+\endlang
 //! [L_3l]
 
 //! [L_3m]
@@ -1131,6 +1227,14 @@ println!("{}", ca::blockcat_with(1.0, 2.0, 3.0, 4.0));
 //>
 //> [[1, 2],
 //>  [3, 4]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.blockcatWith (1 :: DM) (2 :: DM) (3 :: DM) (4 :: DM)
+[[1, 2],
+[3, 4]]
 \enddoctest
 \endlang
 //! [L_3m]
@@ -1213,6 +1317,16 @@ println!("{:?}", ca::blocksplit_with(&x, vec![0, 1, 3], vec![0, 2, 3]));
 //> [[[[1, 2]], 3], [
 //> [[4, 5],
 //>  [7, 8]], [6, 9]]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+>>> C.blocksplitWith x [0, 1, 3] [0, 2, 3]
+[[[[1, 2]],3],[
+[[4, 5],
+[7, 8]],[6, 9]]]
 \enddoctest
 \endlang
 //! [L_3n]
@@ -1323,6 +1437,20 @@ println!("{}", ca::blockcat(ca::blocksplit_with(&x, 2, 2)));
 //> [[1, 2, 3],
 //>  [4, 5, 6],
 //>  [7, 8, 9]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+>>> C.blocksplitWith x 2 2
+[[
+[[1, 2],
+[4, 5]],[3, 6]],[[[7, 8]],9]]
+>>> C.blockcat (C.blocksplitWith x 2 2)
+[[1, 2, 3],
+[4, 5, 6],
+[7, 8, 9]]
 \enddoctest
 \endlang
 //! [L_3o]
@@ -1502,6 +1630,14 @@ println!("{:?}", ca::diagsplit_with(&x, vec![0, 1, 2], vec![0, 2, 3]));
 //> [[[1, 2]], 6]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 0], [0, 0, 6]]
+>>> C.diagsplitWith x [0, 1, 2] [0, 2, 3]
+[[[1, 2]],6]
+\enddoctest
+\endlang
 //! [L_3q]
 
 //! [L_3r]
@@ -1598,6 +1734,18 @@ println!("{:?}", ca::diagsplit_2(&x, vec![0, 2, 3]));
 let e = ca::catch(|| ca::diagsplit_2(ca::DM::ones_with(2, 3), vec![0, 2])).unwrap_err();
 println!("{}", e.message.contains("must be square"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 0], [3, 4, 0], [0, 0, 5]]
+>>> C.diagsplit2 x [0, 2, 3]
+[
+[[1, 2],
+[3, 4]],5]
+>>> C.diagsplit2 (DM.onesWith 2 3) [0, 2]
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_3r]
@@ -1737,6 +1885,27 @@ println!("{}", e.message.contains("nonzeros outside the diagonal blocks"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.diagsplit (DM.new [[1, 0], [0, 4]])
+[1,4]
+>>> v1 <- SX.symMat "a" 2 2
+>>> v2 <- SX.symMat "b" 2 2
+>>> C.diagsplit2 (C.dcat [v1, v2]) 2
+[
+[[a_0, a_2],
+[a_1, a_3]],
+[[b_0, b_2],
+[b_1, b_3]]]
+>>> v3 <- MX.symSparsity "x" (Sparsity.diag 4)
+>>> C.diagsplit2 v3 2
+[diagsplit(x){0},diagsplit(x){1}]
+>>> v4 <- MX.symMat "x" 4 4
+>>> C.diagsplit2 v4 2
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_3s]
 
 //! [L_3t]
@@ -1789,6 +1958,13 @@ jshell> ca.diagsplit(ca.DM(new double[][]{{1, 2, 0, 0}, {0, 0, 7, 8}}), 1, 2)
 \doctest
 println!("{:?}", ca::diagsplit_with(ca::DM::new(vec![vec![1.0, 2.0, 0.0, 0.0], vec![0.0, 0.0, 7.0, 8.0]]), 1, 2));
 //> [[[1, 2]], [[7, 8]]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.diagsplitWith (DM.new [[1, 2, 0, 0], [0, 0, 7, 8]]) 1 2
+[[[1, 2]],[[7, 8]]]
 \enddoctest
 \endlang
 //! [L_3t]
@@ -2005,6 +2181,26 @@ println!("{}", e.message.contains("incompatible dimensions"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.mtimes a a
+[[7, 10],
+[15, 22]]
+>>> C.mtimes a (2 :: DM)
+[[2, 4],
+[6, 8]]
+>>> C.mtimes (Sparsity.diag 2) (Sparsity.denseWith 2 1)
+2x1
+>>> v1 <- MX.symMat "x" 2 3
+>>> v2 <- MX.symVec "y" 3
+>>> C.mtimes v1 v2
+mac(x,y,zeros(2x1))
+>>> C.mtimes a (DM.onesWith 3 1)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_3v]
 
 //! [L_3w]
@@ -2066,6 +2262,15 @@ println!("{}", ca::mtimes_list(vec![ca::DM::new(vec![vec![1.0, 2.0]]), ca::DM::n
 let e = ca::catch(|| ca::mtimes_list(Vec::<ca::DM>::new())).unwrap_err();
 println!("{}", e.message.contains("must not be empty"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.mtimesList [(DM.new [[1, 2]]), (DM.new [[1, 0], [0, 2]]), (DM.new [1, 1])]
+5
+>>> C.mtimesList ([] :: [DM])
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_3w]
@@ -2173,6 +2378,23 @@ println!("{}", ca::mac(&a, &a, ca::DM::ones_with(2, 2)));
 //>  [16, 23]]
 println!("{}", ca::mac(ca::MX::sym_mat("x", 2, 3), ca::MX::sym_mat("y", 3, 2), ca::MX::sym_sparsity("z", ca::Sparsity::diag(2))));
 //> mac(x,y,z)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let a = DM.new [[1, 2], [3, 4]]
+>>> C.mac a a (DM.eye 2)
+[[8, 00],
+[00, 23]]
+>>> C.mac a a (DM.onesWith 2 2)
+[[8, 11],
+[16, 23]]
+>>> v1 <- MX.symMat "x" 2 3
+>>> v2 <- MX.symMat "y" 3 2
+>>> v3 <- MX.symSparsity "z" (Sparsity.diag 2)
+>>> C.mac v1 v2 v3
+mac(x,y,z)
 \enddoctest
 \endlang
 //! [L_3x]
@@ -2333,6 +2555,18 @@ println!("{}", ca::vec(ca::MX::sym_mat("x", 1, 3)));
 //> x'
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.vec (DM.new [[1, 2], [3, 4]])
+[1, 3, 2, 4]
+>>> C.vec (DM.eye 2)
+[1, 00, 00, 1]
+>>> v1 <- MX.symMat "x" 1 3
+>>> C.vec v1
+x'
+\enddoctest
+\endlang
 //! [L_3z]
 
 //! [L_40]
@@ -2471,6 +2705,25 @@ println!("{}", e.message.contains("number of elements must remain the same"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 3], [4, 5, 6]]
+>>> C.reshape x 3 2
+[[1, 5],
+[4, 3],
+[2, 6]]
+>>> C.reshape x (-1) 1
+[1, 4, 2, 5, 3, 6]
+>>> C.reshape (DM.eye 2) 1 4
+[[1, 00, 00, 1]]
+>>> v1 <- MX.symMat "x" 2 3
+>>> C.reshape v1 3 2
+reshape(x)
+>>> C.reshape x 4 2
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_40]
 
 //! [L_41]
@@ -2605,6 +2858,17 @@ println!("{}", e.message.contains("Reshape mismatch"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symMat "x" 2 2
+>>> C.reshapeSparsity v1 (Sparsity.denseWith 4 1)
+[x_0, x_1, x_2, x_3]
+>>> v2 <- MX.symSparsity "x" (Sparsity.diag 2)
+>>> C.reshapeSparsity v2 (Sparsity.denseWith 4 1)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_42]
 
 //! [L_24z]
@@ -2706,6 +2970,21 @@ println!("{}", e.message.contains("Mismatching nonzero count"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.sparsityCast (DM.new [[1, 2], [3, 4]]) (Sparsity.denseWith 1 4)
+[[1, 3, 2, 4]]
+>>> C.sparsityCast (DM.eye 3) (Sparsity.denseWith 3 1)
+[1, 1, 1]
+>>> v1 <- MX.symSparsity "x" (Sparsity.diag 3)
+>>> C.sparsityCast v1 (Sparsity.denseWith 3 1)
+nonzeros(x)
+>>> v2 <- MX.symMat "x" 2 2
+>>> C.sparsityCast v2 (Sparsity.denseWith 3 1)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_24z]
 
 //! [L_43]
@@ -2799,6 +3078,19 @@ println!("{}", ca::sprank(ca::DM::new_with(2, 3)));
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.sprank (Sparsity.diag 3)
+3
+>>> C.sprank (Sparsity.triplet 3 3 [0, 1, 2] [0, 0, 0])
+1
+>>> C.sprank (DM.new [[1, 2], [2, 4]])
+2
+>>> C.sprank (DM.newWith 2 3)
+0
+\enddoctest
+\endlang
 //! [L_43]
 
 //! [L_44]
@@ -2883,6 +3175,17 @@ println!("{}", ca::norm_0_mul(ca::Sparsity::diag(3), ca::Sparsity::diag(3)));
 let e = ca::catch(|| ca::norm_0_mul(ca::DM::ones_with(2, 3), ca::DM::ones_with(2, 3))).unwrap_err();
 println!("{}", e.message.contains("Dimension error"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.norm0Mul (DM.eye 3) (DM.onesWith 3 2)
+6
+>>> C.norm0Mul (Sparsity.diag 3) (Sparsity.diag 3)
+3
+>>> C.norm0Mul (DM.onesWith 2 3) (DM.onesWith 2 3)
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_44]
@@ -2991,6 +3294,21 @@ println!("{}", ca::triu(ca::MX::sym_mat("x", 2, 2)));
 //> project(x)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 3], [4, 5, 6]]
+>>> C.triu x
+[[1, 2, 3],
+[00, 5, 6]]
+>>> C.triuWith x False
+[[00, 2, 3],
+[00, 00, 6]]
+>>> v1 <- MX.symMat "x" 2 2
+>>> C.triu v1
+project(x)
+\enddoctest
+\endlang
 //! [L_45]
 
 //! [L_46]
@@ -3081,6 +3399,18 @@ println!("{}", ca::tril_with(&x, false));
 //>
 //> [[00, 00, 00],
 //>  [4, 00, 00]]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let x = DM.new [[1, 2, 3], [4, 5, 6]]
+>>> C.tril x
+[[1, 00, 00],
+[4, 5, 00]]
+>>> C.trilWith x False
+[[00, 00, 00],
+[4, 00, 00]]
 \enddoctest
 \endlang
 //! [L_46]
@@ -3194,6 +3524,23 @@ println!("{}", ca::kron(ca::DM::eye(2), ca::DM::new(vec![vec![1.0, 2.0], vec![3.
 //>  [00, 00, 3, 4]]
 println!("{:?}", ca::kron(ca::MX::sym_mat("a", 2, 2), ca::MX::sym_mat("b", 1, 2)).size());
 //> (2, 4)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.kron (DM.new [[1, 2]]) (DM.new [[1], [10]])
+[[1, 2],
+[10, 20]]
+>>> C.kron (DM.eye 2) (DM.new [[1, 2], [3, 4]])
+[[1, 2, 00, 00],
+[3, 4, 00, 00],
+[00, 00, 1, 2],
+[00, 00, 3, 4]]
+>>> v1 <- MX.symMat "a" 2 2
+>>> v2 <- MX.symMat "b" 1 2
+>>> MX.size (C.kron v1 v2)
+(2,4)
 \enddoctest
 \endlang
 //! [L_47]
@@ -3321,6 +3668,25 @@ println!("{}", ca::repmat_with(ca::MX::sym_vec("x", 2), 3, 1));
 //> vertcat(x, x, x)
 println!("{:?}", ca::repmat_with(ca::DM::ones_with(2, 3), 0, 2).size());
 //> (0, 6)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.repmatWith (DM.new [[1, 2]]) 2 2
+[[1, 2, 1, 2],
+[1, 2, 1, 2]]
+>>> C.repmatWith (DM.eye 2) 1 2
+[[1, 00, 1, 00],
+[00, 1, 00, 1]]
+>>> v1 <- MX.symVec "x" 2
+>>> C.repmatWith v1 1 3
+repmat(x, 3)
+>>> v2 <- MX.symVec "x" 2
+>>> C.repmatWith v2 3 1
+vertcat(x, x, x)
+>>> DM.size (C.repmatWith (DM.onesWith 2 3) 0 2)
+(0,6)
 \enddoctest
 \endlang
 //! [L_48]
@@ -3469,6 +3835,21 @@ println!("{}", ca::sum1(ca::DM::new_with(0, 3)));
 //> [[00, 00, 00]]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> C.sum1 (DM.new [[1, 2, 3], [4, 5, 6]])
+[[5, 7, 9]]
+>>> v1 <- SX.symMat "x" 2 2
+>>> C.sum1 v1
+[[(x_0+x_1), (x_2+x_3)]]
+>>> v2 <- MX.symMat "x" 2 3
+>>> C.sum1 v2
+mac(ones(1x2),x,zeros(1x3))
+>>> C.sum1 (DM.newWith 0 3)
+[[00, 00, 00]]
+\enddoctest
+\endlang
 //! [L_4p]
 
 //! [L_4q]
@@ -3548,6 +3929,18 @@ println!("{}", ca::sum2(ca::SX::sym_mat("x", 2, 2)));
 //> [(x_0+x_2), (x_1+x_3)]
 println!("{}", ca::sum2(ca::DM::new_with(3, 3)));
 //> [00, 00, 00]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.sum2 (DM.new [[1, 2, 3], [4, 5, 6]])
+[6, 15]
+>>> v1 <- SX.symMat "x" 2 2
+>>> C.sum2 v1
+[(x_0+x_2), (x_1+x_3)]
+>>> C.sum2 (DM.newWith 3 3)
+[00, 00, 00]
 \enddoctest
 \endlang
 //! [L_4q]
@@ -3651,6 +4044,20 @@ println!("{}", ca::sum(ca::SX::sym_vec("x", 3)));
 //> ((x_0+x_1)+x_2)
 println!("{}", ca::sum(ca::DM::new_with(3, 0)));
 //> 00
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> C.sum (DM.new [[1, 2, 3], [4, 5, 6]])
+21
+>>> C.sumAxis (DM.new [[1, 2, 3], [4, 5, 6]]) 0
+[[5, 7, 9]]
+>>> v1 <- SX.symVec "x" 3
+>>> C.sum v1
+((x_0+x_1)+x_2)
+>>> C.sum (DM.newWith 3 0)
+00
 \enddoctest
 \endlang
 //! [L_2d6]

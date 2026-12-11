@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run the \\doctest blocks of CasADi C++ headers directly, without regenerating doc.i.
 
-Usage: python docs/api/extra/doctest_headers.py [--verbose] [--lang python|matlab|julia|javascript|java|csharp|rust|all] [header.hpp ...]
+Usage: python docs/api/extra/doctest_headers.py [--verbose] [--lang python|matlab|julia|javascript|java|csharp|rust|haskell|all] [header.hpp ...]
 With no headers all headers under casadi/ are scanned. Default language: python.
 Block syntax in a header comment:
   \\lang{julia}          everything up to \\endlang (prose, lists, examples) is for this language only
@@ -25,6 +25,13 @@ Block syntax in a header comment:
                         fails alone. CASADI_RUST_PATH is a build dir with -DWITH_RUST=ON or an unpacked
                         casadi-<os>-rust.zip, as for test/rust/check.sh (default build); CARGO_TARGET_DIR
                         overrides the cargo target directory
+                        haskell: GHCi format (>>> lines, "... " continuations, expected output: what GHCi
+                        prints, Show for values, "*** Exception: Kind: message" for errors), run in one GHCi
+                        session with Casadi as C, Casadi.<Class> as <Class>, Casadi.<Class>.Impl as
+                        <Class>Impl, Data.Map.Strict as Map and the operators imported. CASADI_HASKELL_PATH
+                        is a build dir with -DWITH_HASKELL=ON or an unpacked casadi-<os>-haskell.zip, as for
+                        test/haskell/check.sh (default build); CASADI_HASKELL_OBJ holds the module objects
+                        (default: a scratch directory)
   \\enddoctest
   \\endlang
 A \\snippetdoc foo.dox xyz line stands for block xyz of the .dox next to the header, between two
@@ -78,7 +85,7 @@ def parse(path):
             if block is not None:
                 raise ValueError("%s: nested %s" % (where, t))
             block = (t[1:], i, [], src)
-            indent = line[:line.index(t)]  # julia continuation lines and rust code keep their indentation
+            indent = line[:line.index(t)]  # julia continuation lines, rust and haskell code keep their indentation
         elif block is not None and t == "\\end" + block[0]:
             text = "\n".join(block[2]) + "\n"
             group["parts"].append(("doctest", block[1], text, block[3]) if block[0] == "doctest" else ("verbatim", text))
@@ -86,7 +93,7 @@ def parse(path):
         elif "\\lang" in s or "\\endlang" in s or "\\doctest" in s:
             raise ValueError("%s: malformed line: %r" % (where, line))
         elif block is not None:
-            block[2].append(line[len(indent):] if group["lang"] in ("julia", "rust") and line.startswith(indent) else s)
+            block[2].append(line[len(indent):] if group["lang"] in ("julia", "rust", "haskell") and line.startswith(indent) else s)
         elif group is not None:
             if group["parts"] and group["parts"][-1][0] == "text":
                 group["parts"][-1][1].append(t)
@@ -521,6 +528,83 @@ def run_rust(blocks, verbose):
     return failed == 0
 
 
+def haskell_examples(text):
+    """(source, expected output) pairs of a block in GHCi doctest format: >>> lines, ... continuations"""
+    ex, src, want = [], None, []
+    for line in text.rstrip("\n").split("\n"):
+        if line.startswith(">>> "):
+            if src is not None:
+                ex.append((src, "\n".join(want)))
+            src, want = line[4:], []
+        elif line.startswith("... ") and src is not None and not want:
+            src += "\n" + line[4:]
+        elif src is not None:
+            want.append(line)
+    if src is not None:
+        ex.append((src, "\n".join(want)))
+    return ex
+
+
+def haskell_paths():
+    """(module sources, wrapper library) of CASADI_HASKELL_PATH: a build dir or an unpacked zip"""
+    path = os.path.abspath(os.environ.get("CASADI_HASKELL_PATH", os.path.join(ROOT, "build")))
+    lib = "libcasadi_haskell_wrap." + ("dylib" if sys.platform == "darwin" else "so")
+    if os.path.isdir(os.path.join(path, "haskell", "src")):
+        return os.path.join(path, "haskell", "src"), os.path.join(path, lib), {}
+    gen = os.path.join(path, "swig", "haskell")
+    return os.path.join(gen, "gen"), os.path.join(gen, lib), {"CASADI_PLUGIN_SEARCH_PATH": os.path.join(path, "lib")}
+
+
+def run_haskell(blocks, verbose):
+    """Run all blocks in one GHCi session over the generated modules, each class module imported
+    qualified under its own name, the top module as C"""
+    gen, lib, extra = haskell_paths()
+    obj = os.environ.get("CASADI_HASKELL_OBJ") or tempfile.mkdtemp()
+    mods = sorted(f[:-3] for f in os.listdir(os.path.join(gen, "Casadi")) if f.endswith(".hs") and f != "Internal.hs")
+    impls = sorted(d for d in os.listdir(os.path.join(gen, "Casadi")) if os.path.isfile(os.path.join(gen, "Casadi", d, "Impl.hs")))
+    lines = [":set -XFlexibleContexts", ":load Casadi " + " ".join("Casadi." + m for m in mods) + "".join(" Casadi.%s.Impl" % d for d in impls),
+             ":module Prelude", "import qualified Casadi as C", "import qualified Data.Map.Strict as Map",
+             "import Casadi ((!), (!.), (.<=), (.>=), (.<), (.>), (.==), (./=), (*^), (^*), DM, SX, MX, Sparsity, Function)"]
+    lines += ["import qualified Casadi.%s as %s" % (m, m) for m in mods]
+    lines += ["import qualified Casadi.%s.Impl as %sImpl" % (d, d) for d in impls]
+    examples = [(name, haskell_examples(text)) for name, text in blocks]
+    for b, (name, ex) in enumerate(examples):
+        for e, (src, _) in enumerate(ex):
+            lines.append('putStrLn "@@doctest %d %d@@"' % (b, e))
+            lines += [":{"] + src.split("\n") + [":}"] if "\n" in src else [src]
+    lines.append('putStrLn "@@doctest end@@"')
+    tmp = tempfile.mkdtemp()
+    with open(os.path.join(tmp, "doctest.ghci"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    env = dict(os.environ, CASADI_HASKELL_LIB=lib, **extra)
+    with open(os.path.join(tmp, "doctest.ghci")) as script:
+        p = subprocess.run([os.environ.get("GHC", "ghc"), "--interactive", "-v0", "-ignore-dot-ghci", "-i" + gen,
+                            "-hidir", obj, "-odir", obj], stdin=script,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env, cwd=tmp)
+    pieces = re.split(r"@@doctest (\d+ \d+|end)@@\n?", p.stdout)
+    gots, preamble = {}, pieces[0]
+    for k in range(1, len(pieces) - 1, 2):
+        if pieces[k] != "end":
+            gots[tuple(int(x) for x in pieces[k].split())] = pieces[k + 1]
+    if preamble.strip():
+        print("haskell: GHCi preamble output:\n" + preamble)
+    checker = Checker()
+    flags = doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE
+    failed, attempted = 0, 0
+    for b, (name, ex) in enumerate(examples):
+        for e, (src, want) in enumerate(ex):
+            attempted += 1
+            got = gots.get((b, e), "<no output: GHCi stopped>").rstrip("\n")
+            if not checker.check_output(want + "\n", got + "\n", flags):
+                failed += 1
+                print("%s\nFailed example:\n    %s\nExpected:\n    %s\nGot:\n    %s\n" % (
+                    name, src.replace("\n", "\n    "), want.replace("\n", "\n    "), got.replace("\n", "\n    ")))
+            elif verbose:
+                print("%s: ok: %s" % (name, src.split("\n")[0]))
+    print("haskell: %d blocks, %d examples, %d failures" % (len(blocks), attempted, failed))
+    return failed == 0
+
+
 def run(paths, langs, verbose=False):
     by_lang = {}
     for path in paths:
@@ -542,6 +626,8 @@ def run(paths, langs, verbose=False):
             ok &= run_csharp(by_lang[lang], verbose)
         elif lang == "rust":
             ok &= run_rust(by_lang[lang], verbose)
+        elif lang == "haskell":
+            ok &= run_haskell(by_lang[lang], verbose)
         elif lang == "matlab":
             files = sorted({name.rsplit(":", 1)[0] for name, _ in by_lang[lang]})
             ok &= run_matlab([f if os.path.isabs(f) else os.path.join(ROOT, f) for f in files], verbose)

@@ -118,6 +118,23 @@ println!("{:?}", rs);
 //> (f(z, [3, 4]){0}, f(z, [3, 4]){1})
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.symVec "y" 2
+>>> let f = Function.named "f" [x, y] [(x * y), (C.sin x)] ["x", "y"] ["r", "s"]
+>>> f
+f:(x,y[2])->(r[2],s) SXFunction
+>>> C.apply f [2, DM.new [3, 4]]
+[[6, 8],0.909297]
+>>> C.orThrow (Function.call f (Map.fromList [("x", (2 :: DM)), ("y", DM.new [3, 4])]))
+fromList [("r",[6, 8]),("s",0.909297)]
+>>> z <- MX.sym "z"
+>>> C.apply f [z, MX.new [3, 4]]
+[f(z, [3, 4]){0},f(z, [3, 4]){1}]
+\enddoctest
+\endlang
 //! [L_1uw]
 
 //! [L_1ux]
@@ -167,6 +184,13 @@ jshell> Function.type_name()
 \doctest
 println!("{}", ca::Function::type_name());
 //> Function
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> Function.typeName
+"Function"
 \enddoctest
 \endlang
 //! [L_1ux]
@@ -227,6 +251,14 @@ jshell> f.name()
 let f = ca::Function::default();
 println!("{:?}", (f.is_null(), f.name()));
 //> (true, "null")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let f = Function.def
+>>> ((Function.isNull f), (Function.name f))
+(True,"null")
 \enddoctest
 \endlang
 //! [L_1uy]
@@ -528,6 +560,23 @@ println!("{}", g.class_name());
 //> SXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> a <- MX.symMat "A" 2 2
+>>> let f = Function.named "f" [a, x] [(C.mtimes a x), (C.norm2 x)] ["A", "x"] ["Ax", "nrm"]
+>>> f
+f:(A[2x2],x[2])->(Ax[2],nrm) MXFunction
+>>> ((Function.className f), (Function.nInstructions f))
+("MXFunction",7)
+>>> Function.expand f
+f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction
+>>> let g = Function.newWith "g" [x] [x] (Map.fromList [("post_expand", C.toValue True)])
+>>> Function.className g
+"SXFunction"
+\enddoctest
+\endlang
 //! [L_1v1]
 
 //! [L_1v5]
@@ -701,6 +750,28 @@ println!("{}", e.message.contains("eval_sx not defined"));
 //> true
 println!("{}", ca::Function::new("h", vec![&a, &x], vec![ca::solve_with(&a, &x, "symbolicqr", None)]).expand().class_name());
 //> SXFunction
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.symVec "x" 2
+>>> let f = Function.named "f" [x] [(C.mtimes (C.transpose x) x), (2 * x)] ["x"] ["q", "y"]
+>>> (f, (Function.nInstructions f))
+(f:(x[2])->(q,y[2]) MXFunction,7)
+>>> let g = Function.expand f
+>>> (g, (Function.nInstructions g))
+(f:(x[2])->(q,y[2]) SXFunction,10)
+>>> ((C.apply f [DM.new [1, 2]]), (C.apply g [DM.new [1, 2]]))
+([5,[2, 4]],[5,[2, 4]])
+>>> Function.expandWith f "f_sx" (Map.fromList [("live_variables", C.toValue False)])
+f_sx:(x[2])->(q,y[2]) SXFunction
+>>> a <- MX.symMat "A" 2 2
+>>> let h = Function.new "h" [a, x] [(C.solve a x)]
+>>> Function.expand h
+*** Exception: RuntimeError: ...
+>>> Function.className (Function.expand (Function.new "h" [a, x] [(C.solveWith a x "symbolicqr" Map.empty)]))
+"SXFunction"
 \enddoctest
 \endlang
 //! [L_1v5]
@@ -929,6 +1000,18 @@ println!("{}", ca::Function::new("g", Vec::<ca::DM>::new(), vec![ca::DM::new(1.0
 //> 0
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let f = Function.new "f" [x, y] [(x + y), (x - y), (x * y)]
+>>> ((Function.nIn f), (Function.nOut f))
+(2,3)
+>>> Function.nIn (Function.new "g" ([] :: [DM]) [DM.new 1])
+0
+\enddoctest
+\endlang
 //! [L_1v8]
 
 //! [L_1v9]
@@ -985,6 +1068,14 @@ jshell> ca.Function("f", List.of(x), List.of(x, x.times(2))).n_out()
 let x = ca::SX::sym("x");
 println!("{}", ca::Function::new("f", vec![&x], vec![x.clone(), 2.0 * &x]).n_out());
 //> 2
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> Function.nOut (Function.new "f" [x] [x, (2 * x)])
+2
 \enddoctest
 \endlang
 //! [L_1v9]
@@ -1087,6 +1178,20 @@ println!("{}", e.message.contains("Available names are: [A, b]"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symMat "A" 2 3
+>>> v2 <- SX.symVec "b" 2
+>>> let f = Function.named "f" [v1, v2] [(SX.new 0)] ["A", "b"] ["c"]
+>>> ((Function.sizeIn f 0), (Function.size1In f "A"), (Function.size2In f "A"))
+((2,3),2,3)
+>>> Function.sizeIn f "b"
+(2,1)
+>>> Function.sizeIn f "nope"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1va]
 
 //! [L_1vb]
@@ -1159,6 +1264,15 @@ let x = ca::SX::sym_vec("x", 3);
 let f = ca::Function::new("f", vec![&x], vec![x.T(), ca::SX::new_with(2, 2)]);
 println!("{:?}", (f.size_out(0), f.size_out("o1"), f.size1_out(0), f.size2_out(1)));
 //> ((1, 3), (2, 2), 1, 2)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.symVec "x" 3
+>>> let f = Function.new "f" [x] [(C.transpose x), (SX.newWith 2 2)]
+>>> ((Function.sizeOut f 0), (Function.sizeOut f "o1"), (Function.size1Out f 0), (Function.size2Out f 1))
+((1,3),(2,2),1,2)
 \enddoctest
 \endlang
 //! [L_1vb]
@@ -1242,6 +1356,20 @@ println!("{:?}", (f.numel_in_with(0), f.numel_in_with(1), f.numel_in()));
 //> (2, 9, 11)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symVec "x" 2
+>>> v2 <- SX.symSparsity "D" (Sparsity.diag 3)
+>>> v3 <- SX.symVec "x" 2
+>>> v4 <- SX.symSparsity "D" (Sparsity.diag 3)
+>>> let f = Function.new "f" [v3, v4] [(SX.new 1)]
+>>> ((Function.nnzInWith f 0), (Function.nnzInWith f 1), (Function.nnzIn f))
+(2,3,5)
+>>> ((Function.numelInWith f 0), (Function.numelInWith f 1), (Function.numelIn f))
+(2,9,11)
+\enddoctest
+\endlang
 //! [L_1vc]
 
 //! [L_1vd]
@@ -1313,6 +1441,15 @@ println!("{:?}", (f.nnz_out_with(0), f.nnz_out_with(1), f.nnz_out_with(2), f.nnz
 //> (2, 2, 0, 4)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.symVec "x" 2
+>>> let f = Function.new "f" [x] [x, (C.diag x), (SX.newWith 1 1)]
+>>> ((Function.nnzOutWith f 0), (Function.nnzOutWith f 1), (Function.nnzOutWith f 2), (Function.nnzOut f))
+(2,2,0,4)
+\enddoctest
+\endlang
 //! [L_1vd]
 
 //! [L_1ve]
@@ -1373,6 +1510,16 @@ jshell> f.numel_in("i0")
 let f = ca::Function::new("f", vec![ca::SX::sym_sparsity("D", ca::Sparsity::diag(3))], vec![ca::SX::new(1.0)]);
 println!("{:?}", (f.numel_in_with(0), f.nnz_in_with(0), f.numel_in_with("i0")));
 //> (9, 3, 9)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symSparsity "D" (Sparsity.diag 3)
+>>> v2 <- SX.symSparsity "D" (Sparsity.diag 3)
+>>> let f = Function.new "f" [v2] [(SX.new 1)]
+>>> ((Function.numelInWith f 0), (Function.nnzInWith f 0), (Function.numelInWith f "i0"))
+(9,3,9)
 \enddoctest
 \endlang
 //! [L_1ve]
@@ -1442,6 +1589,15 @@ let x = ca::SX::sym_vec("x", 2);
 let f = ca::Function::new("f", vec![&x], vec![ca::SX::new_with(2, 2), x.clone()]);
 println!("{:?}", (f.numel_out_with(0), f.numel_out_with(1), f.numel_out()));
 //> (4, 2, 6)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.symVec "x" 2
+>>> let f = Function.new "f" [x] [(SX.newWith 2 2), x]
+>>> ((Function.numelOutWith f 0), (Function.numelOutWith f 1), (Function.numelOut f))
+(4,2,6)
 \enddoctest
 \endlang
 //! [L_1vf]
@@ -1534,6 +1690,18 @@ println!("{:?}", (f.name_in(), f.name_in_at(1), f.name_out()));
 //> (["x", "y"], "y", ["r"])
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> Function.nameIn (Function.new "f" [x, y] [(x + y)])
+["i0","i1"]
+>>> let f = Function.named "f" [x, y] [(x + y)] ["x", "y"] ["r"]
+>>> ((Function.nameIn f), (Function.nameInAt f 1), (Function.nameOut f))
+(["x","y"],"y",["r"])
+\enddoctest
+\endlang
 //! [L_1vg]
 
 //! [L_1vh]
@@ -1593,6 +1761,14 @@ jshell> ca.Function("f", List.of(x), List.of(x, x.times(2))).name_out()
 let x = ca::SX::sym("x");
 println!("{:?}", ca::Function::new("f", vec![&x], vec![x.clone(), 2.0 * &x]).name_out());
 //> ["o0", "o1"]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> Function.nameOut (Function.new "f" [x] [x, (2 * x)])
+["o0","o1"]
 \enddoctest
 \endlang
 //! [L_1vh]
@@ -1679,6 +1855,18 @@ println!("{}", e.message.contains("could not find entry \"z\". Available names a
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "y"
+>>> let f = Function.named "f" [v1, v2] [(SX.new 0)] ["x", "y"] ["r"]
+>>> ((Function.indexIn f "y"), (Function.indexOut f "r"))
+(1,0)
+>>> Function.indexIn f "z"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1vk]
 
 //! [L_2c9]
@@ -1741,6 +1929,15 @@ false
 let f = ca::Function::named("f", vec![ca::SX::sym("x")], vec![ca::SX::new(0.0)], vec!["x"], vec!["r"]);
 println!("{:?}", (f.has_in("x"), f.has_in("r"), f.has_out("r"), f.has_out("x")));
 //> (true, false, true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> let f = Function.named "f" [v1] [(SX.new 0)] ["x"] ["r"]
+>>> ((Function.hasIn f "x"), (Function.hasIn f "r"), (Function.hasOut f "r"), (Function.hasOut f "x"))
+(True,False,True,False)
 \enddoctest
 \endlang
 //! [L_2c9]
@@ -1904,6 +2101,16 @@ println!("{:?}", (f.max_in(0), f.min_in(0)));
 //> (inf, -inf)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> ((Function.maxIn f 0), (Function.minIn f 0))
+(Infinity,-Infinity)
+\enddoctest
+\endlang
 //! [L_1vn]
 
 //! [L_1vp]
@@ -1970,6 +2177,15 @@ let x = ca::SX::sym_vec("x", 2);
 let f = ca::Function::new("f", vec![&x], vec![ca::vcat(vec![x.clone(), ca::SX::new(1.0)])]);
 println!("{:?}", (f.nominal_in(0), f.nominal_out(0)));
 //> ([1.0, 1.0], [1.0, 1.0, 1.0])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.symVec "x" 2
+>>> let f = Function.new "f" [x] [(C.vcat [x, 1])]
+>>> ((Function.nominalIn f 0), (Function.nominalOut f 0))
+([1.0,1.0],[1.0,1.0,1.0])
 \enddoctest
 \endlang
 //! [L_1vp]
@@ -2057,6 +2273,19 @@ println!("{}", f.sparsity_in("D").is_diag());
 //> true
 println!("{}", f.sparsity_out(0));
 //> 1x1
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symSparsity "D" (Sparsity.diag 2)
+>>> let f = Function.named "f" [v1] [(SX.new 0)] ["D"] ["r"]
+>>> Function.sparsityIn f 0
+2x2,2nz
+>>> Sparsity.isDiag (Function.sparsityIn f "D")
+True
+>>> Function.sparsityOut f 0
+1x1
 \enddoctest
 \endlang
 //! [L_1vr]
@@ -2160,6 +2389,20 @@ println!("{}", f.jacobian());
 //> jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> n <- SX.sym "n"
+>>> let f = Function.namedWith "f" [x, n] [(x * n)] ["x", "n"] ["r"] (Map.fromList [("is_diff_in", C.toValue [True, False])])
+>>> f
+f:(x,#n)->(r) SXFunction
+>>> ((Function.isDiffIn f), (Function.isDiffInWith f 1), (Function.isDiffOut f))
+([True,False],False,[True])
+>>> Function.jacobian f
+jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction
+\enddoctest
+\endlang
 //! [L_1vt]
 
 //! [L_1vu]
@@ -2261,6 +2504,18 @@ println!("{}", e.message.contains("'oracle' not defined for SXFunction"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let opts = Map.fromList [("qpsol", C.toValue "qrqp"), ("print_header", C.toValue False), ("print_iteration", C.toValue False), ("print_time", C.toValue False), ("qpsol_options", C.toValue (Map.fromList [("print_header", C.toValue False)]))]
+>>> let s = C.nlpsolWith "S" "sqpmethod" (Map.fromList [("x", x), ("f", (C.power x (2 :: SX)))]) opts
+>>> Function.oracle s
+nlp:(x,p[])->(f,g[0]) SXFunction
+>>> Function.oracle (Function.oracle s)
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1vu]
 
 //! [L_1vv]
@@ -2353,6 +2608,18 @@ println!("{}", f.wrap_with("g").name());
 //> g
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.named "f" [x] [(C.sin x)] ["x"] ["y"]
+>>> let w = Function.wrap f
+>>> (w, (Function.nInstructions w), (Function.getFunction w))
+(wrap_f:(x)->(y) MXFunction,3,["f"])
+>>> Function.name (Function.wrapWith f "g")
+"g"
+\enddoctest
+\endlang
 //! [L_1vv]
 
 //! [L_1vw]
@@ -2436,6 +2703,17 @@ println!("{:?}", (f.wrap_as_needed_with("f", dict!{}).class_name(), f.wrap_as_ne
 //> ("SXFunction", "MXFunction")
 println!("{}", f.wrap_as_needed_with("g", dict!{"ad_weight" => 1}).name());
 //> g
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.new "f" [x] [(C.sin x)]
+>>> ((Function.className (Function.wrapAsNeededWith f "f" (Map.fromList []))), (Function.className (Function.wrapAsNeeded f (Map.fromList []))))
+("SXFunction","MXFunction")
+>>> Function.name (Function.wrapAsNeededWith f "g" (Map.fromList [("ad_weight", C.toValue 1)]))
+"g"
 \enddoctest
 \endlang
 //! [L_1vw]
@@ -2641,6 +2919,20 @@ f.print_dimensions();
 //> Output 0 ("r"): 1x3
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symVec "x" 2
+>>> v2 <- SX.sym "p"
+>>> let f = Function.named "f" [v1, v2] [(SX.newWith 1 3)] ["x", "p"] ["r"]
+>>> Function.printDimensions f
+Number of inputs: 2
+Input 0 ("x"): 2x1
+Input 1 ("p"): 1x1
+Number of outputs: 1
+Output 0 ("r"): 1x3
+\enddoctest
+\endlang
 //! [L_1vy]
 
 //! [L_1w0]
@@ -2697,6 +2989,16 @@ jshell> f.print_option("verbose")
 let f = ca::Function::new("f", vec![ca::SX::sym("x")], vec![ca::SX::new(0.0)]);
 f.print_option("verbose");
 //> > "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> Function.printOption f "verbose"
+> "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
 \enddoctest
 \endlang
 //! [L_1w0]
@@ -2757,6 +3059,16 @@ false
 let f = ca::Function::new("f", vec![ca::SX::sym("x")], vec![ca::SX::new(0.0)]);
 println!("{:?}", (f.has_option("live_variables"), f.has_option("ipopt")));
 //> (true, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> ((Function.hasOption f "live_variables"), (Function.hasOption f "ipopt"))
+(True,False)
 \enddoctest
 \endlang
 //! [L_1w1]
@@ -2891,6 +3203,16 @@ println!("{}", f.uses_output());
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> Function.usesOutput f
+False
+\enddoctest
+\endlang
 //! [L_1w3]
 
 //! [L_1w6]
@@ -3019,6 +3341,23 @@ println!("{:?}", r);
 //>  [00, 1]], 0.540302, [[00, 00]])
 println!("{:?}", f.jacobian().name_out());
 //> ["jac_r_x", "jac_r_y", "jac_s_x", "jac_s_y"]
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.symVec "y" 2
+>>> let f = Function.named "f" [x, y] [(x * y), (C.sin x)] ["x", "y"] ["r", "s"]
+>>> let j = Function.jacobian f
+>>> print j
+jac_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz])->(jac_r_x[2],jac_r_y[2x2,2nz],jac_s_x,jac_s_y[1x2,0nz]) SXFunction
+>>> C.apply j [1, DM.new [2, 3], 0, 0]
+[[2, 3],
+[[1, 00],
+[00, 1]],0.540302,[[00, 00]]]
+>>> Function.nameOut (Function.jacobian f)
+["jac_r_x","jac_r_y","jac_s_x","jac_s_y"]
 \enddoctest
 \endlang
 //! [L_1w6]
@@ -3475,6 +3814,19 @@ println!("{}", f.slice("h", vec![0], vec![2]));
 //> h:(x)->(c) SXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.sym "y"
+>>> let f = Function.named "f" [x, y] [(x + y), (x - y), (2 * x)] ["x", "y"] ["a", "b", "c"]
+>>> let g = Function.slice f "g" [1, 0] [2, 0]
+>>> (g, (C.apply g [1, 2 :: DM]))
+(g:(y,x)->(c,a) SXFunction,[4,3])
+>>> Function.slice f "h" [0] [2]
+h:(x)->(c) SXFunction
+\enddoctest
+\endlang
 //! [L_1wl]
 
 //! [L_1wm]
@@ -3584,6 +3936,24 @@ println!("{r}");
 //> sw(k, v){0}
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f0 = Function.new "f0" [x] [x]
+>>> let f1 = Function.new "f1" [x] [(C.power x (2 :: SX))]
+>>> let fdef = Function.new "fdef" [x] [(-x)]
+>>> let sw = Function.conditionalList "sw" [f0, f1] fdef
+>>> sw
+sw:(i0,i1)->(o0) Switch
+>>> ((C.apply1 sw [0, 3 :: DM]), (C.apply1 sw [1, 3 :: DM]), (C.apply1 sw [1.9, 3 :: DM]), (C.apply1 sw [2, 3 :: DM]), (C.apply1 sw [(-1), 3 :: DM]))
+(3,9,9,-3,-3)
+>>> v2 <- MX.sym "k"
+>>> v3 <- MX.sym "v"
+>>> C.apply1 sw [v2, v3]
+sw(k, v){0}
+\enddoctest
+\endlang
 //! [L_1wm]
 
 //! [L_1wn]
@@ -3662,6 +4032,16 @@ let r0: ca::DM = c.eval((0.0, 3.0));
 let r1: ca::DM = c.eval((1.0, 3.0));
 println!("{:?}", (&c, r0, r1));
 //> (c:(i0,i1)->(o0) Switch, 0, 9)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.new "f" [x] [(C.power x (2 :: SX))]
+>>> let c = Function.conditional "c" f
+>>> (c, (C.apply1 c [0, 3 :: DM]), (C.apply1 c [1, 3 :: DM]))
+(c:(i0,i1)->(o0) Switch,0,9)
 \enddoctest
 \endlang
 //! [L_1wn]
@@ -3743,6 +4123,17 @@ println!("{f}");
 let r: (ca::DM, ca::DM, ca::DM) = (f.eval((1.0, 3.0)), f.eval((0.0, 3.0)), f.eval((5.0, 3.0)));
 println!("{:?}", r);
 //> (9, 3, 9)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.ifElse "f" (Function.new "t" [x] [(C.power x (2 :: SX))]) (Function.new "e" [x] [x])
+>>> f
+f:(i0,i1)->(o0) Switch
+>>> ((C.apply1 f [1, 3 :: DM]), (C.apply1 f [0, 3 :: DM]), (C.apply1 f [5, 3 :: DM]))
+(9,3,9)
 \enddoctest
 \endlang
 //! [L_1wp]
@@ -3848,6 +4239,21 @@ println!("{}", f.forward(2));
 //> fwd2_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x[1x2],fwd_y[2x2])->(...) SXFunction
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.symVec "y" 2
+>>> let f = Function.named "f" [x, y] [(x * y), (C.sin x)] ["x", "y"] ["r", "s"]
+>>> let f' = Function.forward f 1
+>>> print f'
+fwd1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x,fwd_y[2])->(fwd_r[2],fwd_s) SXFunction
+>>> C.apply f' [1, DM.new [2, 3], 0, 0, 1, DM.new [0, 0]]
+[[2, 3],0.540302]
+>>> print (Function.forward f 2)
+fwd2_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x[1x2],fwd_y[2x2])->(fwd_r[2x2],fwd_s[1x2]) SXFunction
+\enddoctest
+\endlang
 //! [L_1wq]
 
 //! [L_1wr]
@@ -3936,6 +4342,19 @@ println!("{rr}");
 let r: (ca::DM, ca::DM) = rr.eval((1.0, vec![2.0, 3.0], 0.0, 0.0, vec![1.0, 1.0], 0.0));
 println!("{:?}", r);
 //> (5, [1, 1])
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> y <- SX.symVec "y" 2
+>>> let f = Function.named "f" [x, y] [(x * y), (C.sin x)] ["x", "y"] ["r", "s"]
+>>> let r = Function.reverse f 1
+>>> r
+adj1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],adj_r[2],adj_s)->(adj_x,adj_y[2]) SXFunction
+>>> C.apply r [1, DM.new [2, 3], 0, 0, DM.new [1, 1], 0]
+[5,[1, 1]]
 \enddoctest
 \endlang
 //! [L_1wr]
@@ -4184,6 +4603,16 @@ println!("{:?}", f.generate_out_read("f_out.txt"));
 std::fs::remove_file("f_out.txt").unwrap();
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.new "f" [x] [x, (2 * x)]
+>>> Function.generateOut f "f_out.txt" (C.apply f [1.5 :: DM])
+>>> Function.generateOutRead f "f_out.txt"
+[1.5,3]
+\enddoctest
+\endlang
 //! [L_1wy]
 
 //! [L_1wz]
@@ -4353,6 +4782,17 @@ println!("{:?}", (&g, r));
 //> (f:(x)->(y) SXFunction, 0.841471)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.named "f" [x] [(C.sin x)] ["x"] ["y"]
+>>> let s = Function.serialize f
+>>> let g = Function.deserialize s
+>>> (g, (C.apply1 g [1 :: DM]))
+(f:(x)->(y) SXFunction,0.841471)
+\enddoctest
+\endlang
 //! [L_1x2]
 
 //! [L_240]
@@ -4440,6 +4880,17 @@ let r: ca::DM = g.eval([3.0]);
 println!("{:?}", (&g, r));
 //> (f:(i0)->(o0) SXFunction, 9)
 std::fs::remove_file("f.casadi").unwrap();
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.new "f" [x] [(C.power x (2 :: SX))]
+>>> _ <- Function.save f "f.casadi"
+>>> g <- Function.load "f.casadi"
+>>> (g, (C.apply1 g [3 :: DM]))
+(f:(i0)->(o0) SXFunction,9)
 \enddoctest
 \endlang
 //! [L_240]
@@ -4558,6 +5009,22 @@ println!("{:?}", (f.mx_in_with(1), f.mx_in_with("a").size()));
 //> (B, (1, 1))
 println!("{:?}", (f.sx_out(), f.mx_out_with(0)));
 //> ([r], r)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "a"
+>>> v2 <- SX.symSparsity "B" (Sparsity.diag 2)
+>>> let f = Function.named "f" [v1, v2] [(SX.new 0)] ["a", "B"] ["r"]
+>>> Function.sxIn f
+[a,
+[[B_0, 00],
+[00, B_1]]]
+>>> ((Function.mxInWith f 1), (MX.size (Function.mxInWith f "a")))
+(B,(1,1))
+>>> ((Function.sxOut f), (Function.mxOutWith f 0))
+([r],r)
 \enddoctest
 \endlang
 //! [L_1x4]
@@ -4795,6 +5262,22 @@ println!("{}", e.message.contains("could not find entry \"z\""));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "y"
+>>> let f = Function.named "f" [v1, v2] [(SX.new 0), (SX.new 1)] ["x", "y"] ["a", "b"]
+>>> Function.convertIn f [1, 2 :: DM]
+fromList [("x",1),("y",2)]
+>>> Function.convertIn f (Map.fromList [("y", (2 :: DM))])
+[0,2]
+>>> Function.convertOut f (Map.fromList [("b", (5 :: DM))])
+[nan,5]
+>>> Function.convertIn f (Map.fromList [("z", (1 :: DM))])
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1x7]
 
 //! [L_1x8]
@@ -4918,6 +5401,23 @@ println!("{}", ca::Function::new("g", vec![&x], vec![&x]).has_free());
 //> false
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> p <- SX.sym "p"
+>>> let f = Function.newWith "f" [x] [(x * p)] (Map.fromList [("allow_free", C.toValue True)])
+>>> ((Function.hasFree f), (Function.getFree f), (Function.freeSx f))
+(True,["p"],[p])
+>>> C.apply f [1 :: DM]
+*** Exception: RuntimeError: ...
+>>> v3 <- SX.sym "q"
+>>> C.apply1 f [v3]
+(q*p)
+>>> Function.hasFree (Function.new "g" [x] [x])
+False
+\enddoctest
+\endlang
 //! [L_1x8]
 
 //! [L_1xb]
@@ -4985,6 +5485,16 @@ println!("{:?}", f.free_mx());
 //> [p]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> p <- MX.sym "p"
+>>> let f = Function.newWith "f" [x] [(x * p)] (Map.fromList [("allow_free", C.toValue True)])
+>>> Function.freeMx f
+[p]
+\enddoctest
+\endlang
 //! [L_1xb]
 
 //! [L_1xd]
@@ -5041,6 +5551,14 @@ jshell> ca.Function("f", List.of(x), List.of(ca.sin(x).plus(ca.sin(x)))).n_nodes
 let x = ca::MX::sym("x");
 println!("{}", ca::Function::new("f", vec![&x], vec![ca::sin(&x) + ca::sin(&x)]).n_nodes());
 //> 4
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> Function.nNodes (Function.new "f" [x] [((C.sin x) + (C.sin x))])
+4
 \enddoctest
 \endlang
 //! [L_1xd]
@@ -5322,6 +5840,15 @@ println!("{}", f.instructions_sx());
 //> @1=nan, @2=sin(x), [@1, @2, (2.*@2), @1]
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.new "f" [x] [(2 * (C.sin x))]
+>>> Function.instructionsSx f
+@1=nan, @2=sin(x), [@1, @2, (2.*@2), @1]
+\enddoctest
+\endlang
 //! [L_1xk]
 
 //! [L_1xl]
@@ -5382,6 +5909,16 @@ println!("{:?}", (f.has_spfwd(), f.has_sprev()));
 //> (true, true)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> ((Function.hasSpfwd f), (Function.hasSprev f))
+(True,True)
+\enddoctest
+\endlang
 //! [L_1xl]
 
 //! [L_1xm]
@@ -5440,6 +5977,18 @@ println!("{:?}", (f.sz_arg(), f.sz_res(), f.sz_iw(), f.sz_w()));
 //> (2, 1, 0, 1)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "y"
+>>> v3 <- SX.sym "x"
+>>> v4 <- SX.sym "y"
+>>> let f = Function.new "f" [v3, v4] [(SX.new 0)]
+>>> ((Function.szArg f), (Function.szRes f), (Function.szIw f), (Function.szW f))
+(2,1,0,1)
+\enddoctest
+\endlang
 //! [L_1xm]
 
 //! [L_1xv]
@@ -5489,6 +6038,15 @@ jshell> ca.Function("f", List.of(SX.sym("x")), List.of(ca.SX(0))).name()
 \doctest
 println!("{}", ca::Function::new("f", vec![ca::SX::sym("x")], vec![ca::SX::new(0.0)]).name());
 //> f
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> Function.name (Function.new "f" [v2] [(SX.new 0)])
+"f"
 \enddoctest
 \endlang
 //! [L_1xv]
@@ -5570,6 +6128,18 @@ println!("{:?}", (f.map_with(2, "thread").is_a("Map"), f.map_with(2, "thread").i
 //> (true, false)
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> ((Function.isA f "SXFunction"), (Function.isA f "MXFunction"), (Function.className f))
+(True,False,"SXFunction")
+>>> ((Function.isA (Function.mapWith f 2 "thread") "Map"), (Function.isAWith (Function.mapWith f 2 "thread") "Map" False))
+(True,False)
+\enddoctest
+\endlang
 //! [L_1xw]
 
 //! [L_1xx]
@@ -5636,6 +6206,15 @@ println!("{:?}", (ca::Function::check_name("f_1"), ca::Function::check_name("1f"
 //> (true, false)
 println!("{:?}", (ca::Function::check_name("a__b"), ca::Function::check_name("jac"), ca::Function::check_name("")));
 //> (false, false, false)
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Function.checkName "f_1"), (Function.checkName "1f"))
+(True,False)
+>>> ((Function.checkName "a__b"), (Function.checkName "jac"), (Function.checkName ""))
+(False,False,False)
 \enddoctest
 \endlang
 //! [L_1xx]
@@ -5706,6 +6285,15 @@ println!("{:?}", (ca::Function::fix_name("my func!"), ca::Function::fix_name("1f
 //> ("my_func_", "a1f", "unnamed")
 println!("{:?}", (ca::Function::fix_name("jac"), ca::Function::fix_name("ok")));
 //> ("jac1", "ok")
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> ((Function.fixName "my func!"), (Function.fixName "1f"), (Function.fixName ""))
+("my_func_","a1f","unnamed")
+>>> ((Function.fixName "jac"), (Function.fixName "ok"))
+("jac1","ok")
 \enddoctest
 \endlang
 //! [L_1xy]
@@ -5797,6 +6385,17 @@ println!("{}", e.message.contains("sanity check failed"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> let f = Function.deserialize (Function.serialize (Function.new "f" [x] [(2 * x)]))
+>>> C.apply1 f [3 :: DM]
+6
+>>> Function.deserialize "not a function"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1y0]
 
 //! [L_2mk]
@@ -5871,6 +6470,16 @@ println!("{}", e.message.contains("Expected 2-by-1 but got 1-by-3"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.symVec "x" 2
+>>> v2 <- SX.symVec "x" 2
+>>> let f = Function.new "f" [v2] [(SX.newWith 1 3)]
+>>> Function.assertSizeOut f 0 2 1
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_2mk]
 
 //! [L_2mm]
@@ -5939,6 +6548,17 @@ let m = f.checkout();
 println!("{m}");
 //> 1
 f.release(m);
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> v1 <- SX.sym "x"
+>>> v2 <- SX.sym "x"
+>>> let f = Function.new "f" [v2] [(SX.new 0)]
+>>> let m = Function.checkout f
+>>> m
+1
 \enddoctest
 \endlang
 //! [L_2mm]
@@ -6139,6 +6759,20 @@ println!("{}", e.message.contains("No such function 'h'"));
 //> true
 \enddoctest
 \endlang
+
+\lang{haskell}
+\doctest
+>>> x <- MX.sym "x"
+>>> let f = Function.expand (Function.new "f" [x] [(C.sin x)])
+>>> let g = Function.new "g" [x] [((C.apply1 f [x]) + 1)]
+>>> ((Function.getFunction g), (Function.hasFunction g "f"))
+(["f"],True)
+>>> Function.getFunctionWith g "f"
+f:(i0)->(o0) SXFunction
+>>> Function.getFunctionWith g "h"
+*** Exception: RuntimeError: ...
+\enddoctest
+\endlang
 //! [L_1y3]
 
 //! [L_1y6]
@@ -6323,6 +6957,14 @@ jshell> ca.Function("f", List.of(x), List.of(x)).info()
 let x = ca::SX::sym("x");
 println!("{:?}", ca::Function::new("f", vec![&x], vec![&x]).info());
 //> {}
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> x <- SX.sym "x"
+>>> Function.info (Function.new "f" [x] [x])
+fromList []
 \enddoctest
 \endlang
 //! [L_2mn]
@@ -7188,6 +7830,21 @@ println!("{r}");
 let e = ca::catch(|| ca::Function::bspline("f", vec![vec![0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0]], vec![0.0, 1.0, 2.0, 3.0], vec![2, 2])).unwrap_err();
 println!("{}", e.message.contains("must match knot list length"));
 //> true
+\enddoctest
+\endlang
+
+\lang{haskell}
+\doctest
+>>> let f = Function.bspline "f" [[0, 0, 0, 1, 2, 2, 2]] [0, 1, 2, 3] [2]
+>>> f
+f:(i0)->(o0) MXFunction
+>>> ((C.apply1 f [0 :: DM]), (C.apply1 f [0.5 :: DM]), (C.apply1 f [2 :: DM]))
+(0,0.875,3)
+>>> let g = Function.bspline "g" [[0, 0, 1, 1], [0, 0, 1, 1]] [0, 1, 2, 3] [1, 1]
+>>> C.apply1 g [DM.new [0.5, 0.5]]
+1.5
+>>> Function.bspline "f" [[0, 0, 0, 1, 2, 2, 2]] [0, 1, 2, 3] [2, 2]
+*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
 //! [L_1wo]
