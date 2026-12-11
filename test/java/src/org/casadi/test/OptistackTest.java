@@ -43,11 +43,11 @@ public class OptistackTest extends CasadiTestCase {
   }
 
   private static MX vertcat(MX... x) {
-    return ca.vertcat(List.of(x));
+    return ca.vcat(List.of(x));
   }
 
   private static MX veccat(MX... x) {
-    return ca.veccat(List.of(x));
+    return ca.vvcat(List.of(x));
   }
 
   private static MX c(double x) {

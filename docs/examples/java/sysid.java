@@ -69,7 +69,7 @@ public class sysid {
     MX dy = MX.sym("dy");
     MX u = MX.sym("u");
 
-    MX states = ca.vertcat(List.of(y, dy));
+    MX states = ca.vcat(List.of(y, dy));
     MX controls = u;
 
     MX M = MX.sym("M");
@@ -77,9 +77,9 @@ public class sysid {
     MX k = MX.sym("k");
     MX k_NL = MX.sym("k_NL");
 
-    MX params = ca.vertcat(List.of(M, c, k, k_NL));
+    MX params = ca.vcat(List.of(M, c, k, k_NL));
 
-    MX rhs = ca.vertcat(List.of(dy, u.minus(k_NL.times(y.power(3))).minus(k.times(y)).minus(c.times(dy)).div(M)));
+    MX rhs = ca.vcat(List.of(dy, u.minus(k_NL.times(y.power(3))).minus(k.times(y)).minus(c.times(dy)).div(M)));
 
     // Form an ode function
     Function ode = new Function("ode", List.of(states, controls, params), List.of(rhs));
@@ -168,15 +168,15 @@ public class sysid {
 
     e = ca.minus(y_data, Xn.get(0, new Slice()).T());
 
-    MX V = ca.veccat(List.of(params, X));
+    MX V = ca.vvcat(List.of(params, X));
 
     nlp = Map.of("x", V, "f", ca.times(0.5, ca.dot(e, e)), "g", ca.vec(gaps));
 
     // Multipleshooting allows for careful initialization
     DM yd = y_data.get(new Slice(1, N)).minus(y_data.get(new Slice(0, N - 1))).times(fs); // numpy.diff
-    DM X_guess = ca.horzcat(List.of(y_data, ca.vertcat(List.of(yd, yd.get(-1))))).T();
+    DM X_guess = ca.hcat(List.of(y_data, ca.vcat(List.of(yd, yd.get(-1))))).T();
 
-    DM x0_ms = ca.veccat(List.of(param_guess, X_guess));
+    DM x0_ms = ca.vvcat(List.of(param_guess, X_guess));
 
     solver = gauss_newton(e, nlp, V);
 

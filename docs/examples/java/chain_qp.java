@@ -124,7 +124,7 @@ public class chain_qp {
     }
 
     // Formulate QP
-    Map<String, SX> qp = Map.of("x", ca.vertcat(x), "f", Vchain, "g", ca.vertcat(g));
+    Map<String, SX> qp = Map.of("x", ca.vcat(x), "f", Vchain, "g", ca.vcat(g));
 
     // Solve with IPOPT
     Function solver = ca.qpsol("solver", "qpoases", qp, Map.of("sparse", true));

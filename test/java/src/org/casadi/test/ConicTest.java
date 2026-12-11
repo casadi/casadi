@@ -776,7 +776,7 @@ public class ConicTest extends CasadiTestCase {
 
     for (double[] w : new double[][] {{0, 2}, {1, 1}, {0.1, 0.6}}) {
       double w0 = w[0], w1 = w[1];
-      DM A = ca.vertcat(List.of(a.T(), a_.T(), a.times(w0).plus(a_.times(w1)).T()));
+      DM A = ca.vcat(List.of(a.T(), a_.T(), a.times(w0).plus(a_.times(w1)).T()));
       DM LBA = dm(0, 0, 0);
       DM UBA = dm(0.5, 0.3, w0 * 0.5 + w1 * 0.3);
       DM LBX = dm(-10);
@@ -854,7 +854,7 @@ public class ConicTest extends CasadiTestCase {
   @Test
   public void test_overconstrained() {
     SX x = SX.sym("x");
-    Map<String, SX> qp = Map.of("x", x, "f", ca.power(x.minus(1), 2), "g", ca.vertcat(List.of(x, x, x)));
+    Map<String, SX> qp = Map.of("x", x, "f", ca.power(x.minus(1), 2), "g", ca.vcat(List.of(x, x, x)));
 
     for (Conic c : conics) {
       if (!c.has("quadratic")) continue;
@@ -893,9 +893,9 @@ public class ConicTest extends CasadiTestCase {
     int N = 4;
     MX x1 = MX.sym("x1");
     MX x2 = MX.sym("x2");
-    MX x = ca.vertcat(List.of(x1, x2));
+    MX x = ca.vcat(List.of(x1, x2));
     MX u = MX.sym("u");
-    MX xdot = ca.vertcat(List.of(x1.times(0.6).minus(x2.times(1.11)).plus(u.times(0.3)).minus(0.03), x1.times(0.7).plus(0.01)));
+    MX xdot = ca.vcat(List.of(x1.times(0.6).minus(x2.times(1.11)).plus(u.times(0.3)).minus(0.03), x1.times(0.7).plus(0.01)));
     MX L = ca.power(x1, 2).plus(ca.power(x2, 2).times(3)).plus(ca.power(u, 2).times(7)).minus(x1.times(x2).times(0.4))
         .minus(x1.times(u).times(0.3)).plus(u).minus(x1).minus(x2.times(2));
     Function F = new Function("F", List.of(x, u), List.of(x.plus(xdot), L));
@@ -946,7 +946,7 @@ public class ConicTest extends CasadiTestCase {
     ubw.addAll(List.of(inf, inf));
     w0.addAll(List.of(0.0, 1.0));
 
-    Map<String, SX> prob = Map.of("f", J, "x", ca.vertcat(w), "g", ca.vertcat(g));
+    Map<String, SX> prob = Map.of("f", J, "x", ca.vcat(w), "g", ca.vcat(g));
     Function Jf = new Function("J", List.of(prob.get("x")), List.of(ca.jacobian(prob.get("g"), prob.get("x"))));
     ((DM) Jf.invoke(toDM(w0))).print_dense();
 
@@ -1073,15 +1073,15 @@ public class ConicTest extends CasadiTestCase {
       if (!c.has("soc")) continue;
       System.out.println("test_SOCP " + c.name + " " + qp_options);
 
-      MX h = ca.soc(ca.vertcat(List.of(x.minus(5), y.minus(7))), new MX(4));
-      Function solver = ca.qpsol("msyolver", c.name, Map.of("h", h, "x", ca.vertcat(List.of(x, y)), "f", x.times(2).plus(y)), qp_options);
+      MX h = ca.soc(ca.vcat(List.of(x.minus(5), y.minus(7))), new MX(4));
+      Function solver = ca.qpsol("msyolver", c.name, Map.of("h", h, "x", ca.vcat(List.of(x, y)), "f", x.times(2).plus(y)), qp_options);
       Map<String, DM> res = solver.call(new HashMap<String, DM>());
       checkarrayDigits(res.get("x"), dm(5 - 8 / Math.sqrt(5), 7 - 4 / Math.sqrt(5)), 7, c.name);
       checkarrayDigits(res.get("f"), new DM(10 - 16 / Math.sqrt(5) + 7 - 4 / Math.sqrt(5)), 7, c.name);
 
       double a = 1.3;
-      h = ca.soc(ca.vertcat(List.of(x, y)), x.times(a).plus(4));
-      MX xy = ca.vertcat(List.of(x, y));
+      h = ca.soc(ca.vcat(List.of(x, y)), x.times(a).plus(4));
+      MX xy = ca.vcat(List.of(x, y));
       Function nsolver = ca.nlpsol("mysolver", "ipopt", Map.of("f", x.times(2).plus(y), "x", xy, "g", ca.dot(xy, xy).minus(ca.power(x.times(a).plus(4), 2))));
       nsolver.call(Map.of("ubg", new DM(0)));
       solver = ca.qpsol("msyolver", c.name, Map.of("h", h, "x", xy, "f", x.times(2).plus(y)), qp_options);
@@ -1091,17 +1091,17 @@ public class ConicTest extends CasadiTestCase {
       checkarrayDigits(res.get("f"), new DM(2 * xs + ys), 5, c.name);
       checkarrayDigits(res.get("x"), dm(xs, ys), List.of("cplex", "gurobi", "xpress").contains(c.name) ? 4 : 5, c.name);
 
-      h = ca.diagcat(List.of(ca.soc(ca.vertcat(List.of(x.minus(5), y.minus(7))), new MX(4)), ca.soc(ca.vertcat(List.of(x.div(6), y.div(5))), new MX(1))));
+      h = ca.dcat(List.of(ca.soc(ca.vcat(List.of(x.minus(5), y.minus(7))), new MX(4)), ca.soc(ca.vcat(List.of(x.div(6), y.div(5))), new MX(1))));
       solver = ca.qpsol("msyolver", c.name, Map.of("h", h, "x", xy, "f", x.times(2).plus(y)), qp_options);
       res = solver.call(new HashMap<String, DM>());
       checkarrayDigits(res.get("x"), dm(1.655450403084473, 4.805919456574478), 5, c.name);
 
-      h = ca.diagcat(List.of(
-          ca.soc(ca.vertcat(List.of(x.times(-13).plus(y.times(3)).plus(z.times(5)).minus(3), x.times(-12).plus(y.times(12)).minus(z.times(6)).minus(2))),
+      h = ca.dcat(List.of(
+          ca.soc(ca.vcat(List.of(x.times(-13).plus(y.times(3)).plus(z.times(5)).minus(3), x.times(-12).plus(y.times(12)).minus(z.times(6)).minus(2))),
               x.times(-12).minus(y.times(6)).plus(z.times(5)).minus(12)),
-          ca.soc(ca.vertcat(List.of(x.times(-3).plus(y.times(6)).plus(z.times(2)), x.plus(y.times(9)).plus(z.times(2)).plus(3), x.unaryMinus().minus(y.times(19)).plus(z.times(3)).minus(42))),
+          ca.soc(ca.vcat(List.of(x.times(-3).plus(y.times(6)).plus(z.times(2)), x.plus(y.times(9)).plus(z.times(2)).plus(3), x.unaryMinus().minus(y.times(19)).plus(z.times(3)).minus(42))),
               x.times(-3).plus(y.times(6)).minus(z.times(10)).plus(27))));
-      solver = ca.qpsol("msyolver", c.name, Map.of("h", h, "x", ca.vertcat(List.of(x, y, z)), "f", x.times(-2).plus(y).plus(z.times(5))), qp_options);
+      solver = ca.qpsol("msyolver", c.name, Map.of("h", h, "x", ca.vcat(List.of(x, y, z)), "f", x.times(-2).plus(y).plus(z.times(5))), qp_options);
       try {
         res = solver.call(new HashMap<String, DM>());
       } catch (RuntimeException e) {
@@ -1121,8 +1121,8 @@ public class ConicTest extends CasadiTestCase {
       List<Object> ldl = ca.ldl(H);
       DM D = (DM) ldl.get(0), Lt = (DM) ldl.get(1);
       DM F = ca.mtimes(ca.sqrt(ca.diag(D)), DM.eye(4).plus(Lt));
-      h = ca.soc(ca.vertcat(List.of(ca.mtimes(F, x4).times(Math.sqrt(2)), y.unaryMinus().plus(1))), y.plus(1));
-      solver = ca.qpsol("msyolver", c.name, Map.of("x", ca.vertcat(List.of(x4, y)), "f", y.plus(f), "h", h), qp_options);
+      h = ca.soc(ca.vcat(List.of(ca.mtimes(F, x4).times(Math.sqrt(2)), y.unaryMinus().plus(1))), y.plus(1));
+      solver = ca.qpsol("msyolver", c.name, Map.of("x", ca.vcat(List.of(x4, y)), "f", y.plus(f), "h", h), qp_options);
       res = solver.call(Map.of("lbx", dm(-inf, -inf, -inf, -inf, 1)));
       checkarrayDigits(res.get("x").get(new Slice(0, -1)), x0, 4, c.name);
     }
@@ -1137,7 +1137,7 @@ public class ConicTest extends CasadiTestCase {
       System.out.println("test_no_success " + c.name + " " + c.options);
       Map<String, Object> opts = c.opts();
       opts.put("error_on_fail", false);
-      Map<String, SX> qp = Map.of("x", ca.vertcat(List.of(x, y)), "f", f, "g", ca.vertcat(List.of(x.plus(1), x.minus(2))));
+      Map<String, SX> qp = Map.of("x", ca.vcat(List.of(x, y)), "f", f, "g", ca.vcat(List.of(x.plus(1), x.minus(2))));
       Map<String, DM> args = Map.of("x0", new DM(0), "lbg", new DM(0), "ubg", new DM(0), "lbx", dm(-10, -10), "ubx", dm(10, 10));
       Function solver = ca.qpsol("solver", c.name, qp, opts);
       solver.call(args);
@@ -1212,13 +1212,13 @@ public class ConicTest extends CasadiTestCase {
         List.of(m(0.5), m(3), p1, m(0)),
         List.of(m(0), p1, m(4), m(0)),
         List.of(m(0), m(0), m(0), m(1))));
-    MX f = ca.bilin(H, x, x).times(0.5).plus(ca.dot(ca.vertcat(List.of(p0.times(-5), m(2), p1.minus(5), m(1))), x));
-    MX g = ca.vertcat(List.of(x.get(0).plus(p1.times(x.get(1))).plus(x.get(2)), x.get(0).minus(x.get(2)).plus(x.get(3)), x.get(1).plus(p0.times(x.get(2)))));
+    MX f = ca.bilin(H, x, x).times(0.5).plus(ca.dot(ca.vcat(List.of(p0.times(-5), m(2), p1.minus(5), m(1))), x));
+    MX g = ca.vcat(List.of(x.get(0).plus(p1.times(x.get(1))).plus(x.get(2)), x.get(0).minus(x.get(2)).plus(x.get(3)), x.get(1).plus(p0.times(x.get(2)))));
     Map<String, MX> qp = Map.of("x", x, "p", p, "f", f, "g", g);
     Map<String, MX> bounds = new LinkedHashMap<>();
-    bounds.put("lbg", ca.vertcat(List.of(m(-inf), p1.minus(0.2), p0.plus(0.3))));
-    bounds.put("ubg", ca.vertcat(List.of(p0.plus(1), p1.minus(0.2), m(inf))));
-    bounds.put("lbx", ca.vertcat(List.of(m(-inf), p1.times(1.5), m(-inf), m(-inf))));
+    bounds.put("lbg", ca.vcat(List.of(m(-inf), p1.minus(0.2), p0.plus(0.3))));
+    bounds.put("ubg", ca.vcat(List.of(p0.plus(1), p1.minus(0.2), m(inf))));
+    bounds.put("lbx", ca.vcat(List.of(m(-inf), p1.times(1.5), m(-inf), m(-inf))));
     bounds.put("ubx", m(inf));
     DM pv = dm(0.7, 0.3);
 
@@ -1252,7 +1252,7 @@ public class ConicTest extends CasadiTestCase {
     MX x = MX.sym("x", 3);
     MX p = MX.sym("p");
     Map<String, MX> qp = Map.of("x", x, "p", p, "f", ca.sumsqr(x.minus(p)), "g", x.get(1).minus(x.get(0)));
-    Function R = new Function("R", List.of(p), List.of(ca.vertcat(List.of(p, p, p))));
+    Function R = new Function("R", List.of(p), List.of(ca.vcat(List.of(p, p, p))));
     for (Conic c : conics) {
       if (!c.has("quadratic") || !c.has("dual")) continue;
       if (c.name.equals("nlpsol") || c.name.equals("superscs")) continue;
@@ -1266,8 +1266,8 @@ public class ConicTest extends CasadiTestCase {
       args.put("p", p);
       args.put("lbg", m(0));
       args.put("ubg", m(0));
-      args.put("lbx", ca.vertcat(List.of(m(-inf), m(-inf), p)));
-      args.put("ubx", ca.vertcat(List.of(m(inf), m(inf), p)));
+      args.put("lbx", ca.vcat(List.of(m(-inf), m(-inf), p)));
+      args.put("ubx", ca.vcat(List.of(m(inf), m(inf), p)));
       Map<String, MX> r = solver.call(args);
       Function F = new Function("F", List.of(p), List.of(r.get("x")));
       checkfunction(F, R, dms(new DM(0.5)), 0.5 * Math.pow(10, -(digits - c.lessDigits())));
@@ -1326,7 +1326,7 @@ public class ConicTest extends CasadiTestCase {
     Assumptions.assumeTrue(hasConic("xpress"));
     Assumptions.assumeFalse(isDarwin, "Xpress XPRSiisfirst corrupts the heap on macOS");
     MX x = MX.sym("x");
-    Function solver = ca.qpsol("s", "xpress", Map.of("x", x, "f", x, "g", ca.vertcat(List.of(x, x.unaryMinus()))),
+    Function solver = ca.qpsol("s", "xpress", Map.of("x", x, "f", x, "g", ca.vcat(List.of(x, x.unaryMinus()))),
         map("error_on_fail", false, "compute_iis", true, "xpress", map("OUTPUTLOG", 0)));
     Map<String, DM> sol = solver.call(Map.of("x0", new DM(0), "lbx", new DM(-1e10), "ubx", new DM(1e10), "lbg", dm(5, 5), "ubg", dm(1e10, 1e10)));
     Map<String, Object> stats = solver.stats();

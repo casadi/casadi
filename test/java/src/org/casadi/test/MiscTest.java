@@ -132,7 +132,7 @@ public class MiscTest extends CasadiTestCase {
   @Test
   public void test_exceptions() {
     List<GenericMatrix> v = Arrays.asList(new DM(1), SX.sym("x"), MX.sym("x"));
-    assertInException("vertcat(", () -> ca.vertcat(v));
+    assertInException("vertcat(", () -> ca.vcat(v));
   }
 
   @Test
@@ -194,7 +194,7 @@ public class MiscTest extends CasadiTestCase {
     si.pack(List.of(x));
     SX z = y;
     for (int i = 0; i < 10000; i++) z = ca.sin(z);
-    SX e = ca.vertcat(List.of(y, z, z.times(2.0)));
+    SX e = ca.vcat(List.of(y, z, z.times(2.0)));
     Function fref = new Function("f", List.of(y), List.of(e));
     si.pack(e);
     String data = si.encode();
@@ -212,7 +212,7 @@ public class MiscTest extends CasadiTestCase {
     FileSerializer fs = new FileSerializer("foo.dat");
     fs.pack(List.of(x));
     z = ca.sin(y);
-    e = ca.vertcat(List.of(y, z, z.times(2.0)));
+    e = ca.vcat(List.of(y, z, z.times(2.0)));
     fref = new Function("f", List.of(y), List.of(e));
     fs.pack(e);
     fs.close();

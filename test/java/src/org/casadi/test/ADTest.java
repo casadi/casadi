@@ -39,7 +39,7 @@ public class ADTest extends CasadiTestCase {
   private Map<String, UnaryOperator<MX>> mxoutputs;
 
   private static MX nz(MX x, long k) {
-    return x.get_nz(false, k);
+    return x.get_nz(k);
   }
 
   private static MX temp1(MX xyz) {
@@ -80,7 +80,7 @@ public class ADTest extends CasadiTestCase {
     inp.set(5, 0, w);
     Sparsity sp = new Sparsity(1, 6, new long[] {0, 1, 1, 2, 2, 3, 4}, new long[] {0, 0, 0, 0}).T();
     Sparsity spT = new Sparsity(6, 1, new long[] {0, 4}, new long[] {0, 2, 4, 5}).T();
-    SX xyzw = ca.vertcat(List.of(x, y, z, w));
+    SX xyzw = ca.vcat(List.of(x, y, z, w));
     sxinputs = new LinkedHashMap<>();
     sxinputs.put("column dense", xyzw);
     sxinputs.put("column sparse", inp);
@@ -96,13 +96,13 @@ public class ADTest extends CasadiTestCase {
     mxinputs.put("matrix dense", MX.sym("xyzw", 2, 2));
     mxinputs.put("matrix sparse", MX.sym("xyzw", ca.reshape(inp, 3, 2).sparsity()));
     mxoutputs = new LinkedHashMap<>();
-    mxoutputs.put("column dense", xyz -> ca.vertcat(outList(xyz)));
+    mxoutputs.put("column dense", xyz -> ca.vcat(outList(xyz)));
     mxoutputs.put("column sparse", ADTest::temp1);
-    mxoutputs.put("row dense", xyz -> ca.horzcat(outList(xyz)));
+    mxoutputs.put("row dense", xyz -> ca.hcat(outList(xyz)));
     mxoutputs.put("row sparse", ADTest::temp2);
-    mxoutputs.put("matrix dense", xyz -> ca.reshape(ca.vertcat(outList(xyz)), 2, 2));
+    mxoutputs.put("matrix dense", xyz -> ca.reshape(ca.vcat(outList(xyz)), 2, 2));
     mxoutputs.put("matrix sparse", xyz -> ca.reshape(temp1(xyz), 3, 2));
-    SX o = ca.vertcat(List.of(x, x.plus(ca.times(2.0, y.power(2.0))),
+    SX o = ca.vcat(List.of(x, x.plus(ca.times(2.0, y.power(2.0))),
         x.plus(ca.times(2.0, y.power(3.0))).plus(ca.times(3.0, z.power(4.0))), w));
     sxoutputs = new LinkedHashMap<>();
     sxoutputs.put("column dense", o);
@@ -393,8 +393,8 @@ public class ADTest extends CasadiTestCase {
     message("Jacobian chaining");
     SX x = SX.sym("x"), y = SX.sym("y"), z = SX.sym("z");
     double[] n = {1.2, 2.3, 7};
-    org.casadi.Function f = new org.casadi.Function("f", List.of(ca.vertcat(List.of(x, y, z))),
-        List.of(ca.vertcat(List.of(x.plus(ca.times(2.0, y.power(3.0))).plus(ca.times(3.0, z.power(4.0)))))));
+    org.casadi.Function f = new org.casadi.Function("f", List.of(ca.vcat(List.of(x, y, z))),
+        List.of(ca.vcat(List.of(x.plus(ca.times(2.0, y.power(3.0))).plus(ca.times(3.0, z.power(4.0)))))));
     org.casadi.Function J = jacobian_old(f, 0, 0);
     MX m = MX.sym("m", 3, 1);
     MX JT = (MX) ((List<?>) J.invoke(m)).get(0);
@@ -411,7 +411,7 @@ public class ADTest extends CasadiTestCase {
     SX inp = new SX(5, 1);
     inp.set(0, 0, x);
     inp.set(3, 0, y);
-    org.casadi.Function f = new org.casadi.Function("f", List.of(inp), List.of(ca.vertcat(List.of(x.plus(y), x, y))));
+    org.casadi.Function f = new org.casadi.Function("f", List.of(inp), List.of(ca.vcat(List.of(x.plus(y), x, y))));
     org.casadi.Function J = jacobian_old(f, 0, 0);
     J.invoke(new DM(f.sparsity_in(0), dm(2, 7)));
     assertEquals(3, f.size1_out(0), "Jacobian shape bug");
@@ -425,11 +425,11 @@ public class ADTest extends CasadiTestCase {
     SX inp = new SX(5, 1);
     inp.set(0, 0, x);
     inp.set(3, 0, y);
-    org.casadi.Function f = new org.casadi.Function("f", List.of(inp), List.of(ca.vertcat(List.of(x.plus(y), x, y))));
+    org.casadi.Function f = new org.casadi.Function("f", List.of(inp), List.of(ca.vcat(List.of(x.plus(y), x, y))));
     org.casadi.Function J = jacobian_old(f, 0, 0);
     DM J_in = new DM(f.sparsity_in(0), dm(2, 7));
     ((List<?>) J.invoke(J_in)).get(0);
-    f = new org.casadi.Function("f", List.of(inp), List.of(ca.vertcat(List.of(x.plus(y), x, y))));
+    f = new org.casadi.Function("f", List.of(inp), List.of(ca.vcat(List.of(x.plus(y), x, y))));
     jacobian_old(f, 0, 0);
   }
 
@@ -541,7 +541,7 @@ public class ADTest extends CasadiTestCase {
   }
 
   private void check_eval_mx(List<MX> l) {
-    check_eval_mx(ca.veccat(l));
+    check_eval_mx(ca.vvcat(l));
   }
 
   private void check_eval_mx(MX mx) {
@@ -614,14 +614,14 @@ public class ADTest extends CasadiTestCase {
     yyy2.set(idx(1, 0), 0, sq(x));
     List<UnaryOperator<Sparsity>> spmods = List.of(s -> s, ADTest::remove_first, ADTest::remove_last);
     MX y_nz = ca.sin(y);
-    y_nz.set_nz(ca.vertcat(List.of(x.get(1), x.get(0))), false, idx(2, 1));
+    y_nz.set_nz(idx(2, 1), ca.vcat(List.of(x.get(1), x.get(0))));
     MX y_nzx = ca.sin(x);
-    y_nzx.set_nz(sq(x.get(0)), false, 1);
+    y_nzx.set_nz(1, sq(x.get(0)));
     MX y_nzs = ca.sin(y);
-    y_nzs.set_nz(ca.vertcat(List.of(x.get(1), x.get(0))), false, y.get(all, 0));
+    y_nzs.set_nz(y.get(all, 0), ca.vcat(List.of(x.get(1), x.get(0))));
     MX y_nzxs = ca.sin(x);
-    y_nzxs.set_nz(sq(x.get(0)), false, y.get(1, 0));
-    MX xx = ca.horzcat(List.of(ca.sin(x), ca.cos(x)));
+    y_nzxs.set_nz(y.get(1, 0), sq(x.get(0)));
+    MX xx = ca.hcat(List.of(ca.sin(x), ca.cos(x)));
     MX Z = new MX(1, 1);
     DM eye2 = DM.eye(2);
     List<DM> v2 = List.of(v1.get(0), dm(new double[][] {{1, 1.5}, {0, 0.9}}));
@@ -635,22 +635,22 @@ public class ADTest extends CasadiTestCase {
     List<Case> cases = List.of(
         new Case(v1, ca.sparsity_cast(sq(x), ca.sparsify(dm(new double[][] {{0, 1}, {1, 0}})).sparsity()),
             ca.sparsity_cast(x, ca.sparsify(dm(new double[][] {{0, 0}, {1, 0}, {0, 1}, {0, 0}})).sparsity()).times(2.0), true, "c89"),
-        new Case(v1, f1_noninline.call(List.of(sq(x), y)).get(1), y.times(2.0).times(ca.vertcat(List.of(x.T(), x.T()))), true, "c89"),
-        new Case(v2, xx.get(false, y.get(all, 0), all), bc(new Object[] {0, ca.cos(x.get(1))}, new Object[] {ca.cos(x.get(0)), 0},
+        new Case(v1, f1_noninline.call(List.of(sq(x), y)).get(1), y.times(2.0).times(ca.vcat(List.of(x.T(), x.T()))), true, "c89"),
+        new Case(v2, xx.get(y.get(all, 0), all), bc(new Object[] {0, ca.cos(x.get(1))}, new Object[] {ca.cos(x.get(0)), 0},
             new Object[] {0, ca.sin(x.get(1)).unaryMinus()}, new Object[] {ca.sin(x.get(0)).unaryMinus(), 0}), false, "c99"),
-        new Case(v2, xx.get(false, all, y.get(all, 0)), bc(new Object[] {ca.sin(x.get(0)).unaryMinus(), 0},
+        new Case(v2, xx.get(all, y.get(all, 0)), bc(new Object[] {ca.sin(x.get(0)).unaryMinus(), 0},
             new Object[] {0, ca.sin(x.get(1)).unaryMinus()}, new Object[] {ca.cos(x.get(0)), 0}, new Object[] {0, ca.cos(x.get(1))}), false, "c99"),
-        new Case(v2, xx.get(false, y.get(all, 0), y.get(all, 0)), bc(new Object[] {0, ca.sin(x.get(1)).unaryMinus()},
+        new Case(v2, xx.get(y.get(all, 0), y.get(all, 0)), bc(new Object[] {0, ca.sin(x.get(1)).unaryMinus()},
             new Object[] {ca.sin(x.get(0)).unaryMinus(), 0}, new Object[] {0, ca.cos(x.get(1))}, new Object[] {ca.cos(x.get(0)), 0}), false, "c99"),
         new Case(v1, y_nz, bc(new Object[] {Z, Z}, new Object[] {1, Z}, new Object[] {Z, 1}, new Object[] {Z, Z}), true, "c89"),
         new Case(v1, y_nzx, bc(new Object[] {ca.cos(x.get(0)), Z}, new Object[] {x.get(0).times(2.0), Z}), true, "c89"),
-        new Case(List.of(dm(2, 1), v1.get(1)), y.get_nz(false, x), new DM(2, 2), false, "c99"),
-        new Case(v2, ca.sin(x).get_nz(false, y.get(all, 0)), bc(new Object[] {0, ca.cos(x.get(1))}, new Object[] {ca.cos(x.get(0)), 0}), false, "c99"),
+        new Case(List.of(dm(2, 1), v1.get(1)), y.get_nz(x), new DM(2, 2), false, "c99"),
+        new Case(v2, ca.sin(x).get_nz(y.get(all, 0)), bc(new Object[] {0, ca.cos(x.get(1))}, new Object[] {ca.cos(x.get(0)), 0}), false, "c99"),
         new Case(List.of(v1.get(0), dm(new double[][] {{2, 1.5}, {1, 0.9}})), y_nzs,
             bc(new Object[] {0, 0}, new Object[] {1, 0}, new Object[] {0, 1}, new Object[] {0, 0}), false, "c99"),
         new Case(List.of(v1.get(0), dm(new double[][] {{0, 1.5}, {1, 0.9}})), y_nzxs,
             bc(new Object[] {ca.cos(x.get(0)), 0}, new Object[] {x.get(0).times(2.0), 0}), false, "c99"),
-        new Case(List.of(v1.get(0), dm(new double[][] {{1, 1.5}, {1, 0.9}})), x.get_nz(false, y.get(all, 0)),
+        new Case(List.of(v1.get(0), dm(new double[][] {{1, 1.5}, {1, 0.9}})), x.get_nz(y.get(all, 0)),
             bc(new Object[] {0, 1}, new Object[] {0, 1}), false, "c99"),
         new Case(v1, x, eye2, true, "c89"),
         new Case(v1, x.T(), eye2, true, "c89"),
@@ -659,29 +659,29 @@ public class ADTest extends CasadiTestCase {
         new Case(v1, sq(x).T(), ca.diag(x).times(2.0), true, "c89"),
         new Case(v1, ca.reshape(x, 1, 2), eye2, true, "c89"),
         new Case(v1, ca.reshape(sq(x), 1, 2), ca.diag(x).times(2.0), true, "c89"),
-        new Case(v1, x.plus(y.get_nz(false, 0)), eye2, true, "c89"),
+        new Case(v1, x.plus(y.get_nz(0)), eye2, true, "c89"),
         new Case(v1, x.plus(y.get(0, 0)), eye2, true, "c89"),
         new Case(v1, x.plus(x), eye2.times(2.0), true, "c89"),
         new Case(v1, sq(x).plus(x), ca.diag(x).times(2.0).plus(eye2), true, "c89"),
         new Case(v1, x.times(x), ca.diag(x).times(2.0), true, "c89"),
-        new Case(v1, x.times(y.get_nz(false, 0)), ca.times(eye2, y.get_nz(false, 0)), true, "c89"),
+        new Case(v1, x.times(y.get_nz(0)), ca.times(eye2, y.get_nz(0)), true, "c89"),
         new Case(v1, x.times(y.get(0, 0)), ca.times(eye2, y.get(0, 0)), true, "c89"),
         new Case(v1, x.get(0), eye2.get(0, all), true, "c89"),
-        new Case(v1, sq(x).get(0), ca.horzcat(List.of(x.get(0).times(2.0), Z)), true, "c89"),
+        new Case(v1, sq(x).get(0), ca.hcat(List.of(x.get(0).times(2.0), Z)), true, "c89"),
         new Case(v1, x.get(0).plus(x.get(1)), DM.ones(1, 2), true, "c89"),
         new Case(v1, ca.sin(ca.repmat(sq(x), 1, 3)), ca.repmat(ca.cos(ca.diag(sq(x))).times(2.0).times(ca.diag(x)), 3, 1), true, "c89"),
         new Case(v1, ca.sin(ca.repsum(sq(x).T(), 1, 2)), ca.cos(sq(x.get(0)).plus(sq(x.get(1)))).times(2.0).times(x.T()), true, "c89"),
-        new Case(v1, ca.vertcat(List.of(x.get(1), x.get(0))), ca.sparsify(dm(new double[][] {{0, 1}, {1, 0}})), true, "c89"),
+        new Case(v1, ca.vcat(List.of(x.get(1), x.get(0))), ca.sparsify(dm(new double[][] {{0, 1}, {1, 0}})), true, "c89"),
         new Case(v1, ca.vertsplit(x, new long[] {0, 1, 2}).get(1), ca.sparsify(dm(new double[][] {{0, 1}})), true, "c89"),
-        new Case(v1, ca.vertcat(List.of(sq(x.get(1)), sq(x.get(0)))),
+        new Case(v1, ca.vcat(List.of(sq(x.get(1)), sq(x.get(0)))),
             bc(new Object[] {Z, x.get(1).times(2.0)}, new Object[] {x.get(0).times(2.0), Z}), true, "c89"),
         new Case(v1, ca.vertsplit(sq(x), new long[] {0, 1, 2}).get(1), bc(new Object[] {Z, x.get(1).times(2.0)}), true, "c89"),
         new Case(v1, ca.vertsplit(sq(x), new long[] {0, 1, 2}).get(1).power(3.0), bc(new Object[] {Z, x.get(1).power(5.0).times(6.0)}), true, "c89"),
-        new Case(v1, ca.horzcat(List.of(x.get(1), x.get(0))).T(), ca.sparsify(dm(new double[][] {{0, 1}, {1, 0}})), true, "c89"),
-        new Case(v1, ca.horzcat(List.of(sq(x.get(1)), sq(x.get(0)))).T(),
+        new Case(v1, ca.hcat(List.of(x.get(1), x.get(0))).T(), ca.sparsify(dm(new double[][] {{0, 1}, {1, 0}})), true, "c89"),
+        new Case(v1, ca.hcat(List.of(sq(x.get(1)), sq(x.get(0)))).T(),
             bc(new Object[] {Z, x.get(1).times(2.0)}, new Object[] {x.get(0).times(2.0), Z}), true, "c89"),
-        new Case(v1, ca.diagcat(List.of(sq(x.get(1)), y, sq(x.get(0)))), bc(blk16), true, "c89"),
-        new Case(v1, ca.horzcat(List.of(sq(x.get(1)), sq(x.get(0)))).T(),
+        new Case(v1, ca.dcat(List.of(sq(x.get(1)), y, sq(x.get(0)))), bc(blk16), true, "c89"),
+        new Case(v1, ca.hcat(List.of(sq(x.get(1)), sq(x.get(0)))).T(),
             bc(new Object[] {Z, x.get(1).times(2.0)}, new Object[] {x.get(0).times(2.0), Z}), true, "c89"),
         new Case(v1, x.get(idx(0, 1)), ca.sparsify(dm(new double[][] {{1, 0}, {0, 1}})), true, "c89"),
         new Case(v1, sq(x).get(idx(0, 1)), ca.diag(x).times(2.0), true, "c89"),
@@ -694,7 +694,7 @@ public class ADTest extends CasadiTestCase {
         new Case(v1, w, ca.sparsify(dm(new double[][] {{1, 0}, {0, 2}})), true, "c89"),
         new Case(v1, w2, bc(new Object[] {1, Z}, new Object[] {x.get(1), x.get(0)}), true, "c89"),
         new Case(v1, ww, ca.diag(x).times(2.0), true, "c89"),
-        new Case(v1, wwf, ca.vertcat(List.of(x.get(idx(1, 0)).T(), x.get(idx(1, 0)).T())), true, "c89"),
+        new Case(v1, wwf, ca.vcat(List.of(x.get(idx(1, 0)).T(), x.get(idx(1, 0)).T())), true, "c89"),
         new Case(v1, yy.get(all, 0), eye2, true, "c89"),
         new Case(v1, yy2.get(all, 0), ca.diag(x).times(2.0), true, "c89"),
         new Case(v1, yyy.get(all, 0), ca.sparsify(dm(new double[][] {{0, 1}, {1, 0}})), true, "c89"),
@@ -704,36 +704,36 @@ public class ADTest extends CasadiTestCase {
         new Case(v1, ca.mac(x.T(), y.T(), DM.zeros(t1.T())), y.get(t2), true, "c89"),
         new Case(v1, ca.mtimes(y.get(t3), x), y.get(t3), true, "c89"),
         new Case(v1, ca.mtimes(x.T(), y.get(t3).T()), y.get(t3), true, "c89"),
-        new Case(v1, ca.mtimes(y, sq(x)), y.times(2.0).times(ca.vertcat(List.of(x.T(), x.T()))), true, "c89"),
+        new Case(v1, ca.mtimes(y, sq(x)), y.times(2.0).times(ca.vcat(List.of(x.T(), x.T()))), true, "c89"),
         new Case(v1, ca.sin(x), ca.diag(ca.cos(x)), true, "c89"),
         new Case(v1, ca.sin(sq(x)), ca.diag(ca.cos(sq(x)).times(2.0).times(x)), true, "c89"),
         new Case(v1, x.times(y.get(all, 0)), ca.diag(y.get(all, 0)), true, "c89"),
-        new Case(v1, x.times(y.get_nz(false, idx(0, 1))), ca.diag(y.get_nz(false, idx(0, 1))), true, "c89"),
-        new Case(v1, x.times(y.get_nz(false, idx(1, 0))), ca.diag(y.get_nz(false, idx(1, 0))), true, "c89"),
+        new Case(v1, x.times(y.get_nz(idx(0, 1))), ca.diag(y.get_nz(idx(0, 1))), true, "c89"),
+        new Case(v1, x.times(y.get_nz(idx(1, 0))), ca.diag(y.get_nz(idx(1, 0))), true, "c89"),
         new Case(v1, x.times(y.get(idx(0, 1), 0)), ca.diag(y.get(idx(0, 1), 0)), true, "c89"),
         new Case(v1, x.times(y.get(idx(1, 0), 0)), ca.diag(y.get(idx(1, 0), 0)), true, "c89"),
         new Case(v1, ca.dot(x, x), x.times(2.0).T(), true, "c89"),
         new Case(v1, ca.dot(sq(x), x), sq(x).times(3.0).T(), true, "c89"),
-        new Case(v1, ca.det(ca.horzcat(List.of(x, new MX(dm(1, 2))))), dm(new double[][] {{2, -1}}), true, "c89"),
-        new Case(v1, ca.det(ca.horzcat(List.of(ca.vertcat(List.of(x.get(0), new MX(1.0))), ca.vertcat(List.of(new MX(1.0), x.get(1)))))),
-            ca.horzcat(List.of(x.get(1), x.get(0))), true, "c89"),
+        new Case(v1, ca.det(ca.hcat(List.of(x, new MX(dm(1, 2))))), dm(new double[][] {{2, -1}}), true, "c89"),
+        new Case(v1, ca.det(ca.hcat(List.of(ca.vcat(List.of(x.get(0), new MX(1.0))), ca.vcat(List.of(new MX(1.0), x.get(1)))))),
+            ca.hcat(List.of(x.get(1), x.get(0))), true, "c89"),
         new Case(v1, f1.call(in1).get(1), y, true, "c89"),
-        new Case(v1, f1.call(List.of(sq(x), y)).get(1), y.times(2.0).times(ca.vertcat(List.of(x.T(), x.T()))), true, "c89"),
+        new Case(v1, f1.call(List.of(sq(x), y)).get(1), y.times(2.0).times(ca.vcat(List.of(x.T(), x.T()))), true, "c89"),
         new Case(v1, f2.call(in1).get(0), DM.zeros(0, 2), true, "c89"),
         new Case(v1, f2.invoke(sq(x), y), DM.zeros(0, 2), true, "c89"),
         new Case(v1, f3.call(in1).get(0), DM.zeros(0, 2), true, "c89"),
         new Case(v1, f3.call(List.of(sq(x), y)).get(0), DM.zeros(0, 2), true, "c89"),
         new Case(v1, f4.call(in1).get(0), DM.zeros(0, 2), true, "c89"),
         new Case(v1, f4.call(List.of(sq(x), y)).get(0), DM.zeros(0, 2), true, "c89"),
-        new Case(v1, ca.vertcat(List.of(x, new MX(new DM(0, 1)))), eye2, true, "c89"),
+        new Case(v1, ca.vcat(List.of(x, new MX(new DM(0, 1)))), eye2, true, "c89"),
         new Case(v1, ca.project(sq(x), ca.sparsify(dm(0, 1)).sparsity()), bc(new Object[] {Z, Z}, new Object[] {Z, x.get(1).times(2.0)}), true, "c89"),
         new Case(v1, ca.dot(x, y.get(all, 0)), y.get(all, 0).T(), true, "c89"),
-        new Case(v1, x.get_nz(false, dm(new double[][] {{1, 0}})).T().times(y.get_nz(false, dm(new double[][] {{0, 2}}))),
-            bc(new Object[] {Z, y.get_nz(false, 0)}, new Object[] {y.get_nz(false, 2), Z}), true, "c89"),
-        new Case(v1, x.get_nz(false, ca.diag(dm(1, 0))).times(y.get_nz(false, ca.diag(dm(0, 2)))),
-            bc(new Object[] {Z, y.get_nz(false, 0)}, new Object[] {Z, Z}, new Object[] {Z, Z}, new Object[] {y.get_nz(false, 2), Z}), true, "c89"),
-        new Case(v1, ca.kron(x, y), ca.horzcat(List.of(ca.vec(ca.vertcat(List.of(y, new MX(2, 2)))), ca.vec(ca.vertcat(List.of(new MX(2, 2), y))))), true, "c89"),
-        new Case(v1, ca.kron(y, x), ca.vertcat(List.of(ca.times(y.get(0, 0), eye2), ca.times(y.get(1, 0), eye2),
+        new Case(v1, x.get_nz(dm(new double[][] {{1, 0}})).T().times(y.get_nz(dm(new double[][] {{0, 2}}))),
+            bc(new Object[] {Z, y.get_nz(0)}, new Object[] {y.get_nz(2), Z}), true, "c89"),
+        new Case(v1, x.get_nz(ca.diag(dm(1, 0))).times(y.get_nz(ca.diag(dm(0, 2)))),
+            bc(new Object[] {Z, y.get_nz(0)}, new Object[] {Z, Z}, new Object[] {Z, Z}, new Object[] {y.get_nz(2), Z}), true, "c89"),
+        new Case(v1, ca.kron(x, y), ca.hcat(List.of(ca.vec(ca.vcat(List.of(y, new MX(2, 2)))), ca.vec(ca.vcat(List.of(new MX(2, 2), y))))), true, "c89"),
+        new Case(v1, ca.kron(y, x), ca.vcat(List.of(ca.times(y.get(0, 0), eye2), ca.times(y.get(1, 0), eye2),
             ca.times(y.get(0, 1), eye2), ca.times(y.get(1, 1), eye2))), true, "c89"),
         new Case(v1, ca.kron_contract(ca.kron(x, y), y, true), ca.times(ca.sumsqr(y), eye2), true, "c89"),
         new Case(v1, ca.kron_contract(ca.kron(x, y), x, false), ca.mtimes(ca.vec(y).times(2.0), x.T()), true, "c89"));
@@ -822,8 +822,8 @@ public class ADTest extends CasadiTestCase {
                 List<DM> vf_out = vf.call(vf_in);
                 if (symMX) {
                   List<MX> ef = new ArrayList<>(), ea = new ArrayList<>();
-                  for (List<GenericMatrix> e : fwdsens) ef.add(ca.veccat((List<MX>) (List<?>) e));
-                  for (List<GenericMatrix> e : adjsens) ea.add(ca.veccat((List<MX>) (List<?>) e));
+                  for (List<GenericMatrix> e : fwdsens) ef.add(ca.vvcat((List<MX>) (List<?>) e));
+                  for (List<GenericMatrix> e : adjsens) ea.add(ca.vvcat((List<MX>) (List<?>) e));
                   check_eval_mx(ef);
                   check_eval_mx(ea);
                 }
@@ -871,8 +871,8 @@ public class ADTest extends CasadiTestCase {
                   List<List<GenericMatrix>> adjsens2 = ca.reverse(res2, inputss2, aseeds2, Map.of("always_inline", notSX));
                   if (sym2MX) {
                     List<MX> ef = new ArrayList<>(), ea = new ArrayList<>();
-                    for (List<GenericMatrix> e : fwdsens2) ef.add(ca.veccat((List<MX>) (List<?>) e));
-                    for (List<GenericMatrix> e : adjsens2) ea.add(ca.veccat((List<MX>) (List<?>) e));
+                    for (List<GenericMatrix> e : fwdsens2) ef.add(ca.vvcat((List<MX>) (List<?>) e));
+                    for (List<GenericMatrix> e : adjsens2) ea.add(ca.vvcat((List<MX>) (List<?>) e));
                     check_eval_mx(ef);
                     check_eval_mx(ea);
                   }

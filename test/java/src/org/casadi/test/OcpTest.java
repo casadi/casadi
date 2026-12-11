@@ -104,7 +104,7 @@ public class OcpTest extends CasadiTestCase {
     A.sparsity().spy();
     System.out.println(A);
 
-    MX x = ca.vertcat(List.of(MX.sym("x0", nx0), MX.sym("u0", nu0), MX.sym("x1", nx1), MX.sym("u1", nu1),
+    MX x = ca.vcat(List.of(MX.sym("x0", nx0), MX.sym("u0", nu0), MX.sym("x1", nx1), MX.sym("u1", nu1),
         MX.sym("x2", nx2), MX.sym("u2", nu2)));
     Map<String, MX> nlp = new HashMap<>();
     nlp.put("x", x);
@@ -112,9 +112,9 @@ public class OcpTest extends CasadiTestCase {
     nlp.put("f", ca.sumsqr(x.minus(DM.rand(x.numel(), 1))));
 
     double a = 10;
-    DM lbg = ca.vertcat(List.of(DM.zeros(nx1, 1), DM.ones(ng1, 1).times(-a), DM.zeros(nx2, 1),
+    DM lbg = ca.vcat(List.of(DM.zeros(nx1, 1), DM.ones(ng1, 1).times(-a), DM.zeros(nx2, 1),
         DM.ones(ng2, 1).times(-a), DM.ones(ng3, 1).times(-a)));
-    DM ubg = ca.vertcat(List.of(DM.zeros(nx1, 1), DM.ones(ng1, 1).times(a), DM.zeros(nx2, 1),
+    DM ubg = ca.vcat(List.of(DM.zeros(nx1, 1), DM.ones(ng1, 1).times(a), DM.zeros(nx2, 1),
         DM.ones(ng2, 1).times(a), DM.ones(ng3, 1).times(a)));
     System.out.println(lbg);
 
@@ -160,14 +160,14 @@ public class OcpTest extends CasadiTestCase {
     SX X = SX.sym("X", N + 1);
     SX U = SX.sym("U", N);
 
-    SX V = ca.vertcat(List.of(X, U));
+    SX V = ca.vcat(List.of(X, U));
 
     SX cost = new SX(0.0);
     for (int i = 0; i < N; i++)
       cost = cost.plus(X.get(i).power(2).times(s)).plus(U.get(i).power(2).times(r));
     cost = cost.plus(X.get(N).power(2).times(q));
 
-    Map<String, SX> nlp = Map.of("x", V, "f", cost, "g", ca.vertcat(List.of(X.get(0).minus(x0),
+    Map<String, SX> nlp = Map.of("x", V, "f", cost, "g", ca.vcat(List.of(X.get(0).minus(x0),
         X.get(new Slice(1, N + 1), new Slice(0, 1)).minus(X.get(new Slice(0, N), new Slice(0, 1)).times(a).plus(U.times(b))))));
     Map<String, Object> opts = new HashMap<>();
     opts.put("ipopt.tol", 1e-5);
@@ -200,7 +200,7 @@ public class OcpTest extends CasadiTestCase {
     SX t = SX.sym("t");
     SX q = SX.sym("y", 2, 1);
     SX p = SX.sym("p", 1, 1);
-    Map<String, SX> dae = Map.of("x", q, "p", p, "t", t, "ode", ca.vertcat(List.of(q.get(1), p.get(0).plus(q.get(1).power(2)))));
+    Map<String, SX> dae = Map.of("x", q, "p", p, "t", t, "ode", ca.vcat(List.of(q.get(1), p.get(0).plus(q.get(1).power(2)))));
     Map<String, Object> opts = new HashMap<>();
     opts.put("reltol", 1e-15);
     opts.put("abstol", 1e-15);
@@ -221,7 +221,7 @@ public class OcpTest extends CasadiTestCase {
     MX par = MX.sym("par", 1, 1);
     MX parMX = par;
 
-    MX q0 = ca.vertcat(List.of(var.get(0), par));
+    MX q0 = ca.vcat(List.of(var.get(0), par));
     par = var.get(1);
     MX qend = integrator.call(Map.of("x0", q0, "p", par)).get("xf");
 
@@ -259,7 +259,7 @@ public class OcpTest extends CasadiTestCase {
     MX var = MX.sym("var", 2, 1);
     MX par = MX.sym("par", 1, 1);
 
-    MX q0 = ca.vertcat(List.of(var.get(0), par));
+    MX q0 = ca.vcat(List.of(var.get(0), par));
     MX parl = var.get(1);
     MX qend = integrator.call(Map.of("x0", q0, "p", parl)).get("xf");
 
@@ -317,7 +317,7 @@ public class OcpTest extends CasadiTestCase {
     }
 
     Object[] yield(MX p) {
-      Map<String, MX> prob = Map.of("f", J, "x", ca.vertcat(w), "g", ca.vertcat(g), "p", p);
+      Map<String, MX> prob = Map.of("f", J, "x", ca.vcat(w), "g", ca.vcat(g), "p", p);
       Map<String, Object> args = Map.of("x0", arr(w0), "lbx", arr(lbw), "ubx", arr(ubw), "lbg", arr(lbg), "ubg", arr(ubg), "p", 0);
       boolean[] eq = new boolean[equality.size()];
       for (int i = 0; i < eq.length; i++) eq[i] = equality.get(i);
@@ -330,7 +330,7 @@ public class OcpTest extends CasadiTestCase {
   }
 
   private static MX vdp(MX x1, MX x2, MX u, MX p) {
-    return ca.vertcat(List.of(ca.times(ca.minus(1, x2.power(2)), x1).minus(x2).plus(u).plus(p), x1));
+    return ca.vcat(List.of(ca.times(ca.minus(1, x2.power(2)), x1).minus(x2).plus(u).plus(p), x1));
   }
 
   private static Function rkF(MX x, MX p, MX u, MX xdot) {
@@ -351,7 +351,7 @@ public class OcpTest extends CasadiTestCase {
     for (int i = 0; i < 2; i++) {
       int N = 10;
       MX x1 = MX.sym("x1"), x2 = MX.sym("x2");
-      MX x = ca.vertcat(List.of(x1, x2));
+      MX x = ca.vcat(List.of(x1, x2));
       MX u = MX.sym("u");
       MX p = MX.sym("p");
       Function F = rkF(x, p, u, vdp(x1, x2, u, p));
@@ -414,7 +414,7 @@ public class OcpTest extends CasadiTestCase {
       // Multi-stage with varying number of inequalities
       int N = 10;
       MX x1 = MX.sym("x1"), x2 = MX.sym("x2");
-      MX x = ca.vertcat(List.of(x1, x2));
+      MX x = ca.vcat(List.of(x1, x2));
       MX u = MX.sym("u");
       MX p = MX.sym("p");
       Function F = rkF(x, p, u, vdp(x1, x2, u, p));
@@ -464,11 +464,11 @@ public class OcpTest extends CasadiTestCase {
       // Equality constraints
       int N = 10;
       MX x1 = MX.sym("x1"), x2 = MX.sym("x2");
-      MX x = ca.vertcat(List.of(x1, x2));
+      MX x = ca.vcat(List.of(x1, x2));
       MX u1 = MX.sym("u1"), u2 = MX.sym("u2");
-      MX u = ca.vertcat(List.of(u1, u2));
+      MX u = ca.vcat(List.of(u1, u2));
       MX p = MX.sym("p");
-      MX xdot = ca.vertcat(List.of(ca.times(ca.minus(1, x2.power(2)), x1).minus(x2).plus(u1).plus(p), x1.plus(u2)));
+      MX xdot = ca.vcat(List.of(ca.times(ca.minus(1, x2.power(2)), x1).minus(x2).plus(u1).plus(p), x1.plus(u2)));
       Function F = rkF(x, p, u, xdot);
       Nlp n = new Nlp();
 
@@ -490,7 +490,7 @@ public class OcpTest extends CasadiTestCase {
 
     int N = 10;
     MX x1 = MX.sym("x1"), x2 = MX.sym("x2");
-    MX x = ca.vertcat(List.of(x1, x2));
+    MX x = ca.vcat(List.of(x1, x2));
     MX u = MX.sym("u");
     MX p = MX.sym("p");
     Function F = rkF(x, p, u, vdp(x1, x2, u, p));
@@ -617,7 +617,7 @@ public class OcpTest extends CasadiTestCase {
     Assumptions.assumeTrue(hasNlpsol("fatrop"), "nlpsol fatrop not available");
     int N = 10;
     MX x1 = MX.sym("x1"), x2 = MX.sym("x2");
-    MX x = ca.vertcat(List.of(x1, x2));
+    MX x = ca.vcat(List.of(x1, x2));
     MX u = MX.sym("u");
     MX p = MX.sym("p");
     Function F = rkF(x, p, u, vdp(x1, x2, u, p));

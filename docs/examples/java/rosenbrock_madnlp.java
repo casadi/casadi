@@ -46,7 +46,7 @@ public class rosenbrock_madnlp {
     // Formulate the NLP
     SX f = x.power(2).plus(z.power(2).times(100));
     SX g = z.plus(ca.minus(1, x).power(2)).minus(y);
-    Map<String, SX> nlp = Map.of("x", ca.vertcat(List.of(x, y, z)),
+    Map<String, SX> nlp = Map.of("x", ca.vcat(List.of(x, y, z)),
                                  "f", f,
                                  "g", g);
 

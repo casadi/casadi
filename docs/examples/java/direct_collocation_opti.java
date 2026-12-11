@@ -50,11 +50,11 @@ public class direct_collocation_opti {
     // Declare model variables
     SX x1 = SX.sym("x1");
     SX x2 = SX.sym("x2");
-    SX x = ca.vertcat(List.of(x1, x2));
+    SX x = ca.vcat(List.of(x1, x2));
     SX u = SX.sym("u");
 
     // Model equations
-    SX xdot = ca.vertcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
+    SX xdot = ca.vcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
 
     // Objective term
     SX L = x1.power(2).plus(x2.power(2)).plus(u.power(2));
@@ -121,8 +121,8 @@ public class direct_collocation_opti {
       opti.subject_to(ca.eq(Xk_end, Xk));
     }
 
-    MX Xs_ = ca.horzcat(Xs);
-    MX Us_ = ca.horzcat(Us);
+    MX Xs_ = ca.hcat(Xs);
+    MX Us_ = ca.hcat(Us);
 
     opti.minimize(J);
 

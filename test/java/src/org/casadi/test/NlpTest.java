@@ -483,11 +483,11 @@ public class NlpTest extends CasadiTestCase {
   }
 
   private static SX vc(SX... x) {
-    return ca.vertcat(List.of(x));
+    return ca.vcat(List.of(x));
   }
 
   private static MX vc(MX... x) {
-    return ca.vertcat(List.of(x));
+    return ca.vcat(List.of(x));
   }
 
   private static DM vc(double... x) {
@@ -1922,7 +1922,7 @@ public class NlpTest extends CasadiTestCase {
   }
 
   private static DM blk(DM a, DM b) {
-    return ca.diagcat(List.of(a, b));
+    return ca.dcat(List.of(a, b));
   }
 
   @Test
@@ -2004,7 +2004,7 @@ public class NlpTest extends CasadiTestCase {
       gs.add((SX) gl[i][1]);
       ubg0[i] = (Double) gl[i][2];
     }
-    SX g = ca.vertcat(gs);
+    SX g = ca.vcat(gs);
     List<Object> r = ca.detect_simple_bounds(x, p, g, new SX(new DM(lbg0)), new SX(new DM(ubg0)));
     DM lbx = asDM(r.get(1)), ubx = asDM(r.get(2));
     Function lam_f = (Function) r.get(3), lam_b = (Function) r.get(4);
@@ -2104,7 +2104,7 @@ public class NlpTest extends CasadiTestCase {
         ubg0[i] = (Double) gl[i][2];
       }
       DM lbg = vc(lbg0), ubg = vc(ubg0);
-      MX g = ca.vertcat(gs);
+      MX g = ca.vcat(gs);
       DM I = ca.densify(DM.eye(5));
       DM lbx = DM.inf(5).unaryMinus(), ubx = DM.inf(5);
       for (int i = 0; i < 3; i++) {
@@ -2230,7 +2230,7 @@ public class NlpTest extends CasadiTestCase {
       ubg0[i] = (Double) gl[i][2];
     }
     DM lbg = vc(lbg0), ubg = vc(ubg0);
-    MX g = ca.vertcat(gs);
+    MX g = ca.vcat(gs);
     Map<String, MX> nlp = mxnlp("x", x, "p", p, "g", g, "f", ca.sumsqr(x.minus(p)));
     int print_level = 0;
 

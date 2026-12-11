@@ -85,7 +85,7 @@ public class lqr_control {
       p = ca.mtimes(List.of(A, p));
     }
 
-    DM R = ca.horzcat(Rl);
+    DM R = ca.hcat(Rl);
 
     // R must be of full rank
     // singular values of R: square roots of the eigenvalues of R R^T

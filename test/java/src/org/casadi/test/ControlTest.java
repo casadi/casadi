@@ -71,7 +71,7 @@ public class ControlTest extends CasadiTestCase {
 
   private static MX stackShifted(MX AA, int n, int K) {
     long nn = (long) n * n, tot = nn * K;
-    return ca.vertcat(List.of(AA.get(new Slice(tot - nn, tot), new Slice()), AA.get(new Slice(0, tot - nn), new Slice())));
+    return ca.vcat(List.of(AA.get(new Slice(tot - nn, tot), new Slice()), AA.get(new Slice(0, tot - nn), new Slice())));
   }
 
   @Test
@@ -92,19 +92,19 @@ public class ControlTest extends CasadiTestCase {
           Sparsity S = ca.kron(Sparsity.diag(K), Sparsity.dense(n, n));
           Function solver = ca.dplesol("solver", Solver, Map.of("a", S, "v", ca.repmat(S, 1, 2)), options);
 
-          Map<String, DM> inputs = Map.of("a", ca.diagcat(A_), "v", ca.horzcat(List.of(ca.diagcat(V_), ca.diagcat(V2_))));
+          Map<String, DM> inputs = Map.of("a", ca.dcat(A_), "v", ca.hcat(List.of(ca.dcat(V_), ca.dcat(V2_))));
 
           MX As = MX.sym("A", S), Vs = MX.sym("V", S);
           List<MX> Vl = new ArrayList<>();
           for (MX i : isigma(ca.diagsplit(Vs, n))) Vl.add(i.plus(i.T()).div(2.0));
-          MX Vss = ca.horzcat(Vl);
+          MX Vss = ca.hcat(Vl);
           List<MX> kr = new ArrayList<>();
           for (MX i : ca.diagsplit(As, n)) kr.add(ca.kron(i, i));
-          MX AA = ca.diagcat(kr);
+          MX AA = ca.dcat(kr);
           MX A_total = ca.minus(DM.eye((long) n * n * K), stackShifted(AA, n, K));
           MX Pf = ca.solve(A_total, ca.vec(Vss), "csparse");
           MX P = ca.reshape(Pf, n, (long) K * n);
-          P = ca.diagcat(ca.horzsplit(P, n));
+          P = ca.dcat(ca.horzsplit(P, n));
 
           Map<String, MX> d = new LinkedHashMap<>();
           d.put("a", As);
@@ -134,15 +134,15 @@ public class ControlTest extends CasadiTestCase {
           for (int i = 0; i < K; i++) A_.add(randstable(n));
           List<DM> V_ = symm(n, K);
 
-          Map<String, DM> inputs = Map.of("a", ca.horzcat(A_), "v", ca.horzcat(V_));
+          Map<String, DM> inputs = Map.of("a", ca.hcat(A_), "v", ca.hcat(V_));
 
           MX As = MX.sym("A", n, (long) n * K), Vs = MX.sym("V", n, (long) n * K);
           List<MX> Vl = new ArrayList<>();
           for (MX i : isigma(ca.horzsplit(Vs, n))) Vl.add(i.plus(i.T()).div(2.0));
-          MX Vss = ca.horzcat(Vl);
+          MX Vss = ca.hcat(Vl);
           List<MX> kr = new ArrayList<>();
           for (MX i : ca.horzsplit(As, n)) kr.add(ca.kron(i, i));
-          MX AA = ca.diagcat(kr);
+          MX AA = ca.dcat(kr);
           MX A_total = ca.minus(DM.eye((long) n * n * K), stackShifted(AA, n, K));
           MX Pf = ca.solve(A_total, ca.vec(Vss), "csparse");
           MX P = ca.reshape(Pf, n, (long) K * n);
@@ -150,7 +150,7 @@ public class ControlTest extends CasadiTestCase {
           Map<String, MX> ds = new LinkedHashMap<>();
           ds.put("a", As);
           ds.put("v", Vs);
-          ds.put("p", ca.horzcat(ca.dplesol(ca.horzsplit(As, n), ca.horzsplit(Vs, n), Solver, options)));
+          ds.put("p", ca.hcat(ca.dplesol(ca.horzsplit(As, n), ca.horzsplit(Vs, n), Solver, options)));
           Function solver = new Function("solver", ds, ca.dple_in(), ca.dple_out());
           Map<String, MX> dr = new LinkedHashMap<>();
           dr.put("a", As);

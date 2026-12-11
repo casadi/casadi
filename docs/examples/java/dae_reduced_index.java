@@ -63,13 +63,13 @@ public class dae_reduced_index {
     double L = 1;
     double g = 9.81;
 
-    SX alg = ca.vertcat(List.of(dx.minus(u), dy.minus(v), du.minus(T.times(x)), dv.minus(T.times(y)).plus(g),
+    SX alg = ca.vcat(List.of(dx.minus(u), dy.minus(v), du.minus(T.times(x)), dv.minus(T.times(y)).plus(g),
         x.power(2).plus(y.power(2)).minus(Math.pow(L, 2))));
 
     // Implicit differential states
-    SX x_impl = ca.vertcat(List.of(x, y, u, v));
+    SX x_impl = ca.vcat(List.of(x, y, u, v));
     // Derivatives of implict differential states
-    SX dx_impl = ca.vertcat(List.of(dx, dy, du, dv));
+    SX dx_impl = ca.vcat(List.of(dx, dy, du, dv));
 
     SX z = T;
 

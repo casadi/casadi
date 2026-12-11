@@ -62,14 +62,14 @@ public class sensitivity_analysis {
 
         // Differential states
         SX s = SX.sym("s"); SX v = SX.sym("v"); SX m = SX.sym("m");
-        SX x = ca.vertcat(List.of(s, v, m));
+        SX x = ca.vcat(List.of(s, v, m));
 
         // Constants
         double alpha = 0.05; // friction
         double beta = 0.1;   // fuel consumption rate
 
         // Differential equation
-        SX ode = ca.vertcat(List.of(
+        SX ode = ca.vcat(List.of(
           v,
           u.minus(ca.times(alpha, v).times(v)).div(m),
           ca.times(-beta, u).times(u)));

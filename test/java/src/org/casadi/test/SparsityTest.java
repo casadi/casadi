@@ -98,7 +98,7 @@ public class SparsityTest extends CasadiTestCase {
     Sparsity a = fromNz(4, 5, new long[][] {{0, 0}, {0, 1}, {2, 0}, {3, 1}});
     DM A = DM.ones(a);
     DM Ad = new DM(A.full());
-    for (long i : a.find()) assertEquals(1.0, Ad.get_nz(false, i).to_double());
+    for (long i : a.find()) assertEquals(1.0, Ad.get_nz(i).to_double());
   }
 
   @Test
@@ -133,7 +133,7 @@ public class SparsityTest extends CasadiTestCase {
 
   private static DM tomatrix(Sparsity s) {
     DM d = DM.ones(s);
-    for (long k = 0; k < d.nnz(); k++) d.set_nz(k + 1, false, k);
+    for (long k = 0; k < d.nnz(); k++) d.set_nz(k, k + 1);
     return d;
   }
 
@@ -281,7 +281,7 @@ public class SparsityTest extends CasadiTestCase {
         long d = 1 + random.nextInt(10);
         Ai.add(randDM(d, d));
       }
-      DM A = ca.diagcat(Ai);
+      DM A = ca.dcat(Ai);
       DM perm = idx(toLongs(randomPermutation(A.size1())));
       DM AP = A.get(perm, perm);
       List<Object> r = AP.sparsity().btf();
@@ -304,7 +304,7 @@ public class SparsityTest extends CasadiTestCase {
         long d = 1 + random.nextInt(10);
         Ai.add(randDMSymm(d, d, 0.6));
       }
-      DM A = ca.diagcat(Ai);
+      DM A = ca.dcat(Ai);
       DM perm = idx(toLongs(randomPermutation(A.size1())));
       DM AP = A.get(perm, perm);
       List<Object> r = AP.sparsity().scc();
@@ -374,7 +374,7 @@ public class SparsityTest extends CasadiTestCase {
   public void test_jacsparsityHierarchical() {
     SX X = SX.sym("X", 100);
     SX P = SX.sym("P", 1000);
-    SX optvar = ca.vertcat(List.of(X, P));
+    SX optvar = ca.vcat(List.of(X, P));
     SX p = SX.sym("p");
     Function g = new Function("g", List.of(optvar, p), List.of(X.times(p)), Map.of("verbose", true));
     Function J = jacobian_old(g, 0, 0);
@@ -384,7 +384,7 @@ public class SparsityTest extends CasadiTestCase {
     X = SX.sym("X", 100);
     P = SX.sym("P", 1000);
     p = SX.sym("p");
-    g = new Function("g", List.of(X, P, p), List.of(ca.vertcat(List.of(X.times(p), P))), Map.of("verbose", true));
+    g = new Function("g", List.of(X, P, p), List.of(ca.vcat(List.of(X.times(p), P))), Map.of("verbose", true));
     J = jacobian_old(g, 0, 0);
     assertTrue(new DM(J.sparsity_out(0)).get(new Slice(0, X.nnz()), new Slice()).sparsity()
         .is_equal(Sparsity.diag(100)));

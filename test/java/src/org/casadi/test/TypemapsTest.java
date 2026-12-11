@@ -451,7 +451,7 @@ public class TypemapsTest extends CasadiTestCase {
     DM w = new DM(goal);
     checkarray(w, goal);
     for (DM value : List.of(dm(1, 2, 3), dm(new double[][] {{1, 2, 3}}))) {
-      w.set_nz(value, false, new Slice());
+      w.set_nz(new Slice(), value);
       checkarray(w, goal);
     }
     w = new DM(goal);
@@ -521,14 +521,14 @@ public class TypemapsTest extends CasadiTestCase {
   public void test_vertcatprecedence() {
     message("Argument precedence DM");
     DM a = dm(1, 2);
-    assertInstanceOf(DM.class, ca.vertcat(List.of(a, a)));
-    assertInstanceOf(DM.class, ca.vertcat(List.of(a, new DM(new double[] {1, 2, 3}))));
+    assertInstanceOf(DM.class, ca.vcat(List.of(a, a)));
+    assertInstanceOf(DM.class, ca.vcat(List.of(a, new DM(new double[] {1, 2, 3}))));
     MX b = new MX(dm(1, 2));
     // Python vertcat(MX, [1,2,3]): Java lists are homogeneous, the numbers are wrapped explicitly
-    System.out.println(ca.vertcat(List.of(b, new MX(new DM(new double[] {1, 2, 3})))));
-    assertInstanceOf(MX.class, ca.vertcat(List.of(b, new MX(new DM(new double[] {1, 2, 3})))));
+    System.out.println(ca.vcat(List.of(b, new MX(new DM(new double[] {1, 2, 3})))));
+    assertInstanceOf(MX.class, ca.vcat(List.of(b, new MX(new DM(new double[] {1, 2, 3})))));
     List<GenericMatrix> mixed = List.of(b, new DM(new double[] {1, 2, 3}));
-    assertInstanceOf(MX.class, ca.vertcat(mixed));
+    assertInstanceOf(MX.class, ca.vcat(mixed));
   }
 
   @Test
@@ -543,9 +543,9 @@ public class TypemapsTest extends CasadiTestCase {
 
   @Test
   public void test_array_cat() {
-    ca.horzcat(List.of(SX.sym("x", 4, 3), new SX(DM.ones(4, 3))));
+    ca.hcat(List.of(SX.sym("x", 4, 3), new SX(DM.ones(4, 3))));
     List<GenericMatrix> mixed = List.of(SX.sym("x", 4, 3), DM.ones(4, 3));
-    assertInstanceOf(SX.class, ca.horzcat(mixed));
+    assertInstanceOf(SX.class, ca.hcat(mixed));
   }
 
   @Test
@@ -710,7 +710,7 @@ public class TypemapsTest extends CasadiTestCase {
     assertThrows(IllegalArgumentException.class, () -> new DM((double[][]) null));
     assertThrows(IllegalArgumentException.class, () -> new DM(new double[][] {{1, 2}, null}));
     assertThrows(IllegalArgumentException.class, () -> Sparsity.triplet(2, 2, null, null));
-    assertThrows(IllegalArgumentException.class, () -> ca.vertcat(Arrays.asList(new DM(1), null)));
+    assertThrows(IllegalArgumentException.class, () -> ca.vcat(Arrays.asList(new DM(1), null)));
     assertThrows(IllegalArgumentException.class, () -> new DM(3).get((Slice) null));
     SX x = SX.sym("x");
     Function f = new Function("f", List.of(x), List.of(x));
@@ -749,14 +749,17 @@ public class TypemapsTest extends CasadiTestCase {
   public void test_concat_numbers() {
     checkarray(ca.horzcat(1.0, 2.0), dm(new double[][] {{1, 2}}));
     checkarray(ca.vertcat(1.0, 2.0), dm(1, 2));
-    // List concatenations only take matrices and sparsities
-    for (String f : List.of("vertcat", "horzcat", "diagcat", "veccat")) {
+    // List concatenations (vcat, ...) only take matrices and sparsities; vertcat and co take the parts
+    for (String f : List.of("vcat", "hcat", "dcat", "vvcat")) {
       try {
         Method m = ca.class.getMethod(f, List.class);
         assertEquals(org.casadi.SparsityInterfaceCommon.class, m.getTypeParameters()[0].getBounds()[0], f);
       } catch (NoSuchMethodException e) {
         fail(f);
       }
+    }
+    for (String f : List.of("vertcat", "horzcat", "diagcat", "veccat")) {
+      assertThrows(NoSuchMethodException.class, () -> ca.class.getMethod(f, List.class), f);
     }
   }
 

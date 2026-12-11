@@ -147,81 +147,81 @@
 
 // Indexing helpers of the matrix classes
 %define %matrix_helpers(Type, xIndex)
-    Type get(const casadi::Slice& rr) const {
+    Type get0(const casadi::Slice& rr) const {
       Type m;
       $self->get(m, false, rr);
       return m;
     }
-    Type get(const casadi::Matrix<casadi_int>& rr) const {
+    Type get0(const casadi::Matrix<casadi_int>& rr) const {
       Type m;
       $self->get(m, false, rr);
       return m;
     }
-    Type get(const casadi::Sparsity& sp) const {
+    Type get0(const casadi::Sparsity& sp) const {
       Type m;
       $self->get(m, false, sp);
       return m;
     }
-    void set(const casadi::Slice& rr, const Type& m) { $self->set(m, false, rr); }
-    void set(const casadi::Matrix<casadi_int>& rr, const Type& m) { $self->set(m, false, rr); }
-    void set(const casadi::Sparsity& sp, const Type& m) { $self->set(m, false, sp); }
+    void set0(const casadi::Slice& rr, const Type& m) { $self->set(m, false, rr); }
+    void set0(const casadi::Matrix<casadi_int>& rr, const Type& m) { $self->set(m, false, rr); }
+    void set0(const casadi::Sparsity& sp, const Type& m) { $self->set(m, false, sp); }
     %java_index_pair(Type, casadi::Slice, casadi::Slice)
     %java_index_pair(Type, casadi::Slice, casadi::Matrix<casadi_int>)
     %java_index_pair(Type, casadi::Matrix<casadi_int>, casadi::Slice)
     %java_index_pair(Type, casadi::Matrix<casadi_int>, casadi::Matrix<casadi_int>)
     // An integer index is an integer, not a Slice, as in Python
-    Type get(casadi_int rr) const {
+    Type get0(casadi_int rr) const {
       Type m;
       $self->get(m, false, casadi::Matrix<casadi_int>(rr));
       return m;
     }
     // long[] indices, as Python's x[[0, 5]]
-    Type get(const std::vector<casadi_int>& rr) const {
+    Type get0(const std::vector<casadi_int>& rr) const {
       Type m;
       $self->get(m, false, casadi::Matrix<casadi_int>(rr));
       return m;
     }
-    void set(const std::vector<casadi_int>& rr, const Type& m) { $self->set(m, false, casadi::Matrix<casadi_int>(rr)); }
-    Type get(const std::vector<casadi_int>& rr, const std::vector<casadi_int>& cc) const {
+    void set0(const std::vector<casadi_int>& rr, const Type& m) { $self->set(m, false, casadi::Matrix<casadi_int>(rr)); }
+    Type get0(const std::vector<casadi_int>& rr, const std::vector<casadi_int>& cc) const {
       Type m;
       $self->get(m, false, casadi::Matrix<casadi_int>(rr), casadi::Matrix<casadi_int>(cc));
       return m;
     }
-    void set(const std::vector<casadi_int>& rr, const std::vector<casadi_int>& cc, const Type& m) {
+    void set0(const std::vector<casadi_int>& rr, const std::vector<casadi_int>& cc, const Type& m) {
       $self->set(m, false, casadi::Matrix<casadi_int>(rr), casadi::Matrix<casadi_int>(cc));
     }
-    Type get(const std::vector<casadi_int>& rr, const casadi::Slice& cc) const {
+    Type get0(const std::vector<casadi_int>& rr, const casadi::Slice& cc) const {
       Type m;
       $self->get(m, false, casadi::Matrix<casadi_int>(rr), cc);
       return m;
     }
-    Type get(const casadi::Slice& rr, const std::vector<casadi_int>& cc) const {
+    Type get0(const casadi::Slice& rr, const std::vector<casadi_int>& cc) const {
       Type m;
       $self->get(m, false, rr, casadi::Matrix<casadi_int>(cc));
       return m;
     }
-    Type get_nz(const std::vector<casadi_int>& kk) const {
+    Type get_nz0(const std::vector<casadi_int>& kk) const {
       Type m;
       $self->get_nz(m, false, casadi::Matrix<casadi_int>(kk));
       return m;
     }
-    void set_nz(const std::vector<casadi_int>& kk, const Type& m) { $self->set_nz(m, false, casadi::Matrix<casadi_int>(kk)); }
-    Type get_nz(const casadi::Slice& kk) const {
+    void set_nz0(const std::vector<casadi_int>& kk, const Type& m) { $self->set_nz(m, false, casadi::Matrix<casadi_int>(kk)); }
+    Type get_nz0(const casadi::Slice& kk) const {
       Type m;
       $self->get_nz(m, false, kk);
       return m;
     }
-    Type get_nz(const casadi::Matrix<casadi_int>& kk) const {
+    Type get_nz0(const casadi::Matrix<casadi_int>& kk) const {
       Type m;
       $self->get_nz(m, false, kk);
       return m;
     }
-    Type get_nz(casadi_int kk) const {
+    Type get_nz0(casadi_int kk) const {
       Type m;
       $self->get_nz(m, false, casadi::Matrix<casadi_int>(kk));
       return m;
     }
-    void set_nz(const casadi::Slice& kk, const Type& m) { $self->set_nz(m, false, kk); }
-    void set_nz(const casadi::Matrix<casadi_int>& kk, const Type& m) { $self->set_nz(m, false, kk); }
-    void set_nz(casadi_int kk, const Type& m) { $self->set_nz(m, false, casadi::Matrix<casadi_int>(kk)); }
+    void set_nz0(const casadi::Slice& kk, const Type& m) { $self->set_nz(m, false, kk); }
+    void set_nz0(const casadi::Matrix<casadi_int>& kk, const Type& m) { $self->set_nz(m, false, kk); }
+    void set_nz0(casadi_int kk, const Type& m) { $self->set_nz(m, false, casadi::Matrix<casadi_int>(kk)); }
 %enddef

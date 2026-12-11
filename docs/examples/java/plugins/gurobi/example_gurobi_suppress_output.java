@@ -36,7 +36,7 @@ public class example_gurobi_suppress_output {
     // The option suppress_all_output prevents gurobi to print to console.
     System.out.println("\n\n#################### STANDARD GUROBI BEHAVIOR ####################");
     Function solver = ca.qpsol("solver", "gurobi",
-        Map.of("f", f, "g", ca.vertcat(g), "x", ca.vertcat(List.of(x, y, z))),
+        Map.of("f", f, "g", ca.vcat(g), "x", ca.vcat(List.of(x, y, z))),
         Map.of("discrete", new boolean[] {true, true, true}));
 
     // Solve
@@ -49,7 +49,7 @@ public class example_gurobi_suppress_output {
     // Even if you set gurobi options OutputFlag or LogToConsole some information like the license banner will still be printed, making the log cluttered in case of repetitive optimization like in model predictive control
     System.out.println("\n\n#################### GUROBI WITH OutputFlag=0 ####################");
     solver = ca.qpsol("solver", "gurobi",
-        Map.of("f", f, "g", ca.vertcat(g), "x", ca.vertcat(List.of(x, y, z))),
+        Map.of("f", f, "g", ca.vcat(g), "x", ca.vcat(List.of(x, y, z))),
         Map.of("discrete", new boolean[] {true, true, true},
                "gurobi.OutputFlag", 0));
 
@@ -65,7 +65,7 @@ public class example_gurobi_suppress_output {
     // https://support.gurobi.com/hc/en-us/articles/360044784552-How-do-I-suppress-all-console-output-from-Gurobi
     System.out.println("\n\n#################### GUROBI WITH both OutputFlag=0 and LogToConsole=0 ####################");
     solver = ca.qpsol("solver", "gurobi",
-        Map.of("f", f, "g", ca.vertcat(g), "x", ca.vertcat(List.of(x, y, z))),
+        Map.of("f", f, "g", ca.vcat(g), "x", ca.vcat(List.of(x, y, z))),
         Map.of("discrete", new boolean[] {true, true, true},
                "gurobi.OutputFlag", 0,
                "gurobi.LogToConsole", 0));

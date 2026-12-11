@@ -377,9 +377,9 @@ public class FunctionTest extends CasadiTestCase {
         for (int r = 0; r < 5; r++) {
           List<DM> h = new ArrayList<>(java.util.Collections.nCopies(5, z));
           h.set(r, I);
-          v.add(ca.horzcat(h));
+          v.add(ca.hcat(h));
         }
-        jacobiansTest(ca.vertcat(v).sparsity());
+        jacobiansTest(ca.vcat(v).sparsity());
       }
   }
 
@@ -432,9 +432,9 @@ public class FunctionTest extends CasadiTestCase {
       for (int r = 0; r < 5; r++) {
         List<DM> h = new ArrayList<>(java.util.Collections.nCopies(5, z));
         h.set(r, I);
-        v.add(ca.horzcat(h));
+        v.add(ca.hcat(h));
       }
-      hessiansTest(ca.vertcat(v).sparsity());
+      hessiansTest(ca.vcat(v).sparsity());
     }
   }
 
@@ -485,9 +485,9 @@ public class FunctionTest extends CasadiTestCase {
         g2.add(xf.minus(VXk.get(k + 1)));
       }
       for (int i = 0; i < 2; i++) {
-        Function f = new Function("nlp", List.of(V), List.of(ca.vertcat(g)), Map.of("ad_weight_sp", i));
+        Function f = new Function("nlp", List.of(V), List.of(ca.vcat(g)), Map.of("ad_weight_sp", i));
         assertEquals(162, f.jac_sparsity(0, 0).nnz());
-        Function f2 = new Function("nlp", List.of(V), List.of(ca.vertcat(g2)), Map.of("ad_weight_sp", i));
+        Function f2 = new Function("nlp", List.of(V), List.of(ca.vcat(g2)), Map.of("ad_weight_sp", i));
         assertEquals(162, f2.jac_sparsity(0, 0).nnz());
       }
     }
@@ -504,9 +504,9 @@ public class FunctionTest extends CasadiTestCase {
         g2.add(xf.minus(VXk.get(k + 1)));
       }
       for (int i = 0; i < 2; i++) {
-        Function f = new Function("nlp", List.of(V), List.of(ca.vertcat(g)), Map.of("ad_weight_sp", i));
+        Function f = new Function("nlp", List.of(V), List.of(ca.vcat(g)), Map.of("ad_weight_sp", i));
         assertEquals(162, f.jac_sparsity(0, 0).nnz());
-        Function f2 = new Function("nlp", List.of(V), List.of(ca.vertcat(g2)), Map.of("ad_weight_sp", i));
+        Function f2 = new Function("nlp", List.of(V), List.of(ca.vcat(g2)), Map.of("ad_weight_sp", i));
         assertEquals(162, f2.jac_sparsity(0, 0).nnz());
       }
     }
@@ -888,7 +888,7 @@ public class FunctionTest extends CasadiTestCase {
     }
 
     List<MX> hcats() {
-      return List.of(ca.horzcat(X), ca.horzcat(Y), ca.horzcat(Z), ca.horzcat(V));
+      return List.of(ca.hcat(X), ca.hcat(Y), ca.hcat(Z), ca.hcat(V));
     }
   }
 
@@ -919,10 +919,10 @@ public class FunctionTest extends CasadiTestCase {
 
     MapSetup s = new MapSetup(2);
     Map<String, MX> arg = new LinkedHashMap<>();
-    arg.put("x", ca.horzcat(s.X));
-    arg.put("y", ca.horzcat(s.Y));
-    arg.put("z", ca.horzcat(s.Z));
-    arg.put("v", ca.horzcat(s.V));
+    arg.put("x", ca.hcat(s.X));
+    arg.put("y", ca.hcat(s.Y));
+    arg.put("z", ca.hcat(s.Z));
+    arg.put("v", ca.hcat(s.V));
     Map<String, MX> res = fun.map(2).call(arg);
     List<MX> res2 = fun.map(2).call(s.hcats());
 
@@ -944,7 +944,7 @@ public class FunctionTest extends CasadiTestCase {
         for (int i = 0; i < e.size(); i++) resref.get(i).add(e.get(i));
       }
       List<MX> hs = new ArrayList<>();
-      for (List<MX> r : resref) hs.add(ca.horzcat(r));
+      for (List<MX> r : resref) hs.add(ca.hcat(r));
       Function Fref = new Function("F", s.all(), hs);
       List<DM> inputs = rndLike(s.all());
       for (Function f : List.of(F, F.expand("expand_" + F.name()))) {
@@ -979,8 +979,8 @@ public class FunctionTest extends CasadiTestCase {
     long[][] cases = {{2, 1}, {3, 1}, {3, 2}, {4, 2}, {4, 5}};
     for (long[] c : cases) {
       int k = (int) c[0];
-      List<DM> inputs = List.of(ca.horzcat(X_.subList(0, k)), ca.horzcat(Y_.subList(0, k)), ca.horzcat(Z_.subList(0, k)),
-          ca.horzcat(V_.subList(0, k)));
+      List<DM> inputs = List.of(ca.hcat(X_.subList(0, k)), ca.hcat(Y_.subList(0, k)), ca.hcat(Z_.subList(0, k)),
+          ca.hcat(V_.subList(0, k)));
       checkfunctionLight(fun.map(k, "thread", c[1]), fun.map(k), inputs);
     }
   }
@@ -993,7 +993,7 @@ public class FunctionTest extends CasadiTestCase {
     Function fun = s.fun;
     for (List<MX> Z_alt : List.of(s.Z, List.of(new MX(), new MX(), new MX()))) {
       for (String parallelization : List.of("serial", "openmp", "unroll", "thread")) {
-        List<MX> res = fun.mapsum(List.of(ca.horzcat(s.X), ca.horzcat(s.Y), ca.horzcat(Z_alt), ca.horzcat(s.V)), parallelization);
+        List<MX> res = fun.mapsum(List.of(ca.hcat(s.X), ca.hcat(s.Y), ca.hcat(Z_alt), ca.hcat(s.V)), parallelization);
         for (int ad_weight_sp : new int[] {0, 1}) {
           Function F = new Function("F", s.all(), sinAll(res), Map.of("ad_weight", 0, "ad_weight_sp", ad_weight_sp));
           List<MX> resref = new ArrayList<>();
@@ -1034,9 +1034,9 @@ public class FunctionTest extends CasadiTestCase {
             bl.add(abc.get(1));
             cl.add(abc.get(2));
           }
-          Function Fref = new Function("F", List.of(ca.horzcat(s.X), ca.horzcat(s.Y), Z, V),
-              List.of(acc, ca.horzcat(bl), ca.horzcat(cl)));
-          List<DM> inputs = List.of(ca.horzcat(rndLike(s.X)), ca.horzcat(rndLike(s.Y)), rnd(Z.sparsity()), rnd(V.sparsity()));
+          Function Fref = new Function("F", List.of(ca.hcat(s.X), ca.hcat(s.Y), Z, V),
+              List.of(acc, ca.hcat(bl), ca.hcat(cl)));
+          List<DM> inputs = List.of(ca.hcat(rndLike(s.X)), ca.hcat(rndLike(s.Y)), rnd(Z.sparsity()), rnd(V.sparsity()));
           if (!parallelization.equals("thread")) checkCodegen(F, inputs);
           for (Function f : List.of(F, toSXFun(F))) checkfunction(f, Fref, inputs);
           checkSerialize(F, inputs);
@@ -1051,7 +1051,7 @@ public class FunctionTest extends CasadiTestCase {
     Function F = c.map(2, "thread");
     Map<String, DM> wideInputs = new LinkedHashMap<>();
     for (Map.Entry<String, Double> e : localInputs.entrySet())
-      wideInputs.put(e.getKey(), ca.horzcat(List.of(new DM(e.getValue()), new DM(e.getValue() * 1.2))));
+      wideInputs.put(e.getKey(), ca.hcat(List.of(new DM(e.getValue()), new DM(e.getValue() * 1.2))));
     System.out.println(wideInputs);
     F.invoke(wideInputs);
   }
@@ -1129,9 +1129,9 @@ public class FunctionTest extends CasadiTestCase {
           Y1s.add(r.get(2));
           Xps.add(XP);
         }
-        Function Fref = new Function("f", List.of(X, ca.horzcat(Y), ca.horzcat(Z), ca.horzcat(V)),
-            List.of(ca.horzcat(Xps), ca.horzcat(Y0s), ca.horzcat(Y1s)));
-        List<DM> inputs = List.of(X_, ca.horzcat(Y_), ca.horzcat(Z_), ca.horzcat(V_));
+        Function Fref = new Function("f", List.of(X, ca.hcat(Y), ca.hcat(Z), ca.hcat(V)),
+            List.of(ca.hcat(Xps), ca.hcat(Y0s), ca.hcat(Y1s)));
+        List<DM> inputs = List.of(X_, ca.hcat(Y_), ca.hcat(Z_), ca.hcat(V_));
         for (Function f : List.of(F, toSXFun(F))) {
           checkfunction(f, Fref, inputs);
           checkCodegen(f, inputs);
@@ -1153,9 +1153,9 @@ public class FunctionTest extends CasadiTestCase {
           Xps.add(XP);
           Vps.add(VP);
         }
-        Function Fref = new Function("f", List.of(ca.horzcat(Y), X, ca.horzcat(Z), V.get(0)),
-            List.of(ca.horzcat(Xps), ca.horzcat(Y0s), ca.horzcat(Vps)));
-        List<DM> inputs = List.of(ca.horzcat(Y_), X_, ca.horzcat(Z_), V_.get(0));
+        Function Fref = new Function("f", List.of(ca.hcat(Y), X, ca.hcat(Z), V.get(0)),
+            List.of(ca.hcat(Xps), ca.hcat(Y0s), ca.hcat(Vps)));
+        List<DM> inputs = List.of(ca.hcat(Y_), X_, ca.hcat(Z_), V_.get(0));
         for (Function f : List.of(F, toSXFun(F))) {
           checkfunction(f, Fref, inputs);
           checkCodegen(f, inputs);
@@ -1754,7 +1754,7 @@ public class FunctionTest extends CasadiTestCase {
       Function F = new Function("F", List.of(x), List.of(y));
       DM[] J = new DM[1];
       captureStdout(() -> J[0] = d(F.invoke(new double[] {5, 7})));
-      DM callsM = ca.horzcat(calls);
+      DM callsM = ca.hcat(calls);
       DM J_ref = dm(new double[][] {{5 * 2, 0}, {0, 7 * 2}});
       if (withJacSparsity) {
         checkarray(callsM, dm(new double[][] {{0, 0}, {1, 1}}).T(), 1e-5, "");
@@ -1917,8 +1917,8 @@ public class FunctionTest extends CasadiTestCase {
     double[] d_flat = t[2];
     Function LUTf = ca.interpolant("name", solver, d_knots, d_flat);
     MX x = MX.sym("x"), y = MX.sym("y");
-    MX xy = ca.vertcat(List.of(x, y));
-    Function LUT_sep = new Function("f", List.of(x, y), List.of(ca.vertcat(List.of(m(LUT0.invoke(xy)), m(LUT1.invoke(xy))))));
+    MX xy = ca.vcat(List.of(x, y));
+    Function LUT_sep = new Function("f", List.of(x, y), List.of(ca.vcat(List.of(m(LUT0.invoke(xy)), m(LUT1.invoke(xy))))));
     Function LUT = new Function("f", List.of(x, y), List.of(m(LUTf.invoke(xy))));
     List<DM> inputs = ins(0.2, 0.333);
     checkfunction(LUT, LUT_sep, inputs);
@@ -2089,7 +2089,7 @@ public class FunctionTest extends CasadiTestCase {
       x = SX.sym("x");
       SX y = SX.sym("y", Sparsity.lower(3));
       z = x.plus(y);
-      SX z1 = ca.sparsify(ca.vertcat(List.of(z.get(0), new SX(0), z.get(1))));
+      SX z1 = ca.sparsify(ca.vcat(List.of(z.get(0), new SX(0), z.get(1))));
       SX z2 = z.T();
       f = new Function("f", List.of(x, y), List.of(z1, z2, x.power(2.0)), List.of("x", "y"), List.of("a", "b", "c"));
       fs = Function.deserialize(f.serialize(opts));
@@ -2118,11 +2118,11 @@ public class FunctionTest extends CasadiTestCase {
       Function g = new Function("g", List.of(xm, ym), List.of(w.minus(xm)));
       Function gmap = g.map(2, "thread", 2);
       Function gmapsx = gmap.expand();
-      MX q = m(gmap.invoke(ca.horzcat(List.of(xm.times(2.0), xm.minus(ym.get(1)))), ca.horzcat(List.of(zm.plus(ym), ca.cos(zm.plus(ym))))))
-          .plus(ca.rdivide(1.0, m(gmapsx.invoke(ca.horzcat(List.of(xm.times(2.0), xm.minus(ym.get(1)))), ca.repmat(zm.plus(ym), 1, 2)))));
+      MX q = m(gmap.invoke(ca.hcat(List.of(xm.times(2.0), xm.minus(ym.get(1)))), ca.hcat(List.of(zm.plus(ym), ca.cos(zm.plus(ym))))))
+          .plus(ca.rdivide(1.0, m(gmapsx.invoke(ca.hcat(List.of(xm.times(2.0), xm.minus(ym.get(1)))), ca.repmat(zm.plus(ym), 1, 2)))));
       q = ca.solve(q, ym.times(2.0), "qr");
       q = q.plus(ca.bilin(dm(new double[][] {{1, 3}, {7, 8}}), q, q.times(2.0)));
-      f = new Function("f", List.of(xm, ym), List.of(q.plus(1.0), ca.jacobian(q, ca.vertcat(List.of(xm, ym)))));
+      f = new Function("f", List.of(xm, ym), List.of(q.plus(1.0), ca.jacobian(q, ca.vcat(List.of(xm, ym)))));
       fs = Function.deserialize(f.serialize(opts));
       checkfunction(f, fs, List.of(new DM(1.1), dm(2.7, 3)));
     }
@@ -2234,7 +2234,7 @@ public class FunctionTest extends CasadiTestCase {
     Function f = new Function("f", List.of(x, y), List.of(ca.sin(x).times(y)), List.of("x", "y"), List.of("r"));
     DM r1 = d(f.invoke(1, dm(3, 4))), r2 = d(f.invoke(2, dm(3, 4))), r3 = d(f.invoke(3, dm(3, 4)));
     DM r_all = d(f.invoke(dm(new double[][] {{1, 2, 3}}), dm(3, 4)));
-    checkarray(r_all, ca.horzcat(List.of(r1, r2, r3)), "Mapped evaluation (DM)");
+    checkarray(r_all, ca.hcat(List.of(r1, r2, r3)), "Mapped evaluation (DM)");
     MX z = MX.sym("z", 1, 3);
     MX rz = m(f.invoke(z, dm(3, 4)));
     Function F = new Function("F", List.of(z), List.of(rz));

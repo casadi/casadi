@@ -43,7 +43,7 @@ public class test_blocksqp {
     // Formulate the NLP
     SX f = x.power(2).minus(y.power(2).times(0.5));
     SX g = x.minus(y);
-    Map<String, SX> nlp = Map.of("x", ca.vertcat(List.of(x, y)),
+    Map<String, SX> nlp = Map.of("x", ca.vcat(List.of(x, y)),
                                  "f", f,
                                  "g", g);
 

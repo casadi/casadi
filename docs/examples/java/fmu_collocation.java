@@ -108,8 +108,8 @@ public class fmu_collocation {
       // In CasADi, the most efficient way to do index reduction it to use forward
       // mode AD, e.g. us using Jacobian-times-vector products (jtimes):
       // Using the chain rule we have: d(res)/dt = d(res)/dx * dx/dt
-      MX res1 = ca.jtimes(res, ca.vertcat(dae.inputs("x")), ca.vertcat(dae.outputs("ode")));
-      MX res2 = ca.jtimes(res1, ca.vertcat(dae.inputs("x")), ca.vertcat(dae.outputs("ode")));
+      MX res1 = ca.jtimes(res, ca.vcat(dae.inputs("x")), ca.vcat(dae.outputs("ode")));
+      MX res2 = ca.jtimes(res1, ca.vcat(dae.inputs("x")), ca.vcat(dae.outputs("ode")));
       System.out.println("Residual equation after index reduction: " + res2);
 
       // Add algebraic equations
@@ -322,8 +322,8 @@ public class fmu_collocation {
     }
 
     // Concatenate vectors
-    MX Wv = ca.vertcat(W);
-    MX Gv = ca.vertcat(G);
+    MX Wv = ca.vcat(W);
+    MX Gv = ca.vcat(G);
 
     // Allocate an NLP solver
     Map<String, MX> nlp = Map.of("x", Wv, "f", J, "g", Gv);
@@ -333,10 +333,10 @@ public class fmu_collocation {
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
 
     // Create mappings from (X, Z, U) -> (W) and back
-    MX X_allv = ca.horzcat(X_all);
-    MX Z_allv = ca.horzcat(Z_all);
-    MX U_allv = ca.horzcat(U_all);
-    MX Y_allv = ca.horzcat(Y_all);
+    MX X_allv = ca.hcat(X_all);
+    MX Z_allv = ca.hcat(Z_all);
+    MX U_allv = ca.hcat(U_all);
+    MX Y_allv = ca.hcat(Y_all);
     Function to_W = new Function("to_W", List.of(X_allv, Z_allv, Y_allv, U_allv), List.of(Wv),
         List.of("X", "Z", "Y", "U"), List.of("W"));
     Function from_W = new Function("from_W", List.of(Wv), List.of(X_allv, Z_allv, Y_allv, U_allv),

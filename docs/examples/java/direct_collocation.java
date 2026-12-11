@@ -106,11 +106,11 @@ public class direct_collocation {
     // Declare model variables
     SX x1 = SX.sym("x1");
     SX x2 = SX.sym("x2");
-    SX x = ca.vertcat(List.of(x1, x2));
+    SX x = ca.vcat(List.of(x1, x2));
     SX u = SX.sym("u");
 
     // Model equations
-    SX xdot = ca.vertcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
+    SX xdot = ca.vcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
 
     // Objective term
     SX L = x1.power(2).plus(x2.power(2)).plus(u.power(2));
@@ -201,10 +201,10 @@ public class direct_collocation {
     }
 
     // Concatenate vectors
-    MX w_all = ca.vertcat(w);
-    MX g_all = ca.vertcat(g);
-    MX x_plot_all = ca.horzcat(x_plot);
-    MX u_plot_all = ca.horzcat(u_plot);
+    MX w_all = ca.vcat(w);
+    MX g_all = ca.vcat(g);
+    MX x_plot_all = ca.hcat(x_plot);
+    MX u_plot_all = ca.hcat(u_plot);
 
     // Create an NLP solver
     Map<String, MX> prob = Map.of("f", J, "x", w_all, "g", g_all);

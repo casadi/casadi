@@ -300,7 +300,7 @@ public class LinearsolverTest extends CasadiTestCase {
       MX A_0 = A.get(0, 0), A_1 = A.get(0, 1), A_2 = A.get(1, 0), A_3 = A.get(1, 1);
       MX b_0 = b.get(0), b_1 = b.get(1);
       MX det = A_0.times(A_3).minus(A_2.times(A_1));
-      MX X = ca.vertcat(List.of(
+      MX X = ca.vcat(List.of(
         A_3.div(det).times(b_0).plus(A_1.unaryMinus().div(det).times(b_1)),
         A_2.unaryMinus().div(det).times(b_0).plus(A_0.div(det).times(b_1))));
       Map<String, MX> sd = new LinkedHashMap<>();
@@ -478,7 +478,7 @@ public class LinearsolverTest extends CasadiTestCase {
       checkarray(ca.norm_inf(res.T().minus(ca.sqrt(lin))), new DM(0), 1e-5, s.name);
 
       MX z = ca.solve(ca.blockcat(List.of(List.of(x.plus(1.0), new MX(0)), List.of(new MX(0), y.plus(1.0)))),
-        ca.vertcat(List.of(x, y)), s.name, s.options);
+        ca.vcat(List.of(x, y)), s.name, s.options);
       f = new Function("f", List.of(x, y), List.of(z));
       Function f_par = f.map(200, "thread", 4);
       f_par.invoke(ca.linspace(10.0, 0.0, 200).T(), lin.T());
@@ -492,9 +492,9 @@ public class LinearsolverTest extends CasadiTestCase {
     for (MX b : List.of(MX.sym("b", 3, 3), MX.sym("b", Sparsity.lower(3)), MX.sym("b", Sparsity.upper(3)))) {
       Function f = new Function("f", List.of(x, b), List.of(ca.solve(x, b, "symbolicqr")));
       for (DM bn : List.of(bnum, bnum.get(Sparsity.lower(3)), bnum.get(Sparsity.upper(3)))) {
-        SX d = ca.diagcat(List.of(new SX(1), new SX(2), new SX(3)));
+        SX d = ca.dcat(List.of(new SX(1), new SX(2), new SX(3)));
         DM A = ca.evalf(f.call(List.of(d, new SX(bn))).get(0));
-        DM B = ev(f, ca.diagcat(List.of(new DM(1), new DM(2), new DM(3))), bn);
+        DM B = ev(f, ca.dcat(List.of(new DM(1), new DM(2), new DM(3))), bn);
         checkarray(A, B);
       }
     }
@@ -527,9 +527,9 @@ public class LinearsolverTest extends CasadiTestCase {
     all_eq.addAll(List.of(eq3, eq4, eq5, eq6, eq7, eq8, eq9, eq10));
     all_eq.addAll(List.of(eq1, eq2));
 
-    SX x = ca.vertcat(all_vars);
-    SX p = ca.vertcat(List.of(E_f, E_r, k0_f, k0_r, T));
-    SX g = ca.vertcat(all_eq);
+    SX x = ca.vcat(all_vars);
+    SX p = ca.vcat(List.of(E_f, E_r, k0_f, k0_r, T));
+    SX g = ca.vcat(all_eq);
 
     DM A = ca.evalf(ca.jacobian(g, x));
     DM B = ca.evalf(ca.jacobian(g, p));

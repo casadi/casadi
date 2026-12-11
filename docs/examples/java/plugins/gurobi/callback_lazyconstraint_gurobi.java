@@ -101,7 +101,7 @@ public class callback_lazyconstraint_gurobi {
     Function solver = ca.qpsol(
         "myqp",
         "gurobi",
-        Map.of("f", objective, "x", ca.vertcat(x), "g", ca.vertcat(g)),
+        Map.of("f", objective, "x", ca.vcat(x), "g", ca.vcat(g)),
         Map.of(
           "discrete", discrete,
           "lazy_constraints_callback", callback));

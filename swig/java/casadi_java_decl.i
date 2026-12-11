@@ -107,38 +107,46 @@
   public static final double nan = Double.NaN;
   public static final double pi = Math.PI;
 
-  public static <T extends SparsityInterfaceCommon> T vertcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(0, 1)) : swigVertcat(x); }
-  public static <T extends SparsityInterfaceCommon> T horzcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(1, 0)) : swigHorzcat(x); }
-  public static <T extends SparsityInterfaceCommon> T diagcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(0, 0)) : swigDiagcat(x); }
-  public static <T extends SparsityInterfaceCommon> T veccat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(0, 1)) : swigVeccat(x); }
+  public static <T extends SparsityInterfaceCommon> T vcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(0, 1)) : swigVertcat(x); }
+  public static <T extends SparsityInterfaceCommon> T hcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(1, 0)) : swigHorzcat(x); }
+  public static <T extends SparsityInterfaceCommon> T dcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(0, 0)) : swigDiagcat(x); }
+  public static <T extends SparsityInterfaceCommon> T vvcat(java.util.List<T> x) { return x.isEmpty() ? caJNI.swigCast(new DM(0, 1)) : swigVeccat(x); }
 
   public static DM vertcat() { return new DM(0, 1); }
   public static DM horzcat() { return new DM(1, 0); }
   public static DM diagcat() { return new DM(0, 0); }
   public static DM veccat() { return new DM(0, 1); }
 
-  // Varargs forms of the List concatenations, as Python's vertcat(a, b)
-  public static DM vertcat(DM... x) { return vertcat(java.util.Arrays.asList(x)); }
-  public static SX vertcat(SX... x) { return vertcat(java.util.Arrays.asList(x)); }
-  public static MX vertcat(MX... x) { return vertcat(java.util.Arrays.asList(x)); }
-  public static Sparsity vertcat(Sparsity... x) { return vertcat(java.util.Arrays.asList(x)); }
-  public static DM horzcat(DM... x) { return horzcat(java.util.Arrays.asList(x)); }
-  public static SX horzcat(SX... x) { return horzcat(java.util.Arrays.asList(x)); }
-  public static MX horzcat(MX... x) { return horzcat(java.util.Arrays.asList(x)); }
-  public static Sparsity horzcat(Sparsity... x) { return horzcat(java.util.Arrays.asList(x)); }
-  public static DM diagcat(DM... x) { return diagcat(java.util.Arrays.asList(x)); }
-  public static SX diagcat(SX... x) { return diagcat(java.util.Arrays.asList(x)); }
-  public static MX diagcat(MX... x) { return diagcat(java.util.Arrays.asList(x)); }
-  public static Sparsity diagcat(Sparsity... x) { return diagcat(java.util.Arrays.asList(x)); }
-  public static DM veccat(DM... x) { return veccat(java.util.Arrays.asList(x)); }
-  public static SX veccat(SX... x) { return veccat(java.util.Arrays.asList(x)); }
-  public static MX veccat(MX... x) { return veccat(java.util.Arrays.asList(x)); }
+  // vertcat(a, b) takes the parts, vcat(List.of(a, b)) a list, as in Python
+  public static DM vertcat(DM... x) { return vcat(java.util.Arrays.asList(x)); }
+  public static SX vertcat(SX... x) { return vcat(java.util.Arrays.asList(x)); }
+  public static MX vertcat(MX... x) { return vcat(java.util.Arrays.asList(x)); }
+  public static Sparsity vertcat(Sparsity... x) { return vcat(java.util.Arrays.asList(x)); }
+  public static DM horzcat(DM... x) { return hcat(java.util.Arrays.asList(x)); }
+  public static SX horzcat(SX... x) { return hcat(java.util.Arrays.asList(x)); }
+  public static MX horzcat(MX... x) { return hcat(java.util.Arrays.asList(x)); }
+  public static Sparsity horzcat(Sparsity... x) { return hcat(java.util.Arrays.asList(x)); }
+  public static DM diagcat(DM... x) { return dcat(java.util.Arrays.asList(x)); }
+  public static SX diagcat(SX... x) { return dcat(java.util.Arrays.asList(x)); }
+  public static MX diagcat(MX... x) { return dcat(java.util.Arrays.asList(x)); }
+  public static Sparsity diagcat(Sparsity... x) { return dcat(java.util.Arrays.asList(x)); }
+  public static DM veccat(DM... x) { return vvcat(java.util.Arrays.asList(x)); }
+  public static SX veccat(SX... x) { return vvcat(java.util.Arrays.asList(x)); }
+  public static MX veccat(MX... x) { return vvcat(java.util.Arrays.asList(x)); }
   // Varargs over a type variable, e.g. M extends Matrix<M>
   // The elements are copied: passing the array on makes javac warn of heap pollution
   @SafeVarargs
-  public static <T extends SparsityInterfaceCommon> T vertcat(T... x) { return vertcat(java.util.Arrays.asList(x)); }
+  public static <T extends SparsityInterfaceCommon> T vertcat(T... x) {
+    java.util.List<T> l = new java.util.ArrayList<>(x.length);
+    for (T e : x) l.add(e);
+    return vcat(l);
+  }
   @SafeVarargs
-  public static <T extends SparsityInterfaceCommon> T horzcat(T... x) { return horzcat(java.util.Arrays.asList(x)); }
+  public static <T extends SparsityInterfaceCommon> T horzcat(T... x) {
+    java.util.List<T> l = new java.util.ArrayList<>(x.length);
+    for (T e : x) l.add(e);
+    return hcat(l);
+  }
   // A row or column of numbers, as Python's horzcat(1, 2)
   public static DM vertcat(double... x) { return new DM(x); }
   public static DM horzcat(double... x) { return new DM(new double[][] {x}); }
@@ -146,6 +154,9 @@
   public static DM uminus(DM x) { return x.unaryMinus(); }
   public static SX uminus(SX x) { return x.unaryMinus(); }
   public static MX uminus(MX x) { return x.unaryMinus(); }
+
+  // Factory of the hand-written constructor, next to the generated ones: ca.DM(List.of(1, 2, 3))
+  public static DM DM(java.util.List<? extends Number> x) { return new DM(x); }
 %}
 // Merged overloads over the matrix types take <T extends GenericMatrix>, with Sparsity <T extends SparsityInterfaceCommon>
 %feature("java:typebound", "GenericMatrix, SparsityInterfaceCommon");
@@ -249,12 +260,12 @@
 
 // Indexing (0-based) as Kotlin's get/set operators: x[i], x[i, j], x[i] = v
 %define %java_index_pair(Type, R, C)
-    Type get(const R& rr, const C& cc) const {
+    Type get0(const R& rr, const C& cc) const {
       Type m;
       $self->get(m, false, rr, cc);
       return m;
     }
-    void set(const R& rr, const C& cc, const Type& m) { $self->set(m, false, rr, cc); }
+    void set0(const R& rr, const C& cc, const Type& m) { $self->set(m, false, rr, cc); }
 %enddef
 
 // eval_buffer: arg and res reach Java as Lists of direct DoubleBuffers over casadi's memory (null for a null)

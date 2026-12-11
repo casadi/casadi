@@ -38,13 +38,13 @@ public class vdp_indirect_multiple_shooting {
 
     // Declare variables (use simple, efficient DAG)
     SX x0 = SX.sym("x0"); SX x1 = SX.sym("x1");
-    SX x = ca.vertcat(List.of(x0, x1));
+    SX x = ca.vcat(List.of(x0, x1));
 
     // Control
     SX u = SX.sym("u");
 
     // ODE right hand side
-    SX xdot = ca.vertcat(List.of(ca.minus(1, x1.times(x1)).times(x0).minus(x1).plus(u), x0));
+    SX xdot = ca.vcat(List.of(ca.minus(1, x1.times(x1)).times(x0).minus(x1).plus(u), x0));
 
     // Lagrangian function
     SX L = x0.times(x0).plus(x1.times(x1)).plus(u.times(u));
@@ -74,14 +74,14 @@ public class vdp_indirect_multiple_shooting {
     System.out.println("optimal control:  " + u_opt);
 
     // Augment f with lam_dot and subtitute in the value for the optimal control
-    SX f = ca.vertcat(List.of(xdot, ldot));
+    SX f = ca.vcat(List.of(xdot, ldot));
     f = ca.substitute(f, u, u_opt);
 
     // Function for obtaining the optimal control from the augmented state
-    Function u_fcn = new Function("ufcn", List.of(ca.vertcat(List.of(x, lam))), List.of(u_opt));
+    Function u_fcn = new Function("ufcn", List.of(ca.vcat(List.of(x, lam))), List.of(u_opt));
 
     // Formulate the DAE
-    Map<String, SX> dae = Map.of("x", ca.vertcat(List.of(x, lam)), "ode", f);
+    Map<String, SX> dae = Map.of("x", ca.vcat(List.of(x, lam)), "ode", f);
 
     // Augmented DAE state dimension
     int nX = 4;
@@ -111,7 +111,7 @@ public class vdp_indirect_multiple_shooting {
     G.add(X.get(new Slice(2, nX), num_nodes).minus(new DM(new double[] {0, 0}))); // costates fixed, states free at final time
 
     // Terminal constraints: lam = 0
-    Map<String, MX> rfp = Map.of("x", ca.vec(X), "g", ca.vertcat(G));
+    Map<String, MX> rfp = Map.of("x", ca.vec(X), "g", ca.vcat(G));
 
     // Select a solver for the root-finding problem
     String Solver = "nlpsol";

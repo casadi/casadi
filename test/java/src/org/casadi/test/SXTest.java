@@ -134,15 +134,15 @@ public class SXTest extends CasadiTestCase {
   }
 
   private static SX vcat(SX... a) {
-    return ca.vertcat(List.of(a));
+    return ca.vcat(List.of(a));
   }
 
   private static MX vcat(MX... a) {
-    return ca.vertcat(List.of(a));
+    return ca.vcat(List.of(a));
   }
 
   private static DM vcat(DM... a) {
-    return ca.vertcat(List.of(a));
+    return ca.vcat(List.of(a));
   }
 
   private static DM bools(int... v) {
@@ -516,12 +516,12 @@ public class SXTest extends CasadiTestCase {
           sx, "x[0:2,0:2]");
       slicingCheck(v -> v.get(dm(0, 1), new Slice(0, 2)), v -> v.get(new Slice(0, 2), new Slice(0, 2)), x, x0, sx,
           "x[[0,1],0:2]");
-      slicingCheck(v -> v.get_nz(false, dm(0, 2, 3)), v -> dm(v.get(0, 0).to_double(), v.get(2, 0).to_double(),
+      slicingCheck(v -> v.get_nz(dm(0, 2, 3)), v -> dm(v.get(0, 0).to_double(), v.get(2, 0).to_double(),
           v.get(0, 1).to_double()), x, x0, sx, "x[[0,2,3]]");
-      slicingCheck(v -> v.get_nz(false, new Slice(0, 2)), v -> dm(v.get(0, 0).to_double(), v.get(0, 1).to_double()), x,
+      slicingCheck(v -> v.get_nz(new Slice(0, 2)), v -> dm(v.get(0, 0).to_double(), v.get(0, 1).to_double()), x,
           x0, sx, "x[0:2] on dense matrix");
-      slicingCheck(v -> v.get_nz(false, 1), v -> v.get(0, 1), x, x0, sx, "x[1]");
-      slicingCheck(v -> v.get_nz(false, -1), v -> v.get(2, 1), x, x0, sx, "x[-1]");
+      slicingCheck(v -> v.get_nz(1), v -> v.get(0, 1), x, x0, sx, "x[1]");
+      slicingCheck(v -> v.get_nz(-1), v -> v.get(2, 1), x, x0, sx, "x[-1]");
     }
 
     message(":sparse");
@@ -546,12 +546,12 @@ public class SXTest extends CasadiTestCase {
         sx0, "x[0:2,0:2]");
     slicingCheck(v -> v.get(dm(0, 1), new Slice(0, 2)), v -> v.get(new Slice(0, 2), new Slice(0, 2)), x, x0, sx0,
         "x[[0,1],0:2]");
-    slicingCheck(v -> v.get_nz(false, dm(2, 1)), v -> dm(v.get(1, 2).to_double(), v.get(2, 0).to_double()), x, x0,
+    slicingCheck(v -> v.get_nz(dm(2, 1)), v -> dm(v.get(1, 2).to_double(), v.get(2, 0).to_double()), x, x0,
         sx0, "x[[2,1]]");
-    slicingCheck(v -> v.get_nz(false, new Slice(0, 2)), v -> sx0.get(new Slice(0, 2)), x, x0, sx0,
+    slicingCheck(v -> v.get_nz(new Slice(0, 2)), v -> sx0.get(new Slice(0, 2)), x, x0, sx0,
         "x[0:2] on dense matrix");
-    slicingCheck(v -> v.get_nz(false, 1), v -> sx0.get(1), x, x0, sx0, "x[1]");
-    slicingCheck(v -> v.get_nz(false, -1), v -> sx0.get(2), x, x0, sx0, "x[-1]");
+    slicingCheck(v -> v.get_nz(1), v -> sx0.get(1), x, x0, sx0, "x[1]");
+    slicingCheck(v -> v.get_nz(-1), v -> sx0.get(2), x, x0, sx0, "x[-1]");
   }
 
   @Test
@@ -585,7 +585,7 @@ public class SXTest extends CasadiTestCase {
       assertEquals("((3-sin((x*x)))-y)", f.get(0).toString(), "SX representation is wrong " + f);
     }
     assertEquals("(sqrt(y)*x)", f.get(1).toString(), "SX representation is wrong " + f);
-    Function fcn = new Function("fcn", List.of(vcat(x, y)), List.of(ca.vertcat(f)));
+    Function fcn = new Function("fcn", List.of(vcat(x, y)), List.of(ca.vcat(f)));
     assertEquals("fcn:(i0[2])->(o0[2]) SXFunction", fcn.toString(), "SX representation is wrong");
     List<DM> fcn_out = fcn.call(List.of(dm(2, 3)));
     double[] res = fcn_out.get(0).nonzeros();
@@ -773,11 +773,11 @@ public class SXTest extends CasadiTestCase {
 
     long[] kl = {2, 4, 5, 8};
     DM kld = dm(2, 4, 5, 8);
-    y.set_nz(1.0, false, kld);
+    y.set_nz(kld, 1.0);
     Sparsity s = y.sparsity();
     for (long k : kl) z[(int) s.row()[(int) k]][(int) s.get_col()[(int) k]] = 1.0;
     checkarray(y, z);
-    y.set_nz(kld, false, kld);
+    y.set_nz(kld, kld);
     int cnt = 0;
     for (long k : kl) {
       z[(int) s.row()[(int) k]][(int) s.get_col()[(int) k]] = kl[cnt];
@@ -1091,7 +1091,7 @@ public class SXTest extends CasadiTestCase {
     SX x = SX.sym("x");
     assertTrue(new SX(0).is_regular());
     assertFalse(new SX(Double.POSITIVE_INFINITY).is_regular());
-    assertThrows(RuntimeException.class, () -> assertTrue(x.get_nz(false, 0).nonzero()));
+    assertThrows(RuntimeException.class, () -> assertTrue(x.get_nz(0).nonzero()));
     assertTrue(new SX(dm(0, 1)).is_regular());
     assertFalse(new SX(dm(0, Double.POSITIVE_INFINITY)).is_regular());
     assertFalse(vcat(x, new SX(Double.POSITIVE_INFINITY)).is_regular());
@@ -1193,7 +1193,7 @@ public class SXTest extends CasadiTestCase {
 
     x = SX.sym("x", 2, 2);
     SX y = SX.sym("y", 2);
-    f = new Function("f", List.of(x, y), List.of(ca.eig_symbolic(ca.diagcat(List.of(x, ca.diag(y))))));
+    f = new Function("f", List.of(x, y), List.of(ca.eig_symbolic(ca.dcat(List.of(x, ca.diag(y))))));
     f_out = f.call(dms(dm(new double[][] {{2, 0.1}, {0.3, 0.7}}), dm(3, 7)));
     checkarray(f_out.get(0), dm(0.67732, 2.02268, 3, 7), 1e-5, "");
 
@@ -1344,7 +1344,7 @@ public class SXTest extends CasadiTestCase {
         for (double y0 : new double[] {-0.5, -0.0, 0.0, 0.5}) {
           double d = Math.signum(x0) * Math.copySign(1, y0);
           List<DM> r = (List<DM>) (List<?>) f.invoke(x0, y0);
-          checkarray(ca.vertcat(r), dm(d, d, d, d, 0), (t == 0 ? "SX" : "MX") + " x=" + x0 + " y=" + y0);
+          checkarray(ca.vcat(r), dm(d, d, d, d, 0), (t == 0 ? "SX" : "MX") + " x=" + x0 + " y=" + y0);
         }
     }
   }
@@ -1652,7 +1652,7 @@ public class SXTest extends CasadiTestCase {
     List<SX> v = f.call(args);
     List<SX> v2 = f.call(args, false, true);
     System.out.println(v2);
-    System.out.println(ca.vertcat(v2));
+    System.out.println(ca.vcat(v2));
 
     assertTrue(v2.get(0).get(0).is_output());
     assertFalse(y.is_output());

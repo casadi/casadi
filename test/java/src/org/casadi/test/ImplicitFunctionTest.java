@@ -75,7 +75,7 @@ public class ImplicitFunctionTest extends CasadiTestCase {
   }
 
   private static SX vs(SX... a) {
-    return ca.vertcat(Arrays.asList(a));
+    return ca.vcat(Arrays.asList(a));
   }
 
   private static double num(Object o) {
@@ -416,21 +416,21 @@ public class ImplicitFunctionTest extends CasadiTestCase {
       SX x = SX.sym("x", s), y = SX.sym("y", s);
       DM y0 = new DM(Sparsity.diag(N), 0.1);
       SX r = ca.mtimes(x.plus(y0), x.plus(y0).T()).minus(ca.mtimes(y.plus(y0), y.plus(y0).T())).get(s);
-      Function f = new Function("f", List.of(y.get_nz(false, new Slice()), x.get_nz(false, new Slice())),
-          List.of(r.get_nz(false, new Slice())));
+      Function f = new Function("f", List.of(y.get_nz(new Slice()), x.get_nz(new Slice())),
+          List.of(r.get_nz(new Slice())));
       long[] cons = new long[(int) s.nnz()];
       Arrays.fill(cons, 1);
       Function solver = ca.rootfinder("options2", S.name, f, with(S.options, "constraints", cons));
       MX X = MX.sym("X", x.sparsity());
-      MX R = solver.call(List.of(new MX(), X.get_nz(false, new Slice()))).get(0);
+      MX R = solver.call(List.of(new MX(), X.get_nz(new Slice()))).get(0);
       Function trial = new Function("trial", List.of(X), List.of(R));
       double[] v = new double[(int) x.nnz()];
       for (int i = 0; i < v.length; i++) v[i] = Math.abs(Math.cos(i));
       DM trialIn = new DM(trial.sparsity_in(0), new DM(v));
       DM trialOut = trial.call(List.of(trialIn)).get(0);
-      f.call(List.of(trialOut, trialIn.get_nz(false, new Slice())));
-      f.call(List.of(trialIn.get_nz(false, new Slice()), trialIn.get_nz(false, new Slice())));
-      Function refsol = new Function("refsol", List.of(X), List.of(X.get_nz(false, new Slice())));
+      f.call(List.of(trialOut, trialIn.get_nz(new Slice())));
+      f.call(List.of(trialIn.get_nz(new Slice()), trialIn.get_nz(new Slice())));
+      Function refsol = new Function("refsol", List.of(X), List.of(X.get_nz(new Slice())));
       checkfun(trial, refsol, List.of(trialIn.get(0)), 6, 1, S.name);
     }
   }
@@ -489,7 +489,7 @@ public class ImplicitFunctionTest extends CasadiTestCase {
         f = new Function("f", List.of(x, p), List.of(g));
       } else {
         MX x = MX.sym("x", 2), p = MX.sym("p", 2);
-        MX g = ca.vertcat(List.of(x.get(0).power(2).plus(p.get(0).times(x.get(1))).minus(p.get(1)), x.get(0).minus(x.get(1))));
+        MX g = ca.vcat(List.of(x.get(0).power(2).plus(p.get(0).times(x.get(1))).minus(p.get(1)), x.get(0).minus(x.get(1))));
         f = new Function("f", List.of(x, p), List.of(g));
       }
       for (String strategy : List.of("none", "linesearch")) {
@@ -533,7 +533,7 @@ public class ImplicitFunctionTest extends CasadiTestCase {
   @Test
   public void test_implicitbug() {
     MX X0 = MX.sym("X0"), V = MX.sym("V");
-    MX Veq = ca.vertcat(List.of(V.get(0).minus(X0)));
+    MX Veq = ca.vcat(List.of(V.get(0).minus(X0)));
     Function vfcn = new Function("vfcn", List.of(V, X0), List.of(Veq), opts("ad_weight", 0, "ad_weight_sp", 1));
     Function vfcnSx = vfcn.expand("vfcn_sx", opts("ad_weight", 0, "ad_weight_sp", 1));
     Function ifcn = ca.rootfinder("ifcn", "newton", vfcnSx, opts("linear_solver", "csparse"));

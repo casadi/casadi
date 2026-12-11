@@ -154,7 +154,7 @@ public class multiple_shooting_from_scratch {
     }
 
     // NLP
-    Map<String, MX> nlp = Map.of("x", V, "f", J, "g", ca.vertcat(g));
+    Map<String, MX> nlp = Map.of("x", V, "f", J, "g", ca.vcat(g));
 
     // Set options
     Map<String, Object> opts = new HashMap<>();

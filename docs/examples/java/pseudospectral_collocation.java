@@ -180,7 +180,7 @@ public class pseudospectral_collocation {
     int nu = 1;
     MX x = MX.sym("x", nx, 1);
     MX u = MX.sym("u", nu, 1);
-    Function xd = new Function("xd", List.of(x, u), List.of(ca.vertcat(List.of(ca.power(x.get(1), 3), u))));
+    Function xd = new Function("xd", List.of(x, u), List.of(ca.vcat(List.of(ca.power(x.get(1), 3), u))));
     Function lag = new Function("lag", List.of(x, u), List.of(ca.power(u, 2).times(4)));
     DM x_t0 = new DM(new double[] {0, 1});
     double t0 = 0;
@@ -202,7 +202,7 @@ public class pseudospectral_collocation {
     DM D = new DM(lgl_diff_matrix(N));
 
     // define event, defect constraints
-    MX event = ca.vertcat(List.of(x0.minus(x_t0)));
+    MX event = ca.vcat(List.of(x0.minus(x_t0)));
     // differentiation matrix
     MX defect = ca.eq(ca.mtimes(X, D.T()).minus(((MX) xd.map(N + 1, "serial").invoke(X, U)).times((tf - t0) / 2)),
         0); // to extract dual vars later
@@ -219,7 +219,7 @@ public class pseudospectral_collocation {
     // ipopt solver and initial guess from linear interpolation
     nlp.solver("ipopt");
     DM lin = ca.linspace(new DM(0), new DM(1), N + 1).T();
-    nlp.set_initial(X, ca.vertcat(List.of(lin, lin)));
+    nlp.set_initial(X, ca.vcat(List.of(lin, lin)));
     nlp.set_initial(U, DM.ones(U.size1(), U.size2()));
     OptiSol sol = nlp.solve();
 
@@ -249,7 +249,7 @@ public class pseudospectral_collocation {
       double lam2a = 64 / Math.pow(2 + t, 3);
       var_analytical[i] = new double[] {x1a, x2a, ua, lam1a, lam2a};
     }
-    double[][] var_numerical = ca.horzcat(List.of(Xs.T(), Us.T(), adjoint.T())).full();
+    double[][] var_numerical = ca.hcat(List.of(Xs.T(), Us.T(), adjoint.T())).full();
     List<String> label_a = List.of("$x_{1a}$", "$x_{2a}$", "$u_a$", "$\\lambda_{1a}$", "$\\lambda_{2a}$");
     List<String> label_n = List.of("$x_1$", "$x_2$", "$u$", "$\\lambda_1$", "$\\lambda_2$");
 

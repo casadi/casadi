@@ -57,7 +57,7 @@ public class dae_single_shooting {
     SX u = SX.sym("u");    // Control
 
     // Differential equation
-    SX f_x = ca.vertcat(List.of(z.times(x.get(0)).minus(x.get(1)).plus(u), x.get(0)));
+    SX f_x = ca.vcat(List.of(z.times(x.get(0)).minus(x.get(1)).plus(u), x.get(0)));
 
     // Algebraic equation
     SX f_z = x.get(1).power(2).plus(z).minus(1);

@@ -39,7 +39,7 @@ public class basic_mpcc {
 
     // Formulate the NLP
     SX f = ca.power(x.minus(2), 2).plus(ca.power(y.minus(2), 2));
-    Map<String, SX> nlp = Map.of("x", ca.vertcat(List.of(x, y)),
+    Map<String, SX> nlp = Map.of("x", ca.vcat(List.of(x, y)),
                                  "f", f);
 
     Map<String, Object> solver_opts = new HashMap<>();

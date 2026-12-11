@@ -28,9 +28,9 @@ public class multipoint_simulation {
     // Consider the following nonlinear system with two states and one control input:
     MX x1 = MX.sym("x1");
     MX x2 = MX.sym("x2");
-    MX x = ca.vertcat(List.of(x1, x2));
+    MX x = ca.vcat(List.of(x1, x2));
     MX u = MX.sym("u");
-    MX xdot = ca.vertcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
+    MX xdot = ca.vcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
 
     // In addition to the dynamics, we are also interested in the sum-of-squares distance from the origin:
     MX y = x1.power(2).plus(x2.power(2));
@@ -58,8 +58,8 @@ public class multipoint_simulation {
     DM qf = Fk.get("qf");
 
     // Let's add the state at the initial time to xf and qf
-    xf = ca.horzcat(List.of(new DM(x0), xf));
-    qf = ca.horzcat(List.of(new DM(0), qf));
+    xf = ca.hcat(List.of(new DM(x0), xf));
+    qf = ca.hcat(List.of(new DM(0), qf));
 
     // Call yfun to get y at each grid point
     DM yf = (DM) yfun.invoke(xf);

@@ -37,13 +37,13 @@ public class vdp_indirect_single_shooting {
 
     // Declare variables (use simple, efficient DAG)
     SX x0 = SX.sym("x0"); SX x1 = SX.sym("x1");
-    SX x = ca.vertcat(List.of(x0, x1));
+    SX x = ca.vcat(List.of(x0, x1));
 
     // Control
     SX u = SX.sym("u");
 
     // ODE right hand side
-    SX xdot = ca.vertcat(List.of(ca.minus(1, x1.times(x1)).times(x0).minus(x1).plus(u), x0));
+    SX xdot = ca.vcat(List.of(ca.minus(1, x1.times(x1)).times(x0).minus(x1).plus(u), x0));
 
     // Lagrangian function
     SX L = x0.times(x0).plus(x1.times(x1)).plus(u.times(u));
@@ -73,14 +73,14 @@ public class vdp_indirect_single_shooting {
     System.out.println("optimal control:  " + u_opt);
 
     // Augment f with lam_dot and substitute in the value for the optimal control
-    SX f = ca.vertcat(List.of(xdot, ldot));
+    SX f = ca.vcat(List.of(xdot, ldot));
     f = ca.substitute(f, u, u_opt);
 
     // Function for obtaining the optimal control from the augmented state
-    Function u_fcn = new Function("ufcn", List.of(ca.vertcat(List.of(x, lam))), List.of(u_opt));
+    Function u_fcn = new Function("ufcn", List.of(ca.vcat(List.of(x, lam))), List.of(u_opt));
 
     // Formulate the DAE
-    Map<String, SX> dae = Map.of("x", ca.vertcat(List.of(x, lam)), "ode", f);
+    Map<String, SX> dae = Map.of("x", ca.vcat(List.of(x, lam)), "ode", f);
 
     // Create an integrator (CVodes)
     Map<String, Object> opts = new LinkedHashMap<>();
@@ -95,7 +95,7 @@ public class vdp_indirect_single_shooting {
     MX l_init = MX.sym("l_init", 2);
 
     // The initial condition for the shooting
-    MX X = ca.vertcat(List.of(new MX(new DM(x_init)), l_init));
+    MX X = ca.vcat(List.of(new MX(new DM(x_init)), l_init));
 
     // Call the integrator
     X = I.call(Map.of("x0", X)).get("xf");
@@ -133,7 +133,7 @@ public class vdp_indirect_single_shooting {
     Function simulator = ca.integrator("simulator", "cvodes", dae, 0, tgrid);
 
     // Simulate to get the state trajectory
-    DM sol = (DM) simulator.invoke(Map.of("x0", ca.vertcat(List.of(new DM(x_init), new DM(l_init_opt))))).get("xf");
+    DM sol = (DM) simulator.invoke(Map.of("x0", ca.vcat(List.of(new DM(x_init), new DM(l_init_opt))))).get("xf");
 
     // Calculate the optimal control
     Function ufcn_all = u_fcn.map(tgrid.length);

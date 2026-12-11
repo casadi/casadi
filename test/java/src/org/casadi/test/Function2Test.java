@@ -574,8 +574,8 @@ public class Function2Test extends CasadiTestCase {
           assertEquals(Map.of("event", "end", "status", 0.0), at(records, -1));
           List<?> last = (List<?>) at(records, -2, "values");
           for (int i = 0; i < Math.min(result.size(), last.size()); i++) checkarray(new DM(result.get(i).nonzeros()), dmOf(last.get(i)));
-          checkarray(ca.vertcat(result), DM.from_file(prefix + ".out.txt"));
-          checkarray(ca.vertcat(List.of(new DM(xval), new DM(pval))), DM.from_file(prefix + ".in.txt"));
+          checkarray(ca.vcat(result), DM.from_file(prefix + ".out.txt"));
+          checkarray(ca.vcat(List.of(new DM(xval), new DM(pval))), DM.from_file(prefix + ".in.txt"));
           List<Object> steps = records.subList(2, records.size() - 2);
           assertEquals(2 * f.n_instructions(), steps.size());
           Set<Long> checked = new HashSet<>();
@@ -676,13 +676,13 @@ public class Function2Test extends CasadiTestCase {
           SX v = SX.sym("v", 3);
           Function inner = new Function("inner", List.of(v), List.of(v.plus(1.0), v.times(3.0)), innerOpts);
           SX x = SX.sym("x", Sparsity.diag(3));
-          SX a = inner.call(List.of(ca.vertcat(List.of(x.get(0, 0), x.get(1, 1), x.get(2, 2))))).get(0);
+          SX a = inner.call(List.of(ca.vcat(List.of(x.get(0, 0), x.get(1, 1), x.get(2, 2))))).get(0);
           f = new Function("outer", List.of(x), List.of(x.times(2.0), a, new SX(0, 0), x), o);
         } else {
           MX v = MX.sym("v", 3);
           Function inner = new Function("inner", List.of(v), List.of(v.plus(1.0), v.times(3.0)), innerOpts);
           MX x = MX.sym("x", Sparsity.diag(3));
-          MX a = inner.call(List.of(ca.vertcat(List.of(x.get(0, 0), x.get(1, 1), x.get(2, 2))))).get(0);
+          MX a = inner.call(List.of(ca.vcat(List.of(x.get(0, 0), x.get(1, 1), x.get(2, 2))))).get(0);
           f = new Function("outer", List.of(x), List.of(x.times(2.0), a, new MX(0, 0), x), o);
         }
         f.invoke(ca.diag(dm(1, 2, 3)));
@@ -956,10 +956,10 @@ public class Function2Test extends CasadiTestCase {
         assertEquals(List.of("sum", "difference"), restored.name_out());
         Set<String> syms = new HashSet<>();
         if (X.equals("SX")) {
-          for (SX v : ca.symvar(ca.veccat(restored.sx_in()))) syms.add(v.toString());
+          for (SX v : ca.symvar(ca.vvcat(restored.sx_in()))) syms.add(v.toString());
           assertEquals(Set.of("actual_x_0", "actual_x_1", "actual_y_0", "actual_y_1"), syms);
         } else {
-          for (MX v : ca.symvar(ca.veccat(restored.mx_in()))) syms.add(v.toString());
+          for (MX v : ca.symvar(ca.vvcat(restored.mx_in()))) syms.add(v.toString());
           assertEquals(Set.of("actual_x", "actual_y"), syms);
         }
         f.export_graph(path, opts("view", "expression"));
@@ -1367,16 +1367,16 @@ public class Function2Test extends CasadiTestCase {
     message(f.toString());
     f = new Function("f", List.of(new DM(0, 1), MX.sym("x")), List.of());
     message(f.toString());
-    Object v = ca.vertcat(List.of());
+    Object v = ca.vcat(List.of());
     assertTrue(v instanceof DM);
     assertTrue(Arrays.equals(new long[] {0, 1}, ((DM) v).size()));
-    Object h = ca.horzcat(List.of());
+    Object h = ca.hcat(List.of());
     assertTrue(h instanceof DM);
     assertTrue(Arrays.equals(new long[] {1, 0}, ((DM) h).size()));
-    Object vc = ca.veccat(List.of());
+    Object vc = ca.vvcat(List.of());
     assertTrue(vc instanceof DM);
     assertTrue(Arrays.equals(new long[] {0, 1}, ((DM) vc).size()));
-    Object d = ca.diagcat(List.of());
+    Object d = ca.dcat(List.of());
     assertTrue(d instanceof DM);
     assertTrue(Arrays.equals(new long[] {0, 0}, ((DM) d).size()));
     // vcat/hcat/vvcat/dcat: python-only list aliases of vertcat/horzcat/veccat/diagcat
@@ -1739,7 +1739,7 @@ public class Function2Test extends CasadiTestCase {
         for (String mapType : List.of("serial", "thread", "openmp")) {
           Function F = f.map(2, mapType);
           Map<String, DM> wide = new LinkedHashMap<>();
-          for (Map.Entry<String, DM> e : local.entrySet()) wide.put(e.getKey(), ca.horzcat(List.of(e.getValue(), e.getValue().times(1.2))));
+          for (Map.Entry<String, DM> e : local.entrySet()) wide.put(e.getKey(), ca.hcat(List.of(e.getValue(), e.getValue().times(1.2))));
           CG base = new CG().main().std("c99").flag(extra).noExternal().digits(12);
           for (String l : extralibs) base.lib(l);
           if (mapType.equals("openmp")) {
@@ -1862,12 +1862,12 @@ public class Function2Test extends CasadiTestCase {
         SX x = SX.sym("x");
         Function f = new Function("f", List.of(x), List.of(x.power(2.0)), List.of("x"), List.of("y"), ni);
         Function fcopy = new Function("f", List.of(x), List.of(x.power(2.0)), List.of("x"), List.of("y"), ni);
-        y = ca.cse(ca.vertcat(List.of(f.call(List.of(ca.sin(x))).get(0), fcopy.call(List.of(ca.sin(x))).get(0), f.call(List.of(ca.sin(x))).get(0)))).toString();
+        y = ca.cse(ca.vcat(List.of(f.call(List.of(ca.sin(x))).get(0), fcopy.call(List.of(ca.sin(x))).get(0), f.call(List.of(ca.sin(x))).get(0)))).toString();
       } else {
         MX x = MX.sym("x");
         Function f = new Function("f", List.of(x), List.of(x.power(2.0)), List.of("x"), List.of("y"), ni);
         Function fcopy = new Function("f", List.of(x), List.of(x.power(2.0)), List.of("x"), List.of("y"), ni);
-        y = ca.cse(ca.vertcat(List.of(f.call(List.of(ca.sin(x))).get(0), fcopy.call(List.of(ca.sin(x))).get(0), f.call(List.of(ca.sin(x))).get(0)))).toString();
+        y = ca.cse(ca.vcat(List.of(f.call(List.of(ca.sin(x))).get(0), fcopy.call(List.of(ca.sin(x))).get(0), f.call(List.of(ca.sin(x))).get(0)))).toString();
       }
       message(y);
       assertTrue(y.contains(X.equals("MX") ? "vertcat(@1, @1, @1)" : "[@1, @1, @1]"), y);
@@ -2056,7 +2056,7 @@ public class Function2Test extends CasadiTestCase {
   public void test_no_hess2() {
     Assumptions.assumeTrue(hasConic("qpoases"));
     MX y = MX.sym("y", 2);
-    Function f = new Function("foo", List.of(y), List.of(ca.vertcat(List.of(ca.sin(y.get(0).times(y.get(1))), ca.cos(y.get(0).times(y.get(1)))))),
+    Function f = new Function("foo", List.of(y), List.of(ca.vcat(List.of(ca.sin(y.get(0).times(y.get(1))), ca.cos(y.get(0).times(y.get(1)))))),
         opts("never_inline", true, "print_out", true));
     Opti opti = new Opti();
     MX x = opti.variable(2);
@@ -2134,8 +2134,8 @@ public class Function2Test extends CasadiTestCase {
     MX p = MX.sym("p");
     MX v = MX.sym("v");
     MX u = MX.sym("u");
-    MX x0 = ca.vertcat(List.of(p, v));
-    MX rhs = ca.vertcat(List.of(v, u));
+    MX x0 = ca.vcat(List.of(p, v));
+    MX rhs = ca.vcat(List.of(v, u));
     MX t0 = MX.sym("t0");
     MX DT = MX.sym("DT");
     Function F = new Function("F", List.of(x0, u, t0, DT), List.of(x0.plus(DT.times(rhs))), List.of("x0", "u", "t0", "DT"), List.of("xf"));
@@ -2157,7 +2157,7 @@ public class Function2Test extends CasadiTestCase {
       g.add(XkNext.minus(Xf));
       Xk = XkNext;
     }
-    Map<String, MX> nlp = Map.of("x", ca.veccat(x), "f", T, "g", ca.veccat(g));
+    Map<String, MX> nlp = Map.of("x", ca.vvcat(x), "f", T, "g", ca.vvcat(g));
     ca.nlpsol("solver", "ipopt", nlp);
   }
 
@@ -2201,8 +2201,8 @@ public class Function2Test extends CasadiTestCase {
     SX z4 = ca.cos(x);
     SX z5 = ca.sin(y);
     SX z6 = new SX(12.0);
-    SX z7 = ca.vertcat(List.of(x.get(0), y.get(1)));
-    SX z8 = ca.vertcat(List.of(x.get(0).power(2.0), y.get(1).power(2.0)));
+    SX z7 = ca.vcat(List.of(x.get(0), y.get(1)));
+    SX z8 = ca.vcat(List.of(x.get(0).power(2.0), y.get(1).power(2.0)));
     Function f = new Function("f", List.of(x, y), List.of(z, z2, z3, z4, z5, z6, z7, z8), List.of("x", "y"), List.of("z", "z2", "z3", "z4", "z5", "z6", "z7", "z8"));
     whichDependsChecks(f, false);
     if (!RUN_SLOW) return;
@@ -2213,7 +2213,7 @@ public class Function2Test extends CasadiTestCase {
   @Test
   public void test_cat_input() {
     MX x = MX.sym("x", 2);
-    Function fmx = new Function("f", List.of(ca.vertcat(List.of(new MX(2, 1), x))), List.of(ca.sin(x)), opts("always_inline", true));
+    Function fmx = new Function("f", List.of(ca.vcat(List.of(new MX(2, 1), x))), List.of(ca.sin(x)), opts("always_inline", true));
     message(fmx.toString());
     MX X = MX.sym("X", 4);
     message(fmx.call(List.of(X)).get(0).toString());
@@ -2321,7 +2321,7 @@ public class Function2Test extends CasadiTestCase {
   @Test
   public void test_cache_stale_entry() {
     MX x = MX.sym("x", 2);
-    Function B = new Function("B", List.of(x), List.of(ca.vertcat(List.of(ca.sin(x.get(0)).times(x.get(1)), ca.cos(x.get(1)).plus(x.get(0))))), List.of("x"), List.of("y"));
+    Function B = new Function("B", List.of(x), List.of(ca.vcat(List.of(ca.sin(x.get(0)).times(x.get(1)), ca.cos(x.get(1)).plus(x.get(0))))), List.of("x"), List.of("y"));
     assertEquals(1, count(gradientCode(B, "adj_cache1.c"), "/* adj1_B:"));
     System.gc();
     assertEquals(1, count(gradientCode(B, "adj_cache2.c"), "/* adj1_B:"));
@@ -2443,7 +2443,7 @@ public class Function2Test extends CasadiTestCase {
         List<MX> ss = ca.vertsplit(ca.sin(x), new long[] {0, 5, 10});
         MX z = y.get(new Slice(2, 7)).plus(a).plus(b.get(new Slice(2, 7)));
         z = ca.sum1(z);
-        MX z2 = ca.vertcat(List.of(x, a, b)).times(9.0);
+        MX z2 = ca.vcat(List.of(x, a, b)).times(9.0);
         Function f = new Function("f", List.of(x, a, bs), List.of(z, z2, x, ca.sqrt(s01.get(1)), ss.get(0).plus(ss.get(1))));
         f.disp(true);
         f.generate("f.c");
@@ -2456,8 +2456,8 @@ public class Function2Test extends CasadiTestCase {
         checkCodegen(f, randInputs(f), new CG());
         MX X = MX.sym("x", 100, 10);
         MX i = MX.sym("i");
-        MX yy = X.get(false, new Slice(4, 90), i);
-        f = new Function("f", List.of(i, X), List.of(ca.sin(yy).plus(X.get(false, 7, i))));
+        MX yy = X.get(new Slice(4, 90), i);
+        f = new Function("f", List.of(i, X), List.of(ca.sin(yy).plus(X.get(7, i))));
         f.disp(true);
         f.generate("f.c");
         code = read("f.c");
@@ -2614,7 +2614,7 @@ public class Function2Test extends CasadiTestCase {
             assertEquals(0, count(result, " F("));
             if (parametricGrid) {
               MX yJ = ca.jacobian(F.call(List.of(x, C, K)).get(0), x);
-              List<MX> pe = parametricExprs(ca.extract_parametric(yJ, ca.vertcat(List.of(C, K))));
+              List<MX> pe = parametricExprs(ca.extract_parametric(yJ, ca.vcat(List.of(C, K))));
               if (precomputeCoeff || precomputeGrid) {
                 assertTrue(pe.size() > 0);
                 assertTrue(pe.stream().anyMatch(e -> !e.is_zero()));
@@ -2839,7 +2839,7 @@ public class Function2Test extends CasadiTestCase {
     }
     MX x = MX.sym("x", Sparsity.lower(3));
     MX y = ca.project(x, Sparsity.upper(3));
-    tests.add(new Function[] {new Function("f", List.of(x), List.of(y.get_nz(false, 5))), new Function("f", List.of(x), List.of(x.get_nz(false, 5)))});
+    tests.add(new Function[] {new Function("f", List.of(x), List.of(y.get_nz(5))), new Function("f", List.of(x), List.of(x.get_nz(5)))});
     x = MX.sym("x", Sparsity.lower(3));
     y = ca.project(x, Sparsity.upper(3));
     tests.add(new Function[] {new Function("f", List.of(x), List.of(y.get(new Slice(), -1))), new Function("f", List.of(x), List.of(x.nzref(Sparsity.dense(3, 1), new long[] {-1, -1, 5})))});
@@ -2977,10 +2977,10 @@ public class Function2Test extends CasadiTestCase {
     assertEquals(0, f.numel_in(0));
     MX p = MX.sym("p");
     assertInException("input arguments must be purely symbolic", () -> {
-      Function g = new Function("f", List.of(x.get_nz(false, p)), List.of(x.times(2.0)));
+      Function g = new Function("f", List.of(x.get_nz(p)), List.of(x.times(2.0)));
       assertEquals(0, g.numel_in(0));
     });
-    x.set_nz(3.7, false, p);
+    x.set_nz(p, 3.7);
     assertInException("input arguments must be purely symbolic", () -> {
       Function g = new Function("f", List.of(x), List.of(x.times(3.0)));
       assertEquals(0, g.numel_in(0));
@@ -3208,7 +3208,7 @@ public class Function2Test extends CasadiTestCase {
     MX ad = MX.sym("ad", 2), bd = MX.sym("bd", 2, 1);
     checkActivity(new Function("sd", List.of(ad, bd), List.of(ca.solve(ca.diag(ad), bd))), prependTrue(2, allMasks(2)), false);
     MX y = MX.sym("y", 2);
-    Function foo = new Function("foo", List.of(y), List.of(ca.vertcat(List.of(ca.sin(y.get(0).times(y.get(1))), ca.cos(y.get(0).times(y.get(1)))))));
+    Function foo = new Function("foo", List.of(y), List.of(ca.vcat(List.of(ca.sin(y.get(0).times(y.get(1))), ca.cos(y.get(0).times(y.get(1)))))));
     Function fadj = foo.reverse(1).forward(1);
     checkActivity(fadj, allMasks((int) fadj.nnz_in()), true);
     List<MX> args = new ArrayList<>();

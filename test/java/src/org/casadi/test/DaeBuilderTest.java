@@ -45,11 +45,11 @@ public class DaeBuilderTest extends CasadiTestCase {
   }
 
   private static SX vertcatSX(SX... x) {
-    return ca.vertcat(List.of(x));
+    return ca.vcat(List.of(x));
   }
 
   private static MX vertcatMX(MX... x) {
-    return ca.vertcat(List.of(x));
+    return ca.vcat(List.of(x));
   }
 
   /** Outputs agree (helpers.py checkfunction_light) */
@@ -417,8 +417,8 @@ public class DaeBuilderTest extends CasadiTestCase {
         Map.of("nfwd", 1, "verbose", false, "print_stats", true, "second_order_correction", false));
     System.out.println(fwd_sim);
     DM seed_x0 = dm(1, 0);
-    Map<String, GenericMatrix> fwd_test = fwd_sim.invoke(Map.of("x0", ca.horzcat(List.of(dm(x0), seed_x0)),
-        "u", ca.horzcat(List.of(new DM(u_test), new DM(0)))));
+    Map<String, GenericMatrix> fwd_test = fwd_sim.invoke(Map.of("x0", ca.hcat(List.of(dm(x0), seed_x0)),
+        "u", ca.hcat(List.of(new DM(u_test), new DM(0)))));
     DM fxf = dmOf(fwd_test.get("xf"));
     System.out.println("dxf/dx0 * seed_x0 [AD, forward] = " + fxf.get(new Slice(), new Slice(1, fxf.size2(), 2)));
     double pert = 1e-3;
@@ -437,9 +437,9 @@ public class DaeBuilderTest extends CasadiTestCase {
     Function fwd_adj_sim = ca.integrator("fwd_adj_sim", "cvodes", daefun, 0, tgrid,
         Map.of("nfwd", 1, "nadj", 1, "verbose", false, "print_stats", true, "second_order_correction", false));
     System.out.println(fwd_adj_sim);
-    Map<String, GenericMatrix> fwd_adj_test = fwd_adj_sim.invoke(Map.of("x0", ca.horzcat(List.of(dm(x0), seed_x0)),
-        "adj_xf", ca.horzcat(List.of(seed_xf, DM.zeros(seed_xf.size1(), seed_xf.size2()))),
-        "u", ca.horzcat(List.of(new DM(u_test), new DM(0)))));
+    Map<String, GenericMatrix> fwd_adj_test = fwd_adj_sim.invoke(Map.of("x0", ca.hcat(List.of(dm(x0), seed_x0)),
+        "adj_xf", ca.hcat(List.of(seed_xf, DM.zeros(seed_xf.size1(), seed_xf.size2()))),
+        "u", ca.hcat(List.of(new DM(u_test), new DM(0)))));
     DM fau = dmOf(fwd_adj_test.get("adj_u"));
     System.out.println("d(trans(dxf/du) * seed_xf)/dx0 * seed_x0 (AD, forward-over-adjoint) = "
         + fau.get(new Slice(), new Slice(1, fau.size2(), 2)));
@@ -482,21 +482,21 @@ public class DaeBuilderTest extends CasadiTestCase {
       for (int rr = 0; rr < d + 1; rr++) xdot_j = xdot_j.plus(ca.times(C[rr][j], X.get(rr)));
       g.add(ca.times(h, (MX) f.invoke(X.get(j), U)).minus(xdot_j));
     }
-    MX gg = ca.vertcat(g);
-    MX X_unknown = ca.vertcat(X.subList(1, d + 1));
+    MX gg = ca.vcat(g);
+    MX X_unknown = ca.vcat(X.subList(1, d + 1));
     Function rfp = new Function("rfp", List.of(X_unknown, X.get(0), U), List.of(gg), List.of("V", "X0", "U"), List.of("res"));
 
     Function ifcn = ca.rootfinder("ifcn", "kinsol", rfp, Map.of("print_level", 1));
     DM v0 = ca.repmat(dm(x0), d, 1);
     v0 = (DM) ifcn.invoke(v0, x0, u_test);
-    DM x_all = ca.horzcat(List.of(dm(x0), ca.reshape(v0, nx, d)));
+    DM x_all = ca.hcat(List.of(dm(x0), ca.reshape(v0, nx, d)));
     DM xf = ca.mtimes(x_all, Ddm);
     System.out.println("x_all: " + x_all + " xf: " + xf);
 
     ifcn = ca.rootfinder("ifcn", "newton", rfp, Map.of("print_iteration", true));
     v0 = ca.repmat(dm(x0), d, 1);
     v0 = (DM) ifcn.invoke(v0, x0, u_test);
-    x_all = ca.horzcat(List.of(dm(x0), ca.reshape(v0, nx, d)));
+    x_all = ca.hcat(List.of(dm(x0), ca.reshape(v0, nx, d)));
     xf = ca.mtimes(x_all, Ddm);
     System.out.println("x_all: " + x_all + " xf: " + xf);
 
@@ -513,7 +513,7 @@ public class DaeBuilderTest extends CasadiTestCase {
     DM jac_V_X0_fd1 = v0_pert.minus(v0).div(pert);
     v0_pert = (DM) ifcn.invoke(ca.repmat(dm(x0), d, 1), dm(x0).plus(dm(0, pert)), u_test);
     DM jac_V_X0_fd2 = v0_pert.minus(v0).div(pert);
-    System.out.println("jac_V_X0 (FD) = " + ca.horzcat(List.of(jac_V_X0_fd1, jac_V_X0_fd2)));
+    System.out.println("jac_V_X0 (FD) = " + ca.hcat(List.of(jac_V_X0_fd1, jac_V_X0_fd2)));
 
     ifcn = ca.rootfinder("ifcn", "kinsol", rfp);
     MX x0_in = MX.sym("x0", nx);
@@ -524,11 +524,11 @@ public class DaeBuilderTest extends CasadiTestCase {
       MX uk = MX.sym("u" + k, nu);
       u_all.add(uk);
       MX vk = (MX) ifcn.invoke(ca.repmat(xk, d, 1), xk, uk);
-      vk = ca.horzcat(List.of(xk, ca.reshape(vk, nx, d)));
+      vk = ca.hcat(List.of(xk, ca.reshape(vk, nx, d)));
       xk = ca.mtimes(vk, Ddm);
       x_all_l.add(xk);
     }
-    Function irksim = new Function("irksim", List.of(x0_in, ca.vertcat(u_all)), List.of(ca.horzcat(x_all_l)),
+    Function irksim = new Function("irksim", List.of(x0_in, ca.vcat(u_all)), List.of(ca.hcat(x_all_l)),
         List.of("x0", "u"), List.of("x"));
     DM x_traj = (DM) irksim.invoke(x0, u_test);
 
@@ -579,7 +579,7 @@ public class DaeBuilderTest extends CasadiTestCase {
       g.add(xk_end.minus(xk));
       Jobj = Jobj.plus(ca.sumsqr(uk)).plus(ca.sumsqr(xk));
     }
-    MX wv = ca.vertcat(w), gv = ca.vertcat(g), X_allm = ca.horzcat(X_all), U_allm = ca.horzcat(U_all);
+    MX wv = ca.vcat(w), gv = ca.vcat(g), X_allm = ca.hcat(X_all), U_allm = ca.hcat(U_all);
     Function to_w = new Function("to_w", List.of(X_allm, U_allm), List.of(wv), List.of("x", "u"), List.of("w"));
     Function from_w = new Function("from_w", List.of(wv), List.of(X_allm, U_allm), List.of("w"), List.of("x", "u"));
     System.out.println(from_w);
@@ -627,13 +627,13 @@ public class DaeBuilderTest extends CasadiTestCase {
 
     DM r1 = (DM) f.invoke(x0, u0);
     Map<String, Object> a1 = (Map<String, Object>) f.stats().get("aux");
-    DM s1 = ca.vertcat(List.of(auxDM(a1.get("der(x0)")), auxDM(a1.get("der(x1)"))));
+    DM s1 = ca.vcat(List.of(auxDM(a1.get("der(x0)")), auxDM(a1.get("der(x1)"))));
 
     f.save("f.casadi");
     Function f2 = Function.load("f.casadi");
     DM r2 = (DM) f2.invoke(x0, u0);
     Map<String, Object> a2 = (Map<String, Object>) f2.stats().get("aux");
-    DM s2 = ca.vertcat(List.of(auxDM(a2.get("der(x0)")), auxDM(a2.get("der(x1)"))));
+    DM s2 = ca.vcat(List.of(auxDM(a2.get("der(x0)")), auxDM(a2.get("der(x1)"))));
 
     checkarray(r1, r2);
     checkarray(s1, s2);

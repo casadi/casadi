@@ -66,7 +66,7 @@ public class rocket_ipopt {
       v_k.add(v);
       m_k.add(m);
     }
-    SX s_all = ca.vertcat(s_k), v_all = ca.vertcat(v_k), m_all = ca.vertcat(m_k);
+    SX s_all = ca.vcat(s_k), v_all = ca.vcat(v_k), m_all = ca.vcat(m_k);
 
     // Objective function
     SX f = ca.dot(u, u);

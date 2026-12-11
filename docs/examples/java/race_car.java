@@ -46,7 +46,7 @@ public class race_car {
     opti.minimize(T); // race in minimal time
 
     // ---- dynamic constraints --------
-    BinaryOperator<MX> f = (x, u) -> ca.vertcat(List.of(x.get(1), u.minus(x.get(1)))); // dx/dt = f(x,u)
+    BinaryOperator<MX> f = (x, u) -> ca.vcat(List.of(x.get(1), u.minus(x.get(1)))); // dx/dt = f(x,u)
 
     MX dt = T.div(N); // length of a control interval
     for (int k = 0; k < N; k++) { // loop over control intervals

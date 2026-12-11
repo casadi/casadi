@@ -35,7 +35,7 @@ public class mhe_spring_damper {
       e.add(X[i]);
       if (i < N - 1) e.add(W[i]);
     }
-    return ca.vertcat(e);
+    return ca.vcat(e);
   }
 
   static <T extends GenericMatrix> T parametersVec(T[] U, T[] Y, T vecS, T x0) {
@@ -46,7 +46,7 @@ public class mhe_spring_damper {
     }
     e.add(vecS);
     e.add(x0);
-    return ca.vertcat(e);
+    return ca.vcat(e);
   }
 
   // solution["X",i] and solution["W",i]
@@ -56,7 +56,7 @@ public class mhe_spring_damper {
   static DM randn(Random rng, int n, int m) {
     DM r = DM.zeros(n, m);
     for (int j = 0; j < m; j++)
-      for (int i = 0; i < n; i++) r.set(rng.nextGaussian(), false, i, j);
+      for (int i = 0; i < n; i++) r.set(i, j, rng.nextGaussian());
     return r;
   }
 
@@ -77,7 +77,7 @@ public class mhe_spring_damper {
     double c = 0.5; // The damping of the system
     // The state
     SX x = SX.sym("x"), dx = SX.sym("dx");
-    SX states = ca.vertcat(List.of(x, dx)); // Full state vector of the system: position x and velocity dx
+    SX states = ca.vcat(List.of(x, dx)); // Full state vector of the system: position x and velocity dx
     int Nstates = (int) states.numel(); // Number of states
 
     // The control input
@@ -110,7 +110,7 @@ public class mhe_spring_damper {
     SX x0s = SX.sym("x0", Nstates, 1);
     SX parameters = parametersVec(Us, Ys, ca.vec(S), x0s);
     // Define the ODE right hand side
-    SX rhs = ca.vertcat(List.of(dx, x.times(-k).minus(dx.times(c)).plus(F).div(m).plus(w)));
+    SX rhs = ca.vcat(List.of(dx, x.times(-k).minus(dx.times(c)).plus(F).div(m).plus(w)));
 
     Function f = new Function("f", List.of(states, controls, disturbances), List.of(rhs));
 
@@ -148,7 +148,7 @@ public class mhe_spring_damper {
     }
 
     // Formulate the NLP
-    Map<String, SX> nlp = Map.of("x", shooting, "p", parameters, "f", obj, "g", ca.vertcat(g));
+    Map<String, SX> nlp = Map.of("x", shooting, "p", parameters, "f", obj, "g", ca.vcat(g));
 
     // Make a simulation to create the data for the problem
     DM simulated_X = DM.zeros(Nstates, Nsimulation);

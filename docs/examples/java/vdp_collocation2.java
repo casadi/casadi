@@ -38,8 +38,8 @@ public class vdp_collocation2 {
 
     // Create a structure for the right hand side
     SX x = states.get(new Slice(0, 2));
-    SX rhs = ca.vertcat(List.of(
-        ca.vertcat(List.of(x.get(1).times(x.get(1)).unaryMinus().plus(1).times(x.get(0)).minus(x.get(1)).plus(u), x.get(0))),
+    SX rhs = ca.vcat(List.of(
+        ca.vcat(List.of(x.get(1).times(x.get(1)).unaryMinus().plus(1).times(x.get(0)).minus(x.get(1)).plus(u), x.get(0))),
         x.get(0).times(x.get(0)).plus(x.get(1).times(x.get(1))).plus(u.times(u))));
 
     // ODE right hand side function
@@ -190,7 +190,7 @@ public class vdp_collocation2 {
     }
 
     // Concatenate constraints
-    MX gc = ca.vertcat(g);
+    MX gc = ca.vcat(g);
 
     // Objective function
     MX fobj = (MX) m.invoke(T[nk - 1][d], VX(V, iX, nx, nk, 0), V.get(iU[nk - 1]));

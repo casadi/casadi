@@ -135,7 +135,7 @@ public class dae_collocation {
     SX dw = SX.sym("dw");
 
 
-    SX res = ca.vertcat(List.of(xddot.get(0).minus(dx),
+    SX res = ca.vcat(List.of(xddot.get(0).minus(dx),
         xddot.get(1).minus(dy),
         xddot.get(2).minus(dw),
         xddot.get(3).times(m).plus(x.minus(w).times(xa)),
@@ -399,7 +399,7 @@ public class dae_collocation {
       for (i = 0; i < nicp; i++) {
         List<MX> lt = new ArrayList<>();
         for (j = 1; j < deg + 1; j++) lt.add((MX) LagrangeTerm.invoke(0., XD[k][i][j], XA[k][i][j - 1], U[k], P));
-        MX dQs = ca.veccat(lt).times(h);
+        MX dQs = ca.vvcat(lt).times(h);
         MX Qs = ca.mtimes(ldInv, dQs);
         MX m_ = ca.mtimes(Qs.T(), lAtOne.get(new Slice(1, deg + 1)));
         lagrangeTerm = lagrangeTerm.plus(m_);
@@ -409,7 +409,7 @@ public class dae_collocation {
     Obj = Obj.plus(lagrangeTerm);
 
     // NLP
-    Map<String, MX> nlp = Map.of("x", V, "f", Obj, "g", ca.vertcat(gl));
+    Map<String, MX> nlp = Map.of("x", V, "f", Obj, "g", ca.vcat(gl));
 
     // ----
     // SOLVE THE NLP

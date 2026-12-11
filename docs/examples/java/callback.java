@@ -79,7 +79,7 @@ public class callback {
     @Override public List<DM> eval(List<DM> arg) {
       List<DM> v = ca.vertsplit(arg.get(0));
       DM a = v.get(0), b = v.get(1), c = v.get(2), d = v.get(3);
-      DM ret = ca.vertcat(List.of(ca.sin(c).times(d).plus(ca.power(d, 2)), a.times(2).plus(c),
+      DM ret = ca.vcat(List.of(ca.sin(c).times(d).plus(ca.power(d, 2)), a.times(2).plus(c),
           ca.power(b, 2).plus(c.times(5))));
       return List.of(ret);
     }
@@ -149,7 +149,7 @@ public class callback {
           DM w5_dot = w0_dot.times(5);
           DM r2 = w4.plus(w5);
           DM r2_dot = w4_dot.plus(w5_dot);
-          DM ret = ca.vertcat(List.of(r0_dot, r1_dot, r2_dot));
+          DM ret = ca.vcat(List.of(r0_dot, r1_dot, r2_dot));
           return List.of(ret);
         }
       }
@@ -229,7 +229,7 @@ public class callback {
           w0_bar = w0_bar.plus(w1_bar.times(d));
           d_bar = d_bar.plus(w0.times(w1_bar));
           c_bar = c_bar.plus(ca.cos(c).times(w0_bar));
-          DM ret = ca.vertcat(List.of(a_bar, b_bar, c_bar, d_bar));
+          DM ret = ca.vcat(List.of(a_bar, b_bar, c_bar, d_bar));
           return List.of(ret);
         }
       }

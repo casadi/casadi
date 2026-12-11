@@ -51,7 +51,7 @@ public class implicit_runge_kutta {
     SX p = SX.sym("u", np);  // control
 
     // ODE right hand side function
-    SX ode = ca.vertcat(List.of(ca.minus(1, x.get(1).times(x.get(1))).times(x.get(0)).minus(x.get(1)).plus(p),
+    SX ode = ca.vcat(List.of(ca.minus(1, x.get(1).times(x.get(1))).times(x.get(0)).minus(x.get(1)).plus(p),
         x.get(0),
         x.get(0).times(x.get(0)).plus(x.get(1).times(x.get(1))).plus(p.times(p))));
     Map<String, SX> dae = Map.of("x", x, "p", p, "ode", ode);
@@ -124,7 +124,7 @@ public class implicit_runge_kutta {
     }
 
     // Concatenate constraints
-    MX V_eq_all = ca.vertcat(V_eq);
+    MX V_eq_all = ca.vcat(V_eq);
 
     // Root-finding function, implicitly defines V as a function of X0 and P
     Function vfcn = new Function("vfcn", List.of(V, X0, P), List.of(V_eq_all));

@@ -90,7 +90,7 @@ public class SimulatorTest extends CasadiTestCase {
     Map<String, SX> sol = new LinkedHashMap<>();
     sol.put("x0", q);
     sol.put("p", p);
-    sol.put("xf", ca.horzcat(cols));
+    sol.put("xf", ca.hcat(cols));
     Function solution = new Function("solution", sol, ca.integrator_in(), ca.integrator_out());
     Map<String, DM> fin = new LinkedHashMap<>();
     fin.put("x0", new DM(0.3));

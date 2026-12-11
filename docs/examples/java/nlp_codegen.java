@@ -42,7 +42,7 @@ public class nlp_codegen {
     MX g = x.plus(y).minus(10);
 
     // Create an NLP problem structure
-    Map<String, MX> nlp = Map.of("x", ca.vertcat(List.of(x, y)), "f", f, "g", g);
+    Map<String, MX> nlp = Map.of("x", ca.vcat(List.of(x, y)), "f", f, "g", g);
 
     // Pick a compiler
     String compiler = "gcc";    // Linux

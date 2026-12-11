@@ -59,12 +59,12 @@ public class dae_multiple_shooting {
     // Declare variables
     SX x0 = SX.sym("x0");
     SX x1 = SX.sym("x1");
-    SX x = ca.vertcat(List.of(x0, x1)); // Differential states
+    SX x = ca.vcat(List.of(x0, x1)); // Differential states
     SX z = SX.sym("z");       // Algebraic variable
     SX u = SX.sym("u");       // Control
 
     // Differential equation
-    SX f_x = ca.vertcat(List.of(z.times(x0).minus(x1).plus(u), x0));
+    SX f_x = ca.vcat(List.of(z.times(x0).minus(x1).plus(u), x0));
 
     // Algebraic equation
     SX f_z = x1.power(2).plus(z).minus(1);
@@ -116,7 +116,7 @@ public class dae_multiple_shooting {
     }
 
     // Allocate an NLP solver
-    Map<String, MX> nlp = Map.of("x", ca.vertcat(w), "f", J, "g", ca.vertcat(G));
+    Map<String, MX> nlp = Map.of("x", ca.vcat(w), "f", J, "g", ca.vcat(G));
     Map<String, Object> opts = Map.of("ipopt.linear_solver", "ma27");
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
 

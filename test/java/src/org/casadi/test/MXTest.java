@@ -200,7 +200,7 @@ public class MXTest extends CasadiTestCase {
     MX x = MX.sym("x", 1, 3);
     List<MX> zs = new ArrayList<>();
     for (int i = 0; i < 8; i++) zs.add(x.times(i + 1.0));
-    MX z = ca.vertcat(zs);
+    MX z = ca.vcat(zs);
     Function f = fun("f", List.of(x), List.of(ztf.apply(z)));
     double[] L = {1, 2, 3};
     DM fOut = ev(f, (Object) L);
@@ -213,7 +213,7 @@ public class MXTest extends CasadiTestCase {
     MX x = MX.sym("x", 3, 1);
     List<MX> zs = new ArrayList<>();
     for (int i = 0; i < 8; i++) zs.add(x.times((double) i));
-    MX z = ca.horzcat(zs);
+    MX z = ca.hcat(zs);
     Function f = fun("f", List.of(x), List.of(ztf.apply(z)));
     double[] L = {1, 2, 3};
     DM fOut = ev(f, (Object) L);
@@ -224,10 +224,10 @@ public class MXTest extends CasadiTestCase {
 
   private static void checkMXoperations3(UnaryOperator<MX> ztf, UnaryOperator<double[][]> zrf, String name) {
     MX x = MX.sym("x", 3, 1);
-    MX p = ca.horzcat(List.of(x.get(0, 0), x.get(1, 0), x.get(2, 0)));
+    MX p = ca.hcat(List.of(x.get(0, 0), x.get(1, 0), x.get(2, 0)));
     List<MX> zs = new ArrayList<>();
     for (int i = 0; i < 8; i++) zs.add(p.times((double) i));
-    MX z = ca.vertcat(zs);
+    MX z = ca.vcat(zs);
     Function f = fun("f", List.of(x), List.of(ztf.apply(z)));
     double[] L = {1, 2, 3};
     DM fOut = ev(f, (Object) L);
@@ -342,7 +342,7 @@ public class MXTest extends CasadiTestCase {
     message("MX vertcat");
     MX x = MX.sym("x", 1, 3);
     MX y = MX.sym("y", 1, 3);
-    MX z = ca.vertcat(List.of(x, y));
+    MX z = ca.vcat(List.of(x, y));
     assertEquals(2, z.size1(), "MX fails to indicate its size1");
     assertEquals(3, z.size2(), "MX fails to indicate its size2");
   }
@@ -416,7 +416,7 @@ public class MXTest extends CasadiTestCase {
   public void test_MXfunction4() {
     message("Function single input, single output , using vertcat");
     MX xy = MX.sym("xy", 2);
-    MX z = ca.vertcat(List.of(xy.get(0).plus(xy.get(1)), xy.get(0).times(xy.get(1))));
+    MX z = ca.vcat(List.of(xy.get(0).plus(xy.get(1)), xy.get(0).times(xy.get(1))));
     Function f = fun("f", List.of(xy), List.of(z));
     assertEquals(1, f.n_in(), "Function fails to indicate correct number of inputs");
     assertEquals(1, f.n_out(), "Function fails to indicate correct number of outputs");
@@ -431,7 +431,7 @@ public class MXTest extends CasadiTestCase {
   public void test_MXfunction5() {
     message("Function single input, single output , using horzcat");
     MX xy = MX.sym("xy", 2);
-    MX z = ca.horzcat(List.of(xy.get(0).plus(xy.get(1)), xy.get(0).times(xy.get(1))));
+    MX z = ca.hcat(List.of(xy.get(0).plus(xy.get(1)), xy.get(0).times(xy.get(1))));
     Function f = fun("f", List.of(xy), List.of(z));
     assertEquals(1, f.n_in(), "Function fails to indicate correct number of inputs");
     assertEquals(1, f.n_out(), "Function fails to indicate correct number of outputs");
@@ -580,7 +580,7 @@ public class MXTest extends CasadiTestCase {
     SX xsx = SX.sym("x", spSource);
     Sparsity sp = ca.sparsify(dm(new double[][] {{1, 0, 1}, {1, 0, 1}})).sparsity();
     assertInException("mismatch", () -> ca.reshape(x, sp));
-    assertInException("Mismatching", () -> ca.sparsity_cast(x, ca.horzcat(List.of(DM.ones(sp), DM.ones(sp))).sparsity()));  // horzcat(List<Sparsity>) does not compile
+    assertInException("Mismatching", () -> ca.sparsity_cast(x, ca.hcat(List.of(DM.ones(sp), DM.ones(sp))).sparsity()));  // horzcat(List<Sparsity>) does not compile
     MX y = ca.sparsity_cast(x, sp);
     SX ysx = ca.sparsity_cast(xsx, sp);
     Function fsx = new Function("fsx", List.of(xsx), List.of(ysx));
@@ -638,20 +638,20 @@ public class MXTest extends CasadiTestCase {
   @Test
   public void test_MXcompose4() {
     message("compositions of horzcat + vertcat");
-    checkMXoperations(x -> ca.vertcat(List.of(x)), x -> x, "vertcat(*vertcat)");
-    checkMXoperations(x -> ca.vertcat(List.of(x, x.times(2.0))), x -> npVstack(x, npScale(x, 2)), "vertcat(*vertcat,vertcat)");
-    checkMXoperations(x -> ca.horzcat(List.of(x)), x -> x, "horzcat(*vertcat)");
-    checkMXoperations(x -> ca.horzcat(List.of(x, x.times(2.0))), x -> npHstack(x, npScale(x, 2)), "horzcat(*vertcat,vertcat)");
+    checkMXoperations(x -> ca.vcat(List.of(x)), x -> x, "vertcat(*vertcat)");
+    checkMXoperations(x -> ca.vcat(List.of(x, x.times(2.0))), x -> npVstack(x, npScale(x, 2)), "vertcat(*vertcat,vertcat)");
+    checkMXoperations(x -> ca.hcat(List.of(x)), x -> x, "horzcat(*vertcat)");
+    checkMXoperations(x -> ca.hcat(List.of(x, x.times(2.0))), x -> npHstack(x, npScale(x, 2)), "horzcat(*vertcat,vertcat)");
 
-    checkMXoperations2(x -> ca.vertcat(List.of(x)), x -> x, "vertcat(*horzcat)");
-    checkMXoperations2(x -> ca.vertcat(List.of(x, x.times(2.0))), x -> npVstack(x, npScale(x, 2)), "vertcat(*horzcat,horzcat)");
-    checkMXoperations2(x -> ca.horzcat(List.of(x)), x -> x, "horzcat(*horzcat)");
-    checkMXoperations2(x -> ca.horzcat(List.of(x, x.times(2.0))), x -> npHstack(x, npScale(x, 2)), "horzcat(*horzcat,horzcat)");
+    checkMXoperations2(x -> ca.vcat(List.of(x)), x -> x, "vertcat(*horzcat)");
+    checkMXoperations2(x -> ca.vcat(List.of(x, x.times(2.0))), x -> npVstack(x, npScale(x, 2)), "vertcat(*horzcat,horzcat)");
+    checkMXoperations2(x -> ca.hcat(List.of(x)), x -> x, "horzcat(*horzcat)");
+    checkMXoperations2(x -> ca.hcat(List.of(x, x.times(2.0))), x -> npHstack(x, npScale(x, 2)), "horzcat(*horzcat,horzcat)");
 
-    checkMXoperations3(x -> ca.vertcat(List.of(x)), x -> x, "vertcat(*snippet)");
-    checkMXoperations3(x -> ca.vertcat(List.of(x, x.times(2.0))), x -> npVstack(x, npScale(x, 2)), "vertcat(*snippet,snippet)");
-    checkMXoperations3(x -> ca.horzcat(List.of(x)), x -> x, "horzcat(*snippet)");
-    checkMXoperations3(x -> ca.horzcat(List.of(x, x.times(2.0))), x -> npHstack(x, npScale(x, 2)), "horzcat(*snippet,snippet)");
+    checkMXoperations3(x -> ca.vcat(List.of(x)), x -> x, "vertcat(*snippet)");
+    checkMXoperations3(x -> ca.vcat(List.of(x, x.times(2.0))), x -> npVstack(x, npScale(x, 2)), "vertcat(*snippet,snippet)");
+    checkMXoperations3(x -> ca.hcat(List.of(x)), x -> x, "horzcat(*snippet)");
+    checkMXoperations3(x -> ca.hcat(List.of(x, x.times(2.0))), x -> npHstack(x, npScale(x, 2)), "horzcat(*snippet,snippet)");
   }
 
   @Test
@@ -675,9 +675,9 @@ public class MXTest extends CasadiTestCase {
     numpyEvaluationCheck(a -> a.get(new Slice(0, -2), new Slice(0, -1)), x0.get(new Slice(0, -2), new Slice(0, -1)), X, X0, "x[0:-2,0:-1]", null);
     numpyEvaluationCheck(a -> a.get(new Slice(0, 2), new Slice(0, 2)), x0.get(new Slice(0, 2), new Slice(0, 2)), X, X0, "x[0:2,0:2]", null);
     numpyEvaluationCheck(a -> a.get(idx(0, 1), new Slice(0, 2)), x0.get(idx(0, 1), new Slice(0, 2)), X, X0, "x[[0,1],0:2]", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, idx(0, 2, 3)), dm(0.738, 0.99, 0.2), X, X0, "x[[0,2,3]]", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, 1), new DM(0.1), X, X0, "x[1] on dense matrix", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, -1), new DM(0.999999), X, X0, "x[-1] on dense matrix", null);
+    numpyEvaluationCheck(a -> a.get_nz(idx(0, 2, 3)), dm(0.738, 0.99, 0.2), X, X0, "x[[0,2,3]]", null);
+    numpyEvaluationCheck(a -> a.get_nz(1), new DM(0.1), X, X0, "x[1] on dense matrix", null);
+    numpyEvaluationCheck(a -> a.get_nz(-1), new DM(0.999999), X, X0, "x[-1] on dense matrix", null);
     numpyEvaluationCheck(a -> a.get(idx(0, 1), new Slice(0, 1)), x0.get(idx(0, 1), new Slice(0, 1)), X, X0, "x[:,0:1]", null);
     numpyEvaluationCheck(a -> a.get(new Slice(0, 1), idx(0, 1)), x0.get(new Slice(0, 1), idx(0, 1)), X, X0, "x[0:1,:]", null);
 
@@ -701,10 +701,10 @@ public class MXTest extends CasadiTestCase {
     numpyEvaluationCheck(a -> a.get(new Slice(0, -2), new Slice(0, -1)), x0.get(new Slice(0, -2), new Slice(0, -1)), X, S0, "x[0:-2,0:-1]", null);
     numpyEvaluationCheck(a -> a.get(new Slice(0, 2), new Slice(0, 2)), x0.get(new Slice(0, 2), new Slice(0, 2)), X, S0, "x[0:2,0:2]", null);
     numpyEvaluationCheck(a -> a.get(idx(0, 1), new Slice(0, 2)), x0.get(idx(0, 1), new Slice(0, 2)), X, S0, "x[[0,1],0:2]", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, idx(2, 1)), ca.vertcat(List.of(x0.get(1, 2), x0.get(2, 0))), X, List.of(x0), "x[[2,1]]", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, new Slice(0, 2)), dm(0.738, 0.39), X, List.of(x0), "x[0:2] on dense matrix", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, 1), new DM(0.39), X, S0, "x[1]", null);
-    numpyEvaluationCheck(a -> a.get_nz(false, -1), new DM(0.99), X, S0, "x[-1]", null);
+    numpyEvaluationCheck(a -> a.get_nz(idx(2, 1)), ca.vcat(List.of(x0.get(1, 2), x0.get(2, 0))), X, List.of(x0), "x[[2,1]]", null);
+    numpyEvaluationCheck(a -> a.get_nz(new Slice(0, 2)), dm(0.738, 0.39), X, List.of(x0), "x[0:2] on dense matrix", null);
+    numpyEvaluationCheck(a -> a.get_nz(1), new DM(0.39), X, S0, "x[1]", null);
+    numpyEvaluationCheck(a -> a.get_nz(-1), new DM(0.99), X, S0, "x[-1]", null);
   }
 
   @Test
@@ -799,9 +799,9 @@ public class MXTest extends CasadiTestCase {
     Sparsity spx = new Sparsity(4, 3, new long[] {0, 2, 2, 3}, new long[] {1, 2, 1});
     Sparsity spy = new Sparsity(4, 3, new long[] {0, 1, 2, 3}, new long[] {0, 2, 2});
     DM nx = DM.zeros(spx);
-    for (long k = 0; k < nx.nnz(); k++) nx.set_nz(random.nextDouble(), false, k);
+    for (long k = 0; k < nx.nnz(); k++) nx.set_nz(k, random.nextDouble());
     DM ny = DM.zeros(spy);
-    for (long k = 0; k < nx.nnz(); k++) ny.set_nz(random.nextDouble(), false, k);
+    for (long k = 0; k < nx.nnz(); k++) ny.set_nz(k, random.nextDouble());
     double[][] nxn = nx.full(), nyn = ny.full();
     double[][] sum = new double[4][3];
     for (int i = 0; i < 4; i++)
@@ -817,13 +817,13 @@ public class MXTest extends CasadiTestCase {
   public void test_imatrix_index() {
     message("IM indexing");
     MX X = MX.sym("x", 2, 2);
-    MX Y = X.get_nz(false, new DM(new double[][] {{0, 2}, {1, 1}, {3, 3}}));
+    MX Y = X.get_nz(new DM(new double[][] {{0, 2}, {1, 1}, {3, 3}}));
     Function f = fun("f", List.of(X), List.of(Y));
     DM fOut = ev(f, new DM(f.sparsity_in(0), dm(1, 2, 3, 4)));
     checkarray(fOut, new double[][] {{1, 3}, {2, 2}, {4, 4}});
 
     MX Y2 = X.get(new Slice(), new Slice());
-    Y2.set_nz(dm(new double[][] {{9, 8}}), false, new DM(new double[][] {{0, 2}}));
+    Y2.set_nz(new DM(new double[][] {{0, 2}}), dm(new double[][] {{9, 8}}));
     f = fun("f", List.of(X), List.of(Y2));
     fOut = ev(f, new DM(f.sparsity_in(0), dm(1, 2, 3, 4)));
     checkarray(fOut, new double[][] {{9, 8}, {2, 4}});
@@ -858,11 +858,11 @@ public class MXTest extends CasadiTestCase {
     long[] kl = {2, 4, 5, 8};
     Sparsity s = y.sparsity();
     for (long k : kl) r[(int) s.row()[(int) k]][(int) s.get_col()[(int) k]] = 1.0;
-    y.set_nz(new MX(1), false, idx(2, 4, 5, 8));
+    y.set_nz(idx(2, 4, 5, 8), new MX(1));
     fy = fun("fy", List.of(x), List.of(y));
     checkarray(ev(fy, (Object) xn), r);
 
-    y.set_nz(x.get_nz(false, idx(0, 1, 2, 3)), false, idx(2, 4, 5, 8));
+    y.set_nz(idx(2, 4, 5, 8), x.get_nz(idx(0, 1, 2, 3)));
     s = y.sparsity();
     Sparsity sx = x.sparsity();
     int cnt = 0;
@@ -931,7 +931,7 @@ public class MXTest extends CasadiTestCase {
   private DM gentest(int m, int n, boolean skipMid, MX[] sym) {
     Sparsity As = randsparsity(m, n, skipMid);
     DM A_ = DM.zeros(As);
-    for (long k = 0; k < As.nnz(); k++) A_.set_nz(random.nextDouble(), false, k);
+    for (long k = 0; k < As.nnz(); k++) A_.set_nz(k, random.nextDouble());
     sym[0] = MX.sym("A", As);
     return A_;
   }
@@ -1022,12 +1022,12 @@ public class MXTest extends CasadiTestCase {
     message("mapping jac");
     MX X = MX.sym("X", 3);
     MX Y = MX.sym("Y", 2);
-    MX J = ca.jacobian(ca.vertcat(List.of(X, Y)), X);
+    MX J = ca.jacobian(ca.vcat(List.of(X, Y)), X);
     DM JJ = DM.ones(J.sparsity());
-    checkarray(JJ, ca.vertcat(List.of(DM.eye(3), DM.zeros(2, 3))), "diag");
-    J = ca.jacobian(ca.vertcat(List.of(X, Y)), Y);
+    checkarray(JJ, ca.vcat(List.of(DM.eye(3), DM.zeros(2, 3))), "diag");
+    J = ca.jacobian(ca.vcat(List.of(X, Y)), Y);
     JJ = DM.ones(J.sparsity());
-    checkarray(JJ, ca.vertcat(List.of(DM.zeros(3, 2), DM.eye(2))), "diag");
+    checkarray(JJ, ca.vcat(List.of(DM.zeros(3, 2), DM.eye(2))), "diag");
   }
 
   @Test
@@ -1288,7 +1288,7 @@ public class MXTest extends CasadiTestCase {
     MX innerX = MX.sym("x", n);
     Function inner = fun("inner", List.of(innerX), List.of(ca.times(2.0, innerX)));
     Function fAxpyRef = inner.map(4, new boolean[] {false}, new boolean[] {true});
-    List<DM> fAxpyInputs = List.of(ca.horzcat(List.of(xVal, xVal, xVal, xVal)));
+    List<DM> fAxpyInputs = List.of(ca.hcat(List.of(xVal, xVal, xVal, xVal)));
     List<DM> fAxpyRefOut = fAxpyRef.call(fAxpyInputs);
 
     try {
@@ -1355,7 +1355,7 @@ public class MXTest extends CasadiTestCase {
     MX xy = MX.sym("x", 2);
     MX x = xy.get(0);
     MX y = xy.get(1);
-    Function f = fun("f", List.of(xy), List.of(ca.vertcat(List.of(ca.logic_and(x, y), ca.logic_or(x, y), ca.logic_not(x)))));
+    Function f = fun("f", List.of(xy), List.of(ca.vcat(List.of(ca.logic_and(x, y), ca.logic_or(x, y), ca.logic_not(x)))));
     for (int t1 = 0; t1 < 2; t1++) {
       for (int t2 = 0; t2 < 2; t2++) {
         boolean T1 = t1 != 0, T2 = t2 != 0;
@@ -1387,7 +1387,7 @@ public class MXTest extends CasadiTestCase {
     MX x = xy.get(0);
     MX y = xy.get(1);
     Function f = fun("f", List.of(xy),
-        List.of(ca.vertcat(List.of(ca.lt(x, y), ca.le(x, y), ca.ge(x, y), ca.eq(x, y), ca.ne(x, y)))));
+        List.of(ca.vcat(List.of(ca.lt(x, y), ca.le(x, y), ca.ge(x, y), ca.eq(x, y), ca.ne(x, y)))));
     double[] vals = {-10, 0.1, 0, 1, 10};
     for (double t1 : vals) {
       for (double t2 : vals) {
@@ -1430,7 +1430,7 @@ public class MXTest extends CasadiTestCase {
     for (double[] maskValue : masks) {
       MX x = MX.sym("x", 3);
       MX mask = MX.sym("mask", 2);
-      Function f = new Function("f", List.of(x), List.of(ca.vertcat(List.of(ca.sumsqr(x), ca.sum1(ca.sin(x))))),
+      Function f = new Function("f", List.of(x), List.of(ca.vcat(List.of(ca.sumsqr(x), ca.sum1(ca.sin(x))))),
           Map.of("never_inline", true));
       MX z = ca.if_else(ca.gt(mask, 0.0), (MX) f.invoke(x), 0.0);
       Function g = fun("g", List.of(x, mask), List.of(ca.gradient(ca.sumsqr(z), x)));
@@ -1469,10 +1469,10 @@ public class MXTest extends CasadiTestCase {
           List<List<MX>> adj = ca.reverse(List.of(z), List.of(x), v);
           List<MX> cols = new ArrayList<>();
           for (List<MX> d : adj) cols.add(d.get(0));
-          Function g = fun("g", List.of(x, mask), List.of(ca.horzcat(cols)));
+          Function g = fun("g", List.of(x, mask), List.of(ca.hcat(cols)));
           List<DM> exp = new ArrayList<>();
           for (DM seed : seeds) exp.add(ca.mtimes(a.T(), ca.ne(dm(maskValue), 0.0).times(seed)));
-          checkarray(ev(g, DM.ones(a.size2()), ca.project(dm(maskValue), sp)), ca.horzcat(exp), sub);
+          checkarray(ev(g, DM.ones(a.size2()), ca.project(dm(maskValue), sp)), ca.hcat(exp), sub);
         }
       }
     }
@@ -1484,7 +1484,7 @@ public class MXTest extends CasadiTestCase {
       double[] maskValue = (double[]) cs[1], expected = (double[]) cs[2];
       MX x = MX.sym("x", 3);
       MX mask = MX.sym("mask", scalarMask ? 1 : 2);
-      Function f = new Function("f", List.of(x), List.of(ca.vertcat(List.of(ca.sqrt(x.get(0)), x.get(1).plus(x.get(2))))),
+      Function f = new Function("f", List.of(x), List.of(ca.vcat(List.of(ca.sqrt(x.get(0)), x.get(1).plus(x.get(2))))),
           Map.of("never_inline", true));
       MX z = ca.if_else(mask, (MX) f.invoke(x), 0.0);
       Function g = fun("g", List.of(x, mask), List.of(ca.gradient(ca.sum1(z), x)));
@@ -1501,7 +1501,7 @@ public class MXTest extends CasadiTestCase {
     for (boolean inline : new boolean[] {false, true}) {
       MX x = MX.sym("x", 3);
       MX mask = MX.sym("mask", 2);
-      Function f = new Function("f", List.of(x), List.of(ca.vertcat(List.of(ca.sqrt(x.get(0)), x.get(1).plus(x.get(2))))),
+      Function f = new Function("f", List.of(x), List.of(ca.vcat(List.of(ca.sqrt(x.get(0)), x.get(1).plus(x.get(2))))),
           Map.of("always_inline", inline, "never_inline", !inline));
       MX z = ca.if_else(mask, (MX) f.invoke(x), 0.0);
       Function g = fun("g", List.of(x, mask), List.of(ca.gradient(ca.sum1(z), x)));
@@ -1547,9 +1547,9 @@ public class MXTest extends CasadiTestCase {
     MX X = MX.sym("X", 10);
     DM i = new DM(Sparsity.lower(3), dm(range(6)));
     i.print_dense();
-    System.out.println(i.T().get_nz(false, new Slice()));
-    MX T = X.get_nz(false, i);
-    MX q = T.T().get_nz(false, new Slice()).power(2.0);
+    System.out.println(i.T().get_nz(new Slice()));
+    MX T = X.get_nz(i);
+    MX q = T.T().get_nz(new Slice()).power(2.0);
     Function f = fun("f", List.of(X), List.of(q));
     DM fOut = ev(f, (Object) range(10));
     checkarray(dm(0, 1, 9, 4, 16, 25), fOut);
@@ -1560,14 +1560,14 @@ public class MXTest extends CasadiTestCase {
 
     Function J = fun("J", List.of(X), List.of(ca.jacobian(q, X)));
     DM JOut = ev(J, (Object) range(10));
-    DM i2 = ca.horzcat(List.of(ca.diag(dm(0, 2, 4, 6, 8, 10)), DM.zeros(6, 4)));
+    DM i2 = ca.hcat(List.of(ca.diag(dm(0, 2, 4, 6, 8, 10)), DM.zeros(6, 4)));
     i2.set(idx(2, 3), new Slice(), i2.get(idx(3, 2), new Slice()));
     checkarray(i2, JOut);
 
-    q = T.T().get_nz(false, new Slice()).power(2.0);
+    q = T.T().get_nz(new Slice()).power(2.0);
     J = fun("J", List.of(X), List.of(ca.jacobian(q, X)));
     JOut = ev(J, (Object) range(10));
-    i2 = ca.horzcat(List.of(ca.diag(dm(0, 2, 4, 6, 8, 10)), DM.zeros(6, 4)));
+    i2 = ca.hcat(List.of(ca.diag(dm(0, 2, 4, 6, 8, 10)), DM.zeros(6, 4)));
     i2.set(idx(2, 3), new Slice(), i2.get(idx(3, 2), new Slice()));
     checkarray(i2, JOut);
   }
@@ -1576,7 +1576,7 @@ public class MXTest extends CasadiTestCase {
   public void test_vertcat() {
     message("vertcat");
     MX X = MX.sym("X", 10);
-    MX T = ca.vertcat(List.of(X.get(4), X.get(2)));
+    MX T = ca.vcat(List.of(X.get(4), X.get(2)));
     MX q = T.power(2.0);
     Function f = fun("f", List.of(X), List.of(q));
     List<DM> fOut = f.call(List.of(dm(range(10))));
@@ -1625,7 +1625,7 @@ public class MXTest extends CasadiTestCase {
 
   @Test
   public void test_diagcat() {
-    MX C = ca.diagcat(List.of(new MX(dm(new double[][] {{-1.4, -3.2}, {-3.2, -28}})),
+    MX C = ca.dcat(List.of(new MX(dm(new double[][] {{-1.4, -3.2}, {-3.2, -28}})),
         new MX(dm(new double[][] {{15, -12, 2.1}, {-12, 16, -3.8}, {2.1, -3.8, 15}})), new MX(1.8), new MX(-4.0)));
     DM r = dm(new double[][] {{-1.4, -3.2, 0, 0, 0, 0, 0}, {-3.2, -28, 0, 0, 0, 0, 0}, {0, 0, 15, -12, 2.1, 0, 0},
         {0, 0, -12, 16, -3.8, 0, 0}, {0, 0, 2.1, -3.8, 15, 0, 0}, {0, 0, 0, 0, 0, 1.8, 0}, {0, 0, 0, 0, 0, 0, -4}});
@@ -1637,13 +1637,13 @@ public class MXTest extends CasadiTestCase {
     for (int nx = 2; nx >= 0; nx--) {
       for (int ny = 2; ny >= 0; ny--) {
         System.out.println(nx + " " + ny);
-        DM rd = ca.diagcat(List.of(new DM(nx, ny), DM.ones(cx, cy), new DM(nx, ny)));
+        DM rd = ca.dcat(List.of(new DM(nx, ny), DM.ones(cx, cy), new DM(nx, ny)));
         assertEquals(cx + 2 * nx, rd.size1());
         assertEquals(cy + 2 * ny, rd.size2());
-        SX rs = ca.diagcat(List.of(new SX(nx, ny), SX.ones(cx, cy), new SX(nx, ny)));
+        SX rs = ca.dcat(List.of(new SX(nx, ny), SX.ones(cx, cy), new SX(nx, ny)));
         assertEquals(cx + 2 * nx, rs.size1());
         assertEquals(cy + 2 * ny, rs.size2());
-        MX rm = ca.diagcat(List.of(new MX(nx, ny), MX.ones(cx, cy), new MX(nx, ny)));
+        MX rm = ca.dcat(List.of(new MX(nx, ny), MX.ones(cx, cy), new MX(nx, ny)));
         assertEquals(cx + 2 * nx, rm.size1());
         assertEquals(cy + 2 * ny, rm.size2());
       }
@@ -1974,11 +1974,11 @@ public class MXTest extends CasadiTestCase {
   public void test_vertcat_empty() {
     Assumptions.assumeTrue(KNOWN_BUGS, "known bug");
     MX a = new MX(new DM(0, 2));
-    MX v = ca.vertcat(List.of(a, a));
+    MX v = ca.vcat(List.of(a, a));
     assertEquals(0, v.size1());
     assertEquals(2, v.size2());
     a = new MX(new DM(2, 0));
-    v = ca.vertcat(List.of(a, a));
+    v = ca.vcat(List.of(a, a));
     assertEquals(4, v.size1());
     assertEquals(0, v.size2());
   }
@@ -2356,10 +2356,10 @@ public class MXTest extends CasadiTestCase {
     F = fun("F", List.of(D, C), List.of(f));
     checkarray(ev(F, 4, 5), ca.times(9.0, DM.ones(4, 4)));
 
-    MX z = ca.vertcat(List.of(c, d, c.plus(d)));
+    MX z = ca.vcat(List.of(c, d, c.plus(d)));
     f = ca.graph_substitute(z, List.of(d), List.of(D));
     F = fun("F", List.of(x, y, b, D), List.of(f));
-    Function Fref = fun("F", List.of(x, y, b, D), List.of(ca.vertcat(List.of(c, D, c.plus(D)))));
+    Function Fref = fun("F", List.of(x, y, b, D), List.of(ca.vcat(List.of(c, D, c.plus(D)))));
     checkfunctionLight(F, Fref, List.of(new DM(3), new DM(5), new DM(7), new DM(12)));
   }
 
@@ -2486,7 +2486,7 @@ public class MXTest extends CasadiTestCase {
 
     MX dA = MX.sym("dA", A.sparsity());
     MX dB = MX.sym("dB", B.sparsity());
-    MX fwd = ca.jtimes(C, ca.vertcat(List.of(ca.vec(A), ca.vec(B))), ca.vertcat(List.of(ca.vec(dA), ca.vec(dB))));
+    MX fwd = ca.jtimes(C, ca.vcat(List.of(ca.vec(A), ca.vec(B))), ca.vcat(List.of(ca.vec(dA), ca.vec(dB))));
     MX expected = ca.kron(dA, B).plus(ca.kron(A, dB));
     Function g = fun("g", List.of(A, B, dA, dB), List.of(fwd.minus(expected)));
     DM.rng(0);
@@ -2663,8 +2663,8 @@ public class MXTest extends CasadiTestCase {
       MX Bx = MX.sym("Bx", 2, 2);
       MX Kx = ca.kron(Ax, Bx);
       MX obj = ca.times(0.5, ca.sumsqr(Kx));
-      MX x = ca.vertcat(List.of(ca.vec(Ax), ca.vec(Bx)));
-      MX H = (MX) ca.hessian(obj, x).get(0);
+      MX x = ca.vcat(List.of(ca.vec(Ax), ca.vec(Bx)));
+      MX H = ca.hessian(obj, x).get(0);
       hessCounts.add(fun("H", List.of(Ax, Bx), List.of(H)).n_nodes());
     }
     assertEquals(java.util.Collections.min(hessCounts), java.util.Collections.max(hessCounts),
@@ -2690,7 +2690,7 @@ public class MXTest extends CasadiTestCase {
     MX Y = ca.kron_contract(M3, B3, true);
     MX dM = MX.sym("dM", M3.sparsity());
     MX dB = MX.sym("dB", B3.sparsity());
-    MX fwd = ca.jtimes(Y, ca.vertcat(List.of(ca.vec(M3), ca.vec(B3))), ca.vertcat(List.of(ca.vec(dM), ca.vec(dB))));
+    MX fwd = ca.jtimes(Y, ca.vcat(List.of(ca.vec(M3), ca.vec(B3))), ca.vcat(List.of(ca.vec(dM), ca.vec(dB))));
     MX expected = ca.kron_contract(dM, B3, true).plus(ca.kron_contract(M3, dB, true));
     Function g = fun("g", List.of(M3, B3, dM, dB), List.of(fwd.minus(expected)));
     DM.rng(3);

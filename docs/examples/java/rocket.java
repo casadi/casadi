@@ -38,7 +38,7 @@ public class rocket {
     MX sdot = v;
     MX vdot = u.minus(ca.times(0.05, v).times(v)).div(m);
     MX mdot = ca.times(-0.1, u).times(u);
-    MX xdot = ca.vertcat(List.of(sdot, vdot, mdot));
+    MX xdot = ca.vcat(List.of(sdot, vdot, mdot));
 
     // ODE right hand side function
     Function f = new Function("f", List.of(x, u), List.of(xdot));

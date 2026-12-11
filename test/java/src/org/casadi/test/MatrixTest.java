@@ -191,10 +191,10 @@ public class MatrixTest extends CasadiTestCase {
     message("vertcat");
     DM A = DM.ones(2, 3);
     DM B = new DM(4, 3);
-    DM C = ca.vertcat(List.of(A, B));
+    DM C = ca.vcat(List.of(A, B));
     assertArrayEquals(new long[] {6, 3}, C.size(), "vertcat shape");
     assertEquals(A.nnz(), C.nnz(), "vertcat size");
-    assertThrows(RuntimeException.class, () -> ca.horzcat(List.of(A, B)));
+    assertThrows(RuntimeException.class, () -> ca.hcat(List.of(A, B)));
   }
 
   @Test
@@ -202,10 +202,10 @@ public class MatrixTest extends CasadiTestCase {
     message("horcat");
     DM A = DM.ones(3, 2);
     DM B = new DM(3, 4);
-    DM C = ca.horzcat(List.of(A, B));
+    DM C = ca.hcat(List.of(A, B));
     assertArrayEquals(new long[] {3, 6}, C.size(), "horzcat shape");
     assertEquals(A.nnz(), C.nnz(), "vertcat size");
-    assertThrows(RuntimeException.class, () -> ca.vertcat(List.of(A, B)));
+    assertThrows(RuntimeException.class, () -> ca.vcat(List.of(A, B)));
   }
 
   /** First test_diagcat of matrix.py, shadowed there by the later definition */
@@ -215,10 +215,10 @@ public class MatrixTest extends CasadiTestCase {
     MX y = MX.sym("y", Sparsity.lower(3));
     MX z = MX.sym("z", 4, 2);
     List<MX> L = List.of(x, y, z);
-    org.casadi.Function fMX = new org.casadi.Function("fMX", L, List.of(ca.diagcat(L)));
+    org.casadi.Function fMX = new org.casadi.Function("fMX", L, List.of(ca.dcat(L)));
     List<SX> LSX = new ArrayList<>();
     for (MX i : L) LSX.add(SX.sym("", i.sparsity()));
-    org.casadi.Function fSX = new org.casadi.Function("fSX", LSX, List.of(ca.diagcat(LSX)));
+    org.casadi.Function fSX = new org.casadi.Function("fSX", LSX, List.of(ca.dcat(LSX)));
     List<DM> in = new ArrayList<>();
     for (long i = 0; i < 3; i++) in.add(range(fMX.sparsity_in(i)));
     checkfunction(fMX, fSX, in);
@@ -235,7 +235,7 @@ public class MatrixTest extends CasadiTestCase {
     B.set(0, 0, 4);
     B.set(1, 0, 5);
     B.set(2, 0, 6);
-    DM C = ca.veccat(List.of(A, B));
+    DM C = ca.vvcat(List.of(A, B));
     assertArrayEquals(new long[] {9, 1}, C.size(), "veccat shape");
     assertEquals(A.nnz() + B.nnz(), C.nnz(), "veccat size");
     assertArrayEquals(new double[] {1, 2, 3, 4, 5, 6}, C.nonzeros(), "numbers shape");
@@ -332,7 +332,7 @@ public class MatrixTest extends CasadiTestCase {
     checkarray(new DM(B.full()), dm(1, 1, 2, 4, 3), "Imatrix indexing assignement");
 
     DM B2 = new DM(5, 1);
-    assertThrows(RuntimeException.class, () -> B2.get_nz(false, A));
+    assertThrows(RuntimeException.class, () -> B2.get_nz(A));
   }
 
   @Test
@@ -422,7 +422,7 @@ public class MatrixTest extends CasadiTestCase {
     Sparsity sp = Sparsity.lower(n);
     List<SX> syms = new ArrayList<>();
     for (int i = 0; i < sp.nnz(); i++) syms.add(SX.sym("a" + i));
-    SX x = new SX(sp, ca.vertcat(syms));
+    SX x = new SX(sp, ca.vcat(syms));
     DM x_ = DM.ones(x.sparsity());
     DM I_ = DM.ones(ca.inv(x).sparsity());
     checkarray(x_, I_, "inv");
@@ -592,7 +592,7 @@ public class MatrixTest extends CasadiTestCase {
   @Test
   public void test_diagcat() {
     message("diagcat");
-    DM C = ca.diagcat(List.of(dm(new double[][] {{-1.4, -3.2}, {-3.2, -28}}),
+    DM C = ca.dcat(List.of(dm(new double[][] {{-1.4, -3.2}, {-3.2, -28}}),
         dm(new double[][] {{15, -12, 2.1}, {-12, 16, -3.8}, {2.1, -3.8, 15}}), new DM(1.8), new DM(-4.0)));
     DM r = ca.sparsify(dm(new double[][] {{-1.4, -3.2, 0, 0, 0, 0, 0}, {-3.2, -28, 0, 0, 0, 0, 0},
         {0, 0, 15, -12, 2.1, 0, 0}, {0, 0, -12, 16, -3.8, 0, 0}, {0, 0, 2.1, -3.8, 15, 0, 0},
@@ -697,10 +697,10 @@ public class MatrixTest extends CasadiTestCase {
 
   @Test
   public void test_append_empty() {
-    DM a = ca.vertcat(List.of(new DM(0, 0), new DM(0, 2)));
+    DM a = ca.vcat(List.of(new DM(0, 0), new DM(0, 2)));
     assertEquals(0, a.size1());
     assertEquals(2, a.size2());
-    a = ca.vertcat(List.of(new DM(0, 0), new DM(2, 0), new DM(3, 0)));
+    a = ca.vcat(List.of(new DM(0, 0), new DM(2, 0), new DM(3, 0)));
     assertEquals(5, a.size1());
     assertEquals(0, a.size2());
   }
@@ -708,11 +708,11 @@ public class MatrixTest extends CasadiTestCase {
   @Test
   public void test_vertcat_empty() {
     DM a = new DM(0, 2);
-    DM v = ca.vertcat(List.of(a, a));
+    DM v = ca.vcat(List.of(a, a));
     assertEquals(0, v.size1());
     assertEquals(2, v.size2());
     a = new DM(2, 0);
-    v = ca.vertcat(List.of(a, a));
+    v = ca.vcat(List.of(a, a));
     assertEquals(4, v.size1());
     assertEquals(0, v.size2());
   }
@@ -892,10 +892,10 @@ public class MatrixTest extends CasadiTestCase {
   @Test
   public void test_nz() {
     DM a = ca.sparsify(dm(new double[][] {{1, 2}, {0, 0}, {3, 4}}));
-    checkarray(a.get_nz(false, new Slice()), dm(1, 3, 2, 4));
+    checkarray(a.get_nz(new Slice()), dm(1, 3, 2, 4));
     assertEquals(4, a.nnz());
-    checkarray(a.get_nz(false, new Slice(0, -1)), dm(1, 3, 2));
-    checkarray(a.get_nz(false, 0), dm(1));
+    checkarray(a.get_nz(new Slice(0, -1)), dm(1, 3, 2));
+    checkarray(a.get_nz(0), dm(1));
   }
 
   // Java: get_nz/set_nz without the ind1 flag, like get/set
@@ -979,7 +979,7 @@ public class MatrixTest extends CasadiTestCase {
   @Test
   public void test_nz_overflow() {
     DM d = dm(2, 3);
-    DM r = d.get_nz(false, new Slice());
+    DM r = d.get_nz(new Slice());
     checkarray(r, d);
   }
 
@@ -1129,7 +1129,7 @@ public class MatrixTest extends CasadiTestCase {
   @Test
   public void test_ldl() {
     DM.rng(1);
-    DM H = ca.diagcat(List.of(DM.rand(5, 5), DM.rand(5, 5)));
+    DM H = ca.dcat(List.of(DM.rand(5, 5), DM.rand(5, 5)));
     H = H.plus(H.T()).plus(DM.eye(10).times(2));
     DM p0 = idx(permutation(10));
     H = H.get(p0, p0);
@@ -1145,7 +1145,7 @@ public class MatrixTest extends CasadiTestCase {
   @Test
   public void test_im_bugs() {
     // Python vertcat(1, 2): Java vertcat takes matrices only
-    Object a = ca.vertcat(List.of(new DM(1), new DM(2)));
+    Object a = ca.vcat(List.of(new DM(1), new DM(2)));
     assertTrue(a instanceof DM);
     checkarray(ca.linspace(1, 3, 10), ca.linspace(1.0, 3.0, 10));
   }
@@ -1372,7 +1372,7 @@ public class MatrixTest extends CasadiTestCase {
 
   @Test
   public void test_vertcat_columns() {
-    assertInException("Mismatching number of columns", () -> ca.vertcat(List.of(DM.ones(1, 2), DM.ones(1, 3))));
+    assertInException("Mismatching number of columns", () -> ca.vcat(List.of(DM.ones(1, 2), DM.ones(1, 3))));
     assertInException("Mismatching number of columns",
         () -> ca.blockcat(List.of(List.of(new DM(1), new DM(2)), List.of(new DM(3)))));
     assertArrayEquals(new long[] {2, 2},

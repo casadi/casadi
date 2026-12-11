@@ -56,7 +56,7 @@ public class FeasiblesqpmethodTest extends CasadiTestCase {
     SX x = SX.sym("x"), y = SX.sym("y");
     SX f = x.times(x).plus(y.minus(2.0).times(y.minus(2.0)));
     SX g = x.times(x).plus(y.times(y));
-    Function solver = ca.nlpsol("solver", "feasiblesqpmethod", Map.of("x", ca.vertcat(java.util.List.of(x, y)), "f", f, "g", g), opts);
+    Function solver = ca.nlpsol("solver", "feasiblesqpmethod", Map.of("x", ca.vcat(java.util.List.of(x, y)), "f", f, "g", g), opts);
 
     Map<String, Object> arg = new LinkedHashMap<>();
     arg.put("x0", new double[] {2.0, 0.0});

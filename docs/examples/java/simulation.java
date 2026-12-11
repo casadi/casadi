@@ -27,15 +27,15 @@ public class simulation {
   public static void main(String[] args) {
     // System states
     SX x = SX.sym("x"), y = SX.sym("y"), dx = SX.sym("dx"), dy = SX.sym("dy");
-    SX states = ca.vertcat(List.of(x, y, dx, dy));
+    SX states = ca.vcat(List.of(x, y, dx, dy));
 
     // System controls
     SX u = SX.sym("u"), v = SX.sym("v");
-    SX controls = ca.vertcat(List.of(u, v));
+    SX controls = ca.vcat(List.of(u, v));
 
     // System parameters
     SX k = SX.sym("k"), c = SX.sym("c"), beta = SX.sym("beta");
-    SX parameters = ca.vertcat(List.of(k, c, beta));
+    SX parameters = ca.vcat(List.of(k, c, beta));
 
     // Provide some numerical values (order: k, c, beta)
     DM parameters_ = DM.zeros(3);
@@ -43,15 +43,15 @@ public class simulation {
     parameters_.set(2, 1.0);  // beta
     parameters_.set(1, 1.0);  // c
 
-    SX vel = ca.vertcat(List.of(dx, dy));
-    SX p = ca.vertcat(List.of(x, y));
-    SX q = ca.vertcat(List.of(u, v));
+    SX vel = ca.vcat(List.of(dx, dy));
+    SX p = ca.vcat(List.of(x, y));
+    SX q = ca.vcat(List.of(u, v));
 
     // System dynamics
     SX F = k.unaryMinus().times(p.minus(q)).minus(beta.times(v).times(ca.sqrt(ca.sumsqr(vel).plus(c.power(2)))));
 
     // System right hand side
-    SX rhs = ca.vertcat(List.of(dx, dy, F.get(0), F.get(1)));
+    SX rhs = ca.vcat(List.of(dx, dy, F.get(0), F.get(1)));
 
     // The remainder of the Python example is commented-out legacy code (ControlSimulator, covariance
     // propagation by integrator sensitivities, Lyapunov equations and unscented propagation).

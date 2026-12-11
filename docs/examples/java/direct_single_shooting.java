@@ -33,11 +33,11 @@ public class direct_single_shooting {
     // Declare model variables
     MX x1 = MX.sym("x1");
     MX x2 = MX.sym("x2");
-    MX x = ca.vertcat(List.of(x1, x2));
+    MX x = ca.vcat(List.of(x1, x2));
     MX u = MX.sym("u");
 
     // Model equations
-    MX xdot = ca.vertcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
+    MX xdot = ca.vcat(List.of(ca.minus(1, x2.power(2)).times(x1).minus(x2).plus(u), x1));
 
     // Objective term
     MX L = x1.power(2).plus(x2.power(2)).plus(u.power(2));
@@ -105,7 +105,7 @@ public class direct_single_shooting {
     }
 
     // Create an NLP solver
-    Map<String, MX> prob = Map.of("f", J, "x", ca.vertcat(w), "g", ca.vertcat(g));
+    Map<String, MX> prob = Map.of("f", J, "x", ca.vcat(w), "g", ca.vcat(g));
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
@@ -121,8 +121,8 @@ public class direct_single_shooting {
     }
     List<DM> x1s = new ArrayList<>(), x2s = new ArrayList<>();
     for (DM r : x_opt) { x1s.add(r.get(0)); x2s.add(r.get(1)); }
-    DM x1_opt = ca.vertcat(x1s);
-    DM x2_opt = ca.vertcat(x2s);
+    DM x1_opt = ca.vcat(x1s);
+    DM x2_opt = ca.vcat(x2s);
 
     double[] tgrid = new double[N + 1];
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;

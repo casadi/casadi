@@ -27,12 +27,12 @@ public class bouncing_ball {
     // Height and velocity of ball
     SX h = SX.sym("h");
     SX v = SX.sym("v");
-    SX x = ca.vertcat(List.of(h, v));
+    SX x = ca.vcat(List.of(h, v));
 
     // ODE right-hand-side
     SX hdot = v;
     SX vdot = new SX(-9.81);
-    SX xdot = ca.vertcat(List.of(hdot, vdot));
+    SX xdot = ca.vcat(List.of(hdot, vdot));
 
     // Event indicator, trigger when it becomes negative
     SX event_indicator = h;
@@ -41,7 +41,7 @@ public class bouncing_ball {
     Map<String, SX> dae = Map.of("x", x, "ode", xdot, "zero", event_indicator);
 
     // Event transition function
-    SX post_x = ca.vertcat(List.of(h, v.times(-0.8)));
+    SX post_x = ca.vcat(List.of(h, v.times(-0.8)));
     Function transition = new Function("transition", Map.of("x", x, "post_x", post_x),
                                        ca.event_in(), ca.event_out());
 

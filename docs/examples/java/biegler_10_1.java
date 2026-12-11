@@ -119,7 +119,7 @@ public class biegler_10_1 {
         }
       }
 
-      SX gg = ca.vertcat(g);
+      SX gg = ca.vcat(g);
 
       System.out.println("g =  " + gg);
 

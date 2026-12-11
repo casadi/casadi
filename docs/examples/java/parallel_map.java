@@ -44,7 +44,7 @@ public class parallel_map {
     MX X = MX.sym("x", N);
     List<MX> Ys = new ArrayList<>();
     for (int k = 0; k < N; k++) Ys.add((MX) f0.invoke(X.get(k)));
-    MX Y = ca.vertcat(Ys);
+    MX Y = ca.vcat(Ys);
     Function fNaiveParallel = new Function("fParallel", List.of(X), List.of(Y));
 
     System.out.println("evaluating naive parallel function...");

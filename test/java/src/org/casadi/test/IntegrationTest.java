@@ -152,13 +152,13 @@ public class IntegrationTest extends CasadiTestCase {
   private static SX vs(Object... a) {
     List<SX> l = new ArrayList<>();
     for (Object e : a) l.add(toSX(e));
-    return ca.vertcat(l);
+    return ca.vcat(l);
   }
 
   private static MX vm(Object... a) {
     List<MX> l = new ArrayList<>();
     for (Object e : a) l.add(toMX(e));
-    return ca.vertcat(l);
+    return ca.vcat(l);
   }
 
   private static double[] linspace(double a, double b, int n) {
@@ -445,7 +445,7 @@ public class IntegrationTest extends CasadiTestCase {
       DM a = G.call(List.of(v0.plus(e.times(h)))).get(0), b = G.call(List.of(v0.minus(e.times(h)))).get(0);
       cols.add(a.minus(b).div(2 * h));
     }
-    return ca.horzcat(cols);
+    return ca.hcat(cols);
   }
 
   private static DM fdJacobian(Function G, DM v0) {
@@ -758,9 +758,9 @@ public class IntegrationTest extends CasadiTestCase {
       Map<String, MX> res1 = integratorA.call(args1);
       args2.put("x0", res1.get("xf"));
       Map<String, MX> res2 = integratorB.call(args2);
-      res2.put("qf", ca.horzcat(List.of(res1.get("qf"), res1.get("qf").plus(res2.get("qf")))));
-      res2.put("xf", ca.horzcat(List.of(res1.get("xf"), res2.get("xf"))));
-      res2.put("zf", ca.horzcat(List.of(res1.get("zf"), res2.get("zf"))));
+      res2.put("qf", ca.hcat(List.of(res1.get("qf"), res1.get("qf").plus(res2.get("qf")))));
+      res2.put("xf", ca.hcat(List.of(res1.get("xf"), res2.get("xf"))));
+      res2.put("zf", ca.hcat(List.of(res1.get("zf"), res2.get("zf"))));
       res2.putAll(args);
       Function If = new Function("I", res2, integratorI.name_in(), integratorI.name_out());
       If.call(argTest);
@@ -801,7 +801,7 @@ public class IntegrationTest extends CasadiTestCase {
     Function f = new Function("f", List.of(var), List.of(qend.get(0)));
     Function J = jacobianOld(f, 0, 0);
     List<DM> Jout = J.call(List.of(dm(1, 0)));
-    message("jac=" + Jout.get(0).get_nz(false, 0).minus(Math.exp(1)));
+    message("jac=" + Jout.get(0).get_nz(0).minus(Math.exp(1)));
     almost(Jout.get(0).get(0, 0).to_double(), Math.exp(1), 5, "Evaluation output mismatch");
   }
 
@@ -1331,8 +1331,8 @@ public class IntegrationTest extends CasadiTestCase {
       Map<String, DM> strength = dmd("x_impl", dm(force, force, approx), "dx_impl", dm(free, free, free),
           "z", dm(free, free, free));
       Map<String, DM> init = dmd("x_impl", dm(2.5, 6.4, 91), "dx_impl", dm(0.1, blank, blank), "z", dm(0.5, 0.5, 0.5));
-      r.add(new Object[] {sxd("x_impl", ca.veccat(List.of(nEthanol, nWater, T)), "dx_impl",
-          ca.veccat(List.of(dnEthanol, dnWater, dT)), "z", vs(yWater, yEthanol, FV), "alg", ca.veccat(alg)),
+      r.add(new Object[] {sxd("x_impl", ca.vvcat(List.of(nEthanol, nWater, T)), "dx_impl",
+          ca.vvcat(List.of(dnEthanol, dnWater, dT)), "z", vs(yWater, yEthanol, FV), "alg", ca.vvcat(alg)),
           2L, strength, init, 1e-8});
     }
     {
@@ -1344,7 +1344,7 @@ public class IntegrationTest extends CasadiTestCase {
           R.minus(ca.times(K3, ca.exp(ca.rdivide(-K4, T))).times(C)));
       Map<String, DM> strength = dmd("x_impl", dm(free, force), "dx_impl", dm(free, free), "z", dm(free));
       Map<String, DM> init = dmd("x_impl", dm(blank, 2), "dx_impl", dm(blank, blank), "z", dm(blank));
-      r.add(new Object[] {sxd("x_impl", ca.veccat(List.of(C, T)), "dx_impl", ca.veccat(List.of(dC, dT)), "z", vs(R),
+      r.add(new Object[] {sxd("x_impl", ca.vvcat(List.of(C, T)), "dx_impl", ca.vvcat(List.of(dC, dT)), "z", vs(R),
           "alg", alg), 1L, strength, init, 1e-8});
     }
     {
@@ -1358,7 +1358,7 @@ public class IntegrationTest extends CasadiTestCase {
       SX eqs = vs(xs[4].minus(dxs[0]), xs[5].minus(dxs[1]), xs[6].minus(dxs[2]), xs[0].plus(xs[1]).plus(u1),
           xs[0].plus(xs[1]).plus(xs[2]).plus(u2), dxs[2].plus(xs[0]).plus(xs[3]).plus(u3),
           dxs[4].times(2).plus(dxs[5]).plus(dxs[6]).plus(dxs[3]).plus(u4));
-      r.add(new Object[] {sxd("x_impl", ca.veccat(Arrays.asList(xs)), "dx_impl", ca.veccat(Arrays.asList(dxs)),
+      r.add(new Object[] {sxd("x_impl", ca.vvcat(Arrays.asList(xs)), "dx_impl", ca.vvcat(Arrays.asList(dxs)),
           "z", new SX(0, 1), "alg", eqs), 3L, null, null, null});
     }
     {
@@ -1392,12 +1392,12 @@ public class IntegrationTest extends CasadiTestCase {
             List<SX> s = ca.vertsplit(dae.get(k));
             if (s.isEmpty()) continue;
             int[] perm = rng.permutation(s.size());
-            dae.put(k, ca.vertcat(permuted(s, perm)));
+            dae.put(k, ca.vcat(permuted(s, perm)));
             if (init != null && init.containsKey(k)) init.put(k, init.get(k).get(index(perm)));
             if (strength != null && strength.containsKey(k)) strength.put(k, strength.get(k).get(index(perm)));
             if (k.equals("x_impl")) {
               s = ca.vertsplit(dae.get("dx_impl"));
-              dae.put("dx_impl", ca.vertcat(permuted(s, perm)));
+              dae.put("dx_impl", ca.vcat(permuted(s, perm)));
               if (init != null) init.put("dx_impl", init.get("dx_impl").get(index(perm)));
               if (strength != null) strength.put("dx_impl", strength.get("dx_impl").get(index(perm)));
             }
@@ -1527,7 +1527,7 @@ public class IntegrationTest extends CasadiTestCase {
     for (String n : fwdNames) {
       List<DM> cols = new ArrayList<>();
       for (Map<String, DM> s : seeds) cols.add(s.getOrDefault(n, DM.zeros(I1.sparsity_in(n))));
-      batchedCall.put(n, ca.horzcat(cols));
+      batchedCall.put(n, ca.hcat(cols));
     }
     Map<String, DM> batched = IN.call(batchedCall);
     Map<String, List<DM>> perSeed = new LinkedHashMap<>();
@@ -1538,7 +1538,7 @@ public class IntegrationTest extends CasadiTestCase {
         perSeed.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue());
     }
     for (Map.Entry<String, DM> e : batched.entrySet())
-      chk(e.getValue(), ca.horzcat(perSeed.get(e.getKey())), 10, msg + " :: " + e.getKey());
+      chk(e.getValue(), ca.hcat(perSeed.get(e.getKey())), 10, msg + " :: " + e.getKey());
   }
 
   @Test
@@ -1634,7 +1634,7 @@ public class IntegrationTest extends CasadiTestCase {
         seeds.add(s);
       }
       List<DM> both = new ArrayList<>();
-      for (int i = 0; i < F.n_out(); i++) both.add(ca.horzcat(List.of(seeds.get(0).get(i), seeds.get(1).get(i))));
+      for (int i = 0; i < F.n_out(); i++) both.add(ca.hcat(List.of(seeds.get(0).get(i), seeds.get(1).get(i))));
       List<DM> adj2 = F.reverse(2).call(join(inputs, outputs, both));
       for (int d = 0; d < 2; d++) {
         List<DM> adj1 = F.reverse(1).call(join(inputs, outputs, seeds.get(d)));
@@ -1727,7 +1727,7 @@ public class IntegrationTest extends CasadiTestCase {
         }
         List<DM> fwd = B.forward(1).call(join(inputs, outputs, v));
         List<DM> both = new ArrayList<>();
-        for (int i = 0; i < B.n_out(); i++) both.add(ca.horzcat(List.of(w.get(0).get(i), w.get(1).get(i))));
+        for (int i = 0; i < B.n_out(); i++) both.add(ca.hcat(List.of(w.get(0).get(i), w.get(1).get(i))));
         List<DM> adj2 = B.reverse(2).call(join(inputs, outputs, both));
         for (int d = 0; d < 2; d++) {
           List<DM> adj = B.reverse(1).call(join(inputs, outputs, w.get(d)));
@@ -1747,8 +1747,8 @@ public class IntegrationTest extends CasadiTestCase {
         List<MX> resIn = new ArrayList<>();
         for (int i = 0; i < B.n_in(); i++) resIn.add(new MX(B.sparsity_in(i), args.get(i)));
         List<MX> vouts = new ArrayList<>();
-        for (MX e : B.call(resIn)) vouts.add(ca.vec(e.get_nz(false, new Slice())));
-        MX vout = ca.vertcat(vouts);
+        for (MX e : B.call(resIn)) vouts.add(ca.vec(e.get_nz(new Slice())));
+        MX vout = ca.vcat(vouts);
         Function J = new Function("J", List.of(vin), List.of(ca.jacobian(vout, vin), ca.jtimes(vout, vin, MX.eye(vin.numel()))));
         List<Double> nz = new ArrayList<>();
         for (DM e : inputs) for (double d : e.nonzeros()) nz.add(d);
@@ -2231,7 +2231,7 @@ public class IntegrationTest extends CasadiTestCase {
       Map<String, MX> r = F.call(mxd("x0", sl(v, 0, 2), "z0", v.get(1), "p", v.get(2)));
       MX out = vm(ca.vec(r.get("xf")), ca.vec(r.get("zf")));
       Function G = new Function("G", List.of(v), List.of(out, ca.jacobian(out, v)));
-      chk(G.call(List.of(v0)).get(0), ca.vertcat(List.of(ca.vec(xfRef), xfRef.get(1, new Slice()).T())), E.digits, E.name);
+      chk(G.call(List.of(v0)).get(0), ca.vcat(List.of(ca.vec(xfRef), xfRef.get(1, new Slice()).T())), E.digits, E.name);
       chk(G.call(List.of(v0)).get(1), fdJacobian(G, v0), Math.min(6, E.digits), E.name);
       if (E.codegen) checkCodegen(G, List.of(v0), 10);
     }

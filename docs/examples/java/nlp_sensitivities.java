@@ -107,11 +107,11 @@ public class nlp_sensitivities {
     // Declare model variables
     SX x1 = SX.sym("x1");
     SX x2 = SX.sym("x2");
-    SX x = ca.vertcat(List.of(x1, x2));
+    SX x = ca.vcat(List.of(x1, x2));
     SX u = SX.sym("u");
 
     // Model equations
-    SX xdot = ca.vertcat(List.of(ca.power(x2, 2).unaryMinus().plus(1).times(x1).minus(x2).plus(u), x1));
+    SX xdot = ca.vcat(List.of(ca.power(x2, 2).unaryMinus().plus(1).times(x1).minus(x2).plus(u), x1));
 
     // Objective term
     SX L = ca.power(x1, 2).plus(ca.power(x2, 2)).plus(ca.power(u, 2));
@@ -208,10 +208,10 @@ public class nlp_sensitivities {
     }
 
     // Concatenate vectors
-    MX wv = ca.vertcat(w);
-    MX gv = ca.vertcat(g);
-    MX x_plotv = ca.horzcat(x_plot);
-    MX u_plotv = ca.horzcat(u_plot);
+    MX wv = ca.vcat(w);
+    MX gv = ca.vcat(g);
+    MX x_plotv = ca.hcat(x_plot);
+    MX u_plotv = ca.hcat(u_plot);
     DM w0v = new DM(concat(w0));
     DM lbwv = new DM(concat(lbw));
     DM ubwv = new DM(concat(ubw));
@@ -282,12 +282,12 @@ public class nlp_sensitivities {
     fwd_arg.put("ubx", ubwv);
     fwd_arg.put("lbg", lbgv);
     fwd_arg.put("ubg", ubgv);
-    fwd_arg.put("fwd_lbx", ca.horzcat(fwd_lbx));
-    fwd_arg.put("fwd_ubx", ca.horzcat(fwd_ubx));
-    fwd_arg.put("fwd_lbg", ca.horzcat(fwd_lbg));
-    fwd_arg.put("fwd_ubg", ca.horzcat(fwd_ubg));
+    fwd_arg.put("fwd_lbx", ca.hcat(fwd_lbx));
+    fwd_arg.put("fwd_ubx", ca.hcat(fwd_ubx));
+    fwd_arg.put("fwd_lbg", ca.hcat(fwd_lbg));
+    fwd_arg.put("fwd_ubg", ca.hcat(fwd_ubg));
     fwd_arg.put("p", 0);
-    fwd_arg.put("fwd_p", ca.horzcat(fwd_p));
+    fwd_arg.put("fwd_p", ca.hcat(fwd_p));
     Map<String, DM> sol_fwd = fwd_solver.invoke(fwd_arg);
 
     // Calculate the same thing using finite differences
@@ -354,10 +354,10 @@ public class nlp_sensitivities {
     adj_arg.put("ubx", ubwv);
     adj_arg.put("lbg", lbgv);
     adj_arg.put("ubg", ubgv);
-    adj_arg.put("adj_f", ca.horzcat(adj_f));
-    adj_arg.put("adj_g", ca.horzcat(adj_g));
+    adj_arg.put("adj_f", ca.hcat(adj_f));
+    adj_arg.put("adj_g", ca.hcat(adj_g));
     adj_arg.put("p", 0);
-    adj_arg.put("adj_x", ca.horzcat(adj_x));
+    adj_arg.put("adj_x", ca.hcat(adj_x));
     Map<String, GenericMatrix> sol_adj = adj_solver.invoke(adj_arg);
 
     // Print the result

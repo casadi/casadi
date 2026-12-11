@@ -56,7 +56,7 @@ public class lotka_volterra_minlp {
     SX u = SX.sym("u");
 
     // Model equations
-    SX xdot = ca.vertcat(List.of(x.get(0).minus(x.get(0).times(x.get(1))).minus(ca.times(c0, x.get(0)).times(u)),
+    SX xdot = ca.vcat(List.of(x.get(0).minus(x.get(0).times(x.get(1))).minus(ca.times(c0, x.get(0)).times(u)),
         x.get(1).unaryMinus().plus(x.get(0).times(x.get(1))).minus(ca.times(c1, x.get(1)).times(u))));
 
     // Objective term
@@ -149,8 +149,8 @@ public class lotka_volterra_minlp {
     }
 
     // Concatenate decision variables and constraint terms
-    MX w_all = ca.vertcat(w);
-    MX g_all = ca.vertcat(g);
+    MX w_all = ca.vcat(w);
+    MX g_all = ca.vcat(g);
 
     // Create an NLP solver
     Map<String, MX> nlp_prob = Map.of("f", J, "x", w_all, "g", g_all);
@@ -165,7 +165,7 @@ public class lotka_volterra_minlp {
     for (int k = 0; k <= N; k++) tgrid[k] = T / N * k;
 
     // Solve the NLP
-    Map<String, DM> sol = nlp_solver.invoke(Map.of("x0", ca.vertcat(w0), "lbx", lbw, "ubx", ubw,
+    Map<String, DM> sol = nlp_solver.invoke(Map.of("x0", ca.vcat(w0), "lbx", lbw, "ubx", ubw,
         "lbg", lbg, "ubg", ubg));
 
     System.out.println(nlp_solver.stats());

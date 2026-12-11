@@ -125,7 +125,7 @@ public class vdp_collocation {
     SX x = SX.sym("x", 2); // state
 
     // ODE rhs function and quadratures
-    SX xdot = ca.vertcat(List.of(x.get(1).times(x.get(1)).unaryMinus().plus(1).times(x.get(0)).minus(x.get(1)).plus(u),
+    SX xdot = ca.vcat(List.of(x.get(1).times(x.get(1)).unaryMinus().plus(1).times(x.get(0)).minus(x.get(1)).plus(u),
         x.get(0)));
     SX qdot = x.get(0).times(x.get(0)).plus(x.get(1).times(x.get(1))).plus(u.times(u));
     Function f = new Function("f", List.of(t, x, u), List.of(xdot, qdot));
@@ -243,7 +243,7 @@ public class vdp_collocation {
     }
 
     // Concatenate constraints
-    MX gc = ca.vertcat(g);
+    MX gc = ca.vcat(g);
 
     // NLP
     Map<String, MX> nlp = Map.of("x", V, "f", J, "g", gc);

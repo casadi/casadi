@@ -1159,7 +1159,7 @@ class _SupportsMX(Protocol):
 #endif
 
 // casadi's ind1 flag stays internal where the helpers are the indexing API: get0 etc. take the public names
-#if defined(SWIG_JAVASCRIPT_WASM)
+#if defined(SWIGJAVA) || defined(SWIG_JAVASCRIPT_WASM)
 %ignore casadi::Matrix::get;
 %ignore casadi::Matrix::set;
 %ignore casadi::Matrix::get_nz;
