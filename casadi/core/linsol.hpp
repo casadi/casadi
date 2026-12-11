@@ -224,13 +224,37 @@ namespace casadi {
 
         \lang{java}
         \doctest
-        jshell> DM A = new DM(new double[][] {{-2, 0}, {0, 1}});
-        jshell> Linsol L = new Linsol("L", "ldl", A.sparsity());
+        jshell> DM A = ca.DM(new double[][] {{-2, 0}, {0, 1}});
+        jshell> Linsol L = ca.Linsol("L", "ldl", A.sparsity());
         jshell> L.nfact(A)
         jshell> L.neig(A)
         1
-        jshell> new Linsol("L", "qr", A.sparsity()).neig(A)
+        jshell> ca.Linsol("L", "qr", A.sparsity()).neig(A)
         |  Exception org.casadi.CasadiException: ...'neig' not defined...
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const A = ca.DM([[-2, 0], [0, 1]]);
+        > const L = ca.Linsol("L", "ldl", A.sparsity());
+        > L.nfact(A)
+        > L.neig(A)
+        1
+        > ca.Linsol("L", "qr", A.sparsity()).neig(A)
+        Uncaught Error: ...'neig' not defined...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > DM A = new double[,] { { -2, 0 }, { 0, 1 } };
+        > var L = ca.Linsol("L", "ldl", A.sparsity());
+        > L.nfact(A);
+        > L.neig(A)
+        1
+        > ca.Linsol("L", "qr", A.sparsity()).neig(A)
+        CasADi.SwigException: ...'neig' not defined...
         \enddoctest
         \endlang
 
@@ -292,11 +316,31 @@ namespace casadi {
 
         \lang{java}
         \doctest
-        jshell> DM A = new DM(new double[][] {{3, 1}, {1, 2}});
-        jshell> new Linsol("L", "qr", A.sparsity()).det(A)
+        jshell> DM A = ca.DM(new double[][] {{3, 1}, {1, 2}});
+        jshell> ca.Linsol("L", "qr", A.sparsity()).det(A)
         5.0
-        jshell> new Linsol("L", "ldl", A.sparsity()).det(A)
+        jshell> ca.Linsol("L", "ldl", A.sparsity()).det(A)
         |  Exception org.casadi.CasadiException: ...'det' not defined...
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const A = ca.DM([[3, 1], [1, 2]]);
+        > ca.Linsol("L", "qr", A.sparsity()).det(A)
+        5
+        > ca.Linsol("L", "ldl", A.sparsity()).det(A)
+        Uncaught Error: ...'det' not defined...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > DM A = new double[,] { { 3, 1 }, { 1, 2 } };
+        > ca.Linsol("L", "qr", A.sparsity()).det(A)
+        5
+        > ca.Linsol("L", "ldl", A.sparsity()).det(A)
+        CasADi.SwigException: ...'det' not defined...
         \enddoctest
         \endlang
 

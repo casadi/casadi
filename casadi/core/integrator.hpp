@@ -191,6 +191,45 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{javascript}
+      \doctest
+      > const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+      > const dae = {x: x, p: p, ode: ca.times(ca.minus(0, p), x), quad: x};
+      > let F = ca.integrator("F", "rk", dae);
+      > F
+      F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+      > const r = F({x0: 1, p: 1});
+      > [r.xf, r.qf]
+      [ 0.3679, 0.6321 ]
+      > F = ca.integrator("F", "rk", dae, 0, [1, 2, 3])
+      F:(x0,z0[0],p,u[0x3],...)->(xf[1x3],zf[0x3],qf[1x3],...) RungeKutta
+      > F({x0: 1, p: 1}).xf
+      [[0.3679, 0.1353, 0.0498]]
+      > const [xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u] = F(1, 0, 1, 0, 0, 0, 0);
+      > [xf.size(), zf.size(), adj_x0.size()]
+      [ [ 1, 3 ], [ 0, 3 ], [ 0, 0 ] ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > SX x = SX.sym("x"), p = SX.sym("p");
+      > var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = -p*x, ["quad"] = x };
+      > var F = ca.integrator("F", "cvodes", dae);
+      > F
+      F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+      > var r = F.call(new DMDict { ["x0"] = 1, ["p"] = 1 });
+      > (r["xf"], r["qf"])
+      (0.3679, 0.6321)
+      > F = ca.integrator("F", "rk", dae, 0, new double[] { 1, 2, 3 });
+      > F.call(new DMDict { ["x0"] = 1, ["p"] = 1 })["xf"]
+      [[0.3679, 0.1353, 0.0498]]
+      > var (xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u) = F.call([1, 0, 1, 0, 0, 0, 0]);
+      > (xf.size(), zf.size(), adj_x0.size())
+      ((1, 3), (0, 3), (0, 0))
+      \enddoctest
+      \endlang
+
       \lang{python}
       \doctest
       >>> x = SX.sym("x"); z = SX.sym("z"); u = SX.sym("u")
@@ -289,8 +328,47 @@ namespace casadi {
       [[1, 2, 3]]
       jshell> ca.integrator("F", "cvodes", Map.of("x", x, "z", z, "ode", z.unaryMinus(), "alg", z.minus(x)))
       |  Exception org.casadi.CasadiException: ...does not support algebraic variables...
-      jshell> ca.integrator("F", "cvodes", Map.of("x", x, "ode", ca.vertcat(List.of(x, x))))
+      jshell> ca.integrator("F", "cvodes", Map.of("x", x, "ode", ca.vcat(List.of(x, x))))
       |  Exception org.casadi.CasadiException: ...Dimension mismatch for 'ode'...
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const x = ca.SX.sym("x"), z = ca.SX.sym("z"), u = ca.SX.sym("u");
+      > let F = ca.integrator("F", "collocation", {x: x, z: z, ode: ca.minus(0, z), alg: ca.minus(ca.power(z, 2), x)});
+      > const r = F({x0: 1, z0: 1});
+      > [r.xf, r.zf]
+      [ 0.25, 0.5 ]
+      > F({x0: 1, z0: -1}).zf
+      -1.5
+      > F = ca.integrator("F", "rk", {x: x, u: u, ode: u}, 0, [1, 2, 3])
+      F:(x0,z0[0],p[0],u[1x3],...)->(xf[1x3],zf[0x3],qf[0x3],...) RungeKutta
+      > [F({x0: 0, u: [1, 2, 3]}).xf, F({x0: 0, u: 1}).xf]
+      [ [[1, 3, 6]], [[1, 2, 3]] ]
+      > ca.integrator("F", "rk", {x: x, z: z, ode: ca.minus(0, z), alg: ca.minus(z, x)})
+      Uncaught Error: ...do not support algebraic variables...
+      > ca.integrator("F", "rk", {x: x, ode: ca.vcat([x, x])})
+      Uncaught Error: ...Dimension mismatch for 'ode'...
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > SX x = SX.sym("x"), z = SX.sym("z"), u = SX.sym("u");
+      > var F = ca.integrator("F", "idas", new SXDict { ["x"] = x, ["z"] = z, ["ode"] = -z, ["alg"] = ca.power(z, 2) - x });
+      > var r = F.call(new DMDict { ["x0"] = 1, ["z0"] = 1 });
+      > (r["xf"], r["zf"])
+      (0.25, 0.5)
+      > F.call(new DMDict { ["x0"] = 1, ["z0"] = -1 })["zf"]
+      -1.5
+      > F = ca.integrator("F", "rk", new SXDict { ["x"] = x, ["u"] = u, ["ode"] = u }, 0, new double[] { 1, 2, 3 });
+      > (F.call(new DMDict { ["x0"] = 0, ["u"] = new double[] { 1, 2, 3 } })["xf"], F.call(new DMDict { ["x0"] = 0, ["u"] = 1 })["xf"])
+      ([[1, 3, 6]], [[1, 2, 3]])
+      > ca.integrator("F", "cvodes", new SXDict { ["x"] = x, ["z"] = z, ["ode"] = -z, ["alg"] = z - x })
+      CasADi.SwigException: ...does not support algebraic variables...
+      > ca.integrator("F", "cvodes", new SXDict { ["x"] = x, ["ode"] = ca.vertcat(x, x) })
+      CasADi.SwigException: ...Dimension mismatch for 'ode'...
       \enddoctest
       \endlang
 
@@ -359,8 +437,45 @@ namespace casadi {
       -0.3679
       jshell> F = ca.integrator("F", "cvodes", dae);
       jshell> MX pm = MX.sym("p");
-      jshell> Function J = new Function("J", List.of(pm), List.of(ca.jacobian((MX) F.invoke(Map.of("x0", 1, "p", pm)).get("xf"), pm)));
+      jshell> Function J = ca.Function("J", List.of(pm), List.of(ca.jacobian((MX) F.invoke(Map.of("x0", 1, "p", pm)).get("xf"), pm)));
       jshell> J.invoke(1)
+      -0.3679
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+      > const dae = {x: x, p: p, ode: ca.times(ca.minus(0, p), x), quad: x};
+      > let F = ca.integrator("F", "rk", dae, {nadj: 1});
+      > F
+      F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+      > const r = F({x0: 1, p: 1, adj_xf: 1});
+      > [r.adj_x0, r.adj_p]
+      [ 0.3679, -0.3679 ]
+      > F = ca.integrator("F", "rk", dae)
+      F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...) RungeKutta
+      > const pm = ca.MX.sym("p");
+      > const J = ca.Function("J", [pm], [ca.jacobian(F({x0: 1, p: pm}).xf, pm)]);
+      > J(1)
+      -0.3679
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > SX x = SX.sym("x"), p = SX.sym("p");
+      > var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = -p*x, ["quad"] = x };
+      > var F = ca.integrator("F", "cvodes", dae, new Dict { ["nadj"] = 1 });
+      > F
+      F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+      > var r = F.call(new DMDict { ["x0"] = 1, ["p"] = 1, ["adj_xf"] = 1 });
+      > (r["adj_x0"], r["adj_p"])
+      (0.3679, -0.3679)
+      > F = ca.integrator("F", "cvodes", dae);
+      > MX pm = MX.sym("p");
+      > var J = ca.Function("J", new[] { pm }, new[] { ca.jacobian(F.call(new MXDict { ["x0"] = 1, ["p"] = pm })["xf"], pm) });
+      > J.eval<DM>(1)
       -0.3679
       \enddoctest
       \endlang

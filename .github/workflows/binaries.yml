@@ -303,6 +303,9 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/wasm-browser" playwright@1.63.0
           "$RUNNER_TEMP/wasm-browser/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/wasm-browser/node_modules" node test/javascript/wasm_browser.cjs
+      - name: JavaScript doctests of the C++ headers
+        run: python3 docs/api/extra/doctest_headers.py --lang javascript
+        if: matrix.image == 'ubuntu-24.04'
       - name: Run docs/examples/javascript under node
         run: |
           cd docs/examples/javascript
@@ -680,6 +683,9 @@ jobs:
           export PATH="$(dirname "$(command -v cl)"):$PATH"
           CASADI_DOTNET_EXAMPLES_OUT=$RUNNER_TEMP/csexamples docs/examples/csharp/run_all.sh casadi $(cd docs/examples/csharp && ls *.cs | grep -v -e ExampleRunner.cs -e nlp_codegen.cs | sed 's/\.cs$//' | sort)
         if: contains(matrix.image, 'windows')
+      - name: C# doctests of the C++ headers
+        run: CASADI_DOTNET_PATH=$PWD/casadi python3 docs/api/extra/doctest_headers.py --lang csharp
+        if: matrix.image == 'ubuntu-24.04'
 
   java-osx:
     needs: [core-osx,swig,version]

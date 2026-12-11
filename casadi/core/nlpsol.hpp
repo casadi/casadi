@@ -191,6 +191,25 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{javascript}
+      \doctest
+      > ca.nlpsol_in()
+      [
+        'x0',     'p',
+        'lbx',    'ubx',
+        'lbg',    'ubg',
+        'lam_x0', 'lam_g0'
+      ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > ca.nlpsol_in()
+      ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"]
+      \enddoctest
+      \endlang
+
       \sa nlpsol_out, nlpsol_n_in, nlpsol_default_in
 
       \identifier{1sy} */
@@ -244,6 +263,20 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{javascript}
+      \doctest
+      > ca.nlpsol_out()
+      [ 'x', 'f', 'g', 'lam_x', 'lam_g', 'lam_p' ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > ca.nlpsol_out()
+      ["x", "f", "g", "lam_x", "lam_g", "lam_p"]
+      \enddoctest
+      \endlang
+
       \sa nlpsol_in, nlpsol_n_out
 
       \identifier{1sz} */
@@ -291,6 +324,20 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{javascript}
+      \doctest
+      > [ca.nlpsol_in(0), ca.nlpsol_in(7), ca.nlpsol_in(8)]
+      [ 'x0', 'lam_g0', '' ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > (ca.nlpsol_in(0), ca.nlpsol_in(7), ca.nlpsol_in(8))
+      ("x0", "lam_g0", "")
+      \enddoctest
+      \endlang
+
       \identifier{1t0} */
   CASADI_EXPORT std::string nlpsol_in(casadi_int ind);
 
@@ -333,6 +380,20 @@ namespace casadi {
       "lam_p"
       jshell> ca.nlpsol_out(6)
       ""
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > [ca.nlpsol_out(0), ca.nlpsol_out(5), ca.nlpsol_out(6)]
+      [ 'x', 'lam_p', '' ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > (ca.nlpsol_out(0), ca.nlpsol_out(5), ca.nlpsol_out(6))
+      ("x", "lam_p", "")
       \enddoctest
       \endlang
 

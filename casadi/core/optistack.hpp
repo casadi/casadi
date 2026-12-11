@@ -153,10 +153,10 @@ public:
 
       \lang{java}
       \doctest
-      jshell> Opti opti = new Opti();
+      jshell> Opti opti = ca.Opti();
       jshell> List.of(opti.nx(), opti.np(), opti.ng())
       [0, 0, 0]
-      jshell> opti = new Opti("conic");
+      jshell> opti = ca.Opti("conic");
       jshell> MX x = opti.variable(2);
       jshell> opti.minimize(ca.sumsqr(x.minus(1)));
       jshell> opti.subject_to(ca.le(x.get(0).plus(x.get(1)), 1));
@@ -164,8 +164,51 @@ public:
          ...>                         "print_header", false, "print_info", false));
       jshell> opti.solve().value(x)
       [0.5, 0.5]
-      jshell> new Opti("lp")
+      jshell> ca.Opti("lp")
       |  Exception org.casadi.CasadiException: ...Specified problem type 'lp'unknown. Choose 'nlp' (default) or 'conic'...
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > let opti = ca.Opti();
+      > [opti.nx(), opti.np(), opti.ng()]
+      [ 0, 0, 0 ]
+      > opti = ca.Opti("conic")
+      Opti {
+        instance #...
+        #variables: 0 (nx = 0)
+        #parameters: 0 (np = 0)
+        #constraints: 0 (ng = 0)
+        CasADi solver needs updating.
+      }
+      > const x = opti.variable(2);
+      > opti.minimize(ca.sumsqr(ca.minus(x, 1)));
+      > opti.subject_to(ca.le(ca.plus(x[0], x[1]), 1));
+      > opti.solver("qrqp", {print_time: false, print_iter: false,
+      ...                    print_header: false, print_info: false});
+      > opti.solve().value(x)
+      [0.5, 0.5]
+      > ca.Opti("lp")
+      Uncaught Error: ...Specified problem type 'lp'unknown. Choose 'nlp' (default) or 'conic'...
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var opti = ca.Opti();
+      > (opti.nx, opti.np, opti.ng)
+      (0, 0, 0)
+      > opti = ca.Opti("conic");
+      > MX x = opti.variable(2);
+      > opti.minimize(ca.sumsqr(x - 1));
+      > opti.subject_to(x[0] + x[1] <= 1);
+      > opti.solver("qrqp", new Dict { ["print_time"] = false, ["print_iter"] = false,
+      .                                                     ["print_header"] = false, ["print_info"] = false });
+      > opti.solve().value(x)
+      [0.5, 0.5]
+      > ca.Opti("lp")
+      CasADi.SwigException: ...Specified problem type 'lp'unknown. Choose 'nlp' (default) or 'conic'...
       \enddoctest
       \endlang
 
@@ -356,7 +399,7 @@ public:
 
       \lang{java}
       \doctest
-      jshell> Opti opti = new Opti();
+      jshell> Opti opti = ca.Opti();
       jshell> MX x = opti.variable(3);
       jshell> MX y = opti.variable();
       jshell> MX p = opti.parameter();
@@ -368,10 +411,52 @@ public:
       7
       jshell> System.out.println(opti.lbg() + " " + opti.ubg())
       vertcat(zeros(3x1), opti..._p_1, -1, -inf, 1) vertcat(inf(3x1), opti..._p_1, 1, 0, inf)
-      jshell> opti.subject_to(ca.le(new MX(2), 3));
+      jshell> opti.subject_to(ca.le(ca.MX(2), 3));
       |  Exception org.casadi.CasadiException: ...You passed a constant to `subject_to`. You need a symbol to form a constraint...
       jshell> opti.subject_to(ca.le(MX.sym("w"), 3));
       |  Exception org.casadi.CasadiException: ...MX symbol 'w' of shape 1x1, declared outside of Opti...
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const opti = ca.Opti();
+      > const x = opti.variable(3);
+      > const y = opti.variable();
+      > const p = opti.parameter();
+      > opti.subject_to(ca.ge(x, 0));
+      > opti.subject_to(ca.eq(ca.plus(x[0], x[1]), p));
+      > opti.subject_to(ca.le(-1, ca.le(y, 1)));
+      > opti.subject_to([ca.ge(y, x[2]), ca.ge(ca.times(y, x[0]), 1)]);
+      > opti.ng()
+      7
+      > console.log(String(opti.lbg()), String(opti.ubg()))
+      vertcat(zeros(3x1), opti..._p_1, -1, -inf, 1) vertcat(inf(3x1), opti..._p_1, 1, 0, inf)
+      > opti.subject_to(ca.le(ca.MX(2), 3))
+      Uncaught Error: ...You passed a constant to `subject_to`. You need a symbol to form a constraint...
+      > opti.subject_to(ca.le(ca.MX.sym("w"), 3))
+      Uncaught Error: ...MX symbol 'w' of shape 1x1, declared outside of Opti...
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var opti = ca.Opti();
+      > MX x = opti.variable(3);
+      > MX y = opti.variable();
+      > MX p = opti.parameter();
+      > opti.subject_to(x >= 0);
+      > opti.subject_to(x[0] + x[1] == p);
+      > opti.subject_to(-1 <= (y <= 1));
+      > opti.subject_to(new[] { y >= x[2], y*x[0] >= 1 });
+      > opti.ng
+      7
+      > Console.WriteLine(opti.lbg + " " + opti.ubg)
+      vertcat(zeros(3x1), opti..._p_1, -1, -inf, 1) vertcat(inf(3x1), opti..._p_1, 1, 0, inf)
+      > opti.subject_to(ca.MX(2) <= 3)
+      CasADi.SwigException: ...You passed a constant to `subject_to`. You need a symbol to form a constraint...
+      > opti.subject_to(MX.sym("w") <= 3)
+      CasADi.SwigException: ...MX symbol 'w' of shape 1x1, declared outside of Opti...
       \enddoctest
       \endlang
 
@@ -435,7 +520,7 @@ public:
 
       \lang{java}
       \doctest
-      jshell> Opti opti = new Opti();
+      jshell> Opti opti = ca.Opti();
       jshell> MX A = opti.variable(2, 2);
       jshell> opti.subject_to(ca.ge(A, 0));
       jshell> opti.minimize(ca.sumsqr(A));
@@ -447,6 +532,40 @@ public:
       jshell> opti.subject_to(con, Map.of("meta", Map.of("label", "nonneg")));
       jshell> List.of(opti.ng(), opti.user_dict(con).get("label"))
       [4, nonneg]
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const opti = ca.Opti();
+      > const A = opti.variable(2, 2);
+      > opti.subject_to(ca.ge(A, 0));
+      > opti.minimize(ca.sumsqr(A));
+      > opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+      > opti.solve()
+      Uncaught Error: ...Psd constraints not implemented yet...
+      > opti.subject_to();
+      > const con = ca.ge(ca.vec(A), 0);
+      > opti.subject_to(con, {meta: {label: "nonneg"}});
+      > [opti.ng(), opti.user_dict(con).label]
+      [ 4, 'nonneg' ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var opti = ca.Opti();
+      > MX A = opti.variable(2, 2);
+      > opti.subject_to(A >= 0);
+      > opti.minimize(ca.sumsqr(A));
+      > opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+      > opti.solve()
+      CasADi.SwigException: ...Psd constraints not implemented yet...
+      > opti.subject_to();
+      > MX con = ca.vec(A) >= 0;
+      > opti.subject_to(con, new Dict { ["meta"] = new Dict { ["label"] = "nonneg" } });
+      > (opti.ng, opti.user_dict(con)["label"])
+      (4, "nonneg")
       \enddoctest
       \endlang
 
@@ -912,7 +1031,7 @@ public:
 
       Merges \p meta into the dict attached to a variable, parameter, dual variable (or every
       symbol of an expression) or to a constraint expression passed to subject_to(). Opti
-      itself stores a "stacktrace" entry there in Python and MATLAB, which is what
+      itself stores a "stacktrace" entry there, which is what
       describe()/x_describe() print as "called from".
 
       \param m Symbol, expression of symbols, or constraint expression

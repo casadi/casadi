@@ -29,6 +29,20 @@ jshell> ca.has_integrator("no_such_plugin")
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.has_integrator("rk"), ca.has_integrator("no_such_plugin")]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.has_integrator("rk"), ca.has_integrator("no_such_plugin"))
+(true, false)
+\enddoctest
+\endlang
 //! [L_2oi]
 
 //! [L_2oj]
@@ -67,6 +81,20 @@ jshell> ca.load_integrator("no_such_plugin")
 |  Exception org.casadi.CasadiException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.load_integrator("no_such_plugin")
+Promise { <pending> }
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.load_integrator("no_such_plugin");
+CasADi.SwigException: ...no_such_plugin...
+\enddoctest
+\endlang
 //! [L_2oj]
 
 //! [L_2ok]
@@ -94,6 +122,20 @@ true
 \lang{java}
 \doctest
 jshell> ca.doc_integrator("rk").contains("Runge-Kutta")
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.doc_integrator("rk").includes("Runge-Kutta")
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.doc_integrator("rk").Contains("Runge-Kutta")
 true
 \enddoctest
 \endlang
@@ -140,6 +182,25 @@ jshell> ca.integrator_in()
 [x0, z0, p, u, adj_xf, adj_zf, adj_qf]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.integrator_in()
+[
+  'x0',     'z0',
+  'p',      'u',
+  'adj_xf', 'adj_zf',
+  'adj_qf'
+]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.integrator_in()
+["x0", "z0", "p", "u", "adj_xf", "adj_zf", "adj_qf"]
+\enddoctest
+\endlang
 //! [L_7b]
 
 //! [L_7c]
@@ -183,6 +244,25 @@ jshell> ca.integrator_out()
 [xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.integrator_out()
+[
+  'xf',     'zf',
+  'qf',     'adj_x0',
+  'adj_z0', 'adj_p',
+  'adj_u'
+]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.integrator_out()
+["xf", "zf", "qf", "adj_x0", "adj_z0", "adj_p", "adj_u"]
+\enddoctest
+\endlang
 //! [L_7c]
 
 //! [L_7d]
@@ -217,6 +297,20 @@ jshell> ca.integrator_in(6)
 "adj_qf"
 jshell> ca.integrator_in(7)
 ""
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.integrator_in(0), ca.integrator_in(6), ca.integrator_in(7)]
+[ 'x0', 'adj_qf', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.integrator_in(0), ca.integrator_in(6), ca.integrator_in(7))
+("x0", "adj_qf", "")
 \enddoctest
 \endlang
 //! [L_7d]
@@ -255,6 +349,20 @@ jshell> ca.integrator_out(7)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.integrator_out(0), ca.integrator_out(6), ca.integrator_out(7)]
+[ 'xf', 'adj_u', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.integrator_out(0), ca.integrator_out(6), ca.integrator_out(7))
+("xf", "adj_u", "")
+\enddoctest
+\endlang
 //! [L_7e]
 
 //! [L_7f]
@@ -285,6 +393,20 @@ jshell> ca.integrator_n_in()
 7
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.integrator_n_in()
+7
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.integrator_n_in()
+7
+\enddoctest
+\endlang
 //! [L_7f]
 
 //! [L_7g]
@@ -312,6 +434,20 @@ julia> ca.integrator_n_out()
 \lang{java}
 \doctest
 jshell> ca.integrator_n_out()
+7
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.integrator_n_out()
+7
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.integrator_n_out()
 7
 \enddoctest
 \endlang
@@ -352,6 +488,20 @@ julia> ca.dyn_in()
 \doctest
 jshell> ca.dyn_in()
 [t, x, z, p, u]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.dyn_in()
+[ 't', 'x', 'z', 'p', 'u' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.dyn_in()
+["t", "x", "z", "p", "u"]
 \enddoctest
 \endlang
 //! [L_25p]
@@ -401,9 +551,31 @@ DM(0.3679)
 \doctest
 jshell> ca.dyn_out()
 [ode, alg, quad, zero]
-jshell> SX x = SX.sym("x"); SX t = SX.sym("t"); SX e = new SX(0, 1);
-jshell> Function dae = new Function("dae", List.of(t, x, e, e, e), List.of(x.unaryMinus(), e, x, e), ca.dyn_in(), ca.dyn_out());
+jshell> SX x = SX.sym("x"); SX t = SX.sym("t"); SX e = ca.SX(0, 1);
+jshell> Function dae = ca.Function("dae", List.of(t, x, e, e, e), List.of(x.unaryMinus(), e, x, e), ca.dyn_in(), ca.dyn_out());
 jshell> ca.integrator("F", "rk", dae).invoke(Map.of("x0", 1)).get("xf")
+0.3679
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.dyn_out()
+[ 'ode', 'alg', 'quad', 'zero' ]
+> const x = ca.SX.sym("x"), t = ca.SX.sym("t"), e = ca.SX(0, 1);
+> const dae = ca.Function("dae", [t, x, e, e, e], [ca.minus(0, x), e, x, e], ca.dyn_in(), ca.dyn_out());
+> ca.integrator("F", "rk", dae)({x0: 1}).xf
+0.3679
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.dyn_out()
+["ode", "alg", "quad", "zero"]
+> SX x = SX.sym("x"), t = SX.sym("t"), e = ca.SX(0, 1);
+> var dae = ca.Function("dae", new[] { t, x, e, e, e }, new[] { -x, e, x, e }, ca.dyn_in(), ca.dyn_out());
+> ca.integrator("F", "rk", dae).call(new DMDict { ["x0"] = 1 })["xf"]
 0.3679
 \enddoctest
 \endlang
@@ -440,6 +612,20 @@ jshell> ca.dyn_in(5)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.dyn_in(1), ca.dyn_in(5)]
+[ 'x', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.dyn_in(1), ca.dyn_in(5))
+("x", "")
+\enddoctest
+\endlang
 //! [L_25r]
 
 //! [L_25s]
@@ -473,6 +659,20 @@ jshell> ca.dyn_out(4)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.dyn_out(0), ca.dyn_out(4)]
+[ 'ode', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.dyn_out(0), ca.dyn_out(4))
+("ode", "")
+\enddoctest
+\endlang
 //! [L_25s]
 
 //! [L_25t]
@@ -503,6 +703,20 @@ jshell> ca.dyn_n_in()
 5
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.dyn_n_in()
+5
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.dyn_n_in()
+5
+\enddoctest
+\endlang
 //! [L_25t]
 
 //! [L_25u]
@@ -530,6 +744,20 @@ julia> ca.dyn_n_out()
 \lang{java}
 \doctest
 jshell> ca.dyn_n_out()
+4
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.dyn_n_out()
+4
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.dyn_n_out()
 4
 \enddoctest
 \endlang
@@ -574,6 +802,20 @@ jshell> ca.event_in()
 [index, t, x, z, p, u]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.event_in()
+[ 'index', 't', 'x', 'z', 'p', 'u' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.event_in()
+["index", "t", "x", "z", "p", "u"]
+\enddoctest
+\endlang
 //! [L_2b4]
 
 //! [L_2b5]
@@ -605,6 +847,20 @@ julia> ca.event_out()
 \doctest
 jshell> ca.event_out()
 [post_x, post_z]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.event_out()
+[ 'post_x', 'post_z' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.event_out()
+["post_x", "post_z"]
 \enddoctest
 \endlang
 //! [L_2b5]

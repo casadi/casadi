@@ -803,7 +803,7 @@ namespace casadi {
         \lang{java}
         \doctest
         jshell> SX x = SX.sym("x", 2); SX p = SX.sym("p");
-        jshell> Function f = new Function("f", List.of(x, p), List.of(p.times(ca.dot(x, x)), x.get(0).times(x.get(1))), List.of("x", "p"), List.of("f", "g"));
+        jshell> Function f = ca.Function("f", List.of(x, p), List.of(p.times(ca.dot(x, x)), x.get(0).times(x.get(1))), List.of("x", "p"), List.of("f", "g"));
         jshell> Function g = f.factory("g", List.of("x", "p"), List.of("jac:f:x", "hess:f:x:x", "jac:g:x"));
         jshell> g
         g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
@@ -822,6 +822,53 @@ namespace casadi {
         6
         jshell> f.factory("bad", List.of("x"), List.of("jac:q:x"))
         |  Exception org.casadi.CasadiException: ...Cannot process "q" as output. Available: f,g...
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x", 2), p = ca.SX.sym("p");
+        > const f = ca.Function("f", [x, p], [ca.times(p, ca.dot(x, x)), ca.times(x[0], x[1])], ["x", "p"], ["f", "g"]);
+        > const g = f.factory("g", ["x", "p"], ["jac:f:x", "hess:f:x:x", "jac:g:x"]);
+        > g
+        g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+        > const [jf, hf, jg] = g([1, 2], 3);
+        > [jf, jg]
+        [ [[6, 12]], [[2, 1]] ]
+        > hf
+        [[6, 00], 
+         [00, 6]]
+        > const L = f.factory("L", ["x", "p", "lam:f", "lam:g"], ["grad:gamma:x"],
+        ...   {gamma: ["f", "g"]});
+        > [L, L([1, 2], 3, 1, 2)]
+        [ L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction, [10, 14] ]
+        > const h = f.factory("h", ["x", "p", "fwd:x", "fwd:p"], ["fwd:f"]);
+        > h([1, 2], 3, [1, 0], 0)
+        6
+        > f.factory("bad", ["x"], ["jac:q:x"])
+        Uncaught Error: ...Cannot process "q" as output. Available: f,g...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x", 2), p = SX.sym("p");
+        > var f = ca.Function("f", new[] { x, p }, new[] { p*ca.dot(x, x), x[0]*x[1] }, new[] { "x", "p" }, new[] { "f", "g" });
+        > var g = f.factory("g", new[] { "x", "p" }, new[] { "jac:f:x", "hess:f:x:x", "jac:g:x" });
+        > g
+        g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+        > g.call([new double[] { 1, 2 }, 3])
+        [[[6, 12]], 
+        [[6, 00], 
+         [00, 6]], [[2, 1]]]
+        > var L = f.factory("L", ["x", "p", "lam:f", "lam:g"], ["grad:gamma:x"], new() { ["gamma"] = ["f", "g"] });
+        > (L, L.eval<DM>(new double[] { 1, 2 }, 3, 1, 2))
+        (L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction, [10, 14])
+        > var h = f.factory("h", new[] { "x", "p", "fwd:x", "fwd:p" }, new[] { "fwd:f" });
+        > h.eval<DM>(new double[] { 1, 2 }, 3, new double[] { 1, 0 }, 0)
+        6
+        > f.factory("bad", new[] { "x" }, new[] { "jac:q:x" })
+        CasADi.SwigException: ...Cannot process "q" as output. Available: f,g...
         \enddoctest
         \endlang
 
@@ -1244,20 +1291,20 @@ namespace casadi {
         \lang{java}
         \doctest
         jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
-        jshell> f.call(List.of(new DM(2), new DM(new double[]{3, 4})))
+        jshell> Function f = ca.Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
+        jshell> f.call(List.of(ca.DM(2), ca.DM(List.of(3, 4))))
         [[6, 8], 0.909297]
-        jshell> f.call(Map.of("x", new DM(2)))
+        jshell> f.call(Map.of("x", ca.DM(2)))
         {r=[0, 0], s=0.909297}
         jshell> f.invoke(2, new double[]{3, 4})
         [[6, 8], 0.909297]
         jshell> f.invoke(Map.of("x", 2, "y", new double[]{3, 4}))
         {r=[6, 8], s=0.909297}
-        jshell> f.invoke(2, new DM(new double[][]{{3, 5}, {4, 6}}))
+        jshell> f.invoke(2, ca.DM(new double[][]{{3, 5}, {4, 6}}))
         [
         [[6, 10], 
          [8, 12]], [[0.909297, 0.909297]]]
-        jshell> f.invoke(new DM(0, 0), 3)
+        jshell> f.invoke(ca.DM(0, 0), 3)
         [[0, 0], 0]
         jshell> MX z = MX.sym("z"); MX w = MX.sym("w", 2);
         jshell> f.call(List.of(z, w))
@@ -1265,12 +1312,80 @@ namespace casadi {
         jshell> f.call(List.of(z, w), true)
         [vertcat((z*w[0]), (z*w[1])), sin(z)]
         jshell> SX a = SX.sym("a");
-        jshell> f.call(List.of(a, new SX(new double[]{1, 2})))
+        jshell> f.call(List.of(a, ca.SX(new double[]{1, 2})))
         [[a, (2.*a)], sin(a)]
         jshell> f.invoke(1)
         |  Exception org.casadi.CasadiException: ...Incorrect number of inputs: Expected 2, got 1...
         jshell> f.invoke(1, new double[]{1, 2, 3})
         |  Exception org.casadi.CasadiException: ...Input 1 (y) has mismatching shape. Got 3-by-1...
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x"), y = ca.SX.sym("y", 2);
+        > const f = ca.Function("f", [x, y], [ca.times(x, y), ca.sin(x)], ["x", "y"], ["r", "s"]);
+        > f.call([2, [3, 4]])
+        [ [6, 8], 0.909297 ]
+        > f.call({x: 2})
+        { r: [0, 0], s: 0.909297 }
+        > f(2, [3, 4])
+        [ [6, 8], 0.909297 ]
+        > f({x: 2, y: [3, 4]})
+        { r: [6, 8], s: 0.909297 }
+        > const [r, s] = f(2, ca.DM([[3, 5], [4, 6]]));
+        > r
+        [[6, 10], 
+         [8, 12]]
+        > s
+        [[0.909297, 0.909297]]
+        > f(ca.DM(0, 0), 3)
+        [ [0, 0], 0 ]
+        > const z = ca.MX.sym("z"), w = ca.MX.sym("w", 2);
+        > f.call([z, w])
+        [ f(z, w){0}, f(z, w){1} ]
+        > f.call([z, w], true)
+        [ vertcat((z*w[0]), (z*w[1])), sin(z) ]
+        > const a = ca.SX.sym("a");
+        > f.call([a, [1, 2]])
+        [ [a, (2.*a)], sin(a) ]
+        > f(1)
+        Uncaught Error: ...Incorrect number of inputs: Expected 2, got 1...
+        > f(1, [1, 2, 3])
+        Uncaught Error: ...Input 1 (y) has mismatching shape. Got 3-by-1...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x"), y = SX.sym("y", 2);
+        > var f = ca.Function("f", new[] { x, y }, new[] { x*y, ca.sin(x) }, new[] { "x", "y" }, new[] { "r", "s" });
+        > f.call(new DM[] { 2, new double[] { 3, 4 } })
+        [[6, 8], 0.909297]
+        > f.call(new DMDict { ["x"] = 2 })
+        {r: [0, 0], s: 0.909297}
+        > f.call([2, new double[] { 3, 4 }])
+        [[6, 8], 0.909297]
+        > f.call(new DMDict { ["x"] = 2, ["y"] = new double[] { 3, 4 } })
+        {r: [6, 8], s: 0.909297}
+        > f.call([2, new double[,] { { 3, 5 }, { 4, 6 } }])
+        [
+        [[6, 10], 
+         [8, 12]], [[0.909297, 0.909297]]]
+        > f.call([ca.DM(0, 0), 3])
+        [[0, 0], 0]
+        > MX z = MX.sym("z"), w = MX.sym("w", 2);
+        > f.call(new[] { z, w })
+        [f(z, w){0}, f(z, w){1}]
+        > f.call(new[] { z, w }, true)
+        [vertcat((z*w[0]), (z*w[1])), sin(z)]
+        > SX a = SX.sym("a");
+        > f.call(new[] { a, ca.SX(ca.DM([1, 2])) })
+        [[a, (2.*a)], sin(a)]
+        > f.call([1])
+        CasADi.SwigException: ...Incorrect number of inputs: Expected 2, got 1...
+        > f.call([1, new double[] { 1, 2, 3 }])
+        CasADi.SwigException: ...Input 1 (y) has mismatching shape. Got 3-by-1...
         \enddoctest
         \endlang
 
@@ -1568,11 +1683,11 @@ namespace casadi {
         \lang{java}
         \doctest
         jshell> SX x = SX.sym("x"); SX p = SX.sym("p");
-        jshell> Function f = new Function("f", List.of(x, p), List.of(p.times(x.power(2))), List.of("x", "p"), List.of("y"));
+        jshell> Function f = ca.Function("f", List.of(x, p), List.of(p.times(x.power(2))), List.of("x", "p"), List.of("y"));
         jshell> Function F = f.map(3);
         jshell> F
         map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
-        jshell> F.invoke(new DM(new double[][]{{1, 2, 3}}), 2)
+        jshell> F.invoke(ca.DM(new double[][]{{1, 2, 3}}), 2)
         [[2, 8, 18]]
         jshell> f.map(4, "thread", 2)
         threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
@@ -1582,6 +1697,42 @@ namespace casadi {
         false
         jshell> f.map(1).name()
         "f"
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+        > const f = ca.Function("f", [x, p], [ca.times(p, ca.power(x, 2))], ["x", "p"], ["y"]);
+        > const F = f.map(3);
+        > F
+        map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+        > F(ca.DM([[1, 2, 3]]), 2)
+        [[2, 8, 18]]
+        > f.map(4, "thread", 2)
+        threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+        > f.map(3, "unroll")
+        f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+        > [f.map(1) === f, f.map(1).name()]
+        [ false, 'f' ]
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x"), p = SX.sym("p");
+        > var f = ca.Function("f", new[] { x, p }, new[] { p*ca.power(x, 2) }, new[] { "x", "p" }, new[] { "y" });
+        > var F = f.map(3);
+        > F
+        map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+        > F.eval<DM>(new double[,] { { 1, 2, 3 } }, 2)
+        [[2, 8, 18]]
+        > f.map(4, "thread", 2)
+        threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+        > f.map(3, "unroll")
+        f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+        > (f.map(1) == f, f.map(1).name())
+        (false, "f")
         \enddoctest
         \endlang
 
@@ -1767,6 +1918,36 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{javascript}
+        \doctest
+        > const f = ca.Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2]);
+        > f
+        f:(i0)->(o0) MXFunction
+        > [f(0), f(0.5), f(2)]
+        [ 0, 0.875, 3 ]
+        > const g = ca.Function.bspline("g", [[0, 0, 1, 1], [0, 0, 1, 1]], [0, 1, 2, 3], [1, 1]);
+        > g([0.5, 0.5])
+        1.5
+        > ca.Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2, 2])
+        Uncaught Error: ...must match knot list length...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > var f = Function.bspline("f", new[] { new double[] { 0, 0, 0, 1, 2, 2, 2 } }, new double[] { 0, 1, 2, 3 }, new long[] { 2 });
+        > f
+        f:(i0)->(o0) MXFunction
+        > (f.eval<DM>(0), f.eval<DM>(0.5), f.eval<DM>(2))
+        (0, 0.875, 3)
+        > var g = Function.bspline("g", new[] { new double[] { 0, 0, 1, 1 }, new double[] { 0, 0, 1, 1 } }, new double[] { 0, 1, 2, 3 }, new long[] { 1, 1 });
+        > g.eval<DM>(new double[] { 0.5, 0.5 })
+        1.5
+        > Function.bspline("f", new[] { new double[] { 0, 0, 0, 1, 2, 2, 2 } }, new double[] { 0, 1, 2, 3 }, new long[] { 2, 2 })
+        CasADi.SwigException: ...must match knot list length...
+        \enddoctest
+        \endlang
+
         \sa interpolant, MX::bspline
 
         \identifier{1wo} */
@@ -1884,10 +2065,32 @@ namespace casadi {
         \lang{java}
         \doctest
         jshell> SX x = SX.sym("x"); SX D = SX.sym("D", Sparsity.diag(2));
-        jshell> Function f = new Function("f", List.of(x, D), List.of(x.times(D), ca.sin(x)));
+        jshell> Function f = ca.Function("f", List.of(x, D), List.of(x.times(D), ca.sin(x)));
         jshell> f.jac_sparsity()
         [4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz]
         jshell> f.jac_sparsity(true)
+        [2x1, 2x2,2nz, 1x1, 1x2,0nz]
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x"), D = ca.SX.sym("D", ca.Sparsity.diag(2));
+        > const f = ca.Function("f", [x, D], [ca.times(x, D), ca.sin(x)]);
+        > f.jac_sparsity()
+        [ 4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz ]
+        > f.jac_sparsity(true)
+        [ 2x1, 2x2,2nz, 1x1, 1x2,0nz ]
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x"), D = SX.sym("D", Sparsity.diag(2));
+        > var f = ca.Function("f", new[] { x, D }, new[] { x*D, ca.sin(x) });
+        > f.jac_sparsity()
+        [4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz]
+        > f.jac_sparsity(true)
         [2x1, 2x2,2nz, 1x1, 1x2,0nz]
         \enddoctest
         \endlang
@@ -2020,7 +2223,7 @@ namespace casadi {
         \doctest
         jshell> import java.nio.file.*;
         jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
+        jshell> Function f = ca.Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
         jshell> String fname = f.generate("f.c");
         jshell> fname
         "f.c"
@@ -2035,6 +2238,32 @@ namespace casadi {
         jshell> Files.isRegularFile(Path.of("g.h"))
         true
         jshell> Files.delete(Path.of("g.c")); Files.delete(Path.of("g.h"));
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x"), y = ca.SX.sym("y", 2);
+        > const f = ca.Function("f", [x, y], [ca.times(x, y), ca.sin(x)], ["x", "y"], ["r", "s"]);
+        > f.generate("f.c")
+        'f.c'
+        > f.generate("g", {with_header: true})
+        'g.c'
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x"), y = SX.sym("y", 2);
+        > var f = ca.Function("f", new[] { x, y }, new[] { x*y, ca.sin(x) }, new[] { "x", "y" }, new[] { "r", "s" });
+        > var fname = f.generate("f.c");
+        > (fname, System.IO.File.Exists("f.c"))
+        ("f.c", true)
+        > var src = System.IO.File.ReadAllText("f.c");
+        > Console.WriteLine(src.Contains("int f(const casadi_real** arg, casadi_real** res") + " " + src.Contains("f_n_in"))
+        True True
+        > (f.generate("g", new Dict { ["with_header"] = true }), System.IO.File.Exists("g.h"))
+        ("g.c", true)
         \enddoctest
         \endlang
 
@@ -2273,12 +2502,36 @@ namespace casadi {
         \lang{java}
         \doctest
         jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(x.power(2)), Map.of("record_time", true));
+        jshell> Function f = ca.Function("f", List.of(x), List.of(x.power(2)), Map.of("record_time", true));
         jshell> f.stats()
         |  Exception org.casadi.CasadiException: ...first evaluate it numerically...
         jshell> Object r = f.invoke(2);
         jshell> new TreeSet<>(f.stats().keySet())
         [n_call_total, t_proc_total, t_wall_total]
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x");
+        > const f = ca.Function("f", [x], [ca.power(x, 2)], {record_time: true});
+        > f.stats()
+        Uncaught Error: ...first evaluate it numerically...
+        > const r = f(2);
+        > Object.keys(f.stats()).sort()
+        [ 'n_call_total', 't_proc_total', 't_wall_total' ]
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x");
+        > var f = ca.Function("f", new[] { x }, new[] { ca.power(x, 2) }, new Dict { ["record_time"] = true });
+        > f.stats()
+        CasADi.SwigException: ...first evaluate it numerically...
+        > var r = f.call([2]);
+        > f.stats().Keys.OrderBy(k => k)
+        ["n_call_total", "t_proc_total", "t_wall_total"]
         \enddoctest
         \endlang
 

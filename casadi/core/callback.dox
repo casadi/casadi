@@ -63,6 +63,37 @@ jshell> try {
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> class Sq extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2)];
+...   }
+... }
+> const f = new Sq("f");
+> ca.Callback(f)
+Uncaught Error: ...Callback objects cannot be copied...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Sq : Callback {
+.   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2) };
+.   }
+. }
+> var f = new Sq("f");
+> new Callback(f)
+CasADi.SwigException: ...Callback objects cannot be copied...
+\enddoctest
+\endlang
 //! [L_o3]
 
 //! [L_o6]
@@ -140,6 +171,51 @@ jshell> class Sq extends Callback {
    ...>   }
    ...> }
 jshell> Sq f = new Sq("f");
+before construct
+init 1
+finalize
+after construct
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Sq extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     console.log("before construct");
+...     this.construct(name, opts);
+...     console.log("after construct");
+...   }
+...   init() { console.log("init", this.n_in()); }
+...   finalize() { console.log("finalize"); }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2)];
+...   }
+... }
+> const f = new Sq("f");
+before construct
+init 1
+finalize
+after construct
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Sq : Callback {
+.   public Sq(string name, Dict opts = null) {
+.     Console.WriteLine("before construct");
+.     construct(name, opts ?? new Dict());
+.     Console.WriteLine("after construct");
+.   }
+.   public override void init() { Console.WriteLine("init " + n_in()); }
+.   public override void finalize() { Console.WriteLine("finalize"); }
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2) };
+.   }
+. }
+> var f = new Sq("f");
 before construct
 init 1
 finalize
@@ -239,7 +315,7 @@ jshell> class Scale extends Callback {
    ...>   }
    ...> }
 jshell> Scale f = new Scale("f");
-jshell> f.invoke(new DM(new double[] {1, 2}), 3.0)
+jshell> f.invoke(ca.DM(List.of(1, 2)), 3.0)
 [3, 6]
 jshell> class Bad extends Scale {
    ...>   Bad(String name) { super(name); }
@@ -248,11 +324,67 @@ jshell> class Bad extends Scale {
    ...>   }
    ...> }
 jshell> try {
-   ...>   new Bad("b").invoke(new DM(new double[] {1, 2}), 3.0);
+   ...>   new Bad("b").invoke(ca.DM(List.of(1, 2)), 3.0);
    ...> } catch (CasadiException e) {
    ...>   System.out.println(e.getMessage().contains("Shape mismatch"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Scale extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   get_n_in() { return 2; }
+...   get_sparsity_in(i) {
+...     return i == 0 ? ca.Sparsity.dense(2, 1) : ca.Sparsity.dense(1, 1);
+...   }
+...   get_sparsity_out(i) { return ca.Sparsity.dense(2, 1); }
+...   eval(arg) {
+...     return [ca.times(arg[0], arg[1])];
+...   }
+... }
+> const f = new Scale("f");
+> f.call([[1, 2], 3])
+[ [3, 6] ]
+> class Bad extends Scale {
+...   eval(arg) {
+...     return [arg[1]];
+...   }
+... }
+> new Bad("b").call([[1, 2], 3])
+Uncaught Error: ...Shape mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Scale : Callback {
+.   public Scale(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override long get_n_in() => 2;
+.   public override Sparsity get_sparsity_in(long i) {
+.     return i == 0 ? Sparsity.dense(2, 1) : Sparsity.dense(1, 1);
+.   }
+.   public override Sparsity get_sparsity_out(long i) => Sparsity.dense(2, 1);
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { arg[0]*arg[1] };
+.   }
+. }
+> var f = new Scale("f");
+> f.eval<DM>(new double[] { 1, 2 }, 3)
+[3, 6]
+> class Bad : Scale {
+.   public Bad(string name) : base(name) { }
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { arg[1] };
+.   }
+. }
+> new Bad("b").eval<DM>(new double[] { 1, 2 }, 3)
+CasADi.SwigException: ...Shape mismatch...
 \enddoctest
 \endlang
 //! [L_o8]
@@ -306,7 +438,49 @@ jshell> class Sq extends Callback {
    ...>   }
    ...> }
 jshell> Sq f = new Sq("f");
-jshell> f.invoke(new DM(new double[] {1, 2, 3}))
+jshell> f.invoke(ca.DM(List.of(1, 2, 3)))
+[1, 4, 9]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Sq extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   get_sparsity_in(i) { return ca.Sparsity.dense(3, 1); }
+...   get_sparsity_out(i) { return ca.Sparsity.dense(3, 1); }
+...   has_eval_buffer() { return true; }
+...   eval_buffer(arg, res) {
+...     const a = arg[0], r = res[0];
+...     for (let i = 0; i < a.length; i++) r[i] = a[i] * a[i];
+...     return 0;
+...   }
+... }
+> const f = new Sq("f");
+> f([1, 2, 3])
+[1, 4, 9]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Sq : Callback {
+.   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override Sparsity get_sparsity_in(long i) => Sparsity.dense(3, 1);
+.   public override Sparsity get_sparsity_out(long i) => Sparsity.dense(3, 1);
+.   public override bool has_eval_buffer() => true;
+.   public override long eval_buffer(IReadOnlyList<ReadOnlyMemory<double>> arg, IReadOnlyList<Memory<double>> res) {
+.     ReadOnlySpan<double> a = arg[0].Span;
+.     Span<double> r = res[0].Span;
+.     for (int i = 0; i < a.Length; i++) r[i] = a[i] * a[i];
+.     return 0;
+.   }
+. }
+> var f = new Sq("f");
+> f.eval<DM>(new double[] { 1, 2, 3 })
 [1, 4, 9]
 \enddoctest
 \endlang
@@ -371,6 +545,41 @@ jshell> class Split extends Callback {
    ...> }
 jshell> Split f = new Split("f");
 jshell> f.invoke(3.0)
+[9, -3]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Split extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   get_n_in() { return 1; }
+...   get_n_out() { return 2; }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2), ca.minus(0, arg[0])];
+...   }
+... }
+> const f = new Split("f");
+> f.call([3])
+[ 9, -3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Split : Callback {
+.   public Split(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override long get_n_in() => 1;
+.   public override long get_n_out() => 2;
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2), -arg[0] };
+.   }
+. }
+> var f = new Split("f");
+> f.call([3])
 [9, -3]
 \enddoctest
 \endlang
@@ -441,6 +650,44 @@ jshell> class Trace extends Callback {
 jshell> Trace f = new Trace("f", 3);
 jshell> List.of(f.sparsity_in(0), f.invoke(DM.ones(3, 3)))
 [3x3,3nz, 3]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Trace extends ca.Callback {
+...   constructor(name, n, opts = {}) {
+...     super();
+...     this.n = n;
+...     this.construct(name, opts);
+...   }
+...   get_sparsity_in(i) { return ca.Sparsity.diag(this.n); }
+...   eval(arg) {
+...     return [ca.sum1(ca.diag(arg[0]))];
+...   }
+... }
+> const f = new Trace("f", 3);
+> [f.sparsity_in(0), f.call([ca.DM.ones(3, 3)])[0]]
+[ 3x3,3nz, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Trace : Callback {
+.   long n;
+.   public Trace(string name, long n, Dict opts = null) {
+.     this.n = n;
+.     construct(name, opts ?? new Dict());
+.   }
+.   public override Sparsity get_sparsity_in(long i) => Sparsity.diag(n);
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.sum1(ca.diag(arg[0])) };
+.   }
+. }
+> var f = new Trace("f", 3);
+> (f.sparsity_in(0), f.eval<DM>(DM.ones(3, 3)))
+(3x3,3nz, 3)
 \enddoctest
 \endlang
 //! [L_oc]
@@ -521,6 +768,47 @@ jshell> f.invoke(Map.of("x", 2.0, "a", 3.0))
 {y=6}
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> class Lin extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   get_n_in() { return 2; }
+...   get_name_in(i) { return ["x", "a"][i]; }
+...   get_name_out(i) { return "y"; }
+...   eval(arg) {
+...     return [ca.times(arg[1], arg[0])];
+...   }
+... }
+> const f = new Lin("f");
+> f
+f:(x,a)->(y) CallbackInternal
+> f.call({x: 2, a: 3})
+{ y: 6 }
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Lin : Callback {
+.   public Lin(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override long get_n_in() => 2;
+.   public override string get_name_in(long i) => new[] { "x", "a" }[i];
+.   public override string get_name_out(long i) => "y";
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { arg[1]*arg[0] };
+.   }
+. }
+> var f = new Lin("f");
+> f
+f:(x,a)->(y) CallbackInternal
+> f.call(new DMDict { ["x"] = 2, ["a"] = 3 })
+{y: 6}
+\enddoctest
+\endlang
 //! [L_oe]
 
 //! [L_og]
@@ -595,8 +883,8 @@ jshell> class Sq extends Callback {
    ...>   public boolean has_jacobian() { return true; }
    ...>   public Function get_jacobian(String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
    ...>     SX x = SX.sym("x");
-   ...>     SX y = SX.sym("y", uses_output() ? sparsity_out(0) : new Sparsity(1, 1));
-   ...>     return new Function(name, List.of(x, y), List.of(ca.times(2, x)), inames, onames, opts);
+   ...>     SX y = SX.sym("y", uses_output() ? sparsity_out(0) : ca.Sparsity(1, 1));
+   ...>     return ca.Function(name, List.of(x, y), List.of(ca.times(2, x)), inames, onames, opts);
    ...>   }
    ...> }
 jshell> class SqU extends Sq {
@@ -605,6 +893,54 @@ jshell> class SqU extends Sq {
    ...> }
 jshell> List.of(new Sq("f").jacobian().sparsity_in(1), new SqU("f").jacobian().sparsity_in(1))
 [1x1,0nz, 1x1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Sq extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2)];
+...   }
+...   has_jacobian() { return true; }
+...   get_jacobian(name, inames, onames, opts) {
+...     const x = ca.SX.sym("x");
+...     const y = ca.SX.sym("y", this.uses_output() ? this.sparsity_out(0) : ca.Sparsity(1, 1));
+...     return ca.Function(name, [x, y], [ca.times(2, x)], inames, onames, opts);
+...   }
+... }
+> class SqU extends Sq {
+...   uses_output() { return true; }
+... }
+> [new Sq("f").jacobian().sparsity_in(1), new SqU("f").jacobian().sparsity_in(1)]
+[ 1x1,0nz, 1x1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Sq : Callback {
+.   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2) };
+.   }
+.   public override bool has_jacobian() => true;
+.   public override Function get_jacobian(string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, Dict opts) {
+.     SX x = SX.sym("x");
+.     SX y = SX.sym("y", uses_output() ? sparsity_out(0) : ca.Sparsity(1, 1));
+.     return ca.Function(name, new[] { x, y }, new[] { 2*x }, inames, onames, opts);
+.   }
+. }
+> class SqU : Sq {
+.   public SqU(string name) : base(name) { }
+.   public override bool uses_output() => true;
+. }
+> (new Sq("f").jacobian().sparsity_in(1), new SqU("f").jacobian().sparsity_in(1))
+(1x1,0nz, 1x1)
 \enddoctest
 \endlang
 //! [L_og]
@@ -715,26 +1051,95 @@ jshell> class F43 extends Callback {
    ...>   public List<DM> eval(List<DM> arg) {
    ...>     List<DM> v = ca.vertsplit(arg.get(0));
    ...>     DM a = v.get(0), b = v.get(1), c = v.get(2), d = v.get(3);
-   ...>     return List.of(ca.vertcat(List.of(ca.sin(c).times(d).plus(ca.power(d, 2)), ca.times(2, a).plus(c), ca.power(b, 2).plus(ca.times(5, c)))));
+   ...>     return List.of(ca.vcat(List.of(ca.sin(c).times(d).plus(ca.power(d, 2)), ca.times(2, a).plus(c), ca.power(b, 2).plus(ca.times(5, c)))));
    ...>   }
    ...>   public boolean has_jacobian() { return true; }
    ...>   public Function get_jacobian(String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
    ...>     System.out.println(name + " " + inames + " " + onames);
    ...>     SX x = SX.sym("x", 4);
-   ...>     SX y = SX.sym("y", new Sparsity(3, 1));
+   ...>     SX y = SX.sym("y", ca.Sparsity(3, 1));
    ...>     List<SX> v = ca.vertsplit(x);
    ...>     SX a = v.get(0), b = v.get(1), c = v.get(2), d = v.get(3);
-   ...>     SX J = ca.blockcat(List.of(List.of(new SX(0), new SX(0), d.times(ca.cos(c)), ca.sin(c).plus(ca.times(2, d))),
-   ...>                                List.of(new SX(2), new SX(0), new SX(1), new SX(0)),
-   ...>                                List.of(new SX(0), ca.times(2, b), new SX(5), new SX(0))));
-   ...>     return new Function(name, List.of(x, y), List.of(J), inames, onames, opts);
+   ...>     SX J = ca.blockcat(List.of(List.of(ca.SX(0), ca.SX(0), d.times(ca.cos(c)), ca.sin(c).plus(ca.times(2, d))),
+   ...>                                List.of(ca.SX(2), ca.SX(0), ca.SX(1), ca.SX(0)),
+   ...>                                List.of(ca.SX(0), ca.times(2, b), ca.SX(5), ca.SX(0))));
+   ...>     return ca.Function(name, List.of(x, y), List.of(J), inames, onames, opts);
    ...>   }
    ...> }
 jshell> F43 f = new F43("f");
 jshell> MX x = MX.sym("x", 4);
-jshell> Function J = new Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
+jshell> Function J = ca.Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
 jac_f [i0, out_o0] [jac_o0_i0]
-jshell> J.invoke(new DM(new double[] {1, 2, 0, 3}))
+jshell> J.invoke(ca.DM(List.of(1, 2, 0, 3)))
+[[0, 0, 3, 6],
+ [2, 0, 1, 0],
+ [0, 4, 5, 0]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class F43 extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   get_sparsity_in(i) { return ca.Sparsity.dense(4, 1); }
+...   get_sparsity_out(i) { return ca.Sparsity.dense(3, 1); }
+...   eval(arg) {
+...     const [a, b, c, d] = ca.vertsplit(arg[0]);
+...     return [ca.vcat([ca.plus(ca.times(ca.sin(c), d), ca.power(d, 2)), ca.plus(ca.times(2, a), c), ca.plus(ca.power(b, 2), ca.times(5, c))])];
+...   }
+...   has_jacobian() { return true; }
+...   get_jacobian(name, inames, onames, opts) {
+...     console.log(name, inames, onames);
+...     const x = ca.SX.sym("x", 4);
+...     const y = ca.SX.sym("y", ca.Sparsity(3, 1));
+...     const [a, b, c, d] = ca.vertsplit(x);
+...     const J = ca.blockcat([[0, 0, ca.times(d, ca.cos(c)), ca.plus(ca.sin(c), ca.times(2, d))], [2, 0, 1, 0], [0, ca.times(2, b), 5, 0]]);
+...     return ca.Function(name, [x, y], [J], inames, onames, opts);
+...   }
+... }
+> const f = new F43("f");
+> const x = ca.MX.sym("x", 4);
+> const J = ca.Function("J", [x], [ca.jacobian(f.call([x])[0], x)]);
+jac_f [ 'i0', 'out_o0' ] [ 'jac_o0_i0' ]
+> J([1, 2, 0, 3])
+[[0, 0, 3, 6],
+ [2, 0, 1, 0],
+ [0, 4, 5, 0]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class F43 : Callback {
+.   public F43(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override Sparsity get_sparsity_in(long i) => Sparsity.dense(4, 1);
+.   public override Sparsity get_sparsity_out(long i) => Sparsity.dense(3, 1);
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     var v = ca.vertsplit(arg[0]);
+.     DM a = v[0], b = v[1], c = v[2], d = v[3];
+.     return new List<DM> { ca.vertcat(ca.sin(c)*d + ca.power(d, 2), 2*a + c, ca.power(b, 2) + 5*c) };
+.   }
+.   public override bool has_jacobian() => true;
+.   public override Function get_jacobian(string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, Dict opts) {
+.     Console.WriteLine($"{name} [{string.Join(", ", inames)}] [{string.Join(", ", onames)}]");
+.     SX x = SX.sym("x", 4);
+.     SX y = SX.sym("y", ca.Sparsity(3, 1));
+.     var v = ca.vertsplit(x);
+.     SX a = v[0], b = v[1], c = v[2], d = v[3];
+.     SX J = ca.blockcat(new SX[][] { new SX[] { 0, 0, d*ca.cos(c), ca.sin(c) + 2*d },
+.                                     new SX[] { 2, 0, 1, 0 },
+.                                     new SX[] { 0, 2*b, 5, 0 } });
+.     return ca.Function(name, new[] { x, y }, new[] { J }, inames, onames, opts);
+.   }
+. }
+> var f = new F43("f");
+> MX x = MX.sym("x", 4);
+> var J = ca.Function("J", new[] { x }, new[] { ca.jacobian(f.eval<MX>(x), x) });
+jac_f [i0, out_o0] [jac_o0_i0]
+> J.eval<DM>(new double[] { 1, 2, 0, 3 })
 [[0, 0, 3, 6],
  [2, 0, 1, 0],
  [0, 4, 5, 0]]
@@ -823,15 +1228,64 @@ jshell> class Sq extends Callback {
    ...>   public boolean has_forward(long nfwd) { return nfwd == 1; }
    ...>   public Function get_forward(long nfwd, String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
    ...>     System.out.println(nfwd + " " + name + " " + inames + " " + onames);
-   ...>     SX x = SX.sym("x"), y = SX.sym("y", new Sparsity(1, 1)), xd = SX.sym("xd");
-   ...>     return new Function(name, List.of(x, y, xd), List.of(ca.times(2, x).times(xd)), inames, onames, opts);
+   ...>     SX x = SX.sym("x"), y = SX.sym("y", ca.Sparsity(1, 1)), xd = SX.sym("xd");
+   ...>     return ca.Function(name, List.of(x, y, xd), List.of(ca.times(2, x).times(xd)), inames, onames, opts);
    ...>   }
    ...> }
 jshell> Sq f = new Sq("f");
 jshell> MX x = MX.sym("x");
-jshell> Function J = new Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
+jshell> Function J = ca.Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
 1 fwd1_f [i0, out_o0, fwd_i0] [fwd_o0]
 jshell> J.invoke(3.0)
+6
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Sq extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2)];
+...   }
+...   has_forward(nfwd) { return nfwd == 1; }
+...   get_forward(nfwd, name, inames, onames, opts) {
+...     console.log(nfwd, name, inames, onames);
+...     const x = ca.SX.sym("x"), y = ca.SX.sym("y", ca.Sparsity(1, 1)), xd = ca.SX.sym("xd");
+...     return ca.Function(name, [x, y, xd], [ca.times(ca.times(2, x), xd)], inames, onames, opts);
+...   }
+... }
+> const f = new Sq("f");
+> const x = ca.MX.sym("x");
+> const J = ca.Function("J", [x], [ca.jacobian(f(x), x)]);
+1 fwd1_f [ 'i0', 'out_o0', 'fwd_i0' ] [ 'fwd_o0' ]
+> J(3)
+6
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Sq : Callback {
+.   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2) };
+.   }
+.   public override bool has_forward(long nfwd) => nfwd == 1;
+.   public override Function get_forward(long nfwd, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, Dict opts) {
+.     Console.WriteLine($"{nfwd} {name} [{string.Join(", ", inames)}] [{string.Join(", ", onames)}]");
+.     SX x = SX.sym("x"), y = SX.sym("y", ca.Sparsity(1, 1)), xd = SX.sym("xd");
+.     return ca.Function(name, new[] { x, y, xd }, new[] { 2*x*xd }, inames, onames, opts);
+.   }
+. }
+> var f = new Sq("f");
+> MX x = MX.sym("x");
+> var J = ca.Function("J", new[] { x }, new[] { ca.jacobian(f.eval<MX>(x), x) });
+1 fwd1_f [i0, out_o0, fwd_i0] [fwd_o0]
+> J.eval<DM>(3)
 6
 \enddoctest
 \endlang
@@ -918,15 +1372,64 @@ jshell> class Sq extends Callback {
    ...>   public boolean has_reverse(long nadj) { return nadj == 1; }
    ...>   public Function get_reverse(long nadj, String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
    ...>     System.out.println(nadj + " " + name + " " + inames + " " + onames);
-   ...>     SX x = SX.sym("x"), y = SX.sym("y", new Sparsity(1, 1)), yb = SX.sym("yb");
-   ...>     return new Function(name, List.of(x, y, yb), List.of(ca.times(2, x).times(yb)), inames, onames, opts);
+   ...>     SX x = SX.sym("x"), y = SX.sym("y", ca.Sparsity(1, 1)), yb = SX.sym("yb");
+   ...>     return ca.Function(name, List.of(x, y, yb), List.of(ca.times(2, x).times(yb)), inames, onames, opts);
    ...>   }
    ...> }
 jshell> Sq f = new Sq("f");
 jshell> MX x = MX.sym("x");
-jshell> Function G = new Function("G", List.of(x), List.of(ca.gradient((MX) f.invoke(x), x)));
+jshell> Function G = ca.Function("G", List.of(x), List.of(ca.gradient((MX) f.invoke(x), x)));
 1 adj1_f [i0, out_o0, adj_o0] [adj_i0]
 jshell> G.invoke(3.0)
+6
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Sq extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2)];
+...   }
+...   has_reverse(nadj) { return nadj == 1; }
+...   get_reverse(nadj, name, inames, onames, opts) {
+...     console.log(nadj, name, inames, onames);
+...     const x = ca.SX.sym("x"), y = ca.SX.sym("y", ca.Sparsity(1, 1)), yb = ca.SX.sym("yb");
+...     return ca.Function(name, [x, y, yb], [ca.times(ca.times(2, x), yb)], inames, onames, opts);
+...   }
+... }
+> const f = new Sq("f");
+> const x = ca.MX.sym("x");
+> const G = ca.Function("G", [x], [ca.gradient(f(x), x)]);
+1 adj1_f [ 'i0', 'out_o0', 'adj_o0' ] [ 'adj_i0' ]
+> G(3)
+6
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Sq : Callback {
+.   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2) };
+.   }
+.   public override bool has_reverse(long nadj) => nadj == 1;
+.   public override Function get_reverse(long nadj, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames, Dict opts) {
+.     Console.WriteLine($"{nadj} {name} [{string.Join(", ", inames)}] [{string.Join(", ", onames)}]");
+.     SX x = SX.sym("x"), y = SX.sym("y", ca.Sparsity(1, 1)), yb = SX.sym("yb");
+.     return ca.Function(name, new[] { x, y, yb }, new[] { 2*x*yb }, inames, onames, opts);
+.   }
+. }
+> var f = new Sq("f");
+> MX x = MX.sym("x");
+> var G = ca.Function("G", new[] { x }, new[] { ca.gradient(f.eval<MX>(x), x) });
+1 adj1_f [i0, out_o0, adj_o0] [adj_i0]
+> G.eval<DM>(3)
 6
 \enddoctest
 \endlang
@@ -1023,7 +1526,58 @@ jshell> MX x = MX.sym("x", 3);
 jshell> MX J = ca.jacobian((MX) f.invoke(x), x);
 jshell> J.sparsity()
 3x3,3nz
-jshell> new Function("J", List.of(x), List.of(J)).invoke(new DM(new double[] {1, 2, 3}))
+jshell> ca.Function("J", List.of(x), List.of(J)).invoke(ca.DM(List.of(1, 2, 3)))
+[[2, 00, 00],
+ [00, 4, 00],
+ [00, 00, 6]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> class Diag extends ca.Callback {
+...   constructor(name, opts = {}) {
+...     super();
+...     this.construct(name, opts);
+...   }
+...   get_sparsity_in(i) { return ca.Sparsity.dense(3, 1); }
+...   get_sparsity_out(i) { return ca.Sparsity.dense(3, 1); }
+...   eval(arg) {
+...     return [ca.power(arg[0], 2)];
+...   }
+...   has_jac_sparsity(oind, iind) { return true; }
+...   get_jac_sparsity(oind, iind, symmetric) { return ca.Sparsity.diag(3); }
+... }
+> const f = new Diag("f", {enable_fd: true});
+> const x = ca.MX.sym("x", 3);
+> const J = ca.jacobian(f.call([x])[0], x);
+> J.sparsity()
+3x3,3nz
+> ca.Function("J", [x], [J])([1, 2, 3])
+[[2, 00, 00],
+ [00, 4, 00],
+ [00, 00, 6]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> class Diag : Callback {
+.   public Diag(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+.   public override Sparsity get_sparsity_in(long i) => Sparsity.dense(3, 1);
+.   public override Sparsity get_sparsity_out(long i) => Sparsity.dense(3, 1);
+.   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+.     return new List<DM> { ca.power(arg[0], 2) };
+.   }
+.   public override bool has_jac_sparsity(long oind, long iind) => true;
+.   public override Sparsity get_jac_sparsity(long oind, long iind, bool symmetric) => Sparsity.diag(3);
+. }
+> var f = new Diag("f", new Dict { ["enable_fd"] = true });
+> MX x = MX.sym("x", 3);
+> MX J = ca.jacobian(f.eval<MX>(x), x);
+> J.sparsity()
+3x3,3nz
+> ca.Function("J", new[] { x }, new[] { J }).eval<DM>(new double[] { 1, 2, 3 })
 [[2, 00, 00],
  [00, 4, 00],
  [00, 00, 6]]

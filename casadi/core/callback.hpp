@@ -174,8 +174,71 @@ namespace casadi {
       ...> }
    true
    jshell> f = new MyCallback("f", 0.5, Map.of("enable_fd", true));
-   jshell> Function J = new Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
+   jshell> Function J = ca.Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
    jshell> J.invoke(2.0)
+   0.270151
+   \enddoctest
+   \endlang
+
+   \lang{javascript}
+   \doctest
+   > class MyCallback extends ca.Callback {
+   ...   constructor(name, d, opts = {}) {
+   ...     super();
+   ...     this.d = d;
+   ...     this.construct(name, opts);
+   ...   }
+   ...   get_n_in() { return 1; }
+   ...   get_n_out() { return 1; }
+   ...   eval(arg) {
+   ...     return [ca.sin(ca.times(this.d, arg[0]))];
+   ...   }
+   ... }
+   > let f = new MyCallback("f", 0.5);
+   > f
+   f:(i0)->(o0) CallbackInternal
+   > f.call([2])
+   [ 0.841471 ]
+   > const x = ca.MX.sym("x");
+   > f.call([x])
+   [ f(x){0} ]
+   > ca.jacobian(f.call([x])[0], x)
+   Uncaught Error: ...Derivatives cannot be calculated for f...
+   > f = new MyCallback("f", 0.5, {enable_fd: true})
+   f:(i0)->(o0) CallbackInternal
+   > const J = ca.Function("J", [x], [ca.jacobian(f.call([x])[0], x)]);
+   > J(2)
+   0.270151
+   \enddoctest
+   \endlang
+
+   \lang{csharp}
+   \doctest
+   > class MyCallback : Callback {
+   .   double d;
+   .   public MyCallback(string name, double d, Dict opts = null) {
+   .     this.d = d;
+   .     construct(name, opts ?? new Dict());
+   .   }
+   .   public override long get_n_in() => 1;
+   .   public override long get_n_out() => 1;
+   .   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+   .     return new List<DM> { ca.sin(d*arg[0]) };
+   .   }
+   . }
+   > var f = new MyCallback("f", 0.5);
+   > f
+   f:(i0)->(o0) CallbackInternal
+   > f.eval<DM>(2)
+   0.841471
+   > MX x = MX.sym("x");
+   > f.eval<MX>(x)
+   f(x){0}
+   > ca.jacobian(f.eval<MX>(x), x)
+   CasADi.SwigException: ...Derivatives cannot be calculated for f...
+   > f = new MyCallback("f", 0.5, new Dict { ["enable_fd"] = true });
+   > var J = ca.Function("J", new[] { x }, new[] { ca.jacobian(f.eval<MX>(x), x) });
+   > J.eval<DM>(2)
    0.270151
    \enddoctest
    \endlang
@@ -252,7 +315,7 @@ namespace casadi {
       ...> }
    jshell> MX x = MX.sym("x");
    jshell> Sq f = new Sq("f");
-   jshell> Function F = new Function("F", List.of(x), List.of((MX) f.invoke(x)));
+   jshell> Function F = ca.Function("F", List.of(x), List.of((MX) f.invoke(x)));
    jshell> F.invoke(3.0)
    9
    jshell> f.delete();
@@ -263,6 +326,47 @@ namespace casadi {
       ...>   System.out.println(lines[lines.length - 1]);
       ...> }
    Callback object has been deleted
+   \enddoctest
+   \endlang
+
+   \lang{javascript}
+   \doctest
+   > class Sq extends ca.Callback {
+   ...   constructor(name, opts = {}) {
+   ...     super();
+   ...     this.construct(name, opts);
+   ...   }
+   ...   eval(arg) {
+   ...     return [ca.power(arg[0], 2)];
+   ...   }
+   ... }
+   > const x = ca.MX.sym("x");
+   > const f = new Sq("f");
+   > const F = ca.Function("F", [x], f.call([x]));
+   > F(3)
+   9
+   > f.delete();
+   > F(3)
+   Uncaught Error: ...Callback object has been deleted...
+   \enddoctest
+   \endlang
+
+   \lang{csharp}
+   \doctest
+   > class Sq : Callback {
+   .   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+   .   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+   .     return new List<DM> { ca.power(arg[0], 2) };
+   .   }
+   . }
+   > MX x = MX.sym("x");
+   > var f = new Sq("f");
+   > var F = ca.Function("F", new[] { x }, new[] { f.eval<MX>(x) });
+   > F.eval<DM>(3)
+   9
+   > f.Dispose();
+   > F.eval<DM>(3)
+   CasADi.SwigException: ...Callback object has been deleted...
    \enddoctest
    \endlang
 
@@ -328,11 +432,50 @@ namespace casadi {
       ...>   }
       ...> }
    jshell> Sq f = new Sq("f", Map.of("enable_fd", true));
-   jshell> Opti opti = new Opti();
+   jshell> Opti opti = ca.Opti();
    jshell> MX v = opti.variable();
    jshell> opti.minimize((MX) f.invoke(v.minus(1)));
    jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
    jshell> opti.solve().value(v)
+   1
+   \enddoctest
+   \endlang
+
+   \lang{javascript}
+   \doctest
+   > class Sq extends ca.Callback {
+   ...   constructor(name, opts = {}) {
+   ...     super();
+   ...     this.construct(name, opts);
+   ...   }
+   ...   eval(arg) {
+   ...     return [ca.power(arg[0], 2)];
+   ...   }
+   ... }
+   > const f = new Sq("f", {enable_fd: true});
+   > const opti = ca.Opti();
+   > const v = opti.variable();
+   > opti.minimize(f.call([ca.minus(v, 1)])[0]);
+   > opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+   > opti.solve().value(v)
+   1
+   \enddoctest
+   \endlang
+
+   \lang{csharp}
+   \doctest
+   > class Sq : Callback {
+   .   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+   .   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+   .     return new List<DM> { ca.power(arg[0], 2) };
+   .   }
+   . }
+   > var f = new Sq("f", new Dict { ["enable_fd"] = true });
+   > var opti = ca.Opti();
+   > MX v = opti.variable();
+   > opti.minimize(f.eval<MX>(v - 1));
+   > opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+   > opti.solve().value(v)
    1
    \enddoctest
    \endlang
@@ -455,6 +598,41 @@ namespace casadi {
            ...>   System.out.println(e.getMessage().contains("Internal class already created"));
            ...> }
         true
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > class Sq extends ca.Callback {
+        ...   constructor(name, opts = {}) {
+        ...     super();
+        ...     this.construct(name, opts);
+        ...   }
+        ...   eval(arg) {
+        ...     return [ca.power(arg[0], 2)];
+        ...   }
+        ... }
+        > const f = new Sq("f", {enable_fd: true, fd_method: "forward"});
+        > [f.name(), f.n_in(), f.n_out()]
+        [ 'f', 1, 1 ]
+        > f.construct("g")
+        Uncaught Error: ...Internal class already created...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > class Sq : Callback {
+        .   public Sq(string name, Dict opts = null) { construct(name, opts ?? new Dict()); }
+        .   public override List<DM> eval_dm(IReadOnlyList<DM> arg) {
+        .     return new List<DM> { ca.power(arg[0], 2) };
+        .   }
+        . }
+        > var f = new Sq("f", new Dict { ["enable_fd"] = true, ["fd_method"] = "forward" });
+        > (f.name(), f.n_in(), f.n_out())
+        ("f", 1, 1)
+        > f.construct("g")
+        CasADi.SwigException: ...Internal class already created...
         \enddoctest
         \endlang
 

@@ -1473,8 +1473,8 @@ namespace casadi {
         \doctest
         jshell> MX g = MX.sym("g", 4);
         jshell> MX p = MX.sym("p", 5);
-        jshell> Function f = new Function("f", List.of(g, p), List.of(ca.low(g, p)));
-        jshell> f.invoke(new DM(new double[] {0, 1, 2, 3}), new DM(new double[] {-1, 0, 1.5, 3, 4}))
+        jshell> Function f = ca.Function("f", List.of(g, p), List.of(ca.low(g, p)));
+        jshell> f.invoke(ca.DM(List.of(0, 1, 2, 3)), ca.DM(List.of(-1, 0, 1.5, 3, 4)))
         [0, 0, 1, 2, 2]
         jshell> ca.jacobian(ca.low(g, p), p).nnz()
         0
@@ -1484,6 +1484,32 @@ namespace casadi {
            ...>   System.out.println(e.getMessage().contains("Invalid lookup mode"));
            ...> }
         true
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const g = ca.MX.sym("g", 4), p = ca.MX.sym("p", 5);
+        > const f = ca.Function("f", [g, p], [ca.low(g, p)]);
+        > f(ca.DM([0, 1, 2, 3]), ca.DM([-1, 0, 1.5, 3, 4]))
+        [0, 0, 1, 2, 2]
+        > ca.jacobian(ca.low(g, p), p).nnz()
+        0
+        > ca.low(g, p, {lookup_mode: "foo"})
+        Uncaught Error: ...Invalid lookup mode...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > MX g = MX.sym("g", 4), p = MX.sym("p", 5);
+        > var f = ca.Function("f", new[] { g, p }, new[] { ca.low(g, p) });
+        > f.eval<DM>(ca.DM([0, 1, 2, 3]), ca.DM([-1, 0, 1.5, 3, 4]))
+        [0, 0, 1, 2, 2]
+        > ca.jacobian(ca.low(g, p), p).nnz()
+        0
+        > ca.low(g, p, new Dict { ["lookup_mode"] = "foo" })
+        CasADi.SwigException: ...Invalid lookup mode...
         \enddoctest
         \endlang
 
@@ -1660,12 +1686,12 @@ namespace casadi {
         \doctest
         jshell> MX x = MX.sym("x");
         jshell> double[][] knots = {{0, 0, 0, 0, 1, 2, 3, 3, 3, 3}};
-        jshell> DM c = new DM(new double[] {0, 1, 2, 3, 4, 5});
+        jshell> DM c = ca.DM(List.of(0, 1, 2, 3, 4, 5));
         jshell> MX y = ca.bspline(x, c, knots, new long[] {3}, 1);
-        jshell> Function f = new Function("f", List.of(x), List.of(y));
+        jshell> Function f = ca.Function("f", List.of(x), List.of(y));
         jshell> List.of(y, f.invoke(1.5), f.invoke(4.0))
         [BSpline(x), 2.5, 0]
-        jshell> new Function("df", List.of(x), List.of(ca.jacobian(y, x))).invoke(1.5)
+        jshell> ca.Function("df", List.of(x), List.of(ca.jacobian(y, x))).invoke(1.5)
         1.125
         jshell> try {
            ...>   ca.bspline(MX.sym("v", 2), c, knots, new long[] {3}, 1);
@@ -1673,6 +1699,38 @@ namespace casadi {
            ...>   System.out.println(e.getMessage().contains("must match"));
            ...> }
         true
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.MX.sym("x");
+        > const knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
+        > const c = ca.DM([0, 1, 2, 3, 4, 5]);
+        > const y = ca.bspline(x, c, knots, [3], 1);
+        > const f = ca.Function("f", [x], [y]);
+        > [y, f(1.5), f(4)]
+        [ BSpline(x), 2.5, 0 ]
+        > ca.Function("df", [x], [ca.jacobian(y, x)])(1.5)
+        1.125
+        > ca.bspline(ca.MX.sym("v", 2), c, knots, [3], 1)
+        Uncaught Error: ...must match...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > MX x = MX.sym("x");
+        > var knots = new[] { new double[] { 0, 0, 0, 0, 1, 2, 3, 3, 3, 3 } };
+        > DM c = ca.DM([0, 1, 2, 3, 4, 5]);
+        > MX y = ca.bspline(x, c, knots, new long[] { 3 }, 1);
+        > var f = ca.Function("f", new[] { x }, new[] { y });
+        > (y, f.eval<DM>(1.5), f.eval<DM>(4))
+        (BSpline(x), 2.5, 0)
+        > ca.Function("df", new[] { x }, new[] { ca.jacobian(y, x) }).eval<DM>(1.5)
+        1.125
+        > ca.bspline(MX.sym("v", 2), c, knots, new long[] { 3 }, 1)
+        CasADi.SwigException: ...must match...
         \enddoctest
         \endlang
 
@@ -1821,16 +1879,16 @@ namespace casadi {
         \lang{java}
         \doctest
         jshell> MX H = MX.sym("H", 2, 2);
-        jshell> Function f = new Function("f", List.of(H), List.of(ca.convexify(H)));
-        jshell> f.invoke(new DM(new double[][] {{1, 0}, {0, -2}}))
+        jshell> Function f = ca.Function("f", List.of(H), List.of(ca.convexify(H)));
+        jshell> f.invoke(ca.DM(new double[][] {{1, 0}, {0, -2}}))
         [[1, 0],
          [0, 1e-07]]
-        jshell> f = new Function("f", List.of(H), List.of(ca.convexify(H, Map.of("strategy", "eigen-reflect"))));
-        jshell> f.invoke(new DM(new double[][] {{1, 0}, {0, -2}}))
+        jshell> f = ca.Function("f", List.of(H), List.of(ca.convexify(H, Map.of("strategy", "eigen-reflect"))));
+        jshell> f.invoke(ca.DM(new double[][] {{1, 0}, {0, -2}}))
         [[1, 0],
          [0, 2]]
-        jshell> f = new Function("f", List.of(H), List.of(ca.convexify(H, Map.of("strategy", "regularize", "margin", 0.5))));
-        jshell> f.invoke(new DM(new double[][] {{1, 0}, {0, -2}}))
+        jshell> f = ca.Function("f", List.of(H), List.of(ca.convexify(H, Map.of("strategy", "regularize", "margin", 0.5))));
+        jshell> f.invoke(ca.DM(new double[][] {{1, 0}, {0, -2}}))
         [[3.5, 0],
          [0, 0.5]]
         jshell> try {
@@ -1839,6 +1897,48 @@ namespace casadi {
            ...>   System.out.println(e.getMessage().contains("Invalid convexify strategy"));
            ...> }
         true
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const H = ca.MX.sym("H", 2, 2);
+        > let f = ca.Function("f", [H], [ca.convexify(H)]);
+        > f(ca.DM([[1, 0], [0, -2]]))
+        [[1, 0],
+         [0, 1e-07]]
+        > f = ca.Function("f", [H], [ca.convexify(H, {strategy: "eigen-reflect"})]);
+        f:(i0[2x2])->(o0[2x2]) MXFunction
+        > f(ca.DM([[1, 0], [0, -2]]))
+        [[1, 0],
+         [0, 2]]
+        > f = ca.Function("f", [H], [ca.convexify(H, {strategy: "regularize", margin: 0.5})]);
+        f:(i0[2x2])->(o0[2x2]) MXFunction
+        > f(ca.DM([[1, 0], [0, -2]]))
+        [[3.5, 0],
+         [0, 0.5]]
+        > ca.convexify(H, {strategy: "foo"})
+        Uncaught Error: ...Invalid convexify strategy...
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > MX H = MX.sym("H", 2, 2);
+        > var f = ca.Function("f", new[] { H }, new[] { ca.convexify(H) });
+        > f.eval<DM>(ca.DM([[1, 0], [0, -2]]))
+        [[1, 0],
+         [0, 1e-07]]
+        > f = ca.Function("f", new[] { H }, new[] { ca.convexify(H, new Dict { ["strategy"] = "eigen-reflect" }) });
+        > f.eval<DM>(ca.DM([[1, 0], [0, -2]]))
+        [[1, 0],
+         [0, 2]]
+        > f = ca.Function("f", new[] { H }, new[] { ca.convexify(H, new Dict { ["strategy"] = "regularize", ["margin"] = 0.5 }) });
+        > f.eval<DM>(ca.DM([[1, 0], [0, -2]]))
+        [[3.5, 0],
+         [0, 0.5]]
+        > ca.convexify(H, new Dict { ["strategy"] = "foo" })
+        CasADi.SwigException: ...Invalid convexify strategy...
         \enddoctest
         \endlang
 

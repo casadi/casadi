@@ -63,21 +63,57 @@ false
 
 \lang{java}
 \doctest
-jshell> ca.horzcat(new DM(new double[]{1, 2}), new DM(new double[]{3, 4}), new DM(new double[]{5, 6}))
+jshell> ca.horzcat(ca.DM(List.of(1, 2)), ca.DM(List.of(3, 4)), ca.DM(List.of(5, 6)))
 [[1, 3, 5],
  [2, 4, 6]]
-jshell> ca.horzcat(List.of(SX.sym("x", 2), DM.ones(2, 1)))
+jshell> ca.hcat(List.of(SX.sym("x", 2), DM.ones(2, 1)))
 @1=1,
 [[x_0, @1],
  [x_1, @1]]
 jshell> ca.horzcat(MX.sym("x", 2, 2), MX.sym("y", 2, 0))
 x
-jshell> ca.horzcat(List.<DM>of()).size()
+jshell> ca.hcat(List.<DM>of()).size()
 long[2] { 1, 0 }
-jshell> ca.horzcat(new DM(2, 3), new DM(0, 0)).size()
+jshell> ca.horzcat(ca.DM(2, 3), ca.DM(0, 0)).size()
 long[2] { 2, 3 }
 jshell> ca.horzcat(DM.ones(2, 2), DM.ones(3, 1))
 |  Exception org.casadi.CasadiException: ...Mismatching number of rows...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.horzcat(ca.DM([1, 2]), ca.DM([3, 4]), ca.DM([5, 6]))
+[[1, 3, 5],
+ [2, 4, 6]]
+> ca.horzcat(ca.SX.sym("x", 2), ca.SX(ca.DM.ones(2, 1)))
+@1=1,
+[[x_0, @1],
+ [x_1, @1]]
+> ca.horzcat(ca.MX.sym("x", 2, 2), ca.MX.sym("y", 2, 0))
+x
+> [ca.hcat([]).size(), ca.horzcat(ca.DM(2, 3), ca.DM(0, 0)).size()]
+[ [ 1, 0 ], [ 2, 3 ] ]
+> ca.horzcat(ca.DM.ones(2, 2), ca.DM.ones(3, 1))
+Uncaught Error: ...Mismatching number of rows...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.horzcat(ca.DM([1, 2]), ca.DM([3, 4]), ca.DM([5, 6]))
+[[1, 3, 5],
+ [2, 4, 6]]
+> ca.horzcat(SX.sym("x", 2), DM.ones(2, 1))
+@1=1,
+[[x_0, @1],
+ [x_1, @1]]
+> ca.horzcat(MX.sym("x", 2, 2), MX.sym("y", 2, 0))
+x
+> (ca.horzcat(new DM[] { }).size(), ca.horzcat(ca.DM(2, 3), ca.DM(0, 0)).size())
+((1, 0), (2, 3))
+> ca.horzcat(DM.ones(2, 2), DM.ones(3, 1))
+CasADi.SwigException: ...Mismatching number of rows...
 \enddoctest
 \endlang
 //! [L_3e]
@@ -140,18 +176,52 @@ false
 
 \lang{java}
 \doctest
-jshell> ca.vertcat(List.of(SX.sym("x", 2), new SX(3)))
+jshell> ca.vcat(List.of(SX.sym("x", 2), ca.SX(3)))
 [x_0, x_1, 3]
-jshell> ca.vertcat(new DM(new double[][]{{1, 2}}), DM.eye(2))
+jshell> ca.vertcat(ca.DM(new double[][]{{1, 2}}), DM.eye(2))
 [[1, 2],
  [1, 00],
  [00, 1]]
 jshell> ca.vertcat(MX.sym("a", 2, 3), MX.sym("b", 1, 3))
 horzcat(a', b')'
-jshell> ca.vertcat(List.<DM>of()).size()
+jshell> ca.vcat(List.<DM>of()).size()
 long[2] { 0, 1 }
 jshell> ca.vertcat(MX.sym("a", 2, 2), MX.sym("b", 2, 3))
 |  Exception org.casadi.CasadiException: ...vertcat dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.vcat([ca.SX.sym("x", 2), 3])
+[x_0, x_1, 3]
+> ca.vertcat(ca.DM([[1, 2]]), ca.DM.eye(2))
+[[1, 2],
+ [1, 00],
+ [00, 1]]
+> ca.vertcat(ca.MX.sym("a", 2, 3), ca.MX.sym("b", 1, 3))
+horzcat(a', b')'
+> ca.vcat([]).size()
+[ 0, 1 ]
+> ca.vertcat(ca.MX.sym("a", 2, 2), ca.MX.sym("b", 2, 3))
+Uncaught Error: ...vertcat dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.vertcat(SX.sym("x", 2), 3)
+[x_0, x_1, 3]
+> ca.vertcat(ca.DM([[1, 2]]), DM.eye(2))
+[[1, 2],
+ [1, 00],
+ [00, 1]]
+> ca.vertcat(MX.sym("a", 2, 3), MX.sym("b", 1, 3))
+horzcat(a', b')'
+> ca.vertcat(new DM[] { }).size()
+(0, 1)
+> ca.vertcat(MX.sym("a", 2, 2), MX.sym("b", 2, 3))
+CasADi.SwigException: ...vertcat dimension mismatch...
 \enddoctest
 \endlang
 //! [L_3f]
@@ -218,7 +288,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}});
 jshell> ca.horzsplit(x, new long[]{0, 2, 5})
 [
 [[1, 2],
@@ -229,6 +299,39 @@ jshell> ca.horzsplit(x, new long[]{0, 0, 5}).get(0).size()
 long[2] { 2, 0 }
 jshell> ca.horzsplit(x, new long[]{0, 2})
 |  Exception org.casadi.CasadiException: ...must start at 0, be nondecreasing and end at 5...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]]);
+> const [a, b] = ca.horzsplit(x, [0, 2, 5]);
+> a
+[[1, 2],
+ [6, 7]]
+> b
+[[3, 4, 5],
+ [8, 9, 10]]
+> ca.horzsplit(x, [0, 0, 5])[0].size()
+[ 2, 0 ]
+> ca.horzsplit(x, [0, 2])
+Uncaught Error: ...must start at 0, be nondecreasing and end at 5...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]]);
+> ca.horzsplit(x, new long[] { 0, 2, 5 })
+[
+[[1, 2],
+ [6, 7]],
+[[3, 4, 5],
+ [8, 9, 10]]]
+> ca.horzsplit(x, new long[] { 0, 0, 5 })[0].size()
+(2, 0)
+> ca.horzsplit(x, new long[] { 0, 2 })
+CasADi.SwigException: ...must start at 0, be nondecreasing and end at 5...
 \enddoctest
 \endlang
 //! [L_3g]
@@ -299,13 +402,43 @@ MX[]
 \doctest
 jshell> ca.horzsplit(SX.sym("x", 1, 3))
 [x_0, x_1, x_2]
-jshell> ca.horzsplit(new DM(new double[][]{{1, 2, 3, 4, 5}}), 2)
+jshell> ca.horzsplit(ca.DM(new double[][]{{1, 2, 3, 4, 5}}), 2)
 [[[1, 2]], [[3, 4]], 5]
 jshell> ca.horzsplit(MX.sym("x", 2, 4), 2)
 [horzsplit(x){0}, horzsplit(x){1}]
 jshell> ca.horzsplit(Sparsity.diag(3), 2)
 [3x2,2nz, 3x1,1nz]
 jshell> ca.horzsplit(MX.sym("x", 2, 0))
+[]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.horzsplit(ca.SX.sym("x", 1, 3))
+[ x_0, x_1, x_2 ]
+> ca.horzsplit(ca.DM([[1, 2, 3, 4, 5]]), 2)
+[ [[1, 2]], [[3, 4]], 5 ]
+> ca.horzsplit(ca.MX.sym("x", 2, 4), 2)
+[ horzsplit(x){0}, horzsplit(x){1} ]
+> ca.horzsplit(ca.Sparsity.diag(3), 2)
+[ 3x2,2nz, 3x1,1nz ]
+> ca.horzsplit(ca.MX.sym("x", 2, 0))
+[]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.horzsplit(SX.sym("x", 1, 3))
+[x_0, x_1, x_2]
+> ca.horzsplit(ca.DM([[1, 2, 3, 4, 5]]), 2)
+[[[1, 2]], [[3, 4]], 5]
+> ca.horzsplit(MX.sym("x", 2, 4), 2)
+[horzsplit(x){0}, horzsplit(x){1}]
+> ca.horzsplit(Sparsity.diag(3), 2)
+[3x2,2nz, 3x1,1nz]
+> ca.horzsplit(MX.sym("x", 2, 0))
 []
 \enddoctest
 \endlang
@@ -360,12 +493,34 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.horzsplit_n(new DM(new double[][]{{1, 2, 3, 4}}), 2)
+jshell> ca.horzsplit_n(ca.DM(new double[][]{{1, 2, 3, 4}}), 2)
 [[[1, 2]], [[3, 4]]]
-jshell> ca.horzsplit_n(new DM(2, 0), 3)
+jshell> ca.horzsplit_n(ca.DM(2, 0), 3)
 [2x0, 2x0, 2x0]
-jshell> ca.horzsplit_n(new DM(new double[][]{{1, 2, 3}}), 2)
+jshell> ca.horzsplit_n(ca.DM(new double[][]{{1, 2, 3}}), 2)
 |  Exception org.casadi.CasadiException: ...must be a multiple of n...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.horzsplit_n(ca.DM([[1, 2, 3, 4]]), 2)
+[ [[1, 2]], [[3, 4]] ]
+> ca.horzsplit_n(ca.DM(2, 0), 3)
+[ 2x0, 2x0, 2x0 ]
+> ca.horzsplit_n(ca.DM([[1, 2, 3]]), 2)
+Uncaught Error: ...must be a multiple of n...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.horzsplit_n(ca.DM([[1, 2, 3, 4]]), 2)
+[[[1, 2]], [[3, 4]]]
+> ca.horzsplit_n(ca.DM(2, 0), 3)
+[2x0, 2x0, 2x0]
+> ca.horzsplit_n(ca.DM([[1, 2, 3]]), 2)
+CasADi.SwigException: ...must be a multiple of n...
 \enddoctest
 \endlang
 //! [L_277]
@@ -424,7 +579,33 @@ jshell> ca.vertsplit(x, new long[]{0, 2, 5})
 jshell> List<DM> parts = List.of(DM.ones(2, 1), DM.ones(3, 1));
 jshell> ca.vertsplit(x, ca.offset(parts))
 [[x_0, x_1], [x_2, x_3, x_4]]
-jshell> ca.vertsplit(new DM(new double[][]{{1, 2}, {3, 4}}), new long[]{0, 1, 2})
+jshell> ca.vertsplit(ca.DM(new double[][]{{1, 2}, {3, 4}}), new long[]{0, 1, 2})
+[[[1, 2]], [[3, 4]]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x", 5);
+> ca.vertsplit(x, [0, 2, 5])
+[ [x_0, x_1], [x_2, x_3, x_4] ]
+> const parts = [ca.DM.ones(2, 1), ca.DM.ones(3, 1)];
+> ca.vertsplit(x, ca.offset(parts))
+[ [x_0, x_1], [x_2, x_3, x_4] ]
+> ca.vertsplit(ca.DM([[1, 2], [3, 4]]), [0, 1, 2])
+[ [[1, 2]], [[3, 4]] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x", 5);
+> ca.vertsplit(x, new long[] { 0, 2, 5 })
+[[x_0, x_1], [x_2, x_3, x_4]]
+> var parts = new[] { DM.ones(2, 1), DM.ones(3, 1) };
+> ca.vertsplit(x, ca.offset(parts))
+[[x_0, x_1], [x_2, x_3, x_4]]
+> ca.vertsplit(ca.DM([[1, 2], [3, 4]]), new long[] { 0, 1, 2 })
 [[[1, 2]], [[3, 4]]]
 \enddoctest
 \endlang
@@ -462,12 +643,34 @@ julia> ca.offset(ca.DM[])
 
 \lang{java}
 \doctest
-jshell> ca.offset(List.of(new DM(2, 3), new DM(4, 3)))
+jshell> ca.offset(List.of(ca.DM(2, 3), ca.DM(4, 3)))
 long[3] { 0, 2, 6 }
-jshell> ca.offset(List.of(new DM(2, 3), new DM(2, 4)), false)
+jshell> ca.offset(List.of(ca.DM(2, 3), ca.DM(2, 4)), false)
 long[3] { 0, 3, 7 }
 jshell> ca.offset(List.of())
 long[1] { 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.offset([ca.DM(2, 3), ca.DM(4, 3)])
+[ 0, 2, 6 ]
+> ca.offset([ca.DM(2, 3), ca.DM(2, 4)], false)
+[ 0, 3, 7 ]
+> ca.offset([])
+[ 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.offset(new[] { ca.DM(2, 3), ca.DM(4, 3) })
+[0, 2, 6]
+> ca.offset(new[] { ca.DM(2, 3), ca.DM(2, 4) }, false)
+[0, 3, 7]
+> ca.offset(new DM[] { })
+[0]
 \enddoctest
 \endlang
 //! [L_3j]
@@ -540,11 +743,41 @@ jshell> ca.vertsplit(SX.sym("a", 4))
 [a_0, a_1, a_2, a_3]
 jshell> ca.vertsplit(SX.sym("a", 4), 2)
 [[a_0, a_1], [a_2, a_3]]
-jshell> ca.vertsplit(new DM(new double[]{0, 1, 2, 3, 4}), 2)
+jshell> ca.vertsplit(ca.DM(List.of(0, 1, 2, 3, 4)), 2)
 [[0, 1], [2, 3], 4]
 jshell> ca.vertsplit(MX.sym("x", 4), 2)
 [vertsplit(x){0}, vertsplit(x){1}]
 jshell> ca.vertsplit(MX.sym("x", 0, 2))
+[]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.vertsplit(ca.SX.sym("a", 4))
+[ a_0, a_1, a_2, a_3 ]
+> ca.vertsplit(ca.SX.sym("a", 4), 2)
+[ [a_0, a_1], [a_2, a_3] ]
+> ca.vertsplit(ca.DM([0, 1, 2, 3, 4]), 2)
+[ [0, 1], [2, 3], 4 ]
+> ca.vertsplit(ca.MX.sym("x", 4), 2)
+[ vertsplit(x){0}, vertsplit(x){1} ]
+> ca.vertsplit(ca.MX.sym("x", 0, 2))
+[]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.vertsplit(SX.sym("a", 4))
+[a_0, a_1, a_2, a_3]
+> ca.vertsplit(SX.sym("a", 4), 2)
+[[a_0, a_1], [a_2, a_3]]
+> ca.vertsplit(ca.DM([0, 1, 2, 3, 4]), 2)
+[[0, 1], [2, 3], 4]
+> ca.vertsplit(MX.sym("x", 4), 2)
+[vertsplit(x){0}, vertsplit(x){1}]
+> ca.vertsplit(MX.sym("x", 0, 2))
 []
 \enddoctest
 \endlang
@@ -589,10 +822,28 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.vertsplit_n(new DM(new double[]{1, 2, 3, 4}), 2)
+jshell> ca.vertsplit_n(ca.DM(List.of(1, 2, 3, 4)), 2)
 [[1, 2], [3, 4]]
-jshell> ca.vertsplit_n(new DM(new double[]{1, 2, 3}), 2)
+jshell> ca.vertsplit_n(ca.DM(List.of(1, 2, 3)), 2)
 |  Exception org.casadi.CasadiException: ...must be a multiple of n...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.vertsplit_n(ca.DM([1, 2, 3, 4]), 2)
+[ [1, 2], [3, 4] ]
+> ca.vertsplit_n(ca.DM([1, 2, 3]), 2)
+Uncaught Error: ...must be a multiple of n...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.vertsplit_n(ca.DM([1, 2, 3, 4]), 2)
+[[1, 2], [3, 4]]
+> ca.vertsplit_n(ca.DM([1, 2, 3]), 2)
+CasADi.SwigException: ...must be a multiple of n...
 \enddoctest
 \endlang
 //! [L_278]
@@ -643,12 +894,36 @@ horzcat(horzcat(a, b)', horzcat(c, d)')'
 
 \lang{java}
 \doctest
-jshell> ca.blockcat(List.of(List.of(new DM(1), new DM(new double[][]{{2, 3}})), List.of(new DM(new double[]{4, 5}), DM.eye(2))))
+jshell> ca.blockcat(List.of(List.of(ca.DM(1), ca.DM(new double[][]{{2, 3}})), List.of(ca.DM(List.of(4, 5)), DM.eye(2))))
 [[1, 2, 3],
  [4, 1, 00],
  [5, 00, 1]]
 jshell> MX a = MX.sym("a", 2, 2), b = MX.sym("b", 2, 1), c = MX.sym("c", 1, 2), d = MX.sym("d");
 jshell> ca.blockcat(List.of(List.of(a, b), List.of(c, d)))
+horzcat(horzcat(a, b)', horzcat(c, d)')'
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.evalf(ca.blockcat([[ca.DM(1), ca.DM([[2, 3]])], [ca.DM([4, 5]), ca.DM.eye(2)]]))
+[[1, 2, 3],
+ [4, 1, 00],
+ [5, 00, 1]]
+> const a = ca.MX.sym("a", 2, 2), b = ca.MX.sym("b", 2, 1), c = ca.MX.sym("c", 1, 2), d = ca.MX.sym("d");
+> ca.blockcat([[a, b], [c, d]])
+horzcat(horzcat(a, b)', horzcat(c, d)')'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.blockcat(new[] { new[] { ca.DM(1), ca.DM([[2, 3]]) }, new[] { ca.DM([4, 5]), DM.eye(2) } })
+[[1, 2, 3],
+ [4, 1, 00],
+ [5, 00, 1]]
+> MX a = MX.sym("a", 2, 2), b = MX.sym("b", 2, 1), c = MX.sym("c", 1, 2), d = MX.sym("d");
+> ca.blockcat(new[] { new[] { a, b }, new[] { c, d } })
 horzcat(horzcat(a, b)', horzcat(c, d)')'
 \enddoctest
 \endlang
@@ -684,6 +959,22 @@ DM(
 \lang{java}
 \doctest
 jshell> ca.blockcat(1, 2, 3, 4)
+[[1, 2],
+ [3, 4]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.evalf(ca.blockcat(1, 2, 3, 4))
+[[1, 2],
+ [3, 4]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.blockcat(1, 2, 3, 4)
 [[1, 2],
  [3, 4]]
 \enddoctest
@@ -729,8 +1020,32 @@ julia> ca.blocksplit(x, [0, 1, 3], [0, 2, 3])
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
 jshell> ca.blocksplit(x, new long[]{0, 1, 3}, new long[]{0, 2, 3})
+[[[[1, 2]], 3], [
+[[4, 5],
+ [7, 8]], [6, 9]]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+> const [[a, b], [c, d]] = ca.vertsplit(x, [0, 1, 3]).map(r => ca.horzsplit(r, [0, 2, 3]));
+> [a, b]
+[ [[1, 2]], 3 ]
+> c
+[[4, 5],
+ [7, 8]]
+> d
+[6, 9]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+> ca.blocksplit(x, new long[] { 0, 1, 3 }, new long[] { 0, 2, 3 })
 [[[[1, 2]], 3], [
 [[4, 5],
  [7, 8]], [6, 9]]]
@@ -789,12 +1104,43 @@ DM(
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
 jshell> ca.blocksplit(x, 2, 2)
 [[
 [[1, 2],
  [4, 5]], [3, 6]], [[[7, 8]], 9]]
 jshell> ca.blockcat(ca.blocksplit(x, 2, 2))
+[[1, 2, 3],
+ [4, 5, 6],
+ [7, 8, 9]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+> const B = ca.vertsplit(x, 2).map(r => ca.horzsplit(r, 2));
+> const [[a, b], [c, d]] = B;
+> a
+[[1, 2],
+ [4, 5]]
+> [b, c, d]
+[ [3, 6], [[7, 8]], 9 ]
+> ca.evalf(ca.blockcat(B))
+[[1, 2, 3],
+ [4, 5, 6],
+ [7, 8, 9]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+> ca.blocksplit(x, 2, 2)
+[[
+[[1, 2],
+ [4, 5]], [3, 6]], [[[7, 8]], 9]]
+> ca.blockcat(ca.blocksplit(x, 2, 2))
 [[1, 2, 3],
  [4, 5, 6],
  [7, 8, 9]]
@@ -853,7 +1199,7 @@ MX(diagcat(x, y))
 
 \lang{java}
 \doctest
-jshell> ca.diagcat(DM.ones(1, 2), new DM(3))
+jshell> ca.diagcat(DM.ones(1, 2), ca.DM(3))
 [[1, 1, 00],
  [00, 00, 3]]
 jshell> ca.diagcat(SX.sym("x"), SX.sym("y", 2))
@@ -862,8 +1208,40 @@ jshell> ca.diagcat(SX.sym("x"), SX.sym("y", 2))
  [00, y_1]]
 jshell> ca.diagcat(MX.sym("x"), MX.sym("y", 2, 2))
 diagcat(x, y)
-jshell> ca.diagcat(List.<DM>of()).size()
+jshell> ca.dcat(List.<DM>of()).size()
 long[2] { 0, 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.diagcat(ca.DM.ones(1, 2), ca.DM(3))
+[[1, 1, 00],
+ [00, 00, 3]]
+> ca.diagcat(ca.SX.sym("x"), ca.SX.sym("y", 2))
+[[x, 00],
+ [00, y_0],
+ [00, y_1]]
+> ca.diagcat(ca.MX.sym("x"), ca.MX.sym("y", 2, 2))
+diagcat(x, y)
+> ca.diagcat().size()
+[ 0, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.diagcat(DM.ones(1, 2), 3)
+[[1, 1, 00],
+ [00, 00, 3]]
+> ca.diagcat(SX.sym("x"), SX.sym("y", 2))
+[[x, 00],
+ [00, y_0],
+ [00, y_1]]
+> ca.diagcat(MX.sym("x"), MX.sym("y", 2, 2))
+diagcat(x, y)
+> ca.diagcat(new DM[] { }).size()
+(0, 0)
 \enddoctest
 \endlang
 //! [L_3p]
@@ -898,8 +1276,24 @@ julia> ca.diagsplit(x, [0, 1, 2], [0, 2, 3])
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 0}, {0, 0, 6}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 0}, {0, 0, 6}});
 jshell> ca.diagsplit(x, new long[]{0, 1, 2}, new long[]{0, 2, 3})
+[[[1, 2]], 6]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 0], [0, 0, 6]]);
+> ca.diagsplit(x, [0, 1, 2], [0, 2, 3])
+[ [[1, 2]], 6 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 0], [0, 0, 6]]);
+> ca.diagsplit(x, new long[] { 0, 1, 2 }, new long[] { 0, 2, 3 })
 [[[1, 2]], 6]
 \enddoctest
 \endlang
@@ -953,13 +1347,39 @@ true
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 0}, {3, 4, 0}, {0, 0, 5}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 0}, {3, 4, 0}, {0, 0, 5}});
 jshell> ca.diagsplit(x, new long[]{0, 2, 3})
 [
 [[1, 2],
  [3, 4]], 5]
 jshell> ca.diagsplit(DM.ones(2, 3), new long[]{0, 2})
 |  Exception org.casadi.CasadiException: ...must be square...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 0], [3, 4, 0], [0, 0, 5]]);
+> const [a, b] = ca.diagsplit(x, [0, 2, 3]);
+> a
+[[1, 2],
+ [3, 4]]
+> b
+5
+> ca.diagsplit(ca.DM.ones(2, 3), [0, 2])
+Uncaught Error: ...must be square...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 0], [3, 4, 0], [0, 0, 5]]);
+> ca.diagsplit(x, new long[] { 0, 2, 3 })
+[
+[[1, 2],
+ [3, 4]], 5]
+> ca.diagsplit(DM.ones(2, 3), new long[] { 0, 2 })
+CasADi.SwigException: ...must be square...
 \enddoctest
 \endlang
 //! [L_3r]
@@ -1032,7 +1452,7 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.diagsplit(new DM(new double[][]{{1, 0}, {0, 4}}))
+jshell> ca.diagsplit(ca.DM(new double[][]{{1, 0}, {0, 4}}))
 [1, 4]
 jshell> ca.diagsplit(ca.diagcat(SX.sym("a", 2, 2), SX.sym("b", 2, 2)), 2)
 [
@@ -1044,6 +1464,41 @@ jshell> ca.diagsplit(MX.sym("x", Sparsity.diag(4)), 2)
 [diagsplit(x){0}, diagsplit(x){1}]
 jshell> ca.diagsplit(MX.sym("x", 4, 4), 2)
 |  Exception org.casadi.CasadiException: ...nonzeros outside the diagonal blocks...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.diagsplit(ca.DM([[1, 0], [0, 4]]))
+[ 1, 4 ]
+> const [a, b] = ca.diagsplit(ca.diagcat(ca.SX.sym("a", 2, 2), ca.SX.sym("b", 2, 2)), 2);
+> a
+[[a_0, a_2],
+ [a_1, a_3]]
+> b
+[[b_0, b_2],
+ [b_1, b_3]]
+> ca.diagsplit(ca.MX.sym("x", ca.Sparsity.diag(4)), 2)
+[ diagsplit(x){0}, diagsplit(x){1} ]
+> ca.diagsplit(ca.MX.sym("x", 4, 4), 2)
+Uncaught Error: ...nonzeros outside the diagonal blocks...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.diagsplit(ca.DM([[1, 0], [0, 4]]))
+[1, 4]
+> ca.diagsplit(ca.diagcat(SX.sym("a", 2, 2), SX.sym("b", 2, 2)), 2)
+[
+[[a_0, a_2],
+ [a_1, a_3]],
+[[b_0, b_2],
+ [b_1, b_3]]]
+> ca.diagsplit(MX.sym("x", Sparsity.diag(4)), 2)
+[diagsplit(x){0}, diagsplit(x){1}]
+> ca.diagsplit(MX.sym("x", 4, 4), 2)
+CasADi.SwigException: ...nonzeros outside the diagonal blocks...
 \enddoctest
 \endlang
 //! [L_3s]
@@ -1075,7 +1530,21 @@ julia> ca.diagsplit(ca.DM([1 2 0 0; 0 0 7 8]), 1, 2)
 
 \lang{java}
 \doctest
-jshell> ca.diagsplit(new DM(new double[][]{{1, 2, 0, 0}, {0, 0, 7, 8}}), 1, 2)
+jshell> ca.diagsplit(ca.DM(new double[][]{{1, 2, 0, 0}, {0, 0, 7, 8}}), 1, 2)
+[[[1, 2]], [[7, 8]]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.diagsplit(ca.DM([[1, 2, 0, 0], [0, 0, 7, 8]]), 1, 2)
+[ [[1, 2]], [[7, 8]] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.diagsplit(ca.DM([[1, 2, 0, 0], [0, 0, 7, 8]]), 1, 2)
 [[[1, 2]], [[7, 8]]]
 \enddoctest
 \endlang
@@ -1113,12 +1582,34 @@ DM([1, 3, 2, 4, 5])
 
 \lang{java}
 \doctest
-jshell> ca.veccat(new DM(new double[][]{{1, 2}, {3, 4}}), new DM(5))
+jshell> ca.veccat(ca.DM(new double[][]{{1, 2}, {3, 4}}), ca.DM(5))
 [1, 3, 2, 4, 5]
 jshell> ca.veccat(MX.sym("x", 2, 2), MX.sym("y", 1, 3))
 vertcat(vec(x), y')
-jshell> ca.veccat(List.<DM>of()).size()
+jshell> ca.vvcat(List.<DM>of()).size()
 long[2] { 0, 1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.vvcat([ca.DM([[1, 2], [3, 4]]), 5])
+[1, 3, 2, 4, 5]
+> ca.vvcat([ca.MX.sym("x", 2, 2), ca.MX.sym("y", 1, 3)])
+vertcat(vec(x), y')
+> ca.vvcat([]).size()
+[ 0, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.veccat(ca.DM([[1, 2], [3, 4]]), 5)
+[1, 3, 2, 4, 5]
+> ca.veccat(MX.sym("x", 2, 2), MX.sym("y", 1, 3))
+vertcat(vec(x), y')
+> ca.veccat(new DM[] { }).size()
+(0, 1)
 \enddoctest
 \endlang
 //! [L_3u]
@@ -1188,7 +1679,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
 jshell> ca.mtimes(A, A)
 [[7, 10],
  [15, 22]]
@@ -1201,6 +1692,42 @@ jshell> ca.mtimes(MX.sym("x", 2, 3), MX.sym("y", 3, 1))
 mac(x,y,zeros(2x1))
 jshell> ca.mtimes(A, DM.ones(3, 1))
 |  Exception org.casadi.CasadiException: ...incompatible dimensions...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.mtimes(A, A)
+[[7, 10],
+ [15, 22]]
+> ca.mtimes(A, 2)
+[[2, 4],
+ [6, 8]]
+> ca.mtimes(ca.Sparsity.diag(2), ca.Sparsity.dense(2, 1))
+2x1
+> ca.mtimes(ca.MX.sym("x", 2, 3), ca.MX.sym("y", 3, 1))
+mac(x,y,zeros(2x1))
+> ca.mtimes(A, ca.DM.ones(3, 1))
+Uncaught Error: ...incompatible dimensions...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.mtimes(A, A)
+[[7, 10],
+ [15, 22]]
+> ca.mtimes(A, 2)
+[[2, 4],
+ [6, 8]]
+> ca.mtimes(Sparsity.diag(2), Sparsity.dense(2, 1))
+2x1
+> ca.mtimes(MX.sym("x", 2, 3), MX.sym("y", 3, 1))
+mac(x,y,zeros(2x1))
+> ca.mtimes(A, DM.ones(3, 1))
+CasADi.SwigException: ...incompatible dimensions...
 \enddoctest
 \endlang
 //! [L_3v]
@@ -1232,10 +1759,28 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.mtimes(List.of(new DM(new double[][]{{1, 2}}), new DM(new double[][]{{1, 0}, {0, 2}}), new DM(new double[]{1, 1})))
+jshell> ca.mtimes(List.of(ca.DM(new double[][]{{1, 2}}), ca.DM(new double[][]{{1, 0}, {0, 2}}), ca.DM(List.of(1, 1))))
 5
 jshell> ca.mtimes(List.<DM>of())
 |  Exception org.casadi.CasadiException: ...must not be empty...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.mtimes([ca.DM([[1, 2]]), ca.DM([[1, 0], [0, 2]]), ca.DM([1, 1])])
+5
+> ca.mtimes([])
+Uncaught Error: ...must not be empty...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.mtimes(new[] { ca.DM([[1, 2]]), ca.DM([[1, 0], [0, 2]]), ca.DM([1, 1]) })
+5
+> ca.mtimes(new DM[] { })
+CasADi.SwigException: ...must not be empty...
 \enddoctest
 \endlang
 //! [L_3w]
@@ -1290,7 +1835,7 @@ MX(mac(x,y,z))
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
 jshell> ca.mac(A, A, DM.eye(2))
 [[8, 00],
  [00, 23]]
@@ -1298,6 +1843,34 @@ jshell> ca.mac(A, A, DM.ones(2, 2))
 [[8, 11],
  [16, 23]]
 jshell> ca.mac(MX.sym("x", 2, 3), MX.sym("y", 3, 2), MX.sym("z", Sparsity.diag(2)))
+mac(x,y,z)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.mac(A, A, ca.DM.eye(2))
+[[8, 00],
+ [00, 23]]
+> ca.mac(A, A, ca.DM.ones(2, 2))
+[[8, 11],
+ [16, 23]]
+> ca.mac(ca.MX.sym("x", 2, 3), ca.MX.sym("y", 3, 2), ca.MX.sym("z", ca.Sparsity.diag(2)))
+mac(x,y,z)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.mac(A, A, DM.eye(2))
+[[8, 00],
+ [00, 23]]
+> ca.mac(A, A, DM.ones(2, 2))
+[[8, 11],
+ [16, 23]]
+> ca.mac(MX.sym("x", 2, 3), MX.sym("y", 3, 2), MX.sym("z", Sparsity.diag(2)))
 mac(x,y,z)
 \enddoctest
 \endlang
@@ -1339,11 +1912,33 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.transpose(new DM(new double[][]{{1, 2, 3}}))
+jshell> ca.transpose(ca.DM(new double[][]{{1, 2, 3}}))
 [1, 2, 3]
 jshell> ca.transpose(MX.sym("x", 2, 3))
 x'
 jshell> ca.transpose(Sparsity.lower(2)).is_equal(Sparsity.upper(2))
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.transpose(ca.DM([[1, 2, 3]]))
+[1, 2, 3]
+> ca.transpose(ca.MX.sym("x", 2, 3))
+x'
+> ca.transpose(ca.Sparsity.lower(2)).is_equal(ca.Sparsity.upper(2))
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.transpose(ca.DM([[1, 2, 3]]))
+[1, 2, 3]
+> ca.transpose(MX.sym("x", 2, 3))
+x'
+> ca.transpose(Sparsity.lower(2)).is_equal(Sparsity.upper(2))
 true
 \enddoctest
 \endlang
@@ -1385,11 +1980,33 @@ MX(x')
 
 \lang{java}
 \doctest
-jshell> ca.vec(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.vec(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 [1, 3, 2, 4]
 jshell> ca.vec(DM.eye(2))
 [1, 00, 00, 1]
 jshell> ca.vec(MX.sym("x", 1, 3))
+x'
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.vec(ca.DM([[1, 2], [3, 4]]))
+[1, 3, 2, 4]
+> ca.vec(ca.DM.eye(2))
+[1, 00, 00, 1]
+> ca.vec(ca.MX.sym("x", 1, 3))
+x'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.vec(ca.DM([[1, 2], [3, 4]]))
+[1, 3, 2, 4]
+> ca.vec(DM.eye(2))
+[1, 00, 00, 1]
+> ca.vec(MX.sym("x", 1, 3))
 x'
 \enddoctest
 \endlang
@@ -1460,7 +2077,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
 jshell> ca.reshape(x, 3, 2)
 [[1, 5],
  [4, 3],
@@ -1473,6 +2090,42 @@ jshell> ca.reshape(MX.sym("x", 2, 3), 3, 2)
 reshape(x)
 jshell> ca.reshape(x, 4, 2)
 |  Exception org.casadi.CasadiException: ...number of elements must remain the same...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> ca.reshape(x, 3, 2)
+[[1, 5],
+ [4, 3],
+ [2, 6]]
+> ca.reshape(x, -1, 1)
+[1, 4, 2, 5, 3, 6]
+> ca.reshape(ca.DM.eye(2), 1, 4)
+[[1, 00, 00, 1]]
+> ca.reshape(ca.MX.sym("x", 2, 3), 3, 2)
+reshape(x)
+> ca.reshape(x, 4, 2)
+Uncaught Error: ...number of elements must remain the same...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> ca.reshape(x, 3, 2)
+[[1, 5],
+ [4, 3],
+ [2, 6]]
+> ca.reshape(x, -1, 1)
+[1, 4, 2, 5, 3, 6]
+> ca.reshape(DM.eye(2), 1, 4)
+[[1, 00, 00, 1]]
+> ca.reshape(MX.sym("x", 2, 3), 3, 2)
+reshape(x)
+> ca.reshape(x, 4, 2)
+CasADi.SwigException: ...number of elements must remain the same...
 \enddoctest
 \endlang
 //! [L_40]
@@ -1506,7 +2159,23 @@ DM(
 
 \lang{java}
 \doctest
-jshell> ca.reshape(new DM(new double[]{1, 2, 3, 4}), new long[]{2, 2})
+jshell> ca.reshape(ca.DM(List.of(1, 2, 3, 4)), new long[]{2, 2})
+[[1, 3],
+ [2, 4]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.reshape(ca.DM([1, 2, 3, 4]), [2, 2])
+[[1, 3],
+ [2, 4]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.reshape(ca.DM([1, 2, 3, 4]), (2, 2))
 [[1, 3],
  [2, 4]]
 \enddoctest
@@ -1554,6 +2223,24 @@ jshell> ca.reshape(SX.sym("x", 2, 2), Sparsity.dense(4, 1))
 [x_0, x_1, x_2, x_3]
 jshell> ca.reshape(MX.sym("x", Sparsity.diag(2)), Sparsity.dense(4, 1))
 |  Exception org.casadi.CasadiException: ...Reshape mismatch...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.reshape(ca.SX.sym("x", 2, 2), ca.Sparsity.dense(4, 1))
+[x_0, x_1, x_2, x_3]
+> ca.reshape(ca.MX.sym("x", ca.Sparsity.diag(2)), ca.Sparsity.dense(4, 1))
+Uncaught Error: ...Reshape mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.reshape(SX.sym("x", 2, 2), Sparsity.dense(4, 1))
+[x_0, x_1, x_2, x_3]
+> ca.reshape(MX.sym("x", Sparsity.diag(2)), Sparsity.dense(4, 1))
+CasADi.SwigException: ...Reshape mismatch...
 \enddoctest
 \endlang
 //! [L_42]
@@ -1607,7 +2294,7 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.sparsity_cast(new DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.dense(1, 4))
+jshell> ca.sparsity_cast(ca.DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.dense(1, 4))
 [[1, 3, 2, 4]]
 jshell> ca.sparsity_cast(DM.eye(3), Sparsity.dense(3, 1))
 [1, 1, 1]
@@ -1615,6 +2302,32 @@ jshell> ca.sparsity_cast(MX.sym("x", Sparsity.diag(3)), Sparsity.dense(3, 1))
 nonzeros(x)
 jshell> ca.sparsity_cast(MX.sym("x", 2, 2), Sparsity.dense(3, 1))
 |  Exception org.casadi.CasadiException: ...Mismatching nonzero count...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.sparsity_cast(ca.DM([[1, 2], [3, 4]]), ca.Sparsity.dense(1, 4))
+[[1, 3, 2, 4]]
+> ca.sparsity_cast(ca.DM.eye(3), ca.Sparsity.dense(3, 1))
+[1, 1, 1]
+> ca.sparsity_cast(ca.MX.sym("x", ca.Sparsity.diag(3)), ca.Sparsity.dense(3, 1))
+nonzeros(x)
+> ca.sparsity_cast(ca.MX.sym("x", 2, 2), ca.Sparsity.dense(3, 1))
+Uncaught Error: ...Mismatching nonzero count...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.sparsity_cast(ca.DM([[1, 2], [3, 4]]), Sparsity.dense(1, 4))
+[[1, 3, 2, 4]]
+> ca.sparsity_cast(DM.eye(3), Sparsity.dense(3, 1))
+[1, 1, 1]
+> ca.sparsity_cast(MX.sym("x", Sparsity.diag(3)), Sparsity.dense(3, 1))
+nonzeros(x)
+> ca.sparsity_cast(MX.sym("x", 2, 2), Sparsity.dense(3, 1))
+CasADi.SwigException: ...Mismatching nonzero count...
 \enddoctest
 \endlang
 //! [L_24z]
@@ -1665,9 +2378,35 @@ jshell> ca.sprank(Sparsity.diag(3))
 3
 jshell> ca.sprank(Sparsity.triplet(3, 3, new long[]{0, 1, 2}, new long[]{0, 0, 0}))
 1
-jshell> ca.sprank(new DM(new double[][]{{1, 2}, {2, 4}}))
+jshell> ca.sprank(ca.DM(new double[][]{{1, 2}, {2, 4}}))
 2
-jshell> ca.sprank(new DM(2, 3))
+jshell> ca.sprank(ca.DM(2, 3))
+0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.sprank(ca.Sparsity.diag(3))
+3
+> ca.sprank(ca.Sparsity.triplet(3, 3, [0, 1, 2], [0, 0, 0]))
+1
+> ca.sprank(ca.DM([[1, 2], [2, 4]]))
+2
+> ca.sprank(ca.DM(2, 3))
+0
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.sprank(Sparsity.diag(3))
+3
+> ca.sprank(Sparsity.triplet(3, 3, new long[] { 0, 1, 2 }, new long[] { 0, 0, 0 }))
+1
+> ca.sprank(ca.DM([[1, 2], [2, 4]]))
+2
+> ca.sprank(ca.DM(2, 3))
 0
 \enddoctest
 \endlang
@@ -1723,6 +2462,28 @@ jshell> ca.norm_0_mul(DM.ones(2, 3), DM.ones(2, 3))
 |  Exception org.casadi.CasadiException: ...Dimension error...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.norm_0_mul(ca.DM.eye(3), ca.DM.ones(3, 2))
+6
+> ca.norm_0_mul(ca.Sparsity.diag(3), ca.Sparsity.diag(3))
+3
+> ca.norm_0_mul(ca.DM.ones(2, 3), ca.DM.ones(2, 3))
+Uncaught Error: ...Dimension error...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.norm_0_mul(DM.eye(3), DM.ones(3, 2))
+6
+> ca.norm_0_mul(Sparsity.diag(3), Sparsity.diag(3))
+3
+> ca.norm_0_mul(DM.ones(2, 3), DM.ones(2, 3))
+CasADi.SwigException: ...Dimension error...
+\enddoctest
+\endlang
 //! [L_44]
 
 //! [L_45]
@@ -1774,7 +2535,7 @@ MX(project(x))
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
 jshell> ca.triu(x)
 [[1, 2, 3],
  [00, 5, 6]]
@@ -1782,6 +2543,34 @@ jshell> ca.triu(x, false)
 [[00, 2, 3],
  [00, 00, 6]]
 jshell> ca.triu(MX.sym("x", 2, 2))
+project(x)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> ca.triu(x)
+[[1, 2, 3],
+ [00, 5, 6]]
+> ca.triu(x, false)
+[[00, 2, 3],
+ [00, 00, 6]]
+> ca.triu(ca.MX.sym("x", 2, 2))
+project(x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> ca.triu(x)
+[[1, 2, 3],
+ [00, 5, 6]]
+> ca.triu(x, false)
+[[00, 2, 3],
+ [00, 00, 6]]
+> ca.triu(MX.sym("x", 2, 2))
 project(x)
 \enddoctest
 \endlang
@@ -1830,11 +2619,35 @@ DM(
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
+jshell> DM x = ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
 jshell> ca.tril(x)
 [[1, 00, 00],
  [4, 5, 00]]
 jshell> ca.tril(x, false)
+[[00, 00, 00],
+ [4, 00, 00]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> ca.tril(x)
+[[1, 00, 00],
+ [4, 5, 00]]
+> ca.tril(x, false)
+[[00, 00, 00],
+ [4, 00, 00]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> ca.tril(x)
+[[1, 00, 00],
+ [4, 5, 00]]
+> ca.tril(x, false)
 [[00, 00, 00],
  [4, 00, 00]]
 \enddoctest
@@ -1893,16 +2706,46 @@ julia> size(kron(ca.MX.sym("a", 2, 2), ca.MX.sym("b", 1, 2)))
 
 \lang{java}
 \doctest
-jshell> ca.kron(new DM(new double[][]{{1, 2}}), new DM(new double[][]{{1}, {10}}))
+jshell> ca.kron(ca.DM(new double[][]{{1, 2}}), ca.DM(new double[][]{{1}, {10}}))
 [[1, 2],
  [10, 20]]
-jshell> ca.kron(DM.eye(2), new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.kron(DM.eye(2), ca.DM(new double[][]{{1, 2}, {3, 4}}))
 [[1, 2, 00, 00],
  [3, 4, 00, 00],
  [00, 00, 1, 2],
  [00, 00, 3, 4]]
 jshell> ca.kron(MX.sym("a", 2, 2), MX.sym("b", 1, 2)).size()
 long[2] { 2, 4 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.kron(ca.DM([[1, 2]]), ca.DM([[1], [10]]))
+[[1, 2],
+ [10, 20]]
+> ca.kron(ca.DM.eye(2), ca.DM([[1, 2], [3, 4]]))
+[[1, 2, 00, 00],
+ [3, 4, 00, 00],
+ [00, 00, 1, 2],
+ [00, 00, 3, 4]]
+> ca.kron(ca.MX.sym("a", 2, 2), ca.MX.sym("b", 1, 2)).size()
+[ 2, 4 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.kron(ca.DM([[1, 2]]), ca.DM([[1], [10]]))
+[[1, 2],
+ [10, 20]]
+> ca.kron(DM.eye(2), ca.DM([[1, 2], [3, 4]]))
+[[1, 2, 00, 00],
+ [3, 4, 00, 00],
+ [00, 00, 1, 2],
+ [00, 00, 3, 4]]
+> ca.kron(MX.sym("a", 2, 2), MX.sym("b", 1, 2)).size()
+(2, 4)
 \enddoctest
 \endlang
 //! [L_47]
@@ -1965,7 +2808,7 @@ julia> size(repeat(ca.DM.ones(2, 3), 0, 2))
 
 \lang{java}
 \doctest
-jshell> ca.repmat(new DM(new double[][]{{1, 2}}), 2, 2)
+jshell> ca.repmat(ca.DM(new double[][]{{1, 2}}), 2, 2)
 [[1, 2, 1, 2],
  [1, 2, 1, 2]]
 jshell> ca.repmat(DM.eye(2), 1, 2)
@@ -1977,6 +2820,40 @@ jshell> ca.repmat(MX.sym("x", 2), 3, 1)
 vertcat(x, x, x)
 jshell> ca.repmat(DM.ones(2, 3), 0, 2).size()
 long[2] { 0, 6 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.repmat(ca.DM([[1, 2]]), 2, 2)
+[[1, 2, 1, 2],
+ [1, 2, 1, 2]]
+> ca.repmat(ca.DM.eye(2), 1, 2)
+[[1, 00, 1, 00],
+ [00, 1, 00, 1]]
+> ca.repmat(ca.MX.sym("x", 2), 1, 3)
+repmat(x, 3)
+> ca.repmat(ca.MX.sym("x", 2), 3, 1)
+vertcat(x, x, x)
+> ca.repmat(ca.DM.ones(2, 3), 0, 2).size()
+[ 0, 6 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.repmat(ca.DM([[1, 2]]), 2, 2)
+[[1, 2, 1, 2],
+ [1, 2, 1, 2]]
+> ca.repmat(DM.eye(2), 1, 2)
+[[1, 00, 1, 00],
+ [00, 1, 00, 1]]
+> ca.repmat(MX.sym("x", 2), 1, 3)
+repmat(x, 3)
+> ca.repmat(MX.sym("x", 2), 3, 1)
+vertcat(x, x, x)
+> ca.repmat(DM.ones(2, 3), 0, 2).size()
+(0, 6)
 \enddoctest
 \endlang
 //! [L_48]
@@ -2005,7 +2882,21 @@ DM([[7, 7, 7]])
 
 \lang{java}
 \doctest
-jshell> ca.repmat(new DM(7), new long[]{1, 3})
+jshell> ca.repmat(ca.DM(7), new long[]{1, 3})
+[[7, 7, 7]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.repmat(ca.DM(7), [1, 3])
+[[7, 7, 7]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.repmat(ca.DM(7), (1, 3))
 [[7, 7, 7]]
 \enddoctest
 \endlang
@@ -2055,13 +2946,39 @@ DM([[00, 00, 00]])
 
 \lang{java}
 \doctest
-jshell> ca.sum1(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
+jshell> ca.sum1(ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
 [[5, 7, 9]]
 jshell> ca.sum1(SX.sym("x", 2, 2))
 [[(x_0+x_1), (x_2+x_3)]]
 jshell> ca.sum1(MX.sym("x", 2, 3))
 mac(ones(1x2),x,zeros(1x3))
-jshell> ca.sum1(new DM(0, 3))
+jshell> ca.sum1(ca.DM(0, 3))
+[[00, 00, 00]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.sum1(ca.DM([[1, 2, 3], [4, 5, 6]]))
+[[5, 7, 9]]
+> ca.sum1(ca.SX.sym("x", 2, 2))
+[[(x_0+x_1), (x_2+x_3)]]
+> ca.sum1(ca.MX.sym("x", 2, 3))
+mac(ones(1x2),x,zeros(1x3))
+> ca.sum1(ca.DM(0, 3))
+[[00, 00, 00]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.sum1(ca.DM([[1, 2, 3], [4, 5, 6]]))
+[[5, 7, 9]]
+> ca.sum1(SX.sym("x", 2, 2))
+[[(x_0+x_1), (x_2+x_3)]]
+> ca.sum1(MX.sym("x", 2, 3))
+mac(ones(1x2),x,zeros(1x3))
+> ca.sum1(ca.DM(0, 3))
 [[00, 00, 00]]
 \enddoctest
 \endlang
@@ -2105,11 +3022,33 @@ DM([00, 00, 00])
 
 \lang{java}
 \doctest
-jshell> ca.sum2(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
+jshell> ca.sum2(ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
 [6, 15]
 jshell> ca.sum2(SX.sym("x", 2, 2))
 [(x_0+x_2), (x_1+x_3)]
-jshell> ca.sum2(new DM(3, 3))
+jshell> ca.sum2(ca.DM(3, 3))
+[00, 00, 00]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.sum2(ca.DM([[1, 2, 3], [4, 5, 6]]))
+[6, 15]
+> ca.sum2(ca.SX.sym("x", 2, 2))
+[(x_0+x_2), (x_1+x_3)]
+> ca.sum2(ca.DM(3, 3))
+[00, 00, 00]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.sum2(ca.DM([[1, 2, 3], [4, 5, 6]]))
+[6, 15]
+> ca.sum2(SX.sym("x", 2, 2))
+[(x_0+x_2), (x_1+x_3)]
+> ca.sum2(ca.DM(3, 3))
 [00, 00, 00]
 \enddoctest
 \endlang
@@ -2161,13 +3100,43 @@ DM(00)
 ca.sum also accepts an axis argument: ca.sum(x, 0) is ca.sum1(x) and ca.sum(x, 1) is ca.sum2(x).
 
 \doctest
-jshell> ca.sum(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
+jshell> ca.sum(ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
 21
-jshell> ca.sum(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}), 0)
+jshell> ca.sum(ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}}), 0)
 [[5, 7, 9]]
 jshell> ca.sum(SX.sym("x", 3))
 ((x_0+x_1)+x_2)
-jshell> ca.sum(new DM(3, 0))
+jshell> ca.sum(ca.DM(3, 0))
+00
+\enddoctest
+\endlang
+
+\lang{javascript}
+ca.sum also accepts an axis argument: ca.sum(x, 0) is ca.sum1(x) and ca.sum(x, 1) is ca.sum2(x).
+
+\doctest
+> ca.sum(ca.DM([[1, 2, 3], [4, 5, 6]]))
+21
+> ca.sum(ca.DM([[1, 2, 3], [4, 5, 6]]), 0)
+[[5, 7, 9]]
+> ca.sum(ca.SX.sym("x", 3))
+((x_0+x_1)+x_2)
+> ca.sum(ca.DM(3, 0))
+00
+\enddoctest
+\endlang
+
+\lang{csharp}
+ca.sum also accepts an axis argument: ca.sum(x, 0) is ca.sum1(x) and ca.sum(x, 1) is ca.sum2(x).
+
+\doctest
+> ca.sum(ca.DM([[1, 2, 3], [4, 5, 6]]))
+21
+> ca.sum(ca.DM([[1, 2, 3], [4, 5, 6]]), 0)
+[[5, 7, 9]]
+> ca.sum(SX.sym("x", 3))
+((x_0+x_1)+x_2)
+> ca.sum(ca.DM(3, 0))
 00
 \enddoctest
 \endlang

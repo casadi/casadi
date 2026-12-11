@@ -53,7 +53,7 @@ julia> ca.value(sol, ca.f(opti))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX y = opti.variable();
 jshell> opti.minimize(y.minus(x.power(2)).power(2));
@@ -64,6 +64,40 @@ jshell> OptiSol sol = opti.solve();
 jshell> List.of(sol.value(x), sol.value(y))
 [0.7862, 0.6180]
 jshell> sol.value(opti.f())
+0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const y = opti.variable();
+> opti.minimize(ca.power(ca.minus(y, ca.power(x, 2)), 2));
+> opti.subject_to(ca.eq(ca.plus(ca.power(x, 2), ca.power(y, 2)), 1));
+> opti.subject_to(ca.ge(ca.plus(x, y), 1));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.value(x), sol.value(y)]
+[ 0.7862, 0.6180 ]
+> sol.value(opti.f())
+0
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX y = opti.variable();
+> opti.minimize(ca.power(y - ca.power(x, 2), 2));
+> opti.subject_to(ca.power(x, 2) + ca.power(y, 2) == 1);
+> opti.subject_to(x + y >= 1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.value(x), sol.value(y))
+(0.7862, 0.6180)
+> sol.value(opti.f)
 0
 \enddoctest
 \endlang
@@ -127,7 +161,7 @@ julia> ca.value(sol, sum(x))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(ca.sumsqr(x.minus(p)));
@@ -140,6 +174,43 @@ jshell> sol.value(ca.sum1(x))
 jshell> opti.set_value(p, 0);
 jshell> sol = opti.solve();
 jshell> sol.value(ca.sum1(x))
+1
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> const p = opti.parameter();
+> opti.minimize(ca.sumsqr(ca.minus(x, p)));
+> opti.subject_to(ca.le(1, ca.le(ca.sum1(x), 2)));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> opti.set_value(p, 3);
+> let sol = opti.solve();
+> sol.value(ca.sum1(x))
+2
+> opti.set_value(p, 0);
+> sol = opti.solve(); sol.value(ca.sum1(x))
+1
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> MX p = opti.parameter();
+> opti.minimize(ca.sumsqr(x - p));
+> opti.subject_to(1 <= (ca.sum1(x) <= 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> opti.set_value(p, 3);
+> var sol = opti.solve();
+> sol.value(ca.sum1(x))
+2
+> opti.set_value(p, 0);
+> sol = opti.solve();
+> sol.value(ca.sum1(x))
 1
 \enddoctest
 \endlang
@@ -200,7 +271,7 @@ julia> length(history)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(2));
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
@@ -212,6 +283,24 @@ jshell> history
 jshell> opti.callback(null);
 jshell> sol = opti.solve();
 jshell> history.size()
+2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var history = new List<(long, DM)>();
+> opti.callback(i => history.Add((i, opti.debug.value(x))));
+> var sol = opti.solve();
+> history
+[(0, 0), (1, 1)]
+> opti.callback();
+> sol = opti.solve();
+> history.Count
 2
 \enddoctest
 \endlang
@@ -280,7 +369,7 @@ You specified attribute 'symmetric', while matrix is not even square, but 2-by-3
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX X = opti.variable(3, 2);
 jshell> x.size()
@@ -299,6 +388,42 @@ jshell> opti.nx()
 10
 jshell> opti.variable(2, 3, "symmetric")
 |  Exception org.casadi.CasadiException: ...You specified attribute 'symmetric', while matrix is not even square, but 2-by-3...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const X = opti.variable(3, 2);
+> [x.size(), X.size(), X.is_symbolic()]
+[ [ 1, 1 ], [ 3, 2 ], true ]
+> const S = opti.variable(2, 2, "symmetric");
+> [S.size(), S.is_symbolic()]
+[ [ 2, 2 ], false ]
+> opti.minimize(ca.plus(ca.plus(ca.sumsqr(X), ca.power(x, 2)), ca.sumsqr(S)));
+> opti.nx()
+10
+> opti.variable(2, 3, "symmetric")
+Uncaught Error: ...You specified attribute 'symmetric', while matrix is not even square, but 2-by-3...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX X = opti.variable(3, 2);
+> (x.size(), X.size(), X.is_symbolic())
+((1, 1), (3, 2), true)
+> MX S = opti.variable(2, 2, "symmetric");
+> (S.size(), S.is_symbolic())
+((2, 2), false)
+> opti.minimize(ca.sumsqr(X) + ca.power(x, 2) + ca.sumsqr(S));
+> opti.nx
+10
+> opti.variable(2, 3, "symmetric")
+CasADi.SwigException: ...You specified attribute 'symmetric', while matrix is not even square, but 2-by-3...
 \enddoctest
 \endlang
 //! [L_18]
@@ -356,15 +481,45 @@ julia> ca.value(ca.solve(opti), x)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter(2);
 jshell> opti.minimize(ca.sumsqr(x.minus(p)));
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
 jshell> opti.solve()
 |  Exception org.casadi.CasadiException: ...You have forgotten to assign a value to a parameter ('set_value'), or have set it to NaN/Inf:...
-jshell> opti.set_value(p, new DM(new double[] {1, 3}));
+jshell> opti.set_value(p, ca.DM(List.of(1, 3)));
 jshell> opti.solve().value(x)
+2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter(2);
+> opti.minimize(ca.sumsqr(ca.minus(x, p)));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> opti.solve()
+Uncaught Error: ...You have forgotten to assign a value to a parameter ('set_value'), or have set it to NaN/Inf:...
+> opti.set_value(p, [1, 3]);
+> opti.solve().value(x)
+2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter(2);
+> opti.minimize(ca.sumsqr(x - p));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> opti.solve()
+CasADi.SwigException: ...You have forgotten to assign a value to a parameter ('set_value'), or have set it to NaN/Inf:...
+> opti.set_value(p, new double[] { 1, 3 });
+> opti.solve().value(x)
 2
 \enddoctest
 \endlang
@@ -418,7 +573,7 @@ Objective must be scalar, got 2x1.
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> opti.minimize(ca.sumsqr(x));
 jshell> opti.minimize(x.get(0).power(2), 2);
@@ -426,6 +581,32 @@ jshell> System.out.println(opti.f() + " " + opti.f_linear_scale())
 sq(opti..._x_1[0]) 2.0
 jshell> opti.minimize(x);
 |  Exception org.casadi.CasadiException: ...Objective must be scalar, got 2x1...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> opti.minimize(ca.sumsqr(x));
+> opti.minimize(ca.power(x[0], 2), 2);
+> console.log(String(opti.f()), opti.f_linear_scale())
+sq(opti..._x_1[0]) 2
+> opti.minimize(x)
+Uncaught Error: ...Objective must be scalar, got 2x1...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> opti.minimize(ca.sumsqr(x));
+> opti.minimize(ca.power(x[0], 2), 2);
+> Console.WriteLine(opti.f + " " + opti.f_linear_scale)
+sq(opti..._x_1[0]) 2
+> opti.minimize(x)
+CasADi.SwigException: ...Objective must be scalar, got 2x1...
 \enddoctest
 \endlang
 //! [L_1a]
@@ -493,7 +674,7 @@ This expression has a dual for a constraint that is not given to Opti:
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX con = ca.ge(x, 1);
 jshell> opti.subject_to(con);
@@ -507,6 +688,44 @@ jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 
 jshell> OptiSol sol = opti.solve();
 jshell> sol.value(opti.dual(con))
 |  Exception org.casadi.CasadiException: ...This expression has a dual for a constraint that is not given to Opti:...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const con = ca.ge(x, 1);
+> opti.subject_to(con);
+> opti.minimize(ca.power(x, 2));
+> opti.ng()
+1
+> opti.subject_to();
+> opti.ng()
+0
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> sol.value(opti.dual(con))
+Uncaught Error: ...This expression has a dual for a constraint that is not given to Opti:...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX con = x >= 1;
+> opti.subject_to(con);
+> opti.minimize(ca.power(x, 2));
+> opti.ng
+1
+> opti.subject_to();
+> opti.ng
+0
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> sol.value(opti.dual(con))
+CasADi.SwigException: ...This expression has a dual for a constraint that is not given to Opti:...
 \enddoctest
 \endlang
 //! [L_2ms]
@@ -575,7 +794,7 @@ julia> ca.value(ca.solve(opti), x)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(2).power(2));
 jshell> opti.solve()
@@ -587,6 +806,42 @@ jshell> opti.solver("sqpmethod", Map.of("print_time", false, "print_header", fal
    ...>   "print_iteration", false, "print_status", false, "qpsol", "qrqp",
    ...>   "qpsol_options", Map.of("print_iter", false, "print_header", false, "print_info", false)));
 jshell> opti.solve().value(x)
+2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 2), 2));
+> opti.solve()
+Uncaught Error: ...You must call 'solver' on the Opti stack...
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> opti.solve().value(x)
+2
+> opti.solver("sqpmethod", {print_time: false, print_header: false,
+...   print_iteration: false, print_status: false, qpsol: "qrqp",
+...   qpsol_options: {print_iter: false, print_header: false, print_info: false}});
+> opti.solve().value(x)
+2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 2, 2));
+> opti.solve()
+CasADi.SwigException: ...You must call 'solver' on the Opti stack...
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> opti.solve().value(x)
+2
+> opti.solver("sqpmethod", new Dict { ["print_time"] = false, ["print_header"] = false,
+.   ["print_iteration"] = false, ["print_status"] = false, ["qpsol"] = "qrqp",
+.   ["qpsol_options"] = new Dict { ["print_iter"] = false, ["print_header"] = false, ["print_info"] = false } });
+> opti.solve().value(x)
 2
 \enddoctest
 \endlang
@@ -655,7 +910,7 @@ true
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> MX p = opti.parameter();
 jshell> opti.set_initial(x, 1);
@@ -666,6 +921,38 @@ jshell> opti.set_initial(p, 1);
 |  Exception org.casadi.CasadiException: ...You cannot set an initial value for a parameter. Did you mean 'set_value'?...
 jshell> opti.set_initial(x.get(0).times(x.get(1)), 1);
 |  Exception org.casadi.CasadiException: ...Use symbols or simple mappings of symbols...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> const p = opti.parameter();
+> opti.set_initial(x, 1);
+> opti.set_initial(ca.times(10, x[0]), 2);
+> opti.initial()
+[ ([0.2, 1]==opti..._x_1) ]
+> opti.set_initial(p, 1)
+Uncaught Error: ...You cannot set an initial value for a parameter. Did you mean 'set_value'?...
+> opti.set_initial(ca.times(x[0], x[1]), 1)
+Uncaught Error: ...Use symbols or simple mappings of symbols...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> MX p = opti.parameter();
+> opti.set_initial(x, 1);
+> opti.set_initial(10*x[0], 2);
+> opti.initial()
+[([0.2, 1]==opti..._x_1)]
+> opti.set_initial(p, 1)
+CasADi.SwigException: ...You cannot set an initial value for a parameter. Did you mean 'set_value'?...
+> opti.set_initial(x[0]*x[1], 1)
+CasADi.SwigException: ...Use symbols or simple mappings of symbols...
 \enddoctest
 \endlang
 //! [L_2mt]
@@ -722,7 +1009,7 @@ true
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX y = opti.variable();
 jshell> opti.minimize(y.minus(x.power(2)).power(2));
@@ -733,6 +1020,40 @@ jshell> OptiSol sol = opti.solve();
 jshell> opti.set_initial(sol.value_variables());
 jshell> opti.set_initial(opti.lam_g(), sol.value(opti.lam_g()));
 jshell> (long) opti.solve().stats().get("iter_count") < (long) sol.stats().get("iter_count")
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const y = opti.variable();
+> opti.minimize(ca.power(ca.minus(y, ca.power(x, 2)), 2));
+> opti.subject_to(ca.eq(ca.plus(ca.power(x, 2), ca.power(y, 2)), 1));
+> opti.subject_to(ca.ge(ca.plus(x, y), 1));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> opti.set_initial(sol.value_variables());
+> opti.set_initial(opti.lam_g(), sol.value(opti.lam_g()));
+> opti.solve().stats().iter_count < sol.stats().iter_count
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX y = opti.variable();
+> opti.minimize(ca.power(y - ca.power(x, 2), 2));
+> opti.subject_to(ca.power(x, 2) + ca.power(y, 2) == 1);
+> opti.subject_to(x + y >= 1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> opti.set_initial(sol.value_variables());
+> opti.set_initial(opti.lam_g, sol.value(opti.lam_g));
+> (long) opti.solve().stats()["iter_count"] < (long) sol.stats()["iter_count"]
 true
 \enddoctest
 \endlang
@@ -798,10 +1119,10 @@ julia> ca.value(opti, p)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter(2);
-jshell> opti.set_value(p, new DM(new double[] {1, 2}));
+jshell> opti.set_value(p, ca.DM(List.of(1, 2)));
 jshell> opti.set_value(p.get(1), 5);
 jshell> opti.value(p)
 [1, 5]
@@ -809,6 +1130,40 @@ jshell> opti.set_value(x, 1);
 |  Exception org.casadi.CasadiException: ...You cannot set a value for a variable. Did you mean 'set_initial'?...
 jshell> opti.set_value(List.of(ca.eq(p, 7)));
 jshell> opti.value(p)
+[7, 7]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter(2);
+> opti.set_value(p, [1, 2]);
+> opti.set_value(p[1], 5);
+> opti.value(p)
+[1, 5]
+> opti.set_value(x, 1)
+Uncaught Error: ...You cannot set a value for a variable. Did you mean 'set_initial'?...
+> opti.set_value([ca.eq(p, 7)]);
+> opti.value(p)
+[7, 7]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter(2);
+> opti.set_value(p, new double[] { 1, 2 });
+> opti.set_value(p[1], 5);
+> opti.value(p)
+[1, 5]
+> opti.set_value(x, 1)
+CasADi.SwigException: ...You cannot set a value for a variable. Did you mean 'set_initial'?...
+> opti.set_value(new[] { p == 7 });
+> opti.value(p)
 [7, 7]
 \enddoctest
 \endlang
@@ -873,7 +1228,7 @@ true
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.set_domain(x, "integer");
 jshell> opti.minimize(x.minus(1.4).power(2));
@@ -882,6 +1237,34 @@ jshell> opti.solve()
 |  Exception org.casadi.CasadiException: ...Discrete variables require a solver with integer support...
 jshell> opti.set_domain(x, "binary");
 |  Exception org.casadi.CasadiException: ...Unknown domain 'binary'. Known values are 'real', 'integer'...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.set_domain(x, "integer");
+> opti.minimize(ca.power(ca.minus(x, 1.4), 2));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> opti.solve()
+Uncaught Error: ...Discrete variables require a solver with integer support...
+> opti.set_domain(x, "binary")
+Uncaught Error: ...Unknown domain 'binary'. Known values are 'real', 'integer'...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.set_domain(x, "integer");
+> opti.minimize(ca.power(x - 1.4, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> opti.solve()
+CasADi.SwigException: ...Discrete variables require a solver with integer support...
+> opti.set_domain(x, "binary")
+CasADi.SwigException: ...Unknown domain 'binary'. Known values are 'real', 'integer'...
 \enddoctest
 \endlang
 //! [L_27t]
@@ -935,7 +1318,7 @@ julia> ca.x_linear_scale(opti), ca.x_linear_scale_offset(opti)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX T = opti.variable();
 jshell> opti.set_linear_scale(T, 20, 273.15);
 jshell> opti.minimize(T.minus(300).power(2));
@@ -944,6 +1327,36 @@ jshell> OptiSol sol = opti.solve();
 jshell> List.of(sol.value(T), opti.x_linear_scale(), opti.x_linear_scale_offset())
 [300, 20, 273.15]
 jshell> opti.debug().arg().get("x0")
+-13.6575
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const T = opti.variable();
+> opti.set_linear_scale(T, 20, 273.15);
+> opti.minimize(ca.power(ca.minus(T, 300), 2));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.value(T), opti.x_linear_scale(), opti.x_linear_scale_offset()]
+[ 300, 20, 273.15 ]
+> opti.debug().arg().x0
+-13.6575
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX T = opti.variable();
+> opti.set_linear_scale(T, 20, 273.15);
+> opti.minimize(ca.power(T - 300, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.value(T), opti.x_linear_scale, opti.x_linear_scale_offset)
+(300, 20, 273.15)
+> opti.debug.arg()["x0"]
 -13.6575
 \enddoctest
 \endlang
@@ -967,7 +1380,7 @@ True True
 >>> opti.solver("ipopt", {"print_time": False}, {"print_level": 0, "sb": "yes"})
 >>> sol = opti.solve()
 >>> sol.value(x), sol.stats()["success"]
-(1.0, True)
+(0.9856, True)
 \enddoctest
 \endlang
 
@@ -983,7 +1396,7 @@ True True
 Maximum_Iterations_Exceeded
 >> opti.solver('ipopt', struct('print_time', false), struct('print_level', 0, 'sb', 'yes'));
 >> sol = opti.solve(); s = sol.stats(); disp(sol.value(x)), disp(s.success)
-1.0
+0.9856
 1
 \enddoctest
 \endlang
@@ -1009,13 +1422,13 @@ julia> ca.solver(opti, "ipopt", Dict("print_time" => false),
                   Dict("print_level" => 0, "sb" => "yes"))
 julia> sol = ca.solve(opti);
 julia> ca.value(sol, x), ca.stats(sol)["success"]
-(1.0, true)
+(0.9856, true)
 \enddoctest
 \endlang
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(6));
 jshell> opti.solver("ipopt", Map.of("print_time", false),
@@ -1027,7 +1440,43 @@ jshell> List.of(opti.debug().value(x), opti.return_status())
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
 jshell> OptiSol sol = opti.solve();
 jshell> List.of(sol.value(x), sol.stats().get("success"))
-[1.0, true]
+[0.9856, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 1), 6));
+> opti.solver("ipopt", {print_time: false},
+...             {print_level: 0, max_iter: 2, sb: "yes"});
+> opti.solve()
+Uncaught Error: ...Solver failed...'Maximum_Iterations_Exceeded'...
+> [opti.debug().value(x), opti.return_status()]
+[ 0.36, 'Maximum_Iterations_Exceeded' ]
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.value(x), sol.stats().success]
+[ 0.9856, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 6));
+> opti.solver("ipopt", new Dict { ["print_time"] = false },
+.             new Dict { ["print_level"] = 0, ["max_iter"] = 2, ["sb"] = "yes" });
+> opti.solve()
+CasADi.SwigException: ...Solver failed...'Maximum_Iterations_Exceeded'...
+> (opti.debug.value(x), opti.return_status())
+(0.36, "Maximum_Iterations_Exceeded")
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.value(x), sol.stats()["success"])
+(0.9856, true)
 \enddoctest
 \endlang
 //! [L_2mu]
@@ -1073,7 +1522,7 @@ julia> ca.stats(sol)["unified_return_status"], ca.value(sol, x)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(6));
 jshell> opti.solver("ipopt", Map.of("print_time", false),
@@ -1081,6 +1530,32 @@ jshell> opti.solver("ipopt", Map.of("print_time", false),
 jshell> OptiSol sol = opti.solve_limited();
 jshell> List.of(sol.stats().get("unified_return_status"), sol.value(x))
 [SOLVER_RET_LIMITED, 0.36]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 1), 6));
+> opti.solver("ipopt", {print_time: false},
+...             {print_level: 0, max_iter: 2, sb: "yes"});
+> const sol = opti.solve_limited();
+> [sol.stats().unified_return_status, sol.value(x)]
+[ 'SOLVER_RET_LIMITED', 0.36 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 6));
+> opti.solver("ipopt", new Dict { ["print_time"] = false },
+.             new Dict { ["print_level"] = 0, ["max_iter"] = 2, ["sb"] = "yes" });
+> var sol = opti.solve_limited();
+> (sol.stats()["unified_return_status"], sol.value(x))
+("SOLVER_RET_LIMITED", 0.36)
 \enddoctest
 \endlang
 //! [L_1e]
@@ -1175,7 +1650,7 @@ julia> ca.value(sol, [x; p]), ca.value(sol, ca.DM([1, 2]))
 The result is always a DM, also for a scalar or a sparse matrix.
 
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(x.minus(p).power(2));
@@ -1190,8 +1665,56 @@ jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 
 jshell> OptiSol sol = opti.solve();
 jshell> List.of(opti.value(x), sol.value(x), sol.value(x.plus(p), List.of(ca.eq(p, 10))))
 [3, 3, 13]
-jshell> List.of(sol.value(ca.vertcat(x, p)).getClass().getSimpleName(), sol.value(new DM(new double[] {1, 2})))
+jshell> List.of(sol.value(ca.vertcat(x, p)).getClass().getSimpleName(), sol.value(ca.DM(List.of(1, 2))))
 [DM, [1, 2]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+The result is always a DM, also for a scalar or a sparse matrix.
+
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.power(ca.minus(x, p), 2));
+> opti.set_value(p, 3);
+> opti.value(ca.times(2, p))
+6
+> opti.value(x)
+Uncaught Error: ...This action is forbidden since you have not solved the Opti stack yet (with calling 'solve')...
+> [opti.value(ca.plus(x, p), [ca.eq(x, 1)]), opti.value(ca.power(x, 2), opti.initial())]
+[ 4, 0 ]
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [opti.value(x), sol.value(x), sol.value(ca.plus(x, p), [ca.eq(p, 10)])]
+[ 3, 3, 13 ]
+> [sol.value(ca.vcat([x, p])).constructor.name, sol.value(ca.DM([1, 2]))]
+[ 'DM', [1, 2] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+The result is always a DM, also for a scalar or a sparse matrix.
+
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x - p, 2));
+> opti.set_value(p, 3);
+> opti.value(2*p)
+6
+> opti.value(x)
+CasADi.SwigException: ...This action is forbidden since you have not solved the Opti stack yet (with calling 'solve')...
+> (opti.value(x + p, new[] { x == 1 }), opti.value(ca.power(x, 2), opti.initial()))
+(4, 0)
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (opti.value(x), sol.value(x), sol.value(x + p, new[] { p == 10 }))
+(3, 3, 13)
+> (sol.value(ca.vertcat(x, p)).GetType().Name, sol.value(ca.DM([1, 2])))
+("DM", [1, 2])
 \enddoctest
 \endlang
 //! [L_2mv]
@@ -1239,7 +1762,7 @@ julia> s["success"], s["return_status"], s["unified_return_status"], s["iter_cou
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(2));
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
@@ -1247,6 +1770,32 @@ jshell> OptiSol sol = opti.solve();
 jshell> Map<String, Object> s = sol.stats();
 jshell> List.of(s.get("success"), s.get("return_status"), s.get("unified_return_status"), s.get("iter_count"))
 [true, Solve_Succeeded, SOLVER_RET_SUCCESS, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 1), 2));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> const s = sol.stats();
+> [s.success, s.return_status, s.unified_return_status, s.iter_count]
+[ true, 'Solve_Succeeded', 'SOLVER_RET_SUCCESS', 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> var s = sol.stats();
+> (s["success"], s["return_status"], s["unified_return_status"], s["iter_count"])
+(true, "Solve_Succeeded", "SOLVER_RET_SUCCESS", 1)
 \enddoctest
 \endlang
 //! [L_1f]
@@ -1304,7 +1853,7 @@ Infeasible_Problem_Detected
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.power(2));
 jshell> opti.return_status()
@@ -1317,6 +1866,21 @@ jshell> try {
    ...> } catch (CasadiException e) {
    ...>   System.out.println(opti.return_status());
    ...> }
+Infeasible_Problem_Detected
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> opti.return_status()
+"unknown"
+> opti.subject_to(x >= 1);
+> opti.subject_to(x <= -1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> try { opti.solve(); } catch (SwigException) { Console.WriteLine(opti.return_status()); }
 Infeasible_Problem_Detected
 \enddoctest
 \endlang
@@ -1361,13 +1925,39 @@ julia> opti.value(x^2 + 1, ca.initial(opti))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.set_initial(x, 2);
 jshell> opti.minimize(x.power(2));
 jshell> System.out.println(opti.initial())
 [(2==opti..._x_1)]
 jshell> opti.value(x.power(2).plus(1), opti.initial())
+5
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.set_initial(x, 2);
+> opti.minimize(ca.power(x, 2));
+> opti.initial()
+[ (2==opti..._x_1) ]
+> opti.value(ca.plus(ca.power(x, 2), 1), opti.initial())
+5
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.set_initial(x, 2);
+> opti.minimize(ca.power(x, 2));
+> opti.initial()
+[(2==opti..._x_1)]
+> opti.value(ca.power(x, 2) + 1, opti.initial())
 5
 \enddoctest
 \endlang
@@ -1425,7 +2015,7 @@ julia> opti.value(x, ca.initial(opti))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(x.minus(p).power(2));
@@ -1436,6 +2026,40 @@ jshell> System.out.println(opti.value_variables() + " " + opti.value_parameters(
 [(2==opti..._x_1)] [(2==opti..._p_1)]
 jshell> opti.set_initial(sol.value_variables());
 jshell> opti.value(x, opti.initial())
+2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.power(ca.minus(x, p), 2));
+> opti.set_value(p, 2);
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [opti.value_variables(), opti.value_parameters()]
+[ [ (2==opti..._x_1) ], [ (2==opti..._p_1) ] ]
+> opti.set_initial(sol.value_variables());
+> opti.value(x, opti.initial())
+2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x - p, 2));
+> opti.set_value(p, 2);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (opti.value_variables(), opti.value_parameters())
+([(2==opti..._x_1)], [(2==opti..._p_1)])
+> opti.set_initial(sol.value_variables());
+> opti.value(x, opti.initial())
 2
 \enddoctest
 \endlang
@@ -1491,17 +2115,49 @@ Dict{String, DM} with 2 entries:
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.set_linear_scale(x, 2, 1);
 jshell> opti.minimize(x.minus(p).power(2));
 jshell> opti.subject_to(ca.ge(x, 0));
-jshell> Function h = new Function("nlp_jac_g", List.of(opti.x(), opti.p()), List.of(opti.g(), ca.jacobian(opti.g(), opti.x())),
+jshell> Function h = ca.Function("nlp_jac_g", List.of(opti.x(), opti.p()), List.of(opti.g(), ca.jacobian(opti.g(), opti.x())),
    ...>                          List.of("x", "p"), List.of("g", "jac_g_x"));
 jshell> Function hs = opti.scale_helper(h);
-jshell> hs.call(Map.of("x", new DM(3), "p", new DM(0)))
+jshell> hs.call(Map.of("x", ca.DM(3), "p", ca.DM(0)))
 {g=7, jac_g_x=2}
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.set_linear_scale(x, 2, 1);
+> opti.minimize(ca.power(ca.minus(x, p), 2));
+> opti.subject_to(ca.ge(x, 0));
+> const h = ca.Function("nlp_jac_g", [opti.x(), opti.p()], [opti.g(), ca.jacobian(opti.g(), opti.x())],
+...                   ["x", "p"], ["g", "jac_g_x"]);
+> const hs = opti.scale_helper(h);
+> hs({x: 3, p: 0})
+{ g: 7, jac_g_x: 2 }
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.set_linear_scale(x, 2, 1);
+> opti.minimize(ca.power(x - p, 2));
+> opti.subject_to(x >= 0);
+> var h = ca.Function("nlp_jac_g", new[] { opti.x, opti.p }, new[] { opti.g, ca.jacobian(opti.g, opti.x) },
+.                      new[] { "x", "p" }, new[] { "g", "jac_g_x" });
+> var hs = opti.scale_helper(h);
+> hs.call(new DMDict { ["x"] = 3, ["p"] = 0 })
+{g: 7, jac_g_x: 2}
 \enddoctest
 \endlang
 //! [L_2ci]
@@ -1583,7 +2239,7 @@ Constraint not present in Opti stack.
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(3).power(2));
 jshell> MX con = ca.le(x, 1);
@@ -1600,6 +2256,50 @@ jshell> List.of(sol.value(opti.dual(con)), sol.value(opti.lam_g()))
 [2, -2]
 jshell> opti.dual(ca.ge(x, 4))
 |  Exception org.casadi.CasadiException: ...Constraint not present in Opti stack...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 3), 2));
+> let con = ca.le(x, 1);
+> opti.subject_to(con);
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> let sol = opti.solve();
+> [sol.value(opti.dual(con)), sol.value(opti.lam_g())]
+[ 4, 4 ]
+> opti.subject_to();
+> con = ca.ge(x, 4)
+(4<=opti..._x_1)
+> opti.subject_to(con);
+> sol = opti.solve(); [sol.value(opti.dual(con)), sol.value(opti.lam_g())]
+[ 2, -2 ]
+> opti.dual(ca.ge(x, 4))
+Uncaught Error: ...Constraint not present in Opti stack...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 3, 2));
+> MX con = x <= 1;
+> opti.subject_to(con);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.value(opti.dual(con)), sol.value(opti.lam_g))
+(4, 4)
+> opti.subject_to();
+> con = x >= 4;
+> opti.subject_to(con);
+> sol = opti.solve();
+> (sol.value(opti.dual(con)), sol.value(opti.lam_g))
+(2, -2)
+> opti.dual(x >= 4)
+CasADi.SwigException: ...Constraint not present in Opti stack...
 \enddoctest
 \endlang
 //! [L_1h]
@@ -1637,11 +2337,33 @@ julia> ca.nx(opti)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(3);
 jshell> MX y = opti.variable();
 jshell> opti.minimize(ca.sumsqr(x));
 jshell> opti.nx()
+3
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(3);
+> const y = opti.variable();
+> opti.minimize(ca.sumsqr(x));
+> opti.nx()
+3
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(3);
+> MX y = opti.variable();
+> opti.minimize(ca.sumsqr(x));
+> opti.nx
 3
 \enddoctest
 \endlang
@@ -1680,11 +2402,33 @@ julia> ca.np(opti)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter(2, 2);
 jshell> opti.minimize(x.times(ca.sum1(ca.vec(p))));
 jshell> opti.np()
+4
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter(2, 2);
+> opti.minimize(ca.times(x, ca.sum1(ca.vec(p))));
+> opti.np()
+4
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter(2, 2);
+> opti.minimize(x*ca.sum1(ca.vec(p)));
+> opti.np
 4
 \enddoctest
 \endlang
@@ -1723,11 +2467,33 @@ julia> ca.ng(opti)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> opti.subject_to(ca.le(0, ca.le(x, 1)));
 jshell> opti.subject_to(ca.eq(x.get(0), x.get(1)));
 jshell> opti.ng()
+3
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> opti.subject_to(ca.le(0, ca.le(x, 1)));
+> opti.subject_to(ca.eq(x[0], x[1]));
+> opti.ng()
+3
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> opti.subject_to(0 <= (x <= 1));
+> opti.subject_to(x[0] == x[1]);
+> opti.ng
 3
 \enddoctest
 \endlang
@@ -1781,7 +2547,7 @@ julia> ca.value(sol, ca.jacobian(ca.f(opti), ca.x(opti)))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> MX y = opti.variable();
 jshell> opti.minimize(ca.sumsqr(x).plus(y.power(2)));
@@ -1790,6 +2556,36 @@ long[2] { 3, 1 }
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
 jshell> OptiSol sol = opti.solve();
 jshell> sol.value(ca.jacobian(opti.f(), opti.x()))
+[[0, 0, 0]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> const y = opti.variable();
+> opti.minimize(ca.plus(ca.sumsqr(x), ca.power(y, 2)));
+> opti.x().size()
+[ 3, 1 ]
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> sol.value(ca.jacobian(opti.f(), opti.x()))
+[[0, 0, 0]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> MX y = opti.variable();
+> opti.minimize(ca.sumsqr(x) + ca.power(y, 2));
+> opti.x.size()
+(3, 1)
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> sol.value(ca.jacobian(opti.f, opti.x))
 [[0, 0, 0]]
 \enddoctest
 \endlang
@@ -1828,12 +2624,34 @@ julia> size(ca.p(opti))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter(2);
 jshell> opti.minimize(x.times(p.get(0)));
 jshell> opti.p().size()
 long[2] { 2, 1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter(2);
+> opti.minimize(ca.times(x, p[0]));
+> opti.p().size()
+[ 2, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter(2);
+> opti.minimize(x*p[0]);
+> opti.p.size()
+(2, 1)
 \enddoctest
 \endlang
 //! [L_26c]
@@ -1874,12 +2692,36 @@ MX(vertcat(opti33_x_1, sq(opti33_x_1)))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.subject_to(ca.ge(x, 1));
 jshell> opti.subject_to(ca.eq(x.power(2), 4));
 jshell> opti.minimize(x);
 jshell> System.out.println(opti.g())
+vertcat(opti..._x_1, sq(opti..._x_1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.subject_to(ca.ge(x, 1));
+> opti.subject_to(ca.eq(ca.power(x, 2), 4));
+> opti.minimize(x);
+> opti.g()
+vertcat(opti..._x_1, sq(opti..._x_1))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.subject_to(x >= 1);
+> opti.subject_to(ca.power(x, 2) == 4);
+> opti.minimize(x);
+> Console.WriteLine(opti.g)
 vertcat(opti..._x_1, sq(opti..._x_1))
 \enddoctest
 \endlang
@@ -1921,12 +2763,36 @@ MX(sq(opti34_x_1))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.f()
 0
 jshell> opti.minimize(x.power(2));
 jshell> System.out.println(opti.f())
+sq(opti..._x_1)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.f()
+0
+> opti.minimize(ca.power(x, 2));
+> opti.f()
+sq(opti..._x_1)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.f
+0
+> opti.minimize(ca.power(x, 2));
+> Console.WriteLine(opti.f)
 sq(opti..._x_1)
 \enddoctest
 \endlang
@@ -1973,7 +2839,7 @@ vertcat(1, -inf, 4) vertcat(inf, opti..._p_1, 4)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.subject_to(ca.ge(x, 1));
@@ -1981,6 +2847,34 @@ jshell> opti.subject_to(ca.le(x, p));
 jshell> opti.subject_to(ca.eq(x.power(2), 4));
 jshell> opti.minimize(x);
 jshell> System.out.println(opti.lbg() + " " + opti.ubg())
+vertcat(1, -inf, 4) vertcat(inf, opti..._p_1, 4)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.subject_to(ca.ge(x, 1));
+> opti.subject_to(ca.le(x, p));
+> opti.subject_to(ca.eq(ca.power(x, 2), 4));
+> opti.minimize(x);
+> [opti.lbg(), opti.ubg()]
+[ vertcat(1, -inf, 4), vertcat(inf, opti..._p_1, 4) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.subject_to(x >= 1);
+> opti.subject_to(x <= p);
+> opti.subject_to(ca.power(x, 2) == 4);
+> opti.minimize(x);
+> Console.WriteLine(opti.lbg + " " + opti.ubg)
 vertcat(1, -inf, 4) vertcat(inf, opti..._p_1, 4)
 \enddoctest
 \endlang
@@ -2037,7 +2931,7 @@ julia> ca.value(sol, ca.hessian(L, ca.x(opti))[1])
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(x.power(2));
@@ -2048,6 +2942,40 @@ jshell> OptiSol sol = opti.solve();
 jshell> sol.value(opti.lam_g())
 -2
 jshell> sol.value((MX) ca.hessian(opti.f().plus(ca.dot(opti.lam_g(), opti.g())), opti.x()).get(0))
+2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.power(x, 2));
+> opti.subject_to(ca.ge(x, p));
+> opti.set_value(p, 1);
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> sol.value(opti.lam_g())
+-2
+> sol.value(ca.hessian(ca.plus(opti.f(), ca.dot(opti.lam_g(), opti.g())), opti.x())[0])
+2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x, 2));
+> opti.subject_to(x >= p);
+> opti.set_value(p, 1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> sol.value(opti.lam_g)
+-2
+> sol.value(ca.hessian(opti.f + ca.dot(opti.lam_g, opti.g), opti.x).Item1)
 2
 \enddoctest
 \endlang
@@ -2135,7 +3063,7 @@ Argument 0 is not purely symbolic.
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX y = opti.variable();
 jshell> MX p = opti.parameter();
@@ -2146,7 +3074,7 @@ jshell> Function F = opti.to_function("F", List.of(p, x), List.of(ca.vertcat(x, 
    ...>                                List.of("p", "x0"), List.of("xy", "lam"));
 jshell> F
 F:(p,x0)->(xy[2],lam) MXFunction
-jshell> Map<String, DM> r = F.call(Map.of("p", new DM(2), "x0", new DM(1)));
+jshell> Map<String, DM> r = F.call(Map.of("p", ca.DM(2), "x0", ca.DM(1)));
 jshell> List.of(r.get("xy"), r.get("lam"))
 [[2, 2], 0.0000]
 jshell> F.stats().get("success")
@@ -2156,6 +3084,59 @@ jshell> F.invoke(3)
 3
 jshell> opti.to_function("F", List.of(p.plus(1)), List.of(x))
 |  Exception org.casadi.CasadiException: ...Argument 0 is not purely symbolic...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const y = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.plus(ca.power(ca.minus(x, p), 2), ca.power(ca.minus(y, x), 2)));
+> opti.subject_to(ca.ge(x, 0));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> let F = opti.to_function("F", [p, x], [ca.vcat([x, y]), opti.lam_g()],
+...                        ["p", "x0"], ["xy", "lam"]);
+> F
+F:(p,x0)->(xy[2],lam) MXFunction
+> const r = F({p: 2, x0: 1});
+> [r.xy, r.lam]
+[ [2, 2], 0.0000 ]
+> F.stats().success
+true
+> F = opti.to_function("F", {p: p, x: x}, ["p"], ["x"])
+F:(p)->(x) MXFunction
+> F(3)
+3
+> opti.to_function("F", [ca.plus(p, 1)], [x])
+Uncaught Error: ...Argument 0 is not purely symbolic...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX y = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x - p, 2) + ca.power(y - x, 2));
+> opti.subject_to(x >= 0);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var F = opti.to_function("F", new[] { p, x }, new[] { ca.vertcat(x, y), opti.lam_g },
+.                          new[] { "p", "x0" }, new[] { "xy", "lam" });
+> F
+F:(p,x0)->(xy[2],lam) MXFunction
+> var r = F.call(new DMDict { ["p"] = 2, ["x0"] = 1 });
+> (r["xy"], r["lam"])
+([2, 2], 0.0000)
+> F.stats()["success"]
+true
+> F = opti.to_function("F", new MXDict { ["p"] = p, ["x"] = x }, new[] { "p" }, new[] { "x" });
+> F.eval<DM>(3)
+3
+> opti.to_function("F", new[] { p + 1 }, new[] { x })
+CasADi.SwigException: ...Argument 0 is not purely symbolic...
 \enddoctest
 \endlang
 //! [L_1j]
@@ -2185,12 +3166,34 @@ julia> ca.ng(opti), ca.lbg(opti), ca.ubg(opti)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> opti.subject_to(opti.bounded(-1, x, 1));
 jshell> opti.subject_to(Opti.bounded(0, x.get(0).plus(x.get(1)), 1));
 jshell> List.of(opti.ng(), opti.lbg(), opti.ubg())
 [3, vertcat(all_-1(2x1), 0), ones(3x1)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> opti.subject_to(opti.bounded(-1, x, 1));
+> opti.subject_to(ca.Opti.bounded(0, ca.plus(x[0], x[1]), 1));
+> [opti.ng(), opti.lbg(), opti.ubg()]
+[ 3, vertcat(all_-1(2x1), 0), ones(3x1) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> opti.subject_to(opti.bounded(-1, x, 1));
+> opti.subject_to(opti.bounded(0, x[0] + x[1], 1));
+> (opti.ng, opti.lbg, opti.ubg)
+(3, vertcat(all_-1(2x1), 0), ones(3x1))
 \enddoctest
 \endlang
 //! [L_1k]
@@ -2247,7 +3250,7 @@ Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(6));
 jshell> opti.solver("ipopt", Map.of("print_time", false),
@@ -2259,6 +3262,36 @@ jshell> try {
 jshell> opti.debug().value(x)
 0.36
 jshell> System.out.println(opti.debug().x_describe(0))
+Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 1), 6));
+> opti.solver("ipopt", {print_time: false},
+...             {print_level: 0, max_iter: 2, sb: "yes"});
+> try { opti.solve(); } catch (e) { }
+> opti.debug().value(x)
+0.36
+> console.log(opti.debug().x_describe(0))
+Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 6));
+> opti.solver("ipopt", new Dict { ["print_time"] = false },
+.             new Dict { ["print_level"] = 0, ["max_iter"] = 2, ["sb"] = "yes" });
+> try { opti.solve(); } catch (SwigException) { }
+> opti.debug.value(x)
+0.36
+> Console.WriteLine(opti.debug.x_describe(0))
 Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
 \enddoctest
 \endlang
@@ -2296,10 +3329,30 @@ MX[opti..._x_1]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.power(2));
 jshell> System.out.println(opti.advanced().symvar())
+[opti..._x_1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> opti.advanced().symvar()
+[ opti..._x_1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> opti.advanced.symvar()
 [opti..._x_1]
 \enddoctest
 \endlang
@@ -2340,13 +3393,37 @@ julia> ca.ng(opti), ca.ng(opti2)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.power(2));
 jshell> Opti opti2 = opti.copy();
 jshell> opti2.subject_to(ca.ge(x, 2));
 jshell> List.of(opti.ng(), opti2.ng())
 [0, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> const opti2 = opti.copy();
+> opti2.subject_to(ca.ge(x, 2));
+> [opti.ng(), opti2.ng()]
+[ 0, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> var opti2 = opti.copy();
+> opti2.subject_to(x >= 2);
+> (opti.ng, opti2.ng)
+(0, 1)
 \enddoctest
 \endlang
 //! [L_1n]
@@ -2398,7 +3475,7 @@ julia> ca.user_dict(opti, con)["name"]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.update_user_dict(x, Map.of("name", "speed", "unit", "m/s"));
 jshell> Map<String, Object> d = opti.user_dict(x);
@@ -2408,6 +3485,38 @@ jshell> MX con = ca.ge(x, 0);
 jshell> opti.subject_to(con);
 jshell> opti.update_user_dict(con, Map.of("name", "nonneg"));
 jshell> opti.user_dict(con).get("name")
+"nonneg"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.update_user_dict(x, {name: "speed", unit: "m/s"});
+> const d = opti.user_dict(x);
+> [d.name, d.unit, "stacktrace" in d]
+[ 'speed', 'm/s', true ]
+> const con = ca.ge(x, 0);
+> opti.subject_to(con);
+> opti.update_user_dict(con, {name: "nonneg"});
+> opti.user_dict(con).name
+'nonneg'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.update_user_dict(x, new Dict { ["name"] = "speed", ["unit"] = "m/s" });
+> var d = opti.user_dict(x);
+> (d["name"], d["unit"], d.ContainsKey("stacktrace"))
+("speed", "m/s", true)
+> MX con = x >= 0;
+> opti.subject_to(con);
+> opti.update_user_dict(con, new Dict { ["name"] = "nonneg" });
+> opti.user_dict(con)["name"]
 "nonneg"
 \enddoctest
 \endlang
@@ -2455,12 +3564,34 @@ Symbol expected, got expression.
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> new TreeSet<>(opti.user_dict(x).keySet())
 [stacktrace]
 jshell> opti.user_dict(x.plus(1))
 |  Exception org.casadi.CasadiException: ...Symbol expected, got expression...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> Object.keys(opti.user_dict(x)).sort()
+[ 'stacktrace' ]
+> opti.user_dict(ca.plus(x, 1))
+Uncaught Error: ...Symbol expected, got expression...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.user_dict(x).Keys.OrderBy(k => k).ToList()
+["stacktrace"]
+> opti.user_dict(x + 1)
+CasADi.SwigException: ...Symbol expected, got expression...
 \enddoctest
 \endlang
 //! [L_2mw]
@@ -2516,11 +3647,45 @@ Opti(Opti {
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> opti.minimize(ca.sumsqr(x));
 jshell> opti.subject_to(ca.ge(x.get(0), 1));
 jshell> System.out.println(opti)
+Opti {
+  instance #...
+  #variables: 1 (nx = 2)
+  #parameters: 0 (np = 0)
+  #constraints: 1 (ng = 1)
+  CasADi solver needs updating.
+}
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> opti.minimize(ca.sumsqr(x));
+> opti.subject_to(ca.ge(x[0], 1));
+> opti
+Opti {
+  instance #...
+  #variables: 1 (nx = 2)
+  #parameters: 0 (np = 0)
+  #constraints: 1 (ng = 1)
+  CasADi solver needs updating.
+}
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> opti.minimize(ca.sumsqr(x));
+> opti.subject_to(x[0] >= 1);
+> Console.WriteLine(opti)
 Opti {
   instance #...
   #variables: 1 (nx = 2)
@@ -2579,7 +3744,7 @@ julia> print(ca.name_in(S))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> opti.minimize(ca.sumsqr(x));
 jshell> opti.subject_to(ca.ge(x.get(0), 1));
@@ -2588,6 +3753,43 @@ jshell> OptiSol sol = opti.solve();
 jshell> Function S = opti.debug().solver();
 jshell> List.of(S.name(), S.class_name(), S.name_in())
 [solver, IpoptInterface, [x0, p, lbx, ubx, lbg, ubg, lam_x0, lam_g0]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> opti.minimize(ca.sumsqr(x));
+> opti.subject_to(ca.ge(x[0], 1));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> const S = opti.debug().solver();
+> [S.name(), S.class_name(), S.name_in()]
+[
+  'solver',
+  'IpoptInterface',
+  [
+    'x0',     'p',
+    'lbx',    'ubx',
+    'lbg',    'ubg',
+    'lam_x0', 'lam_g0'
+  ]
+]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> opti.minimize(ca.sumsqr(x));
+> opti.subject_to(x[0] >= 1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> Function S = opti.debug.solver();
+> (S.name(), S.class_name(), S.name_in())
+("solver", "IpoptInterface", ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"])
 \enddoctest
 \endlang
 //! [L_2n0]
@@ -2624,11 +3826,31 @@ julia> ca.is_parametric(d, 2*p), ca.is_parametric(d, x*p)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> List.of(opti.debug().is_parametric(ca.times(2, p)), opti.debug().is_parametric(x.times(p)))
 [true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> [opti.debug().is_parametric(ca.times(2, p)), opti.debug().is_parametric(ca.times(x, p))]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> (opti.debug.is_parametric(2*p), opti.debug.is_parametric(x*p))
+(true, false)
 \enddoctest
 \endlang
 //! [L_2n1]
@@ -2678,7 +3900,7 @@ MX[opti..._p_1, opti..._x_2] MX[opti..._p_1]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> MX y = opti.variable();
@@ -2686,6 +3908,32 @@ jshell> System.out.println(opti.debug().symvar())
 [opti..._x_1, opti..._p_1, opti..._x_2]
 jshell> System.out.println(opti.debug().symvar(y.times(p).plus(1)) + " " + opti.debug().symvar(y.times(p), VariableType.OPTI_PAR))
 [opti..._p_1, opti..._x_2] [opti..._p_1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> const y = opti.variable();
+> opti.debug().symvar()
+[ opti..._x_1, opti..._p_1, opti..._x_2 ]
+> [opti.debug().symvar(ca.plus(ca.times(y, p), 1)), opti.debug().symvar(ca.times(y, p), Number(ca.VariableType.OPTI_PAR))]
+[ [ opti..._p_1, opti..._x_2 ], [ opti..._p_1 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> MX y = opti.variable();
+> opti.debug.symvar()
+[opti..._x_1, opti..._p_1, opti..._x_2]
+> (opti.debug.symvar(y*p + 1), opti.debug.symvar(y*p, ca.OPTI_PAR))
+([opti..._p_1, opti..._x_2], [opti..._p_1])
 \enddoctest
 \endlang
 //! [L_1u]
@@ -2731,12 +3979,36 @@ true
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MetaCon c = opti.debug().canon_expr(ca.le(0, ca.le(x, 1)));
 jshell> System.out.println((c.getType() == ConstraintType.OPTI_DOUBLE_INEQUALITY) + " " + c.getLb() + " " + c.getUb() + " " + c.getCanon())
 true 0 1 opti..._x_1
 jshell> opti.debug().canon_expr(x.plus(1)).getType() == ConstraintType.OPTI_UNKNOWN
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const c = opti.debug().canon_expr(ca.le(0, ca.le(x, 1)));
+> c.type == ca.ConstraintType.OPTI_DOUBLE_INEQUALITY
+true
+> opti.debug().canon_expr(ca.plus(x, 1)).type == ca.ConstraintType.OPTI_UNKNOWN
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> var c = opti.debug.canon_expr(0 <= (x <= 1));
+> Console.WriteLine((c.type == ca.OPTI_DOUBLE_INEQUALITY) + " " + c.lb + " " + c.ub + " " + c.canon)
+True 0 1 opti..._x_1
+> opti.debug.canon_expr(x + 1).type == ca.OPTI_UNKNOWN
 true
 \enddoctest
 \endlang
@@ -2787,7 +4059,7 @@ MX[opti..._x_1] DM[0]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX y = opti.variable();
 jshell> opti.minimize(x.power(2));
@@ -2797,6 +4069,36 @@ jshell> d.active_symvar(VariableType.OPTI_VAR)
 jshell> d.bake();
 jshell> System.out.println(d.active_symvar(VariableType.OPTI_VAR) + " " + d.active_values(VariableType.OPTI_VAR))
 [opti..._x_1] [0]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const y = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> const d = opti.debug();
+> d.active_symvar(Number(ca.VariableType.OPTI_VAR))
+[]
+> d.bake();
+> [d.active_symvar(Number(ca.VariableType.OPTI_VAR)), d.active_values(Number(ca.VariableType.OPTI_VAR))]
+[ [ opti..._x_1 ], [ 0 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX y = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> var d = opti.debug;
+> d.active_symvar(ca.OPTI_VAR)
+[]
+> d.bake();
+> (d.active_symvar(ca.OPTI_VAR), d.active_values(ca.OPTI_VAR))
+([opti..._x_1], [0])
 \enddoctest
 \endlang
 //! [L_2n3]
@@ -2837,11 +4139,33 @@ opti..._x_1 opti..._x_2
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> MX y = opti.variable();
 jshell> opti.minimize(ca.sumsqr(x).plus(y.power(2)));
 jshell> System.out.println(opti.debug().x_lookup(1) + " " + opti.debug().x_lookup(2))
+opti..._x_1 opti..._x_2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> const y = opti.variable();
+> opti.minimize(ca.plus(ca.sumsqr(x), ca.power(y, 2)));
+> [opti.debug().x_lookup(1), opti.debug().x_lookup(2)]
+[ opti..._x_1, opti..._x_2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> MX y = opti.variable();
+> opti.minimize(ca.sumsqr(x) + ca.power(y, 2));
+> Console.WriteLine(opti.debug.x_lookup(1) + " " + opti.debug.x_lookup(2))
 opti..._x_1 opti..._x_2
 \enddoctest
 \endlang
@@ -2881,11 +4205,33 @@ MX((1==(opti52_x_1[0]+opti52_x_1[1])))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(2);
 jshell> opti.subject_to(ca.ge(x, 0));
 jshell> opti.subject_to(ca.eq(x.get(0).plus(x.get(1)), 1));
 jshell> System.out.println(opti.debug().g_lookup(2))
+(1==(opti..._x_1[0]+opti..._x_1[1]))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(2);
+> opti.subject_to(ca.ge(x, 0));
+> opti.subject_to(ca.eq(ca.plus(x[0], x[1]), 1));
+> opti.debug().g_lookup(2)
+(1==(opti..._x_1[0]+opti..._x_1[1]))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(2);
+> opti.subject_to(x >= 0);
+> opti.subject_to(x[0] + x[1] == 1);
+> Console.WriteLine(opti.debug.g_lookup(2))
 (1==(opti..._x_1[0]+opti..._x_1[1]))
 \enddoctest
 \endlang
@@ -2925,10 +4271,32 @@ At nonzero 2.
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(3);
 jshell> opti.minimize(ca.sumsqr(x));
 jshell> System.out.println(opti.debug().x_describe(2))
+Opti decision variable 'opti..._x_1' of shape 3x1, called from ...
+At nonzero 2.
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(3);
+> opti.minimize(ca.sumsqr(x));
+> console.log(opti.debug().x_describe(2))
+Opti decision variable 'opti..._x_1' of shape 3x1, called from ...
+At nonzero 2.
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(3);
+> opti.minimize(ca.sumsqr(x));
+> Console.WriteLine(opti.debug.x_describe(2))
 Opti decision variable 'opti..._x_1' of shape 3x1, called from ...
 At nonzero 2.
 \enddoctest
@@ -2969,10 +4337,32 @@ At nonzero 1, part 0.
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable(3);
 jshell> opti.subject_to(ca.ge(x, 0));
 jshell> System.out.println(opti.debug().g_describe(1))
+Opti constraint of shape 3x1, called from ...
+At nonzero 1, part 0.
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable(3);
+> opti.subject_to(ca.ge(x, 0));
+> console.log(opti.debug().g_describe(1))
+Opti constraint of shape 3x1, called from ...
+At nonzero 1, part 0.
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable(3);
+> opti.subject_to(x >= 0);
+> Console.WriteLine(opti.debug.g_describe(1))
 Opti constraint of shape 3x1, called from ...
 At nonzero 1, part 0.
 \enddoctest
@@ -3022,12 +4412,40 @@ General expression, dependent on 2 symbols:
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.debug().describe(MX.sym("w"))
 "MX symbol 'w' of shape 1x1, declared outside of Opti."
 jshell> System.out.println(opti.debug().describe(x.times(p)))
+General expression, dependent on 2 symbols:
+  Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
+  Opti parameter 'opti..._p_1' of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.debug().describe(ca.MX.sym("w"))
+"MX symbol 'w' of shape 1x1, declared outside of Opti."
+> console.log(opti.debug().describe(ca.times(x, p)))
+General expression, dependent on 2 symbols:
+  Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
+  Opti parameter 'opti..._p_1' of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.debug.describe(MX.sym("w"))
+"MX symbol 'w' of shape 1x1, declared outside of Opti."
+> Console.WriteLine(opti.debug.describe(x*p))
 General expression, dependent on 2 symbols:
   Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
   Opti parameter 'opti..._p_1' of shape 1x1, called from ...
@@ -3102,7 +4520,7 @@ Opti constraint of shape 1x1, called from ...
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.power(2));
 jshell> opti.subject_to(ca.ge(x, 1));
@@ -3113,6 +4531,26 @@ jshell> try {
    ...> } catch (CasadiException e) {
    ...> }
 jshell> opti.debug().show_infeasibilities(1e-6);
+Violated constraints (tol 1e-06), in order of declaration:
+------- i = 0/2 ------
+1 <= ... <= inf (viol ...)
+Opti constraint of shape 1x1, called from ...
+------- i = 1/2 ------
+-inf <= ... <= -1 (viol ...)
+Opti constraint of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x, 2));
+> opti.subject_to(x >= 1);
+> opti.subject_to(x <= -1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> try { opti.solve(); } catch (SwigException) { }
+> opti.debug.show_infeasibilities(1e-6);
 Violated constraints (tol 1e-06), in order of declaration:
 ------- i = 0/2 ------
 1 <= ... <= inf (viol ...)
@@ -3192,7 +4630,7 @@ julia> ca.value(d, x), sort(collect(keys(ca.res(d))))
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(x.minus(p).power(2));
@@ -3208,6 +4646,48 @@ jshell> Map<String, DM> r = d.solve_actual(d.arg());
 jshell> d.res(r);
 jshell> List.of(d.value(x), new TreeSet<>(d.res().keySet()))
 [1, [f, g, lam_g, lam_p, lam_x, x]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.power(ca.minus(x, p), 2));
+> opti.subject_to(ca.le(x, 1));
+> opti.set_value(p, 3);
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> const d = opti.debug();
+> d.solve_prepare();
+> d.arg()
+{ lam_g0: 0, lbg: -inf, p: 3, ubg: 1, x0: 0 }
+> const r = d.solve_actual(d.arg());
+> d.res(r);
+> [d.value(x), Object.keys(d.res()).sort()]
+[ 1, [ 'f', 'g', 'lam_g', 'lam_p', 'lam_x', 'x' ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x - p, 2));
+> opti.subject_to(x <= 1);
+> opti.set_value(p, 3);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> var d = opti.debug;
+> d.solve_prepare();
+> d.arg()
+{lam_g0: 0, lbg: -inf, p: 3, ubg: 1, x0: 0}
+> var r = d.solve_actual(d.arg());
+> d.res(r);
+> (d.value(x), d.res().Keys.OrderBy(k => k).ToList())
+(1, ["f", "g", "lam_g", "lam_p", "lam_x", "x"])
 \enddoctest
 \endlang
 //! [L_2na]
@@ -3247,11 +4727,33 @@ MX[(0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4))]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.subject_to(ca.ge(x, 0));
 jshell> opti.subject_to(ca.le(1, ca.le(x.power(2), 4)));
 jshell> System.out.println(opti.debug().constraints())
+[(0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4))]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.subject_to(ca.ge(x, 0));
+> opti.subject_to(ca.le(1, ca.le(ca.power(x, 2), 4)));
+> opti.debug().constraints()
+[ (0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4)) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.subject_to(x >= 0);
+> opti.subject_to(1 <= (ca.power(x, 2) <= 4));
+> opti.debug.constraints()
 [(0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4))]
 \enddoctest
 \endlang
@@ -3306,7 +4808,7 @@ julia> ca.value(sol1, x), ca.value(sol2, x)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(x.minus(p).power(2));
@@ -3317,6 +4819,38 @@ jshell> opti.set_value(p, 2);
 jshell> OptiSol sol2 = opti.solve();
 jshell> List.of(sol1.value(x), sol2.value(x))
 [1, 2]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.power(ca.minus(x, p), 2));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> opti.set_value(p, 1);
+> const sol1 = opti.solve();
+> opti.set_value(p, 2);
+> const sol2 = opti.solve();
+> [sol1.value(x), sol2.value(x)]
+[ 1, 2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x - p, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> opti.set_value(p, 1);
+> var sol1 = opti.solve();
+> opti.set_value(p, 2);
+> var sol2 = opti.solve();
+> (sol1.value(x), sol2.value(x))
+(1, 2)
 \enddoctest
 \endlang
 //! [L_1v]
@@ -3394,7 +4928,7 @@ julia> size(ca.value(sol, ca.jacobian(ca.g(opti), ca.x(opti))))
 The result is always a DM, also for a scalar or a sparse matrix.
 
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX y = opti.variable();
 jshell> opti.minimize(y.minus(x.power(2)).power(2));
@@ -3412,6 +4946,52 @@ jshell> sol.value(x.power(2).plus(y), opti.initial())
 0
 jshell> sol.value(ca.jacobian(opti.g(), opti.x())).size()
 long[2] { 2, 2 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+The result is always a DM, also for a scalar or a sparse matrix.
+
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const y = opti.variable();
+> opti.minimize(ca.power(ca.minus(y, ca.power(x, 2)), 2));
+> opti.subject_to(ca.eq(ca.plus(ca.power(x, 2), ca.power(y, 2)), 1));
+> opti.subject_to(ca.ge(ca.plus(x, y), 1));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.value(x), sol.value(ca.vcat([x, y])).size()]
+[ 0.7862, [ 2, 1 ] ]
+> sol.value(opti.f(), [ca.eq(y, 2)])
+1.9098
+> sol.value(ca.plus(ca.power(x, 2), y), opti.initial())
+0
+> sol.value(ca.jacobian(opti.g(), opti.x())).size()
+[ 2, 2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+The result is always a DM, also for a scalar or a sparse matrix.
+
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX y = opti.variable();
+> opti.minimize(ca.power(y - ca.power(x, 2), 2));
+> opti.subject_to(ca.power(x, 2) + ca.power(y, 2) == 1);
+> opti.subject_to(x + y >= 1);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.value(x), sol.value(ca.vertcat(x, y)).size())
+(0.7862, (2, 1))
+> sol.value(opti.f, new[] { y == 2 })
+1.9098
+> sol.value(ca.power(x, 2) + y, opti.initial())
+0
+> sol.value(ca.jacobian(opti.g, opti.x)).size()
+(2, 2)
 \enddoctest
 \endlang
 //! [L_2nd]
@@ -3469,7 +5049,7 @@ julia> ca.stats(ca.solve(opti))["iter_count"]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> MX p = opti.parameter();
 jshell> opti.minimize(x.minus(p).power(2));
@@ -3480,6 +5060,40 @@ jshell> System.out.println(sol.value_variables() + " " + sol.value_parameters())
 [(2==opti..._x_1)] [(2==opti..._p_1)]
 jshell> opti.set_initial(sol.value_variables());
 jshell> opti.solve().stats().get("iter_count")
+0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> const p = opti.parameter();
+> opti.minimize(ca.power(ca.minus(x, p), 2));
+> opti.set_value(p, 2);
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.value_variables(), sol.value_parameters()]
+[ [ (2==opti..._x_1) ], [ (2==opti..._p_1) ] ]
+> opti.set_initial(sol.value_variables());
+> opti.solve().stats().iter_count
+0
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> MX p = opti.parameter();
+> opti.minimize(ca.power(x - p, 2));
+> opti.set_value(p, 2);
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.value_variables(), sol.value_parameters())
+([(2==opti..._x_1)], [(2==opti..._p_1)])
+> opti.set_initial(sol.value_variables());
+> opti.solve().stats()["iter_count"]
 0
 \enddoctest
 \endlang
@@ -3523,13 +5137,37 @@ julia> ca.stats(sol)["success"], ca.stats(sol)["return_status"]
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(2));
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
 jshell> OptiSol sol = opti.solve();
 jshell> List.of(sol.stats().get("success"), sol.stats().get("return_status"))
 [true, Solve_Succeeded]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 1), 2));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.stats().success, sol.stats().return_status]
+[ true, 'Solve_Succeeded' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.stats()["success"], sol.stats()["return_status"])
+(true, "Solve_Succeeded")
 \enddoctest
 \endlang
 //! [L_1w]
@@ -3573,13 +5211,37 @@ julia> ca.return_status(ca.opti(sol)), ca.value(ca.debug(ca.opti(sol)), x)
 
 \lang{java}
 \doctest
-jshell> Opti opti = new Opti();
+jshell> Opti opti = ca.Opti();
 jshell> MX x = opti.variable();
 jshell> opti.minimize(x.minus(1).power(2));
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
 jshell> OptiSol sol = opti.solve();
 jshell> List.of(sol.opti().return_status(), sol.opti().debug().value(x))
 [Solve_Succeeded, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const opti = ca.Opti();
+> const x = opti.variable();
+> opti.minimize(ca.power(ca.minus(x, 1), 2));
+> opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
+> const sol = opti.solve();
+> [sol.opti().return_status(), sol.opti().debug().value(x)]
+[ 'Solve_Succeeded', 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opti = ca.Opti();
+> MX x = opti.variable();
+> opti.minimize(ca.power(x - 1, 2));
+> opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
+> var sol = opti.solve();
+> (sol.opti.return_status(), sol.opti.debug.value(x))
+("Solve_Succeeded", 1)
 \enddoctest
 \endlang
 //! [L_2nf]

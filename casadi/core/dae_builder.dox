@@ -63,7 +63,7 @@ DM([0, -8.81, -1])
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("rocket");
+jshell> DaeBuilder dae = ca.DaeBuilder("rocket");
 jshell> MX a = dae.add("a", "parameter", "tunable");
 jshell> MX u = dae.add("u", "input");
 jshell> MX h = dae.add("h", Map.of("start", 0));
@@ -78,6 +78,48 @@ jshell> Function f = dae.create("f", List.of("x", "u", "p"), List.of("ode"));
 jshell> f
 f:(x[3],u,p)->(ode[3]) MXFunction
 jshell> f.invoke(new double[] {0, 0, 1}, 1, 0.5)
+[0, -8.81, -1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("rocket");
+> const a = dae.add("a", "parameter", "tunable");
+> const u = dae.add("u", "input");
+> const h = dae.add("h", {start: 0});
+> const v = dae.add("v", {start: 0, unit: "m/s"});
+> const m = dae.add("m", {start: 1});
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), ca.minus(ca.rdivide(ca.minus(u, ca.times(a, ca.power(v, 2))), m), 9.81));
+> dae.eq(dae.der(m), ca.minus(0, ca.power(u, 2)));
+> [dae.x(), dae.u(), dae.p()]
+[ [ 'h', 'v', 'm' ], [ 'u' ], [ 'a' ] ]
+> const f = dae.create("f", ["x", "u", "p"], ["ode"]);
+> f
+f:(x[3],u,p)->(ode[3]) MXFunction
+> f([0, 0, 1], 1, 0.5)
+[0, -8.81, -1]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("rocket");
+> MX a = dae.add("a", "parameter", "tunable");
+> MX u = dae.add("u", "input");
+> MX h = dae.add("h", new Dict { ["start"] = 0 });
+> MX v = dae.add("v", new Dict { ["start"] = 0, ["unit"] = "m/s" });
+> MX m = dae.add("m", new Dict { ["start"] = 1 });
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), (u - a*ca.power(v, 2))/m - 9.81);
+> dae.eq(dae.der(m), -ca.power(u, 2));
+> (dae.x(), dae.u(), dae.p())
+(["h", "v", "m"], ["u"], ["a"])
+> var f = dae.create("f", new[] { "x", "u", "p" }, new[] { "ode" });
+> f
+f:(x[3],u,p)->(ode[3]) MXFunction
+> f.eval<DM>(new double[] { 0, 0, 1 }, 1, 0.5)
 [0, -8.81, -1]
 \enddoctest
 \endlang
@@ -116,10 +158,30 @@ Function(rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) 
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("rocket");
+jshell> DaeBuilder dae = ca.DaeBuilder("rocket");
 jshell> dae.name()
 "rocket"
 jshell> dae.create()
+rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("rocket");
+> dae.name()
+'rocket'
+> dae.create()
+rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("rocket");
+> dae.name()
+"rocket"
+> dae.create()
 rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
 \enddoctest
 \endlang
@@ -185,17 +247,49 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX t = dae.add("t", "independent");
 jshell> MX x = dae.add("x");
 jshell> List.of(dae.time(), dae.has_t(), dae.t_new())
 [t, true, [t]]
-jshell> dae = new DaeBuilder("m");
+jshell> dae = ca.DaeBuilder("m");
 jshell> x = dae.add("x");
 jshell> List.of(dae.all(), dae.has_t(), dae.t_new())
 [[time, x], false, []]
 jshell> dae.time()
 |  Exception org.casadi.CasadiException: ...No explicit time variable...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const t = dae.add("t", "independent");
+> const x = dae.add("x");
+> [dae.time(), dae.has_t(), dae.t_new()]
+[ t, true, [ 't' ] ]
+> const dae2 = ca.DaeBuilder("m");
+> const x2 = dae2.add("x");
+> [dae2.all(), dae2.has_t(), dae2.t_new()]
+[ [ 'time', 'x' ], false, [] ]
+> dae2.time()
+Uncaught Error: ...No explicit time variable...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX t = dae.add("t", "independent");
+> MX x = dae.add("x");
+> (dae.time(), dae.has_t(), dae.t_new())
+(t, true, ["t"])
+> dae = ca.DaeBuilder("m");
+> x = dae.add("x");
+> (dae.all(), dae.has_t(), dae.t_new())
+(["time", "x"], false, [])
+> dae.time()
+CasADi.SwigException: ...No explicit time variable...
 \enddoctest
 \endlang
 //! [L_2by]
@@ -244,7 +338,7 @@ julia> ca.x(dae), ca.z(dae), ca.nx(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> List.of(dae.x(), dae.z())
@@ -252,6 +346,31 @@ jshell> List.of(dae.x(), dae.z())
 jshell> dae.eq(dae.der(x), y.unaryMinus());
 jshell> List.of(dae.x(), dae.z(), dae.nx())
 [[x], [y], 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> [dae.x(), dae.z()]
+[ [], [ 'x', 'y' ] ]
+> dae.eq(dae.der(x), ca.minus(0, y));
+> [dae.x(), dae.z(), dae.nx()]
+[ [ 'x' ], [ 'y' ], 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y");
+> (dae.x(), dae.z())
+([], ["x", "y"])
+> dae.eq(dae.der(x), -y);
+> (dae.x(), dae.z(), dae.nx())
+(["x"], ["y"], 1)
 \enddoctest
 \endlang
 //! [L_5f]
@@ -322,7 +441,7 @@ julia> ca.y(dae), ca.ny(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", "output");
 jshell> MX y = dae.add("y", "output");
 jshell> MX w = dae.add("w");
@@ -336,6 +455,42 @@ jshell> dae.outputs("y")
 jshell> dae.set_causality("y", "local");
 jshell> List.of(dae.y(), dae.ny())
 [[x], 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", "output");
+> const y = dae.add("y", "output");
+> const w = dae.add("w");
+> dae.eq(dae.der(x), ca.minus(0, w));
+> dae.eq(w, ca.power(x, 2));
+> dae.eq(y, ca.times(2, x));
+> [dae.y(), dae.x(), dae.w()]
+[ [ 'x', 'y' ], [ 'x' ], [ 'der(x)', 'w', 'y' ] ]
+> dae.outputs("y")
+[ x, y ]
+> dae.set_causality("y", "local");
+> [dae.y(), dae.ny()]
+[ [ 'x' ], 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", "output"), y = dae.add("y", "output"), w = dae.add("w");
+> dae.eq(dae.der(x), -w);
+> dae.eq(w, ca.power(x, 2));
+> dae.eq(y, 2*x);
+> (dae.y(), dae.x(), dae.w())
+(["x", "y"], ["x"], ["der(x)", "w", "y"])
+> dae.outputs("y")
+[x, y]
+> dae.set_causality("y", "local");
+> (dae.y(), dae.ny())
+(["x"], 1)
 \enddoctest
 \endlang
 //! [L_2fu]
@@ -389,7 +544,7 @@ julia> ca.x(dae), ca.q(dae), ca.outputs(dae, "quad")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX q = dae.add("q");
 jshell> dae.eq(dae.der(x), x.unaryMinus());
@@ -399,6 +554,35 @@ jshell> List.of(dae.x(), dae.q())
 jshell> dae.set_category("q", "q");
 jshell> List.of(dae.x(), dae.q(), dae.outputs("quad"))
 [[x], [q], [sq(x)]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const q = dae.add("q");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> dae.eq(dae.der(q), ca.power(x, 2));
+> [dae.x(), dae.q()]
+[ [ 'x', 'q' ], [] ]
+> dae.set_category("q", "q");
+> [dae.x(), dae.q(), dae.outputs("quad")]
+[ [ 'x' ], [ 'q' ], [ sq(x) ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), q = dae.add("q");
+> dae.eq(dae.der(x), -x);
+> dae.eq(dae.der(q), ca.power(x, 2));
+> (dae.x(), dae.q())
+(["x", "q"], [])
+> dae.set_category("q", "q");
+> (dae.x(), dae.q(), dae.outputs("quad"))
+(["x"], ["q"], [sq(x)])
 \enddoctest
 \endlang
 //! [L_2fw]
@@ -457,7 +641,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX z = dae.add("z");
 jshell> MX u = dae.add("u", "input");
@@ -467,6 +651,34 @@ jshell> List.of(dae.outputs("ode"), dae.outputs("alg"), dae.outputs("y"))
 [[((z*u)-x)], [(-(x-(2.*z)))], []]
 jshell> dae.outputs("x")
 |  Exception org.casadi.CasadiException: ...No input category...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const z = dae.add("z");
+> const u = dae.add("u", "input");
+> dae.eq(dae.der(x), ca.minus(ca.times(z, u), x));
+> dae.eq(0, ca.minus(x, ca.times(2, z)));
+> [dae.outputs("ode"), dae.outputs("alg"), dae.outputs("y")]
+[ [ ((z*u)-x) ], [ (-(x-(2.*z))) ], [] ]
+> dae.outputs("x")
+Uncaught Error: ...No input category...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), z = dae.add("z"), u = dae.add("u", "input");
+> dae.eq(dae.der(x), -x + z*u);
+> dae.eq(0, x - 2*z);
+> (dae.outputs("ode"), dae.outputs("alg"), dae.outputs("y"))
+([((z*u)-x)], [(-(x-(2.*z)))], [])
+> dae.outputs("x")
+CasADi.SwigException: ...No input category...
 \enddoctest
 \endlang
 //! [L_2fy]
@@ -507,12 +719,33 @@ julia> ca.p(dae), ca.c(dae), ca.u(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX p = dae.add("p", "parameter", "tunable");
 jshell> MX c = dae.add("c", "parameter", "fixed");
 jshell> MX u = dae.add("u", "input");
 jshell> List.of(dae.p(), dae.c(), dae.u())
 [[p], [c], [u]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const p = dae.add("p", "parameter", "tunable");
+> const c = dae.add("c", "parameter", "fixed");
+> const u = dae.add("u", "input");
+> [dae.p(), dae.c(), dae.u()]
+[ [ 'p' ], [ 'c' ], [ 'u' ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX p = dae.add("p", "parameter", "tunable"), c = dae.add("c", "parameter", "fixed");
+> MX u = dae.add("u", "input");
+> (dae.p(), dae.c(), dae.u())
+(["p"], ["c"], ["u"])
 \enddoctest
 \endlang
 //! [L_5o]
@@ -565,7 +798,7 @@ julia> ca.wdef(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX w = dae.add("w");
 jshell> dae.eq(w, ca.sin(x));
@@ -573,6 +806,33 @@ jshell> dae.eq(dae.der(x), w.unaryMinus());
 jshell> dae.w()
 [w, der(x)]
 jshell> dae.wdef()
+[sin(x), (-w)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const w = dae.add("w");
+> dae.eq(w, ca.sin(x));
+> dae.eq(dae.der(x), ca.minus(0, w));
+> dae.w()
+[ 'w', 'der(x)' ]
+> dae.wdef()
+[ sin(x), (-w) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), w = dae.add("w");
+> dae.eq(w, ca.sin(x));
+> dae.eq(dae.der(x), -w);
+> dae.w()
+["w", "der(x)"]
+> dae.wdef()
 [sin(x), (-w)]
 \enddoctest
 \endlang
@@ -614,13 +874,36 @@ julia> ca.init_lhs(dae), ca.init_rhs(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX p = dae.add("p", "parameter", "tunable");
 jshell> dae.eq(dae.der(x), x.unaryMinus());
 jshell> dae.set_init("x", ca.times(2, p));
 jshell> List.of(dae.init_lhs(), dae.init_rhs())
 [[x], [(2.*p)]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const p = dae.add("p", "parameter", "tunable");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> dae.set_init("x", ca.times(2, p));
+> [dae.init_lhs(), dae.init_rhs()]
+[ [ x ], [ (2.*p) ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), p = dae.add("p", "parameter", "tunable");
+> dae.eq(dae.der(x), -x);
+> dae.set_init("x", 2*p);
+> (dae.init_lhs(), dae.init_rhs())
+([x], [(2.*p)])
 \enddoctest
 \endlang
 //! [L_2b1]
@@ -658,11 +941,33 @@ julia> ca.nx(dae), ca.create(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX pos = dae.add("pos", Map.of("dimension", new long[] {3}));
 jshell> dae.eq(dae.der(pos), pos.unaryMinus());
 jshell> List.of(dae.nx(), dae.create())
 [1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const pos = dae.add("pos", {dimension: [3]});
+> dae.eq(dae.der(pos), ca.minus(0, pos));
+> dae.nx()
+1
+> dae.create()
+m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX pos = dae.add("pos", new Dict { ["dimension"] = new long[] { 3 } });
+> dae.eq(dae.der(pos), -pos);
+> (dae.nx(), dae.create())
+(1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction)
 \enddoctest
 \endlang
 //! [L_65]
@@ -761,7 +1066,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> x
 x
@@ -786,6 +1091,50 @@ jshell> dae.add("x")
 |  Exception org.casadi.CasadiException: ...already exists...
 jshell> dae.add("q", "parameter", "continuous")
 |  Exception org.casadi.CasadiException: ...requires 'fixed' or 'tunable'...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> [x, x.size(), dae.category("x"), dae.causality("x"), dae.variability("x")]
+[ x, [ 1, 1 ], 'z', 'local', 'continuous' ]
+> const p = dae.add("p", "parameter", "tunable");
+> [dae.category("p"), dae.variability("p")]
+[ 'p', 'tunable' ]
+> const b = dae.add("b", "input", {type: "Boolean", start: false});
+> [dae.category("b"), dae.variability("b"), dae.type("b")]
+[ 'u', 'discrete', 'Boolean' ]
+> const r = dae.add("r", {dimension: [3], start: [1, 2, 3], min: 0, unit: "m"});
+> [r.size(), dae.start("r"), dae.min("r"), dae.unit("r")]
+[ [ 3, 1 ], [ 1, 2, 3 ], 0, 'm' ]
+> dae.add("x")
+Uncaught Error: ...already exists...
+> dae.add("q", "parameter", "continuous")
+Uncaught Error: ...requires 'fixed' or 'tunable'...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x");
+> (x, x.size(), dae.category("x"), dae.causality("x"), dae.variability("x"))
+(x, (1, 1), "z", "local", "continuous")
+> MX p = dae.add("p", "parameter", "tunable");
+> (dae.category("p"), dae.variability("p"))
+("p", "tunable")
+> MX b = dae.add("b", "input", new Dict { ["type"] = "Boolean", ["start"] = false });
+> (dae.category("b"), dae.variability("b"), dae.type("b"))
+("u", "discrete", "Boolean")
+> MX r = dae.add("r", new Dict { ["dimension"] = new long[] { 3 }, ["start"] = new double[] { 1, 2, 3 }, ["min"] = 0, ["unit"] = "m" });
+> (r.size(), dae.start("r"), dae.min("r"), dae.unit("r"))
+((3, 1), [1, 2, 3], 0, "m")
+> dae.add("x")
+CasADi.SwigException: ...already exists...
+> dae.add("q", "parameter", "continuous")
+CasADi.SwigException: ...requires 'fixed' or 'tunable'...
 \enddoctest
 \endlang
 //! [L_2kp]
@@ -909,7 +1258,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> MX z = dae.add("z");
@@ -925,13 +1274,66 @@ jshell> List.of(dae.z(), dae.outputs("alg"))
 jshell> dae.eq(w, x.times(z));
 jshell> List.of(dae.w(), dae.wdef())
 [[der(x), w], [(z-x), (x*z)]]
-jshell> dae.eq(ca.vertcat(dae.der(y), w), ca.vertcat(w, new MX(1)));
+jshell> dae.eq(ca.vertcat(dae.der(y), w), ca.vertcat(w, ca.MX(1)));
 jshell> List.of(dae.x(), dae.outputs("ode"), dae.outputs("alg"))
 [[x, y], [(z-x), w], [(-(x-(2.*z))), (-(w-1))]]
 jshell> dae.eq(x, 1);
 |  Exception org.casadi.CasadiException: ...Cannot handle left-hand-side...
-jshell> dae.eq(ca.vertcat(dae.der(x), dae.der(y)), ca.vertcat(new MX(1), new MX(2), new MX(3)));
+jshell> dae.eq(ca.vertcat(dae.der(x), dae.der(y)), ca.vertcat(ca.MX(1), ca.MX(2), ca.MX(3)));
 |  Exception org.casadi.CasadiException: ...Mismatched dimensions...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> const z = dae.add("z");
+> const w = dae.add("w");
+> [dae.x(), dae.z(), dae.w()]
+[ [], [ 'x', 'y', 'z', 'w' ], [] ]
+> dae.eq(dae.der(x), ca.minus(z, x));
+> [dae.x(), dae.z(), dae.w()]
+[ [ 'x' ], [ 'y', 'z', 'w' ], [ 'der(x)' ] ]
+> dae.eq(0, ca.minus(x, ca.times(2, z)));
+> [dae.z(), dae.outputs("alg")]
+[ [ 'y', 'z', 'w' ], [ (-(x-(2.*z))) ] ]
+> dae.eq(w, ca.times(x, z));
+> [dae.w(), dae.wdef()]
+[ [ 'der(x)', 'w' ], [ (z-x), (x*z) ] ]
+> dae.eq(ca.vcat([dae.der(y), w]), ca.vcat([w, 1]));
+> [dae.x(), dae.outputs("ode"), dae.outputs("alg")]
+[ [ 'x', 'y' ], [ (z-x), w ], [ (-(x-(2.*z))), (-(w-1)) ] ]
+> dae.eq(x, 1)
+Uncaught Error: ...Cannot handle left-hand-side...
+> dae.eq(ca.vcat([dae.der(x), dae.der(y)]), ca.vcat([1, 2, 3]))
+Uncaught Error: ...Mismatched dimensions...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y"), z = dae.add("z"), w = dae.add("w");
+> (dae.x(), dae.z(), dae.w())
+([], ["x", "y", "z", "w"], [])
+> dae.eq(dae.der(x), -x + z);
+> (dae.x(), dae.z(), dae.w())
+(["x"], ["y", "z", "w"], ["der(x)"])
+> dae.eq(0, x - 2*z);
+> (dae.z(), dae.outputs("alg"))
+(["y", "z", "w"], [(-(x-(2.*z)))])
+> dae.eq(w, x*z);
+> (dae.w(), dae.wdef())
+(["der(x)", "w"], [(z-x), (x*z)])
+> dae.eq(ca.vertcat(dae.der(y), w), ca.vertcat(w, ca.MX(1)));
+> (dae.x(), dae.outputs("ode"), dae.outputs("alg"))
+(["x", "y"], [(z-x), w], [(-(x-(2.*z))), (-(w-1))])
+> dae.eq(x, 1);
+CasADi.SwigException: ...Cannot handle left-hand-side...
+> dae.eq(ca.vertcat(dae.der(x), dae.der(y)), ca.vertcat(ca.MX(1), ca.MX(2), ca.MX(3)));
+CasADi.SwigException: ...Mismatched dimensions...
 \enddoctest
 \endlang
 //! [L_2kt]
@@ -1005,7 +1407,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("ball");
+jshell> DaeBuilder dae = ca.DaeBuilder("ball");
 jshell> MX h = dae.add("h", Map.of("start", 5));
 jshell> MX v = dae.add("v", Map.of("start", 0));
 jshell> dae.eq(dae.der(h), v);
@@ -1020,6 +1422,46 @@ jshell> T.invoke(0, 0, new double[] {-0.1, -3}, new double[] {}, new double[] {}
 [[-0.1, 2.4], 0x1]
 jshell> dae.when(ca.le(h, 0), List.of());
 |  Exception org.casadi.CasadiException: ...Only strict inequality...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("ball");
+> const h = dae.add("h", {start: 5});
+> const v = dae.add("v", {start: 0});
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> dae.when(ca.lt(h, 0), [dae.reinit("v", ca.times(-0.8, v))]);
+> [dae.nzero(), dae.outputs("zero")]
+[ 1, [ h ] ]
+> const T = dae.transition();
+> T
+ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+> T(0, 0, [-0.1, -3], [], [], [])
+[ [-0.1, 2.4], 0x1 ]
+> dae.when(ca.le(h, 0), [])
+Uncaught Error: ...Only strict inequality...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("ball");
+> MX h = dae.add("h", new Dict { ["start"] = 5 });
+> MX v = dae.add("v", new Dict { ["start"] = 0 });
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> dae.when(h < 0, new[] { dae.reinit("v", -0.8*v) });
+> (dae.nzero(), dae.outputs("zero"))
+(1, [h])
+> var T = dae.transition();
+> T
+ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+> T.call([0, 0, new double[] { -0.1, -3 }, new double[0], new double[0], new double[0]])
+[[-0.1, 2.4], 0x1]
+> dae.when(h <= 0, new string[0]);
+CasADi.SwigException: ...Only strict inequality...
 \enddoctest
 \endlang
 //! [L_2ku]
@@ -1101,7 +1543,7 @@ When equations:
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("start", 0));
 jshell> MX b = dae.add("b", Map.of("type", "Boolean", "start", false));
 jshell> dae.eq(dae.der(x), 1);
@@ -1109,6 +1551,56 @@ jshell> dae.assign("b", 1)
 "__assign__b__"
 jshell> dae.when(ca.gt(x, 1), List.of(dae.assign("b", 1)));
 jshell> dae.disp(true);
+nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
+Model variables:
+  x = [x, b]
+  w = [der(x)]
+List of dependent variables (w):
+  der(x) := 1
+Time derivatives of differential states (x):
+  x: der(x)
+  b: 0
+When equations:
+  when (1-x) < 0 :
+    b := 1
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {start: 0});
+> const b = dae.add("b", {type: "Boolean", start: false});
+> dae.eq(dae.der(x), 1);
+> dae.assign("b", 1)
+'__assign__b__'
+> dae.when(ca.gt(x, 1), [dae.assign("b", 1)]);
+> dae.disp(true);
+nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
+Model variables:
+  x = [x, b]
+  w = [der(x)]
+List of dependent variables (w):
+  der(x) := 1
+Time derivatives of differential states (x):
+  x: der(x)
+  b: 0
+When equations:
+  when (1-x) < 0 :
+    b := 1
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["start"] = 0 });
+> MX b = dae.add("b", new Dict { ["type"] = "Boolean", ["start"] = false });
+> dae.eq(dae.der(x), 1);
+> dae.assign("b", 1)
+"__assign__b__"
+> dae.when(x > 1, new[] { dae.assign("b", 1) });
+> dae.disp(true);
 nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
 Model variables:
   x = [x, b]
@@ -1173,7 +1665,7 @@ julia> ca.nzero(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("ball");
+jshell> DaeBuilder dae = ca.DaeBuilder("ball");
 jshell> MX h = dae.add("h", Map.of("start", 5));
 jshell> MX v = dae.add("v", Map.of("start", 0));
 jshell> dae.eq(dae.der(h), v);
@@ -1183,6 +1675,38 @@ jshell> List.of(r, dae.category(r))
 [__reinit__v__0, calculated]
 jshell> dae.when(ca.lt(h, 0), List.of(r));
 jshell> dae.nzero()
+1
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("ball");
+> const h = dae.add("h", {start: 5});
+> const v = dae.add("v", {start: 0});
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> const r = dae.reinit("v", ca.times(-0.8, v));
+> [r, dae.category(r)]
+[ '__reinit__v__0', 'calculated' ]
+> dae.when(ca.lt(h, 0), [r]);
+> dae.nzero()
+1
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("ball");
+> MX h = dae.add("h", new Dict { ["start"] = 5 });
+> MX v = dae.add("v", new Dict { ["start"] = 0 });
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> var r = dae.reinit("v", -0.8*v);
+> (r, dae.category(r))
+("__reinit__v__0", "calculated")
+> dae.when(h < 0, new[] { r });
+> dae.nzero()
 1
 \enddoctest
 \endlang
@@ -1242,7 +1766,7 @@ julia> ca.init_lhs(dae), ca.init_rhs(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX p = dae.add("p", "parameter", "tunable");
 jshell> dae.eq(dae.der(x), x.unaryMinus());
@@ -1251,9 +1775,42 @@ jshell> List.of(dae.init_lhs(), dae.init_rhs())
 jshell> dae.set_init("x", ca.times(2, p));
 jshell> List.of(dae.init_lhs(), dae.init_rhs())
 [[x], [(2.*p)]]
-jshell> dae.set_init("x", new MX());
+jshell> dae.set_init("x", ca.MX());
 jshell> List.of(dae.init_lhs(), dae.init_rhs())
 [[], []]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const p = dae.add("p", "parameter", "tunable");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> [dae.init_lhs(), dae.init_rhs()]
+[ [], [] ]
+> dae.set_init("x", ca.times(2, p));
+> [dae.init_lhs(), dae.init_rhs()]
+[ [ x ], [ (2.*p) ] ]
+> dae.set_init("x", ca.MX());
+> [dae.init_lhs(), dae.init_rhs()]
+[ [], [] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), p = dae.add("p", "parameter", "tunable");
+> dae.eq(dae.der(x), -x);
+> (dae.init_lhs(), dae.init_rhs())
+([], [])
+> dae.set_init("x", 2*p);
+> (dae.init_lhs(), dae.init_rhs())
+([x], [(2.*p)])
+> dae.set_init("x", ca.MX());
+> (dae.init_lhs(), dae.init_rhs())
+([], [])
 \enddoctest
 \endlang
 //! [L_2kx]
@@ -1282,8 +1839,22 @@ julia> ca.sanity_check(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> dae.sanity_check();
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> dae.sanity_check();
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> dae.sanity_check();
 \enddoctest
 \endlang
 //! [L_2ky]
@@ -1353,7 +1924,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> dae.eq(dae.der(x), y.unaryMinus());
@@ -1365,6 +1936,39 @@ jshell> List.of(dae.x(), dae.outputs("ode"))
 [[y, x], [x, (-y)]]
 jshell> dae.reorder("x", List.of("y"));
 |  Exception org.casadi.CasadiException: ...1 elements provided for 2 components...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> dae.eq(dae.der(x), ca.minus(0, y));
+> dae.eq(dae.der(y), x);
+> [dae.x(), dae.outputs("ode")]
+[ [ 'x', 'y' ], [ (-y), x ] ]
+> dae.reorder("x", ["y", "x"]);
+> [dae.x(), dae.outputs("ode")]
+[ [ 'y', 'x' ], [ x, (-y) ] ]
+> dae.reorder("x", ["y"])
+Uncaught Error: ...1 elements provided for 2 components...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y");
+> dae.eq(dae.der(x), -y);
+> dae.eq(dae.der(y), x);
+> (dae.x(), dae.outputs("ode"))
+(["x", "y"], [(-y), x])
+> dae.reorder("x", new[] { "y", "x" });
+> (dae.x(), dae.outputs("ode"))
+(["y", "x"], [x, (-y)])
+> dae.reorder("x", new[] { "y" });
+CasADi.SwigException: ...1 elements provided for 2 components...
 \enddoctest
 \endlang
 //! [L_2kz]
@@ -1445,7 +2049,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX u1 = dae.add("u1", "input");
 jshell> MX p1 = dae.add("p1", "parameter", "tunable");
@@ -1461,6 +2065,46 @@ jshell> List.of(dae.y(), dae.causality("x"))
 [[x], output]
 jshell> dae.set_all("x", List.of("x", "x"));
 |  Exception org.casadi.CasadiException: ...Duplicate names...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const u1 = dae.add("u1", "input");
+> const p1 = dae.add("p1", "parameter", "tunable");
+> dae.eq(dae.der(x), ca.minus(ca.times(u1, p1), x));
+> dae.set_all("u", ["p1", "u1"]);
+> [dae.u(), dae.p(), dae.c()]
+[ [ 'p1', 'u1' ], [], [] ]
+> dae.set_all("p", ["u1"]);
+> [dae.u(), dae.p(), dae.c()]
+[ [ 'p1' ], [ 'u1' ], [] ]
+> dae.set_all("y", ["x"]);
+> [dae.y(), dae.causality("x")]
+[ [ 'x' ], 'output' ]
+> dae.set_all("x", ["x", "x"])
+Uncaught Error: ...Duplicate names...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), u1 = dae.add("u1", "input"), p1 = dae.add("p1", "parameter", "tunable");
+> dae.eq(dae.der(x), -x + u1*p1);
+> dae.set_all("u", new[] { "p1", "u1" });
+> (dae.u(), dae.p(), dae.c())
+(["p1", "u1"], [], [])
+> dae.set_all("p", new[] { "u1" });
+> (dae.u(), dae.p(), dae.c())
+(["p1"], ["u1"], [])
+> dae.set_all("y", new[] { "x" });
+> (dae.y(), dae.causality("x"))
+(["x"], "output")
+> dae.set_all("x", new[] { "x", "x" });
+CasADi.SwigException: ...Duplicate names...
 \enddoctest
 \endlang
 //! [L_2l0]
@@ -1524,7 +2168,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX w1 = dae.add("w1");
 jshell> MX w2 = dae.add("w2");
@@ -1536,6 +2180,38 @@ jshell> List.of(dae.w(), dae.outputs("ode"), dae.category("w1"))
 [[], [(-sq((2.*x)))], calculated]
 jshell> dae.eliminate("x");
 |  Exception org.casadi.CasadiException: ...Elimination not supported...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const w1 = dae.add("w1");
+> const w2 = dae.add("w2");
+> dae.eq(w2, ca.power(w1, 2));
+> dae.eq(w1, ca.times(2, x));
+> dae.eq(dae.der(x), ca.minus(0, w2));
+> dae.eliminate("w");
+> [dae.w(), dae.outputs("ode"), dae.category("w1")]
+[ [], [ (-sq((2.*x))) ], 'calculated' ]
+> dae.eliminate("x")
+Uncaught Error: ...Elimination not supported...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), w1 = dae.add("w1"), w2 = dae.add("w2");
+> dae.eq(w2, ca.power(w1, 2));
+> dae.eq(w1, 2*x);
+> dae.eq(dae.der(x), -w2);
+> dae.eliminate("w");
+> (dae.w(), dae.outputs("ode"), dae.category("w1"))
+([], [(-sq((2.*x)))], "calculated")
+> dae.eliminate("x");
+CasADi.SwigException: ...Elimination not supported...
 \enddoctest
 \endlang
 //! [L_2l1]
@@ -1599,7 +2275,7 @@ julia> ca.w(dae), ca.wdef(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX w1 = dae.add("w1");
 jshell> MX w2 = dae.add("w2");
@@ -1611,6 +2287,38 @@ jshell> List.of(dae.w(), dae.wdef())
 jshell> dae.sort("w");
 jshell> List.of(dae.w(), dae.wdef())
 [[w1, w2, der(x)], [(2.*x), sq(w1), (-w2)]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const w1 = dae.add("w1");
+> const w2 = dae.add("w2");
+> dae.eq(w2, ca.power(w1, 2));
+> dae.eq(w1, ca.times(2, x));
+> dae.eq(dae.der(x), ca.minus(0, w2));
+> [dae.w(), dae.wdef()]
+[ [ 'w2', 'w1', 'der(x)' ], [ sq(w1), (2.*x), (-w2) ] ]
+> dae.sort("w");
+> [dae.w(), dae.wdef()]
+[ [ 'w1', 'w2', 'der(x)' ], [ (2.*x), sq(w1), (-w2) ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), w1 = dae.add("w1"), w2 = dae.add("w2");
+> dae.eq(w2, ca.power(w1, 2));
+> dae.eq(w1, 2*x);
+> dae.eq(dae.der(x), -w2);
+> (dae.w(), dae.wdef())
+(["w2", "w1", "der(x)"], [sq(w1), (2.*x), (-w2)])
+> dae.sort("w");
+> (dae.w(), dae.wdef())
+(["w1", "w2", "der(x)"], [(2.*x), sq(w1), (-w2)])
 \enddoctest
 \endlang
 //! [L_2l2]
@@ -1699,8 +2407,8 @@ Function(f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction)
 \lang{java}
 \doctest
 jshell> MX a = MX.sym("a");
-jshell> Function F = new Function("F", List.of(a), List.of(ca.sin(a).plus(a.power(2))));
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> Function F = ca.Function("F", List.of(a), List.of(ca.sin(a).plus(a.power(2))));
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> dae.eq(0, x.minus((MX) F.invoke(y)));
@@ -1713,6 +2421,46 @@ jshell> dae.wdef()
 jshell> dae.outputs("alg")
 [(-(w_0-w_2)), (-((w_1-sq(w_3))-w_4))]
 jshell> dae.create("f", List.of("z", "w"), List.of("alg", "wdef"))
+f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.MX.sym("a");
+> const F = ca.Function("F", [a], [ca.plus(ca.sin(a), ca.power(a, 2))]);
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x"), y = dae.add("y");
+> dae.eq(0, ca.minus(x, F(y)));
+> dae.eq(0, ca.minus(ca.minus(y, ca.power(F(x), 2)), F(y)));
+> dae.lift();
+> dae.w()
+[ 'w_0', 'w_1', 'w_2', 'w_3', 'w_4' ]
+> dae.wdef()
+[ x, y, F(w_1){0}, F(w_0){0}, F(w_1){0} ]
+> dae.outputs("alg")
+[ (-(w_0-w_2)), (-((w_1-sq(w_3))-w_4)) ]
+> dae.create("f", ["z", "w"], ["alg", "wdef"])
+f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX a = MX.sym("a");
+> var F = ca.Function("F", new[] { a }, new[] { ca.sin(a) + ca.power(a, 2) });
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y");
+> dae.eq(0, x - F.eval<MX>(y));
+> dae.eq(0, y - ca.power(F.eval<MX>(x), 2) - F.eval<MX>(y));
+> dae.lift();
+> dae.w()
+["w_0", "w_1", "w_2", "w_3", "w_4"]
+> dae.wdef()
+[x, y, F(w_1){0}, F(w_0){0}, F(w_1){0}]
+> dae.outputs("alg")
+[(-(w_0-w_2)), (-((w_1-sq(w_3))-w_4))]
+> dae.create("f", new[] { "z", "w" }, new[] { "alg", "wdef" })
 f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
 \enddoctest
 \endlang
@@ -1775,7 +2523,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX w = dae.add("w");
 jshell> dae.eq(w, ca.sin(x));
@@ -1787,6 +2535,39 @@ jshell> List.of(dae.has_fun("wfun"), dae.has_fun("nope"))
 [true, false]
 jshell> dae.add_fun("bad", List.of("x"), List.of("x"))
 |  Exception org.casadi.CasadiException: ...Cannot find dependent...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const w = dae.add("w");
+> dae.eq(w, ca.sin(x));
+> dae.eq(dae.der(x), ca.minus(0, w));
+> const f = dae.add_fun("wfun", ["x"], ["w"]);
+> f
+wfun:(x)->(w) MXFunction
+> [dae.has_fun("wfun"), dae.has_fun("nope")]
+[ true, false ]
+> dae.add_fun("bad", ["x"], ["x"])
+Uncaught Error: ...Cannot find dependent...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), w = dae.add("w");
+> dae.eq(w, ca.sin(x));
+> dae.eq(dae.der(x), -w);
+> var f = dae.add_fun("wfun", new[] { "x" }, new[] { "w" });
+> f
+wfun:(x)->(w) MXFunction
+> (dae.has_fun("wfun"), dae.has_fun("nope"))
+(true, false)
+> dae.add_fun("bad", new[] { "x" }, new[] { "x" })
+CasADi.SwigException: ...Cannot find dependent...
 \enddoctest
 \endlang
 //! [L_2l6]
@@ -1831,12 +2612,36 @@ julia> [ca.name(g) for g in ca.fun(dae)]
 \lang{java}
 \doctest
 jshell> MX a = MX.sym("a");
-jshell> Function F = new Function("F", List.of(a), List.of(a.power(2)));
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> Function F = ca.Function("F", List.of(a), List.of(a.power(2)));
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> dae.add_fun(F)
 F:(i0)->(o0) MXFunction
 jshell> dae.fun().stream().map(g -> g.name()).toList()
 [F]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.MX.sym("a");
+> const F = ca.Function("F", [a], [ca.power(a, 2)]);
+> const dae = ca.DaeBuilder("m");
+> dae.add_fun(F)
+F:(i0)->(o0) MXFunction
+> dae.fun().map(g => g.name())
+[ 'F' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX a = MX.sym("a");
+> var F = ca.Function("F", new[] { a }, new[] { ca.power(a, 2) });
+> var dae = ca.DaeBuilder("m");
+> dae.add_fun(F)
+F:(i0)->(o0) MXFunction
+> dae.fun().Select(g => g.name()).ToList()
+["F"]
 \enddoctest
 \endlang
 //! [L_2l7]
@@ -1887,12 +2692,36 @@ true
 \lang{java}
 \doctest
 jshell> MX a = MX.sym("a");
-jshell> DaeBuilder dae = new DaeBuilder("m");
-jshell> Function f = dae.add_fun(new Function("F", List.of(a), List.of(a.power(2))));
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
+jshell> Function f = dae.add_fun(ca.Function("F", List.of(a), List.of(a.power(2))));
 jshell> dae.fun("F")
 F:(i0)->(o0) MXFunction
 jshell> dae.fun("nope")
 |  Exception org.casadi.CasadiException: ...No such function...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.MX.sym("a");
+> const dae = ca.DaeBuilder("m");
+> const f = dae.add_fun(ca.Function("F", [a], [ca.power(a, 2)]));
+> dae.fun("F")
+F:(i0)->(o0) MXFunction
+> dae.fun("nope")
+Uncaught Error: ...No such function...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX a = MX.sym("a");
+> var dae = ca.DaeBuilder("m");
+> var f = dae.add_fun(ca.Function("F", new[] { a }, new[] { ca.power(a, 2) }));
+> dae.fun("F")
+F:(i0)->(o0) MXFunction
+> dae.fun("nope")
+CasADi.SwigException: ...No such function...
 \enddoctest
 \endlang
 //! [L_2la]
@@ -1945,8 +2774,8 @@ julia> [ca.name(g) for g in ca.fun(dae)]
 \lang{java}
 \doctest
 jshell> MX a = MX.sym("a");
-jshell> Function F = new Function("F", List.of(a), List.of(a.power(2)));
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> Function F = ca.Function("F", List.of(a), List.of(a.power(2)));
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> dae.eq(dae.der(x), (MX) F.invoke(x));
 jshell> dae.fun().stream().map(g -> g.name()).toList()
@@ -1954,6 +2783,36 @@ jshell> dae.fun().stream().map(g -> g.name()).toList()
 jshell> dae.gather_fun();
 jshell> dae.fun().stream().map(g -> g.name()).toList()
 [F]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.MX.sym("a");
+> const F = ca.Function("F", [a], [ca.power(a, 2)]);
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> dae.eq(dae.der(x), F(x));
+> dae.fun().map(g => g.name())
+[]
+> dae.gather_fun();
+> dae.fun().map(g => g.name())
+[ 'F' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX a = MX.sym("a");
+> var F = ca.Function("F", new[] { a }, new[] { ca.power(a, 2) });
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x");
+> dae.eq(dae.der(x), F.eval<MX>(x));
+> dae.fun().Select(g => g.name()).ToList()
+[]
+> dae.gather_fun();
+> dae.fun().Select(g => g.name()).ToList()
+["F"]
 \enddoctest
 \endlang
 //! [L_2lb]
@@ -2006,7 +2865,7 @@ DM(2)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX u = dae.add("u", "input");
 jshell> dae.eq(dae.der(x), x.unaryMinus().plus(u));
@@ -2014,6 +2873,33 @@ jshell> Function f = dae.create("mydae");
 jshell> f
 mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
 jshell> f.invoke(0, 1, new double[] {}, new double[] {}, 3)
+[2, 0x1, 0x1, 0x1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const u = dae.add("u", "input");
+> dae.eq(dae.der(x), ca.minus(u, x));
+> const f = dae.create("mydae");
+> f
+mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
+> f(0, 1, [], [], 3)
+[ 2, 0x1, 0x1, 0x1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), u = dae.add("u", "input");
+> dae.eq(dae.der(x), -x + u);
+> var f = dae.create("mydae");
+> f
+mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
+> f.call([0, 1, new double[0], new double[0], 3])
 [2, 0x1, 0x1, 0x1]
 \enddoctest
 \endlang
@@ -2083,7 +2969,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX w1 = dae.add("w1");
 jshell> MX w2 = dae.add("w2");
@@ -2098,6 +2984,44 @@ jshell> f.invoke(1, 3)
 [2, 7, -7]
 jshell> dae.dependent_fun("f", List.of("x", "w"), List.of("w"))
 |  Exception org.casadi.CasadiException: ...cannot be both input and output...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const w1 = dae.add("w1");
+> const w2 = dae.add("w2");
+> const p = dae.add("p", "parameter", "tunable");
+> dae.eq(w1, ca.times(2, x));
+> dae.eq(w2, ca.plus(ca.power(w1, 2), p));
+> dae.eq(dae.der(x), ca.minus(0, w2));
+> const f = dae.dependent_fun("f", ["x", "p"], ["w"]);
+> f
+f:(x,p)->(w[3]) MXFunction
+> f(1, 3)
+[2, 7, -7]
+> dae.dependent_fun("f", ["x", "w"], ["w"])
+Uncaught Error: ...cannot be both input and output...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), w1 = dae.add("w1"), w2 = dae.add("w2");
+> MX p = dae.add("p", "parameter", "tunable");
+> dae.eq(w1, 2*x);
+> dae.eq(w2, ca.power(w1, 2) + p);
+> dae.eq(dae.der(x), -w2);
+> var f = dae.dependent_fun("f", new[] { "x", "p" }, new[] { "w" });
+> f
+f:(x,p)->(w[3]) MXFunction
+> f.eval<DM>(1, 3)
+[2, 7, -7]
+> dae.dependent_fun("f", new[] { "x", "w" }, new[] { "w" })
+CasADi.SwigException: ...cannot be both input and output...
 \enddoctest
 \endlang
 //! [L_2lh]
@@ -2164,7 +3088,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("ball");
+jshell> DaeBuilder dae = ca.DaeBuilder("ball");
 jshell> MX h = dae.add("h", Map.of("start", 5));
 jshell> MX v = dae.add("v", Map.of("start", 0));
 jshell> dae.eq(dae.der(h), v);
@@ -2177,6 +3101,42 @@ jshell> T.invoke(0, new double[] {-0.1, -3}, new double[] {}, new double[] {}, n
 [[-0.1, 2.4], 0x1]
 jshell> dae.transition("tr", 1)
 |  Exception org.casadi.CasadiException: ...Illegal event index...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("ball");
+> const h = dae.add("h", {start: 5});
+> const v = dae.add("v", {start: 0});
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> dae.when(ca.lt(h, 0), [dae.reinit("v", ca.times(-0.8, v))]);
+> const T = dae.transition("tr", 0);
+> T
+tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+> T(0, [-0.1, -3], [], [], [])
+[ [-0.1, 2.4], 0x1 ]
+> dae.transition("tr", 1)
+Uncaught Error: ...Illegal event index...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("ball");
+> MX h = dae.add("h", new Dict { ["start"] = 5 });
+> MX v = dae.add("v", new Dict { ["start"] = 0 });
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> dae.when(h < 0, new[] { dae.reinit("v", -0.8*v) });
+> var T = dae.transition("tr", 0);
+> T
+tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+> T.call([0, new double[] { -0.1, -3 }, new double[0], new double[0], new double[0]])
+[[-0.1, 2.4], 0x1]
+> dae.transition("tr", 1)
+CasADi.SwigException: ...Illegal event index...
 \enddoctest
 \endlang
 //! [L_2li]
@@ -2227,7 +3187,7 @@ Function(tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("ball");
+jshell> DaeBuilder dae = ca.DaeBuilder("ball");
 jshell> MX h = dae.add("h", Map.of("start", 5));
 jshell> MX v = dae.add("v", Map.of("start", 0));
 jshell> dae.eq(dae.der(h), v);
@@ -2236,6 +3196,36 @@ jshell> dae.transition().is_null()
 true
 jshell> dae.when(ca.lt(h, 0), List.of(dae.reinit("v", ca.times(-0.8, v))));
 jshell> dae.transition("tr")
+tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("ball");
+> const h = dae.add("h", {start: 5});
+> const v = dae.add("v", {start: 0});
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> dae.transition().is_null()
+true
+> dae.when(ca.lt(h, 0), [dae.reinit("v", ca.times(-0.8, v))]);
+> dae.transition("tr")
+tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("ball");
+> MX h = dae.add("h", new Dict { ["start"] = 5 });
+> MX v = dae.add("v", new Dict { ["start"] = 0 });
+> dae.eq(dae.der(h), v);
+> dae.eq(dae.der(v), -9.81);
+> dae.transition().is_null()
+true
+> dae.when(h < 0, new[] { dae.reinit("v", -0.8*v) });
+> dae.transition("tr")
 tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
@@ -2291,7 +3281,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("dimension", new long[] {2}));
 jshell> dae.var("x")
 x
@@ -2301,6 +3291,32 @@ jshell> List.of(dae.has("x"), dae.has("y"))
 [true, false]
 jshell> dae.var("y")
 |  Exception org.casadi.CasadiException: ...No such variable...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {dimension: [2]});
+> [dae.var("x"), dae.var("x").size()]
+[ x, [ 2, 1 ] ]
+> [dae.has("x"), dae.has("y")]
+[ true, false ]
+> dae.var("y")
+Uncaught Error: ...No such variable...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["dimension"] = new long[] { 2 } });
+> (dae.var("x"), dae.var("x").size())
+(x, (2, 1))
+> (dae.has("x"), dae.has("y"))
+(true, false)
+> dae.var("y")
+CasADi.SwigException: ...No such variable...
 \enddoctest
 \endlang
 //! [L_2ll]
@@ -2350,7 +3366,7 @@ julia> ca.der(dae)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> dae.der()
@@ -2359,6 +3375,33 @@ jshell> dae.eq(dae.der(x), y.unaryMinus());
 jshell> dae.eq(dae.der(y), x);
 jshell> dae.der()
 [der(x), der(y)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> dae.der()
+[]
+> dae.eq(dae.der(x), ca.minus(0, y));
+> dae.eq(dae.der(y), x);
+> dae.der()
+[ 'der(x)', 'der(y)' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y");
+> dae.der()
+[]
+> dae.eq(dae.der(x), -y);
+> dae.eq(dae.der(y), x);
+> dae.der()
+["der(x)", "der(y)"]
 \enddoctest
 \endlang
 //! [L_2fz]
@@ -2417,7 +3460,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> MX p = dae.add("p", "parameter", "tunable");
@@ -2427,6 +3470,34 @@ jshell> List.of(dae.der("x"), dae.der(List.of("x", "y")))
 [der(x), [der(x), der(y)]]
 jshell> dae.der("p")
 |  Exception org.casadi.CasadiException: ...No derivative expression...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> const p = dae.add("p", "parameter", "tunable");
+> dae.eq(dae.der(x), ca.minus(0, y));
+> dae.eq(dae.der(y), x);
+> [dae.der("x"), dae.der(["x", "y"])]
+[ 'der(x)', [ 'der(x)', 'der(y)' ] ]
+> dae.der("p")
+Uncaught Error: ...No derivative expression...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y"), p = dae.add("p", "parameter", "tunable");
+> dae.eq(dae.der(x), -y);
+> dae.eq(dae.der(y), x);
+> (dae.der("x"), dae.der(new[] { "x", "y" }))
+("der(x)", ["der(x)", "der(y)"])
+> dae.der("p")
+CasADi.SwigException: ...No derivative expression...
 \enddoctest
 \endlang
 //! [L_2lm]
@@ -2522,7 +3593,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> MX p = dae.add("p", "parameter", "tunable");
@@ -2540,6 +3611,50 @@ jshell> dae.der(ca.vertcat(x, y).T())
 |  Exception org.casadi.CasadiException: ...must be a vector...
 jshell> dae.der(MX.sym("foo"))
 |  Exception org.casadi.CasadiException: ...No such variable...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> const p = dae.add("p", "parameter", "tunable");
+> dae.der(x)
+der(x)
+> dae.der(ca.vcat([x, y]))
+vertcat(der(x), der(y))
+> dae.der(ca.plus(ca.times(x, y), p))
+((y*der(x))+(x*der(y)))
+> dae.der(p)
+0
+> dae.z()
+[ 'x', 'y', 'der(x)', 'der(y)' ]
+> dae.der(ca.vcat([x, y]).T)
+Uncaught Error: ...must be a vector...
+> dae.der(ca.MX.sym("foo"))
+Uncaught Error: ...No such variable...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y"), p = dae.add("p", "parameter", "tunable");
+> dae.der(x)
+der(x)
+> dae.der(ca.vertcat(x, y))
+vertcat(der(x), der(y))
+> dae.der(x*y + p)
+((y*der(x))+(x*der(y)))
+> dae.der(p)
+0
+> dae.z()
+["x", "y", "der(x)", "der(y)"]
+> dae.der(ca.vertcat(x, y).T)
+CasADi.SwigException: ...must be a vector...
+> dae.der(MX.sym("foo"))
+CasADi.SwigException: ...No such variable...
 \enddoctest
 \endlang
 //! [L_2ln]
@@ -2580,13 +3695,36 @@ MX(sin(x))
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX w = dae.add("w");
 jshell> dae.eq(w, ca.sin(x));
 jshell> dae.eq(dae.der(x), w.unaryMinus());
 jshell> List.of(dae.beq("w"), dae.beq("der(x)"))
 [sin(x), (-w)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const w = dae.add("w");
+> dae.eq(w, ca.sin(x));
+> dae.eq(dae.der(x), ca.minus(0, w));
+> [dae.beq("w"), dae.beq("der(x)")]
+[ sin(x), (-w) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), w = dae.add("w");
+> dae.eq(w, ca.sin(x));
+> dae.eq(dae.der(x), -w);
+> (dae.beq("w"), dae.beq("der(x)"))
+(sin(x), (-w))
 \enddoctest
 \endlang
 //! [L_2lr]
@@ -2632,13 +3770,38 @@ julia> ca.value_reference(dae, "x")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y");
 jshell> List.of(dae.value_reference("x"), dae.value_reference("y"))
 [1, 2]
 jshell> dae.set_value_reference("x", 100);
 jshell> dae.value_reference("x")
+100
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y");
+> [dae.value_reference("x"), dae.value_reference("y")]
+[ 1, 2 ]
+> dae.set_value_reference("x", 100);
+> dae.value_reference("x")
+100
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y");
+> (dae.value_reference("x"), dae.value_reference("y"))
+(1, 2)
+> dae.set_value_reference("x", 100);
+> dae.value_reference("x")
 100
 \enddoctest
 \endlang
@@ -2682,12 +3845,36 @@ julia> ca.description(dae, "x")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("description", "position"));
 jshell> dae.description("x")
 "position"
 jshell> dae.set_description("x", "height");
 jshell> dae.description("x")
+"height"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {description: "position"});
+> dae.description("x")
+'position'
+> dae.set_description("x", "height");
+> dae.description("x")
+'height'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["description"] = "position" });
+> dae.description("x")
+"position"
+> dae.set_description("x", "height");
+> dae.description("x")
 "height"
 \enddoctest
 \endlang
@@ -2749,7 +3936,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX n = dae.add("n", Map.of("type", "Int32"));
 jshell> List.of(dae.type("x"), dae.type("x", 2), dae.type("n"), dae.type("n", 2))
@@ -2759,6 +3946,35 @@ jshell> dae.type("x")
 "Float32"
 jshell> dae.set_type("x", "bogus");
 |  Exception org.casadi.CasadiException: ...No such enum...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const n = dae.add("n", {type: "Int32"});
+> [dae.type("x"), dae.type("x", 2), dae.type("n"), dae.type("n", 2)]
+[ 'Float64', 'real', 'Int32', 'integer' ]
+> dae.set_type("x", "Float32");
+> dae.type("x")
+'Float32'
+> dae.set_type("x", "bogus");
+Uncaught Error: ...No such enum...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), n = dae.add("n", new Dict { ["type"] = "Int32" });
+> (dae.type("x"), dae.type("x", 2), dae.type("n"), dae.type("n", 2))
+("Float64", "real", "Int32", "integer")
+> dae.set_type("x", "Float32");
+> dae.type("x")
+"Float32"
+> dae.set_type("x", "bogus");
+CasADi.SwigException: ...No such enum...
 \enddoctest
 \endlang
 //! [L_2lu]
@@ -2799,12 +4015,32 @@ julia> ca.causality(dae, "t"), ca.causality(dae, "u"), ca.causality(dae, "x")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX t = dae.add("t", "independent");
 jshell> MX u = dae.add("u", "input");
 jshell> MX x = dae.add("x");
 jshell> List.of(dae.causality("t"), dae.causality("u"), dae.causality("x"))
 [independent, input, local]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const t = dae.add("t", "independent");
+> const u = dae.add("u", "input");
+> const x = dae.add("x");
+> [dae.causality("t"), dae.causality("u"), dae.causality("x")]
+[ 'independent', 'input', 'local' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX t = dae.add("t", "independent"), u = dae.add("u", "input"), x = dae.add("x");
+> (dae.causality("t"), dae.causality("u"), dae.causality("x"))
+("independent", "input", "local")
 \enddoctest
 \endlang
 //! [L_2lv]
@@ -2852,7 +4088,7 @@ julia> ca.categories(dae, "u"), ca.categories(dae, "x"), ca.categories(dae, "q")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX u = dae.add("u", "input");
 jshell> MX x = dae.add("x");
 jshell> MX q = dae.add("q");
@@ -2860,6 +4096,30 @@ jshell> dae.eq(dae.der(x), x.unaryMinus());
 jshell> dae.eq(dae.der(q), x.power(2));
 jshell> List.of(dae.categories("u"), dae.categories("x"), dae.categories("q"))
 [[p, u, c], [x], [x, q, ]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const u = dae.add("u", "input");
+> const x = dae.add("x");
+> const q = dae.add("q");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> dae.eq(dae.der(q), ca.power(x, 2));
+> [dae.categories("u"), dae.categories("x"), dae.categories("q")]
+[ [ 'p', 'u', 'c' ], [ 'x' ], [ 'x', 'q', '' ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX u = dae.add("u", "input"), x = dae.add("x"), q = dae.add("q");
+> dae.eq(dae.der(x), -x);
+> dae.eq(dae.der(q), ca.power(x, 2));
+> (dae.categories("u"), dae.categories("x"), dae.categories("q"))
+(["p", "u", "c"], ["x"], ["x", "q", ""])
 \enddoctest
 \endlang
 //! [L_2lw]
@@ -2919,7 +4179,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX y = dae.add("y", "output");
 jshell> dae.eq(dae.der(x), x.unaryMinus());
@@ -2930,6 +4190,37 @@ jshell> List.of(dae.y(), dae.causality("y"))
 [[x], local]
 jshell> dae.set_causality("x", "input");
 |  Exception org.casadi.CasadiException: ...Cannot change causality...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const y = dae.add("y", "output");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> dae.eq(y, ca.times(2, x));
+> dae.set_causality("y", "local");
+> dae.set_causality("x", "output");
+> [dae.y(), dae.causality("y")]
+[ [ 'x' ], 'local' ]
+> dae.set_causality("x", "input")
+Uncaught Error: ...Cannot change causality...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), y = dae.add("y", "output");
+> dae.eq(dae.der(x), -x);
+> dae.eq(y, 2*x);
+> dae.set_causality("y", "local");
+> dae.set_causality("x", "output");
+> (dae.y(), dae.causality("y"))
+(["x"], "local")
+> dae.set_causality("x", "input");
+CasADi.SwigException: ...Cannot change causality...
 \enddoctest
 \endlang
 //! [L_2c2]
@@ -3006,7 +4297,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX u = dae.add("u", "input");
 jshell> MX x = dae.add("x");
 jshell> dae.eq(dae.der(x), u.unaryMinus().times(x));
@@ -3021,6 +4312,45 @@ jshell> List.of(dae.u(), dae.causality("u"))
 [[u], input]
 jshell> dae.set_variability("x", "discrete");
 |  Exception org.casadi.CasadiException: ...Cannot change variability...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const u = dae.add("u", "input");
+> const x = dae.add("x");
+> dae.eq(dae.der(x), ca.times(ca.minus(0, u), x));
+> dae.set_variability("u", "fixed");
+> [dae.u(), dae.c(), dae.causality("u")]
+[ [], [ 'u' ], 'parameter' ]
+> dae.set_variability("u", "tunable");
+> [dae.p(), dae.causality("u")]
+[ [ 'u' ], 'parameter' ]
+> dae.set_variability("u", "continuous");
+> [dae.u(), dae.causality("u")]
+[ [ 'u' ], 'input' ]
+> dae.set_variability("x", "discrete")
+Uncaught Error: ...Cannot change variability...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX u = dae.add("u", "input"), x = dae.add("x");
+> dae.eq(dae.der(x), -u*x);
+> dae.set_variability("u", "fixed");
+> (dae.u(), dae.c(), dae.causality("u"))
+([], ["u"], "parameter")
+> dae.set_variability("u", "tunable");
+> (dae.p(), dae.causality("u"))
+(["u"], "parameter")
+> dae.set_variability("u", "continuous");
+> (dae.u(), dae.causality("u"))
+(["u"], "input")
+> dae.set_variability("x", "discrete");
+CasADi.SwigException: ...Cannot change variability...
 \enddoctest
 \endlang
 //! [L_2c3]
@@ -3105,7 +4435,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX u = dae.add("u", "input");
 jshell> MX x = dae.add("x");
 jshell> MX q = dae.add("q");
@@ -3122,6 +4452,48 @@ jshell> List.of(dae.u(), dae.p(), dae.causality("u"), dae.variability("u"))
 [[], [u], parameter, tunable]
 jshell> dae.set_category("x", "q");
 |  Exception org.casadi.CasadiException: ...Cannot change category of x from 'x' to 'q'...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const u = dae.add("u", "input");
+> const x = dae.add("x");
+> const q = dae.add("q");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> dae.eq(dae.der(q), ca.power(x, 2));
+> dae.set_category("q", "q");
+> [dae.x(), dae.q()]
+[ [ 'x' ], [ 'q' ] ]
+> dae.set_category("q", "");
+> [dae.x(), dae.q(), dae.category("q")]
+[ [ 'x' ], [], '' ]
+> dae.set_category("u", "p");
+> [dae.u(), dae.p(), dae.causality("u"), dae.variability("u")]
+[ [], [ 'u' ], 'parameter', 'tunable' ]
+> dae.set_category("x", "q")
+Uncaught Error: ...Cannot change category of x from 'x' to 'q'...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX u = dae.add("u", "input"), x = dae.add("x"), q = dae.add("q");
+> dae.eq(dae.der(x), -x);
+> dae.eq(dae.der(q), ca.power(x, 2));
+> dae.set_category("q", "q");
+> (dae.x(), dae.q())
+(["x"], ["q"])
+> dae.set_category("q", "");
+> (dae.x(), dae.q(), dae.category("q"))
+(["x"], [], "")
+> dae.set_category("u", "p");
+> (dae.u(), dae.p(), dae.causality("u"), dae.variability("u"))
+([], ["u"], "parameter", "tunable")
+> dae.set_category("x", "q");
+CasADi.SwigException: ...Cannot change category of x from 'x' to 'q'...
 \enddoctest
 \endlang
 //! [L_2c4]
@@ -3171,7 +4543,7 @@ julia> ca.initial(dae, "x")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("initial", "approx"));
 jshell> MX p = dae.add("p", "parameter", "tunable");
 jshell> MX u = dae.add("u", "input");
@@ -3179,6 +4551,33 @@ jshell> List.of(dae.initial("x"), dae.initial("p"), dae.initial("u"))
 [approx, exact, na]
 jshell> dae.set_initial("x", "exact");
 jshell> dae.initial("x")
+"exact"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {initial: "approx"});
+> const p = dae.add("p", "parameter", "tunable");
+> const u = dae.add("u", "input");
+> [dae.initial("x"), dae.initial("p"), dae.initial("u")]
+[ 'approx', 'exact', 'na' ]
+> dae.set_initial("x", "exact");
+> dae.initial("x")
+'exact'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["initial"] = "approx" });
+> MX p = dae.add("p", "parameter", "tunable"), u = dae.add("u", "input");
+> (dae.initial("x"), dae.initial("p"), dae.initial("u"))
+("approx", "exact", "na")
+> dae.set_initial("x", "exact");
+> dae.initial("x")
 "exact"
 \enddoctest
 \endlang
@@ -3222,12 +4621,36 @@ julia> ca.unit(dae, "v")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX v = dae.add("v", Map.of("unit", "m/s"));
 jshell> dae.unit("v")
 "m/s"
 jshell> dae.set_unit("v", "km/h");
 jshell> dae.unit("v")
+"km/h"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const v = dae.add("v", {unit: "m/s"});
+> dae.unit("v")
+'m/s'
+> dae.set_unit("v", "km/h");
+> dae.unit("v")
+'km/h'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX v = dae.add("v", new Dict { ["unit"] = "m/s" });
+> dae.unit("v")
+"m/s"
+> dae.set_unit("v", "km/h");
+> dae.unit("v")
 "km/h"
 \enddoctest
 \endlang
@@ -3268,7 +4691,7 @@ julia> ca.numel(dae, "x"), ca.numel(dae, "m"), ca.dimension(dae, "m"), size(ca.v
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX m = dae.add("m", Map.of("dimension", new long[] {2, 3}));
 jshell> List.of(dae.numel("x"), dae.numel("m"))
@@ -3277,6 +4700,29 @@ jshell> dae.dimension("m")
 long[2] { 2, 3 }
 jshell> dae.var("m").size()
 long[2] { 6, 1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const m = dae.add("m", {dimension: [2, 3]});
+> [dae.numel("x"), dae.numel("m")]
+[ 1, 6 ]
+> [dae.dimension("m"), dae.var("m").size()]
+[ [ 2, 3 ], [ 6, 1 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), m = dae.add("m", new Dict { ["dimension"] = new long[] { 2, 3 } });
+> (dae.numel("x"), dae.numel("m"))
+(1, 6)
+> (dae.dimension("m"), dae.var("m").size())
+([2, 3], (6, 1))
 \enddoctest
 \endlang
 //! [L_2m2]
@@ -3324,7 +4770,7 @@ julia> ca.start_time(dae), ca.stop_time(dae), ca.tolerance(dae), ca.step_size(da
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> List.of(dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
 [NaN, NaN, NaN, NaN]
 jshell> dae.set_start_time(0);
@@ -3333,6 +4779,34 @@ jshell> dae.set_tolerance(1e-6);
 jshell> dae.set_step_size(0.01);
 jshell> List.of(dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
 [0.0, 10.0, 1.0E-6, 0.01]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> [dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size()]
+[ NaN, NaN, NaN, NaN ]
+> dae.set_start_time(0);
+> dae.set_stop_time(10);
+> dae.set_tolerance(1e-6);
+> dae.set_step_size(0.01);
+> [dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size()]
+[ 0, 10, 0.000001, 0.01 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> (dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
+(NaN, NaN, NaN, NaN)
+> dae.set_start_time(0);
+> dae.set_stop_time(10);
+> dae.set_tolerance(1e-6);
+> dae.set_step_size(0.01);
+> (dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
+(0, 10, 1E-06, 0.01)
 \enddoctest
 \endlang
 //! [L_2m4]
@@ -3402,7 +4876,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("start", 1, "min", -2, "nominal", 10));
 jshell> MX v = dae.add("v", Map.of("dimension", new long[] {2}, "start", new double[] {1, 2}));
 jshell> List.of(dae.attribute("start", "x"), dae.attribute("min", "x"))
@@ -3419,6 +4893,42 @@ jshell> dae.start("v")
 double[2] { 8.0, 7.0 }
 jshell> dae.attribute("unit", "x")
 |  Exception org.casadi.CasadiException: ...No such enum...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {start: 1, min: -2, nominal: 10});
+> const v = dae.add("v", {dimension: [2], start: [1, 2]});
+> [dae.attribute("start", "x"), dae.attribute("min", "x")]
+[ 1, -2 ]
+> [dae.attribute("start", ["x", "v"]), dae.attribute("nominal", ["x"])]
+[ [ 1, 1, 2 ], [ 10 ] ]
+> dae.set_attribute("min", "x", -1);
+> dae.set_attribute("start", ["x", "v"], [9, 8, 7]);
+> [dae.min("x"), dae.start("v")]
+[ -1, [ 8, 7 ] ]
+> dae.attribute("unit", "x")
+Uncaught Error: ...No such enum...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["start"] = 1, ["min"] = -2, ["nominal"] = 10 });
+> MX v = dae.add("v", new Dict { ["dimension"] = new long[] { 2 }, ["start"] = new double[] { 1, 2 } });
+> (dae.attribute("start", "x"), dae.attribute("min", "x"))
+(1, -2)
+> (dae.attribute("start", new[] { "x", "v" }), dae.attribute("nominal", new[] { "x" }))
+([1, 1, 2], [10])
+> dae.set_attribute("min", "x", -1);
+> dae.set_attribute("start", new[] { "x", "v" }, new double[] { 9, 8, 7 });
+> (dae.min("x"), dae.start("v"))
+(-1, [8, 7])
+> dae.attribute("unit", "x")
+CasADi.SwigException: ...No such enum...
 \enddoctest
 \endlang
 //! [L_2m6]
@@ -3469,7 +4979,7 @@ julia> dae.min(["x"]), dae.max("x"), ca.nominal(dae, ["x"])
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("min", -2, "max", 2, "nominal", 10));
 jshell> List.of(dae.min("x"), dae.max("x"), dae.nominal("x"))
 [-2.0, 2.0, 10.0]
@@ -3482,6 +4992,34 @@ jshell> dae.max("x")
 5.0
 jshell> dae.nominal(List.of("x"))
 double[1] { 2.0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {min: -2, max: 2, nominal: 10});
+> [dae.min("x"), dae.max("x"), dae.nominal("x")]
+[ -2, 2, 10 ]
+> dae.set_min("x", 0);
+> dae.set_max(["x"], [5]);
+> dae.set_nominal("x", 2);
+> [dae.min(["x"]), dae.max("x"), dae.nominal(["x"])]
+[ [ 0 ], 5, [ 2 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["min"] = -2, ["max"] = 2, ["nominal"] = 10 });
+> (dae.min("x"), dae.max("x"), dae.nominal("x"))
+(-2, 2, 10)
+> dae.set_min("x", 0);
+> dae.set_max(new[] { "x" }, new double[] { 5 });
+> dae.set_nominal("x", 2);
+> (dae.min(new[] { "x" }), dae.max("x"), dae.nominal(new[] { "x" }))
+([0], 5, [2])
 \enddoctest
 \endlang
 //! [L_2m7]
@@ -3561,7 +5099,7 @@ true
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x", Map.of("start", 1));
 jshell> MX v = dae.add("v", Map.of("dimension", new long[] {2}));
 jshell> dae.start("x")
@@ -3579,6 +5117,44 @@ jshell> dae.start(List.of("x", "v"))
 double[3] { 1.0, 2.0, 3.0 }
 jshell> dae.set_start("v", new double[] {1, 2, 3});
 |  Exception org.casadi.CasadiException: ...expected number of elements (2) or number of variables (1)...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x", {start: 1});
+> const v = dae.add("v", {dimension: [2]});
+> [dae.start("x"), dae.start("v"), dae.start(["x", "v"])]
+[ [ 1 ], [ 0, 0 ], [ 1, 0, 0 ] ]
+> dae.set_start("v", [3, 4]);
+> dae.set_start(["x", "v"], [0, 1]);
+> dae.start(["x", "v"])
+[ 0, 1, 1 ]
+> dae.set_start(["x", "v"], [1, 2, 3]);
+> dae.start(["x", "v"])
+[ 1, 2, 3 ]
+> dae.set_start("v", [1, 2, 3]);
+Uncaught Error: ...expected number of elements (2) or number of variables (1)...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x", new Dict { ["start"] = 1 });
+> MX v = dae.add("v", new Dict { ["dimension"] = new long[] { 2 } });
+> (dae.start("x"), dae.start("v"), dae.start(new[] { "x", "v" }))
+([1], [0, 0], [1, 0, 0])
+> dae.set_start("v", new double[] { 3, 4 });
+> dae.set_start(new[] { "x", "v" }, new double[] { 0, 1 });
+> dae.start(new[] { "x", "v" })
+[0, 1, 1]
+> dae.set_start(new[] { "x", "v" }, new double[] { 1, 2, 3 });
+> dae.start(new[] { "x", "v" })
+[1, 2, 3]
+> dae.set_start("v", new double[] { 1, 2, 3 });
+CasADi.SwigException: ...expected number of elements (2) or number of variables (1)...
 \enddoctest
 \endlang
 //! [L_2m8]
@@ -3666,7 +5242,7 @@ julia> ca.get(dae, ["c", "x"])
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX c = dae.add("c", "parameter", "fixed");
 jshell> MX x = dae.add("x", Map.of("start", 1));
 jshell> MX v = dae.add("v", Map.of("dimension", new long[] {2}));
@@ -3690,6 +5266,53 @@ jshell> Arrays.deepToString(dae.get(List.of("c", "x", "v")).toArray())
 "[3.0, 4.0, [5.0, 6.0]]"
 jshell> dae.reset();
 jshell> dae.get(List.of("c", "x"))
+[NaN, NaN]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const c = dae.add("c", "parameter", "fixed");
+> const x = dae.add("x", {start: 1});
+> const v = dae.add("v", {dimension: [2]});
+> const s = dae.add("s", {type: "String"});
+> [dae.get("c"), dae.get("x"), dae.attribute("value", ["v"]), dae.get("s")]
+[ NaN, 1, [ NaN, NaN ], '' ]
+> dae.set("c", 2.5);
+> dae.set("v", 1);
+> dae.set("s", "hello");
+> [dae.get("c"), dae.attribute("value", ["v"]), dae.get("s")]
+[ 2.5, [ 1, 1 ], 'hello' ]
+> dae.set(["c", "x"], [3, 4]);
+> dae.set(["v"], [5, 6]);
+> [dae.get("c"), dae.get("x"), dae.attribute("value", ["v"])]
+[ 3, 4, [ 5, 6 ] ]
+> dae.reset();
+> [dae.get("c"), dae.get("x")]
+[ NaN, NaN ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX c = dae.add("c", "parameter", "fixed"), x = dae.add("x", new Dict { ["start"] = 1 });
+> MX v = dae.add("v", new Dict { ["dimension"] = new long[] { 2 } });
+> MX s = dae.add("s", new Dict { ["type"] = "String" });
+> (dae.get("c"), dae.get("x"), dae.get("v"), dae.get("s"))
+(NaN, 1, [NaN, NaN], "")
+> dae.set("c", 2.5);
+> dae.set("v", 1);
+> dae.set("s", "hello");
+> dae.get(new[] { "c", "v", "s" })
+[2.5, [1, 1], "hello"]
+> dae.set(new[] { "c", "x" }, new double[] { 3, 4 });
+> dae.set(new[] { "v" }, new double[] { 5, 6 });
+> dae.get(new[] { "c", "x", "v" })
+[3, 4, [5, 6]]
+> dae.reset();
+> dae.get(new[] { "c", "x" })
 [NaN, NaN]
 \enddoctest
 \endlang
@@ -3732,12 +5355,23 @@ DM(-6)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX c = dae.add("c", "parameter", "fixed");
 jshell> MX x = dae.add("x");
 jshell> dae.eq(dae.der(x), c.unaryMinus().times(x));
 jshell> dae.set("c", 3);
 jshell> dae.create("f", List.of("x"), List.of("ode")).invoke(2)
+-6
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX c = dae.add("c", "parameter", "fixed"), x = dae.add("x");
+> dae.eq(dae.der(x), -c*x);
+> dae.set("c", 3);
+> dae.create("f", new[] { "x" }, new[] { "ode" }).eval<DM>(2)
 -6
 \enddoctest
 \endlang
@@ -3760,7 +5394,21 @@ true
 
 \lang{java}
 \doctest
-jshell> new DaeBuilder("m").symbolic()
+jshell> ca.DaeBuilder("m").symbolic()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DaeBuilder("m").symbolic()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DaeBuilder("m").symbolic()
 true
 \enddoctest
 \endlang
@@ -3804,12 +5452,34 @@ julia> ca.der(dae, x), ca.has(dae, "der(x)")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> List.of(dae.has("x"), dae.has("der(x)"), dae.has("time"))
 [true, false, true]
 jshell> List.of(dae.der(x), dae.has("der(x)"))
 [der(x), true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> [dae.has("x"), dae.has("der(x)"), dae.has("time")]
+[ true, false, true ]
+> [dae.der(x), dae.has("der(x)")]
+[ der(x), true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x");
+> (dae.has("x"), dae.has("der(x)"), dae.has("time"))
+(true, false, true)
+> (dae.der(x), dae.has("der(x)"))
+(der(x), true)
 \enddoctest
 \endlang
 //! [L_2me]
@@ -3860,13 +5530,37 @@ julia> ca.all(dae, "x"), ca.all(dae, "w"), ca.all(dae, "calculated")
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> dae.eq(dae.der(x), x.unaryMinus());
 jshell> dae.all()
 [time, x, der(x), __assign__der(x)__]
 jshell> List.of(dae.all("x"), dae.all("w"), dae.all("calculated"))
 [[x], [der(x)], [__assign__der(x)__]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> dae.eq(dae.der(x), ca.minus(0, x));
+> dae.all()
+[ 'time', 'x', 'der(x)', '__assign__der(x)__' ]
+> [dae.all("x"), dae.all("w"), dae.all("calculated")]
+[ [ 'x' ], [ 'der(x)' ], [ '__assign__der(x)__' ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x");
+> dae.eq(dae.der(x), -x);
+> dae.all()
+["time", "x", "der(x)", "__assign__der(x)__"]
+> (dae.all("x"), dae.all("w"), dae.all("calculated"))
+(["x"], ["der(x)"], ["__assign__der(x)__"])
 \enddoctest
 \endlang
 //! [L_2mf]
@@ -3905,11 +5599,32 @@ Sparsity(1x2,0nz)
 
 \lang{java}
 \doctest
-jshell> DaeBuilder dae = new DaeBuilder("m");
+jshell> DaeBuilder dae = ca.DaeBuilder("m");
 jshell> MX x = dae.add("x");
 jshell> MX u = dae.add("u", "input");
 jshell> dae.eq(dae.der(x), x.unaryMinus().times(u));
 jshell> dae.jac_sparsity(List.of("der(x)"), List.of("x", "u"))
+1x2,0nz
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const dae = ca.DaeBuilder("m");
+> const x = dae.add("x");
+> const u = dae.add("u", "input");
+> dae.eq(dae.der(x), ca.times(ca.minus(0, x), u));
+> dae.jac_sparsity(["der(x)"], ["x", "u"])
+1x2,0nz
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var dae = ca.DaeBuilder("m");
+> MX x = dae.add("x"), u = dae.add("u", "input");
+> dae.eq(dae.der(x), -x*u);
+> dae.jac_sparsity(new[] { "der(x)" }, new[] { "x", "u" })
 1x2,0nz
 \enddoctest
 \endlang

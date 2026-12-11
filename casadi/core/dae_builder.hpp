@@ -179,13 +179,37 @@ class CASADI_EXPORT DaeBuilder
 
       \lang{java}
       \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("rocket");
+      jshell> DaeBuilder dae = ca.DaeBuilder("rocket");
       jshell> List.of(dae.name(), dae.symbolic(), dae.all())
       [rocket, true, []]
-      jshell> new DaeBuilder("m", "/nonexistent/path")
+      jshell> ca.DaeBuilder("m", "/nonexistent/path")
       |  Exception org.casadi.CasadiException: ...
-      jshell> new DaeBuilder("m", "", Map.of("foo", true))
+      jshell> ca.DaeBuilder("m", "", Map.of("foo", true))
       |  Exception org.casadi.CasadiException: ...No such option...
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const dae = ca.DaeBuilder("rocket");
+      > [dae.name(), dae.symbolic(), dae.all()]
+      [ 'rocket', true, [] ]
+      > ca.DaeBuilder("m", "/nonexistent/path")
+      Uncaught Error: ...
+      > ca.DaeBuilder("m", "", {foo: true})
+      Uncaught Error: ...No such option...
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var dae = ca.DaeBuilder("rocket");
+      > (dae.name(), dae.symbolic(), dae.all())
+      ("rocket", true, [])
+      > ca.DaeBuilder("m", "/nonexistent/path")
+      CasADi.SwigException: ...
+      > ca.DaeBuilder("m", "", new Dict { ["foo"] = true })
+      CasADi.SwigException: ...No such option...
       \enddoctest
       \endlang
 
@@ -342,7 +366,7 @@ class CASADI_EXPORT DaeBuilder
 
       \lang{java}
       \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
+      jshell> DaeBuilder dae = ca.DaeBuilder("m");
       jshell> MX x = dae.add("x");
       jshell> MX z = dae.add("z");
       jshell> MX u = dae.add("u", "input");
@@ -352,6 +376,34 @@ class CASADI_EXPORT DaeBuilder
       [[x], [z], [u], []]
       jshell> dae.inputs("ode")
       |  Exception org.casadi.CasadiException: ...not an input category...
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const dae = ca.DaeBuilder("m");
+      > const x = dae.add("x");
+      > const z = dae.add("z");
+      > const u = dae.add("u", "input");
+      > dae.eq(dae.der(x), ca.minus(ca.times(z, u), x));
+      > dae.eq(0, ca.minus(x, ca.times(2, z)));
+      > [dae.inputs("x"), dae.inputs("z"), dae.inputs("u"), dae.inputs("p")]
+      [ [ x ], [ z ], [ u ], [] ]
+      > dae.inputs("ode")
+      Uncaught Error: ...not an input category...
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var dae = ca.DaeBuilder("m");
+      > MX x = dae.add("x"), z = dae.add("z"), u = dae.add("u", "input");
+      > dae.eq(dae.der(x), -x + z*u);
+      > dae.eq(0, x - 2*z);
+      > (dae.inputs("x"), dae.inputs("z"), dae.inputs("u"), dae.inputs("p"))
+      ([x], [z], [u], [])
+      > dae.inputs("ode")
+      CasADi.SwigException: ...not an input category...
       \enddoctest
       \endlang
 
@@ -1191,7 +1243,7 @@ class CASADI_EXPORT DaeBuilder
 
       \lang{java}
       \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
+      jshell> DaeBuilder dae = ca.DaeBuilder("m");
       jshell> MX x = dae.add("x");
       jshell> MX z = dae.add("z");
       jshell> dae.eq(dae.der(x), x.unaryMinus().times(z));
@@ -1202,6 +1254,39 @@ class CASADI_EXPORT DaeBuilder
       jshell> H
       H:(x,z,lam_ode,lam_alg)->(hess_gamma_x_x,hess_gamma_x_z) MXFunction
       jshell> H.invoke(1, 2, 1, 1)
+      [2, -1]
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const dae = ca.DaeBuilder("m");
+      > const x = dae.add("x");
+      > const z = dae.add("z");
+      > dae.eq(dae.der(x), ca.times(ca.minus(0, x), z));
+      > dae.eq(0, ca.minus(z, ca.power(x, 2)));
+      > dae.add_lc("gamma", ["ode", "alg"]);
+      > const H = dae.create("H", ["x", "z", "lam_ode", "lam_alg"],
+      ...   ["hess_gamma_x_x", "hess_gamma_x_z"]);
+      > H
+      H:(x,z,lam_ode,lam_alg)->(hess_gamma_x_x,hess_gamma_x_z) MXFunction
+      > H(1, 2, 1, 1)
+      [ 2, -1 ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var dae = ca.DaeBuilder("m");
+      > MX x = dae.add("x"), z = dae.add("z");
+      > dae.eq(dae.der(x), -x*z);
+      > dae.eq(0, z - ca.power(x, 2));
+      > dae.add_lc("gamma", new[] { "ode", "alg" });
+      > var H = dae.create("H", new[] { "x", "z", "lam_ode", "lam_alg" },
+      .                   new[] { "hess_gamma_x_x", "hess_gamma_x_z" });
+      > H
+      H:(x,z,lam_ode,lam_alg)->(hess_gamma_x_x,hess_gamma_x_z) MXFunction
+      > H.call([1, 2, 1, 1])
       [2, -1]
       \enddoctest
       \endlang
@@ -1354,7 +1439,7 @@ class CASADI_EXPORT DaeBuilder
 
       \lang{java}
       \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
+      jshell> DaeBuilder dae = ca.DaeBuilder("m");
       jshell> MX x = dae.add("x");
       jshell> MX z = dae.add("z");
       jshell> MX u = dae.add("u", "input");
@@ -1382,6 +1467,69 @@ class CASADI_EXPORT DaeBuilder
       |  Exception org.casadi.CasadiException: ...Cannot process "c" as input...
       jshell> dae.create("f", List.of("x", "z"), List.of("w"))
       |  Exception org.casadi.CasadiException: ...Cannot process "w" as output...
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const dae = ca.DaeBuilder("m");
+      > const x = dae.add("x");
+      > const z = dae.add("z");
+      > const u = dae.add("u", "input");
+      > const p = dae.add("p", "parameter", "tunable");
+      > const c = dae.add("c", "parameter", "fixed", {start: 3});
+      > const w = dae.add("w");
+      > const y = dae.add("y", "output");
+      > dae.eq(dae.der(x), ca.plus(ca.times(ca.minus(0, c), x), ca.times(z, u)));
+      > dae.eq(0, ca.minus(x, ca.times(p, ca.power(z, 2))));
+      > dae.eq(w, ca.plus(x, z));
+      > dae.eq(y, ca.power(w, 2));
+      > const f = dae.create("f", ["x", "z", "u", "p"], ["ode", "alg", "y"]);
+      > f
+      f:(x,z,u,p)->(ode,alg,y) MXFunction
+      > f(1, 2, 3, 4)
+      [ 3, 15, 9 ]
+      > const J = dae.create("J", ["x", "z", "u", "p"], ["jac_ode_x", "jac_alg_z"]);
+      > J(1, 2, 3, 4)
+      [ -3, 16 ]
+      > dae.create("g", ["x", "z", "w"], ["ode", "wdef"])
+      g:(x,z,w[3])->(ode,wdef[3]) MXFunction
+      > dae.create("s", ["x", "z", "u", "p"], ["ode"], true)
+      s:(x,z,u,p)->(ode) SXFunction
+      > dae.create("f", ["x", "z", "c"], ["ode"])
+      Uncaught Error: ...Cannot process "c" as input...
+      > dae.create("f", ["x", "z"], ["w"])
+      Uncaught Error: ...Cannot process "w" as output...
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var dae = ca.DaeBuilder("m");
+      > MX x = dae.add("x"), z = dae.add("z"), u = dae.add("u", "input");
+      > MX p = dae.add("p", "parameter", "tunable");
+      > MX c = dae.add("c", "parameter", "fixed", new Dict { ["start"] = 3 });
+      > MX w = dae.add("w"), y = dae.add("y", "output");
+      > dae.eq(dae.der(x), -c*x + z*u);
+      > dae.eq(0, x - p*ca.power(z, 2));
+      > dae.eq(w, x + z);
+      > dae.eq(y, ca.power(w, 2));
+      > var f = dae.create("f", new[] { "x", "z", "u", "p" }, new[] { "ode", "alg", "y" });
+      > f
+      f:(x,z,u,p)->(ode,alg,y) MXFunction
+      > f.call([1, 2, 3, 4])
+      [3, 15, 9]
+      > var J = dae.create("J", new[] { "x", "z", "u", "p" }, new[] { "jac_ode_x", "jac_alg_z" });
+      > J.call([1, 2, 3, 4])
+      [-3, 16]
+      > dae.create("g", new[] { "x", "z", "w" }, new[] { "ode", "wdef" })
+      g:(x,z,w[3])->(ode,wdef[3]) MXFunction
+      > dae.create("s", new[] { "x", "z", "u", "p" }, new[] { "ode" }, true)
+      s:(x,z,u,p)->(ode) SXFunction
+      > dae.create("f", new[] { "x", "z", "c" }, new[] { "ode" })
+      CasADi.SwigException: ...Cannot process "c" as input...
+      > dae.create("f", new[] { "x", "z" }, new[] { "w" })
+      CasADi.SwigException: ...Cannot process "w" as output...
       \enddoctest
       \endlang
 
@@ -2101,7 +2249,7 @@ class CASADI_EXPORT DaeBuilder
 
       \lang{java}
       \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
+      jshell> DaeBuilder dae = ca.DaeBuilder("m");
       jshell> MX x = dae.add("x");
       jshell> MX w = dae.add("w");
       jshell> dae.eq(w, ca.sin(x));
@@ -2115,6 +2263,60 @@ class CASADI_EXPORT DaeBuilder
       [2, 0]
       jshell> List.of(dae.oracle(true).class_name(), dae.oracle(false, true).name_in())
       [SXFunction, [t, p, d, u, x, z, q]]
+      \enddoctest
+      \endlang
+
+      \lang{javascript}
+      \doctest
+      > const dae = ca.DaeBuilder("m");
+      > const x = dae.add("x");
+      > const w = dae.add("w");
+      > dae.eq(w, ca.sin(x));
+      > dae.eq(dae.der(x), ca.minus(0, w));
+      > const f = dae.oracle();
+      > f.name()
+      'mx_oracle'
+      > f.name_in()
+      [
+        't', 'p', 'd',
+        'w', 'u', 'x',
+        'z', 'q'
+      ]
+      > f.name_out()
+      [
+        'ode',  'alg',
+        'quad', 'zero',
+        'ddef', 'wdef',
+        'y'
+      ]
+      > [f.size1_in("w"), f.size1_in("p")]
+      [ 2, 0 ]
+      > dae.oracle(true).class_name()
+      'SXFunction'
+      > dae.oracle(false, true).name_in()
+      [
+        't', 'p', 'd',
+        'u', 'x', 'z',
+        'q'
+      ]
+      \enddoctest
+      \endlang
+
+      \lang{csharp}
+      \doctest
+      > var dae = ca.DaeBuilder("m");
+      > MX x = dae.add("x"), w = dae.add("w");
+      > dae.eq(w, ca.sin(x));
+      > dae.eq(dae.der(x), -w);
+      > var f = dae.oracle();
+      > (f.name(), f.name_in())
+      ("mx_oracle", ["t", "p", "d", "w", "u", "x", "z", "q"])
+      > f.name_out()
+      ["ode", "alg", "quad", "zero", "ddef", "wdef", "y"]
+      > (f.size1_in("w"), f.size1_in("p"))
+      (2, 0)
+      > (dae.oracle(true).class_name(), dae.oracle(false, true).name_in())
+      ("SXFunction", ["t", "p", "d", "u", "x", "z", "q"])
       \enddoctest
       \endlang
 

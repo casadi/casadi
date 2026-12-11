@@ -234,17 +234,47 @@ namespace casadi {
      * \lang{java}
      * \doctest
      * jshell> SX x = SX.sym("x");
-     * jshell> StringSerializer s = new StringSerializer();
+     * jshell> StringSerializer s = ca.StringSerializer();
      * jshell> s.pack(x)
      * jshell> s.pack(ca.sin(x))
      * jshell> String data = s.encode();
-     * jshell> StringDeserializer s = new StringDeserializer(data);
+     * jshell> StringDeserializer s = ca.StringDeserializer(data);
      * jshell> Object a = s.unpack();
      * jshell> Object b = s.unpack();
      * jshell> a
      * x
      * jshell> b
      * sin(x)
+     * \enddoctest
+     * \endlang
+     *
+     * \lang{javascript}
+     * \doctest
+     * > const x = ca.SX.sym("x");
+     * > const s = ca.StringSerializer();
+     * > s.pack(x);
+     * > s.pack(ca.sin(x));
+     * > const data = s.encode();
+     * > const d = ca.StringDeserializer(data);
+     * > const a = d.unpack();
+     * > const b = d.unpack();
+     * > [a, b]
+     * [ x, sin(x) ]
+     * \enddoctest
+     * \endlang
+     *
+     * \lang{csharp}
+     * \doctest
+     * > SX x = SX.sym("x");
+     * > var s = ca.StringSerializer();
+     * > s.pack(x);
+     * > s.pack(ca.sin(x));
+     * > string data = s.encode();
+     * > var d = ca.StringDeserializer(data);
+     * > var a = d.unpack();
+     * > var b = d.unpack();
+     * > (a, b)
+     * (x, sin(x))
      * \enddoctest
      * \endlang
      *

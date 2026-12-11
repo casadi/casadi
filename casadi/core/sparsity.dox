@@ -37,13 +37,33 @@ error
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = new Sparsity();
+jshell> Sparsity sp = ca.Sparsity();
 jshell> sp.is_null()
 true
 jshell> sp
 NULL
 jshell> sp.nnz()
 |  Exception org.casadi.CasadiException: ...Assertion "!is_null()" failed...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity();
+> [sp.is_null(), sp]
+[ true, NULL ]
+> sp.nnz()
+Uncaught Error: ...Assertion "!is_null()" failed...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = ca.Sparsity();
+> (sp.is_null(), sp)
+(true, NULL)
+> sp.nnz()
+CasADi.SwigException: ...Assertion "!is_null()" failed...
 \enddoctest
 \endlang
 //! [L_2nj]
@@ -96,18 +116,44 @@ DM(
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = new Sparsity(2, 3);
+jshell> Sparsity sp = ca.Sparsity(2, 3);
 jshell> sp
 2x3,0nz
 jshell> sp.nnz()
 0
 jshell> sp.is_dense()
 false
-jshell> new Sparsity(0, 0)
+jshell> ca.Sparsity(0, 0)
 0x0
-jshell> new Sparsity(0, 0).is_dense()
+jshell> ca.Sparsity(0, 0).is_dense()
 true
-jshell> new DM(new Sparsity(2, 2), 1)
+jshell> ca.DM(ca.Sparsity(2, 2), 1)
+[[00, 00],
+ [00, 00]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity(2, 3);
+> [sp, sp.nnz(), sp.is_dense()]
+[ 2x3,0nz, 0, false ]
+> [ca.Sparsity(0, 0), ca.Sparsity(0, 0).is_dense()]
+[ 0x0, true ]
+> ca.DM(ca.Sparsity(2, 2), 1)
+[[00, 00],
+ [00, 00]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = ca.Sparsity(2, 3);
+> (sp, sp.nnz(), sp.is_dense())
+(2x3,0nz, 0, false)
+> (ca.Sparsity(0, 0), ca.Sparsity(0, 0).is_dense())
+(0x0, true)
+> ca.DM(ca.Sparsity(2, 2), 1)
 [[00, 00],
  [00, 00]]
 \enddoctest
@@ -175,17 +221,49 @@ julia> ca.row(ca.Sparsity(3, 2, [0, 2, 3], [2, 0, 1], true))
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = new Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {0, 2, 1});
-jshell> new DM(sp, 1)
+jshell> Sparsity sp = ca.Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {0, 2, 1});
+jshell> ca.DM(sp, 1)
 [[1, 00],
  [00, 1],
  [1, 00]]
-jshell> new Sparsity(2, 2, new long[] {0, 2, 4}, new long[] {0, 1, 0, 1}).is_dense()
+jshell> ca.Sparsity(2, 2, new long[] {0, 2, 4}, new long[] {0, 1, 0, 1}).is_dense()
 true
-jshell> new Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {2, 0, 1})
+jshell> ca.Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {2, 0, 1})
 |  Exception org.casadi.CasadiException: ...not strictly monotonically increasing...
-jshell> new Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {2, 0, 1}, true).row()
+jshell> ca.Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {2, 0, 1}, true).row()
 long[3] { 0, 2, 1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity(3, 2, [0, 2, 3], [0, 2, 1]);
+> ca.DM(sp, 1)
+[[1, 00],
+ [00, 1],
+ [1, 00]]
+> ca.Sparsity(2, 2, [0, 2, 4], [0, 1, 0, 1]).is_dense()
+true
+> ca.Sparsity(3, 2, [0, 2, 3], [2, 0, 1])
+Uncaught Error: ...not strictly monotonically increasing...
+> ca.Sparsity(3, 2, [0, 2, 3], [2, 0, 1], true).row()
+[ 0, 2, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = ca.Sparsity(3, 2, new long[] { 0, 2, 3 }, new long[] { 0, 2, 1 });
+> ca.DM(sp, 1)
+[[1, 00],
+ [00, 1],
+ [1, 00]]
+> ca.Sparsity(2, 2, new long[] { 0, 2, 4 }, new long[] { 0, 1, 0, 1 }).is_dense()
+true
+> ca.Sparsity(3, 2, new long[] { 0, 2, 3 }, new long[] { 2, 0, 1 })
+CasADi.SwigException: ...not strictly monotonically increasing...
+> ca.Sparsity(3, 2, new long[] { 0, 2, 3 }, new long[] { 2, 0, 1 }, true).row()
+[0, 2, 1]
 \enddoctest
 \endlang
 //! [L_2nk]
@@ -262,6 +340,34 @@ jshell> Sparsity.dense(0, 3).is_dense()
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.dense(2, 3);
+> [sp, sp.nnz(), sp.is_dense()]
+[ 2x3, 6, true ]
+> [sp.colind(), sp.row()]
+[ [ 0, 2, 4, 6 ], [ 0, 1, 0, 1, 0, 1 ] ]
+> [ca.Sparsity.dense(3), ca.Sparsity.dense([2, 3])]
+[ 3x1, 2x3 ]
+> [ca.Sparsity.dense(0, 3).nnz(), ca.Sparsity.dense(0, 3).is_dense()]
+[ 0, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(2, 3);
+> (sp, sp.nnz(), sp.is_dense())
+(2x3, 6, true)
+> (sp.colind(), sp.row())
+([0, 2, 4, 6], [0, 1, 0, 1, 0, 1])
+> (Sparsity.dense(3), Sparsity.dense((2, 3)))
+(3x1, 2x3)
+> (Sparsity.dense(0, 3).nnz(), Sparsity.dense(0, 3).is_dense())
+(0, true)
+\enddoctest
+\endlang
 //! [L_be]
 
 //! [L_bf]
@@ -295,10 +401,28 @@ julia> ca.row(ca.Sparsity.unit(4, 1))
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.unit(4, 1), 1)
+jshell> ca.DM(Sparsity.unit(4, 1), 1)
 [00, 1, 00, 00]
 jshell> Sparsity.unit(4, 1).row()
 long[1] { 1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.unit(4, 1), 1)
+[00, 1, 00, 00]
+> ca.Sparsity.unit(4, 1).row()
+[ 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.unit(4, 1), 1)
+[00, 1, 00, 00]
+> Sparsity.unit(4, 1).row()
+[1]
 \enddoctest
 \endlang
 //! [L_bf]
@@ -342,7 +466,7 @@ julia> ca.nnz(ca.Sparsity.upper(3)), ca.is_triu(ca.Sparsity.upper(3))
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.upper(3), 1)
+jshell> ca.DM(Sparsity.upper(3), 1)
 [[1, 1, 1],
  [00, 1, 1],
  [00, 00, 1]]
@@ -350,6 +474,28 @@ jshell> Sparsity.upper(3).nnz()
 6
 jshell> Sparsity.upper(3).is_triu()
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.upper(3), 1)
+[[1, 1, 1],
+ [00, 1, 1],
+ [00, 00, 1]]
+> [ca.Sparsity.upper(3).nnz(), ca.Sparsity.upper(3).is_triu()]
+[ 6, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.upper(3), 1)
+[[1, 1, 1],
+ [00, 1, 1],
+ [00, 00, 1]]
+> (Sparsity.upper(3).nnz(), Sparsity.upper(3).is_triu())
+(6, true)
 \enddoctest
 \endlang
 //! [L_bg]
@@ -397,11 +543,35 @@ SX(
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.lower(3), 1)
+jshell> ca.DM(Sparsity.lower(3), 1)
 [[1, 00, 00],
  [1, 1, 00],
  [1, 1, 1]]
 jshell> SX.sym("x", Sparsity.lower(2))
+[[x_0, 00],
+ [x_1, x_2]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.lower(3), 1)
+[[1, 00, 00],
+ [1, 1, 00],
+ [1, 1, 1]]
+> ca.SX.sym("x", ca.Sparsity.lower(2))
+[[x_0, 00],
+ [x_1, x_2]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.lower(3), 1)
+[[1, 00, 00],
+ [1, 1, 00],
+ [1, 1, 1]]
+> SX.sym("x", Sparsity.lower(2))
 [[x_0, 00],
  [x_1, x_2]]
 \enddoctest
@@ -458,17 +628,45 @@ julia> ca.nnz(ca.Sparsity.diag(4, 2)), ca.nnz(ca.Sparsity.diag(0))
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.diag(3), 1)
+jshell> ca.DM(Sparsity.diag(3), 1)
 [[1, 00, 00],
  [00, 1, 00],
  [00, 00, 1]]
-jshell> new DM(Sparsity.diag(2, 4), 1)
+jshell> ca.DM(Sparsity.diag(2, 4), 1)
 [[1, 00, 00, 00],
  [00, 1, 00, 00]]
 jshell> Sparsity.diag(new long[] {4, 2}).nnz()
 2
 jshell> Sparsity.diag(0).nnz()
 0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.diag(3), 1)
+[[1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 1]]
+> ca.DM(ca.Sparsity.diag(2, 4), 1)
+[[1, 00, 00, 00],
+ [00, 1, 00, 00]]
+> [ca.Sparsity.diag([4, 2]).nnz(), ca.Sparsity.diag(0).nnz()]
+[ 2, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.diag(3), 1)
+[[1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 1]]
+> ca.DM(Sparsity.diag(2, 4), 1)
+[[1, 00, 00, 00],
+ [00, 1, 00, 00]]
+> (Sparsity.diag((4, 2)).nnz(), Sparsity.diag(0).nnz())
+(2, 0)
 \enddoctest
 \endlang
 //! [L_bi]
@@ -511,11 +709,33 @@ julia> ca.nnz(ca.Sparsity.rowcol([], [1], 3, 4))
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.rowcol(new long[] {0, 2}, new long[] {1, 2}, 3, 4), 1)
+jshell> ca.DM(Sparsity.rowcol(new long[] {0, 2}, new long[] {1, 2}, 3, 4), 1)
 [[00, 1, 1, 00],
  [00, 00, 00, 00],
  [00, 1, 1, 00]]
 jshell> Sparsity.rowcol(new long[] {}, new long[] {1}, 3, 4).nnz()
+0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.rowcol([0, 2], [1, 2], 3, 4), 1)
+[[00, 1, 1, 00],
+ [00, 00, 00, 00],
+ [00, 1, 1, 00]]
+> ca.Sparsity.rowcol([], [1], 3, 4).nnz()
+0
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.rowcol(new long[] { 0, 2 }, new long[] { 1, 2 }, 3, 4), 1)
+[[00, 1, 1, 00],
+ [00, 00, 00, 00],
+ [00, 1, 1, 00]]
+> Sparsity.rowcol(new long[] { }, new long[] { 1 }, 3, 4).nnz()
 0
 \enddoctest
 \endlang
@@ -592,7 +812,7 @@ out of bounds
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.triplet(3, 3, new long[] {0, 2, 1}, new long[] {0, 0, 2}), 1)
+jshell> ca.DM(Sparsity.triplet(3, 3, new long[] {0, 2, 1}, new long[] {0, 0, 2}), 1)
 [[1, 00, 00],
  [00, 00, 1],
  [1, 00, 00]]
@@ -606,6 +826,43 @@ jshell> (long[]) r.get(1)
 long[3] { 2, 0, 1 }
 jshell> Sparsity.triplet(2, 2, new long[] {0, 2}, new long[] {0, 0})
 |  Exception org.casadi.CasadiException: ...out of bounds...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.triplet(3, 3, [0, 2, 1], [0, 0, 2]), 1)
+[[1, 00, 00],
+ [00, 00, 1],
+ [1, 00, 00]]
+> ca.Sparsity.triplet(2, 2, [0, 0, 1], [0, 0, 1]).nnz()
+2
+> let [sp, mapping] = ca.Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], false);
+> mapping
+[ 1, 2, 0 ]
+> [sp, mapping] = ca.Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], true); mapping
+[ 2, 0, 1 ]
+> ca.Sparsity.triplet(2, 2, [0, 2], [0, 0])
+Uncaught Error: ...out of bounds...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.triplet(3, 3, new long[] { 0, 2, 1 }, new long[] { 0, 0, 2 }), 1)
+[[1, 00, 00],
+ [00, 00, 1],
+ [1, 00, 00]]
+> Sparsity.triplet(2, 2, new long[] { 0, 0, 1 }, new long[] { 0, 0, 1 }).nnz()
+2
+> var (sp, mapping) = Sparsity.triplet(3, 3, new long[] { 2, 0, 1 }, new long[] { 1, 0, 0 }, false);
+> mapping
+[1, 2, 0]
+> (sp, mapping) = Sparsity.triplet(3, 3, new long[] { 2, 0, 1 }, new long[] { 1, 0, 0 }, true);
+> mapping
+[2, 0, 1]
+> Sparsity.triplet(2, 2, new long[] { 0, 2 }, new long[] { 0, 0 })
+CasADi.SwigException: ...out of bounds...
 \enddoctest
 \endlang
 //! [L_bm]
@@ -658,7 +915,7 @@ true
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.nonzeros(3, 2, new long[] {0, 4}), 1)
+jshell> ca.DM(Sparsity.nonzeros(3, 2, new long[] {0, 4}), 1)
 [[1, 00],
  [00, 1],
  [00, 00]]
@@ -666,6 +923,34 @@ jshell> Sparsity sp = Sparsity.banded(3, 1);
 jshell> Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
 true
 jshell> Sparsity.nonzeros(3, 2, new long[] {1, 5}, true).is_equal(Sparsity.nonzeros(3, 2, new long[] {0, 4}))
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.nonzeros(3, 2, [0, 4]), 1)
+[[1, 00],
+ [00, 1],
+ [00, 00]]
+> const sp = ca.Sparsity.banded(3, 1);
+> ca.Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
+true
+> ca.Sparsity.nonzeros(3, 2, [1, 5], true).is_equal(ca.Sparsity.nonzeros(3, 2, [0, 4]))
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.nonzeros(3, 2, new long[] { 0, 4 }), 1)
+[[1, 00],
+ [00, 1],
+ [00, 00]]
+> Sparsity sp = Sparsity.banded(3, 1);
+> Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
+true
+> Sparsity.nonzeros(3, 2, new long[] { 1, 5 }, true).is_equal(Sparsity.nonzeros(3, 2, new long[] { 0, 4 }))
 true
 \enddoctest
 \endlang
@@ -736,18 +1021,54 @@ not a permutation
 \lang{java}
 \doctest
 jshell> Sparsity P = Sparsity.permutation(new long[] {2, 0, 1});
-jshell> new DM(P, 1)
+jshell> ca.DM(P, 1)
 [[00, 00, 1],
  [1, 00, 00],
  [00, 1, 00]]
-jshell> ca.mtimes(new DM(P, 1), new DM(new double[] {10, 20, 30}))
+jshell> ca.mtimes(ca.DM(P, 1), ca.DM(List.of(10, 20, 30)))
 [30, 10, 20]
-jshell> ca.mtimes(new DM(Sparsity.permutation(new long[] {2, 0, 1}, true), 1), new DM(new double[] {10, 20, 30}))
+jshell> ca.mtimes(ca.DM(Sparsity.permutation(new long[] {2, 0, 1}, true), 1), ca.DM(List.of(10, 20, 30)))
 [20, 30, 10]
 jshell> Sparsity.permutation(new long[] {2, 0, 1}, true).is_equal(P.T())
 true
 jshell> Sparsity.permutation(new long[] {0, 0, 1})
 |  Exception org.casadi.CasadiException: ...not a permutation...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const P = ca.Sparsity.permutation([2, 0, 1]);
+> ca.DM(P, 1)
+[[00, 00, 1],
+ [1, 00, 00],
+ [00, 1, 00]]
+> ca.mtimes(ca.DM(P, 1), ca.DM([10, 20, 30]))
+[30, 10, 20]
+> ca.mtimes(ca.DM(ca.Sparsity.permutation([2, 0, 1], true), 1), ca.DM([10, 20, 30]))
+[20, 30, 10]
+> ca.Sparsity.permutation([2, 0, 1], true).is_equal(P.T)
+true
+> ca.Sparsity.permutation([0, 0, 1])
+Uncaught Error: ...not a permutation...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity P = Sparsity.permutation(new long[] { 2, 0, 1 });
+> ca.DM(P, 1)
+[[00, 00, 1],
+ [1, 00, 00],
+ [00, 1, 00]]
+> ca.mtimes(ca.DM(P, 1), ca.DM([10, 20, 30]))
+[30, 10, 20]
+> ca.mtimes(ca.DM(Sparsity.permutation(new long[] { 2, 0, 1 }, true), 1), ca.DM([10, 20, 30]))
+[20, 30, 10]
+> Sparsity.permutation(new long[] { 2, 0, 1 }, true).is_equal(P.T)
+true
+> Sparsity.permutation(new long[] { 0, 0, 1 })
+CasADi.SwigException: ...not a permutation...
 \enddoctest
 \endlang
 //! [L_244]
@@ -807,6 +1128,28 @@ jshell> Sparsity.dense(2, 2).permutation_vector()
 |  Exception org.casadi.CasadiException: ...non-permutation matrix...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.permutation([2, 0, 1]).permutation_vector()
+[ 2, 0, 1 ]
+> ca.Sparsity.permutation([2, 0, 1]).permutation_vector(true)
+[ 1, 2, 0 ]
+> ca.Sparsity.dense(2, 2).permutation_vector()
+Uncaught Error: ...non-permutation matrix...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.permutation(new long[] { 2, 0, 1 }).permutation_vector()
+[2, 0, 1]
+> Sparsity.permutation(new long[] { 2, 0, 1 }).permutation_vector(true)
+[1, 2, 0]
+> Sparsity.dense(2, 2).permutation_vector()
+CasADi.SwigException: ...non-permutation matrix...
+\enddoctest
+\endlang
 //! [L_245]
 
 //! [L_2nn]
@@ -857,8 +1200,40 @@ jshell> Sparsity.dense(2, 2).compress()
 long[9] { 2, 2, 0, 2, 4, 0, 1, 0, 1 }
 jshell> Sparsity.dense(2, 2).compress(false)
 long[3] { 2, 2, 1 }
-jshell> new Sparsity(0, 2).compress()
+jshell> ca.Sparsity(0, 2).compress()
 long[5] { 0, 2, 0, 0, 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.diag(2).compress()
+[
+  2, 2, 0, 1,
+  2, 0, 1
+]
+> ca.Sparsity.dense(2, 2).compress()
+[
+  2, 2, 0, 2, 4,
+  0, 1, 0, 1
+]
+> ca.Sparsity.dense(2, 2).compress(false)
+[ 2, 2, 1 ]
+> ca.Sparsity(0, 2).compress()
+[ 0, 2, 0, 0, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.diag(2).compress()
+[2, 2, 0, 1, 2, 0, 1]
+> Sparsity.dense(2, 2).compress()
+[2, 2, 0, 2, 4, 0, 1, 0, 1]
+> Sparsity.dense(2, 2).compress(false)
+[2, 2, 1]
+> ca.Sparsity(0, 2).compress()
+[0, 2, 0, 0, 0]
 \enddoctest
 \endlang
 //! [L_2nn]
@@ -920,7 +1295,35 @@ jshell> a.is_equal(2, 2, new long[] {0, 1, 2}, new long[] {0, 1})
 true
 jshell> Sparsity.dense(2, 2).is_equal(Sparsity.dense(2, 3))
 false
-jshell> new Sparsity(2, 2).is_equal(Sparsity.dense(2, 2))
+jshell> ca.Sparsity(2, 2).is_equal(Sparsity.dense(2, 2))
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.Sparsity.diag(2);
+> [a.is_equal(ca.Sparsity.diag(2)), !a.is_equal(ca.Sparsity.dense(2, 2))]
+[ true, true ]
+> a.is_equal(2, 2, [0, 1, 2], [0, 1])
+true
+> ca.Sparsity.dense(2, 2).is_equal(ca.Sparsity.dense(2, 3))
+false
+> ca.Sparsity(2, 2).is_equal(ca.Sparsity.dense(2, 2))
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity a = Sparsity.diag(2);
+> (a.is_equal(Sparsity.diag(2)), !a.is_equal(Sparsity.dense(2, 2)))
+(true, true)
+> a.is_equal(2, 2, new long[] { 0, 1, 2 }, new long[] { 0, 1 })
+true
+> Sparsity.dense(2, 2).is_equal(Sparsity.dense(2, 3))
+false
+> ca.Sparsity(2, 2).is_equal(Sparsity.dense(2, 2))
 false
 \enddoctest
 \endlang
@@ -970,6 +1373,26 @@ jshell> Sparsity.dense(2, 6).is_stacked(Sparsity.diag(2), 3)
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.hcat([ca.Sparsity.diag(2), ca.Sparsity.diag(2), ca.Sparsity.diag(2)]);
+> [sp.is_stacked(ca.Sparsity.diag(2), 3), sp.is_stacked(ca.Sparsity.diag(2), 2)]
+[ true, false ]
+> ca.Sparsity.dense(2, 6).is_stacked(ca.Sparsity.diag(2), 3)
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = ca.hcat(new[] { Sparsity.diag(2), Sparsity.diag(2), Sparsity.diag(2) });
+> (sp.is_stacked(Sparsity.diag(2), 3), sp.is_stacked(Sparsity.diag(2), 2))
+(true, false)
+> Sparsity.dense(2, 6).is_stacked(Sparsity.diag(2), 3)
+false
+\enddoctest
+\endlang
 //! [L_2np]
 
 //! [L_2nq]
@@ -1010,6 +1433,22 @@ jshell> sp.columns()
 3
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.diag(2, 3);
+> [sp.size1(), sp.rows(), sp.size2(), sp.columns()]
+[ 2, 2, 3, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.diag(2, 3);
+> (sp.size1(), sp.rows(), sp.size2(), sp.columns())
+(2, 2, 3, 3)
+\enddoctest
+\endlang
 //! [L_2nq]
 
 //! [L_bq]
@@ -1044,8 +1483,24 @@ jshell> sp.numel()
 6
 jshell> sp.nnz()
 2
-jshell> new Sparsity(0, 3).numel()
+jshell> ca.Sparsity(0, 3).numel()
 0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.diag(2, 3);
+> [sp.numel(), sp.nnz(), ca.Sparsity(0, 3).numel()]
+[ 6, 2, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.diag(2, 3);
+> (sp.numel(), sp.nnz(), ca.Sparsity(0, 3).numel())
+(6, 2, 0)
 \enddoctest
 \endlang
 //! [L_bq]
@@ -1084,8 +1539,26 @@ jshell> Sparsity.diag(4).density()
 25.0
 jshell> Sparsity.dense(2, 2).density()
 100.0
-jshell> new Sparsity(0, 3).density()
+jshell> ca.Sparsity(0, 3).density()
 100.0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.diag(4).density(), ca.Sparsity.dense(2, 2).density()]
+[ 25, 100 ]
+> ca.Sparsity(0, 3).density()
+100
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.diag(4).density(), Sparsity.dense(2, 2).density())
+(25, 100)
+> ca.Sparsity(0, 3).density()
+100
 \enddoctest
 \endlang
 //! [L_br]
@@ -1128,16 +1601,38 @@ julia> ca.is_empty(ca.Sparsity(3, 3)), ca.nnz(ca.Sparsity(3, 3))
 
 \lang{java}
 \doctest
-jshell> new Sparsity(0, 3).is_empty()
+jshell> ca.Sparsity(0, 3).is_empty()
 true
-jshell> new Sparsity(0, 3).is_empty(true)
+jshell> ca.Sparsity(0, 3).is_empty(true)
 false
-jshell> new Sparsity(0, 0).is_empty(true)
+jshell> ca.Sparsity(0, 0).is_empty(true)
 true
-jshell> new Sparsity(3, 3).is_empty()
+jshell> ca.Sparsity(3, 3).is_empty()
 false
-jshell> new Sparsity(3, 3).nnz()
+jshell> ca.Sparsity(3, 3).nnz()
 0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity(0, 3).is_empty(), ca.Sparsity(0, 3).is_empty(true)]
+[ true, false ]
+> ca.Sparsity(0, 0).is_empty(true)
+true
+> [ca.Sparsity(3, 3).is_empty(), ca.Sparsity(3, 3).nnz()]
+[ false, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.Sparsity(0, 3).is_empty(), ca.Sparsity(0, 3).is_empty(true))
+(true, false)
+> ca.Sparsity(0, 0).is_empty(true)
+true
+> (ca.Sparsity(3, 3).is_empty(), ca.Sparsity(3, 3).nnz())
+(false, 0)
 \enddoctest
 \endlang
 //! [L_bs]
@@ -1214,6 +1709,35 @@ jshell> Sparsity.lower(3).nnz_upper(true)
 0
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> let sp = ca.Sparsity.dense(3, 3);
+> [sp.nnz_upper(), sp.nnz_upper(true), sp.nnz_lower(), sp.nnz_lower(true)]
+[ 6, 3, 6, 3 ]
+> sp.nnz_diag()
+3
+> sp = ca.Sparsity.dense(2, 4); [sp.nnz_upper(), sp.nnz_lower(), sp.nnz_diag()]
+[ 7, 3, 2 ]
+> [ca.Sparsity.lower(3).nnz_upper(), ca.Sparsity.lower(3).nnz_upper(true)]
+[ 3, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(3, 3);
+> (sp.nnz_upper(), sp.nnz_upper(true), sp.nnz_lower(), sp.nnz_lower(true))
+(6, 3, 6, 3)
+> sp.nnz_diag()
+3
+> sp = Sparsity.dense(2, 4);
+> (sp.nnz_upper(), sp.nnz_lower(), sp.nnz_diag())
+(7, 3, 2)
+> (Sparsity.lower(3).nnz_upper(), Sparsity.lower(3).nnz_upper(true))
+(3, 0)
+\enddoctest
+\endlang
 //! [L_bu]
 
 //! [L_bx]
@@ -1260,10 +1784,32 @@ jshell> Sparsity.band(5, 2).bw_upper()
 0
 jshell> Sparsity.diag(3).bw_upper()
 0
-jshell> new Sparsity(3, 3).bw_upper()
+jshell> ca.Sparsity(3, 3).bw_upper()
 0
 jshell> Sparsity.dense(2, 5).bw_upper()
 4
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.banded(5, 2).bw_upper(), ca.Sparsity.band(5, -2).bw_upper()]
+[ 2, 2 ]
+> [ca.Sparsity.band(5, 2).bw_upper(), ca.Sparsity.diag(3).bw_upper()]
+[ 0, 0 ]
+> [ca.Sparsity(3, 3).bw_upper(), ca.Sparsity.dense(2, 5).bw_upper()]
+[ 0, 4 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.banded(5, 2).bw_upper(), Sparsity.band(5, -2).bw_upper())
+(2, 2)
+> (Sparsity.band(5, 2).bw_upper(), Sparsity.diag(3).bw_upper())
+(0, 0)
+> (ca.Sparsity(3, 3).bw_upper(), Sparsity.dense(2, 5).bw_upper())
+(0, 4)
 \enddoctest
 \endlang
 //! [L_bx]
@@ -1314,6 +1860,28 @@ jshell> Sparsity.dense(5, 2).bw_lower()
 4
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.banded(5, 2).bw_lower(), ca.Sparsity.band(5, 2).bw_lower()]
+[ 2, 2 ]
+> ca.Sparsity.band(5, -2).bw_lower()
+0
+> ca.Sparsity.dense(5, 2).bw_lower()
+4
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.banded(5, 2).bw_lower(), Sparsity.band(5, 2).bw_lower())
+(2, 2)
+> Sparsity.band(5, -2).bw_lower()
+0
+> Sparsity.dense(5, 2).bw_lower()
+4
+\enddoctest
+\endlang
 //! [L_by]
 
 //! [L_bz]
@@ -1354,6 +1922,22 @@ jshell> sp.size(1)
 2
 jshell> sp.size(2)
 3
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.diag(2, 3);
+> [sp.size(), sp.size(1), sp.size(2)]
+[ [ 2, 3 ], 2, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.diag(2, 3);
+> (sp.size(), sp.size(1), sp.size(2))
+((2, 3), 2, 3)
 \enddoctest
 \endlang
 //! [L_bz]
@@ -1406,7 +1990,25 @@ jshell> info.get("nrow")
 2
 jshell> info.get("row")
 long[2] { 0, 1 }
-jshell> new Sparsity().info()
+jshell> ca.Sparsity().info()
+{}
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.diag(2, 3).info()
+{ colind: [ 0, 1, 2, 2 ], ncol: 3, nrow: 2, row: [ 0, 1 ] }
+> ca.Sparsity().info()
+{}
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.diag(2, 3).info()
+{colind: [0, 1, 2, 2], ncol: 3, nrow: 2, row: [0, 1]}
+> ca.Sparsity().info()
 {}
 \enddoctest
 \endlang
@@ -1498,6 +2100,37 @@ jshell> sp.to_file("pattern.txt")
 |  Exception org.casadi.CasadiException: ...Extension 'txt' not recognised...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1]);
+> sp.to_file("/tmp/pattern.mtx");
+> ca.Sparsity.from_file("/tmp/pattern.mtx").is_equal(sp)
+true
+> sp.to_file("pattern.txt")
+Uncaught Error: ...Extension 'txt' not recognised...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> string d = System.IO.Directory.CreateTempSubdirectory().FullName;
+> string f = System.IO.Path.Combine(d, "pattern.mtx");
+> Sparsity sp = Sparsity.triplet(3, 2, new long[] { 0, 2, 1 }, new long[] { 0, 0, 1 });
+> sp.to_file(f);
+> Console.Write(System.IO.File.ReadAllText(f));
+%%MatrixMarket matrix coordinate pattern general
+3 2 3
+1 1
+3 1
+2 2
+> Sparsity.from_file(f).is_equal(sp)
+true
+> System.IO.Directory.Delete(d, true);
+> sp.to_file("pattern.txt")
+CasADi.SwigException: ...Extension 'txt' not recognised...
+\enddoctest
+\endlang
 //! [L_2ns]
 
 //! [L_c2]
@@ -1540,7 +2173,27 @@ true
 jshell> String s = Sparsity.diag(2, 3).serialize();
 jshell> Sparsity.deserialize(s).is_equal(Sparsity.diag(2, 3))
 true
-jshell> Sparsity.deserialize(new Sparsity().serialize()).is_null()
+jshell> Sparsity.deserialize(ca.Sparsity().serialize()).is_null()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const s = ca.Sparsity.diag(2, 3).serialize();
+> [typeof s, ca.Sparsity.deserialize(s).is_equal(ca.Sparsity.diag(2, 3))]
+[ 'string', true ]
+> ca.Sparsity.deserialize(ca.Sparsity().serialize()).is_null()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> string s = Sparsity.diag(2, 3).serialize();
+> (s.GetType().Name, Sparsity.deserialize(s).is_equal(Sparsity.diag(2, 3)))
+("String", true)
+> Sparsity.deserialize(ca.Sparsity().serialize()).is_null()
 true
 \enddoctest
 \endlang
@@ -1599,7 +2252,7 @@ julia> ca.colind(ca.Sparsity(0, 2)), ca.colind(ca.Sparsity(2, 0))
 \lang{java}
 \doctest
 jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-jshell> new DM(sp, 1)
+jshell> ca.DM(sp, 1)
 [[1, 00, 00, 1],
  [00, 00, 1, 00],
  [1, 00, 00, 00]]
@@ -1611,12 +2264,44 @@ jshell> sp.get_col()
 long[4] { 0, 0, 2, 3 }
 jshell> Sparsity.dense(2, 2).row()
 long[4] { 0, 1, 0, 1 }
-jshell> new Sparsity(2, 2).colind()
+jshell> ca.Sparsity(2, 2).colind()
 long[3] { 0, 0, 0 }
-jshell> new Sparsity(0, 2).colind()
+jshell> ca.Sparsity(0, 2).colind()
 long[3] { 0, 0, 0 }
-jshell> new Sparsity(2, 0).colind()
+jshell> ca.Sparsity(2, 0).colind()
 long[1] { 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> ca.DM(sp, 1)
+[[1, 00, 00, 1],
+ [00, 00, 1, 00],
+ [1, 00, 00, 00]]
+> [sp.row(), sp.colind(), sp.get_col()]
+[ [ 0, 2, 1, 0 ], [ 0, 2, 2, 3, 4 ], [ 0, 0, 2, 3 ] ]
+> [ca.Sparsity.dense(2, 2).row(), ca.Sparsity(2, 2).colind()]
+[ [ 0, 1, 0, 1 ], [ 0, 0, 0 ] ]
+> [ca.Sparsity(0, 2).colind(), ca.Sparsity(2, 0).colind()]
+[ [ 0, 0, 0 ], [ 0 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> ca.DM(sp, 1)
+[[1, 00, 00, 1],
+ [00, 00, 1, 00],
+ [1, 00, 00, 00]]
+> (sp.row(), sp.colind(), sp.get_col())
+([0, 2, 1, 0], [0, 2, 2, 3, 4], [0, 0, 2, 3])
+> (Sparsity.dense(2, 2).row(), ca.Sparsity(2, 2).colind())
+([0, 1, 0, 1], [0, 0, 0])
+> (ca.Sparsity(0, 2).colind(), ca.Sparsity(2, 0).colind())
+([0, 0, 0], [0])
 \enddoctest
 \endlang
 //! [L_c9]
@@ -1669,12 +2354,41 @@ Sparsity(0x2)
 \doctest
 jshell> Sparsity sp = Sparsity.dense(3, 3); sp.resize(2, 2); System.out.println(sp)
 2x2
-jshell> sp.resize(4, 4); System.out.println(new DM(sp, 1))
+jshell> sp.resize(4, 4); System.out.println(ca.DM(sp, 1))
 [[1, 1, 00, 00],
  [1, 1, 00, 00],
  [00, 00, 00, 00],
  [00, 00, 00, 00]]
 jshell> sp.resize(0, 2); System.out.println(sp)
+0x2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.dense(3, 3);
+> sp.resize(2, 2); sp
+2x2
+> sp.resize(4, 4); ca.DM(sp, 1)
+[[1, 1, 00, 00],
+ [1, 1, 00, 00],
+ [00, 00, 00, 00],
+ [00, 00, 00, 00]]
+> sp.resize(0, 2); sp
+0x2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(3, 3); sp.resize(2, 2); Console.WriteLine(sp);
+2x2
+> sp.resize(4, 4); Console.WriteLine(ca.DM(sp, 1));
+[[1, 1, 00, 00],
+ [1, 1, 00, 00],
+ [00, 00, 00, 00],
+ [00, 00, 00, 00]]
+> sp.resize(0, 2); Console.WriteLine(sp);
 0x2
 \enddoctest
 \endlang
@@ -1733,7 +2447,7 @@ out of bounds
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = new Sparsity(3, 3);
+jshell> Sparsity sp = ca.Sparsity(3, 3);
 jshell> sp.add_nz(1, 1)
 0
 jshell> sp.add_nz(0, 0)
@@ -1742,12 +2456,40 @@ jshell> sp.add_nz(1, 1)
 1
 jshell> sp
 3x3,2nz
-jshell> new DM(sp, 1)
+jshell> ca.DM(sp, 1)
 [[1, 00, 00],
  [00, 1, 00],
  [00, 00, 00]]
 jshell> sp.add_nz(3, 0)
 |  Exception org.casadi.CasadiException: ...out of bounds...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity(3, 3);
+> [sp.add_nz(1, 1), sp.add_nz(0, 0), sp.add_nz(1, 1), sp]
+[ 0, 0, 1, 3x3,2nz ]
+> ca.DM(sp, 1)
+[[1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 00]]
+> sp.add_nz(3, 0)
+Uncaught Error: ...out of bounds...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = ca.Sparsity(3, 3);
+> (sp.add_nz(1, 1), sp.add_nz(0, 0), sp.add_nz(1, 1), sp)
+(0, 0, 1, 3x3,2nz)
+> ca.DM(sp, 1)
+[[1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 00]]
+> sp.add_nz(3, 0)
+CasADi.SwigException: ...out of bounds...
 \enddoctest
 \endlang
 //! [L_ce]
@@ -1803,6 +2545,26 @@ jshell> sp.get_nz(3, 0)
 |  Exception org.casadi.CasadiException: ...out of bounds...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> [sp.get_nz(0, 0), sp.get_nz(2, 0), sp.get_nz(1, 0), sp.get_nz(-1, 0)]
+[ 0, 1, -1, 1 ]
+> sp.get_nz(3, 0)
+Uncaught Error: ...out of bounds...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> (sp.get_nz(0, 0), sp.get_nz(2, 0), sp.get_nz(1, 0), sp.get_nz(-1, 0))
+(0, 1, -1, 1)
+> sp.get_nz(3, 0)
+CasADi.SwigException: ...out of bounds...
+\enddoctest
+\endlang
 //! [L_cf]
 
 //! [L_2nv]
@@ -1839,6 +2601,22 @@ jshell> sp.has_nz(1, 0)
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> [sp.has_nz(2, 0), sp.has_nz(1, 0)]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> (sp.has_nz(2, 0), sp.has_nz(1, 0))
+(true, false)
+\enddoctest
+\endlang
 //! [L_2nv]
 
 //! [L_cg]
@@ -1871,6 +2649,22 @@ julia> println(ca.get_nz(sp, [0, 2], [0, 3]))
 jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
 jshell> sp.get_nz(new long[] {0, 2}, new long[] {0, 3})
 long[4] { 0, 1, 3, -1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> sp.get_nz([0, 2], [0, 3])
+[ 0, 1, 3, -1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> sp.get_nz(new long[] { 0, 2 }, new long[] { 0, 3 })
+[0, 1, 3, -1]
 \enddoctest
 \endlang
 //! [L_cg]
@@ -1922,6 +2716,26 @@ jshell> Sparsity.dense(2, 2).get_nz(new long[] {3, 0})
 long[2] { 3, 0 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> sp.get_nz([0, 2, 4, 9, 1])
+[ 0, 1, -1, 3, -1 ]
+> ca.Sparsity.dense(2, 2).get_nz([3, 0])
+[ 3, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> sp.get_nz(new long[] { 0, 2, 4, 9, 1 })
+[0, 1, -1, 3, -1]
+> Sparsity.dense(2, 2).get_nz(new long[] { 3, 0 })
+[3, 0]
+\enddoctest
+\endlang
 //! [L_ch]
 
 //! [L_2nw]
@@ -1970,6 +2784,26 @@ jshell> Sparsity.dense(2, 2).get_upper()
 long[3] { 0, 2, 3 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> [sp.get_lower(), sp.get_upper()]
+[ [ 0, 1 ], [ 0, 2, 3 ] ]
+> [ca.Sparsity.dense(2, 2).get_lower(), ca.Sparsity.dense(2, 2).get_upper()]
+[ [ 0, 1, 3 ], [ 0, 2, 3 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> (sp.get_lower(), sp.get_upper())
+([0, 1], [0, 2, 3])
+> (Sparsity.dense(2, 2).get_lower(), Sparsity.dense(2, 2).get_upper())
+([0, 1, 3], [0, 2, 3])
+\enddoctest
+\endlang
 //! [L_2nw]
 
 //! [L_2ny]
@@ -2008,6 +2842,24 @@ jshell> ccs.get(0)
 long[5] { 0, 2, 2, 3, 4 }
 jshell> ccs.get(1)
 long[4] { 0, 2, 1, 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> const [colind, row] = sp.get_ccs();
+> [colind, row]
+[ [ 0, 2, 2, 3, 4 ], [ 0, 2, 1, 0 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> var (colind, row) = sp.get_ccs();
+> (colind, row)
+([0, 2, 2, 3, 4], [0, 2, 1, 0])
 \enddoctest
 \endlang
 //! [L_2ny]
@@ -2050,6 +2902,24 @@ jshell> crs.get(1)
 long[4] { 0, 3, 2, 0 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> const [rowind, col] = sp.get_crs();
+> [rowind, col]
+[ [ 0, 2, 3, 4 ], [ 0, 3, 2, 0 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> var (rowind, col) = sp.get_crs();
+> (rowind, col)
+([0, 2, 3, 4], [0, 3, 2, 0])
+\enddoctest
+\endlang
 //! [L_2nz]
 
 //! [L_2o0]
@@ -2088,6 +2958,24 @@ jshell> triplet.get(0)
 long[4] { 0, 2, 1, 0 }
 jshell> triplet.get(1)
 long[4] { 0, 0, 2, 3 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> const [row, col] = sp.get_triplet();
+> [row, col]
+[ [ 0, 2, 1, 0 ], [ 0, 0, 2, 3 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> var (row, col) = sp.get_triplet();
+> (row, col)
+([0, 2, 1, 0], [0, 0, 2, 3])
 \enddoctest
 \endlang
 //! [L_2o0]
@@ -2145,7 +3033,7 @@ julia> ca.T(ca.Sparsity.dense(2, 3)), ca.T(ca.Sparsity(0, 3))
 \lang{java}
 \doctest
 jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-jshell> new DM(sp.T(), 1)
+jshell> ca.DM(sp.T(), 1)
 [[1, 00, 1],
  [00, 00, 00],
  [00, 1, 00],
@@ -2156,8 +3044,38 @@ jshell> sp.T().row()
 long[4] { 0, 3, 2, 0 }
 jshell> Sparsity.dense(2, 3).T()
 3x2
-jshell> new Sparsity(0, 3).T()
+jshell> ca.Sparsity(0, 3).T()
 3x0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> ca.DM(sp.T, 1)
+[[1, 00, 1],
+ [00, 00, 00],
+ [00, 1, 00],
+ [1, 00, 00]]
+> [sp.T.colind(), sp.T.row()]
+[ [ 0, 2, 3, 4 ], [ 0, 3, 2, 0 ] ]
+> [ca.Sparsity.dense(2, 3).T, ca.Sparsity(0, 3).T]
+[ 3x2, 3x0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> ca.DM(sp.T, 1)
+[[1, 00, 1],
+ [00, 00, 00],
+ [00, 1, 00],
+ [1, 00, 00]]
+> (sp.T.colind(), sp.T.row())
+([0, 2, 3, 4], [0, 3, 2, 0])
+> (Sparsity.dense(2, 3).T, ca.Sparsity(0, 3).T)
+(3x2, 3x0)
 \enddoctest
 \endlang
 //! [L_2o1]
@@ -2206,6 +3124,28 @@ jshell> Sparsity.dense(2, 3).is_transpose(Sparsity.dense(3, 2))
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.band(3, 1).is_transpose(ca.Sparsity.band(3, -1))
+true
+> ca.Sparsity.band(3, 1).is_transpose(ca.Sparsity.band(3, 1))
+false
+> ca.Sparsity.dense(2, 3).is_transpose(ca.Sparsity.dense(3, 2))
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, -1))
+true
+> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, 1))
+false
+> Sparsity.dense(2, 3).is_transpose(Sparsity.dense(3, 2))
+true
+\enddoctest
+\endlang
 //! [L_2o2]
 
 //! [L_2o3]
@@ -2249,6 +3189,28 @@ true
 jshell> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] {0, 3}))
 true
 jshell> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] {0, 2}))
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.dense(2, 3).is_reshape(ca.Sparsity.dense(6, 1))
+true
+> ca.Sparsity.diag(2).is_reshape(ca.Sparsity.nonzeros(4, 1, [0, 3]))
+true
+> ca.Sparsity.diag(2).is_reshape(ca.Sparsity.nonzeros(4, 1, [0, 2]))
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.dense(2, 3).is_reshape(Sparsity.dense(6, 1))
+true
+> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] { 0, 3 }))
+true
+> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] { 0, 2 }))
 false
 \enddoctest
 \endlang
@@ -2307,6 +3269,27 @@ jshell> (long[]) r.get(2)
 long[3] { 0, 1, 2 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> let [ok, row, col] = ca.Sparsity.rowcol([0, 2], [0, 2], 3, 3).is_compactible();
+> [ok, row, col]
+[ true, [ 0, 2 ], [ 0, 2 ] ]
+> [ok, row, col] = ca.Sparsity.diag(3).is_compactible(); [ok, row, col]
+[ false, [ 0, 1, 2 ], [ 0, 1, 2 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var (ok, row, col) = Sparsity.rowcol(new long[] { 0, 2 }, new long[] { 0, 2 }, 3, 3).is_compactible();
+> (ok, row, col)
+(true, [0, 2], [0, 2])
+> (ok, row, col) = Sparsity.diag(3).is_compactible();
+> (ok, row, col)
+(false, [0, 1, 2], [0, 1, 2])
+\enddoctest
+\endlang
 //! [L_2gf]
 
 //! [L_cm]
@@ -2362,7 +3345,7 @@ dimension mismatch
 \doctest
 jshell> Sparsity a = Sparsity.diag(2);
 jshell> Sparsity b = Sparsity.triplet(2, 2, new long[] {0, 1}, new long[] {1, 1});
-jshell> new DM(a.unite(b), 1)
+jshell> ca.DM(a.unite(b), 1)
 [[1, 1],
  [00, 1]]
 jshell> a.plus(b).is_equal(a.unite(b))
@@ -2371,6 +3354,32 @@ jshell> a.times(b).is_equal(a.intersect(b))
 true
 jshell> a.plus(Sparsity.dense(3, 3))
 |  Exception org.casadi.CasadiException: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.Sparsity.diag(2);
+> const b = ca.Sparsity.triplet(2, 2, [0, 1], [1, 1]);
+> ca.DM(a.unite(b), 1)
+[[1, 1],
+ [00, 1]]
+> a.unite(ca.Sparsity.dense(3, 3))
+Uncaught Error: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity a = Sparsity.diag(2);
+> Sparsity b = Sparsity.triplet(2, 2, new long[] { 0, 1 }, new long[] { 1, 1 });
+> ca.DM(a.unite(b), 1)
+[[1, 1],
+ [00, 1]]
+> (a.plus(b).is_equal(a.unite(b)), a.times(b).is_equal(a.intersect(b)))
+(true, true)
+> a.plus(Sparsity.dense(3, 3))
+CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
 //! [L_cm]
@@ -2412,7 +3421,27 @@ DM(
 \doctest
 jshell> Sparsity a = Sparsity.diag(2);
 jshell> Sparsity b = Sparsity.triplet(2, 2, new long[] {0, 1}, new long[] {1, 1});
-jshell> new DM(a.intersect(b), 1)
+jshell> ca.DM(a.intersect(b), 1)
+[[00, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.Sparsity.diag(2);
+> const b = ca.Sparsity.triplet(2, 2, [0, 1], [1, 1]);
+> ca.DM(a.intersect(b), 1)
+[[00, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity a = Sparsity.diag(2);
+> Sparsity b = Sparsity.triplet(2, 2, new long[] { 0, 1 }, new long[] { 1, 1 });
+> ca.DM(a.intersect(b), 1)
 [[00, 00],
  [00, 1]]
 \enddoctest
@@ -2465,9 +3494,35 @@ jshell> Sparsity.diag(3).is_subset(Sparsity.dense(3, 3))
 true
 jshell> Sparsity.dense(3, 3).is_subset(Sparsity.diag(3))
 false
-jshell> new Sparsity(3, 3).is_subset(Sparsity.diag(3))
+jshell> ca.Sparsity(3, 3).is_subset(Sparsity.diag(3))
 true
 jshell> Sparsity.diag(3).is_subset(Sparsity.diag(3))
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.diag(3).is_subset(ca.Sparsity.dense(3, 3))
+true
+> ca.Sparsity.dense(3, 3).is_subset(ca.Sparsity.diag(3))
+false
+> ca.Sparsity(3, 3).is_subset(ca.Sparsity.diag(3))
+true
+> ca.Sparsity.diag(3).is_subset(ca.Sparsity.diag(3))
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.diag(3).is_subset(Sparsity.dense(3, 3))
+true
+> Sparsity.dense(3, 3).is_subset(Sparsity.diag(3))
+false
+> ca.Sparsity(3, 3).is_subset(Sparsity.diag(3))
+true
+> Sparsity.diag(3).is_subset(Sparsity.diag(3))
 true
 \enddoctest
 \endlang
@@ -2514,7 +3569,29 @@ DM(
 jshell> Sparsity X = Sparsity.diag(4);
 jshell> Sparsity Y = Sparsity.dense(2, 2);
 jshell> Sparsity x = Sparsity.nonzeros(4, 4, new long[] {0, 10, 15});
-jshell> new DM(x.sparsity_cast_mod(X, Y), 1)
+jshell> ca.DM(x.sparsity_cast_mod(X, Y), 1)
+[[1, 1],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const X = ca.Sparsity.diag(4);
+> const Y = ca.Sparsity.dense(2, 2);
+> const x = ca.Sparsity.nonzeros(4, 4, [0, 10, 15]);
+> ca.DM(x.sparsity_cast_mod(X, Y), 1)
+[[1, 1],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity X = Sparsity.diag(4);
+> Sparsity Y = Sparsity.dense(2, 2);
+> Sparsity x = Sparsity.nonzeros(4, 4, new long[] { 0, 10, 15 });
+> ca.DM(x.sparsity_cast_mod(X, Y), 1)
 [[1, 1],
  [00, 1]]
 \enddoctest
@@ -2557,13 +3634,33 @@ julia> ca.pattern_inverse(ca.Sparsity.dense(2, 2)), ca.pattern_inverse(ca.Sparsi
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.diag(2).pattern_inverse(), 1)
+jshell> ca.DM(Sparsity.diag(2).pattern_inverse(), 1)
 [[00, 1],
  [1, 00]]
 jshell> Sparsity.dense(2, 2).pattern_inverse()
 2x2,0nz
-jshell> new Sparsity(2, 2).pattern_inverse()
+jshell> ca.Sparsity(2, 2).pattern_inverse()
 2x2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.diag(2).pattern_inverse(), 1)
+[[00, 1],
+ [1, 00]]
+> [ca.Sparsity.dense(2, 2).pattern_inverse(), ca.Sparsity(2, 2).pattern_inverse()]
+[ 2x2,0nz, 2x2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.diag(2).pattern_inverse(), 1)
+[[00, 1],
+ [1, 00]]
+> (Sparsity.dense(2, 2).pattern_inverse(), ca.Sparsity(2, 2).pattern_inverse())
+(2x2,0nz, 2x2)
 \enddoctest
 \endlang
 //! [L_2o5]
@@ -2622,13 +3719,41 @@ wrong length
 \doctest
 jshell> Sparsity sp = Sparsity.dense(2, 2);
 jshell> sp.enlarge(4, 3, new long[] {0, 3}, new long[] {1, 2})
-jshell> new DM(sp, 1)
+jshell> ca.DM(sp, 1)
 [[00, 1, 1],
  [00, 00, 00],
  [00, 00, 00],
  [00, 1, 1]]
 jshell> Sparsity.dense(2, 2).enlarge(4, 3, new long[] {0}, new long[] {1, 2})
 |  Exception org.casadi.CasadiException: ...Expected 2 row indices, but got 1...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.dense(2, 2);
+> sp.enlarge(4, 3, [0, 3], [1, 2])
+> ca.DM(sp, 1)
+[[00, 1, 1],
+ [00, 00, 00],
+ [00, 00, 00],
+ [00, 1, 1]]
+> ca.Sparsity.dense(2, 2).enlarge(4, 3, [0], [1, 2])
+Uncaught Error: ...Expected 2 row indices, but got 1...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(2, 2);
+> sp.enlarge(4, 3, new long[] { 0, 3 }, new long[] { 1, 2 });
+> ca.DM(sp, 1)
+[[00, 1, 1],
+ [00, 00, 00],
+ [00, 00, 00],
+ [00, 1, 1]]
+> Sparsity.dense(2, 2).enlarge(4, 3, new long[] { 0 }, new long[] { 1, 2 })
+CasADi.SwigException: ...Expected 2 row indices, but got 1...
 \enddoctest
 \endlang
 //! [L_cr]
@@ -2664,7 +3789,25 @@ DM(
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeRows(3, new long[] {0, 2}); System.out.println(new DM(sp, 1))
+jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeRows(3, new long[] {0, 2}); System.out.println(ca.DM(sp, 1))
+[[1, 1],
+ [00, 00],
+ [1, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.dense(2, 2); sp.enlargeRows(3, [0, 2]); ca.DM(sp, 1)
+[[1, 1],
+ [00, 00],
+ [1, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeRows(3, new long[] { 0, 2 }); Console.WriteLine(ca.DM(sp, 1));
 [[1, 1],
  [00, 00],
  [1, 1]]
@@ -2700,7 +3843,23 @@ DM(
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, new long[] {0, 2}); System.out.println(new DM(sp, 1))
+jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, new long[] {0, 2}); System.out.println(ca.DM(sp, 1))
+[[1, 00, 1],
+ [1, 00, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.dense(2, 2); sp.enlargeColumns(3, [0, 2]); ca.DM(sp, 1)
+[[1, 00, 1],
+ [1, 00, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, new long[] { 0, 2 }); Console.WriteLine(ca.DM(sp, 1));
 [[1, 00, 1],
  [1, 00, 1]]
 \enddoctest
@@ -2758,15 +3917,43 @@ column mismatch
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = Sparsity.dense(2, 2); sp.append(Sparsity.diag(2)); System.out.println(new DM(sp, 1))
+jshell> Sparsity sp = Sparsity.dense(2, 2); sp.append(Sparsity.diag(2)); System.out.println(ca.DM(sp, 1))
 [[1, 1],
  [1, 1],
  [1, 00],
  [00, 1]]
-jshell> sp = new Sparsity(0, 0); sp.append(Sparsity.diag(2)); System.out.println(sp)
+jshell> sp = ca.Sparsity(0, 0); sp.append(Sparsity.diag(2)); System.out.println(sp)
 2x2,2nz
 jshell> Sparsity.dense(2, 2).append(Sparsity.dense(2, 3))
 |  Exception org.casadi.CasadiException: ...The number of columns must match...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> let sp = ca.Sparsity.dense(2, 2); sp.append(ca.Sparsity.diag(2)); ca.DM(sp, 1)
+[[1, 1],
+ [1, 1],
+ [1, 00],
+ [00, 1]]
+> sp = ca.Sparsity(0, 0); sp.append(ca.Sparsity.diag(2)); sp
+2x2,2nz
+> ca.Sparsity.dense(2, 2).append(ca.Sparsity.dense(2, 3))
+Uncaught Error: ...The number of columns must match...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(2, 2); sp.append(Sparsity.diag(2)); Console.WriteLine(ca.DM(sp, 1));
+[[1, 1],
+ [1, 1],
+ [1, 00],
+ [00, 1]]
+> sp = ca.Sparsity(0, 0); sp.append(Sparsity.diag(2)); Console.WriteLine(sp);
+2x2,2nz
+> Sparsity.dense(2, 2).append(Sparsity.dense(2, 3))
+CasADi.SwigException: ...The number of columns must match...
 \enddoctest
 \endlang
 //! [L_2o6]
@@ -2810,11 +3997,31 @@ row mismatch
 
 \lang{java}
 \doctest
-jshell> Sparsity sp = Sparsity.dense(2, 2); sp.appendColumns(Sparsity.diag(2)); System.out.println(new DM(sp, 1))
+jshell> Sparsity sp = Sparsity.dense(2, 2); sp.appendColumns(Sparsity.diag(2)); System.out.println(ca.DM(sp, 1))
 [[1, 1, 1, 00],
  [1, 1, 00, 1]]
 jshell> Sparsity.dense(2, 2).appendColumns(Sparsity.dense(3, 2))
 |  Exception org.casadi.CasadiException: ...The number of rows must match...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.dense(2, 2); sp.appendColumns(ca.Sparsity.diag(2)); ca.DM(sp, 1)
+[[1, 1, 1, 00],
+ [1, 1, 00, 1]]
+> ca.Sparsity.dense(2, 2).appendColumns(ca.Sparsity.dense(3, 2))
+Uncaught Error: ...The number of rows must match...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.dense(2, 2); sp.appendColumns(Sparsity.diag(2)); Console.WriteLine(ca.DM(sp, 1));
+[[1, 1, 1, 00],
+ [1, 1, 00, 1]]
+> Sparsity.dense(2, 2).appendColumns(Sparsity.dense(3, 2))
+CasADi.SwigException: ...The number of rows must match...
 \enddoctest
 \endlang
 //! [L_2o7]
@@ -2859,11 +4066,33 @@ jshell> Sparsity.dense(2, 3).is_dense()
 true
 jshell> Sparsity.diag(3).is_dense()
 false
-jshell> new Sparsity(0, 3).is_dense()
+jshell> ca.Sparsity(0, 3).is_dense()
 true
-jshell> new Sparsity(1, 1).is_dense()
+jshell> ca.Sparsity(1, 1).is_dense()
 false
-jshell> new DM(new double[][] {{1, 0}, {0, 1}}).sparsity().is_dense()
+jshell> ca.DM(new double[][] {{1, 0}, {0, 1}}).sparsity().is_dense()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.dense(2, 3).is_dense(), ca.Sparsity.diag(3).is_dense()]
+[ true, false ]
+> [ca.Sparsity(0, 3).is_dense(), ca.Sparsity(1, 1).is_dense()]
+[ true, false ]
+> ca.DM([[1, 0], [0, 1]]).sparsity().is_dense()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.dense(2, 3).is_dense(), Sparsity.diag(3).is_dense())
+(true, false)
+> (ca.Sparsity(0, 3).is_dense(), ca.Sparsity(1, 1).is_dense())
+(true, false)
+> ca.DM([[1, 0], [0, 1]]).sparsity().is_dense()
 true
 \enddoctest
 \endlang
@@ -2903,7 +4132,25 @@ jshell> Sparsity.dense(1, 3).is_row()
 true
 jshell> Sparsity.dense(3, 1).is_row()
 false
-jshell> new Sparsity(1, 0).is_row()
+jshell> ca.Sparsity(1, 0).is_row()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.dense(1, 3).is_row(), ca.Sparsity.dense(3, 1).is_row()]
+[ true, false ]
+> ca.Sparsity(1, 0).is_row()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.dense(1, 3).is_row(), Sparsity.dense(3, 1).is_row())
+(true, false)
+> ca.Sparsity(1, 0).is_row()
 true
 \enddoctest
 \endlang
@@ -2943,7 +4190,25 @@ jshell> Sparsity.dense(3, 1).is_column()
 true
 jshell> Sparsity.dense(1, 3).is_column()
 false
-jshell> new Sparsity(1, 1).is_column()
+jshell> ca.Sparsity(1, 1).is_column()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.dense(3, 1).is_column(), ca.Sparsity.dense(1, 3).is_column()]
+[ true, false ]
+> ca.Sparsity(1, 1).is_column()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.dense(3, 1).is_column(), Sparsity.dense(1, 3).is_column())
+(true, false)
+> ca.Sparsity(1, 1).is_column()
 true
 \enddoctest
 \endlang
@@ -2993,7 +4258,29 @@ jshell> Sparsity.dense(1, 1).is_vector()
 true
 jshell> Sparsity.dense(2, 2).is_vector()
 false
-jshell> new Sparsity(0, 3).is_vector()
+jshell> ca.Sparsity(0, 3).is_vector()
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.dense(3, 1).is_vector(), ca.Sparsity.dense(1, 3).is_vector()]
+[ true, true ]
+> [ca.Sparsity.dense(1, 1).is_vector(), ca.Sparsity.dense(2, 2).is_vector()]
+[ true, false ]
+> ca.Sparsity(0, 3).is_vector()
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.dense(3, 1).is_vector(), Sparsity.dense(1, 3).is_vector())
+(true, true)
+> (Sparsity.dense(1, 1).is_vector(), Sparsity.dense(2, 2).is_vector())
+(true, false)
+> ca.Sparsity(0, 3).is_vector()
 false
 \enddoctest
 \endlang
@@ -3041,12 +4328,34 @@ jshell> Sparsity.diag(2, 3).is_diag()
 false
 jshell> Sparsity.dense(1, 1).is_diag()
 true
-jshell> new Sparsity(2, 2).is_diag()
+jshell> ca.Sparsity(2, 2).is_diag()
 false
-jshell> new Sparsity(0, 0).is_diag()
+jshell> ca.Sparsity(0, 0).is_diag()
 true
 jshell> Sparsity.dense(2, 2).is_diag()
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.diag(3).is_diag(), ca.Sparsity.diag(2, 3).is_diag()]
+[ true, false ]
+> [ca.Sparsity.dense(1, 1).is_diag(), ca.Sparsity(2, 2).is_diag()]
+[ true, false ]
+> [ca.Sparsity(0, 0).is_diag(), ca.Sparsity.dense(2, 2).is_diag()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.diag(3).is_diag(), Sparsity.diag(2, 3).is_diag())
+(true, false)
+> (Sparsity.dense(1, 1).is_diag(), ca.Sparsity(2, 2).is_diag())
+(true, false)
+> (ca.Sparsity(0, 0).is_diag(), Sparsity.dense(2, 2).is_diag())
+(true, false)
 \enddoctest
 \endlang
 //! [L_247]
@@ -3085,7 +4394,25 @@ jshell> Sparsity.dense(2, 2).is_square()
 true
 jshell> Sparsity.dense(2, 3).is_square()
 false
-jshell> new Sparsity(0, 0).is_square()
+jshell> ca.Sparsity(0, 0).is_square()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.dense(2, 2).is_square(), ca.Sparsity.dense(2, 3).is_square()]
+[ true, false ]
+> ca.Sparsity(0, 0).is_square()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.dense(2, 2).is_square(), Sparsity.dense(2, 3).is_square())
+(true, false)
+> ca.Sparsity(0, 0).is_square()
 true
 \enddoctest
 \endlang
@@ -3125,10 +4452,28 @@ jshell> Sparsity.banded(3, 1).is_symmetric()
 true
 jshell> Sparsity.upper(3).is_symmetric()
 false
-jshell> new Sparsity(3, 3).is_symmetric()
+jshell> ca.Sparsity(3, 3).is_symmetric()
 true
 jshell> Sparsity.dense(2, 3).is_symmetric()
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.banded(3, 1).is_symmetric(), ca.Sparsity.upper(3).is_symmetric()]
+[ true, false ]
+> [ca.Sparsity(3, 3).is_symmetric(), ca.Sparsity.dense(2, 3).is_symmetric()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.banded(3, 1).is_symmetric(), Sparsity.upper(3).is_symmetric())
+(true, false)
+> (ca.Sparsity(3, 3).is_symmetric(), Sparsity.dense(2, 3).is_symmetric())
+(true, false)
 \enddoctest
 \endlang
 //! [L_249]
@@ -3175,12 +4520,34 @@ jshell> Sparsity.upper(3).is_triu(true)
 false
 jshell> Sparsity.band(3, -1).is_triu(true)
 true
-jshell> new Sparsity(3, 3).is_triu()
+jshell> ca.Sparsity(3, 3).is_triu()
 true
 jshell> Sparsity.dense(1, 3).is_triu()
 true
 jshell> Sparsity.dense(3, 1).is_triu()
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.upper(3).is_triu(), ca.Sparsity.upper(3).is_triu(true)]
+[ true, false ]
+> [ca.Sparsity.band(3, -1).is_triu(true), ca.Sparsity(3, 3).is_triu()]
+[ true, true ]
+> [ca.Sparsity.dense(1, 3).is_triu(), ca.Sparsity.dense(3, 1).is_triu()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.upper(3).is_triu(), Sparsity.upper(3).is_triu(true))
+(true, false)
+> (Sparsity.band(3, -1).is_triu(true), ca.Sparsity(3, 3).is_triu())
+(true, true)
+> (Sparsity.dense(1, 3).is_triu(), Sparsity.dense(3, 1).is_triu())
+(true, false)
 \enddoctest
 \endlang
 //! [L_24a]
@@ -3235,6 +4602,28 @@ jshell> Sparsity.dense(1, 3).is_tril()
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.lower(3).is_tril(), ca.Sparsity.lower(3).is_tril(true)]
+[ true, false ]
+> [ca.Sparsity.band(3, 1).is_tril(true), ca.Sparsity.diag(3).is_tril()]
+[ true, true ]
+> [ca.Sparsity.dense(3, 1).is_tril(), ca.Sparsity.dense(1, 3).is_tril()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.lower(3).is_tril(), Sparsity.lower(3).is_tril(true))
+(true, false)
+> (Sparsity.band(3, 1).is_tril(true), Sparsity.diag(3).is_tril())
+(true, true)
+> (Sparsity.dense(3, 1).is_tril(), Sparsity.dense(1, 3).is_tril())
+(true, false)
+\enddoctest
+\endlang
 //! [L_24b]
 
 //! [L_24c]
@@ -3282,14 +4671,36 @@ not square
 \doctest
 jshell> Sparsity.diag(3).is_singular()
 false
-jshell> new Sparsity(3, 3).is_singular()
+jshell> ca.Sparsity(3, 3).is_singular()
 true
 jshell> Sparsity.nonzeros(3, 3, new long[] {0, 1, 2}).is_singular()
 true
-jshell> new Sparsity(0, 0).is_singular()
+jshell> ca.Sparsity(0, 0).is_singular()
 false
 jshell> Sparsity.dense(2, 3).is_singular()
 |  Exception org.casadi.CasadiException: ...only defined for square matrices...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.diag(3).is_singular(), ca.Sparsity(3, 3).is_singular()]
+[ false, true ]
+> [ca.Sparsity.nonzeros(3, 3, [0, 1, 2]).is_singular(), ca.Sparsity(0, 0).is_singular()]
+[ true, false ]
+> ca.Sparsity.dense(2, 3).is_singular()
+Uncaught Error: ...only defined for square matrices...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.diag(3).is_singular(), ca.Sparsity(3, 3).is_singular())
+(false, true)
+> (Sparsity.nonzeros(3, 3, new long[] { 0, 1, 2 }).is_singular(), ca.Sparsity(0, 0).is_singular())
+(true, false)
+> Sparsity.dense(2, 3).is_singular()
+CasADi.SwigException: ...only defined for square matrices...
 \enddoctest
 \endlang
 //! [L_24c]
@@ -3338,6 +4749,28 @@ jshell> Sparsity.dense(2, 2).is_permutation()
 false
 jshell> Sparsity.diag(2, 3).is_permutation()
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.permutation([1, 2, 0]).is_permutation()
+true
+> ca.Sparsity.diag(3).is_permutation()
+true
+> [ca.Sparsity.dense(2, 2).is_permutation(), ca.Sparsity.diag(2, 3).is_permutation()]
+[ false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.permutation(new long[] { 1, 2, 0 }).is_permutation()
+true
+> Sparsity.diag(3).is_permutation()
+true
+> (Sparsity.dense(2, 2).is_permutation(), Sparsity.diag(2, 3).is_permutation())
+(false, false)
 \enddoctest
 \endlang
 //! [L_24d]
@@ -3405,6 +4838,36 @@ jshell> Sparsity.diag(2, 3).is_orthonormal(true)
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.diag(3).is_orthonormal()
+true
+> ca.Sparsity.triplet(3, 3, [0, 1], [0, 1]).is_orthonormal()
+false
+> ca.Sparsity.triplet(3, 3, [0, 1], [0, 1]).is_orthonormal(true)
+true
+> ca.Sparsity.triplet(3, 3, [0, 0], [0, 1]).is_orthonormal(true)
+false
+> [ca.Sparsity.diag(2, 3).is_orthonormal(), ca.Sparsity.diag(2, 3).is_orthonormal(true)]
+[ false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.diag(3).is_orthonormal()
+true
+> Sparsity.triplet(3, 3, new long[] { 0, 1 }, new long[] { 0, 1 }).is_orthonormal()
+false
+> Sparsity.triplet(3, 3, new long[] { 0, 1 }, new long[] { 0, 1 }).is_orthonormal(true)
+true
+> Sparsity.triplet(3, 3, new long[] { 0, 0 }, new long[] { 0, 1 }).is_orthonormal(true)
+false
+> (Sparsity.diag(2, 3).is_orthonormal(), Sparsity.diag(2, 3).is_orthonormal(true))
+(false, true)
+\enddoctest
+\endlang
 //! [L_24f]
 
 //! [L_24g]
@@ -3451,6 +4914,26 @@ jshell> sp.T().is_orthonormal_columns()
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.diag(2, 3);
+> [sp.is_orthonormal_rows(), sp.is_orthonormal_columns()]
+[ true, false ]
+> [sp.T.is_orthonormal_rows(), sp.T.is_orthonormal_columns()]
+[ false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.diag(2, 3);
+> (sp.is_orthonormal_rows(), sp.is_orthonormal_columns())
+(true, false)
+> (sp.T.is_orthonormal_rows(), sp.T.is_orthonormal_columns())
+(false, true)
+\enddoctest
+\endlang
 //! [L_24g]
 
 //! [L_d0]
@@ -3486,6 +4969,24 @@ true
 jshell> Sparsity.banded(3, 1).rowsSequential()
 true
 jshell> Sparsity.dense(2, 2).rowsSequential(false)
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.banded(3, 1).rowsSequential()
+true
+> ca.Sparsity.dense(2, 2).rowsSequential(false)
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.banded(3, 1).rowsSequential()
+true
+> Sparsity.dense(2, 2).rowsSequential(false)
 true
 \enddoctest
 \endlang
@@ -3530,6 +5031,29 @@ jshell> sp
 3x3,7nz
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.banded(3, 1);
+> const m = sp.removeDuplicates([0, 1, 2, 3, 4, 5, 6]);
+> m
+[
+  0, 1, 2, 3,
+  4, 5, 6
+]
+> sp
+3x3,7nz
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.banded(3, 1);
+> var m = sp.removeDuplicates(new long[] { 0, 1, 2, 3, 4, 5, 6 });
+> (m, sp)
+([0, 1, 2, 3, 4, 5, 6], 3x3,7nz)
+\enddoctest
+\endlang
 //! [L_d1]
 
 //! [L_d2]
@@ -3569,6 +5093,24 @@ jshell> Sparsity.diag(4).etree()
 long[4] { -1, -1, -1, -1 }
 jshell> Sparsity.dense(2, 3).etree(true)
 long[3] { 1, 2, -1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.banded(4, 1).etree(), ca.Sparsity.diag(4).etree()]
+[ [ 1, 2, 3, -1 ], [ -1, -1, -1, -1 ] ]
+> ca.Sparsity.dense(2, 3).etree(true)
+[ 1, 2, -1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.banded(4, 1).etree(), Sparsity.diag(4).etree())
+([1, 2, 3, -1], [-1, -1, -1, -1])
+> Sparsity.dense(2, 3).etree(true)
+[1, 2, -1]
 \enddoctest
 \endlang
 //! [L_d2]
@@ -3630,7 +5172,7 @@ not symmetric
 \lang{java}
 \doctest
 jshell> List<Object> r = Sparsity.banded(4, 1).ldl(false);
-jshell> new DM((Sparsity) r.get(0), 1)
+jshell> ca.DM((Sparsity) r.get(0), 1)
 [[00, 1, 00, 00],
  [00, 00, 1, 00],
  [00, 00, 00, 1],
@@ -3645,6 +5187,43 @@ jshell> (long[]) r.get(1)
 long[4] { 1, 2, 0, 3 }
 jshell> Sparsity.upper(3).ldl()
 |  Exception org.casadi.CasadiException: ...requires a symmetric matrix...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> let [Lt, p] = ca.Sparsity.banded(4, 1).ldl(false);
+> ca.DM(Lt, 1)
+[[00, 1, 00, 00],
+ [00, 00, 1, 00],
+ [00, 00, 00, 1],
+ [00, 00, 00, 00]]
+> p
+[ 0, 1, 2, 3 ]
+> const A = ca.Sparsity.nonzeros(4, 4, [0, 3, 5, 10, 12, 15]);
+> [Lt, p] = A.ldl(); [Lt.nnz(), p]
+[ 1, [ 1, 2, 0, 3 ] ]
+> ca.Sparsity.upper(3).ldl()
+Uncaught Error: ...requires a symmetric matrix...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var (Lt, p) = Sparsity.banded(4, 1).ldl(false);
+> ca.DM(Lt, 1)
+[[00, 1, 00, 00],
+ [00, 00, 1, 00],
+ [00, 00, 00, 1],
+ [00, 00, 00, 00]]
+> p
+[0, 1, 2, 3]
+> Sparsity A = Sparsity.nonzeros(4, 4, new long[] { 0, 3, 5, 10, 12, 15 });
+> (Lt, p) = A.ldl();
+> (Lt.nnz(), p)
+(1, [1, 2, 0, 3])
+> Sparsity.upper(3).ldl()
+CasADi.SwigException: ...requires a symmetric matrix...
 \enddoctest
 \endlang
 //! [L_d3]
@@ -3711,6 +5290,26 @@ jshell> (long[]) r.get(3)
 long[4] { 0, 1, 2, 3 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.dense(3, 2).qr_sparse()
+[ 3x2,5nz, 3x2,3nz, [ 0, 1, 2 ], [ 0, 1 ] ]
+> ca.Sparsity.banded(4, 1).qr_sparse(false)
+[ 4x4,7nz, 4x4,9nz, [ 0, 1, 2, 3 ], [ 0, 1, 2, 3 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var (V, R, prinv, pc) = Sparsity.dense(3, 2).qr_sparse();
+> (V, R, prinv, pc)
+(3x2,5nz, 3x2,3nz, [0, 1, 2], [0, 1])
+> (V, R, prinv, pc) = Sparsity.banded(4, 1).qr_sparse(false);
+> (V, R, prinv, pc)
+(4x4,7nz, 4x4,9nz, [0, 1, 2, 3], [0, 1, 2, 3])
+\enddoctest
+\endlang
 //! [L_d4]
 
 //! [L_d5]
@@ -3751,6 +5350,20 @@ jshell> (long[]) r.get(2)
 long[3] { 1, 4, 5 }
 jshell> (boolean[]) r.get(3)
 boolean[3] { true, true, true }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.banded(3, 1).dfs(0, 3, [0, 0, 0], [0, 0, 0], [], [false, false, false])
+[ 0, [ 0, 1, 2 ], [ 1, 4, 5 ], [ true, true, true ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.banded(3, 1).dfs(0, 3, new long[] { 0, 0, 0 }, new long[] { 0, 0, 0 }, new long[] { }, new bool[3])
+(0, [0, 1, 2], [1, 4, 5], [true, true, true])
 \enddoctest
 \endlang
 //! [L_d5]
@@ -3832,7 +5445,7 @@ julia> ca.scc(ca.Sparsity(0, 0))
 \lang{java}
 \doctest
 jshell> Sparsity A = Sparsity.nonzeros(4, 4, new long[] {0, 2, 5, 7, 10, 13, 15});
-jshell> new DM(A, 1)
+jshell> ca.DM(A, 1)
 [[1, 00, 00, 00],
  [00, 1, 00, 1],
  [1, 00, 1, 00],
@@ -3845,8 +5458,8 @@ jshell> index
 long[4] { 2, 0, 1, 3 }
 jshell> (long[]) r.get(2)
 long[4] { 0, 1, 2, 4 }
-jshell> DM ind = new DM(Arrays.stream(index).asDoubleStream().toArray());
-jshell> new DM(A, 1).get(ind, ind)
+jshell> DM ind = ca.DM(Arrays.stream(index).asDoubleStream().toArray());
+jshell> ca.DM(A, 1).get(ind, ind)
 [[1, 1, 00, 00],
  [00, 1, 00, 00],
  [00, 00, 1, 1],
@@ -3865,13 +5478,59 @@ jshell> (long[]) r.get(1)
 long[3] { 0, 1, 2 }
 jshell> (long[]) r.get(2)
 long[2] { 0, 3 }
-jshell> r = new Sparsity(0, 0).scc();
+jshell> r = ca.Sparsity(0, 0).scc();
 jshell> r.get(0)
 0
 jshell> (long[]) r.get(1)
 long[0] {  }
 jshell> (long[]) r.get(2)
 long[1] { 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.Sparsity.nonzeros(4, 4, [0, 2, 5, 7, 10, 13, 15]);
+> ca.DM(A, 1)
+[[1, 00, 00, 00],
+ [00, 1, 00, 1],
+ [1, 00, 1, 00],
+ [00, 1, 00, 1]]
+> const [n, index, offset] = A.scc();
+> [n, index, offset]
+[ 3, [ 2, 0, 1, 3 ], [ 0, 1, 2, 4 ] ]
+> ca.DM(A, 1).get(index, index)
+[[1, 1, 00, 00],
+ [00, 1, 00, 00],
+ [00, 00, 1, 1],
+ [00, 00, 1, 1]]
+> [ca.Sparsity.diag(3).scc(), ca.Sparsity.dense(3, 3).scc(), ca.Sparsity(0, 0).scc()]
+[
+  [ 3, [ 0, 1, 2 ], [ 0, 1, 2, 3 ] ],
+  [ 1, [ 0, 1, 2 ], [ 0, 3 ] ],
+  [ 0, [], [ 0 ] ]
+]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity A = Sparsity.nonzeros(4, 4, new long[] { 0, 2, 5, 7, 10, 13, 15 });
+> ca.DM(A, 1)
+[[1, 00, 00, 00],
+ [00, 1, 00, 1],
+ [1, 00, 1, 00],
+ [00, 1, 00, 1]]
+> var (n, index, offset) = A.scc();
+> (n, index, offset)
+(3, [2, 0, 1, 3], [0, 1, 2, 4])
+> ca.DM(A, 1)[index.ToArray(), index.ToArray()]
+[[1, 1, 00, 00],
+ [00, 1, 00, 00],
+ [00, 00, 1, 1],
+ [00, 00, 1, 1]]
+> (Sparsity.diag(3).scc(), Sparsity.dense(3, 3).scc(), ca.Sparsity(0, 0).scc())
+((3, [0, 1, 2], [0, 1, 2, 3]), (1, [0, 1, 2], [0, 3]), (0, [], [0]))
 \enddoctest
 \endlang
 //! [L_d6]
@@ -3944,7 +5603,7 @@ julia> ca.sprank(ca.Sparsity.nonzeros(3, 3, [0, 1, 2])), ca.sprank(ca.Sparsity.d
 \lang{java}
 \doctest
 jshell> Sparsity B = Sparsity.triplet(3, 3, new long[] {0, 0, 1, 2}, new long[] {0, 2, 1, 2});
-jshell> new DM(B, 1)
+jshell> ca.DM(B, 1)
 [[1, 00, 1],
  [00, 1, 00],
  [00, 00, 1]]
@@ -3964,8 +5623,8 @@ jshell> (long[]) r.get(5)
 long[5] { 0, 0, 0, 3, 3 }
 jshell> (long[]) r.get(6)
 long[5] { 0, 0, 3, 3, 3 }
-jshell> new DM(B, 1).get(new DM(Arrays.stream(rowperm).asDoubleStream().toArray()),
-   ...>                  new DM(Arrays.stream(colperm).asDoubleStream().toArray()))
+jshell> ca.DM(B, 1).get(ca.DM(Arrays.stream(rowperm).asDoubleStream().toArray()),
+   ...>                  ca.DM(Arrays.stream(colperm).asDoubleStream().toArray()))
 [[1, 00, 00],
  [1, 1, 00],
  [00, 00, 1]]
@@ -3973,6 +5632,48 @@ jshell> ca.sprank(Sparsity.nonzeros(3, 3, new long[] {0, 1, 2}))
 1
 jshell> ca.sprank(Sparsity.diag(3))
 3
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const B = ca.Sparsity.triplet(3, 3, [0, 0, 1, 2], [0, 2, 1, 2]);
+> ca.DM(B, 1)
+[[1, 00, 1],
+ [00, 1, 00],
+ [00, 00, 1]]
+> const [nb, rowperm, colperm, rowblock, colblock, crb, ccb] = B.btf();
+> [nb, rowperm, colperm, rowblock, colblock]
+[ 3, [ 2, 0, 1 ], [ 2, 0, 1 ], [ 0, 1, 2, 3 ], [ 0, 1, 2, 3 ] ]
+> [crb, ccb]
+[ [ 0, 0, 0, 3, 3 ], [ 0, 0, 3, 3, 3 ] ]
+> ca.DM(B, 1).get(rowperm, colperm)
+[[1, 00, 00],
+ [1, 1, 00],
+ [00, 00, 1]]
+> [ca.sprank(ca.Sparsity.nonzeros(3, 3, [0, 1, 2])), ca.sprank(ca.Sparsity.diag(3))]
+[ 1, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity B = Sparsity.triplet(3, 3, new long[] { 0, 0, 1, 2 }, new long[] { 0, 2, 1, 2 });
+> ca.DM(B, 1)
+[[1, 00, 1],
+ [00, 1, 00],
+ [00, 00, 1]]
+> var (nb, rowperm, colperm, rowblock, colblock, crb, ccb) = B.btf();
+> (nb, rowperm, colperm, rowblock, colblock)
+(3, [2, 0, 1], [2, 0, 1], [0, 1, 2, 3], [0, 1, 2, 3])
+> (crb, ccb)
+([0, 0, 0, 3, 3], [0, 0, 3, 3, 3])
+> ca.DM(B, 1)[rowperm.ToArray(), colperm.ToArray()]
+[[1, 00, 00],
+ [1, 1, 00],
+ [00, 00, 1]]
+> (ca.sprank(Sparsity.nonzeros(3, 3, new long[] { 0, 1, 2 })), ca.sprank(Sparsity.diag(3)))
+(1, 3)
 \enddoctest
 \endlang
 //! [L_d7]
@@ -4021,10 +5722,28 @@ jshell> Sparsity.banded(4, 1).amd()
 long[4] { 3, 2, 0, 1 }
 jshell> Sparsity.dense(3, 3).amd()
 long[3] { 0, 1, 2 }
-jshell> new Sparsity(0, 0).amd()
+jshell> ca.Sparsity(0, 0).amd()
 long[0] {  }
 jshell> Sparsity.upper(3).amd()
 |  Exception org.casadi.CasadiException: ...requires a symmetric matrix...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.banded(4, 1).amd(), ca.Sparsity.dense(3, 3).amd(), ca.Sparsity(0, 0).amd()]
+[ [ 3, 2, 0, 1 ], [ 0, 1, 2 ], [] ]
+> ca.Sparsity.upper(3).amd()
+Uncaught Error: ...requires a symmetric matrix...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.banded(4, 1).amd(), Sparsity.dense(3, 3).amd(), ca.Sparsity(0, 0).amd())
+([3, 2, 0, 1], [0, 1, 2], [])
+> Sparsity.upper(3).amd()
+CasADi.SwigException: ...requires a symmetric matrix...
 \enddoctest
 \endlang
 //! [L_d8]
@@ -4074,10 +5793,30 @@ jshell> sp.find(true)
 long[4] { 1, 3, 8, 10 }
 jshell> Sparsity.dense(2, 2).find()
 long[4] { 0, 1, 2, 3 }
-jshell> new Sparsity(2, 2).find()
+jshell> ca.Sparsity(2, 2).find()
 long[0] {  }
-jshell> new Sparsity(0, 3).find()
+jshell> ca.Sparsity(0, 3).find()
 long[0] {  }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> [sp.find(), sp.find(true)]
+[ [ 0, 2, 7, 9 ], [ 1, 3, 8, 10 ] ]
+> [ca.Sparsity.dense(2, 2).find(), ca.Sparsity(2, 2).find(), ca.Sparsity(0, 3).find()]
+[ [ 0, 1, 2, 3 ], [], [] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> (sp.find(), sp.find(true))
+([0, 2, 7, 9], [1, 3, 8, 10])
+> (Sparsity.dense(2, 2).find(), ca.Sparsity(2, 2).find(), ca.Sparsity(0, 3).find())
+([0, 1, 2, 3], [], [])
 \enddoctest
 \endlang
 //! [L_da]
@@ -4133,7 +5872,7 @@ true
 \lang{java}
 \doctest
 jshell> Sparsity H = Sparsity.banded(4, 1);
-jshell> new DM(H.star_coloring(), 1)
+jshell> ca.DM(H.star_coloring(), 1)
 [[00, 1, 00],
  [1, 00, 00],
  [00, 1, 00],
@@ -4141,6 +5880,36 @@ jshell> new DM(H.star_coloring(), 1)
 jshell> Sparsity.diag(5).star_coloring()
 5x1
 jshell> Sparsity.dense(4, 4).star_coloring(1, 2).is_null()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const H = ca.Sparsity.banded(4, 1);
+> ca.DM(H.star_coloring(1, 1000), 1)
+[[00, 1, 00],
+ [1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 1]]
+> ca.Sparsity.diag(5).star_coloring(1, 1000)
+5x1
+> ca.Sparsity.dense(4, 4).star_coloring(1, 2).is_null()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity H = Sparsity.banded(4, 1);
+> ca.DM(H.star_coloring(), 1)
+[[00, 1, 00],
+ [1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 1]]
+> Sparsity.diag(5).star_coloring()
+5x1
+> Sparsity.dense(4, 4).star_coloring(1, 2).is_null()
 true
 \enddoctest
 \endlang
@@ -4185,7 +5954,29 @@ DM(
 \lang{java}
 \doctest
 jshell> Sparsity H = Sparsity.banded(4, 1);
-jshell> new DM(H.star_coloring2(), 1)
+jshell> ca.DM(H.star_coloring2(), 1)
+[[00, 1, 00],
+ [1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const H = ca.Sparsity.banded(4, 1);
+> ca.DM(H.star_coloring2(1, 1000), 1)
+[[00, 1, 00],
+ [1, 00, 00],
+ [00, 1, 00],
+ [00, 00, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity H = Sparsity.banded(4, 1);
+> ca.DM(H.star_coloring2(), 1)
 [[00, 1, 00],
  [1, 00, 00],
  [00, 1, 00],
@@ -4227,6 +6018,22 @@ jshell> sp.largest_first()
 long[4] { 0, 2, 3, 1 }
 jshell> Sparsity.diag(3).largest_first()
 long[3] { 0, 1, 2 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> [sp.largest_first(), ca.Sparsity.diag(3).largest_first()]
+[ [ 0, 2, 3, 1 ], [ 0, 1, 2 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> (sp.largest_first(), Sparsity.diag(3).largest_first())
+([0, 2, 3, 1], [0, 1, 2])
 \enddoctest
 \endlang
 //! [L_de]
@@ -4313,21 +6120,69 @@ DM(
 \lang{java}
 \doctest
 jshell> Sparsity A = Sparsity.triplet(3, 3, new long[] {0, 1, 2, 0}, new long[] {1, 2, 0, 0});
-jshell> new DM(A, 1)
+jshell> ca.DM(A, 1)
 [[1, 1, 00],
  [00, 00, 1],
  [1, 00, 00]]
 jshell> long[] p = {2, 0, 1};
-jshell> new DM(A.pmult(p), 1)
+jshell> ca.DM(A.pmult(p), 1)
 [[00, 1, 00],
  [00, 00, 1],
  [1, 00, 1]]
-jshell> DM P = new DM(Sparsity.permutation(p), 1);
-jshell> A.pmult(p).is_equal(ca.mtimes(ca.mtimes(P.T(), new DM(A, 1)), P).sparsity())
+jshell> DM P = ca.DM(Sparsity.permutation(p), 1);
+jshell> A.pmult(p).is_equal(ca.mtimes(ca.mtimes(P.T(), ca.DM(A, 1)), P).sparsity())
 true
 jshell> A.pmult(p, true, true, true).is_equal((Sparsity) A.sub(p, p).get(0))
 true
-jshell> new DM(A.pmult(p, true, false), 1)
+jshell> ca.DM(A.pmult(p, true, false), 1)
+[[00, 00, 1],
+ [1, 00, 00],
+ [1, 1, 00]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.Sparsity.triplet(3, 3, [0, 1, 2, 0], [1, 2, 0, 0]);
+> ca.DM(A, 1)
+[[1, 1, 00],
+ [00, 00, 1],
+ [1, 00, 00]]
+> const p = [2, 0, 1];
+> ca.DM(A.pmult(p), 1)
+[[00, 1, 00],
+ [00, 00, 1],
+ [1, 00, 1]]
+> const P = ca.DM(ca.Sparsity.permutation(p), 1);
+> A.pmult(p).is_equal(ca.mtimes(ca.mtimes(P.T, ca.DM(A, 1)), P).sparsity())
+true
+> A.pmult(p, true, true, true).is_equal(A.sub(p, p)[0])
+true
+> ca.DM(A.pmult(p, true, false), 1)
+[[00, 00, 1],
+ [1, 00, 00],
+ [1, 1, 00]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity A = Sparsity.triplet(3, 3, new long[] { 0, 1, 2, 0 }, new long[] { 1, 2, 0, 0 });
+> ca.DM(A, 1)
+[[1, 1, 00],
+ [00, 00, 1],
+ [1, 00, 00]]
+> long[] p = { 2, 0, 1 };
+> ca.DM(A.pmult(p), 1)
+[[00, 1, 00],
+ [00, 00, 1],
+ [1, 00, 1]]
+> DM P = ca.DM(Sparsity.permutation(p), 1);
+> A.pmult(p).is_equal(ca.mtimes(ca.mtimes(P.T, ca.DM(A, 1)), P).sparsity())
+true
+> A.pmult(p, true, true, true).is_equal(A.sub(p, p).Item1)
+true
+> ca.DM(A.pmult(p, true, false), 1)
 [[00, 00, 1],
  [1, 00, 00],
  [1, 1, 00]]
@@ -4389,6 +6244,30 @@ jshell> sp
 2x3,2nz
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.diag(2, 3);
+> [sp.dim(), sp.dim(true)]
+[ '2x3', '2x3,2nz' ]
+> [ca.Sparsity.dense(2, 2).dim(), ca.Sparsity.dense(2, 2).dim(true)]
+[ '2x2', '2x2,4nz' ]
+> sp
+2x3,2nz
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.diag(2, 3);
+> (sp.dim(), sp.dim(true))
+("2x3", "2x3,2nz")
+> (Sparsity.dense(2, 2).dim(), Sparsity.dense(2, 2).dim(true))
+("2x2", "2x2,4nz")
+> sp
+2x3,2nz
+\enddoctest
+\endlang
 //! [L_2oa]
 
 //! [L_dg]
@@ -4438,7 +6317,7 @@ julia> ca.postfix_dim(ca.Sparsity.dense(1, 5)), ca.postfix_dim(ca.Sparsity(0, 3)
 \doctest
 jshell> Sparsity.dense(1, 1).postfix_dim()
 ""
-jshell> new Sparsity(0, 0).postfix_dim()
+jshell> ca.Sparsity(0, 0).postfix_dim()
 "[]"
 jshell> Sparsity.dense(5).postfix_dim()
 "[5]"
@@ -4446,12 +6325,38 @@ jshell> Sparsity.dense(5, 10).postfix_dim()
 "[5x10]"
 jshell> Sparsity.diag(5, 10).postfix_dim()
 "[5x10,5nz]"
-jshell> new Sparsity(1, 1).postfix_dim()
+jshell> ca.Sparsity(1, 1).postfix_dim()
 "[1x1,0nz]"
 jshell> Sparsity.dense(1, 5).postfix_dim()
 "[1x5]"
-jshell> new Sparsity(0, 3).postfix_dim()
+jshell> ca.Sparsity(0, 3).postfix_dim()
 "[0x3]"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.Sparsity.dense(1, 1).postfix_dim(), ca.Sparsity(0, 0).postfix_dim()]
+[ '', '[]' ]
+> [ca.Sparsity.dense(5).postfix_dim(), ca.Sparsity.dense(5, 10).postfix_dim()]
+[ '[5]', '[5x10]' ]
+> [ca.Sparsity.diag(5, 10).postfix_dim(), ca.Sparsity(1, 1).postfix_dim()]
+[ '[5x10,5nz]', '[1x1,0nz]' ]
+> [ca.Sparsity.dense(1, 5).postfix_dim(), ca.Sparsity(0, 3).postfix_dim()]
+[ '[1x5]', '[0x3]' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (Sparsity.dense(1, 1).postfix_dim(), ca.Sparsity(0, 0).postfix_dim())
+("", "[]")
+> (Sparsity.dense(5).postfix_dim(), Sparsity.dense(5, 10).postfix_dim())
+("[5]", "[5x10]")
+> (Sparsity.diag(5, 10).postfix_dim(), ca.Sparsity(1, 1).postfix_dim())
+("[5x10,5nz]", "[1x1,0nz]")
+> (Sparsity.dense(1, 5).postfix_dim(), ca.Sparsity(0, 3).postfix_dim())
+("[1x5]", "[0x3]")
 \enddoctest
 \endlang
 //! [L_dg]
@@ -4493,6 +6398,26 @@ jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[]
 jshell> sp.repr_el(1)
 "nonzero index 1 (row 2, col 0)"
 jshell> Sparsity.dense(2, 2).repr_el(3)
+"(row 1, col 1)"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
+> sp.repr_el(1)
+'nonzero index 1 (row 2, col 0)'
+> ca.Sparsity.dense(2, 2).repr_el(3)
+'(row 1, col 1)'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
+> sp.repr_el(1)
+"nonzero index 1 (row 2, col 0)"
+> Sparsity.dense(2, 2).repr_el(3)
 "(row 1, col 1)"
 \enddoctest
 \endlang
@@ -4569,6 +6494,40 @@ A_v = ones(size(A_i));
 A = sparse(A_i, A_j, A_v, A_m, A_n);
 spy(A);
 jshell> Files.delete(Path.of(f)); Files.delete(d);
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.diag(2, 3).spy_matlab("show_pattern.m");
+> console.log(ca.FS.readFile("show_pattern.m", {encoding: "utf8"}))
+% This function was automatically generated by CasADi
+A_m = 2;
+A_n = 3;
+A_j = [1, 2];
+A_i = [1, 2];
+A_v = ones(size(A_i));
+A = sparse(A_i, A_j, A_v, A_m, A_n);
+spy(A);
+> ca.FS.unlink("show_pattern.m");
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> string d = System.IO.Directory.CreateTempSubdirectory().FullName;
+> string f = System.IO.Path.Combine(d, "show_pattern.m");
+> Sparsity.diag(2, 3).spy_matlab(f);
+> Console.Write(System.IO.File.ReadAllText(f));
+% This function was automatically generated by CasADi
+A_m = 2;
+A_n = 3;
+A_j = [1, 2];
+A_i = [1, 2];
+A_v = ones(size(A_i));
+A = sparse(A_i, A_j, A_v, A_m, A_n);
+spy(A);
+> System.IO.Directory.Delete(d, true);
 \enddoctest
 \endlang
 //! [L_di]
@@ -4662,6 +6621,34 @@ jshell> Sparsity.diag(2).export_code("python")
 |  Exception org.casadi.CasadiException: ...Only matlab language supported...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.Sparsity.diag(2).export_code("python")
+Uncaught Error: ...Only matlab language supported...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity.diag(2, 3).export_code("matlab");
+sp_m = 2;
+sp_n = 3;
+sp_j = [1, 2];
+sp_i = [1, 2];
+sp_v = ones(size(sp_i));
+sp = sparse(sp_i, sp_j, sp_v, sp_m, sp_n);
+> var opts = new Dict { ["name"] = "A", ["as_matrix"] = false, ["nonzeros"] = new[] { "1.5", "2" } };
+> Sparsity.diag(2).export_code("matlab", opts);
+A_m = 2;
+A_n = 2;
+A_j = [1, 2];
+A_i = [1, 2];
+A_v = [1.5, 2];
+> Sparsity.diag(2).export_code("python")
+CasADi.SwigException: ...Only matlab language supported...
+\enddoctest
+\endlang
 //! [L_dj]
 
 //! [L_2oc]
@@ -4700,6 +6687,22 @@ jshell> sp.hash() == Sparsity.diag(2, 3).hash()
 true
 jshell> sp.hash() == Sparsity.dense(2, 3).hash()
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const sp = ca.Sparsity.diag(2, 3);
+> [sp.hash() === ca.Sparsity.diag(2, 3).hash(), sp.hash() === ca.Sparsity.dense(2, 3).hash()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> Sparsity sp = Sparsity.diag(2, 3);
+> (sp.hash() == Sparsity.diag(2, 3).hash(), sp.hash() == Sparsity.dense(2, 3).hash())
+(true, false)
 \enddoctest
 \endlang
 //! [L_2oc]
@@ -4762,16 +6765,46 @@ dimension mismatch
 
 \lang{java}
 \doctest
-jshell> new DM(Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 2)), 1)
+jshell> ca.DM(Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 2)), 1)
 [[1, 00, 1],
  [00, 1, 1],
  [1, 1, 1]]
-jshell> new DM(Sparsity.kkt(new Sparsity(2, 2), Sparsity.dense(1, 2), false, false), 1)
+jshell> ca.DM(Sparsity.kkt(ca.Sparsity(2, 2), Sparsity.dense(1, 2), false, false), 1)
 [[00, 00, 1],
  [00, 00, 1],
  [1, 1, 00]]
 jshell> Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 3))
 |  Exception org.casadi.CasadiException: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.kkt(ca.Sparsity.diag(2), ca.Sparsity.dense(1, 2)), 1)
+[[1, 00, 1],
+ [00, 1, 1],
+ [1, 1, 1]]
+> ca.DM(ca.Sparsity.kkt(ca.Sparsity(2, 2), ca.Sparsity.dense(1, 2), false, false), 1)
+[[00, 00, 1],
+ [00, 00, 1],
+ [1, 1, 00]]
+> ca.Sparsity.kkt(ca.Sparsity.diag(2), ca.Sparsity.dense(1, 3))
+Uncaught Error: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 2)), 1)
+[[1, 00, 1],
+ [00, 1, 1],
+ [1, 1, 1]]
+> ca.DM(Sparsity.kkt(ca.Sparsity(2, 2), Sparsity.dense(1, 2), false, false), 1)
+[[00, 00, 1],
+ [00, 00, 1],
+ [1, 1, 00]]
+> Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 3))
+CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
 //! [L_dk]

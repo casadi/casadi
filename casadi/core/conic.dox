@@ -98,7 +98,7 @@ julia> ca.stats(S)["success"], ca.stats(S)["return_status"]
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> var qp = Map.of("x", ca.vertcat(List.of(x, y)),
+jshell> var qp = Map.of("x", ca.vcat(List.of(x, y)),
    ...>   "f", x.power(2).plus(y.power(2)).plus(x.times(y)).minus(x.times(3)), "g", x.plus(y));
 jshell> var opts = Map.of("print_iter", false, "print_header", false, "print_info", false);
 jshell> Function S = ca.qpsol("S", "qrqp", qp, opts);
@@ -123,6 +123,55 @@ jshell> S.stats().get("success")
 true
 jshell> S.stats().get("return_status")
 "success"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const qp = {x: ca.vcat([x, y]), f: ca.minus(ca.plus(ca.plus(ca.power(x, 2), ca.power(y, 2)), ca.times(x, y)), ca.times(3, x)), g: ca.plus(x, y)};
+> const opts = {print_iter: false, print_header: false, print_info: false};
+> const S = ca.qpsol("S", "qrqp", qp, opts);
+> S.name_in()
+[
+  'x0',     'p',
+  'lbx',    'ubx',
+  'lbg',    'ubg',
+  'lam_x0', 'lam_g0'
+]
+> S.name_out()
+[ 'x', 'f', 'g', 'lam_x', 'lam_g', 'lam_p' ]
+> const sol = S({lbg: 1, ubg: 1, lbx: 0});
+> [sol.x, sol.f]
+[ [1, 0], -2 ]
+> [sol.lam_g, sol.lam_x]
+[ 1, [0, -2] ]
+> [sol.g, sol.lam_p.size()]
+[ 1, [ 0, 0 ] ]
+> [S.stats().success, S.stats().return_status]
+[ true, 'success' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> var qp = new SXDict { ["x"] = ca.vertcat(x, y), ["f"] = ca.power(x, 2) + ca.power(y, 2) + x*y - 3*x, ["g"] = x + y };
+> var opts = new Dict { ["print_iter"] = false, ["print_header"] = false, ["print_info"] = false };
+> var S = ca.qpsol("S", "qrqp", qp, opts);
+> S.name_in()
+["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"]
+> S.name_out()
+["x", "f", "g", "lam_x", "lam_g", "lam_p"]
+> var sol = S.call(new DMDict { ["lbg"] = 1, ["ubg"] = 1, ["lbx"] = 0 });
+> (sol["x"], sol["f"])
+([1, 0], -2)
+> (sol["lam_g"], sol["lam_x"])
+(1, [0, -2])
+> (sol["g"], sol["lam_p"].size())
+(1, (0, 0))
+> (S.stats()["success"], S.stats()["return_status"])
+(true, "success")
 \enddoctest
 \endlang
 
@@ -198,8 +247,8 @@ true
 
 \lang{java}
 \doctest
-jshell> DM H = new DM(new double[][] {{2, 1}, {1, 2}}); DM g = new DM(new double[] {-3, 0});
-jshell> DM A = new DM(new double[][] {{1, 1}});
+jshell> DM H = ca.DM(new double[][] {{2, 1}, {1, 2}}); DM g = ca.DM(List.of(-3, 0));
+jshell> DM A = ca.DM(new double[][] {{1, 1}});
 jshell> var opts = Map.of("print_iter", false, "print_header", false, "print_info", false);
 jshell> Function C = ca.conic("C", "qrqp", Map.of("h", H.sparsity(), "a", A.sparsity()), opts);
 jshell> System.out.println(C)
@@ -218,6 +267,46 @@ jshell> LP.invoke(Map.of("g", g, "a", A, "lba", 1, "uba", 1, "lbx", 0, "ubx", 1)
 [1, 0]
 jshell> ca.conic("C", "qrqp", Map.of("h", Sparsity.upper(2)), opts)
 |  Exception org.casadi.CasadiException: ...square & symmetric...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const H = ca.DM([[2, 1], [1, 2]]), g = ca.DM([-3, 0]), A = ca.DM([[1, 1]]);
+> const opts = {print_iter: false, print_header: false, print_info: false};
+> const C = ca.conic("C", "qrqp", {h: H.sparsity(), a: A.sparsity()}, opts);
+> C
+C:(h[2x2],g[2],a[1x2],lba,uba,lbx[2],ubx[2],x0[2],...)->(x[2],cost,lam_a,lam_x[2]) Qrqp
+> const sol = C({h: H, g: g, a: A, lba: 1, uba: 1, lbx: 0});
+> [sol.x, sol.cost]
+[ [1, 0], -2 ]
+> [sol.lam_a, sol.lam_x]
+[ 1, [0, -2] ]
+> const LP = ca.conic("LP", "qrqp", {a: A.sparsity()}, opts);
+> LP({g: g, a: A, lba: 1, uba: 1, lbx: 0, ubx: 1}).x
+[1, 0]
+> ca.conic("C", "qrqp", {h: ca.Sparsity.upper(2)}, opts)
+Uncaught Error: ...square & symmetric...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM H = new double[,] { { 2, 1 }, { 1, 2 } }, g = new double[] { -3, 0 }, A = new double[,] { { 1, 1 } };
+> var opts = new Dict { ["print_iter"] = false, ["print_header"] = false, ["print_info"] = false };
+> var C = ca.conic("C", "qrqp", new Dict<Sparsity> { ["h"] = H.sparsity(), ["a"] = A.sparsity() }, opts);
+> C
+C:(h[2x2],g[2],a[1x2],lba,uba,lbx[2],ubx[2],x0[2],...)->(x[2],cost,lam_a,lam_x[2]) Qrqp
+> var sol = C.call(new DMDict { ["h"] = H, ["g"] = g, ["a"] = A, ["lba"] = 1, ["uba"] = 1, ["lbx"] = 0 });
+> (sol["x"], sol["cost"])
+([1, 0], -2)
+> (sol["lam_a"], sol["lam_x"])
+(1, [0, -2])
+> var LP = ca.conic("LP", "qrqp", new Dict<Sparsity> { ["a"] = A.sparsity() }, opts);
+> LP.call(new DMDict { ["g"] = g, ["a"] = A, ["lba"] = 1, ["uba"] = 1, ["lbx"] = 0, ["ubx"] = 1 })["x"]
+[1, 0]
+> ca.conic("C", "qrqp", new Dict<Sparsity> { ["h"] = Sparsity.upper(2) }, opts)
+CasADi.SwigException: ...square & symmetric...
 \enddoctest
 \endlang
 
@@ -304,6 +393,39 @@ jshell> ca.qpsol("S", "qrqp", Map.of("x", x, "f", x.power(2)), opts3)
 |  Exception org.casadi.CasadiException: ...integer support...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x");
+> const opts = {print_iter: false, print_header: false, print_info: false};
+> let S = ca.qpsol("S", "qrqp", {x: x, f: ca.power(x, 2), g: x}, {...opts, error_on_fail: false});
+> const sol = S({lbx: 0, ubx: 1, lbg: 2, ubg: 3});
+> S.stats().success
+false
+> S = ca.qpsol("S", "qrqp", {x: x, f: ca.minus(ca.power(x, 2), ca.times(4, x)), g: ca.times(2, x)}, opts)
+S:(x0,p[],lbx,ubx,lbg,ubg,lam_x0,lam_g0)->(x,f,g,lam_x,lam_g,lam_p[]) MXFunction
+> [S({ubx: 1}).lam_x, S({lbx: 3}).lam_x, S({ubg: 2}).lam_g]
+[ 2, -2, 1 ]
+> ca.qpsol("S", "qrqp", {x: x, f: ca.power(x, 2)}, {...opts, discrete: [true]})
+Uncaught Error: ...integer support...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x");
+> var opts = new Dict { ["print_iter"] = false, ["print_header"] = false, ["print_info"] = false };
+> var S = ca.qpsol("S", "qrqp", new SXDict { ["x"] = x, ["f"] = ca.power(x, 2), ["g"] = x }, new Dict(opts) { ["error_on_fail"] = false });
+> var sol = S.call(new DMDict { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = 2, ["ubg"] = 3 });
+> S.stats()["success"]
+false
+> S = ca.qpsol("S", "qrqp", new SXDict { ["x"] = x, ["f"] = ca.power(x, 2) - 4*x, ["g"] = 2*x }, opts);
+> (S.call(new DMDict { ["ubx"] = 1 })["lam_x"], S.call(new DMDict { ["lbx"] = 3 })["lam_x"], S.call(new DMDict { ["ubg"] = 2 })["lam_g"])
+(2, -2, 1)
+> ca.qpsol("S", "qrqp", new SXDict { ["x"] = x, ["f"] = ca.power(x, 2) }, new Dict(opts) { ["discrete"] = new[] { true } })
+CasADi.SwigException: ...integer support...
+\enddoctest
+\endlang
 //! [L_21n]
 
 //! [L_1ee]
@@ -357,6 +479,27 @@ jshell> ca.conic_in()
 [h, g, a, lba, uba, lbx, ubx, x0, lam_x0, lam_a0, q, p]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.conic_in()
+[
+  'h',      'g',
+  'a',      'lba',
+  'uba',    'lbx',
+  'ubx',    'x0',
+  'lam_x0', 'lam_a0',
+  'q',      'p'
+]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.conic_in()
+["h", "g", "a", "lba", "uba", "lbx", "ubx", "x0", "lam_x0", "lam_a0", "q", "p"]
+\enddoctest
+\endlang
 //! [L_1ee]
 
 //! [L_1ef]
@@ -392,6 +535,20 @@ julia> ca.conic_out()
 \doctest
 jshell> ca.conic_out()
 [x, cost, lam_a, lam_x]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.conic_out()
+[ 'x', 'cost', 'lam_a', 'lam_x' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.conic_out()
+["x", "cost", "lam_a", "lam_x"]
 \enddoctest
 \endlang
 //! [L_1ef]
@@ -430,6 +587,20 @@ jshell> ca.conic_in(12)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.conic_in(0), ca.conic_in(11), ca.conic_in(12)]
+[ 'h', 'p', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.conic_in(0), ca.conic_in(11), ca.conic_in(12))
+("h", "p", "")
+\enddoctest
+\endlang
 //! [L_1eg]
 
 //! [L_1eh]
@@ -463,6 +634,20 @@ jshell> ca.conic_out(4)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.conic_out(1), ca.conic_out(4)]
+[ 'cost', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.conic_out(1), ca.conic_out(4))
+("cost", "")
+\enddoctest
+\endlang
 //! [L_1eh]
 
 //! [L_1ei]
@@ -493,6 +678,20 @@ jshell> ca.conic_n_in()
 12
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.conic_n_in()
+12
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.conic_n_in()
+12
+\enddoctest
+\endlang
 //! [L_1ei]
 
 //! [L_1ej]
@@ -520,6 +719,20 @@ julia> ca.conic_n_out()
 \lang{java}
 \doctest
 jshell> ca.conic_n_out()
+4
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.conic_n_out()
+4
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.conic_n_out()
 4
 \enddoctest
 \endlang
@@ -556,6 +769,20 @@ jshell> ca.conic_options("qrqp").contains("discrete")
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.conic_options("qrqp").includes("max_iter"), ca.conic_options("qrqp").includes("discrete")]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.conic_options("qrqp").Contains("max_iter"), ca.conic_options("qrqp").Contains("discrete"))
+(true, false)
+\enddoctest
+\endlang
 //! [L_1ek]
 
 //! [L_1el]
@@ -589,6 +816,20 @@ jshell> ca.conic_option_type("qrqp", "print_iter")
 "OT_BOOL"
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.conic_option_type("qrqp", "max_iter"), ca.conic_option_type("qrqp", "print_iter")]
+[ 'OT_INT', 'OT_BOOL' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.conic_option_type("qrqp", "max_iter"), ca.conic_option_type("qrqp", "print_iter"))
+("OT_INT", "OT_BOOL")
+\enddoctest
+\endlang
 //! [L_1el]
 
 //! [L_1em]
@@ -616,6 +857,20 @@ julia> ca.conic_option_info("qrqp", "max_iter")
 \lang{java}
 \doctest
 jshell> ca.conic_option_info("qrqp", "max_iter")
+"Maximum number of iterations [1000]."
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.conic_option_info("qrqp", "max_iter")
+'Maximum number of iterations [1000].'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.conic_option_info("qrqp", "max_iter")
 "Maximum number of iterations [1000]."
 \enddoctest
 \endlang
@@ -650,6 +905,20 @@ jshell> ca.has_conic("qrqp")
 true
 jshell> ca.has_conic("no_such_plugin")
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.has_conic("qrqp"), ca.has_conic("no_such_plugin")]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.has_conic("qrqp"), ca.has_conic("no_such_plugin"))
+(true, false)
 \enddoctest
 \endlang
 //! [L_2od]
@@ -690,6 +959,20 @@ jshell> ca.load_conic("no_such_plugin")
 |  Exception org.casadi.CasadiException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.load_conic("no_such_plugin")
+Promise { <pending> }
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.load_conic("no_such_plugin");
+CasADi.SwigException: ...no_such_plugin...
+\enddoctest
+\endlang
 //! [L_2oe]
 
 //! [L_2of]
@@ -717,6 +1000,20 @@ true
 \lang{java}
 \doctest
 jshell> ca.doc_conic("qrqp").contains("active-set")
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.doc_conic("qrqp").includes("active-set")
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.doc_conic("qrqp").Contains("active-set")
 true
 \enddoctest
 \endlang
@@ -771,6 +1068,22 @@ jshell> String fn = d.resolve("C_debug.txt").toString();
 jshell> ca.conic_debug(C, fn)
 |  Exception org.casadi.CasadiException: ...generateNativeCode not defined...
 jshell> Files.delete(Path.of(fn)); Files.delete(d);
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const C = ca.conic("C", "qrqp", {h: ca.Sparsity.dense(1)}, {print_header: false});
+> ca.conic_debug(C, "C_debug.txt")
+Uncaught Error: ...generateNativeCode not defined...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var C = ca.conic("C", "qrqp", new Dict<Sparsity> { ["h"] = Sparsity.dense(1) }, new Dict { ["print_header"] = false });
+> ca.conic_debug(C, "C_debug.txt");
+CasADi.SwigException: ...generateNativeCode not defined...
 \enddoctest
 \endlang
 //! [L_2og]

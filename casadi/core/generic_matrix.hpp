@@ -1154,6 +1154,42 @@ namespace casadi {
     * [true, false]
     * \enddoctest
     * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y"), z = ca.SX.sym("z");
+    * > const e = ca.plus(x, y);
+    * > [ca.contains([x, y], y), ca.contains([e], y), ca.contains([e], e)]
+    * [ true, false, true ]
+    * > ca.contains([ca.SX.sym("x")], x)
+    * false
+    * > [ca.contains_all([x, y, z], [x, y]), ca.contains_all([x, y], [x, z])]
+    * [ true, false ]
+    * > [ca.contains_any([x, y], [x, z]), ca.contains_any([x, y], [z])]
+    * [ true, false ]
+    * > const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+    * > [ca.contains([X, Y], Y), ca.contains([ca.plus(X, Y)], Y)]
+    * [ true, false ]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y"), z = SX.sym("z");
+    * > SX e = x + y;
+    * > (ca.contains(new[] { x, y }, y), ca.contains(new[] { e }, y), ca.contains(new[] { e }, e))
+    * (true, false, true)
+    * > ca.contains(new[] { SX.sym("x") }, x)
+    * false
+    * > (ca.contains_all(new[] { x, y, z }, new[] { x, y }), ca.contains_all(new[] { x, y }, new[] { x, z }))
+    * (true, false)
+    * > (ca.contains_any(new[] { x, y }, new[] { x, z }), ca.contains_any(new[] { x, y }, new[] { z }))
+    * (true, false)
+    * > MX X = MX.sym("X"), Y = MX.sym("Y");
+    * > (ca.contains(new[] { X, Y }, Y), ca.contains(new[] { X + Y }, Y))
+    * (true, false)
+    * \enddoctest
+    * \endlang
 
         \identifier{2c8} */
     /// @{
@@ -1348,6 +1384,22 @@ namespace casadi {
     * \doctest
     * jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
     * jshell> ca.linearize(ca.sin(x), x, y)
+    * (sin(y)+(cos(y)*x))
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+    * > ca.linearize(ca.sin(x), x, y)
+    * (sin(y)+(cos(y)*x))
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y");
+    * > ca.linearize(ca.sin(x), x, y)
     * (sin(y)+(cos(y)*x))
     * \enddoctest
     * \endlang
@@ -1691,10 +1743,30 @@ namespace casadi {
     * \lang{java}
     * \doctest
     * jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-    * jshell> List.of(ca.is_linear(ca.times(2, x).plus(y), ca.vertcat(List.of(x, y))), ca.is_linear(x.times(y), ca.vertcat(List.of(x, y))))
+    * jshell> List.of(ca.is_linear(ca.times(2, x).plus(y), ca.vcat(List.of(x, y))), ca.is_linear(x.times(y), ca.vcat(List.of(x, y))))
     * [true, false]
     * jshell> List.of(ca.is_linear(ca.sin(y).times(x), x), ca.is_linear(x.times(x).div(x), x))
     * [true, false]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+    * > [ca.is_linear(ca.plus(ca.times(2, x), y), ca.vcat([x, y])), ca.is_linear(ca.times(x, y), ca.vcat([x, y]))]
+    * [ true, false ]
+    * > [ca.is_linear(ca.times(ca.sin(y), x), x), ca.is_linear(ca.rdivide(ca.times(x, x), x), x)]
+    * [ true, false ]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y");
+    * > (ca.is_linear(2*x + y, ca.vertcat(x, y)), ca.is_linear(x*y, ca.vertcat(x, y)))
+    * (true, false)
+    * > (ca.is_linear(ca.sin(y)*x, x), ca.is_linear(x*x/x, x))
+    * (true, false)
     * \enddoctest
     * \endlang
     *
@@ -1747,9 +1819,29 @@ namespace casadi {
     * \lang{java}
     * \doctest
     * jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-    * jshell> List.of(ca.is_quadratic(x.times(y).plus(x.power(2)), ca.vertcat(List.of(x, y))), ca.is_quadratic(x.power(3), x))
+    * jshell> List.of(ca.is_quadratic(x.times(y).plus(x.power(2)), ca.vcat(List.of(x, y))), ca.is_quadratic(x.power(3), x))
     * [true, false]
     * jshell> ca.is_quadratic(x, x)
+    * true
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+    * > [ca.is_quadratic(ca.plus(ca.times(x, y), ca.power(x, 2)), ca.vcat([x, y])), ca.is_quadratic(ca.power(x, 3), x)]
+    * [ true, false ]
+    * > ca.is_quadratic(x, x)
+    * true
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y");
+    * > (ca.is_quadratic(x*y + ca.power(x, 2), ca.vertcat(x, y)), ca.is_quadratic(ca.power(x, 3), x))
+    * (true, false)
+    * > ca.is_quadratic(x, x)
     * true
     * \enddoctest
     * \endlang
@@ -1824,7 +1916,7 @@ namespace casadi {
     * \lang{java}
     * \doctest
     * jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-    * jshell> List<SX> Abc = ca.quadratic_coeff(x.power(2).plus(ca.times(2, x).times(y)).plus(ca.times(3, x)).plus(4), ca.vertcat(List.of(x, y)));
+    * jshell> List<SX> Abc = ca.quadratic_coeff(x.power(2).plus(ca.times(2, x).times(y)).plus(ca.times(3, x)).plus(4), ca.vcat(List.of(x, y)));
     * jshell> Abc.get(0)
     * @1=2,
     * [[@1, @1],
@@ -1836,6 +1928,36 @@ namespace casadi {
     *    ...> } catch (RuntimeException e) {
     *    ...>   System.out.println("error");
     *    ...> }
+    * error
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+    * > const [A, b, c] = ca.quadratic_coeff(ca.plus(ca.plus(ca.plus(ca.power(x, 2), ca.times(ca.times(2, x), y)), ca.times(3, x)), 4), ca.vcat([x, y]));
+    * > A
+    * @1=2,
+    * [[@1, @1],
+    *  [@1, 00]]
+    * > [b, c]
+    * [ [3, 0], 4 ]
+    * > try { ca.quadratic_coeff(ca.power(x, 3), x); } catch (e) { console.log("error"); }
+    * error
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y");
+    * > var (A, b, c) = ca.quadratic_coeff(ca.power(x, 2) + 2*x*y + 3*x + 4, ca.vertcat(x, y));
+    * > A
+    * @1=2,
+    * [[@1, @1],
+    *  [@1, 00]]
+    * > (b, c)
+    * ([3, 0], 4)
+    * > try { ca.quadratic_coeff(ca.power(x, 3), x); } catch (Exception) { Console.WriteLine("error"); }
     * error
     * \enddoctest
     * \endlang
@@ -1900,11 +2022,35 @@ namespace casadi {
     * \lang{java}
     * \doctest
     * jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-    * jshell> List<SX> Ab = ca.linear_coeff(ca.vertcat(List.of(ca.times(2, x).plus(y).plus(1), ca.times(3, y))), ca.vertcat(List.of(x, y)));
+    * jshell> List<SX> Ab = ca.linear_coeff(ca.vcat(List.of(ca.times(2, x).plus(y).plus(1), ca.times(3, y))), ca.vcat(List.of(x, y)));
     * jshell> Ab.get(0)
     * [[2, 1],
     *  [00, 3]]
     * jshell> Ab.get(1)
+    * [1, 0]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+    * > const [A, b] = ca.linear_coeff(ca.vcat([ca.plus(ca.plus(ca.times(2, x), y), 1), ca.times(3, y)]), ca.vcat([x, y]));
+    * > A
+    * [[2, 1],
+    *  [00, 3]]
+    * > b
+    * [1, 0]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y");
+    * > var (A, b) = ca.linear_coeff(ca.vertcat(2*x + y + 1, 3*y), ca.vertcat(x, y));
+    * > A
+    * [[2, 1],
+    *  [00, 3]]
+    * > b
     * [1, 0]
     * \enddoctest
     * \endlang
@@ -2014,6 +2160,36 @@ namespace casadi {
      * [(x*p), [], []]
      * jshell> ca.extract_parametric(x.times(p), p, Map.of("extract_trivial", true))
      * [(x*e_0), [e_0], [p]]
+     * \enddoctest
+     * \endlang
+     *
+     * \lang{javascript}
+     * \doctest
+     * > const x = ca.SX.sym("x"), y = ca.SX.sym("y"), p = ca.SX.sym("p");
+     * > const [expr_ret, symbols, parametric] = ca.extract_parametric(ca.plus(ca.times(ca.minus(x, ca.sqrt(p)), y), ca.power(ca.cos(p), 2)), p);
+     * > expr_ret
+     * (((x-e_0)*y)+e_1)
+     * > [symbols, parametric]
+     * [ [ e_0, e_1 ], [ sqrt(p), sq(cos(p)) ] ]
+     * > ca.extract_parametric(ca.times(x, p), p)
+     * [ (x*p), [], [] ]
+     * > ca.extract_parametric(ca.times(x, p), p, {extract_trivial: true})
+     * [ (x*e_0), [ e_0 ], [ p ] ]
+     * \enddoctest
+     * \endlang
+     *
+     * \lang{csharp}
+     * \doctest
+     * > SX x = SX.sym("x"), y = SX.sym("y"), p = SX.sym("p");
+     * > var (expr_ret, symbols, parametric) = ca.extract_parametric((x - ca.sqrt(p))*y + ca.power(ca.cos(p), 2), p);
+     * > expr_ret
+     * (((x-e_0)*y)+e_1)
+     * > (symbols, parametric)
+     * ([e_0, e_1], [sqrt(p), sq(cos(p))])
+     * > ca.extract_parametric(x*p, p)
+     * ((x*p), [], [])
+     * > ca.extract_parametric(x*p, p, new Dict { ["extract_trivial"] = true })
+     * ((x*e_0), [e_0], [p])
      * \enddoctest
      * \endlang
      *
@@ -2140,10 +2316,30 @@ namespace casadi {
     * \lang{java}
     * \doctest
     * jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX p = SX.sym("p");
-    * jshell> ca.separate_linear(ca.cos(p).plus(ca.times(7, x)).plus(x.times(y)), ca.vertcat(List.of(x, y)), p)
+    * jshell> ca.separate_linear(ca.cos(p).plus(ca.times(7, x)).plus(x.times(y)), ca.vcat(List.of(x, y)), p)
     * [cos(p), (7*x), (x*y)]
     * jshell> ca.separate_linear(p.times(x), x, p)
     * [0, (p*x), 0]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{javascript}
+    * \doctest
+    * > const x = ca.SX.sym("x"), y = ca.SX.sym("y"), p = ca.SX.sym("p");
+    * > ca.separate_linear(ca.plus(ca.plus(ca.cos(p), ca.times(7, x)), ca.times(x, y)), ca.vcat([x, y]), p)
+    * [ cos(p), (7*x), (x*y) ]
+    * > ca.separate_linear(ca.times(p, x), x, p)
+    * [ 0, (p*x), 0 ]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{csharp}
+    * \doctest
+    * > SX x = SX.sym("x"), y = SX.sym("y"), p = SX.sym("p");
+    * > ca.separate_linear(ca.cos(p) + 7*x + x*y, ca.vertcat(x, y), p)
+    * (cos(p), (7*x), (x*y))
+    * > ca.separate_linear(p*x, x, p)
+    * (0, (p*x), 0)
     * \enddoctest
     * \endlang
     *
@@ -2327,9 +2523,43 @@ namespace casadi {
         jshell> ca.extract(List.of(ca.sin(x.plus(y)), ca.cos(x.plus(y))))
         [[sin((x+y)), cos((x+y))], [], []]
         jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-        jshell> Function f = new Function("f", List.of(X), List.of(ca.sin(X))); MX E = X.plus(Y);
+        jshell> Function f = ca.Function("f", List.of(X), List.of(ca.sin(X))); MX E = X.plus(Y);
         jshell> ca.extract(List.of(((MX) f.invoke(E)).times((MX) f.invoke(E))), Map.of("lift_shared", false, "lift_calls", true))
         [[(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}]]
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+        > const e = ca.plus(x, y);
+        > ca.extract([ca.sin(e), ca.cos(e)])
+        [ [ sin(v_0), cos(v_0) ], [ v_0 ], [ (x+y) ] ]
+        > ca.extract([ca.sin(e), ca.cos(e)], {prefix: "w_", offset: 3})
+        [ [ sin(w_3), cos(w_3) ], [ w_3 ], [ (x+y) ] ]
+        > ca.extract([ca.sin(ca.plus(x, y)), ca.cos(ca.plus(x, y))])
+        [ [ sin((x+y)), cos((x+y)) ], [], [] ]
+        > const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+        > const f = ca.Function("f", [X], [ca.sin(X)]), E = ca.plus(X, Y);
+        > ca.extract([ca.times(f(E), f(E))], {lift_shared: false, lift_calls: true})
+        [ [ (v_1*v_2) ], [ v_0, v_1, v_2 ], [ (X+Y), f(v_0){0}, f(v_0){0} ] ]
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > SX x = SX.sym("x"), y = SX.sym("y");
+        > SX e = x + y;
+        > ca.extract(new[] { ca.sin(e), ca.cos(e) })
+        ([sin(v_0), cos(v_0)], [v_0], [(x+y)])
+        > ca.extract(new[] { ca.sin(e), ca.cos(e) }, new Dict { ["prefix"] = "w_", ["offset"] = 3L })
+        ([sin(w_3), cos(w_3)], [w_3], [(x+y)])
+        > ca.extract(new[] { ca.sin(x + y), ca.cos(x + y) })
+        ([sin((x+y)), cos((x+y))], [], [])
+        > MX X = MX.sym("X"), Y = MX.sym("Y");
+        > var f = ca.Function("f", new[] { X }, new[] { ca.sin(X) }); MX E = X + Y;
+        > ca.extract(new[] { f.eval<MX>(E)*f.eval<MX>(E) }, new Dict { ["lift_shared"] = false, ["lift_calls"] = true })
+        ([(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}])
         \enddoctest
         \endlang
 

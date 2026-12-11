@@ -71,7 +71,7 @@ DM([1, 1])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX p = SX.sym("p");
-jshell> var nlp = Map.of("x", ca.vertcat(List.of(x, y)), "p", p,
+jshell> var nlp = Map.of("x", ca.vcat(List.of(x, y)), "p", p,
    ...>   "f", ca.minus(1, x).power(2).plus(p.times(y.minus(x.power(2)).power(2))), "g", x.plus(y));
 jshell> var opts = Map.of("ipopt.print_level", 0, "ipopt.sb", "yes", "print_time", false);
 jshell> Function S = ca.nlpsol("S", "ipopt", nlp, opts);
@@ -93,6 +93,50 @@ jshell> res.get(1)
 jshell> res.get(4)
 0.3407
 jshell> S.invoke(Map.of("p", 100)).get("x")
+[1, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), p = ca.SX.sym("p");
+> const nlp = {x: ca.vcat([x, y]), p: p,
+...   f: ca.plus(ca.power(ca.minus(1, x), 2), ca.times(p, ca.power(ca.minus(y, ca.power(x, 2)), 2))), g: ca.plus(x, y)};
+> const opts = {"ipopt.print_level": 0, "ipopt.sb": "yes", print_time: false};
+> const S = ca.nlpsol("S", "ipopt", nlp, opts);
+> S
+S:(x0[2],p,lbx[2],ubx[2],lbg,ubg,lam_x0[2],lam_g0)->(x[2],f,g,lam_x[2],lam_g,lam_p) ...
+> const sol = S({x0: [2.5, 3.0], p: 100, lbg: -1, ubg: 1});
+> [sol.f, sol.x]
+[ 0.1456, [0.6188, 0.3812] ]
+> [S.stats().success, S.stats().return_status]
+[ true, 'Solve_Succeeded' ]
+> const [x_opt, f_opt, g_opt, lam_x, lam_g, lam_p] = S([2.5, 3.0], 100, -Infinity, Infinity, -1, 1, 0, 0);
+> [f_opt, lam_g]
+[ 0.1456, 0.3407 ]
+> S({p: 100}).x
+[1, 1]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y"), p = SX.sym("p");
+> var nlp = new SXDict { ["x"] = ca.vertcat(x, y), ["p"] = p,
+.   ["f"] = ca.power(1 - x, 2) + p*ca.power(y - ca.power(x, 2), 2), ["g"] = x + y };
+> var opts = new Dict { ["ipopt.print_level"] = 0, ["ipopt.sb"] = "yes", ["print_time"] = false };
+> var S = ca.nlpsol("S", "ipopt", nlp, opts);
+> S
+S:(x0[2],p,lbx[2],ubx[2],lbg,ubg,lam_x0[2],lam_g0)->(x[2],f,g,lam_x[2],lam_g,lam_p) ...
+> var sol = S.call(new DMDict { ["x0"] = new double[] { 2.5, 3.0 }, ["p"] = 100, ["lbg"] = -1, ["ubg"] = 1 });
+> (sol["f"], sol["x"])
+(0.1456, [0.6188, 0.3812])
+> (S.stats()["success"], S.stats()["return_status"])
+(true, "Solve_Succeeded")
+> var (x_opt, f_opt, g_opt, lam_x, lam_g, lam_p) = S.call([new double[] { 2.5, 3.0 }, 100, double.NegativeInfinity, double.PositiveInfinity, -1, 1, 0, 0]);
+> (f_opt, lam_g)
+(0.1456, 0.3407)
+> S.call(new DMDict { ["p"] = 100 })["x"]
 [1, 1]
 \enddoctest
 \endlang
@@ -171,8 +215,46 @@ jshell> S.invoke(Map.of("p", 1, "ubx", 0)).get("lam_x")
 2
 jshell> MX pm = MX.sym("p");
 jshell> MX xm = (MX) S.invoke(Map.of("p", pm)).get("x");
-jshell> Function dxdp = new Function("dxdp", List.of(pm), List.of(ca.jacobian(xm, pm)));
+jshell> Function dxdp = ca.Function("dxdp", List.of(pm), List.of(ca.jacobian(xm, pm)));
 jshell> dxdp.invoke(5)
+1
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+> const opts = {"ipopt.print_level": 0, "ipopt.sb": "yes", print_time: false};
+> const S = ca.nlpsol("S", "ipopt", {x: x, p: p, f: ca.plus(ca.power(ca.minus(x, p), 2), ca.times(3, p)), g: ca.times(2, x)}, opts);
+> const sol = S({p: 1, lbg: 4});
+> [sol.x, sol.lam_g]
+[ 2, -1 ]
+> sol.lam_p
+-1
+> S({p: 1, ubx: 0}).lam_x
+2
+> const pm = ca.MX.sym("p");
+> const dxdp = ca.Function("dxdp", [pm], [ca.jacobian(S({p: pm}).x, pm)]);
+> dxdp(5)
+1
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), p = SX.sym("p");
+> var opts = new Dict { ["ipopt.print_level"] = 0, ["ipopt.sb"] = "yes", ["print_time"] = false };
+> var S = ca.nlpsol("S", "ipopt", new SXDict { ["x"] = x, ["p"] = p, ["f"] = ca.power(x - p, 2) + 3*p, ["g"] = 2*x }, opts);
+> var sol = S.call(new DMDict { ["p"] = 1, ["lbg"] = 4 });
+> (sol["x"], sol["lam_g"])
+(2, -1)
+> sol["lam_p"]
+-1
+> S.call(new DMDict { ["p"] = 1, ["ubx"] = 0 })["lam_x"]
+2
+> MX pm = MX.sym("p");
+> var dxdp = ca.Function("dxdp", new[] { pm }, new[] { ca.jacobian(S.call(new MXDict { ["p"] = pm })["x"], pm) });
+> dxdp.eval<DM>(5)
 1
 \enddoctest
 \endlang
@@ -282,6 +364,44 @@ jshell> ca.nlpsol("S", "ipopt", Map.of("x", x, "f", x, "h", x), opts)
 |  Exception org.casadi.CasadiException: ...No such field: h...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x");
+> const opts = {"ipopt.print_level": 0, "ipopt.sb": "yes", print_time: false};
+> let S = ca.nlpsol("S", "ipopt", {x: x, f: x, g: x}, opts);
+> S({lbx: 0, ubx: 1, lbg: 2, ubg: 3})
+Uncaught Ipopt::LOCALLY_INFEASIBLE:
+> [S.stats().success, S.stats().return_status]
+[ false, 'Unset' ]
+> S = ca.nlpsol("S", "ipopt", {x: x, f: x, g: x}, {...opts, error_on_fail: true})
+S:(x0,p[],lbx,ubx,lbg,ubg,lam_x0,lam_g0)->(x,f,g,lam_x,lam_g,lam_p[]) IpoptInterface
+> S({lbx: 0, ubx: 1, lbg: 2, ubg: 3})
+Uncaught Ipopt::LOCALLY_INFEASIBLE:
+> S({lbx: 1, ubx: 0})
+Uncaught Error: ...Ill-posed problem detected: LBX[0] <= UBX[0] was violated. Got LBX[0]=1 and UBX[0] = 0....
+> ca.nlpsol("S", "ipopt", {x: x, f: x, h: x}, opts)
+Uncaught Error: ...No such field: h...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x");
+> var opts = new Dict { ["ipopt.print_level"] = 0, ["ipopt.sb"] = "yes", ["print_time"] = false };
+> var S = ca.nlpsol("S", "ipopt", new SXDict { ["x"] = x, ["f"] = x, ["g"] = x }, opts);
+> var sol = S.call(new DMDict { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = 2, ["ubg"] = 3 });
+> (S.stats()["success"], S.stats()["return_status"])
+(false, "Infeasible_Problem_Detected")
+> S = ca.nlpsol("S", "ipopt", new SXDict { ["x"] = x, ["f"] = x, ["g"] = x }, new Dict(opts) { ["error_on_fail"] = true });
+> S.call(new DMDict { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = 2, ["ubg"] = 3 })
+CasADi.SwigException: ...nlpsol process failed...
+> S.call(new DMDict { ["lbx"] = 1, ["ubx"] = 0 })
+CasADi.SwigException: ...Ill-posed problem detected: LBX[0] <= UBX[0] was violated. Got LBX[0]=1 and UBX[0] = 0....
+> ca.nlpsol("S", "ipopt", new SXDict { ["x"] = x, ["f"] = x, ["h"] = x }, opts)
+CasADi.SwigException: ...No such field: h...
+\enddoctest
+\endlang
 //! [L_21q]
 
 //! [L_1t2]
@@ -314,6 +434,20 @@ jshell> ca.nlpsol_in().size()
 8
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.nlpsol_n_in(), ca.nlpsol_in().length]
+[ 8, 8 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.nlpsol_n_in(), ca.nlpsol_in().Count)
+(8, 8)
+\enddoctest
+\endlang
 //! [L_1t2]
 
 //! [L_1t3]
@@ -344,6 +478,20 @@ jshell> ca.nlpsol_n_out()
 6
 jshell> ca.nlpsol_out().size()
 6
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.nlpsol_n_out(), ca.nlpsol_out().length]
+[ 6, 6 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.nlpsol_n_out(), ca.nlpsol_out().Count)
+(6, 6)
 \enddoctest
 \endlang
 //! [L_1t3]
@@ -392,6 +540,24 @@ jshell> ca.nlpsol_default_in(3)
 Infinity
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.nlpsol_default_in()
+[ 0, 0, -Infinity, Infinity, -Infinity, Infinity, 0, 0 ]
+> ca.nlpsol_default_in(3)
+Infinity
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.nlpsol_default_in()
+[0, 0, -Infinity, Infinity, -Infinity, Infinity, 0, 0]
+> ca.nlpsol_default_in(3)
+Infinity
+\enddoctest
+\endlang
 //! [L_1t4]
 
 //! [L_1t5]
@@ -430,6 +596,22 @@ jshell> opts.contains("print_time")
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const opts = ca.nlpsol_options("sqpmethod");
+> [opts.includes("max_iter"), opts.includes("qpsol"), opts.includes("print_time")]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opts = ca.nlpsol_options("sqpmethod");
+> (opts.Contains("max_iter"), opts.Contains("qpsol"), opts.Contains("print_time"))
+(true, true, false)
+\enddoctest
+\endlang
 //! [L_1t5]
 
 //! [L_1t6]
@@ -464,6 +646,20 @@ jshell> ca.nlpsol_option_type("ipopt", "ipopt")
 "OT_DICT"
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.nlpsol_option_type("sqpmethod", "max_iter"), ca.nlpsol_option_type("ipopt", "ipopt")]
+[ 'OT_INT', 'OT_DICT' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.nlpsol_option_type("sqpmethod", "max_iter"), ca.nlpsol_option_type("ipopt", "ipopt"))
+("OT_INT", "OT_DICT")
+\enddoctest
+\endlang
 //! [L_1t6]
 
 //! [L_1t7]
@@ -491,6 +687,20 @@ julia> ca.nlpsol_option_info("sqpmethod", "max_iter")
 \lang{java}
 \doctest
 jshell> ca.nlpsol_option_info("sqpmethod", "max_iter")
+"Maximum number of SQP iterations"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.nlpsol_option_info("sqpmethod", "max_iter")
+'Maximum number of SQP iterations'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.nlpsol_option_info("sqpmethod", "max_iter")
 "Maximum number of SQP iterations"
 \enddoctest
 \endlang
@@ -525,6 +735,20 @@ jshell> ca.has_nlpsol("ipopt")
 true
 jshell> ca.has_nlpsol("no_such_plugin")
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.has_nlpsol("ipopt"), ca.has_nlpsol("no_such_plugin")]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.has_nlpsol("ipopt"), ca.has_nlpsol("no_such_plugin"))
+(true, false)
 \enddoctest
 \endlang
 //! [L_2pb]
@@ -565,6 +789,20 @@ jshell> ca.load_nlpsol("no_such_plugin")
 |  Exception org.casadi.CasadiException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.load_nlpsol("no_such_plugin")
+Promise { <pending> }
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.load_nlpsol("no_such_plugin");
+CasADi.SwigException: ...no_such_plugin...
+\enddoctest
+\endlang
 //! [L_2pc]
 
 //! [L_2pd]
@@ -592,6 +830,20 @@ true
 \lang{java}
 \doctest
 jshell> ca.doc_nlpsol("sqpmethod").contains("max_iter")
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.doc_nlpsol("sqpmethod").includes("max_iter")
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.doc_nlpsol("sqpmethod").Contains("max_iter")
 true
 \enddoctest
 \endlang

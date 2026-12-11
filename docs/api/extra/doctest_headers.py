@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run the \\doctest blocks of CasADi C++ headers directly, without regenerating doc.i.
 
-Usage: python docs/api/extra/doctest_headers.py [--verbose] [--lang python|matlab|julia|javascript|java|all] [header.hpp ...]
+Usage: python docs/api/extra/doctest_headers.py [--verbose] [--lang python|matlab|julia|javascript|java|csharp|all] [header.hpp ...]
 With no headers all headers under casadi/ are scanned. Default language: python.
 Block syntax in a header comment:
   \\lang{julia}          everything up to \\endlang (prose, lists, examples) is for this language only
@@ -14,6 +14,11 @@ Block syntax in a header comment:
                         java: jshell format (jshell> lines, "...> " continuations, expected output
                         without jshell's "$1 ==> " prefix), run in jshell with org.casadi.* and java.util.*
                         imported; CASADI_JAVA_PATH is the directory of casadi.jar (default install/lib)
+                        csharp: csi format (> lines, ". " continuations, expected output: what is printed
+                        plus the value of a trailing expression without ';'; strings quoted, lists [a, b],
+                        dictionaries {k: v}, tuples (a, b), exceptions "Type: message"), run by
+                        doctest_csharp/ with System, System.Collections.Generic, System.Linq and CasADi
+                        imported; CASADI_DOTNET_PATH is the directory of CasADi.dll (default install/casadi)
   \\enddoctest
   \\endlang
 A \\snippetdoc foo.dox xyz line stands for block xyz of the .dox next to the header, between two
@@ -101,6 +106,9 @@ def numbers(s):
 def tolerance(lit):
     m = re.match(r"[-+]?\d*(?:\.(\d*))?(?:[eE]([-+]?\d+))?$", lit)
     tol = 0.5 * 10.0 ** (int(m.group(2) or 0) - len(m.group(1) or "")) if m.group(1) is not None or m.group(2) else 0.0
+    # only zero decimals (1.0, 2.00): the exact value, as Python prints an integral float
+    if m.group(1) and not m.group(1).strip("0"):
+        tol = 1e-6 * (abs(float(lit)) or 1.0)
     return max(tol, 1e-9 * (abs(float(lit)) or 1.0))
 
 
@@ -230,6 +238,65 @@ def run_java(blocks, verbose):
     return failed == 0
 
 
+def csharp_examples(text):
+    """(source, expected) pairs of a csi-format block"""
+    out = []
+    for line in text.split("\n"):
+        if line.startswith("> "):
+            out.append([line[2:], []])
+        elif line.startswith(". ") and out and not out[-1][1]:
+            out[-1][0] += "\n" + line[2:]
+        elif line.strip() and out:
+            out[-1][1].append(line)
+    return [(src, "\n".join(want)) for src, want in out]
+
+
+def run_csharp(blocks, verbose):
+    """Run all blocks in doctest_csharp (Roslyn scripting), a fresh script state per block"""
+    import json
+    path = os.path.abspath(os.environ.get("CASADI_DOTNET_PATH", os.path.join(ROOT, "install", "casadi")))
+    dotnet = os.environ.get("DOTNET", "dotnet")
+    tmp = tempfile.mkdtemp()
+    env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1")
+    p = subprocess.run([dotnet, "build", os.path.join(HERE, "doctest_csharp", "DoctestCsharp.csproj"), "-c", "Release",
+                        "-nologo", "-v", "q", "-p:CasadiAssembly=" + os.path.join(path, "CasADi.dll"),
+                        "-o", os.path.join(tmp, "bin"), "-p:BaseIntermediateOutputPath=" + os.path.join(tmp, "obj") + "/"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+    if p.returncode:
+        print(p.stdout)
+        return False
+    examples = [(name, csharp_examples(text)) for name, text in blocks]
+    with open(os.path.join(tmp, "in.json"), "w") as f:
+        json.dump([[name, [src for src, _ in ex]] for name, ex in examples], f)
+    env["LD_LIBRARY_PATH"] = path + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+    env["DYLD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH"]
+    env["PATH"] = path + os.pathsep + env["PATH"]
+    # stderr (casadi warnings) is not compared, as in Python's doctest
+    p = subprocess.run([dotnet, os.path.join(tmp, "bin", "DoctestCsharp.dll"), os.path.join(tmp, "in.json"),
+                        os.path.join(tmp, "out.json")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+                       cwd=tmp)  # files the examples write
+    if p.returncode:
+        print(p.stdout + p.stderr)
+        return False
+    with open(os.path.join(tmp, "out.json")) as f:
+        results = json.load(f)
+    checker = Checker()
+    flags = doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE
+    failed, attempted = 0, 0
+    for (name, ex), gots in zip(examples, results):
+        for (src, want), got in zip(ex, gots):
+            attempted += 1
+            got = got.rstrip("\n")
+            if not checker.check_output(want + "\n", got + "\n", flags):
+                failed += 1
+                print("%s\nFailed example:\n    %s\nExpected:\n    %s\nGot:\n    %s\n" % (
+                    name, src.replace("\n", "\n    "), want.replace("\n", "\n    "), got.replace("\n", "\n    ")))
+            elif verbose:
+                print("%s: ok: %s" % (name, src.split("\n")[0]))
+    print("csharp: %d blocks, %d examples, %d failures" % (len(blocks), attempted, failed))
+    return failed == 0
+
+
 def run(paths, langs, verbose=False):
     by_lang = {}
     for path in paths:
@@ -247,6 +314,8 @@ def run(paths, langs, verbose=False):
             ok &= run_external(lang, by_lang[lang], verbose)
         elif lang == "java":
             ok &= run_java(by_lang[lang], verbose)
+        elif lang == "csharp":
+            ok &= run_csharp(by_lang[lang], verbose)
         elif lang == "matlab":
             files = sorted({name.rsplit(":", 1)[0] for name, _ in by_lang[lang]})
             ok &= run_matlab([f if os.path.isabs(f) else os.path.join(ROOT, f) for f in files], verbose)

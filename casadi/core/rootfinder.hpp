@@ -164,18 +164,71 @@ namespace casadi {
    * jshell> G.stats().get("return_status")
    * "success"
    * jshell> MX pm = MX.sym("p");
-   * jshell> Function dxdp = new Function("dxdp", List.of(pm), List.of(ca.jacobian((MX) G.invoke(Map.of("x0", 1, "p", pm)).get("x"), pm)));
+   * jshell> Function dxdp = ca.Function("dxdp", List.of(pm), List.of(ca.jacobian((MX) G.invoke(Map.of("x0", 1, "p", pm)).get("x"), pm)));
    * jshell> dxdp.invoke(4)
    * 0.25
-   * jshell> Function f = new Function("f", List.of(x, p), List.of(x.power(2).minus(p), x.times(3)), List.of("x", "p"), List.of("g", "h"));
+   * jshell> Function f = ca.Function("f", List.of(x, p), List.of(x.power(2).minus(p), x.times(3)), List.of("x", "p"), List.of("g", "h"));
    * jshell> G = ca.rootfinder("G", "newton", f);
    * jshell> G
    * G:(x0,p)->(x,h) Newton
    * jshell> G.invoke(Map.of("x0", 1, "p", 4))
    * {h=6, x=2}
-   * jshell> f = new Function("f", List.of(p, x), List.of(x.times(3), x.power(2).minus(p)), List.of("p", "x"), List.of("h", "g"));
+   * jshell> f = ca.Function("f", List.of(p, x), List.of(x.times(3), x.power(2).minus(p)), List.of("p", "x"), List.of("h", "g"));
    * jshell> G = ca.rootfinder("G", "newton", f, Map.of("implicit_input", 1, "implicit_output", 1));
    * jshell> G
+   * G:(p,x0)->(h,x) Newton
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{javascript}
+   * \doctest
+   * > const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+   * > let G = ca.rootfinder("G", "newton", {x: x, p: p, g: ca.minus(ca.power(x, 2), p)});
+   * > G
+   * G:(x0,p)->(x) Newton
+   * > [G({x0: 1, p: 2}).x, G(1, 2)]
+   * [ 1.41421, 1.41421 ]
+   * > [G.stats().success, G.stats().return_status]
+   * [ true, 'success' ]
+   * > const pm = ca.MX.sym("p");
+   * > const dxdp = ca.Function("dxdp", [pm], [ca.jacobian(G({x0: 1, p: pm}).x, pm)]);
+   * > dxdp(4)
+   * 0.25
+   * > let f = ca.Function("f", [x, p], [ca.minus(ca.power(x, 2), p), ca.times(3, x)], ["x", "p"], ["g", "h"]);
+   * > G = ca.rootfinder("G", "newton", f)
+   * G:(x0,p)->(x,h) Newton
+   * > G({x0: 1, p: 4})
+   * { h: 6, x: 2 }
+   * > f = ca.Function("f", [p, x], [ca.times(3, x), ca.minus(ca.power(x, 2), p)], ["p", "x"], ["h", "g"])
+   * f:(p,x)->(h,g) SXFunction
+   * > G = ca.rootfinder("G", "newton", f, {implicit_input: 1, implicit_output: 1})
+   * G:(p,x0)->(h,x) Newton
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{csharp}
+   * \doctest
+   * > SX x = SX.sym("x"), p = SX.sym("p");
+   * > var G = ca.rootfinder("G", "newton", new SXDict { ["x"] = x, ["p"] = p, ["g"] = ca.power(x, 2) - p });
+   * > G
+   * G:(x0,p)->(x) Newton
+   * > (G.call(new DMDict { ["x0"] = 1, ["p"] = 2 })["x"], G.eval<DM>(1, 2))
+   * (1.41421, 1.41421)
+   * > (G.stats()["success"], G.stats()["return_status"])
+   * (true, "success")
+   * > MX pm = MX.sym("p");
+   * > var dxdp = ca.Function("dxdp", new[] { pm }, new[] { ca.jacobian(G.call(new MXDict { ["x0"] = 1, ["p"] = pm })["x"], pm) });
+   * > dxdp.eval<DM>(4)
+   * 0.25
+   * > var f = ca.Function("f", new[] { x, p }, new[] { ca.power(x, 2) - p, 3*x }, new[] { "x", "p" }, new[] { "g", "h" });
+   * > G = ca.rootfinder("G", "newton", f);
+   * > G
+   * G:(x0,p)->(x,h) Newton
+   * > G.call(new DMDict { ["x0"] = 1, ["p"] = 4 })
+   * {h: 6, x: 2}
+   * > f = ca.Function("f", new[] { p, x }, new[] { 3*x, ca.power(x, 2) - p }, new[] { "p", "x" }, new[] { "h", "g" });
+   * > G = ca.rootfinder("G", "newton", f, new Dict { ["implicit_input"] = 1, ["implicit_output"] = 1 });
+   * > G
    * G:(p,x0)->(h,x) Newton
    * \enddoctest
    * \endlang
@@ -279,7 +332,7 @@ namespace casadi {
    * "max_iteration_reached"
    * jshell> SX X = SX.sym("x", 2);
    * jshell> try {
-   *    ...>   ca.rootfinder("G", "newton", Map.of("x", X, "g", ca.vertcat(List.of(X.get(0).minus(1), new SX(1)))));
+   *    ...>   ca.rootfinder("G", "newton", Map.of("x", X, "g", ca.vcat(List.of(X.get(0).minus(1), ca.SX(1)))));
    *    ...> } catch (CasadiException e) {
    *    ...>   System.out.println(e.getMessage().contains("structurally rank-deficient"));
    *    ...> }
@@ -290,6 +343,43 @@ namespace casadi {
    *    ...>   System.out.println(e.getMessage().contains("Dimension mismatch"));
    *    ...> }
    * true
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{javascript}
+   * \doctest
+   * > const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+   * > let G = ca.rootfinder("G", "newton", {x: x, p: p, g: ca.minus(ca.power(x, 2), p)}, {max_iter: 2});
+   * > G({x0: 1, p: 2})
+   * Uncaught Error: ...rootfinder process failed...
+   * > const opts = {max_iter: 2, error_on_fail: false, print_iteration: false};
+   * > G = ca.rootfinder("G", "newton", {x: x, p: p, g: ca.minus(ca.power(x, 2), p)}, opts)
+   * G:(x0,p)->(x) Newton
+   * > [G({x0: 1, p: 2}).x, G.stats().return_status]
+   * [ 1.41667, 'max_iteration_reached' ]
+   * > const X = ca.SX.sym("x", 2);
+   * > ca.rootfinder("G", "newton", {x: X, g: ca.vcat([ca.minus(X[0], 1), 1])})
+   * Uncaught Error: ...structurally rank-deficient...
+   * > ca.rootfinder("G", "newton", {x: X, g: X[0]})
+   * Uncaught Error: ...Dimension mismatch...
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{csharp}
+   * \doctest
+   * > SX x = SX.sym("x"), p = SX.sym("p");
+   * > var G = ca.rootfinder("G", "newton", new SXDict { ["x"] = x, ["p"] = p, ["g"] = ca.power(x, 2) - p }, new Dict { ["max_iter"] = 2 });
+   * > G.call(new DMDict { ["x0"] = 1, ["p"] = 2 })
+   * CasADi.SwigException: ...rootfinder process failed...
+   * > var opts = new Dict { ["max_iter"] = 2, ["error_on_fail"] = false, ["print_iteration"] = false };
+   * > G = ca.rootfinder("G", "newton", new SXDict { ["x"] = x, ["p"] = p, ["g"] = ca.power(x, 2) - p }, opts);
+   * > (G.call(new DMDict { ["x0"] = 1, ["p"] = 2 })["x"], G.stats()["return_status"])
+   * (1.41667, "max_iteration_reached")
+   * > SX X = SX.sym("x", 2);
+   * > ca.rootfinder("G", "newton", new SXDict { ["x"] = X, ["g"] = ca.vertcat(X[0] - 1, 1) })
+   * CasADi.SwigException: ...structurally rank-deficient...
+   * > ca.rootfinder("G", "newton", new SXDict { ["x"] = X, ["g"] = X[0] })
+   * CasADi.SwigException: ...Dimension mismatch...
    * \enddoctest
    * \endlang
    *

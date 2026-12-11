@@ -4,7 +4,11 @@
 // The file holds blocks separated by lines `#### <name>`; each block is the text between
 // \doctest and \enddoctest of a \lang{javascript} group. The module is build-wasm/swig/wasm-js/casadi.js
 // (override with CASADI_WASM_JS). Exit code = number of failing blocks.
+// Each block runs in its own node process (a fresh realm: a vm context would hand the binding
+// arrays of another realm, and a wasm abort ends only that block), CASADI_DOCTEST_JOBS at a time.
+const { execFile } = require("child_process");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const util = require("util");
 const vm = require("vm");
@@ -80,37 +84,55 @@ function matches(expected, got) {
   return new RegExp("^" + pat + "$").test(g);
 }
 
+// Child: run block `index` of the file in this realm, print the report, exit 1 on failure
+async function runOne(file, index) {
+  const write = process.stdout.write.bind(process.stdout);
+  const [name, text] = parseBlocks(fs.readFileSync(file, "utf8"))[index];
+  let printed = "";
+  // casadi prints through process.stdout; stderr is not compared, as in Python
+  console.log = (...a) => { printed += a.map(x => typeof x === "string" ? x : util.inspect(x)).join(" ") + "\n"; };
+  process.stdout.write = s => { printed += s; return true; };
+  globalThis.ca = globalThis.casadi = await require(modulePath)();
+  let report = "";
+  for (const [src, expected] of parseExamples(text)) {
+    printed = "";
+    let got;
+    try {
+      const result = vm.runInThisContext(src, { filename: name });
+      got = printed + (result === undefined ? "" : util.inspect(result));
+    } catch (err) {
+      // a C++ exception other than std::exception stays a WebAssembly.Exception, message [type, what()]
+      got = printed + "Uncaught " + (Array.isArray(err && err.message) ? err.message.join(": ") : String(err));
+    }
+    if (!matches(expected, got)) {
+      report += "**********************************************************************\n" +
+        `${name}\nFailed example:\n    ${src.replace(/\n/g, "\n    ")}\nExpected:\n    ${expected.replace(/\n/g, "\n    ")}\nGot:\n    ${got.trimEnd().replace(/\n/g, "\n    ")}\n`;
+    }
+  }
+  write(report);
+  process.exitCode = report ? 1 : 0;
+}
+
 async function main() {
-  const create = require(modulePath);
-  const ca = await create();
-  const blocks = parseBlocks(fs.readFileSync(process.argv[2], "utf8"));
-  let nfail = 0;
-  for (const [name, text] of blocks) {
-    let printed = "";
-    const context = vm.createContext({
-      ca, casadi: ca,
-      console: { log: (...a) => { printed += a.map(x => typeof x === "string" ? x : util.inspect(x)).join(" ") + "\n"; } },
-    });
-    let ok = true;
-    for (const [src, expected] of parseExamples(text)) {
-      printed = "";
-      let got;
-      try {
-        const result = vm.runInContext(src, context, { filename: name });
-        got = printed + (result === undefined ? "" : util.inspect(result));
-      } catch (err) {
-        got = printed + "Uncaught " + String(err);
-      }
-      if (!matches(expected, got)) {
-        ok = false;
-        console.log("**********************************************************************");
-        console.log(`${name}\nFailed example:\n    ${src.replace(/\n/g, "\n    ")}\nExpected:\n    ${expected.replace(/\n/g, "\n    ")}\nGot:\n    ${got.trimEnd().replace(/\n/g, "\n    ")}`);
+  const file = process.argv[2];
+  const blocks = parseBlocks(fs.readFileSync(file, "utf8"));
+  const jobs = Number(process.env.CASADI_DOCTEST_JOBS) || os.cpus().length;
+  let next = 0, nfail = 0;
+  const worker = async () => {
+    while (next < blocks.length) {
+      const k = next++;
+      const [out, code] = await new Promise(res => execFile(process.execPath, [__filename, "--one", file, String(k)],
+        { maxBuffer: 1 << 26 }, (err, stdout, stderr) => res([stdout, err ? (err.code ?? 1) : 0])));
+      if (code) {
+        nfail++;
+        process.stdout.write(out || `**********************************************************************\n${blocks[k][0]}\nblock crashed (exit ${code})\n`);
       }
     }
-    if (!ok) nfail++;
-  }
+  };
+  await Promise.all(Array.from({ length: jobs }, worker));
   console.log(`doctest_js: ${blocks.length} blocks, ${nfail} failures`);
   process.exit(nfail);
 }
 
-main();
+if (process.argv[2] === "--one") runOne(process.argv[3], Number(process.argv[4]));
+else main();

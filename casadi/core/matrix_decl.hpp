@@ -225,17 +225,49 @@ namespace casadi {
 
         \lang{java}
         \doctest
-        jshell> new DM(Sparsity.diag(2), new DM(new double[] {5, 6}))
+        jshell> ca.DM(Sparsity.diag(2), ca.DM(List.of(5, 6)))
         [[5, 00],
          [00, 6]]
-        jshell> new DM(Sparsity.diag(2), 5)
+        jshell> ca.DM(Sparsity.diag(2), 5)
         [[5, 00],
          [00, 5]]
-        jshell> new SX(Sparsity.lower(2), SX.sym("v", 3))
+        jshell> ca.SX(Sparsity.lower(2), SX.sym("v", 3))
         [[v_0, 00],
          [v_1, v_2]]
-        jshell> new DM(Sparsity.diag(3), new DM(new double[] {1, 2}))
+        jshell> ca.DM(Sparsity.diag(3), ca.DM(List.of(1, 2)))
         |  Exception org.casadi.CasadiException: ...
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > ca.DM(ca.Sparsity.diag(2), [5, 6])
+        [[5, 00],
+         [00, 6]]
+        > ca.DM(ca.Sparsity.diag(2), 5)
+        [[5, 00],
+         [00, 5]]
+        > ca.SX(ca.Sparsity.lower(2), ca.SX.sym("v", 3))
+        [[v_0, 00],
+         [v_1, v_2]]
+        > try { ca.DM(ca.Sparsity.diag(3), [1, 2]); } catch (e) { console.log("error"); }
+        error
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > ca.DM(Sparsity.diag(2), new double[] { 5, 6 })
+        [[5, 00],
+         [00, 6]]
+        > ca.DM(Sparsity.diag(2), 5)
+        [[5, 00],
+         [00, 5]]
+        > ca.SX(Sparsity.lower(2), SX.sym("v", 3))
+        [[v_0, 00],
+         [v_1, v_2]]
+        > try { ca.DM(Sparsity.diag(3), new double[] { 1, 2 }); } catch (Exception) { Console.WriteLine("error"); }
+        error
         \enddoctest
         \endlang
 
@@ -1432,7 +1464,23 @@ namespace casadi {
 
         \lang{java}
         \doctest
-        jshell> new DM(Sparsity.diag(2)).print_dense()
+        jshell> ca.DM(Sparsity.diag(2)).print_dense()
+        [[1, 00],
+         [00, 1]]
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > ca.DM(ca.Sparsity.diag(2)).print_dense()
+        [[1, 00],
+         [00, 1]]
+        \enddoctest
+        \endlang
+
+        \lang{csharp}
+        \doctest
+        > ca.DM(Sparsity.diag(2)).print_dense()
         [[1, 00],
          [00, 1]]
         \enddoctest

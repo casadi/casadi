@@ -34,11 +34,33 @@ julia> ca.nnz(ca.MX.sym("x", 2, 0))
 
 \lang{java}
 \doctest
-jshell> List.of(DM.eye(3).nnz(), DM.ones(3, 3).nnz(), new DM(3, 3).nnz())
+jshell> List.of(DM.eye(3).nnz(), DM.ones(3, 3).nnz(), ca.DM(3, 3).nnz())
 [3, 9, 0]
-jshell> new DM(new double[][]{{1, 0}, {0, 2}}).nnz()
+jshell> ca.DM(new double[][]{{1, 0}, {0, 2}}).nnz()
 4
 jshell> MX.sym("x", 2, 0).nnz()
+0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.eye(3).nnz(), ca.DM.ones(3, 3).nnz(), ca.DM(3, 3).nnz()]
+[ 3, 9, 0 ]
+> ca.DM([[1, 0], [0, 2]]).nnz()
+4
+> ca.MX.sym("x", 2, 0).nnz()
+0
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.eye(3).nnz(), DM.ones(3, 3).nnz(), ca.DM(3, 3).nnz())
+(3, 9, 0)
+> ca.DM([[1, 0], [0, 2]]).nnz()
+4
+> MX.sym("x", 2, 0).nnz()
 0
 \enddoctest
 \endlang
@@ -74,6 +96,20 @@ jshell> List.of(DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).
 [6, 3, 3]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.ones(3, 3).nnz_lower(), ca.DM.eye(3).nnz_lower(), ca.DM.ones(2, 3).nnz_lower()]
+[ 6, 3, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).nnz_lower())
+(6, 3, 3)
+\enddoctest
+\endlang
 //! [L_1ao]
 
 //! [L_1ap]
@@ -104,6 +140,20 @@ julia> ca.nnz_upper(A), ca.nnz_upper(I), ca.nnz_upper(B)
 \doctest
 jshell> List.of(DM.ones(3, 3).nnz_upper(), DM.eye(3).nnz_upper(), DM.ones(2, 3).nnz_upper())
 [6, 3, 5]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.ones(3, 3).nnz_upper(), ca.DM.eye(3).nnz_upper(), ca.DM.ones(2, 3).nnz_upper()]
+[ 6, 3, 5 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.ones(3, 3).nnz_upper(), DM.eye(3).nnz_upper(), DM.ones(2, 3).nnz_upper())
+(6, 3, 5)
 \enddoctest
 \endlang
 //! [L_1ap]
@@ -138,6 +188,20 @@ jshell> List.of(DM.ones(3, 3).nnz_diag(), DM.eye(3).nnz_diag(), DM.ones(2, 3).nn
 [3, 3, 2]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.ones(3, 3).nnz_diag(), ca.DM.eye(3).nnz_diag(), ca.DM.ones(2, 3).nnz_diag()]
+[ 3, 3, 2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.ones(3, 3).nnz_diag(), DM.eye(3).nnz_diag(), DM.ones(2, 3).nnz_diag())
+(3, 3, 2)
+\enddoctest
+\endlang
 //! [L_1aq]
 
 //! [L_1ar]
@@ -168,6 +232,20 @@ julia> length(ca.DM.eye(3))
 \doctest
 jshell> List.of(DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel())
 [9, 0, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.eye(3).numel(), ca.MX.sym("x", 2, 0).numel(), ca.SX.sym("x").numel()]
+[ 9, 0, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel())
+(9, 0, 1)
 \enddoctest
 \endlang
 //! [L_1ar]
@@ -204,6 +282,22 @@ jshell> List.of(x.size1(), x.size2())
 [2, 3]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2, 3);
+> [x.size1(), x.size2()]
+[ 2, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2, 3);
+> (x.size1(), x.size2())
+(2, 3)
+\enddoctest
+\endlang
 //! [L_1as]
 
 //! [L_1aw]
@@ -232,6 +326,20 @@ julia> ca.dim(ca.DM.eye(3)), ca.dim(ca.DM.eye(3), true), ca.dim(ca.DM.ones(3, 3)
 \doctest
 jshell> List.of(DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
 [3x3, 3x3,3nz, 3x3,9nz]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.eye(3).dim(), ca.DM.eye(3).dim(true), ca.DM.ones(3, 3).dim(true)]
+[ '3x3', '3x3,3nz', '3x3,9nz' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
+("3x3", "3x3,3nz", "3x3,9nz")
 \enddoctest
 \endlang
 //! [L_1aw]
@@ -272,6 +380,22 @@ jshell> List.of(x.size(1), x.size(2))
 [2, 3]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2, 3);
+> [x.size(), x.size(1), x.size(2)]
+[ [ 2, 3 ], 2, 3 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2, 3);
+> (x.size(), x.size(1), x.size(2))
+((2, 3), 2, 3)
+\enddoctest
+\endlang
 //! [L_1ax]
 
 //! [L_1az]
@@ -306,9 +430,27 @@ false
 
 \lang{java}
 \doctest
-jshell> List.of(new DM(0, 3).is_empty(), new DM(0, 3).is_empty(true), new DM(0, 0).is_empty(true))
+jshell> List.of(ca.DM(0, 3).is_empty(), ca.DM(0, 3).is_empty(true), ca.DM(0, 0).is_empty(true))
 [true, false, true]
-jshell> new DM(1, 1).is_empty()
+jshell> ca.DM(1, 1).is_empty()
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM(0, 3).is_empty(), ca.DM(0, 3).is_empty(true), ca.DM(0, 0).is_empty(true)]
+[ true, false, true ]
+> ca.DM(1, 1).is_empty()
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.DM(0, 3).is_empty(), ca.DM(0, 3).is_empty(true), ca.DM(0, 0).is_empty(true))
+(true, false, true)
+> ca.DM(1, 1).is_empty()
 false
 \enddoctest
 \endlang
@@ -339,8 +481,22 @@ julia> ca.is_dense(ca.DM.zeros(2, 2)), ca.is_dense(ca.DM(2, 2)), ca.is_dense(ca.
 
 \lang{java}
 \doctest
-jshell> List.of(DM.zeros(2, 2).is_dense(), new DM(2, 2).is_dense(), new DM(0, 3).is_dense())
+jshell> List.of(DM.zeros(2, 2).is_dense(), ca.DM(2, 2).is_dense(), ca.DM(0, 3).is_dense())
 [true, false, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.zeros(2, 2).is_dense(), ca.DM(2, 2).is_dense(), ca.DM(0, 3).is_dense()]
+[ true, false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.zeros(2, 2).is_dense(), ca.DM(2, 2).is_dense(), ca.DM(0, 3).is_dense())
+(true, false, true)
 \enddoctest
 \endlang
 //! [L_1b0]
@@ -372,9 +528,25 @@ julia> ca.is_scalar(x), ca.is_scalar(x, true), ca.is_scalar(ca.SX.sym("y"), true
 
 \lang{java}
 \doctest
-jshell> SX x = SX.sym("x", new Sparsity(1, 1));
+jshell> SX x = SX.sym("x", ca.Sparsity(1, 1));
 jshell> List.of(x.is_scalar(), x.is_scalar(true), SX.sym("y").is_scalar(true))
 [true, false, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x", ca.Sparsity(1, 1));
+> [x.is_scalar(), x.is_scalar(true), ca.SX.sym("y").is_scalar(true)]
+[ true, false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x", ca.Sparsity(1, 1));
+> (x.is_scalar(), x.is_scalar(true), SX.sym("y").is_scalar(true))
+(true, false, true)
 \enddoctest
 \endlang
 //! [L_1b1]
@@ -409,10 +581,28 @@ julia> ca.is_vector(ca.DM(3, 3)), ca.is_vector(ca.DM(0, 1)), ca.is_vector(ca.DM(
 
 \lang{java}
 \doctest
-jshell> List.of(new DM(3, 1).is_vector(), new DM(1, 3).is_vector(), new DM(1, 1).is_vector())
+jshell> List.of(ca.DM(3, 1).is_vector(), ca.DM(1, 3).is_vector(), ca.DM(1, 1).is_vector())
 [true, true, true]
-jshell> List.of(new DM(3, 3).is_vector(), new DM(0, 1).is_vector(), new DM(0, 0).is_vector())
+jshell> List.of(ca.DM(3, 3).is_vector(), ca.DM(0, 1).is_vector(), ca.DM(0, 0).is_vector())
 [false, true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM(3, 1).is_vector(), ca.DM(1, 3).is_vector(), ca.DM(1, 1).is_vector()]
+[ true, true, true ]
+> [ca.DM(3, 3).is_vector(), ca.DM(0, 1).is_vector(), ca.DM(0, 0).is_vector()]
+[ false, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.DM(3, 1).is_vector(), ca.DM(1, 3).is_vector(), ca.DM(1, 1).is_vector())
+(true, true, true)
+> (ca.DM(3, 3).is_vector(), ca.DM(0, 1).is_vector(), ca.DM(0, 0).is_vector())
+(false, true, false)
 \enddoctest
 \endlang
 //! [L_1b3]
@@ -443,8 +633,22 @@ julia> ca.is_triu(U), ca.is_triu(ca.DM.zeros(2, 2)), ca.is_triu(ca.DM(2, 2))
 
 \lang{java}
 \doctest
-jshell> List.of(new DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), new DM(2, 2).is_triu())
+jshell> List.of(ca.DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), ca.DM(2, 2).is_triu())
 [true, false, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM(ca.Sparsity.upper(3), 1).is_triu(), ca.DM.zeros(2, 2).is_triu(), ca.DM(2, 2).is_triu()]
+[ true, false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), ca.DM(2, 2).is_triu())
+(true, false, true)
 \enddoctest
 \endlang
 //! [L_1b6]
@@ -483,13 +687,33 @@ julia> ca.row(x, 1), ca.colind(x, 2)
 
 \lang{java}
 \doctest
-jshell> DM x = new DM(Sparsity.diag(2), new DM(new double[]{5, 6}));
+jshell> DM x = ca.DM(Sparsity.diag(2), ca.DM(List.of(5, 6)));
 jshell> x.row()
 long[2] { 0, 1 }
 jshell> x.colind()
 long[3] { 0, 1, 2 }
 jshell> List.of(x.row(1), x.colind(2))
 [1, 2]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM(ca.Sparsity.diag(2), [5, 6]);
+> [x.row(), x.colind()]
+[ [ 0, 1 ], [ 0, 1, 2 ] ]
+> [x.row(1), x.colind(2)]
+[ 1, 2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM(Sparsity.diag(2), new double[] { 5, 6 });
+> (x.row(), x.colind())
+([0, 1], [0, 1, 2])
+> (x.row(1), x.colind(2))
+(1, 2)
 \enddoctest
 \endlang
 //! [L_1b8]
@@ -527,6 +751,24 @@ true
 jshell> DM.eye(2).sparsity()
 2x2,2nz
 jshell> DM.eye(2).sparsity().is_equal(Sparsity.diag(2))
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM.eye(2).sparsity()
+2x2,2nz
+> ca.DM.eye(2).sparsity().is_equal(ca.Sparsity.diag(2))
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM.eye(2).sparsity()
+2x2,2nz
+> DM.eye(2).sparsity().is_equal(Sparsity.diag(2))
 true
 \enddoctest
 \endlang
@@ -585,16 +827,48 @@ SX(@1=0.5, ((@1*v_0)+(@1*v_1)))
 
 \lang{java}
 \doctest
-jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{0.5, 1.5})
+jshell> ca.interp1d(new double[]{0, 1, 2}, ca.DM(List.of(0, 10, 20)), new double[]{0.5, 1.5})
 [5, 15]
-jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{0.5, 1.5}, "floor")
+jshell> ca.interp1d(new double[]{0, 1, 2}, ca.DM(List.of(0, 10, 20)), new double[]{0.5, 1.5}, "floor")
 [0, 10]
-jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[][]{{0, 1}, {10, 11}, {20, 21}}), new double[]{0.5, 2})
+jshell> ca.interp1d(new double[]{0, 1, 2}, ca.DM(new double[][]{{0, 1}, {10, 11}, {20, 21}}), new double[]{0.5, 2})
 [[5, 6],
  [20, 21]]
-jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{-1, 3})
+jshell> ca.interp1d(new double[]{0, 1, 2}, ca.DM(List.of(0, 10, 20)), new double[]{-1, 3})
 [0, 20]
 jshell> ca.interp1d(new double[]{0, 1, 2}, SX.sym("v", 3), new double[]{0.5})
+@1=0.5, ((@1*v_0)+(@1*v_1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [0.5, 1.5])
+[5, 15]
+> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [0.5, 1.5], "floor")
+[0, 10]
+> ca.interp1d([0, 1, 2], ca.DM([[0, 1], [10, 11], [20, 21]]), [0.5, 2])
+[[5, 6],
+ [20, 21]]
+> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [-1, 3])
+[0, 20]
+> ca.interp1d([0, 1, 2], ca.SX.sym("v", 3), [0.5])
+@1=0.5, ((@1*v_0)+(@1*v_1))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.interp1d(new double[] { 0, 1, 2 }, ca.DM([0, 10, 20]), new double[] { 0.5, 1.5 })
+[5, 15]
+> ca.interp1d(new double[] { 0, 1, 2 }, ca.DM([0, 10, 20]), new double[] { 0.5, 1.5 }, "floor")
+[0, 10]
+> ca.interp1d(new double[] { 0, 1, 2 }, ca.DM([[0, 1], [10, 11], [20, 21]]), new double[] { 0.5, 2 })
+[[5, 6],
+ [20, 21]]
+> ca.interp1d(new double[] { 0, 1, 2 }, ca.DM([0, 10, 20]), new double[] { -1, 3 })
+[0, 20]
+> ca.interp1d(new double[] { 0, 1, 2 }, SX.sym("v", 3), new double[] { 0.5 })
 @1=0.5, ((@1*v_0)+(@1*v_1))
 \enddoctest
 \endlang
@@ -667,7 +941,7 @@ error
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
 jshell> ca.mpower(A, 2)
 [[7, 10],
  [15, 22]]
@@ -677,13 +951,51 @@ jshell> ca.mpower(A, 0)
 jshell> ca.mpower(A, -1)
 [[-2, 1],
  [1.5, -0.5]]
-jshell> ca.mpower(new DM(2), 0.5)
+jshell> ca.mpower(ca.DM(2), 0.5)
 1.41421
 jshell> try {
    ...>   ca.mpower(A, 0.5);
    ...> } catch (RuntimeException e) {
    ...>   System.out.println("error");
    ...> }
+error
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.mpower(A, 2)
+[[7, 10],
+ [15, 22]]
+> ca.mpower(A, 0)
+[[1, 00],
+ [00, 1]]
+> ca.mpower(A, -1)
+[[-2, 1],
+ [1.5, -0.5]]
+> ca.mpower(ca.DM(2), 0.5)
+1.41421
+> try { ca.mpower(A, 0.5); } catch (e) { console.log("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.mpower(A, 2)
+[[7, 10],
+ [15, 22]]
+> ca.mpower(A, 0)
+[[1, 00],
+ [00, 1]]
+> ca.mpower(A, -1)
+[[-2, 1],
+ [1.5, -0.5]]
+> ca.mpower(ca.DM(2), 0.5)
+1.41421
+> try { ca.mpower(A, 0.5); } catch (Exception) { Console.WriteLine("error"); }
 error
 \enddoctest
 \endlang
@@ -721,7 +1033,25 @@ DM(
 
 \lang{java}
 \doctest
-jshell> ca.soc(new DM(new double[]{1, 2}), 3)
+jshell> ca.soc(ca.DM(List.of(1, 2)), 3)
+[[3, 00, 1],
+ [00, 3, 2],
+ [1, 2, 3]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.soc(ca.DM([1, 2]), 3)
+[[3, 00, 1],
+ [00, 3, 2],
+ [1, 2, 3]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.soc(ca.DM([1, 2]), 3)
 [[3, 00, 1],
  [00, 3, 2],
  [1, 2, 3]]
@@ -773,13 +1103,39 @@ DM(32)
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[]{1, 2, 3, 4});
+jshell> DM A = ca.DM(List.of(1, 2, 3, 4));
 jshell> ca.einstein(A, A, new long[]{2, 2}, new long[]{2, 2}, new long[]{2, 2}, new long[]{-1, -2}, new long[]{-2, -3}, new long[]{-1, -3})
 [7, 10, 15, 22]
-jshell> ca.mtimes(new DM(new double[][]{{1, 3}, {2, 4}}), new DM(new double[][]{{1, 3}, {2, 4}}))
+jshell> ca.mtimes(ca.DM(new double[][]{{1, 3}, {2, 4}}), ca.DM(new double[][]{{1, 3}, {2, 4}}))
 [[7, 15],
  [10, 22]]
-jshell> ca.einstein(new DM(new double[]{1, 2, 3}), new DM(new double[]{4, 5, 6}), new long[]{3}, new long[]{3}, new long[]{}, new long[]{-1}, new long[]{-1}, new long[]{})
+jshell> ca.einstein(ca.DM(List.of(1, 2, 3)), ca.DM(List.of(4, 5, 6)), new long[]{3}, new long[]{3}, new long[]{}, new long[]{-1}, new long[]{-1}, new long[]{})
+32
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([1, 2, 3, 4]);
+> ca.einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
+[7, 10, 15, 22]
+> ca.mtimes(ca.DM([[1, 3], [2, 4]]), ca.DM([[1, 3], [2, 4]]))
+[[7, 15],
+ [10, 22]]
+> ca.einstein(ca.DM([1, 2, 3]), ca.DM([4, 5, 6]), [3], [3], [], [-1], [-1], [])
+32
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([1, 2, 3, 4]);
+> ca.einstein(A, A, new long[] { 2, 2 }, new long[] { 2, 2 }, new long[] { 2, 2 }, new long[] { -1, -2 }, new long[] { -2, -3 }, new long[] { -1, -3 })
+[7, 10, 15, 22]
+> ca.mtimes(ca.DM([[1, 3], [2, 4]]), ca.DM([[1, 3], [2, 4]]))
+[[7, 15],
+ [10, 22]]
+> ca.einstein(ca.DM([1, 2, 3]), ca.DM([4, 5, 6]), new long[] { 3 }, new long[] { 3 }, new long[] { }, new long[] { -1 }, new long[] { -1 }, new long[] { })
 32
 \enddoctest
 \endlang
@@ -812,8 +1168,24 @@ DM([[1, 0]])
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-jshell> ca.mrdivide(new DM(new double[][]{{1, 2}}), A)
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.mrdivide(ca.DM(new double[][]{{1, 2}}), A)
+[[1, 0]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.mrdivide(ca.DM([[1, 2]]), A)
+[[1, 0]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.mrdivide(ca.DM([[1, 2]]), A)
 [[1, 0]]
 \enddoctest
 \endlang
@@ -846,8 +1218,24 @@ DM([0, 0.5])
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-jshell> ca.mldivide(A, new DM(new double[]{1, 2}))
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.mldivide(A, ca.DM(List.of(1, 2)))
+[0, 0.5]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.mldivide(A, ca.DM([1, 2]))
+[0, 0.5]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.mldivide(A, ca.DM([1, 2]))
 [0, 0.5]
 \enddoctest
 \endlang
@@ -911,14 +1299,44 @@ SX[]
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
-jshell> ca.symvar(ca.vertcat(List.of(z.times(x), y)))
+jshell> ca.symvar(ca.vcat(List.of(z.times(x), y)))
 [z, x, y]
 jshell> ca.symvar(SX.sym("v", 2).times(3))
 [v_0, v_1]
 jshell> MX v = MX.sym("v", 2);
 jshell> ca.symvar(v.get(0).times(3))
 [v]
-jshell> ca.symvar(new SX(3))
+jshell> ca.symvar(ca.SX(3))
+[]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), z = ca.SX.sym("z");
+> ca.symvar(ca.vcat([ca.times(z, x), y]))
+[ z, x, y ]
+> ca.symvar(ca.times(ca.SX.sym("v", 2), 3))
+[ v_0, v_1 ]
+> const v = ca.MX.sym("v", 2);
+> ca.symvar(ca.times(v[0], 3))
+[ v ]
+> ca.symvar(ca.SX(3))
+[]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y"), z = SX.sym("z");
+> ca.symvar(ca.vertcat(z*x, y))
+[z, x, y]
+> ca.symvar(SX.sym("v", 2)*3)
+[v_0, v_1]
+> MX v = MX.sym("v", 2);
+> ca.symvar(v[0]*3)
+[v]
+> ca.symvar(ca.SX(3))
 []
 \enddoctest
 \endlang
@@ -963,12 +1381,36 @@ MX(bilin(A, x, y))
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-jshell> ca.bilin(A, new DM(new double[]{1, 1}), new DM(new double[]{1, 2}))
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.bilin(A, ca.DM(List.of(1, 1)), ca.DM(List.of(1, 2)))
 16
-jshell> ca.bilin(A, new DM(new double[]{1, 1}))
+jshell> ca.bilin(A, ca.DM(List.of(1, 1)))
 10
 jshell> ca.bilin(MX.sym("A", 2, 2), MX.sym("x", 2), MX.sym("y", 2))
+bilin(A, x, y)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.bilin(A, ca.DM([1, 1]), ca.DM([1, 2]))
+16
+> ca.bilin(A, ca.DM([1, 1]))
+10
+> ca.bilin(ca.MX.sym("A", 2, 2), ca.MX.sym("x", 2), ca.MX.sym("y", 2))
+bilin(A, x, y)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.bilin(A, ca.DM([1, 1]), ca.DM([1, 2]))
+16
+> ca.bilin(A, ca.DM([1, 1]))
+10
+> ca.bilin(MX.sym("A", 2, 2), MX.sym("x", 2), MX.sym("y", 2))
 bilin(A, x, y)
 \enddoctest
 \endlang
@@ -1012,11 +1454,33 @@ MX(rank1(A, a, x, y))
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-jshell> ca.rank1(A, 2, new DM(new double[]{1, 0}), new DM(new double[]{0, 1}))
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.rank1(A, 2, ca.DM(List.of(1, 0)), ca.DM(List.of(0, 1)))
 [[1, 4],
  [3, 4]]
 jshell> ca.rank1(MX.sym("A", 2, 2), MX.sym("a"), MX.sym("x", 2), MX.sym("y", 2))
+rank1(A, a, x, y)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.rank1(A, 2, ca.DM([1, 0]), ca.DM([0, 1]))
+[[1, 4],
+ [3, 4]]
+> ca.rank1(ca.MX.sym("A", 2, 2), ca.MX.sym("a"), ca.MX.sym("x", 2), ca.MX.sym("y", 2))
+rank1(A, a, x, y)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.rank1(A, 2, ca.DM([1, 0]), ca.DM([0, 1]))
+[[1, 4],
+ [3, 4]]
+> ca.rank1(MX.sym("A", 2, 2), MX.sym("a"), MX.sym("x", 2), MX.sym("y", 2))
 rank1(A, a, x, y)
 \enddoctest
 \endlang
@@ -1058,11 +1522,33 @@ MX(dot(x, x))
 
 \lang{java}
 \doctest
-jshell> ca.sumsqr(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.sumsqr(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 30
 jshell> ca.sumsqr(SX.sym("x", 2))
 (sq(x_0)+sq(x_1))
 jshell> ca.sumsqr(MX.sym("x", 2))
+dot(x, x)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.sumsqr(ca.DM([[1, 2], [3, 4]]))
+30
+> ca.sumsqr(ca.SX.sym("x", 2))
+(sq(x_0)+sq(x_1))
+> ca.sumsqr(ca.MX.sym("x", 2))
+dot(x, x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.sumsqr(ca.DM([[1, 2], [3, 4]]))
+30
+> ca.sumsqr(SX.sym("x", 2))
+(sq(x_0)+sq(x_1))
+> ca.sumsqr(MX.sym("x", 2))
 dot(x, x)
 \enddoctest
 \endlang
@@ -1111,17 +1597,43 @@ error
 
 \lang{java}
 \doctest
-jshell> ca.logsumexp(new DM(new double[]{1, 2, 3}))
+jshell> ca.logsumexp(ca.DM(List.of(1, 2, 3)))
 3.40761
-jshell> ca.logsumexp(new DM(new double[]{1000, 1000}))
+jshell> ca.logsumexp(ca.DM(List.of(1000, 1000)))
 1000.69
 jshell> ca.logsumexp(MX.sym("x", 3))
 logsumexp(x)
 jshell> try {
-   ...>   ca.logsumexp(new DM(new double[]{1, 2, 3}).T());
+   ...>   ca.logsumexp(ca.DM(List.of(1, 2, 3)).T());
    ...> } catch (RuntimeException e) {
    ...>   System.out.println("error");
    ...> }
+error
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.logsumexp(ca.DM([1, 2, 3]))
+3.40761
+> ca.logsumexp(ca.DM([1000, 1000]))
+1000.69
+> ca.logsumexp(ca.MX.sym("x", 3))
+logsumexp(x)
+> try { ca.logsumexp(ca.DM([1, 2, 3]).T); } catch (e) { console.log("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.logsumexp(ca.DM([1, 2, 3]))
+3.40761
+> ca.logsumexp(ca.DM([1000, 1000]))
+1000.69
+> ca.logsumexp(MX.sym("x", 3))
+logsumexp(x)
+> try { ca.logsumexp(ca.DM([1, 2, 3]).T); } catch (Exception) { Console.WriteLine("error"); }
 error
 \enddoctest
 \endlang
@@ -1151,7 +1663,21 @@ DM(3)
 
 \lang{java}
 \doctest
-jshell> ca.logsumexp(new DM(new double[]{1, 2, 3}), 0.1)
+jshell> ca.logsumexp(ca.DM(List.of(1, 2, 3)), 0.1)
+3
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.logsumexp(ca.DM([1, 2, 3]), 0.1)
+3
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.logsumexp(ca.DM([1, 2, 3]), 0.1)
 3
 \enddoctest
 \endlang
@@ -1197,7 +1723,29 @@ jshell> ca.linspace(0, 1, 5)
 [0, 0.25, 0.5, 0.75, 1]
 jshell> ca.linspace(SX.sym("a"), SX.sym("b"), 3)
 [a, (a+((b-a)/2)), b]
-jshell> ca.linspace(new DM(new double[]{0, 0}), new DM(new double[]{1, 2}), 3)
+jshell> ca.linspace(ca.DM(List.of(0, 0)), ca.DM(List.of(1, 2)), 3)
+[0, 0, 0.5, 1, 1, 2]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.linspace(ca.DM(0), ca.DM(1), 5)
+[0, 0.25, 0.5, 0.75, 1]
+> ca.linspace(ca.SX.sym("a"), ca.SX.sym("b"), 3)
+[a, (a+((b-a)/2)), b]
+> ca.linspace(ca.DM([0, 0]), ca.DM([1, 2]), 3)
+[0, 0, 0.5, 1, 1, 2]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.linspace(0, 1, 5)
+[0, 0.25, 0.5, 0.75, 1]
+> ca.linspace(SX.sym("a"), SX.sym("b"), 3)
+[a, (a+((b-a)/2)), b]
+> ca.linspace(ca.DM([0, 0]), ca.DM([1, 2]), 3)
 [0, 0, 0.5, 1, 1, 2]
 \enddoctest
 \endlang
@@ -1244,12 +1792,36 @@ SX([((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))])
 
 \lang{java}
 \doctest
-jshell> ca.cross(new DM(new double[]{1, 0, 0}), new DM(new double[]{0, 1, 0}))
+jshell> ca.cross(ca.DM(List.of(1, 0, 0)), ca.DM(List.of(0, 1, 0)))
 [0, 0, 1]
-jshell> ca.cross(new DM(new double[][]{{1, 0, 0}, {0, 1, 0}}), new DM(new double[][]{{0, 1, 0}, {0, 0, 1}}))
+jshell> ca.cross(ca.DM(new double[][]{{1, 0, 0}, {0, 1, 0}}), ca.DM(new double[][]{{0, 1, 0}, {0, 0, 1}}))
 [[0, 0, 1],
  [1, 0, 0]]
 jshell> ca.cross(SX.sym("a", 3), SX.sym("b", 3))
+[((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.cross(ca.DM([1, 0, 0]), ca.DM([0, 1, 0]))
+[0, 0, 1]
+> ca.cross(ca.DM([[1, 0, 0], [0, 1, 0]]), ca.DM([[0, 1, 0], [0, 0, 1]]))
+[[0, 0, 1],
+ [1, 0, 0]]
+> ca.cross(ca.SX.sym("a", 3), ca.SX.sym("b", 3))
+[((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.cross(ca.DM([1, 0, 0]), ca.DM([0, 1, 0]))
+[0, 0, 1]
+> ca.cross(ca.DM([[1, 0, 0], [0, 1, 0]]), ca.DM([[0, 1, 0], [0, 0, 1]]))
+[[0, 0, 1],
+ [1, 0, 0]]
+> ca.cross(SX.sym("a", 3), SX.sym("b", 3))
 [((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
 \enddoctest
 \endlang
@@ -1293,11 +1865,33 @@ DM([1, 2, 3])
 
 \lang{java}
 \doctest
-jshell> ca.skew(new DM(new double[]{1, 2, 3}))
+jshell> ca.skew(ca.DM(List.of(1, 2, 3)))
 [[0, -3, 2],
  [3, 0, -1],
  [-2, 1, 0]]
-jshell> ca.inv_skew(ca.skew(new DM(new double[]{1, 2, 3})))
+jshell> ca.inv_skew(ca.skew(ca.DM(List.of(1, 2, 3))))
+[1, 2, 3]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.skew(ca.DM([1, 2, 3]))
+[[0, -3, 2],
+ [3, 0, -1],
+ [-2, 1, 0]]
+> ca.inv_skew(ca.skew(ca.DM([1, 2, 3])))
+[1, 2, 3]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.skew(ca.DM([1, 2, 3]))
+[[0, -3, 2],
+ [3, 0, -1],
+ [-2, 1, 0]]
+> ca.inv_skew(ca.skew(ca.DM([1, 2, 3])))
 [1, 2, 3]
 \enddoctest
 \endlang
@@ -1339,11 +1933,33 @@ MX(det(A))
 
 \lang{java}
 \doctest
-jshell> ca.det(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.det(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 -2
 jshell> ca.det(SX.sym("A", 2, 2))
 ((A_0*A_3)-(A_2*A_1))
 jshell> ca.det(MX.sym("A", 2, 2))
+det(A)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.det(ca.DM([[1, 2], [3, 4]]))
+-2
+> ca.det(ca.SX.sym("A", 2, 2))
+((A_0*A_3)-(A_2*A_1))
+> ca.det(ca.MX.sym("A", 2, 2))
+det(A)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.det(ca.DM([[1, 2], [3, 4]]))
+-2
+> ca.det(SX.sym("A", 2, 2))
+((A_0*A_3)-(A_2*A_1))
+> ca.det(MX.sym("A", 2, 2))
 det(A)
 \enddoctest
 \endlang
@@ -1373,7 +1989,21 @@ DM(-2)
 
 \lang{java}
 \doctest
-jshell> ca.det(new DM(new double[][]{{1, 2}, {3, 4}}), "qr")
+jshell> ca.det(ca.DM(new double[][]{{1, 2}, {3, 4}}), "qr")
+-2
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.det(ca.DM([[1, 2], [3, 4]]), "qr")
+-2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.det(ca.DM([[1, 2], [3, 4]]), "qr")
 -2
 \enddoctest
 \endlang
@@ -1408,7 +2038,23 @@ DM(
 
 \lang{java}
 \doctest
-jshell> ca.inv_minor(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.inv_minor(ca.DM(new double[][]{{1, 2}, {3, 4}}))
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.inv_minor(ca.DM([[1, 2], [3, 4]]))
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.inv_minor(ca.DM([[1, 2], [3, 4]]))
 [[-2, 1],
  [1.5, -0.5]]
 \enddoctest
@@ -1466,14 +2112,44 @@ DM(
 
 \lang{java}
 \doctest
-jshell> ca.inv(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.inv(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 [[-2, 1],
  [1.5, -0.5]]
 jshell> ca.inv(SX.sym("A", 2, 2))
 @1=((A_0*A_3)-(A_2*A_1)),
 [[(A_3/@1), (-(A_2/@1))],
  [(-(A_1/@1)), (A_0/@1)]]
-jshell> ca.inv(new DM(Sparsity.diag(2), new DM(new double[]{2, 4})))
+jshell> ca.inv(ca.DM(Sparsity.diag(2), ca.DM(List.of(2, 4))))
+[[0.5, 00],
+ [00, 0.25]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.inv(ca.DM([[1, 2], [3, 4]]))
+[[-2, 1],
+ [1.5, -0.5]]
+> ca.inv(ca.SX.sym("A", 2, 2))
+@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+ [(-(A_1/@1)), (A_0/@1)]]
+> ca.inv(ca.DM(ca.Sparsity.diag(2), [2, 4]))
+[[0.5, 00],
+ [00, 0.25]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.inv(ca.DM([[1, 2], [3, 4]]))
+[[-2, 1],
+ [1.5, -0.5]]
+> ca.inv(SX.sym("A", 2, 2))
+@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+ [(-(A_1/@1)), (A_0/@1)]]
+> ca.inv(ca.DM(Sparsity.diag(2), new double[] { 2, 4 }))
 [[0.5, 00],
  [00, 0.25]]
 \enddoctest
@@ -1508,7 +2184,23 @@ julia> print(ca.inv(ca.DM([1 2; 3 4]), "qr"))
 
 \lang{java}
 \doctest
-jshell> ca.inv(new DM(new double[][]{{1, 2}, {3, 4}}), "qr")
+jshell> ca.inv(ca.DM(new double[][]{{1, 2}, {3, 4}}), "qr")
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.inv(ca.DM([[1, 2], [3, 4]]), "qr")
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.inv(ca.DM([[1, 2], [3, 4]]), "qr")
 [[-2, 1],
  [1.5, -0.5]]
 \enddoctest
@@ -1545,9 +2237,27 @@ SX((A_0+A_3))
 
 \lang{java}
 \doctest
-jshell> ca.trace(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.trace(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 5
 jshell> ca.trace(SX.sym("A", 2, 2))
+(A_0+A_3)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.trace(ca.DM([[1, 2], [3, 4]]))
+5
+> ca.trace(ca.SX.sym("A", 2, 2))
+(A_0+A_3)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.trace(ca.DM([[1, 2], [3, 4]]))
+5
+> ca.trace(SX.sym("A", 2, 2))
 (A_0+A_3)
 \enddoctest
 \endlang
@@ -1599,12 +2309,38 @@ SX(
 
 \lang{java}
 \doctest
-jshell> DM L = new DM(Sparsity.lower(3), new DM(new double[]{1, 2, 3, 4, 5, 6}));
+jshell> DM L = ca.DM(Sparsity.lower(3), ca.DM(List.of(1, 2, 3, 4, 5, 6)));
 jshell> ca.tril2symm(L)
 [[1, 2, 3],
  [2, 4, 5],
  [3, 5, 6]]
 jshell> ca.tril2symm(SX.sym("L", Sparsity.lower(2)))
+[[L_0, L_1],
+ [L_1, L_2]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const L = ca.DM(ca.Sparsity.lower(3), [1, 2, 3, 4, 5, 6]);
+> ca.tril2symm(L)
+[[1, 2, 3],
+ [2, 4, 5],
+ [3, 5, 6]]
+> ca.tril2symm(ca.SX.sym("L", ca.Sparsity.lower(2)))
+[[L_0, L_1],
+ [L_1, L_2]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM L = ca.DM(Sparsity.lower(3), new double[] { 1, 2, 3, 4, 5, 6 });
+> ca.tril2symm(L)
+[[1, 2, 3],
+ [2, 4, 5],
+ [3, 5, 6]]
+> ca.tril2symm(SX.sym("L", Sparsity.lower(2)))
 [[L_0, L_1],
  [L_1, L_2]]
 \enddoctest
@@ -1643,8 +2379,26 @@ DM(
 
 \lang{java}
 \doctest
-jshell> DM U = new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3}));
+jshell> DM U = ca.DM(Sparsity.upper(2), ca.DM(List.of(1, 2, 3)));
 jshell> ca.triu2symm(U)
+[[1, 2],
+ [2, 3]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const U = ca.DM(ca.Sparsity.upper(2), [1, 2, 3]);
+> ca.triu2symm(U)
+[[1, 2],
+ [2, 3]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM U = ca.DM(Sparsity.upper(2), new double[] { 1, 2, 3 });
+> ca.triu2symm(U)
 [[1, 2],
  [2, 3]]
 \enddoctest
@@ -1681,9 +2435,27 @@ SX(sqrt((sq(x_0)+sq(x_1))))
 
 \lang{java}
 \doctest
-jshell> ca.norm_fro(new DM(new double[][]{{1, -2}, {3, 4}}))
+jshell> ca.norm_fro(ca.DM(new double[][]{{1, -2}, {3, 4}}))
 5.47723
 jshell> ca.norm_fro(SX.sym("x", 2))
+sqrt((sq(x_0)+sq(x_1)))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.norm_fro(ca.DM([[1, -2], [3, 4]]))
+5.47723
+> ca.norm_fro(ca.SX.sym("x", 2))
+sqrt((sq(x_0)+sq(x_1)))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.norm_fro(ca.DM([[1, -2], [3, 4]]))
+5.47723
+> ca.norm_fro(SX.sym("x", 2))
 sqrt((sq(x_0)+sq(x_1)))
 \enddoctest
 \endlang
@@ -1726,15 +2498,37 @@ error
 
 \lang{java}
 \doctest
-jshell> ca.norm_2(new DM(new double[]{3, 4}))
+jshell> ca.norm_2(ca.DM(List.of(3, 4)))
 5
 jshell> ca.norm_2(MX.sym("x", 2))
 ||x||_F
 jshell> try {
-   ...>   ca.norm_2(new DM(new double[][]{{1, 2}, {3, 4}}));
+   ...>   ca.norm_2(ca.DM(new double[][]{{1, 2}, {3, 4}}));
    ...> } catch (RuntimeException e) {
    ...>   System.out.println("error");
    ...> }
+error
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.norm_2(ca.DM([3, 4]))
+5
+> ca.norm_2(ca.MX.sym("x", 2))
+||x||_F
+> try { ca.norm_2(ca.DM([[1, 2], [3, 4]])); } catch (e) { console.log("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.norm_2(ca.DM([3, 4]))
+5
+> ca.norm_2(MX.sym("x", 2))
+||x||_F
+> try { ca.norm_2(ca.DM([[1, 2], [3, 4]])); } catch (Exception) { Console.WriteLine("error"); }
 error
 \enddoctest
 \endlang
@@ -1770,9 +2564,27 @@ SX((fabs(x_0)+fabs(x_1)))
 
 \lang{java}
 \doctest
-jshell> ca.norm_1(new DM(new double[][]{{1, -2}, {3, 4}}))
+jshell> ca.norm_1(ca.DM(new double[][]{{1, -2}, {3, 4}}))
 10
 jshell> ca.norm_1(SX.sym("x", 2))
+(fabs(x_0)+fabs(x_1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.norm_1(ca.DM([[1, -2], [3, 4]]))
+10
+> ca.norm_1(ca.SX.sym("x", 2))
+(fabs(x_0)+fabs(x_1))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.norm_1(ca.DM([[1, -2], [3, 4]]))
+10
+> ca.norm_1(SX.sym("x", 2))
 (fabs(x_0)+fabs(x_1))
 \enddoctest
 \endlang
@@ -1811,10 +2623,34 @@ SX(fmax(fmax(0,fabs(x_0)),fabs(x_1)))
 
 \lang{java}
 \doctest
-jshell> ca.norm_inf(new DM(new double[][]{{1, -2}, {3, 4}}))
+jshell> ca.norm_inf(ca.DM(new double[][]{{1, -2}, {3, 4}}))
 4
 jshell> ca.norm_inf(SX.sym("x", 2))
 fmax(fmax(0,fabs(x_0)),fabs(x_1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.norm_inf(ca.DM([[1, -2], [3, 4]]))
+4
+> ca.norm_inf(ca.SX.sym("x", 2))
+fmax(fmax(0,fabs(x_0)),fabs(x_1))
+> const residual = ca.DM([NaN, 0]);
+> residual.is_regular() && Number(ca.norm_inf(residual)) <= 1e-6
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.norm_inf(ca.DM([[1, -2], [3, 4]]))
+4
+> ca.norm_inf(SX.sym("x", 2))
+fmax(fmax(0,fabs(x_0)),fabs(x_1))
+> DM residual = ca.DM([double.NaN, 0]);
+> residual.is_regular() && (double)ca.norm_inf(residual) <= 1e-6
+false
 \enddoctest
 \endlang
 //! [L_1c7]
@@ -1867,15 +2703,45 @@ julia> ca.dim(diff(ca.DM(3)))
 
 \lang{java}
 \doctest
-jshell> ca.diff(new DM(new double[]{1, 4, 9, 16}))
+jshell> ca.diff(ca.DM(List.of(1, 4, 9, 16)))
 [3, 5, 7]
-jshell> ca.diff(new DM(new double[]{1, 4, 9, 16}), 2)
+jshell> ca.diff(ca.DM(List.of(1, 4, 9, 16)), 2)
 [2, 2]
-jshell> ca.diff(new DM(new double[][]{{1, 2}, {4, 8}, {9, 10}}), 1, 1)
+jshell> ca.diff(ca.DM(new double[][]{{1, 2}, {4, 8}, {9, 10}}), 1, 1)
 [1, 4, 1]
 jshell> ca.diff(SX.sym("x", 3))
 [(x_1-x_0), (x_2-x_1)]
-jshell> ca.diff(new DM(3)).dim()
+jshell> ca.diff(ca.DM(3)).dim()
+"0x0"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.diff(ca.DM([1, 4, 9, 16]))
+[3, 5, 7]
+> ca.diff(ca.DM([1, 4, 9, 16]), 2)
+[2, 2]
+> ca.diff(ca.DM([[1, 2], [4, 8], [9, 10]]), 1, 1)
+[1, 4, 1]
+> ca.diff(ca.SX.sym("x", 3))
+[(x_1-x_0), (x_2-x_1)]
+> ca.diff(ca.DM(3)).dim()
+'0x0'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.diff(ca.DM([1, 4, 9, 16]))
+[3, 5, 7]
+> ca.diff(ca.DM([1, 4, 9, 16]), 2)
+[2, 2]
+> ca.diff(ca.DM([[1, 2], [4, 8], [9, 10]]), 1, 1)
+[1, 4, 1]
+> ca.diff(SX.sym("x", 3))
+[(x_1-x_0), (x_2-x_1)]
+> ca.diff(ca.DM(3)).dim()
 "0x0"
 \enddoctest
 \endlang
@@ -1933,15 +2799,45 @@ SX(@1=(x_1+x_0), [x_0, @1, (x_2+@1)])
 
 \lang{java}
 \doctest
-jshell> ca.cumsum(new DM(new double[]{1, 2, 3}))
+jshell> ca.cumsum(ca.DM(List.of(1, 2, 3)))
 [1, 3, 6]
-jshell> ca.cumsum(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.cumsum(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 [[1, 2],
  [4, 6]]
-jshell> ca.cumsum(new DM(new double[][]{{1, 2}, {3, 4}}), 1)
+jshell> ca.cumsum(ca.DM(new double[][]{{1, 2}, {3, 4}}), 1)
 [[1, 3],
  [3, 7]]
 jshell> ca.cumsum(SX.sym("x", 3))
+@1=(x_1+x_0), [x_0, @1, (x_2+@1)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.cumsum(ca.DM([1, 2, 3]))
+[1, 3, 6]
+> ca.cumsum(ca.DM([[1, 2], [3, 4]]))
+[[1, 2],
+ [4, 6]]
+> ca.cumsum(ca.DM([[1, 2], [3, 4]]), 1)
+[[1, 3],
+ [3, 7]]
+> ca.cumsum(ca.SX.sym("x", 3))
+@1=(x_1+x_0), [x_0, @1, (x_2+@1)]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.cumsum(ca.DM([1, 2, 3]))
+[1, 3, 6]
+> ca.cumsum(ca.DM([[1, 2], [3, 4]]))
+[[1, 2],
+ [4, 6]]
+> ca.cumsum(ca.DM([[1, 2], [3, 4]]), 1)
+[[1, 3],
+ [3, 7]]
+> ca.cumsum(SX.sym("x", 3))
 @1=(x_1+x_0), [x_0, @1, (x_2+@1)]
 \enddoctest
 \endlang
@@ -1989,13 +2885,39 @@ SX(((x_0*y_0)+(x_1*y_1)))
 
 \lang{java}
 \doctest
-jshell> ca.dot(new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
+jshell> ca.dot(ca.DM(List.of(1, 2)), ca.DM(List.of(3, 4)))
 11
-jshell> ca.dot(new DM(new double[][]{{1, 2}, {3, 4}}), new DM(new double[][]{{1, 1}, {1, 1}}))
+jshell> ca.dot(ca.DM(new double[][]{{1, 2}, {3, 4}}), ca.DM(new double[][]{{1, 1}, {1, 1}}))
 10
-jshell> ca.dot(new DM(Sparsity.diag(2), new DM(new double[]{1, 2})), new DM(new double[][]{{1, 1}, {1, 1}}))
+jshell> ca.dot(ca.DM(Sparsity.diag(2), ca.DM(List.of(1, 2))), ca.DM(new double[][]{{1, 1}, {1, 1}}))
 3
 jshell> ca.dot(SX.sym("x", 2), SX.sym("y", 2))
+((x_0*y_0)+(x_1*y_1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.dot(ca.DM([1, 2]), ca.DM([3, 4]))
+11
+> ca.dot(ca.DM([[1, 2], [3, 4]]), ca.DM([[1, 1], [1, 1]]))
+10
+> ca.dot(ca.DM(ca.Sparsity.diag(2), [1, 2]), ca.DM([[1, 1], [1, 1]]))
+3
+> ca.dot(ca.SX.sym("x", 2), ca.SX.sym("y", 2))
+((x_0*y_0)+(x_1*y_1))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.dot(ca.DM([1, 2]), ca.DM([3, 4]))
+11
+> ca.dot(ca.DM([[1, 2], [3, 4]]), ca.DM([[1, 1], [1, 1]]))
+10
+> ca.dot(ca.DM(Sparsity.diag(2), new double[] { 1, 2 }), ca.DM([[1, 1], [1, 1]]))
+3
+> ca.dot(SX.sym("x", 2), SX.sym("y", 2))
 ((x_0*y_0)+(x_1*y_1))
 \enddoctest
 \endlang
@@ -2032,10 +2954,28 @@ julia> ca.dim(Z), ca.norm_1(A * Z)
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
+jshell> DM A = ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
 jshell> DM Z = ca.nullspace(A);
 jshell> List.of(Z.dim(), ca.norm_1(ca.mtimes(A, Z)))
 [3x1, 0]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> const Z = ca.nullspace(A);
+> [Z.dim(), ca.norm_1(ca.mtimes(A, Z))]
+[ '3x1', 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2, 3], [4, 5, 6]]);
+> DM Z = ca.nullspace(A);
+> (Z.dim(), ca.norm_1(ca.mtimes(A, Z)))
+("3x1", 0)
 \enddoctest
 \endlang
 //! [L_1cb]
@@ -2076,11 +3016,33 @@ SX(((((p_0*x)+p_1)*x)+p_2))
 
 \lang{java}
 \doctest
-jshell> ca.polyval(new DM(new double[]{1, 2, 3}), 2)
+jshell> ca.polyval(ca.DM(List.of(1, 2, 3)), 2)
 11
-jshell> ca.polyval(new DM(new double[]{1, 0, -1}), new DM(new double[]{0, 1, 2}))
+jshell> ca.polyval(ca.DM(List.of(1, 0, -1)), ca.DM(List.of(0, 1, 2)))
 [-1, 0, 3]
 jshell> ca.polyval(SX.sym("p", 3), SX.sym("x"))
+((((p_0*x)+p_1)*x)+p_2)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.polyval(ca.DM([1, 2, 3]), 2)
+11
+> ca.polyval(ca.DM([1, 0, -1]), ca.DM([0, 1, 2]))
+[-1, 0, 3]
+> ca.polyval(ca.SX.sym("p", 3), ca.SX.sym("x"))
+((((p_0*x)+p_1)*x)+p_2)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.polyval(ca.DM([1, 2, 3]), 2)
+11
+> ca.polyval(ca.DM([1, 0, -1]), ca.DM([0, 1, 2]))
+[-1, 0, 3]
+> ca.polyval(SX.sym("p", 3), SX.sym("x"))
 ((((p_0*x)+p_1)*x)+p_2)
 \enddoctest
 \endlang
@@ -2133,14 +3095,42 @@ DM([1, 1])
 
 \lang{java}
 \doctest
-jshell> ca.diag(new DM(new double[]{1, 2}))
+jshell> ca.diag(ca.DM(List.of(1, 2)))
 [[1, 00],
  [00, 2]]
-jshell> ca.diag(new DM(new double[][]{{1, 2}, {3, 4}}))
+jshell> ca.diag(ca.DM(new double[][]{{1, 2}, {3, 4}}))
 [1, 4]
-jshell> ca.diag(new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3})))
+jshell> ca.diag(ca.DM(Sparsity.upper(2), ca.DM(List.of(1, 2, 3))))
 [1, 3]
 jshell> ca.diag(DM.ones(2, 3))
+[1, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.diag(ca.DM([1, 2]))
+[[1, 00],
+ [00, 2]]
+> ca.diag(ca.DM([[1, 2], [3, 4]]))
+[1, 4]
+> ca.diag(ca.DM(ca.Sparsity.upper(2), [1, 2, 3]))
+[1, 3]
+> ca.diag(ca.DM.ones(2, 3))
+[1, 1]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.diag(ca.DM([1, 2]))
+[[1, 00],
+ [00, 2]]
+> ca.diag(ca.DM([[1, 2], [3, 4]]))
+[1, 4]
+> ca.diag(ca.DM(Sparsity.upper(2), new double[] { 1, 2, 3 }))
+[1, 3]
+> ca.diag(DM.ones(2, 3))
 [1, 1]
 \enddoctest
 \endlang
@@ -2188,8 +3178,8 @@ error
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3}));
-jshell> DM B = new DM(Sparsity.triplet(2, 2, new long[]{1}, new long[]{0}), new DM(new double[]{4}));
+jshell> DM A = ca.DM(Sparsity.upper(2), ca.DM(List.of(1, 2, 3)));
+jshell> DM B = ca.DM(Sparsity.triplet(2, 2, new long[]{1}, new long[]{0}), ca.DM(List.of(4)));
 jshell> ca.unite(A, B)
 [[1, 2],
  [4, 3]]
@@ -2198,6 +3188,30 @@ jshell> try {
    ...> } catch (RuntimeException e) {
    ...>   System.out.println("error");
    ...> }
+error
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM(ca.Sparsity.upper(2), [1, 2, 3]);
+> const B = ca.DM(ca.Sparsity.triplet(2, 2, [1], [0]), [4]);
+> ca.unite(A, B)
+[[1, 2],
+ [4, 3]]
+> try { ca.unite(ca.DM.eye(2), ca.DM.eye(2)); } catch (e) { console.log("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM(Sparsity.upper(2), new double[] { 1, 2, 3 });
+> DM B = ca.DM(Sparsity.triplet(2, 2, new long[] { 1 }, new long[] { 0 }), new double[] { 4 });
+> ca.unite(A, B)
+[[1, 2],
+ [4, 3]]
+> try { ca.unite(DM.eye(2), DM.eye(2)); } catch (Exception) { Console.WriteLine("error"); }
 error
 \enddoctest
 \endlang
@@ -2261,6 +3275,34 @@ jshell> ca.densify(MX.sym("x", Sparsity.diag(2)))
 dense(x)
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.densify(ca.DM.eye(2))
+[[1, 0],
+ [0, 1]]
+> ca.densify(ca.SX.sym("x", ca.Sparsity.diag(2)))
+@1=0,
+[[x_0, @1],
+ [@1, x_1]]
+> ca.densify(ca.MX.sym("x", ca.Sparsity.diag(2)))
+dense(x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.densify(DM.eye(2))
+[[1, 0],
+ [0, 1]]
+> ca.densify(SX.sym("x", Sparsity.diag(2)))
+@1=0,
+[[x_0, @1],
+ [@1, x_1]]
+> ca.densify(MX.sym("x", Sparsity.diag(2)))
+dense(x)
+\enddoctest
+\endlang
 //! [L_1cf]
 
 //! [L_1ch]
@@ -2314,13 +3356,41 @@ DM(
 
 \lang{java}
 \doctest
-jshell> ca.project(new DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.diag(2))
+jshell> ca.project(ca.DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.diag(2))
 [[1, 00],
  [00, 4]]
 jshell> ca.project(DM.eye(2), Sparsity.dense(2, 2))
 [[1, 0],
  [0, 1]]
-jshell> ca.project(new DM(Sparsity.diag(2), new DM(new double[]{1, 2})), Sparsity.upper(2), true)
+jshell> ca.project(ca.DM(Sparsity.diag(2), ca.DM(List.of(1, 2))), Sparsity.upper(2), true)
+[[1, 00],
+ [00, 2]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.project(ca.DM([[1, 2], [3, 4]]), ca.Sparsity.diag(2))
+[[1, 00],
+ [00, 4]]
+> ca.project(ca.DM.eye(2), ca.Sparsity.dense(2, 2))
+[[1, 0],
+ [0, 1]]
+> ca.project(ca.DM(ca.Sparsity.diag(2), [1, 2]), ca.Sparsity.upper(2), true)
+[[1, 00],
+ [00, 2]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.project(ca.DM([[1, 2], [3, 4]]), Sparsity.diag(2))
+[[1, 00],
+ [00, 4]]
+> ca.project(DM.eye(2), Sparsity.dense(2, 2))
+[[1, 0],
+ [0, 1]]
+> ca.project(ca.DM(Sparsity.diag(2), new double[] { 1, 2 }), Sparsity.upper(2), true)
 [[1, 00],
  [00, 2]]
 \enddoctest
@@ -2386,20 +3456,56 @@ MX(switch((0<X), X){0})
 
 \lang{java}
 \doctest
-jshell> ca.if_else(new DM(1), new DM(10), new DM(20))
+jshell> ca.if_else(ca.DM(1), ca.DM(10), ca.DM(20))
 10
-jshell> ca.if_else(new DM(0), new DM(10), new DM(20))
+jshell> ca.if_else(ca.DM(0), ca.DM(10), ca.DM(20))
 20
-jshell> ca.if_else(new DM(new double[]{1, 0}), new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
+jshell> ca.if_else(ca.DM(List.of(1, 0)), ca.DM(List.of(1, 2)), ca.DM(List.of(3, 4)))
 [1, 4]
 jshell> SX x = SX.sym("x");
 jshell> ca.if_else(ca.gt(x, 0), x, x.unaryMinus())
 @1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
-jshell> Function f = new Function("f", List.of(x), List.of(ca.if_else(ca.ge(x, 0), ca.sqrt(x), 0)));
+jshell> Function f = ca.Function("f", List.of(x), List.of(ca.if_else(ca.ge(x, 0), ca.sqrt(x), 0)));
 jshell> f.invoke(-1)
 0
 jshell> MX X = MX.sym("X");
 jshell> ca.if_else(ca.gt(X, 0), X, X.unaryMinus(), true)
+switch((0<X), X){0}
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.if_else(ca.DM(1), ca.DM(10), ca.DM(20)), ca.if_else(ca.DM(0), ca.DM(10), ca.DM(20))]
+[ 10, 20 ]
+> ca.if_else(ca.DM([1, 0]), ca.DM([1, 2]), ca.DM([3, 4]))
+[1, 4]
+> const x = ca.SX.sym("x");
+> ca.if_else(ca.gt(x, 0), x, ca.minus(0, x))
+@1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
+> const f = ca.Function("f", [x], [ca.if_else(ca.ge(x, 0), ca.sqrt(x), 0)]);
+> f(-1)
+0
+> const X = ca.MX.sym("X");
+> ca.if_else(ca.gt(X, 0), X, ca.minus(0, X), true)
+switch((0<X), X){0}
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.if_else(ca.DM(1), ca.DM(10), ca.DM(20)), ca.if_else(ca.DM(0), ca.DM(10), ca.DM(20)))
+(10, 20)
+> ca.if_else(ca.DM([1, 0]), ca.DM([1, 2]), ca.DM([3, 4]))
+[1, 4]
+> SX x = SX.sym("x");
+> ca.if_else(x > 0, x, -x)
+@1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
+> var f = ca.Function("f", new[] { x }, new[] { ca.if_else(x >= 0, ca.sqrt(x), 0) });
+> f.eval<DM>(-1.0)
+0
+> MX X = MX.sym("X");
+> ca.if_else(X > 0, X, -X, true)
 switch((0<X), X){0}
 \enddoctest
 \endlang
@@ -2453,15 +3559,45 @@ MX(switch(X, Y){0})
 
 \lang{java}
 \doctest
-jshell> ca.conditional(new DM(1), List.of(new DM(10), new DM(20)), new DM(-1))
+jshell> ca.conditional(ca.DM(1), List.of(ca.DM(10), ca.DM(20)), ca.DM(-1))
 20
-jshell> ca.conditional(new DM(5), List.of(new DM(10), new DM(20)), new DM(-1))
+jshell> ca.conditional(ca.DM(5), List.of(ca.DM(10), ca.DM(20)), ca.DM(-1))
 -1
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
 jshell> ca.conditional(x, List.of(y, z), 0)
 @1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
 jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
 jshell> ca.conditional(X, List.of(Y, ca.times(2, Y)), 0, true)
+switch(X, Y){0}
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.conditional(ca.DM(1), [ca.DM(10), ca.DM(20)], ca.DM(-1))
+20
+> ca.conditional(ca.DM(5), [ca.DM(10), ca.DM(20)], ca.DM(-1))
+-1
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), z = ca.SX.sym("z");
+> ca.conditional(x, [y, z], 0)
+@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> ca.conditional(X, [Y, ca.times(2, Y)], 0, true)
+switch(X, Y){0}
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.conditional(ca.DM(1), new[] { ca.DM(10), ca.DM(20) }, ca.DM(-1))
+20
+> ca.conditional(ca.DM(5), new[] { ca.DM(10), ca.DM(20) }, ca.DM(-1))
+-1
+> SX x = SX.sym("x"), y = SX.sym("y"), z = SX.sym("z");
+> ca.conditional(x, new[] { y, z }, 0)
+@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> ca.conditional(X, new[] { Y, 2*Y }, 0, true)
 switch(X, Y){0}
 \enddoctest
 \endlang
@@ -2518,12 +3654,42 @@ true
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
 jshell> List.of(ca.depends_on(x.times(y), x), ca.depends_on(x.times(y), SX.sym("z")))
 [true, false]
-jshell> List.of(ca.depends_on(ca.times(0, x), x), ca.depends_on(x.minus(x), x), ca.depends_on(new SX(3), x))
+jshell> List.of(ca.depends_on(ca.times(0, x), x), ca.depends_on(x.minus(x), x), ca.depends_on(ca.SX(3), x))
 [false, false, false]
-jshell> ca.depends_on(ca.vertcat(List.of(x, new SX(3))), ca.vertcat(List.of(x, y)))
+jshell> ca.depends_on(ca.vcat(List.of(x, ca.SX(3))), ca.vcat(List.of(x, y)))
 true
 jshell> MX v = MX.sym("v", 2);
 jshell> ca.depends_on(v.get(0), v)
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> [ca.depends_on(ca.times(x, y), x), ca.depends_on(ca.times(x, y), ca.SX.sym("z"))]
+[ true, false ]
+> [ca.depends_on(ca.times(0, x), x), ca.depends_on(ca.minus(x, x), x), ca.depends_on(ca.SX(3), x)]
+[ false, false, false ]
+> ca.depends_on(ca.vcat([x, 3]), ca.vcat([x, y]))
+true
+> const v = ca.MX.sym("v", 2);
+> ca.depends_on(v[0], v)
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> (ca.depends_on(x*y, x), ca.depends_on(x*y, SX.sym("z")))
+(true, false)
+> (ca.depends_on(0*x, x), ca.depends_on(x - x, x), ca.depends_on(ca.SX(3), x))
+(false, false, false)
+> ca.depends_on(ca.vertcat(x, 3), ca.vertcat(x, y))
+true
+> MX v = MX.sym("v", 2);
+> ca.depends_on(v[0], v)
 true
 \enddoctest
 \endlang
@@ -2586,10 +3752,42 @@ jshell> ca.substitute(x.times(y).plus(x), x, 2)
 jshell> ca.substitute(x.times(y).plus(x), x, z.power(2))
 @1=sq(z), ((@1*y)+@1)
 jshell> SX p = SX.sym("p", 2);
-jshell> ca.substitute(ca.sumsqr(p), p, new DM(new double[]{1, 2}))
+jshell> ca.substitute(ca.sumsqr(p), p, ca.DM(List.of(1, 2)))
 5
 jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
 jshell> ca.substitute(X.times(Y).plus(X), X, Y)
+(sq(Y)+Y)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), z = ca.SX.sym("z");
+> ca.substitute(ca.plus(ca.times(x, y), x), x, 2)
+((2.*y)+2)
+> ca.substitute(ca.plus(ca.times(x, y), x), x, ca.power(z, 2))
+@1=sq(z), ((@1*y)+@1)
+> const p = ca.SX.sym("p", 2);
+> ca.substitute(ca.sumsqr(p), p, [1, 2])
+5
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> ca.substitute(ca.plus(ca.times(X, Y), X), X, Y)
+(sq(Y)+Y)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y"), z = SX.sym("z");
+> ca.substitute(x*y + x, x, 2)
+((2.*y)+2)
+> ca.substitute(x*y + x, x, ca.power(z, 2))
+@1=sq(z), ((@1*y)+@1)
+> SX p = SX.sym("p", 2);
+> ca.substitute(ca.sumsqr(p), p, ca.DM([1, 2]))
+5
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> ca.substitute(X*Y + X, X, Y)
 (sq(Y)+Y)
 \enddoctest
 \endlang
@@ -2635,9 +3833,29 @@ julia> ca.substitute([x + y], [x, y], [y, x])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> ca.substitute(List.of(x.times(y), x.plus(y)), List.of(x, y), List.of(new SX(1), new SX(2)))
+jshell> ca.substitute(List.of(x.times(y), x.plus(y)), List.of(x, y), List.of(ca.SX(1), ca.SX(2)))
 [2, 3]
 jshell> ca.substitute(List.of(x.plus(y)), List.of(x, y), List.of(y, x))
+[(x+y)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.substitute([ca.times(x, y), ca.plus(x, y)], [x, y], [1, 2])
+[ 2, 3 ]
+> ca.substitute([ca.plus(x, y)], [x, y], [y, x])
+[ (x+y) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.substitute(new[] { x*y, x + y }, new[] { x, y }, new SX[] { 1, 2 })
+[2, 3]
+> ca.substitute(new[] { x + y }, new[] { x, y }, new[] { y, x })
 [(x+y)]
 \enddoctest
 \endlang
@@ -2686,11 +3904,33 @@ julia> ca.substitute_inplace([X, Y], [Y + 1, ca.MX(3)], [X*Y])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> ca.substitute_inplace(List.of(x, y), List.of(y.plus(1), new SX(3)), List.of(x.times(y)))
+jshell> ca.substitute_inplace(List.of(x, y), List.of(y.plus(1), ca.SX(3)), List.of(x.times(y)))
 [[4, 3], [12]]
 jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-jshell> ca.substitute_inplace(List.of(X, Y), List.of(Y.plus(1), new MX(3)), List.of(X.times(Y)))
+jshell> ca.substitute_inplace(List.of(X, Y), List.of(Y.plus(1), ca.MX(3)), List.of(X.times(Y)))
 [[1, 3], [00]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.substitute_inplace([x, y], [ca.plus(y, 1), 3], [ca.times(x, y)])
+[ [ 4, 3 ], [ 12 ] ]
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> ca.substitute_inplace([X, Y], [ca.plus(Y, 1), 3], [ca.times(X, Y)])
+[ [ 1, 3 ], [ 00 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.substitute_inplace(new[] { x, y }, new[] { y + 1, 3 }, new[] { x*y })
+([4, 3], [12])
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> ca.substitute_inplace(new[] { X, Y }, new[] { Y + 1, 3 }, new[] { X*Y })
+([1, 3], [00])
 \enddoctest
 \endlang
 //! [L_1cn]
@@ -2739,6 +3979,28 @@ jshell> List.of(ca.n_nodes(e), ca.n_nodes(ca.cse(e)))
 [7, 6]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const e = ca.times(ca.sin(ca.plus(x, y)), ca.cos(ca.plus(x, y)));
+> ca.cse(e)
+@1=(x+y), (sin(@1)*cos(@1))
+> [ca.n_nodes(e), ca.n_nodes(ca.cse(e))]
+[ 7, 6 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> SX e = ca.sin(x + y)*ca.cos(x + y);
+> ca.cse(e)
+@1=(x+y), (sin(@1)*cos(@1))
+> (ca.n_nodes(e), ca.n_nodes(ca.cse(e)))
+(7, 6)
+\enddoctest
+\endlang
 //! [L_1co]
 
 //! [L_1cp]
@@ -2776,9 +4038,29 @@ MX(@1=(X+Y), vertcat(sin(@1), cos(@1)))
 \lang{java}
 \doctest
 jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-jshell> ca.vertcat(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y))))
+jshell> ca.vcat(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y))))
 vertcat(sin((X+Y)), cos((X+Y)))
-jshell> ca.vertcat(ca.cse(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y)))))
+jshell> ca.vcat(ca.cse(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y)))))
+@1=(X+Y), vertcat(sin(@1), cos(@1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> ca.vcat([ca.sin(ca.plus(X, Y)), ca.cos(ca.plus(X, Y))])
+vertcat(sin((X+Y)), cos((X+Y)))
+> ca.vcat(ca.cse([ca.sin(ca.plus(X, Y)), ca.cos(ca.plus(X, Y))]))
+@1=(X+Y), vertcat(sin(@1), cos(@1))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> ca.vertcat(ca.sin(X + Y), ca.cos(X + Y))
+vertcat(sin((X+Y)), cos((X+Y)))
+> ca.vcat(ca.cse(new[] { ca.sin(X + Y), ca.cos(X + Y) }))
 @1=(X+Y), vertcat(sin(@1), cos(@1))
 \enddoctest
 \endlang
@@ -2841,8 +4123,8 @@ DM([0.5, 1])
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-jshell> ca.solve(A, new DM(new double[]{1, 2}))
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.solve(A, ca.DM(List.of(1, 2)))
 [0, 0.5]
 jshell> ca.solve(A, DM.eye(2))
 [[-2, 1],
@@ -2851,7 +4133,41 @@ jshell> ca.solve(SX.sym("A", 2, 2), SX.sym("b", 2))
 @1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
 jshell> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2))
 (A\b)
-jshell> ca.solve(new DM(2), new DM(new double[]{1, 2}))
+jshell> ca.solve(ca.DM(2), ca.DM(List.of(1, 2)))
+[0.5, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.solve(A, ca.DM([1, 2]))
+[0, 0.5]
+> ca.solve(A, ca.DM.eye(2))
+[[-2, 1],
+ [1.5, -0.5]]
+> ca.solve(ca.SX.sym("A", 2, 2), ca.SX.sym("b", 2))
+@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
+> ca.solve(ca.MX.sym("A", 2, 2), ca.MX.sym("b", 2))
+(A\b)
+> ca.solve(ca.DM(2), ca.DM([1, 2]))
+[0.5, 1]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.solve(A, ca.DM([1, 2]))
+[0, 0.5]
+> ca.solve(A, DM.eye(2))
+[[-2, 1],
+ [1.5, -0.5]]
+> ca.solve(SX.sym("A", 2, 2), SX.sym("b", 2))
+@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
+> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2))
+(A\b)
+> ca.solve(ca.DM(2), ca.DM([1, 2]))
 [0.5, 1]
 \enddoctest
 \endlang
@@ -2890,10 +4206,30 @@ MX((A\b))
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-jshell> ca.solve(A, new DM(new double[]{1, 2}), "qr")
+jshell> DM A = ca.DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.solve(A, ca.DM(List.of(1, 2)), "qr")
 [0, 0.5]
 jshell> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2), "qr")
+(A\b)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 2], [3, 4]]);
+> ca.solve(A, ca.DM([1, 2]), "qr")
+[0, 0.5]
+> ca.solve(ca.MX.sym("A", 2, 2), ca.MX.sym("b", 2), "qr")
+(A\b)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 2], [3, 4]]);
+> ca.solve(A, ca.DM([1, 2]), "qr")
+[0, 0.5]
+> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2), "qr")
 (A\b)
 \enddoctest
 \endlang
@@ -2951,7 +4287,7 @@ SX(@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)])
 
 \lang{java}
 \doctest
-jshell> DM A = new DM(new double[][]{{1, 0, 0}, {0, 2, 0}});
+jshell> DM A = ca.DM(new double[][]{{1, 0, 0}, {0, 2, 0}});
 jshell> ca.pinv(A)
 [[1, 0],
  [0, 0.5],
@@ -2960,6 +4296,36 @@ jshell> ca.mtimes(A, ca.pinv(A))
 [[1, 0],
  [0, 1]]
 jshell> ca.pinv(SX.sym("A", 1, 2))
+@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.DM([[1, 0, 0], [0, 2, 0]]);
+> ca.pinv(A)
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+> ca.mtimes(A, ca.pinv(A))
+[[1, 0],
+ [0, 1]]
+> ca.pinv(ca.SX.sym("A", 1, 2))
+@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM A = ca.DM([[1, 0, 0], [0, 2, 0]]);
+> ca.pinv(A)
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+> ca.mtimes(A, ca.pinv(A))
+[[1, 0],
+ [0, 1]]
+> ca.pinv(SX.sym("A", 1, 2))
 @1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
 \enddoctest
 \endlang
@@ -2996,7 +4362,25 @@ julia> print(ca.pinv(ca.DM([1 0 0; 0 2 0]), "qr"))
 
 \lang{java}
 \doctest
-jshell> ca.pinv(new DM(new double[][]{{1, 0, 0}, {0, 2, 0}}), "qr")
+jshell> ca.pinv(ca.DM(new double[][]{{1, 0, 0}, {0, 2, 0}}), "qr")
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.pinv(ca.DM([[1, 0, 0], [0, 2, 0]]), "qr")
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.pinv(ca.DM([[1, 0, 0], [0, 2, 0]]), "qr")
 [[1, 0],
  [0, 0.5],
  [0, 0]]
@@ -3060,7 +4444,7 @@ julia> ca.dim(ca.jacobian(ca.SX(0, 1), [x; y]))
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> SX J = ca.jacobian(ca.vertcat(List.of(x.times(y), x.power(2))), ca.vertcat(List.of(x, y)));
+jshell> SX J = ca.jacobian(ca.vcat(List.of(x.times(y), x.power(2))), ca.vcat(List.of(x, y)));
 jshell> J
 [[y, x],
  [(2.*x), 00]]
@@ -3069,7 +4453,41 @@ jshell> J.dim(true)
 jshell> SX A = SX.sym("A", 2, 2);
 jshell> ca.jacobian(ca.times(2, A), A).dim()
 "4x4"
-jshell> ca.jacobian(new SX(0, 1), ca.vertcat(List.of(x, y))).dim()
+jshell> ca.jacobian(ca.SX(0, 1), ca.vcat(List.of(x, y))).dim()
+"0x2"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const J = ca.jacobian(ca.vcat([ca.times(x, y), ca.power(x, 2)]), ca.vcat([x, y]));
+> J
+[[y, x],
+ [(2.*x), 00]]
+> J.dim(true)
+'2x2,3nz'
+> const A = ca.SX.sym("A", 2, 2);
+> ca.jacobian(ca.times(2, A), A).dim()
+'4x4'
+> ca.jacobian(ca.SX(0, 1), ca.vcat([x, y])).dim()
+'0x2'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> SX J = ca.jacobian(ca.vertcat(x*y, ca.power(x, 2)), ca.vertcat(x, y));
+> J
+[[y, x],
+ [(2.*x), 00]]
+> J.dim(true)
+"2x2,3nz"
+> SX A = SX.sym("A", 2, 2);
+> ca.jacobian(2*A, A).dim()
+"4x4"
+> ca.jacobian(ca.SX(0, 1), ca.vertcat(x, y)).dim()
 "0x2"
 \enddoctest
 \endlang
@@ -3123,12 +4541,40 @@ SX(
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> ca.gradient(x.times(y).plus(x.power(2)), ca.vertcat(List.of(x, y)))
+jshell> ca.gradient(x.times(y).plus(x.power(2)), ca.vcat(List.of(x, y)))
 [((2.*x)+y), x]
-jshell> ca.gradient(x.power(2), ca.vertcat(List.of(x, y)))
+jshell> ca.gradient(x.power(2), ca.vcat(List.of(x, y)))
 [(2.*x), 0]
 jshell> SX A = SX.sym("A", 2, 2);
 jshell> ca.gradient(ca.sumsqr(A), A)
+[[(2.*A_0), (2.*A_2)],
+ [(2.*A_1), (2.*A_3)]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.gradient(ca.plus(ca.times(x, y), ca.power(x, 2)), ca.vcat([x, y]))
+[((2.*x)+y), x]
+> ca.gradient(ca.power(x, 2), ca.vcat([x, y]))
+[(2.*x), 0]
+> const A = ca.SX.sym("A", 2, 2);
+> ca.gradient(ca.sumsqr(A), A)
+[[(2.*A_0), (2.*A_2)],
+ [(2.*A_1), (2.*A_3)]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.gradient(x*y + ca.power(x, 2), ca.vertcat(x, y))
+[((2.*x)+y), x]
+> ca.gradient(ca.power(x, 2), ca.vertcat(x, y))
+[(2.*x), 0]
+> SX A = SX.sym("A", 2, 2);
+> ca.gradient(ca.sumsqr(A), A)
 [[(2.*A_0), (2.*A_2)],
  [(2.*A_1), (2.*A_3)]]
 \enddoctest
@@ -3163,7 +4609,23 @@ SX([(2.*x), 3])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x");
-jshell> ca.tangent(ca.vertcat(List.of(x.power(2), ca.times(3, x))), x)
+jshell> ca.tangent(ca.vcat(List.of(x.power(2), ca.times(3, x))), x)
+[(2.*x), 3]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x");
+> ca.tangent(ca.vcat([ca.power(x, 2), ca.times(3, x)]), x)
+[(2.*x), 3]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x");
+> ca.tangent(ca.vertcat(ca.power(x, 2), 3*x), x)
 [(2.*x), 3]
 \enddoctest
 \endlang
@@ -3223,15 +4685,47 @@ SX([((y*v_0)+(x*v_1)), ((2.*x)*v_0)])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> SX ex = ca.vertcat(List.of(x.times(y), x.power(2))); SX arg = ca.vertcat(List.of(x, y));
-jshell> ca.jtimes(ex, arg, new DM(new double[]{1, 0}))
+jshell> SX ex = ca.vcat(List.of(x.times(y), x.power(2))); SX arg = ca.vcat(List.of(x, y));
+jshell> ca.jtimes(ex, arg, ca.DM(List.of(1, 0)))
 [y, (2.*x)]
-jshell> ca.jtimes(ex, arg, new DM(new double[]{1, 0}), true)
+jshell> ca.jtimes(ex, arg, ca.DM(List.of(1, 0)), true)
 [y, x]
 jshell> ca.jtimes(ex, arg, DM.eye(2))
 [[y, x],
  [(2.*x), 0]]
 jshell> ca.jtimes(ex, arg, SX.sym("v", 2))
+[((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const ex = ca.vcat([ca.times(x, y), ca.power(x, 2)]), arg = ca.vcat([x, y]);
+> ca.jtimes(ex, arg, [1, 0])
+[y, (2.*x)]
+> ca.jtimes(ex, arg, [1, 0], true)
+[y, x]
+> ca.jtimes(ex, arg, ca.SX.eye(2))
+[[y, x],
+ [(2.*x), 0]]
+> ca.jtimes(ex, arg, ca.SX.sym("v", 2))
+[((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> SX ex = ca.vertcat(x*y, ca.power(x, 2)), arg = ca.vertcat(x, y);
+> ca.jtimes(ex, arg, ca.DM([1, 0]))
+[y, (2.*x)]
+> ca.jtimes(ex, arg, ca.DM([1, 0]), true)
+[y, x]
+> ca.jtimes(ex, arg, DM.eye(2))
+[[y, x],
+ [(2.*x), 0]]
+> ca.jtimes(ex, arg, SX.sym("v", 2))
 [((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
 \enddoctest
 \endlang
@@ -3278,9 +4772,30 @@ julia> ca.forward([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)], [ca.SX(0), ca.SX(1)
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0))))
+jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(ca.SX(1), ca.SX(0))))
 [[y, (2.*x)]]
-jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0)), List.of(new SX(0), new SX(1))))
+jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(ca.SX(1), ca.SX(0)), List.of(ca.SX(0), ca.SX(1))))
+[[y, (2.*x)], [x, 0]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.jtimes(ca.vcat([ca.times(x, y), ca.power(x, 2)]), ca.vcat([x, y]), [1, 0])
+[y, (2.*x)]
+> ca.jtimes(ca.vcat([ca.times(x, y), ca.power(x, 2)]), ca.vcat([x, y]), ca.SX.eye(2))
+[[y, x],
+ [(2.*x), 0]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.forward(new[] { x*y, ca.power(x, 2) }, new[] { x, y }, new[] { new SX[] { 1, 0 } })
+[[y, (2.*x)]]
+> ca.forward(new[] { x*y, ca.power(x, 2) }, new[] { x, y }, new[] { new SX[] { 1, 0 }, new SX[] { 0, 1 } })
 [[y, (2.*x)], [x, 0]]
 \enddoctest
 \endlang
@@ -3326,9 +4841,29 @@ julia> ca.reverse([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(1)]])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0))))
+jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(ca.SX(1), ca.SX(0))))
 [[y, x]]
-jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(1))))
+jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(ca.SX(1), ca.SX(1))))
+[[((2.*x)+y), x]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.jtimes(ca.vcat([ca.times(x, y), ca.power(x, 2)]), ca.vcat([x, y]), [1, 0], true)
+[y, x]
+> ca.jtimes(ca.vcat([ca.times(x, y), ca.power(x, 2)]), ca.vcat([x, y]), [1, 1], true)
+[((2.*x)+y), x]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.reverse(new[] { x*y, ca.power(x, 2) }, new[] { x, y }, new[] { new SX[] { 1, 0 } })
+[[y, x]]
+> ca.reverse(new[] { x*y, ca.power(x, 2) }, new[] { x, y }, new[] { new SX[] { 1, 1 } })
 [[((2.*x)+y), x]]
 \enddoctest
 \endlang
@@ -3377,13 +4912,39 @@ SX([((2.*x)*y), sq(x)])
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> List<SX> Hg = ca.hessian(x.power(2).times(y), ca.vertcat(List.of(x, y)));
+jshell> List<SX> Hg = ca.hessian(x.power(2).times(y), ca.vcat(List.of(x, y)));
 jshell> SX H = Hg.get(0); SX g = Hg.get(1);
 jshell> H
 @1=(2.*x),
 [[(2.*y), @1],
  [@1, 00]]
 jshell> g
+[((2.*x)*y), sq(x)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const [H, g] = ca.hessian(ca.times(ca.power(x, 2), y), ca.vcat([x, y]));
+> H
+@1=(2.*x),
+[[(2.*y), @1],
+ [@1, 00]]
+> g
+[((2.*x)*y), sq(x)]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> var (H, g) = ca.hessian(ca.power(x, 2)*y, ca.vertcat(x, y));
+> H
+@1=(2.*x),
+[[(2.*y), @1],
+ [@1, 00]]
+> g
 [((2.*x)*y), sq(x)]
 \enddoctest
 \endlang
@@ -3440,13 +5001,39 @@ julia> ca.which_depends(e, [x; y], 2, true)
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> SX e = ca.vertcat(List.of(x.times(y), x.power(2), ca.times(3, x)));
-jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 1, false)
+jshell> SX e = ca.vcat(List.of(x.times(y), x.power(2), ca.times(3, x)));
+jshell> ca.which_depends(e, ca.vcat(List.of(x, y)), 1, false)
 boolean[2] { true, true }
-jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 1, true)
+jshell> ca.which_depends(e, ca.vcat(List.of(x, y)), 1, true)
 boolean[3] { true, true, true }
-jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 2, true)
+jshell> ca.which_depends(e, ca.vcat(List.of(x, y)), 2, true)
 boolean[3] { true, true, false }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const e = ca.vcat([ca.times(x, y), ca.power(x, 2), ca.times(3, x)]);
+> [x, y].map(v => ca.depends_on(e, v))
+[ true, true ]
+> [0, 1, 2].map(i => ca.depends_on(e[i], ca.vcat([x, y])))
+[ true, true, true ]
+> [0, 1, 2].map(i => ca.depends_on(ca.gradient(e[i], ca.vcat([x, y])), ca.vcat([x, y])))
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> SX e = ca.vertcat(x*y, ca.power(x, 2), 3*x);
+> ca.which_depends(e, ca.vertcat(x, y), 1, false)
+[true, true]
+> ca.which_depends(e, ca.vertcat(x, y), 1, true)
+[true, true, true]
+> ca.which_depends(e, ca.vertcat(x, y), 2, true)
+[true, true, false]
 \enddoctest
 \endlang
 //! [L_1cz]
@@ -3479,7 +5066,23 @@ Sparsity(3x2,3nz)
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> ca.jacobian_sparsity(ca.vertcat(List.of(x.times(y), x.power(2), new SX(3))), ca.vertcat(List.of(x, y)))
+jshell> ca.jacobian_sparsity(ca.vcat(List.of(x.times(y), x.power(2), ca.SX(3))), ca.vcat(List.of(x, y)))
+3x2,3nz
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.jacobian_sparsity(ca.vcat([ca.times(x, y), ca.power(x, 2), 3]), ca.vcat([x, y]))
+3x2,3nz
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.jacobian_sparsity(ca.vertcat(x*y, ca.power(x, 2), 3), ca.vertcat(x, y))
 3x2,3nz
 \enddoctest
 \endlang
@@ -3519,9 +5122,29 @@ julia> ca.n_nodes(ca.SX(0, 1))
 \lang{java}
 \doctest
 jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-jshell> List.of(ca.n_nodes(x), ca.n_nodes(x.plus(y)), ca.n_nodes(ca.vertcat(List.of(x.plus(y), x.plus(y)))))
+jshell> List.of(ca.n_nodes(x), ca.n_nodes(x.plus(y)), ca.n_nodes(ca.vcat(List.of(x.plus(y), x.plus(y)))))
 [1, 3, 4]
-jshell> ca.n_nodes(new SX(0, 1))
+jshell> ca.n_nodes(ca.SX(0, 1))
+0
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> [ca.n_nodes(x), ca.n_nodes(ca.plus(x, y)), ca.n_nodes(ca.vcat([ca.plus(x, y), ca.plus(x, y)]))]
+[ 1, 3, 4 ]
+> ca.n_nodes(ca.SX(0, 1))
+0
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> (ca.n_nodes(x), ca.n_nodes(x + y), ca.n_nodes(ca.vertcat(x + y, x + y)))
+(1, 3, 4)
+> ca.n_nodes(ca.SX(0, 1))
 0
 \enddoctest
 \endlang
@@ -3560,6 +5183,22 @@ jshell> List.of(ca.simplify(x.times(2).times(3)), ca.simplify(x.times(0).plus(y.
 [(6*x), y]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> [ca.simplify(ca.times(ca.times(x, 2), 3)), ca.simplify(ca.plus(ca.times(x, 0), ca.times(y, 1)))]
+[ (6*x), y ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> (ca.simplify(x*2*3), ca.simplify(x*0 + y*1))
+((6*x), y)
+\enddoctest
+\endlang
 //! [L_2mq]
 
 //! [L_2mr]
@@ -3591,6 +5230,22 @@ SX((6*x))
 \doctest
 jshell> SX x = SX.sym("x");
 jshell> ca.transform(x.times(2).times(3))
+(6*x)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x");
+> ca.transform(ca.times(ca.times(x, 2), 3))
+(6*x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x");
+> ca.transform(x*2*3)
 (6*x)
 \enddoctest
 \endlang
@@ -3637,7 +5292,30 @@ jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
 jshell> List.of(ca.print_operator(x.plus(y), List.of("a", "b")), ca.print_operator(ca.sin(x), List.of("a")))
 [(a+b), sin(a)]
 jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-jshell> ca.print_operator(ca.vertcat(List.of(X, Y)), List.of("a", "b"))
+jshell> ca.print_operator(ca.vcat(List.of(X, Y)), List.of("a", "b"))
+"vertcat(a, b)"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const a = ca.SX.sym("a"), b = ca.SX.sym("b");
+> [String(ca.substitute(ca.plus(x, y), ca.vcat([x, y]), ca.vcat([a, b]))), String(ca.substitute(ca.sin(x), x, a))]
+[ '(a+b)', 'sin(a)' ]
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> String(ca.substitute(ca.vcat([X, Y]), ca.vcat([X, Y]), ca.vcat([ca.MX.sym("a"), ca.MX.sym("b")])))
+'vertcat(a, b)'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> (ca.print_operator(x + y, new[] { "a", "b" }), ca.print_operator(ca.sin(x), new[] { "a" }))
+("(a+b)", "sin(a)")
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> ca.print_operator(ca.vertcat(X, Y), new[] { "a", "b" })
 "vertcat(a, b)"
 \enddoctest
 \endlang
@@ -3693,6 +5371,28 @@ jshell> ca.shared(List.of(ca.sin(e), ca.cos(e)), "w_", "_s")
 [[sin(w_0_s), cos(w_0_s)], [w_0_s], [(x+y)]]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const e = ca.plus(x, y);
+> ca.shared([ca.plus(ca.times(ca.sin(e), ca.cos(e)), e)])
+[ [ ((sin(v_0)*cos(v_0))+v_0) ], [ v_0 ], [ (x+y) ] ]
+> ca.shared([ca.sin(e), ca.cos(e)], "w_", "_s")
+[ [ sin(w_0_s), cos(w_0_s) ], [ w_0_s ], [ (x+y) ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> SX e = x + y;
+> ca.shared(new[] { ca.sin(e)*ca.cos(e) + e })
+([((sin(v_0)*cos(v_0))+v_0)], [v_0], [(x+y)])
+> ca.shared(new[] { ca.sin(e), ca.cos(e) }, "w_", "_s")
+([sin(w_0_s), cos(w_0_s)], [w_0_s], [(x+y)])
+\enddoctest
+\endlang
 //! [L_1d6]
 
 //! [L_1d7]
@@ -3730,10 +5430,30 @@ SX([(x_0+x_2), (x_1+x_3)])
 
 \lang{java}
 \doctest
-jshell> ca.repsum(new DM(new double[][]{{1, 2, 3, 4}, {5, 6, 7, 8}}), 1, 2)
+jshell> ca.repsum(ca.DM(new double[][]{{1, 2, 3, 4}, {5, 6, 7, 8}}), 1, 2)
 [[4, 6],
  [12, 14]]
 jshell> ca.repsum(SX.sym("x", 4), 2)
+[(x_0+x_2), (x_1+x_3)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.repsum(ca.DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 1, 2)
+[[4, 6],
+ [12, 14]]
+> ca.repsum(ca.SX.sym("x", 4), 2)
+[(x_0+x_2), (x_1+x_3)]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.repsum(ca.DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 1, 2)
+[[4, 6],
+ [12, 14]]
+> ca.repsum(SX.sym("x", 4), 2)
 [(x_0+x_2), (x_1+x_3)]
 \enddoctest
 \endlang
@@ -3778,11 +5498,33 @@ SX(fmin(fmin(x_0,x_1),x_2))
 
 \lang{java}
 \doctest
-jshell> List.of(ca.mmin(new DM(new double[][]{{3, -1}, {2, 5}})), ca.mmax(new DM(new double[][]{{3, -1}, {2, 5}})))
+jshell> List.of(ca.mmin(ca.DM(new double[][]{{3, -1}, {2, 5}})), ca.mmax(ca.DM(new double[][]{{3, -1}, {2, 5}})))
 [-1, 5]
-jshell> ca.mmin(new DM(Sparsity.diag(2), new DM(new double[]{3, 4})))
+jshell> ca.mmin(ca.DM(Sparsity.diag(2), ca.DM(List.of(3, 4))))
 0
 jshell> ca.mmin(SX.sym("x", 3))
+fmin(fmin(x_0,x_1),x_2)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.mmin(ca.DM([[3, -1], [2, 5]])), ca.mmax(ca.DM([[3, -1], [2, 5]]))]
+[ -1, 5 ]
+> ca.mmin(ca.DM(ca.Sparsity.diag(2), [3, 4]))
+0
+> ca.mmin(ca.SX.sym("x", 3))
+fmin(fmin(x_0,x_1),x_2)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.mmin(ca.DM([[3, -1], [2, 5]])), ca.mmax(ca.DM([[3, -1], [2, 5]])))
+(-1, 5)
+> ca.mmin(ca.DM(Sparsity.diag(2), new double[] { 3, 4 }))
+0
+> ca.mmin(SX.sym("x", 3))
 fmin(fmin(x_0,x_1),x_2)
 \enddoctest
 \endlang
@@ -3818,9 +5560,27 @@ MX(max(x))
 
 \lang{java}
 \doctest
-jshell> ca.mmax(new DM(Sparsity.diag(2), new DM(new double[]{-3, -4})))
+jshell> ca.mmax(ca.DM(Sparsity.diag(2), ca.DM(List.of(-3, -4))))
 0
 jshell> ca.mmax(MX.sym("x", 3))
+max(x)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.mmax(ca.DM(ca.Sparsity.diag(2), [-3, -4]))
+0
+> ca.mmax(ca.MX.sym("x", 3))
+max(x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.mmax(ca.DM(Sparsity.diag(2), new double[] { -3, -4 }))
+0
+> ca.mmax(MX.sym("x", 3))
 max(x)
 \enddoctest
 \endlang
@@ -3885,6 +5645,34 @@ jshell> ca.is_equal(SX.sym("x"), SX.sym("x"))
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.SX.sym("x"), ca.MX.sym("x", 2, 3).dim()]
+[ x, '2x3' ]
+> ca.SX.sym("x", 2, 2)
+[[x_0, x_2],
+ [x_1, x_3]]
+> ca.SX.sym("[a,b,c]", 3)
+[a, b, c]
+> ca.is_equal(ca.SX.sym("x"), ca.SX.sym("x"))
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (SX.sym("x"), MX.sym("x", 2, 3).dim())
+(x, "2x3")
+> SX.sym("x", 2, 2)
+[[x_0, x_2],
+ [x_1, x_3]]
+> SX.sym("[a,b,c]", 3)
+[a, b, c]
+> ca.is_equal(SX.sym("x"), SX.sym("x"))
+false
+\enddoctest
+\endlang
 //! [L_1da]
 
 //! [L_1dc]
@@ -3929,6 +5717,26 @@ jshell> MX.sym("p", Sparsity.diag(2)).dim(true)
 "2x2,2nz"
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.SX.sym("p", ca.Sparsity.diag(2))
+[[p_0, 00],
+ [00, p_1]]
+> ca.MX.sym("p", ca.Sparsity.diag(2)).dim(true)
+'2x2,2nz'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX.sym("p", Sparsity.diag(2))
+[[p_0, 00],
+ [00, p_1]]
+> MX.sym("p", Sparsity.diag(2)).dim(true)
+"2x2,2nz"
+\enddoctest
+\endlang
 //! [L_1dc]
 
 //! [L_1dd]
@@ -3965,6 +5773,20 @@ jshell> MX.sym("x", Sparsity.dense(2, 1), 3)
 [x0, x1, x2]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.MX.sym("x", ca.Sparsity.dense(2, 1), 3)
+[ x0, x1, x2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX.sym("x", Sparsity.dense(2, 1), 3)
+[x0, x1, x2]
+\enddoctest
+\endlang
 //! [L_1dd]
 
 //! [L_1de]
@@ -3996,6 +5818,20 @@ julia> ca.SX.sym("x", 1, 1, 2)
 \lang{java}
 \doctest
 jshell> SX.sym("x", 1, 1, 2)
+[x0, x1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.SX.sym("x", 1, 1, 2)
+[ x0, x1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX.sym("x", 1, 1, 2)
 [x0, x1]
 \enddoctest
 \endlang
@@ -4034,6 +5870,20 @@ jshell> MX.sym("x", 1, 1, 2, 2)
 [[x_00, x_01], [x_10, x_11]]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX.sym("x_0", 1, 1, 2), ca.MX.sym("x_1", 1, 1, 2)]
+[ [ x_00, x_01 ], [ x_10, x_11 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX.sym("x", 1, 1, 2, 2)
+[[x_00, x_01], [x_10, x_11]]
+\enddoctest
+\endlang
 //! [L_1dg]
 
 //! [L_1dh]
@@ -4068,9 +5918,27 @@ MX(zeros(2x3))
 
 \lang{java}
 \doctest
-jshell> List.of(DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), new DM(2, 2).nnz())
+jshell> List.of(DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), ca.DM(2, 2).nnz())
 [4, 2, 0]
 jshell> MX.zeros(2, 3)
+zeros(2x3)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.DM.zeros(2, 2).nnz(), ca.DM.zeros(ca.Sparsity.diag(2)).nnz(), ca.DM(2, 2).nnz()]
+[ 4, 2, 0 ]
+> ca.MX.zeros(2, 3)
+zeros(2x3)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), ca.DM(2, 2).nnz())
+(4, 2, 0)
+> MX.zeros(2, 3)
 zeros(2x3)
 \enddoctest
 \endlang
@@ -4120,6 +5988,28 @@ jshell> DM.ones(2, 3)
 [[1, 1, 1],
  [1, 1, 1]]
 jshell> DM.ones(Sparsity.diag(2))
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM.ones(2, 3)
+[[1, 1, 1],
+ [1, 1, 1]]
+> ca.DM.ones(ca.Sparsity.diag(2))
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM.ones(2, 3)
+[[1, 1, 1],
+ [1, 1, 1]]
+> DM.ones(Sparsity.diag(2))
 [[1, 00],
  [00, 1]]
 \enddoctest

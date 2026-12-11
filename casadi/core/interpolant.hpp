@@ -116,7 +116,44 @@ namespace casadi {
    *    ...>   }
    *    ...> }
    * jshell> LUT = ca.interpolant("LUT", "bspline", new double[][] {xgrid, ygrid}, V);
-   * jshell> LUT.invoke(new DM(new double[] {0.5, 1}))
+   * jshell> LUT.invoke(ca.DM(List.of(0.5, 1)))
+   * 0.245507
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{javascript}
+   * \doctest
+   * > const xgrid = [1, 2, 3, 4, 5, 6];
+   * > const V = [-1, -1, -2, -3, 0, 2];
+   * > const LUT = ca.interpolant("LUT", "bspline", [xgrid], V);
+   * > LUT(2.5)
+   * -1.35
+   * > const xg = Array.from({length: 11}, (_, i) => i - 5), yg = Array.from({length: 9}, (_, j) => j - 4);
+   * > const V2 = yg.flatMap(y => xg.map(x => {
+   * ...   const R = Math.sqrt(5*x*x + y*y) + 1;
+   * ...   return Math.sin(R)/R;
+   * ... }));
+   * > const LUT2 = ca.interpolant("LUT", "bspline", [xg, yg], V2);
+   * > LUT2([0.5, 1])
+   * 0.245507
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{csharp}
+   * \doctest
+   * > double[] xgrid = { 1, 2, 3, 4, 5, 6 };
+   * > double[] V = { -1, -1, -2, -3, 0, 2 };
+   * > var LUT = ca.interpolant("LUT", "bspline", new[] { xgrid }, V);
+   * > LUT.eval<DM>(2.5)
+   * -1.35
+   * > xgrid = Enumerable.Range(-5, 11).Select(i => (double)i).ToArray();
+   * > double[] ygrid = Enumerable.Range(-4, 9).Select(j => (double)j).ToArray();
+   * > V = ygrid.SelectMany(y => xgrid.Select(x => {
+   * .   double R = Math.Sqrt(5*x*x + y*y) + 1;
+   * .   return Math.Sin(R)/R;
+   * . })).ToArray();
+   * > LUT = ca.interpolant("LUT", "bspline", new[] { xgrid, ygrid }, V);
+   * > LUT.eval<DM>(new double[] { 0.5, 1 })
    * 0.245507
    * \enddoctest
    * \endlang

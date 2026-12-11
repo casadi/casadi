@@ -29,6 +29,20 @@ jshell> ca.rootfinder_in()
 [x0, p]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.rootfinder_in()
+[ 'x0', 'p' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.rootfinder_in()
+["x0", "p"]
+\enddoctest
+\endlang
 //! [L_1ty]
 
 //! [L_1tz]
@@ -58,6 +72,20 @@ julia> ca.rootfinder_out()
 \doctest
 jshell> ca.rootfinder_out()
 [x]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.rootfinder_out()
+[ 'x' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.rootfinder_out()
+["x"]
 \enddoctest
 \endlang
 //! [L_1tz]
@@ -96,6 +124,20 @@ jshell> ca.rootfinder_in(2)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.rootfinder_in(0), ca.rootfinder_in(1), ca.rootfinder_in(2)]
+[ 'x0', 'p', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.rootfinder_in(0), ca.rootfinder_in(1), ca.rootfinder_in(2))
+("x0", "p", "")
+\enddoctest
+\endlang
 //! [L_1u0]
 
 //! [L_1u1]
@@ -129,6 +171,20 @@ jshell> ca.rootfinder_out(1)
 ""
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.rootfinder_out(0), ca.rootfinder_out(1)]
+[ 'x', '' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.rootfinder_out(0), ca.rootfinder_out(1))
+("x", "")
+\enddoctest
+\endlang
 //! [L_1u1]
 
 //! [L_1u2]
@@ -159,6 +215,20 @@ jshell> ca.rootfinder_n_in()
 2
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.rootfinder_n_in()
+2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.rootfinder_n_in()
+2
+\enddoctest
+\endlang
 //! [L_1u2]
 
 //! [L_1u3]
@@ -186,6 +256,20 @@ julia> ca.rootfinder_n_out()
 \lang{java}
 \doctest
 jshell> ca.rootfinder_n_out()
+1
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.rootfinder_n_out()
+1
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.rootfinder_n_out()
 1
 \enddoctest
 \endlang
@@ -227,6 +311,22 @@ jshell> opts.contains("linear_solver")
 false
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const opts = ca.rootfinder_options("newton");
+> [opts.includes("max_iter"), opts.includes("abstol"), opts.includes("linear_solver")]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var opts = ca.rootfinder_options("newton");
+> (opts.Contains("max_iter"), opts.Contains("abstol"), opts.Contains("linear_solver"))
+(true, true, false)
+\enddoctest
+\endlang
 //! [L_1u4]
 
 //! [L_1u5]
@@ -265,6 +365,24 @@ jshell> ca.rootfinder_option_type("newton", "abstol")
 "OT_DOUBLE"
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.rootfinder_option_type("newton", "max_iter")
+'OT_INT'
+> ca.rootfinder_option_type("newton", "abstol")
+'OT_DOUBLE'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.rootfinder_option_type("newton", "max_iter")
+"OT_INT"
+> ca.rootfinder_option_type("newton", "abstol")
+"OT_DOUBLE"
+\enddoctest
+\endlang
 //! [L_1u5]
 
 //! [L_1u6]
@@ -292,6 +410,20 @@ julia> ca.rootfinder_option_info("newton", "abstol")
 \lang{java}
 \doctest
 jshell> ca.rootfinder_option_info("newton", "abstol")
+"Stopping criterion tolerance on max(|F|)"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.rootfinder_option_info("newton", "abstol")
+'Stopping criterion tolerance on max(|F|)'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.rootfinder_option_info("newton", "abstol")
 "Stopping criterion tolerance on max(|F|)"
 \enddoctest
 \endlang
@@ -326,6 +458,20 @@ jshell> ca.has_rootfinder("newton")
 true
 jshell> ca.has_rootfinder("no_such_plugin")
 false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.has_rootfinder("newton"), ca.has_rootfinder("no_such_plugin")]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.has_rootfinder("newton"), ca.has_rootfinder("no_such_plugin"))
+(true, false)
 \enddoctest
 \endlang
 //! [L_2ng]
@@ -370,6 +516,20 @@ jshell> try {
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.load_rootfinder("no_such_plugin")
+Promise { <pending> }
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.load_rootfinder("no_such_plugin");
+CasADi.SwigException: ...no_such_plugin...
+\enddoctest
+\endlang
 //! [L_2nh]
 
 //! [L_2ni]
@@ -397,6 +557,20 @@ true
 \lang{java}
 \doctest
 jshell> ca.doc_rootfinder("newton").contains("newton iterations")
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.doc_rootfinder("newton").includes("newton iterations")
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.doc_rootfinder("newton").Contains("newton iterations")
 true
 \enddoctest
 \endlang

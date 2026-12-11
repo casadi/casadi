@@ -55,8 +55,36 @@ jshell> e.size()
 long[2] { 2, 1 }
 jshell> List.of(e.n_dep(), e.is_symbolic())
 [2, false]
-jshell> Function f = new Function("f", List.of(A, x), List.of(e));
-jshell> f.invoke(new DM(new double[][] {{1, 2}, {3, 4}}), new DM(new double[] {1, 1}))
+jshell> Function f = ca.Function("f", List.of(A, x), List.of(e));
+jshell> f.invoke(ca.DM(new double[][] {{1, 2}, {3, 4}}), ca.DM(List.of(1, 1)))
+[4, 8]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2), A = ca.MX.sym("A", 2, 2);
+> const e = ca.plus(ca.mtimes(A, x), 1);
+> e
+(ones(2x1)+mac(A,x,zeros(2x1)))
+> [e.size(), e.n_dep(), e.is_symbolic()]
+[ [ 2, 1 ], 2, false ]
+> const f = ca.Function("f", [A, x], [e]);
+> f(ca.DM([[1, 2], [3, 4]]), ca.DM([1, 1]))
+[4, 8]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2), A = MX.sym("A", 2, 2);
+> MX e = ca.mtimes(A, x) + 1;
+> e
+(ones(2x1)+mac(A,x,zeros(2x1)))
+> (e.size(), e.n_dep(), e.is_symbolic())
+((2, 1), 2, false)
+> var f = ca.Function("f", new[] { A, x }, new[] { e });
+> f.eval<DM>(ca.DM([[1, 2], [3, 4]]), ca.DM([1, 1]))
 [4, 8]
 \enddoctest
 \endlang
@@ -88,12 +116,26 @@ julia> ca.MX(), size(ca.MX()), ca.is_constant(ca.MX())
 
 \lang{java}
 \doctest
-jshell> new MX()
+jshell> ca.MX()
 0x0
-jshell> new MX().size()
+jshell> ca.MX().size()
 long[2] { 0, 0 }
-jshell> new MX().is_constant()
+jshell> ca.MX().is_constant()
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(), ca.MX().size(), ca.MX().is_constant()]
+[ 0x0, [ 0, 0 ], true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(), ca.MX().size(), ca.MX().is_constant())
+(0x0, (0, 0), true)
 \enddoctest
 \endlang
 //! [L_q0]
@@ -136,11 +178,34 @@ Sparsity(2x3,1nz)
 
 \lang{java}
 \doctest
-jshell> MX Z = new MX(2, 3);
+jshell> MX Z = ca.MX(2, 3);
 jshell> List.of(Z, Z.nnz(), Z.is_zero())
 [zeros(2x3,0nz), 0, true]
 jshell> Z.set(1, 2, MX.sym("x"));
 jshell> Z.sparsity()
+2x3,1nz
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const Z = ca.MX(2, 3);
+> [Z, Z.nnz(), Z.is_zero()]
+[ zeros(2x3,0nz), 0, true ]
+> Z[[1, 2]] = ca.MX.sym("x");
+x
+> Z.sparsity()
+2x3,1nz
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX Z = ca.MX(2, 3);
+> (Z, Z.nnz(), Z.is_zero())
+(zeros(2x3,0nz), 0, true)
+> Z[1, 2] = MX.sym("x");
+> Z.sparsity()
 2x3,1nz
 \enddoctest
 \endlang
@@ -181,9 +246,29 @@ DM(
 
 \lang{java}
 \doctest
-jshell> new MX(Sparsity.lower(2))
+jshell> ca.MX(Sparsity.lower(2))
 ones(2x2,3nz)
-jshell> ca.evalf(new MX(Sparsity.lower(2)))
+jshell> ca.evalf(ca.MX(Sparsity.lower(2)))
+[[1, 00],
+ [1, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.MX(ca.Sparsity.lower(2))
+ones(2x2,3nz)
+> ca.evalf(ca.MX(ca.Sparsity.lower(2)))
+[[1, 00],
+ [1, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.MX(Sparsity.lower(2))
+ones(2x2,3nz)
+> ca.evalf(ca.MX(Sparsity.lower(2)))
 [[1, 00],
  [1, 1]]
 \enddoctest
@@ -245,13 +330,43 @@ DM(
 \lang{java}
 \doctest
 jshell> MX v = MX.sym("v", 3);
-jshell> MX L = new MX(Sparsity.lower(2), v);
+jshell> MX L = ca.MX(Sparsity.lower(2), v);
 jshell> List.of(L.sparsity(), L.is_constant())
 [2x2,3nz, false]
-jshell> new Function("f", List.of(v), List.of(L)).invoke(new DM(new double[] {1, 2, 3}))
+jshell> ca.Function("f", List.of(v), List.of(L)).invoke(ca.DM(List.of(1, 2, 3)))
 [[1, 00],
  [2, 3]]
-jshell> ca.evalf(new MX(Sparsity.lower(2), new MX(7)))
+jshell> ca.evalf(ca.MX(Sparsity.lower(2), ca.MX(7)))
+[[7, 00],
+ [7, 7]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const v = ca.MX.sym("v", 3);
+> const L = ca.MX(ca.Sparsity.lower(2), v);
+> [L.sparsity(), L.is_constant()]
+[ 2x2,3nz, false ]
+> ca.Function("f", [v], [L])(ca.DM([1, 2, 3]))
+[[1, 00],
+ [2, 3]]
+> ca.evalf(ca.MX(ca.Sparsity.lower(2), ca.MX(7)))
+[[7, 00],
+ [7, 7]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX v = MX.sym("v", 3);
+> MX L = ca.MX(Sparsity.lower(2), v);
+> (L.sparsity(), L.is_constant())
+(2x2,3nz, false)
+> ca.Function("f", new[] { v }, new[] { L }).eval<DM>(ca.DM([1, 2, 3]))
+[[1, 00],
+ [2, 3]]
+> ca.evalf(ca.MX(Sparsity.lower(2), ca.MX(7)))
 [[7, 00],
  [7, 7]]
 \enddoctest
@@ -290,11 +405,25 @@ true
 \lang{java}
 \doctest
 jshell> try {
-   ...>   new MX(Sparsity.lower(2), "no_such_file.txt");
+   ...>   ca.MX(Sparsity.lower(2), "no_such_file.txt");
    ...> } catch (CasadiException e) {
    ...>   System.out.println(e.getMessage().contains("Cannot open file"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.MX(ca.Sparsity.lower(2), "no_such_file.txt")
+Uncaught Error: ...Cannot open file...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.MX(Sparsity.lower(2), "no_such_file.txt")
+CasADi.SwigException: ...Cannot open file...
 \enddoctest
 \endlang
 //! [L_q5]
@@ -333,10 +462,30 @@ DM([2, 4])
 
 \lang{java}
 \doctest
-jshell> MX p = new MX(new DM(new double[] {1, 2}), "p");
+jshell> MX p = ca.MX(ca.DM(List.of(1, 2)), "p");
 jshell> List.of(p, p.is_constant())
 [constant_pool('p'): [1, 2], true]
 jshell> ca.evalf(ca.times(2, p))
+[2, 4]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const p = ca.MX(ca.DM([1, 2]), "p");
+> [p, p.is_constant()]
+[ constant_pool('p'): [1, 2], true ]
+> ca.evalf(ca.times(2, p))
+[2, 4]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX p = ca.MX(ca.DM([1, 2]), "p");
+> (p, p.is_constant())
+(constant_pool('p'): [1, 2], true)
+> ca.evalf(2*p)
 [2, 4]
 \enddoctest
 \endlang
@@ -372,13 +521,29 @@ julia> c, ca.is_constant(c), size(c), Float64(c)
 
 \lang{java}
 \doctest
-jshell> MX c = new MX(3.5);
+jshell> MX c = ca.MX(3.5);
 jshell> List.of(c, c.is_constant())
 [3.5, true]
 jshell> c.size()
 long[2] { 1, 1 }
 jshell> c.to_double()
 3.5
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const c = ca.MX(3.5);
+> [c, c.is_constant(), c.size(), c.to_double()]
+[ 3.5, true, [ 1, 1 ], 3.5 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX c = ca.MX(3.5);
+> (c, c.is_constant(), c.size(), c.to_double())
+(3.5, true, (1, 1), 3.5)
 \enddoctest
 \endlang
 //! [L_q6]
@@ -428,12 +593,38 @@ MX(
 
 \lang{java}
 \doctest
-jshell> MX c = new MX(new DM(Sparsity.diag(2), new DM(new double[] {1, 2})));
+jshell> MX c = ca.MX(ca.DM(Sparsity.diag(2), ca.DM(List.of(1, 2))));
 jshell> List.of(c.sparsity(), c.is_constant())
 [2x2,2nz, true]
-jshell> new MX(new double[] {1, 2, 3}).size()
+jshell> ca.MX(new double[] {1, 2, 3}).size()
 long[2] { 3, 1 }
-jshell> new MX(new double[][] {{1, 2}, {3, 4}})
+jshell> ca.MX(new double[][] {{1, 2}, {3, 4}})
+[[1, 2],
+ [3, 4]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const c = ca.MX(ca.DM(ca.Sparsity.diag(2), [1, 2]));
+> [c.sparsity(), c.is_constant()]
+[ 2x2,2nz, true ]
+> ca.MX([1, 2, 3]).size()
+[ 3, 1 ]
+> ca.MX([[1, 2], [3, 4]])
+[[1, 2],
+ [3, 4]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX c = ca.MX(ca.DM(Sparsity.diag(2), ca.DM([1, 2])));
+> (c.sparsity(), c.is_constant())
+(2x2,2nz, true)
+> ca.MX(new double[] { 1, 2, 3 }).size()
+(3, 1)
+> ca.MX(new double[,] { { 1, 2 }, { 3, 4 } })
 [[1, 2],
  [3, 4]]
 \enddoctest
@@ -477,6 +668,24 @@ jshell> MX.sym("S", Sparsity.lower(2)).plus(1).sparsity()
 2x2
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> ca.MX.sym("S", ca.Sparsity.lower(2)).sparsity()
+2x2,3nz
+> ca.plus(ca.MX.sym("S", ca.Sparsity.lower(2)), 1).sparsity()
+2x2
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX.sym("S", Sparsity.lower(2)).sparsity()
+2x2,3nz
+> (MX.sym("S", Sparsity.lower(2)) + 1).sparsity()
+2x2
+\enddoctest
+\endlang
 //! [L_qc]
 
 //! [L_2pp]
@@ -507,7 +716,7 @@ true
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(2).nonzero(), new MX(0).nonzero())
+jshell> List.of(ca.MX(2).nonzero(), ca.MX(0).nonzero())
 [true, false]
 jshell> try {
    ...>   MX.sym("x").nonzero();
@@ -515,6 +724,24 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("Can only determine truth value of a numeric MX"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(2).nonzero(), ca.MX(0).nonzero()]
+[ true, false ]
+> ca.MX.sym("x").nonzero()
+Uncaught Error: ...Can only determine truth value of a numeric MX...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(2).nonzero(), ca.MX(0).nonzero())
+(true, false)
+> MX.sym("x").nonzero()
+CasADi.SwigException: ...Can only determine truth value of a numeric MX...
 \enddoctest
 \endlang
 //! [L_2pp]
@@ -558,6 +785,24 @@ jshell> B.size()
 long[2] { 3, 3 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const B = ca.MX.sym("B", 3, 3);
+> B.erase([0], [1]);
+> [B.sparsity(), B.size()]
+[ 3x3,8nz, [ 3, 3 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX B = MX.sym("B", 3, 3);
+> B.erase(new long[] { 0 }, new long[] { 1 });
+> (B.sparsity(), B.size())
+(3x3,8nz, (3, 3))
+\enddoctest
+\endlang
 //! [L_qe]
 
 //! [L_qf]
@@ -593,6 +838,24 @@ Sparsity(3x3,7nz)
 jshell> MX B = MX.sym("B", 3, 3);
 jshell> B.erase(new long[] {0, 4});
 jshell> B.sparsity()
+3x3,7nz
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const B = ca.MX.sym("B", 3, 3);
+> B.erase([0, 4]);
+> B.sparsity()
+3x3,7nz
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX B = MX.sym("B", 3, 3);
+> B.erase(new long[] { 0, 4 });
+> B.sparsity()
 3x3,7nz
 \enddoctest
 \endlang
@@ -640,6 +903,24 @@ jshell> B.sparsity().row()
 long[4] { 0, 2, 0, 2 }
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const B = ca.MX.sym("B", 2, 2);
+> B.enlarge(3, 3, [0, 2], [0, 2]);
+> [B.size(), B.nnz(), B.sparsity().row()]
+[ [ 3, 3 ], 4, [ 0, 2, 0, 2 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX B = MX.sym("B", 2, 2);
+> B.enlarge(3, 3, new long[] { 0, 2 }, new long[] { 0, 2 });
+> (B.size(), B.nnz(), B.sparsity().row())
+((3, 3), 4, [0, 2, 0, 2])
+\enddoctest
+\endlang
 //! [L_qg]
 
 //! [L_2pq]
@@ -675,6 +956,22 @@ jshell> List.of(x.unaryMinus(), x.unaryMinus().unaryMinus())
 [(-x), x]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> [ca.minus(0, x), ca.minus(0, ca.minus(0, x))]
+[ (-x), x ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> (-x, -(-x))
+((-x), x)
+\enddoctest
+\endlang
 //! [L_2pq]
 
 //! [L_2dz]
@@ -693,7 +990,27 @@ DM(0.25)
 jshell> MX A = MX.sym("A", 2, 2);
 jshell> List.of(A.inv(), A.inv().inv())
 [(1./A), A]
-jshell> ca.evalf(new MX(4).inv())
+jshell> ca.evalf(ca.MX(4).inv())
+0.25
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 2, 2);
+> [A.inv(), A.inv().inv()]
+[ (1./A), A ]
+> ca.evalf(ca.MX(4).inv())
+0.25
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 2, 2);
+> (A.inv(), A.inv().inv())
+((1./A), A)
+> ca.evalf(ca.MX(4).inv())
 0.25
 \enddoctest
 \endlang
@@ -748,6 +1065,28 @@ jshell> List.of(e.dep(1).dep(0), x.n_dep())
 [x, 0]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> const e = ca.plus(ca.times(x, y), 1);
+> [e.n_dep(), e.dep(0), e.dep(1)]
+[ 2, 1, (x*y) ]
+> [e.dep(1).dep(0), x.n_dep()]
+[ x, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> MX e = x*y + 1;
+> (e.n_dep(), e.dep(0), e.dep(1))
+(2, 1, (x*y))
+> (e.dep(1).dep(0), x.n_dep())
+(x, 0)
+\enddoctest
+\endlang
 //! [L_qj]
 
 //! [L_qk]
@@ -792,13 +1131,37 @@ julia> call, ca.n_out(call), ca.n_out(r0)
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> List<MX> r = f.call(List.of(x));
 jshell> MX r0 = r.get(0), r1 = r.get(1);
 jshell> MX call = r0.dep(0);
 jshell> List.of(call, call.n_out(), r0.n_out())
 [f(x), 2, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.plus(a, 1), ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const [r0, r1] = f(x);
+> const call = r0.dep(0);
+> [call, call.n_out(), r0.n_out()]
+[ f(x), 2, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { a + 1, 2*a });
+> MX x = MX.sym("x");
+> var (r0, r1) = f.eval<(MX, MX)>(x);
+> MX call = r0.dep(0);
+> (call, call.n_out(), r0.n_out())
+(f(x), 2, 1)
 \enddoctest
 \endlang
 //! [L_qk]
@@ -850,7 +1213,7 @@ MX(x)
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> List<MX> r = f.call(List.of(x));
 jshell> MX r0 = r.get(0), r1 = r.get(1);
@@ -858,6 +1221,34 @@ jshell> MX call = r0.dep(0);
 jshell> List.of(call.get_output(1), ca.is_equal(call.get_output(0), r0))
 [f(x){1}, true]
 jshell> x.get_output(0)
+x
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.plus(a, 1), ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const [r0, r1] = f(x);
+> const call = r0.dep(0);
+> [call.get_output(1), ca.is_equal(call.get_output(0), r0)]
+[ f(x){1}, true ]
+> x.get_output(0)
+x
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { a + 1, 2*a });
+> MX x = MX.sym("x");
+> var (r0, r1) = f.eval<(MX, MX)>(x);
+> MX call = r0.dep(0);
+> (call.get_output(1), ca.is_equal(call.get_output(0), r0))
+(f(x){1}, true)
+> x.get_output(0)
 x
 \enddoctest
 \endlang
@@ -906,10 +1297,30 @@ julia> ca.n_dep(A * A), ca.n_dep(A[1, 1]), ca.n_dep(ca.MX(1))
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX A = MX.sym("A", 2, 2);
-jshell> List.of(x.n_dep(), ca.sin(x).n_dep(), x.plus(1).n_dep(), ca.vertcat(List.of(x, x, x)).n_dep())
+jshell> List.of(x.n_dep(), ca.sin(x).n_dep(), x.plus(1).n_dep(), ca.vcat(List.of(x, x, x)).n_dep())
 [0, 1, 2, 3]
-jshell> List.of(ca.mtimes(A, A).n_dep(), A.get(0, 0).n_dep(), new MX(1).n_dep())
+jshell> List.of(ca.mtimes(A, A).n_dep(), A.get(0, 0).n_dep(), ca.MX(1).n_dep())
 [3, 1, 0]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), A = ca.MX.sym("A", 2, 2);
+> [x.n_dep(), ca.sin(x).n_dep(), ca.plus(x, 1).n_dep(), ca.vcat([x, x, x]).n_dep()]
+[ 0, 1, 2, 3 ]
+> [ca.mtimes(A, A).n_dep(), A[[0, 0]].n_dep(), ca.MX(1).n_dep()]
+[ 3, 1, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), A = MX.sym("A", 2, 2);
+> (x.n_dep(), ca.sin(x).n_dep(), (x + 1).n_dep(), ca.vertcat(x, x, x).n_dep())
+(0, 1, 2, 3)
+> (ca.mtimes(A, A).n_dep(), A[0, 0].n_dep(), ca.MX(1).n_dep())
+(3, 1, 0)
 \enddoctest
 \endlang
 //! [L_qm]
@@ -966,6 +1377,26 @@ jshell> try {
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2);
+> x.name()
+'x'
+> ca.plus(x, 1).name()
+Uncaught Error: ...'name' not defined...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2);
+> x.name()
+"x"
+> (x + 1).name()
+CasADi.SwigException: ...'name' not defined...
+\enddoctest
+\endlang
 //! [L_2pr]
 
 //! [L_2ps]
@@ -1005,7 +1436,7 @@ true
 
 \lang{java}
 \doctest
-jshell> new MX(2).to_double()
+jshell> ca.MX(2).to_double()
 2.0
 jshell> try {
    ...>   MX.sym("x").to_double();
@@ -1013,6 +1444,24 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("'to_double' not defined"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.MX(2).to_double()
+2
+> ca.MX.sym("x").to_double()
+Uncaught Error: ...'to_double' not defined...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.MX(2).to_double()
+2
+> MX.sym("x").to_double()
+CasADi.SwigException: ...'to_double' not defined...
 \enddoctest
 \endlang
 //! [L_2ps]
@@ -1060,7 +1509,7 @@ true
 
 \lang{java}
 \doctest
-jshell> new MX(new DM(new double[][] {{1, 2}, {3, 4}})).to_DM()
+jshell> ca.MX(ca.DM(new double[][] {{1, 2}, {3, 4}})).to_DM()
 [[1, 2],
  [3, 4]]
 jshell> try {
@@ -1069,6 +1518,26 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("'get_DM' not defined"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.MX(ca.DM([[1, 2], [3, 4]])).to_DM()
+[[1, 2],
+ [3, 4]]
+> ca.plus(ca.MX.sym("x"), 1).to_DM()
+Uncaught Error: ...'get_DM' not defined...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.MX(ca.DM([[1, 2], [3, 4]])).to_DM()
+[[1, 2],
+ [3, 4]]
+> (MX.sym("x") + 1).to_DM()
+CasADi.SwigException: ...'get_DM' not defined...
 \enddoctest
 \endlang
 //! [L_2pt]
@@ -1109,9 +1578,29 @@ false
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x");
-jshell> List.of(x.is_symbolic(), x.plus(1).is_symbolic(), ca.vertcat(List.of(x, x)).is_symbolic())
+jshell> List.of(x.is_symbolic(), x.plus(1).is_symbolic(), ca.vcat(List.of(x, x)).is_symbolic())
 [true, false, false]
 jshell> MX.sym("e", 2, 0).is_symbolic()
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> [x.is_symbolic(), ca.plus(x, 1).is_symbolic(), ca.vcat([x, x]).is_symbolic()]
+[ true, false, false ]
+> ca.MX.sym("e", 2, 0).is_symbolic()
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> (x.is_symbolic(), (x + 1).is_symbolic(), ca.vertcat(x, x).is_symbolic())
+(true, false, false)
+> MX.sym("e", 2, 0).is_symbolic()
 false
 \enddoctest
 \endlang
@@ -1150,9 +1639,27 @@ true
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(1).is_constant(), new MX(2, 2).is_constant(), MX.sym("x").is_constant())
+jshell> List.of(ca.MX(1).is_constant(), ca.MX(2, 2).is_constant(), MX.sym("x").is_constant())
 [true, true, false]
-jshell> new MX(1).plus(new MX(2)).is_constant()
+jshell> ca.MX(1).plus(ca.MX(2)).is_constant()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(1).is_constant(), ca.MX(2, 2).is_constant(), ca.MX.sym("x").is_constant()]
+[ true, true, false ]
+> ca.plus(ca.MX(1), ca.MX(2)).is_constant()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(1).is_constant(), ca.MX(2, 2).is_constant(), MX.sym("x").is_constant())
+(true, true, false)
+> (ca.MX(1) + ca.MX(2)).is_constant()
 true
 \enddoctest
 \endlang
@@ -1184,8 +1691,22 @@ julia> ca.is_integer(ca.MX(3)), ca.is_integer(ca.MX(3.5)), ca.is_integer(ca.MX.s
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(3).is_integer(), new MX(3.5).is_integer(), MX.sym("x").is_integer())
+jshell> List.of(ca.MX(3).is_integer(), ca.MX(3.5).is_integer(), MX.sym("x").is_integer())
 [true, false, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(3).is_integer(), ca.MX(3.5).is_integer(), ca.MX.sym("x").is_integer()]
+[ true, false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(3).is_integer(), ca.MX(3.5).is_integer(), MX.sym("x").is_integer())
+(true, false, false)
 \enddoctest
 \endlang
 //! [L_2pw]
@@ -1225,6 +1746,22 @@ jshell> MX x = MX.sym("x");
 jshell> MX y = MX.sym("y");
 jshell> List.of(x.plus(x).is_doubled(), ca.times(2, x).is_doubled(), x.plus(y).is_doubled())
 [true, true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> [ca.plus(x, x).is_doubled(), ca.times(2, x).is_doubled(), ca.plus(x, y).is_doubled()]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> ((x + x).is_doubled(), (2*x).is_doubled(), (x + y).is_doubled())
+(true, true, false)
 \enddoctest
 \endlang
 //! [L_2e0]
@@ -1275,13 +1812,39 @@ julia> ca.name(ca.which_function(ca.dep(r0, 0)))
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> List<MX> r = f.call(List.of(x));
 jshell> MX r0 = r.get(0), r1 = r.get(1);
 jshell> List.of(r0.is_call(), r0.is_output(), r0.dep(0).is_call())
 [false, true, true]
 jshell> r0.dep(0).which_function().name()
+"f"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.plus(a, 1), ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const [r0, r1] = f(x);
+> [r0.is_call(), r0.is_output(), r0.dep(0).is_call()]
+[ false, true, true ]
+> r0.dep(0).which_function().name()
+'f'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { a + 1, 2*a });
+> MX x = MX.sym("x");
+> var (r0, r1) = f.eval<(MX, MX)>(x);
+> (r0.is_call(), r0.is_output(), r0.dep(0).is_call())
+(false, true, true)
+> r0.dep(0).which_function().name()
 "f"
 \enddoctest
 \endlang
@@ -1338,7 +1901,7 @@ true
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> MX r = (MX) f.invoke(x);
 jshell> r.dep(0).which_function().name()
@@ -1349,6 +1912,32 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("'which_function' not defined"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const r = f(x);
+> r.dep(0).which_function().name()
+'f'
+> r.which_function()
+Uncaught Error: ...'which_function' not defined...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { 2*a });
+> MX x = MX.sym("x");
+> MX r = f.eval<MX>(x);
+> r.dep(0).which_function().name()
+"f"
+> r.which_function()
+CasADi.SwigException: ...'which_function' not defined...
 \enddoctest
 \endlang
 //! [L_2py]
@@ -1401,7 +1990,7 @@ julia> ca.is_output(x), ca.is_output(x + 1)
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> List<MX> r = f.call(List.of(x));
 jshell> MX r0 = r.get(0), r1 = r.get(1);
@@ -1409,6 +1998,32 @@ jshell> List.of(r1, r1.is_output(), r1.which_output(), r1.dep(0))
 [f(x){1}, true, 1, f(x)]
 jshell> List.of(x.is_output(), x.plus(1).is_output())
 [false, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.plus(a, 1), ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const [r0, r1] = f(x);
+> [r1, r1.is_output(), r1.which_output(), r1.dep(0)]
+[ f(x){1}, true, 1, f(x) ]
+> [x.is_output(), ca.plus(x, 1).is_output()]
+[ false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { a + 1, 2*a });
+> MX x = MX.sym("x");
+> var (r0, r1) = f.eval<(MX, MX)>(x);
+> (r1, r1.is_output(), r1.which_output(), r1.dep(0))
+(f(x){1}, true, 1, f(x))
+> (x.is_output(), (x + 1).is_output())
+(false, false)
 \enddoctest
 \endlang
 //! [L_2pz]
@@ -1453,12 +2068,34 @@ julia> ca.has_output(ca.dep(r0, 0)), ca.has_output(r0), ca.has_output(x)
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> List<MX> r = f.call(List.of(x));
 jshell> MX r0 = r.get(0), r1 = r.get(1);
 jshell> List.of(r0.dep(0).has_output(), r0.has_output(), x.has_output())
 [true, false, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.plus(a, 1), ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const [r0, r1] = f(x);
+> [r0.dep(0).has_output(), r0.has_output(), x.has_output()]
+[ true, false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { a + 1, 2*a });
+> MX x = MX.sym("x");
+> var (r0, r1) = f.eval<(MX, MX)>(x);
+> (r0.dep(0).has_output(), r0.has_output(), x.has_output())
+(true, false, false)
 \enddoctest
 \endlang
 //! [L_284]
@@ -1501,12 +2138,34 @@ julia> ca.which_output(r0), ca.which_output(r1)
 \lang{java}
 \doctest
 jshell> SX a = SX.sym("a");
-jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
+jshell> Function f = ca.Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
 jshell> MX x = MX.sym("x");
 jshell> List<MX> r = f.call(List.of(x));
 jshell> MX r0 = r.get(0), r1 = r.get(1);
 jshell> List.of(r0.which_output(), r1.which_output())
 [0, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const a = ca.SX.sym("a");
+> const f = ca.Function("f", [a], [ca.plus(a, 1), ca.times(2, a)]);
+> const x = ca.MX.sym("x");
+> const [r0, r1] = f(x);
+> [r0.which_output(), r1.which_output()]
+[ 0, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX a = SX.sym("a");
+> var f = ca.Function("f", new[] { a }, new[] { a + 1, 2*a });
+> MX x = MX.sym("x");
+> var (r0, r1) = f.eval<(MX, MX)>(x);
+> (r0.which_output(), r1.which_output())
+(0, 1)
 \enddoctest
 \endlang
 //! [L_2q0]
@@ -1553,8 +2212,28 @@ julia> ca.is_op(x[1], ca.OP_GETNONZEROS), ca.is_op(ca.MX(1), ca.OP_CONST)
 jshell> MX x = MX.sym("x", 2);
 jshell> List.of(x.plus(1).is_op(Operation.OP_ADD.swigValue()), ca.sin(x).is_op(Operation.OP_SIN.swigValue()), x.is_op(Operation.OP_PARAMETER.swigValue()))
 [true, true, true]
-jshell> List.of(x.get(0).is_op(Operation.OP_GETNONZEROS.swigValue()), new MX(1).is_op(Operation.OP_CONST.swigValue()))
+jshell> List.of(x.get(0).is_op(Operation.OP_GETNONZEROS.swigValue()), ca.MX(1).is_op(Operation.OP_CONST.swigValue()))
 [true, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2);
+> [ca.plus(x, 1).is_op(ca.Operation.OP_ADD), ca.sin(x).is_op(ca.Operation.OP_SIN), x.is_op(ca.Operation.OP_PARAMETER)]
+[ true, true, true ]
+> [x[0].is_op(ca.Operation.OP_GETNONZEROS), ca.MX(1).is_op(ca.Operation.OP_CONST)]
+[ true, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2);
+> ((x + 1).is_op(ca.OP_ADD), ca.sin(x).is_op(ca.OP_SIN), x.is_op(ca.OP_PARAMETER))
+(true, true, true)
+> (x[0].is_op(ca.OP_GETNONZEROS), ca.MX(1).is_op(ca.OP_CONST))
+(true, true)
 \enddoctest
 \endlang
 //! [L_2q1]
@@ -1591,6 +2270,22 @@ julia> ca.is_multiplication(A * A), ca.is_multiplication(A .* A)
 jshell> MX A = MX.sym("A", 2, 2);
 jshell> List.of(ca.mtimes(A, A).is_multiplication(), A.times(A).is_multiplication())
 [true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 2, 2);
+> [ca.mtimes(A, A).is_multiplication(), ca.times(A, A).is_multiplication()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 2, 2);
+> (ca.mtimes(A, A).is_multiplication(), (A*A).is_multiplication())
+(true, false)
 \enddoctest
 \endlang
 //! [L_2q2]
@@ -1631,6 +2326,22 @@ jshell> List.of(x.plus(y).is_commutative(), x.minus(y).is_commutative())
 [true, false]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> [ca.plus(x, y).is_commutative(), ca.minus(x, y).is_commutative()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> ((x + y).is_commutative(), (x - y).is_commutative())
+(true, false)
+\enddoctest
+\endlang
 //! [L_2q3]
 
 //! [L_2q4]
@@ -1666,6 +2377,22 @@ julia> ca.is_norm(ca.norm_2(A)), ca.is_norm(ca.norm_fro(A)), ca.is_norm(sqrt(ca.
 jshell> MX A = MX.sym("A", 2, 2);
 jshell> List.of(ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot(A, A)).is_norm())
 [true, true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 2, 2);
+> [ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot(A, A)).is_norm()]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 2, 2);
+> (ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot(A, A)).is_norm())
+(true, true, false)
 \enddoctest
 \endlang
 //! [L_2q4]
@@ -1711,10 +2438,30 @@ julia> ca.is_valid_input(x + 1), ca.is_valid_input(ca.MX(1)), ca.is_valid_input(
 \doctest
 jshell> MX x = MX.sym("x", 2);
 jshell> MX y = MX.sym("y", 3);
-jshell> List.of(ca.vertcat(List.of(x, y)).is_valid_input(), ca.vertcat(List.of(x, y)).T().is_valid_input())
+jshell> List.of(ca.vcat(List.of(x, y)).is_valid_input(), ca.vcat(List.of(x, y)).T().is_valid_input())
 [true, true]
-jshell> List.of(x.plus(1).is_valid_input(), new MX(1).is_valid_input(), new MX(2, 2).is_valid_input())
+jshell> List.of(x.plus(1).is_valid_input(), ca.MX(1).is_valid_input(), ca.MX(2, 2).is_valid_input())
 [false, false, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2), y = ca.MX.sym("y", 3);
+> [ca.vcat([x, y]).is_valid_input(), ca.vcat([x, y]).T.is_valid_input()]
+[ true, true ]
+> [ca.plus(x, 1).is_valid_input(), ca.MX(1).is_valid_input(), ca.MX(2, 2).is_valid_input()]
+[ false, false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2), y = MX.sym("y", 3);
+> (ca.vertcat(x, y).is_valid_input(), ca.vertcat(x, y).T.is_valid_input())
+(true, true)
+> ((x + 1).is_valid_input(), ca.MX(1).is_valid_input(), ca.MX(2, 2).is_valid_input())
+(false, false, true)
 \enddoctest
 \endlang
 //! [L_qn]
@@ -1751,8 +2498,24 @@ julia> ca.n_primitives([x; y]), ca.n_primitives(x)
 \doctest
 jshell> MX x = MX.sym("x", 2);
 jshell> MX y = MX.sym("y", 3);
-jshell> List.of(ca.vertcat(List.of(x, y)).n_primitives(), x.n_primitives())
+jshell> List.of(ca.vcat(List.of(x, y)).n_primitives(), x.n_primitives())
 [2, 1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2), y = ca.MX.sym("y", 3);
+> [ca.vcat([x, y]).n_primitives(), x.n_primitives()]
+[ 2, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2), y = MX.sym("y", 3);
+> (ca.vertcat(x, y).n_primitives(), x.n_primitives())
+(2, 1)
 \enddoctest
 \endlang
 //! [L_qo]
@@ -1802,9 +2565,29 @@ julia> ca.primitives(reshape(x, 1, 2))
 \doctest
 jshell> MX x = MX.sym("x", 2);
 jshell> MX y = MX.sym("y", 3);
-jshell> ca.vertcat(List.of(x, y)).primitives()
+jshell> ca.vcat(List.of(x, y)).primitives()
 [x, y]
 jshell> ca.reshape(x, 1, 2).primitives()
+[x]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2), y = ca.MX.sym("y", 3);
+> ca.vcat([x, y]).primitives()
+[ x, y ]
+> ca.reshape(x, 1, 2).primitives()
+[ x ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2), y = MX.sym("y", 3);
+> ca.vertcat(x, y).primitives()
+[x, y]
+> ca.reshape(x, 1, 2).primitives()
 [x]
 \enddoctest
 \endlang
@@ -1857,10 +2640,32 @@ julia> ca.split_primitives(X, ca.SX.sym("z", 5))
 \doctest
 jshell> MX x = MX.sym("x", 2);
 jshell> MX y = MX.sym("y", 3);
-jshell> MX X = ca.vertcat(List.of(x, y));
-jshell> X.split_primitives(new DM(new double[] {1, 2, 3, 4, 5}))
+jshell> MX X = ca.vcat(List.of(x, y));
+jshell> X.split_primitives(ca.DM(List.of(1, 2, 3, 4, 5)))
 [[1, 2], [3, 4, 5]]
 jshell> X.split_primitives(SX.sym("z", 5))
+[[z_0, z_1], [z_2, z_3, z_4]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2), y = ca.MX.sym("y", 3);
+> const X = ca.vcat([x, y]);
+> X.split_primitives(ca.DM([1, 2, 3, 4, 5]))
+[ [1, 2], [3, 4, 5] ]
+> X.split_primitives(ca.SX.sym("z", 5))
+[ [z_0, z_1], [z_2, z_3, z_4] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2), y = MX.sym("y", 3);
+> MX X = ca.vertcat(x, y);
+> X.split_primitives(ca.DM([1, 2, 3, 4, 5]))
+[[1, 2], [3, 4, 5]]
+> X.split_primitives(SX.sym("z", 5))
 [[z_0, z_1], [z_2, z_3, z_4]]
 \enddoctest
 \endlang
@@ -1912,15 +2717,37 @@ true
 \doctest
 jshell> MX x = MX.sym("x", 2);
 jshell> MX y = MX.sym("y", 3);
-jshell> MX X = ca.vertcat(List.of(x, y));
-jshell> X.join_primitives(List.of(new DM(new double[] {1, 2}), new DM(new double[] {3, 4, 5})))
+jshell> MX X = ca.vcat(List.of(x, y));
+jshell> X.join_primitives(List.of(ca.DM(List.of(1, 2)), ca.DM(List.of(3, 4, 5))))
 [1, 2, 3, 4, 5]
 jshell> try {
-   ...>   X.join_primitives(List.of(new DM(new double[] {1, 2})));
+   ...>   X.join_primitives(List.of(ca.DM(List.of(1, 2))));
    ...> } catch (CasadiException e) {
    ...>   System.out.println(e.getMessage().contains("Wrong number of primitives"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2), y = ca.MX.sym("y", 3);
+> const X = ca.vcat([x, y]);
+> X.join_primitives([ca.DM([1, 2]), ca.DM([3, 4, 5])])
+[1, 2, 3, 4, 5]
+> X.join_primitives([ca.DM([1, 2])])
+Uncaught Error: ...Wrong number of primitives...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2), y = MX.sym("y", 3);
+> MX X = ca.vertcat(x, y);
+> X.join_primitives(new[] { ca.DM([1, 2]), ca.DM([3, 4, 5]) })
+[1, 2, 3, 4, 5]
+> X.join_primitives(new[] { ca.DM([1, 2]) })
+CasADi.SwigException: ...Wrong number of primitives...
 \enddoctest
 \endlang
 //! [L_qr]
@@ -1963,10 +2790,32 @@ false
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x", 2);
-jshell> ca.vertcat(List.of(x, x)).has_duplicates()
+jshell> ca.vcat(List.of(x, x)).has_duplicates()
 true
-jshell> ca.vertcat(List.of(x, x)).reset_input();
-jshell> ca.vertcat(List.of(x, MX.sym("y"))).has_duplicates()
+jshell> ca.vcat(List.of(x, x)).reset_input();
+jshell> ca.vcat(List.of(x, MX.sym("y"))).has_duplicates()
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x", 2);
+> ca.vcat([x, x]).has_duplicates()
+true
+> ca.vcat([x, x]).reset_input();
+> ca.vcat([x, ca.MX.sym("y")]).has_duplicates()
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x", 2);
+> ca.vertcat(x, x).has_duplicates()
+true
+> ca.vertcat(x, x).reset_input();
+> ca.vertcat(x, MX.sym("y")).has_duplicates()
 false
 \enddoctest
 \endlang
@@ -1998,8 +2847,22 @@ julia> ca.is_eye(ca.MX.eye(2)), ca.is_eye(ca.MX([1 0; 0 1])), ca.is_eye(ca.MX(1)
 
 \lang{java}
 \doctest
-jshell> List.of(MX.eye(2).is_eye(), new MX(new DM(new double[][] {{1, 0}, {0, 1}})).is_eye(), new MX(1).is_eye())
+jshell> List.of(MX.eye(2).is_eye(), ca.MX(ca.DM(new double[][] {{1, 0}, {0, 1}})).is_eye(), ca.MX(1).is_eye())
 [true, false, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX.eye(2).is_eye(), ca.MX(ca.DM([[1, 0], [0, 1]])).is_eye(), ca.MX(1).is_eye()]
+[ true, false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (MX.eye(2).is_eye(), ca.MX(ca.DM([[1, 0], [0, 1]])).is_eye(), ca.MX(1).is_eye())
+(true, false, true)
 \enddoctest
 \endlang
 //! [L_qu]
@@ -2041,9 +2904,29 @@ true
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x");
-jshell> List.of(new MX(0).is_zero(), new MX(2, 2).is_zero(), x.minus(x).is_zero(), x.is_zero())
+jshell> List.of(ca.MX(0).is_zero(), ca.MX(2, 2).is_zero(), x.minus(x).is_zero(), x.is_zero())
 [true, true, true, false]
 jshell> MX.sym("e", 2, 0).is_zero()
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> [ca.MX(0).is_zero(), ca.MX(2, 2).is_zero(), ca.minus(x, x).is_zero(), x.is_zero()]
+[ true, true, true, false ]
+> ca.MX.sym("e", 2, 0).is_zero()
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> (ca.MX(0).is_zero(), ca.MX(2, 2).is_zero(), (x - x).is_zero(), x.is_zero())
+(true, true, true, false)
+> MX.sym("e", 2, 0).is_zero()
 true
 \enddoctest
 \endlang
@@ -2076,8 +2959,22 @@ julia> ca.is_one(ca.MX(1)), ca.is_one(ca.MX.ones(2, 2)),
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(1).is_one(), MX.ones(2, 2).is_one(), new MX(Sparsity.lower(2)).is_one())
+jshell> List.of(ca.MX(1).is_one(), MX.ones(2, 2).is_one(), ca.MX(Sparsity.lower(2)).is_one())
 [true, true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(1).is_one(), ca.MX.ones(2, 2).is_one(), ca.MX(ca.Sparsity.lower(2)).is_one()]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(1).is_one(), MX.ones(2, 2).is_one(), ca.MX(Sparsity.lower(2)).is_one())
+(true, true, false)
 \enddoctest
 \endlang
 //! [L_qw]
@@ -2109,8 +3006,22 @@ julia> ca.is_minus_one(ca.MX(-1)), ca.is_minus_one(-ca.MX(1)), ca.is_minus_one(c
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(-1).is_minus_one(), new MX(1).unaryMinus().is_minus_one(), new MX(1).is_minus_one())
+jshell> List.of(ca.MX(-1).is_minus_one(), ca.MX(1).unaryMinus().is_minus_one(), ca.MX(1).is_minus_one())
 [true, true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(-1).is_minus_one(), ca.minus(0, ca.MX(1)).is_minus_one(), ca.MX(1).is_minus_one()]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(-1).is_minus_one(), (-ca.MX(1)).is_minus_one(), ca.MX(1).is_minus_one())
+(true, true, false)
 \enddoctest
 \endlang
 //! [L_qx]
@@ -2149,9 +3060,27 @@ false
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(3).is_value(3), new MX(new DM(new double[] {3, 3})).is_value(3), new MX(new DM(new double[] {3, 4})).is_value(3))
+jshell> List.of(ca.MX(3).is_value(3), ca.MX(ca.DM(List.of(3, 3))).is_value(3), ca.MX(ca.DM(List.of(3, 4))).is_value(3))
 [true, true, false]
 jshell> MX.sym("x").is_value(3)
+false
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(3).is_value(3), ca.MX(ca.DM([3, 3])).is_value(3), ca.MX(ca.DM([3, 4])).is_value(3)]
+[ true, true, false ]
+> ca.MX.sym("x").is_value(3)
+false
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(3).is_value(3), ca.MX(ca.DM([3, 3])).is_value(3), ca.MX(ca.DM([3, 4])).is_value(3))
+(true, true, false)
+> MX.sym("x").is_value(3)
 false
 \enddoctest
 \endlang
@@ -2183,8 +3112,22 @@ julia> ca.is_inf(ca.MX.inf()), ca.is_inf(ca.MX.inf(2, 2)), ca.is_inf(ca.MX(1))
 
 \lang{java}
 \doctest
-jshell> List.of(MX.inf().is_inf(), MX.inf(2, 2).is_inf(), new MX(1).is_inf())
+jshell> List.of(MX.inf().is_inf(), MX.inf(2, 2).is_inf(), ca.MX(1).is_inf())
 [true, true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX.inf().is_inf(), ca.MX.inf(2, 2).is_inf(), ca.MX(1).is_inf()]
+[ true, true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (MX.inf().is_inf(), MX.inf(2, 2).is_inf(), ca.MX(1).is_inf())
+(true, true, false)
 \enddoctest
 \endlang
 //! [L_2e1]
@@ -2217,6 +3160,20 @@ julia> ca.is_minus_inf(-ca.MX.inf()), ca.is_minus_inf(ca.MX.inf())
 \doctest
 jshell> List.of(MX.inf().unaryMinus().is_minus_inf(), MX.inf().is_minus_inf())
 [true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.minus(0, ca.MX.inf()).is_minus_inf(), ca.MX.inf().is_minus_inf()]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ((-MX.inf()).is_minus_inf(), MX.inf().is_minus_inf())
+(true, false)
 \enddoctest
 \endlang
 //! [L_2e2]
@@ -2253,6 +3210,22 @@ julia> ca.is_transpose(A'), ca.is_transpose(A), ca.is_transpose(ca.MX.sym("v", 2
 jshell> MX A = MX.sym("A", 2, 2);
 jshell> List.of(A.T().is_transpose(), A.is_transpose(), MX.sym("v", 2).T().is_transpose())
 [true, false, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 2, 2);
+> [A.T.is_transpose(), A.is_transpose(), ca.MX.sym("v", 2).T.is_transpose()]
+[ true, false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 2, 2);
+> (A.T.is_transpose(), A.is_transpose(), MX.sym("v", 2).T.is_transpose())
+(true, false, false)
 \enddoctest
 \endlang
 //! [L_qy]
@@ -2297,7 +3270,7 @@ true
 
 \lang{java}
 \doctest
-jshell> List.of(new MX(1).is_regular(), MX.inf().is_regular(), new MX(new DM(new double[] {1, Double.NaN})).is_regular())
+jshell> List.of(ca.MX(1).is_regular(), MX.inf().is_regular(), ca.MX(ca.DM(List.of(1, Double.NaN))).is_regular())
 [true, false, false]
 jshell> try {
    ...>   MX.sym("x").is_regular();
@@ -2305,6 +3278,24 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("Cannot check regularity for symbolic MX"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX(1).is_regular(), ca.MX.inf().is_regular(), ca.MX(ca.DM([1, NaN])).is_regular()]
+[ true, false, false ]
+> ca.MX.sym("x").is_regular()
+Uncaught Error: ...Cannot check regularity for symbolic MX...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (ca.MX(1).is_regular(), MX.inf().is_regular(), ca.MX(ca.DM([1, double.NaN])).is_regular())
+(true, false, false)
+> MX.sym("x").is_regular()
+CasADi.SwigException: ...Cannot check regularity for symbolic MX...
 \enddoctest
 \endlang
 //! [L_2q5]
@@ -2347,6 +3338,22 @@ jshell> MX y = MX.sym("y");
 jshell> MX A = MX.sym("A", 2, 2);
 jshell> List.of(x.plus(y).is_binary(), ca.power(x, y).is_binary(), ca.mtimes(A, A).is_binary(), x.plus(x).is_binary())
 [true, true, false, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y"), A = ca.MX.sym("A", 2, 2);
+> [ca.plus(x, y).is_binary(), ca.power(x, y).is_binary(), ca.mtimes(A, A).is_binary(), ca.plus(x, x).is_binary()]
+[ true, true, false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y"), A = MX.sym("A", 2, 2);
+> ((x + y).is_binary(), ca.power(x, y).is_binary(), ca.mtimes(A, A).is_binary(), (x + x).is_binary())
+(true, true, false, false)
 \enddoctest
 \endlang
 //! [L_2q6]
@@ -2392,8 +3399,28 @@ julia> ca.is_nonnegative(x), ca.is_nonnegative(ca.MX(-3)), ca.is_nonnegative(ca.
 jshell> MX x = MX.sym("x");
 jshell> List.of(ca.power(x, 2).is_nonnegative(), ca.abs(x).is_nonnegative(), ca.exp(x).is_nonnegative())
 [true, true, true]
-jshell> List.of(x.is_nonnegative(), new MX(-3).is_nonnegative(), new MX(0).is_nonnegative())
+jshell> List.of(x.is_nonnegative(), ca.MX(-3).is_nonnegative(), ca.MX(0).is_nonnegative())
 [false, false, true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> [ca.power(x, 2).is_nonnegative(), ca.abs(x).is_nonnegative(), ca.exp(x).is_nonnegative()]
+[ true, true, true ]
+> [x.is_nonnegative(), ca.MX(-3).is_nonnegative(), ca.MX(0).is_nonnegative()]
+[ false, false, true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> (ca.power(x, 2).is_nonnegative(), ca.fabs(x).is_nonnegative(), ca.exp(x).is_nonnegative())
+(true, true, true)
+> (x.is_nonnegative(), ca.MX(-3).is_nonnegative(), ca.MX(0).is_nonnegative())
+(false, false, true)
 \enddoctest
 \endlang
 //! [L_2e3]
@@ -2436,6 +3463,22 @@ jshell> List.of(ca.sin(x).is_unary(), x.unaryMinus().is_unary(), x.is_unary(), A
 [true, true, false, false]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), A = ca.MX.sym("A", 2, 2);
+> [ca.sin(x).is_unary(), ca.minus(0, x).is_unary(), x.is_unary(), A.T.is_unary()]
+[ true, true, false, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), A = MX.sym("A", 2, 2);
+> (ca.sin(x).is_unary(), (-x).is_unary(), x.is_unary(), A.T.is_unary())
+(true, true, false, false)
+\enddoctest
+\endlang
 //! [L_2q7]
 
 //! [L_2q8]
@@ -2475,9 +3518,29 @@ julia> ca.print_operator(x + 1, ["a", "b"])
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x");
-jshell> List.of(x.op() == Operation.OP_PARAMETER.swigValue(), x.plus(1).op() == Operation.OP_ADD.swigValue(), new MX(1).op() == Operation.OP_CONST.swigValue())
+jshell> List.of(x.op() == Operation.OP_PARAMETER.swigValue(), x.plus(1).op() == Operation.OP_ADD.swigValue(), ca.MX(1).op() == Operation.OP_CONST.swigValue())
 [true, true, true]
 jshell> ca.print_operator(x.plus(1), List.of("a", "b"))
+"(a+b)"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> [x.op() === ca.Operation.OP_PARAMETER, ca.plus(x, 1).op() === ca.Operation.OP_ADD, ca.MX(1).op() === ca.Operation.OP_CONST]
+[ true, true, true ]
+> typeof ca.print_operator
+'undefined'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> (x.op() == ca.OP_PARAMETER, (x + 1).op() == ca.OP_ADD, ca.MX(1).op() == ca.OP_CONST)
+(true, true, true)
+> ca.print_operator(x + 1, new[] { "a", "b" })
 "(a+b)"
 \enddoctest
 \endlang
@@ -2527,6 +3590,26 @@ jshell> X.info()
 {}
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const X = ca.MX.sym("X", 2, 2);
+> X[[0, 1]].info()
+{ slice: { start: 2, step: 1, stop: 3 } }
+> X.info()
+{}
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX X = MX.sym("X", 2, 2);
+> X[0, 1].info()
+{slice: {start: 2, step: 1, stop: 3}}
+> X.info()
+{}
+\enddoctest
+\endlang
 //! [L_2q9]
 
 //! [L_qz]
@@ -2566,10 +3649,32 @@ MX((1+x))
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x");
-jshell> StringSerializer s = new StringSerializer();
+jshell> StringSerializer s = ca.StringSerializer();
 jshell> s.pack(x.plus(1));
-jshell> StringDeserializer d = new StringDeserializer(s.encode());
+jshell> StringDeserializer d = ca.StringDeserializer(s.encode());
 jshell> d.unpack()
+(1+x)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const s = ca.StringSerializer();
+> s.pack(ca.plus(x, 1));
+> const d = ca.StringDeserializer(s.encode());
+> d.unpack()
+(1+x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> var s = ca.StringSerializer();
+> s.pack(x + 1);
+> var d = ca.StringDeserializer(s.encode());
+> d.unpack()
 (1+x)
 \enddoctest
 \endlang
@@ -2638,6 +3743,30 @@ jshell> try {
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> [ca.MX.binary(ca.Operation.OP_ADD, x, y), ca.MX.unary(ca.Operation.OP_SIN, x)]
+[ (x+y), sin(x) ]
+> ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym("V", 2, 4), ca.MX.sym("W", 2, 2))
+(V+repmat(W, 2))
+> ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym("v", 2), ca.MX.sym("w", 3))
+Uncaught Error: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> (MX.binary(ca.OP_ADD, x, y), MX.unary(ca.OP_SIN, x))
+((x+y), sin(x))
+> MX.binary(ca.OP_ADD, MX.sym("V", 2, 4), MX.sym("W", 2, 2))
+(V+repmat(W, 2))
+> MX.binary(ca.OP_ADD, MX.sym("v", 2), MX.sym("w", 3))
+CasADi.SwigException: ...Dimension mismatch...
+\enddoctest
+\endlang
 //! [L_r1]
 
 //! [L_r2]
@@ -2668,6 +3797,20 @@ julia> ca.MX.inf(), ca.MX.inf(2, 1), ca.MX.inf(ca.Sparsity.lower(2))
 \doctest
 jshell> List.of(MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2)))
 [inf, inf(2x1), inf(2x2,3nz)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX.inf(), ca.MX.inf(2, 1), ca.MX.inf(ca.Sparsity.lower(2))]
+[ inf, inf(2x1), inf(2x2,3nz) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2)))
+(inf, inf(2x1), inf(2x2,3nz))
 \enddoctest
 \endlang
 //! [L_r2]
@@ -2701,6 +3844,20 @@ jshell> List.of(MX.nan(), MX.nan(Sparsity.lower(2)))
 [nan, nan(2x2,3nz)]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX.nan(), ca.MX.nan(ca.Sparsity.lower(2))]
+[ nan, nan(2x2,3nz) ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (MX.nan(), MX.nan(Sparsity.lower(2)))
+(nan, nan(2x2,3nz))
+\enddoctest
+\endlang
 //! [L_r3]
 
 //! [L_r4]
@@ -2730,6 +3887,20 @@ julia> ca.MX.eye(2), ca.is_eye(ca.MX.eye(2))
 \doctest
 jshell> List.of(MX.eye(2), MX.eye(2).is_eye())
 [ones(2x2,2nz), true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> [ca.MX.eye(2), ca.MX.eye(2).is_eye()]
+[ ones(2x2,2nz), true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> (MX.eye(2), MX.eye(2).is_eye())
+(ones(2x2,2nz), true)
 \enddoctest
 \endlang
 //! [L_r4]
@@ -2810,9 +3981,9 @@ DM(20)
 \lang{java}
 \doctest
 jshell> MX X = MX.sym("X", 3, 3);
-jshell> List.of(X.get(4), X.get(-1), X.get(new DM(new double[] {0, 4})))
+jshell> List.of(X.get(4), X.get(-1), X.get(ca.DM(List.of(0, 4))))
 [X[4], X[8], X[:8:4]]
-jshell> X.get(new Slice(1, 3)).size()
+jshell> X.get(ca.Slice(1, 3)).size()
 long[2] { 2, 1 }
 jshell> try {
    ...>   X.get(9);
@@ -2827,8 +3998,41 @@ jshell> X.get(Sparsity.lower(3))
 project(X)
 jshell> MX k = MX.sym("k");
 jshell> MX v = MX.sym("v", 4);
-jshell> List.of(v.get(k), new Function("f", List.of(v, k), List.of(v.get(k))).invoke(new DM(new double[] {10, 20, 30, 40}), 1.7))
+jshell> List.of(v.get(k), ca.Function("f", List.of(v, k), List.of(v.get(k))).invoke(ca.DM(List.of(10, 20, 30, 40)), 1.7))
 [v[k], 20]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const X = ca.MX.sym("X", 3, 3);
+> [X[4], X[-1], X.get([0, 4]), X["1:3"].size()]
+[ X[4], X[8], X[:8:4], [ 2, 1 ] ]
+> X[9]
+Uncaught Error: ...Out of bounds...
+> const S = ca.MX.sym("S", ca.Sparsity.lower(2));
+> [S[2], S[2].nnz()]
+[ 00, 0 ]
+> ca.project(X, ca.Sparsity.lower(3))
+project(X)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX X = MX.sym("X", 3, 3);
+> (X[4], X[^1], X[new long[] { 0, 4 }], X[1..3].size())
+(X[4], X[8], X[:8:4], (2, 1))
+> X[9]
+CasADi.SwigException: ...Out of bounds...
+> MX S = MX.sym("S", Sparsity.lower(2));
+> (S[2], S[2].nnz())
+(00, 0)
+> X.get(Sparsity.lower(3))
+project(X)
+> MX k = MX.sym("k"), v = MX.sym("v", 4);
+> (v.get(k), ca.Function("f", new[] { v, k }, new[] { v.get(k) }).eval<DM>(ca.DM([10, 20, 30, 40]), 1.7))
+(v[k], 20)
 \enddoctest
 \endlang
 //! [L_2qa]
@@ -2883,15 +4087,40 @@ julia> ca.sparsity(S[:, 1]), ca.nnz(S[1, 3])
 jshell> MX X = MX.sym("X", 3, 3);
 jshell> X.get(0, 1)
 X[3]
-jshell> X.get(1, new Slice()).size()
+jshell> X.get(1, ca.Slice()).size()
 long[2] { 1, 3 }
-jshell> X.get(new DM(new double[] {0, 2}), new DM(new double[] {0, 2})).size()
+jshell> X.get(ca.DM(List.of(0, 2)), ca.DM(List.of(0, 2))).size()
 long[2] { 2, 2 }
 jshell> MX S = MX.sym("S", Sparsity.lower(3));
-jshell> List.of(S.get(new Slice(), 0).sparsity(), S.get(0, 2).nnz())
+jshell> List.of(S.get(ca.Slice(), 0).sparsity(), S.get(0, 2).nnz())
 [3x1, 0]
 jshell> MX k = MX.sym("k");
 jshell> X.get(k, 1)
+X[(k;3:6:3)]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const X = ca.MX.sym("X", 3, 3);
+> [X[[0, 1]], X["1,:"].size(), X.get([0, 2], [0, 2]).size()]
+[ X[3], [ 1, 3 ], [ 2, 2 ] ]
+> const S = ca.MX.sym("S", ca.Sparsity.lower(3));
+> [S[":,0"].sparsity(), S[[0, 2]].nnz()]
+[ 3x1, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX X = MX.sym("X", 3, 3);
+> (X[0, 1], X[1, ..].size(), X[new long[] { 0, 2 }, new long[] { 0, 2 }].size())
+(X[3], (1, 3), (2, 2))
+> MX S = MX.sym("S", Sparsity.lower(3));
+> (S[.., 0].sparsity(), S[0, 2].nnz())
+(3x1, 0)
+> MX k = MX.sym("k");
+> X.get(k, ca.Slice(1))
 X[(k;3:6:3)]
 \enddoctest
 \endlang
@@ -2962,19 +4191,60 @@ Sparsity(3x3,2nz)
 \lang{java}
 \doctest
 jshell> MX Y = MX.sym("Y", 3, 3);
-jshell> MX alias = Y, copy = new MX(Y), twice = ca.times(2, Y);
-jshell> Y.set(new DM(new double[] {4}), 5);
+jshell> MX alias = Y, copy = ca.MX(Y), twice = ca.times(2, Y);
+jshell> Y.set(ca.DM(List.of(4)), 5);
 jshell> List.of(Y, Y.n_dep(), Y.dep(0), Y.dep(1))
 [(Y[4] = 5), 2, Y, 5]
 jshell> List.of(alias, copy, twice)
 [(Y[4] = 5), Y, (2.*Y)]
-jshell> MX Z = new MX(3, 3);
-jshell> Z.set(new DM(new double[] {0, 8}), MX.sym("a", 2));
+jshell> MX Z = ca.MX(3, 3);
+jshell> Z.set(ca.DM(List.of(0, 8)), MX.sym("a", 2));
 jshell> Z.sparsity()
 3x3,2nz
 jshell> Y = MX.sym("Y", 3, 3);
 jshell> Y.set(Sparsity.lower(3), 1);
 jshell> Y
+(Y[0, 1, 2, 4, 5, 8] = ones(6x1))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> let Y = ca.MX.sym("Y", 3, 3);
+> const alias = Y, copy = ca.MX(Y), twice = ca.times(2, Y);
+> Y.set([4], 5);
+> [Y, Y.n_dep(), Y.dep(0), Y.dep(1)]
+[ (Y[4] = 5), 2, Y, 5 ]
+> [alias, copy, twice]
+[ (Y[4] = 5), Y, (2.*Y) ]
+> const Z = ca.MX(3, 3);
+> Z.set([0, 8], ca.MX.sym("a", 2));
+> Z.sparsity()
+3x3,2nz
+> Y = ca.MX.sym("Y", 3, 3);
+Y
+> Y.set([0, 1, 2, 4, 5, 8], 1);
+> Y
+(Y[0, 1, 2, 4, 5, 8] = ones(6x1))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX Y = MX.sym("Y", 3, 3);
+> MX alias = Y, copy = ca.MX(Y), twice = 2*Y;
+> Y[new long[] { 4 }] = 5;
+> (Y, Y.n_dep(), Y.dep(0), Y.dep(1))
+((Y[4] = 5), 2, Y, 5)
+> (alias, copy, twice)
+((Y[4] = 5), Y, (2.*Y))
+> MX Z = ca.MX(3, 3);
+> Z[new long[] { 0, 8 }] = MX.sym("a", 2);
+> Z.sparsity()
+3x3,2nz
+> Y = MX.sym("Y", 3, 3);
+> Y.set(Sparsity.lower(3), 1);
+> Y
 (Y[0, 1, 2, 4, 5, 8] = ones(6x1))
 \enddoctest
 \endlang
@@ -3033,18 +4303,48 @@ true
 \lang{java}
 \doctest
 jshell> MX Y = MX.sym("Y", 3, 3);
-jshell> Y.set(new Slice(), 0, MX.sym("c", 1, 3));
+jshell> Y.set(ca.Slice(), 0, MX.sym("c", 1, 3));
 jshell> Y
 (Y[:3] = c')
-jshell> Y.set(new Slice(0, 2), new Slice(0, 2), 0);
+jshell> Y.set(ca.Slice(0, 2), ca.Slice(0, 2), 0);
 jshell> Y.sparsity()
 3x3
 jshell> try {
-   ...>   Y.set(new Slice(), 0, MX.sym("d", 2));
+   ...>   Y.set(ca.Slice(), 0, MX.sym("d", 2));
    ...> } catch (CasadiException e) {
    ...>   System.out.println(e.getMessage().contains("Dimension mismatch"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const Y = ca.MX.sym("Y", 3, 3);
+> Y[":,0"] = ca.MX.sym("c", 1, 3);
+c
+> Y
+(Y[:3] = c')
+> Y["0:2,0:2"] = 0;
+0
+> Y.sparsity()
+3x3
+> Y[":,0"] = ca.MX.sym("d", 2);
+Uncaught Error: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX Y = MX.sym("Y", 3, 3);
+> Y[.., 0] = MX.sym("c", 1, 3);
+> Y
+(Y[:3] = c')
+> Y[0..2, 0..2] = 0;
+> Y.sparsity()
+3x3
+> Y[.., 0] = MX.sym("d", 2);
+CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
 //! [L_2qd]
@@ -3095,17 +4395,40 @@ julia> size(ca.MX.sym("x", 2, 2).nz[Int[]])
 \lang{java}
 \doctest
 jshell> MX S = MX.sym("S", Sparsity.lower(3));
-jshell> S.get_nz(false, 1)
+jshell> S.get_nz(1)
 S[1]
-jshell> S.get_nz(false, new Slice()).size()
+jshell> S.get_nz(ca.Slice()).size()
 long[2] { 6, 1 }
 jshell> S.nnz()
 6
 jshell> MX k = MX.sym("k");
-jshell> S.get_nz(false, k)
+jshell> S.get_nz(k)
 S[k]
-jshell> MX.sym("x", 2, 2).get_nz(false, new DM(new double[] {})).size()
+jshell> MX.sym("x", 2, 2).get_nz(ca.DM(List.of())).size()
 long[2] { 0, 1 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const S = ca.MX.sym("S", ca.Sparsity.lower(3));
+> [S.nz[1], S.get_nz(ca.Slice()).size(), S.nnz()]
+[ S[1], [ 6, 1 ], 6 ]
+> ca.MX.sym("x", 2, 2).get_nz([]).size()
+[ 0, 1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX S = MX.sym("S", Sparsity.lower(3));
+> (S.get_nz(1), S.get_nz(..).size(), S.nnz())
+(S[1], (6, 1), 6)
+> MX k = MX.sym("k");
+> S.get_nz(k)
+S[k]
+> MX.sym("x", 2, 2).get_nz(new long[] { }).size()
+(0, 1)
 \enddoctest
 \endlang
 //! [L_2qe]
@@ -3156,13 +4479,38 @@ true
 \lang{java}
 \doctest
 jshell> MX Y = MX.sym("Y", 3, 3);
-jshell> Y.set_nz(7, false, 0);
+jshell> Y.set_nz(0, 7);
 jshell> Y
 (Y[0] = 7)
 jshell> MX k = MX.sym("k");
-jshell> Y.set_nz(8, false, k);
+jshell> Y.set_nz(k, 8);
 jshell> List.of(Y, Y.is_op(Operation.OP_SETNONZEROS_PARAM.swigValue()))
 [((Y[0] = 7)[k] = 8), true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const Y = ca.MX.sym("Y", 3, 3);
+> Y.nz[0] = 7;
+7
+> Y
+(Y[0] = 7)
+> Y.is_op(ca.Operation.OP_SETNONZEROS)
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX Y = MX.sym("Y", 3, 3);
+> Y.set_nz(0, 7);
+> Y
+(Y[0] = 7)
+> MX k = MX.sym("k");
+> Y.set_nz(k, 8);
+> (Y, Y.is_op(ca.OP_SETNONZEROS_PARAM))
+(((Y[0] = 7)[k] = 8), true)
 \enddoctest
 \endlang
 //! [L_2qf]
@@ -3223,11 +4571,43 @@ jshell> MX B = MX.sym("B", 6);
 jshell> MX C = ca.einstein(A, B, new long[] {2, 3}, new long[] {3, 2}, new long[] {2, 2}, new long[] {-1, -3}, new long[] {-3, -2}, new long[] {-1, -2});
 jshell> C.size()
 long[2] { 4, 1 }
-jshell> Function f = new Function("f", List.of(A, B), List.of(C));
-jshell> DM r = new DM(new double[] {1, 2, 3, 4, 5, 6});
+jshell> Function f = ca.Function("f", List.of(A, B), List.of(C));
+jshell> DM r = ca.DM(List.of(1, 2, 3, 4, 5, 6));
 jshell> f.invoke(r, r)
 [22, 28, 49, 64]
 jshell> ca.mtimes(ca.reshape(r, 2, 3), ca.reshape(r, 3, 2))
+[[22, 49],
+ [28, 64]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 6), B = ca.MX.sym("B", 6);
+> const C = ca.einstein(A, B, [2, 3], [3, 2], [2, 2], [-1, -3], [-3, -2], [-1, -2]);
+> C.size()
+[ 4, 1 ]
+> const f = ca.Function("f", [A, B], [C]);
+> const r = ca.DM([1, 2, 3, 4, 5, 6]);
+> f(r, r)
+[22, 28, 49, 64]
+> ca.mtimes(ca.reshape(r, 2, 3), ca.reshape(r, 3, 2))
+[[22, 49],
+ [28, 64]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 6), B = MX.sym("B", 6);
+> MX C = ca.einstein(A, B, new long[] { 2, 3 }, new long[] { 3, 2 }, new long[] { 2, 2 }, new long[] { -1, -3 }, new long[] { -3, -2 }, new long[] { -1, -2 });
+> C.size()
+(4, 1)
+> var f = ca.Function("f", new[] { A, B }, new[] { C });
+> DM r = ca.DM([1, 2, 3, 4, 5, 6]);
+> f.eval<DM>(r, r)
+[22, 28, 49, 64]
+> ca.mtimes(ca.reshape(r, 2, 3), ca.reshape(r, 3, 2))
 [[22, 49],
  [28, 64]]
 \enddoctest
@@ -3277,7 +4657,29 @@ jshell> B.size()
 long[2] { 2, 6 }
 jshell> ca.sum2(B)
 [1, 1]
-jshell> ca.mtimes(B, new DM(new double[] {0, 1, 2, 3, 4, 5}))
+jshell> ca.mtimes(B, ca.DM(List.of(0, 1, 2, 3, 4, 5)))
+[1.17708, 2.5]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
+> const B = ca.MX.bspline_dual([0.5, 1.5], knots, [3]);
+> [B.size(), ca.sum2(B)]
+[ [ 2, 6 ], [1, 1] ]
+> ca.mtimes(B, ca.DM([0, 1, 2, 3, 4, 5]))
+[1.17708, 2.5]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var knots = new[] { new double[] { 0, 0, 0, 0, 1, 2, 3, 3, 3, 3 } };
+> DM B = MX.bspline_dual(new double[] { 0.5, 1.5 }, knots, new long[] { 3 });
+> (B.size(), ca.sum2(B))
+((2, 6), [1, 1])
+> ca.mtimes(B, ca.DM([0, 1, 2, 3, 4, 5]))
 [1.17708, 2.5]
 \enddoctest
 \endlang
@@ -3336,8 +4738,8 @@ jshell> MX g = MX.sym("g", 3);
 jshell> MX v = MX.sym("v", 3);
 jshell> MX xq = MX.sym("xq", 2);
 jshell> MX e = MX.interpn_linear(List.of(g), v, List.of(xq));
-jshell> Function f = new Function("f", List.of(g, v, xq), List.of(e));
-jshell> f.invoke(new DM(new double[] {0, 1, 2}), new DM(new double[] {0, 10, 40}), new DM(new double[] {0.5, 3}))
+jshell> Function f = ca.Function("f", List.of(g, v, xq), List.of(e));
+jshell> f.invoke(ca.DM(List.of(0, 1, 2)), ca.DM(List.of(0, 10, 40)), ca.DM(List.of(0.5, 3)))
 [5, 70]
 jshell> try {
    ...>   MX.interpn_linear(List.of(g), MX.sym("w", 4), List.of(xq));
@@ -3345,6 +4747,30 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("Dimension mismatch"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const g = ca.MX.sym("g", 3), v = ca.MX.sym("v", 3), xq = ca.MX.sym("xq", 2);
+> const e = ca.MX.interpn_linear([g], v, [xq]);
+> const f = ca.Function("f", [g, v, xq], [e]);
+> f(ca.DM([0, 1, 2]), ca.DM([0, 10, 40]), ca.DM([0.5, 3]))
+[5, 70]
+> ca.MX.interpn_linear([g], ca.MX.sym("w", 4), [xq])
+Uncaught Error: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX g = MX.sym("g", 3), v = MX.sym("v", 3), xq = MX.sym("xq", 2);
+> MX e = MX.interpn_linear(new[] { g }, v, new[] { xq });
+> var f = ca.Function("f", new[] { g, v, xq }, new[] { e });
+> f.eval<DM>(ca.DM([0, 1, 2]), ca.DM([0, 10, 40]), ca.DM([0.5, 3]))
+[5, 70]
+> MX.interpn_linear(new[] { g }, MX.sym("w", 4), new[] { xq })
+CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
 //! [L_r6]
@@ -3386,6 +4812,24 @@ jshell> MX y = MX.sym("y");
 jshell> MX e = x.printme(y);
 jshell> List.of(e, e.is_op(Operation.OP_PRINTME.swigValue()))
 [printme(x,y), true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> const e = x.printme(y);
+> [e, e.is_op(ca.Operation.OP_PRINTME)]
+[ printme(x,y), true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> MX e = x.printme(y);
+> (e, e.is_op(ca.OP_PRINTME))
+(printme(x,y), true)
 \enddoctest
 \endlang
 //! [L_2qh]
@@ -3442,12 +4886,12 @@ true
 \lang{java}
 \doctest
 jshell> MX v = MX.sym("v", 3);
-jshell> Function f = new Function("f", List.of(v), List.of(ca.find(v)));
+jshell> Function f = ca.Function("f", List.of(v), List.of(ca.find(v)));
 jshell> ca.find(v).size()
 long[2] { 1, 1 }
-jshell> List.of(f.invoke(new DM(new double[] {0, 3, 1})), f.invoke(new DM(new double[] {0, 0, 0})))
+jshell> List.of(f.invoke(ca.DM(List.of(0, 3, 1))), f.invoke(ca.DM(List.of(0, 0, 0))))
 [1, 3]
-jshell> ca.evalf(ca.find(new MX(new DM(Sparsity.unit(3, 2), new DM(new double[] {1})))))
+jshell> ca.evalf(ca.find(ca.MX(ca.DM(Sparsity.unit(3, 2), ca.DM(List.of(1))))))
 2
 jshell> try {
    ...>   ca.find(MX.sym("A", 2, 2));
@@ -3455,6 +4899,32 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("Argument must be vector"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const v = ca.MX.sym("v", 3);
+> const f = ca.Function("f", [v], [ca.find(v)]);
+> [ca.find(v).size(), f(ca.DM([0, 3, 1])), f(ca.DM([0, 0, 0]))]
+[ [ 1, 1 ], 1, 3 ]
+> ca.evalf(ca.find(ca.MX(ca.DM(ca.Sparsity.unit(3, 2), [1]))))
+2
+> ca.find(ca.MX.sym("A", 2, 2))
+Uncaught Error: ...Argument must be vector...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX v = MX.sym("v", 3);
+> var f = ca.Function("f", new[] { v }, new[] { ca.find(v) });
+> (ca.find(v).size(), f.eval<DM>(ca.DM([0, 3, 1])), f.eval<DM>(ca.DM([0, 0, 0])))
+((1, 1), 1, 3)
+> ca.evalf(ca.find(ca.MX(ca.DM(Sparsity.unit(3, 2), ca.DM([1])))))
+2
+> ca.find(MX.sym("A", 2, 2))
+CasADi.SwigException: ...Argument must be vector...
 \enddoctest
 \endlang
 //! [L_r7]
@@ -3530,12 +5000,12 @@ jshell> MX x = MX.sym("x");
 jshell> MX y = MX.sym("y");
 jshell> MX s = x.plus(y);
 jshell> MX e = ca.sin(s).plus(s);
-jshell> ca.graph_substitute(e, List.of(s), List.of(new MX(3)))
+jshell> ca.graph_substitute(e, List.of(s), List.of(ca.MX(3)))
 3.14112
-jshell> ca.graph_substitute(e, List.of(x.plus(y)), List.of(new MX(3)))
+jshell> ca.graph_substitute(e, List.of(x.plus(y)), List.of(ca.MX(3)))
 @1=(x+y), (sin(@1)+@1)
 jshell> try {
-   ...>   ca.substitute(e, s, new MX(3));
+   ...>   ca.substitute(e, s, ca.MX(3));
    ...> } catch (CasadiException err) {
    ...>   System.out.println(err.getMessage().contains("not symbolic"));
    ...> }
@@ -3546,6 +5016,38 @@ jshell> try {
    ...>   System.out.println(err.getMessage().contains("Inconsistent shapes"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> const s = ca.plus(x, y);
+> const e = ca.plus(ca.sin(s), s);
+> ca.graph_substitute(e, [s], [ca.MX(3)])
+3.14112
+> ca.graph_substitute(e, [ca.plus(x, y)], [ca.MX(3)])
+@1=(x+y), (sin(@1)+@1)
+> ca.substitute(e, s, ca.MX(3))
+Uncaught Error: ...not symbolic...
+> ca.graph_substitute(e, [s], [ca.MX.sym("z", 2)])
+Uncaught Error: ...Inconsistent shapes...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> MX s = x + y;
+> MX e = ca.sin(s) + s;
+> ca.graph_substitute(e, new[] { s }, new[] { ca.MX(3) })
+3.14112
+> ca.graph_substitute(e, new[] { x + y }, new[] { ca.MX(3) })
+@1=(x+y), (sin(@1)+@1)
+> ca.substitute(e, s, ca.MX(3))
+CasADi.SwigException: ...not symbolic...
+> ca.graph_substitute(e, new[] { s }, new[] { MX.sym("z", 2) })
+CasADi.SwigException: ...Inconsistent shapes...
 \enddoctest
 \endlang
 //! [L_r9]
@@ -3586,7 +5088,25 @@ julia> ca.graph_substitute([sin(s), 2 * s], [s], [ca.MX(3)])
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX s = x.plus(1);
-jshell> ca.graph_substitute(List.of(ca.sin(s), ca.times(2, s)), List.of(s), List.of(new MX(3)))
+jshell> ca.graph_substitute(List.of(ca.sin(s), ca.times(2, s)), List.of(s), List.of(ca.MX(3)))
+[0.14112, 6]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const s = ca.plus(x, 1);
+> ca.graph_substitute([ca.sin(s), ca.times(2, s)], [s], [ca.MX(3)])
+[ 0.14112, 6 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> MX s = x + 1;
+> ca.graph_substitute(new[] { ca.sin(s), 2*s }, new[] { s }, new[] { ca.MX(3) })
 [0.14112, 6]
 \enddoctest
 \endlang
@@ -3651,15 +5171,49 @@ Function(expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction)
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x");
-jshell> Function g = new Function("g", List.of(x), List.of(ca.power(x, 2).plus(1)));
+jshell> Function g = ca.Function("g", List.of(x), List.of(ca.power(x, 2).plus(1)));
 jshell> MX sx = ca.sin(x);
 jshell> MX e = ((MX) g.invoke(x)).plus(sx);
 jshell> MX r = ca.matrix_expand(e);
 jshell> List.of(r, r.is_output(), r.dep(0).which_function())
 [expand_tmp_matrix_expand(x){0}, true, expand_tmp_matrix_expand:(i0)->(o0) SXFunction]
-jshell> new Function("f", List.of(x), List.of(r)).invoke(2.0)
+jshell> ca.Function("f", List.of(x), List.of(r)).invoke(2.0)
 5.9093
 jshell> ca.matrix_expand(e, List.of(sx)).dep(0).which_function()
+expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const g = ca.Function("g", [x], [ca.plus(ca.power(x, 2), 1)]);
+> const sx = ca.sin(x);
+> const e = ca.plus(g(x), sx);
+> const r = ca.matrix_expand(e);
+> [r, r.is_output()]
+[ expand_tmp_matrix_expand(x){0}, true ]
+> r.dep(0).which_function()
+expand_tmp_matrix_expand:(i0)->(o0) SXFunction
+> ca.Function("f", [x], [r])(2)
+5.9093
+> ca.matrix_expand(e, [sx]).dep(0).which_function()
+expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> var g = ca.Function("g", new[] { x }, new[] { ca.power(x, 2) + 1 });
+> MX sx = ca.sin(x);
+> MX e = g.eval<MX>(x) + sx;
+> MX r = ca.matrix_expand(e);
+> (r, r.is_output(), r.dep(0).which_function())
+(expand_tmp_matrix_expand(x){0}, true, expand_tmp_matrix_expand:(i0)->(o0) SXFunction)
+> ca.Function("f", new[] { x }, new[] { r }).eval<DM>(2)
+5.9093
+> ca.matrix_expand(e, new[] { sx }).dep(0).which_function()
 expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
 \enddoctest
 \endlang
@@ -3713,7 +5267,31 @@ jshell> double[][] knots = {{0, 0, 0, 0, 1, 2, 3, 3, 3, 3}};
 jshell> MX y = ca.bspline(x, C, knots, new long[] {3}, 1);
 jshell> y
 BSplineParametric(x, C)
-jshell> new Function("f", List.of(x, C), List.of(y)).invoke(1.5, new DM(new double[] {0, 1, 2, 3, 4, 5}))
+jshell> ca.Function("f", List.of(x, C), List.of(y)).invoke(1.5, ca.DM(List.of(0, 1, 2, 3, 4, 5)))
+2.5
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), C = ca.MX.sym("C", 6);
+> const knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
+> const y = ca.bspline(x, C, knots, [3], 1);
+> y
+BSplineParametric(x, C)
+> ca.Function("f", [x, C], [y])(1.5, ca.DM([0, 1, 2, 3, 4, 5]))
+2.5
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), C = MX.sym("C", 6);
+> var knots = new[] { new double[] { 0, 0, 0, 0, 1, 2, 3, 3, 3, 3 } };
+> MX y = ca.bspline(x, C, knots, new long[] { 3 }, 1);
+> y
+BSplineParametric(x, C)
+> ca.Function("f", new[] { x, C }, new[] { y }).eval<DM>(1.5, ca.DM([0, 1, 2, 3, 4, 5]))
 2.5
 \enddoctest
 \endlang
@@ -3760,8 +5338,28 @@ jshell> MX x = MX.sym("x");
 jshell> MX C = MX.sym("C", 6);
 jshell> MX K = MX.sym("K", 10);
 jshell> MX y = ca.bspline(x, C, List.of(K), new long[] {3}, 1);
-jshell> Function f = new Function("f", List.of(x, C, K), List.of(y));
-jshell> f.invoke(1.5, new DM(new double[] {0, 1, 2, 3, 4, 5}), new DM(new double[] {0, 0, 0, 0, 1, 2, 3, 3, 3, 3}))
+jshell> Function f = ca.Function("f", List.of(x, C, K), List.of(y));
+jshell> f.invoke(1.5, ca.DM(List.of(0, 1, 2, 3, 4, 5)), ca.DM(List.of(0, 0, 0, 0, 1, 2, 3, 3, 3, 3)))
+2.5
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), C = ca.MX.sym("C", 6), K = ca.MX.sym("K", 10);
+> const y = ca.bspline(x, C, [K], [3], 1);
+> const f = ca.Function("f", [x, C, K], [y]);
+> f(1.5, ca.DM([0, 1, 2, 3, 4, 5]), ca.DM([0, 0, 0, 0, 1, 2, 3, 3, 3, 3]))
+2.5
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), C = MX.sym("C", 6), K = MX.sym("K", 10);
+> MX y = ca.bspline(x, C, new[] { K }, new long[] { 3 }, 1);
+> var f = ca.Function("f", new[] { x, C, K }, new[] { y });
+> f.eval<DM>(1.5, ca.DM([0, 1, 2, 3, 4, 5]), ca.DM([0, 0, 0, 0, 1, 2, 3, 3, 3, 3]))
 2.5
 \enddoctest
 \endlang
@@ -3824,6 +5422,26 @@ jshell> try {
 true
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 2, 2);
+> [ca.inv_node(A), ca.inv_node(A).is_op(ca.Operation.OP_INVERSE), ca.jacobian(ca.inv_node(A), A).size()]
+[ inv(A), true, [ 4, 4 ] ]
+> ca.inv_node(ca.MX.sym("B", 2, 3))
+Uncaught Error: ...must be square...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 2, 2);
+> (ca.inv_node(A), ca.inv_node(A).is_op(ca.OP_INVERSE), ca.jacobian(ca.inv_node(A), A).size())
+(inv(A), true, (4, 4))
+> ca.inv_node(MX.sym("B", 2, 3))
+CasADi.SwigException: ...must be square...
+\enddoctest
+\endlang
 //! [L_re]
 
 //! [L_rf]
@@ -3874,9 +5492,9 @@ true
 
 \lang{java}
 \doctest
-jshell> ca.evalf(ca.mtimes(new MX(new DM(new double[][] {{1, 2}, {3, 4}})), new MX(new double[] {1, 1})))
+jshell> ca.evalf(ca.mtimes(ca.MX(ca.DM(new double[][] {{1, 2}, {3, 4}})), ca.MX(new double[] {1, 1})))
 [3, 7]
-jshell> ca.evalf(new MX(Sparsity.lower(2)).times(2))
+jshell> ca.evalf(ca.MX(Sparsity.lower(2)).times(2))
 [[2, 00],
  [2, 2]]
 jshell> try {
@@ -3885,6 +5503,30 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("are free"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.evalf(ca.mtimes(ca.MX(ca.DM([[1, 2], [3, 4]])), ca.MX([1, 1])))
+[3, 7]
+> ca.evalf(ca.times(ca.MX(ca.Sparsity.lower(2)), 2))
+[[2, 00],
+ [2, 2]]
+> ca.evalf(ca.plus(ca.MX.sym("x"), 1))
+Uncaught Error: ...are free...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.evalf(ca.mtimes(ca.MX(ca.DM([[1, 2], [3, 4]])), ca.MX(new double[] { 1, 1 })))
+[3, 7]
+> ca.evalf(ca.MX(Sparsity.lower(2))*2)
+[[2, 00],
+ [2, 2]]
+> ca.evalf(MX.sym("x") + 1)
+CasADi.SwigException: ...are free...
 \enddoctest
 \endlang
 //! [L_rf]
@@ -3924,8 +5566,26 @@ julia> ca.Function("f", [x], [e, ca.jacobian(e, x)])(3)
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX e = x.times(ca.stop_diff(ca.power(x, 2), 1));
-jshell> new Function("f", List.of(x), List.of(e, ca.jacobian(e, x))).invoke(3.0)
+jshell> ca.Function("f", List.of(x), List.of(e, ca.jacobian(e, x))).invoke(3.0)
 [27, 9]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const e = ca.times(x, ca.stop_diff(ca.power(x, 2), 1));
+> ca.Function("f", [x], [e, ca.jacobian(e, x)])(3)
+[ 27, 9 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> MX e = x*ca.stop_diff(ca.power(x, 2), 1);
+> ca.Function("f", new[] { x }, new[] { e, ca.jacobian(e, x) }).eval<(DM, DM)>(3)
+(27, 9)
 \enddoctest
 \endlang
 //! [L_25l]
@@ -3971,9 +5631,31 @@ DM(9)
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX y = ca.no_grad(ca.power(x, 2));
-jshell> List.of(new Function("f", List.of(x), List.of(y)).invoke(3.0), ca.jacobian(y, x).nnz())
+jshell> List.of(ca.Function("f", List.of(x), List.of(y)).invoke(3.0), ca.jacobian(y, x).nnz())
 [9, 0]
-jshell> new Function("f", List.of(x), List.of(ca.jacobian(x.times(y), x))).invoke(3.0)
+jshell> ca.Function("f", List.of(x), List.of(ca.jacobian(x.times(y), x))).invoke(3.0)
+9
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const y = ca.no_grad(ca.power(x, 2));
+> [ca.Function("f", [x], [y])(3), ca.jacobian(y, x).nnz()]
+[ 9, 0 ]
+> ca.Function("f", [x], [ca.jacobian(ca.times(x, y), x)])(3)
+9
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> MX y = ca.no_grad(ca.power(x, 2));
+> (ca.Function("f", new[] { x }, new[] { y }).eval<DM>(3), ca.jacobian(y, x).nnz())
+(9, 0)
+> ca.Function("f", new[] { x }, new[] { ca.jacobian(x*y, x) }).eval<DM>(3)
 9
 \enddoctest
 \endlang
@@ -4014,8 +5696,26 @@ julia> ca.Function("f", [x], [ca.jacobian(y, x)])(2), ca.nnz(first(ca.hessian(y,
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX y = ca.no_hess(ca.power(x, 3));
-jshell> List.of(new Function("f", List.of(x), List.of(ca.jacobian(y, x))).invoke(2.0), ((MX) ca.hessian(y, x).get(0)).nnz())
+jshell> List.of(ca.Function("f", List.of(x), List.of(ca.jacobian(y, x))).invoke(2.0), ((MX) ca.hessian(y, x).get(0)).nnz())
 [12, 0]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const y = ca.no_hess(ca.power(x, 3));
+> [ca.Function("f", [x], [ca.jacobian(y, x)])(2), ca.hessian(y, x)[0].nnz()]
+[ 12, 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> MX y = ca.no_hess(ca.power(x, 3));
+> (ca.Function("f", new[] { x }, new[] { ca.jacobian(y, x) }).eval<DM>(2), ca.hessian(y, x).Item1.nnz())
+(12, 0)
 \enddoctest
 \endlang
 //! [L_25n]
@@ -4059,8 +5759,26 @@ jshell> MX x = MX.sym("x");
 jshell> MX y = MX.sym("y");
 jshell> MX e = ca.stop_diff(x.times(y), x, 1);
 ...
-jshell> List.of(ca.jacobian(e, x).nnz(), new Function("f", List.of(x, y), List.of(ca.jacobian(e, y))).invoke(2.0, 3.0))
+jshell> List.of(ca.jacobian(e, x).nnz(), ca.Function("f", List.of(x, y), List.of(ca.jacobian(e, y))).invoke(2.0, 3.0))
 [0, 2]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> const e = ca.stop_diff(ca.times(x, y), x, 1);
+> [ca.jacobian(e, x).nnz(), ca.Function("f", [x, y], [ca.jacobian(e, y)])(2, 3)]
+[ 0, 2 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> MX e = ca.stop_diff(x*y, x, 1);
+> (ca.jacobian(e, x).nnz(), ca.Function("f", new[] { x, y }, new[] { ca.jacobian(e, y) }).eval<DM>(2, 3))
+(0, 2)
 \enddoctest
 \endlang
 //! [L_25o]
@@ -4104,6 +5822,22 @@ jshell> MX x = MX.sym("x");
 jshell> MX y = MX.sym("y");
 jshell> List.of(ca.difference(List.of(x, y, x), List.of(y)), ca.difference(List.of(x.plus(1)), List.of(x.plus(1))))
 [[x, x], [(1+x)]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> [ca.difference([x, y, x], [y]), ca.difference([ca.plus(x, 1)], [ca.plus(x, 1)])]
+[ [ x, x ], [ (1+x) ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> (ca.difference(new[] { x, y, x }, new[] { y }), ca.difference(new[] { x + 1 }, new[] { x + 1 }))
+([x, x], [(1+x)])
 \enddoctest
 \endlang
 //! [L_2qm]
@@ -4164,7 +5898,7 @@ jshell> MX x = MX.sym("x");
 jshell> MX e = x.attachAssert(ca.gt(x, 0), "x must be positive");
 jshell> e
 assertion(x, (0<x))
-jshell> Function f = new Function("f", List.of(x), List.of(e));
+jshell> Function f = ca.Function("f", List.of(x), List.of(e));
 jshell> f.invoke(1.0)
 1
 jshell> try {
@@ -4173,6 +5907,34 @@ jshell> try {
    ...>   System.out.println(err.getMessage().contains("Assertion error: x must be positive"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const e = x.attachAssert(ca.gt(x, 0), "x must be positive");
+> e
+assertion(x, (0<x))
+> const f = ca.Function("f", [x], [e]);
+> f(1)
+1
+> f(-1)
+Uncaught Error: ...Assertion error: x must be positive...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> MX e = x.attachAssert(x > 0, "x must be positive");
+> e
+assertion(x, (0<x))
+> var f = ca.Function("f", new[] { x }, new[] { e });
+> f.eval<DM>(1)
+1
+> f.eval<DM>(-1)
+CasADi.SwigException: ...Assertion error: x must be positive...
 \enddoctest
 \endlang
 //! [L_rg]
@@ -4214,6 +5976,24 @@ jshell> List.of(e, e.is_op(Operation.OP_MONITOR.swigValue()))
 [monitor(x, value of x), true]
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const e = x.monitor("value of x");
+> [e, e.is_op(ca.Operation.OP_MONITOR)]
+[ monitor(x, value of x), true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> MX e = x.monitor("value of x");
+> (e, e.is_op(ca.OP_MONITOR))
+(monitor(x, value of x), true)
+\enddoctest
+\endlang
 //! [L_rh]
 
 //! [L_2qn]
@@ -4253,6 +6033,22 @@ jshell> A.T().size()
 long[2] { 3, 2 }
 jshell> A.T().T()
 A
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const A = ca.MX.sym("A", 2, 3);
+> [A.T, A.T.size(), A.T.T]
+[ A', [ 3, 2 ], A ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX A = MX.sym("A", 2, 3);
+> (A.T, A.T.size(), A.T.T)
+(A', (3, 2), A)
 \enddoctest
 \endlang
 //! [L_2qn]
@@ -4300,7 +6096,7 @@ true
 \lang{java}
 \doctest
 jshell> MX X = MX.sym("X", 3, 3);
-jshell> List.of(X.get(0, 1).mapping(), X.get(new Slice(), 1).mapping())
+jshell> List.of(X.get(0, 1).mapping(), X.get(ca.Slice(), 1).mapping())
 [3, [3, 4, 5]]
 jshell> try {
    ...>   X.mapping();
@@ -4308,6 +6104,24 @@ jshell> try {
    ...>   System.out.println(e.getMessage().contains("'mapping' not defined"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const X = ca.MX.sym("X", 3, 3);
+> X.mapping()
+Uncaught Error: ...'mapping' not defined...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX X = MX.sym("X", 3, 3);
+> (X[0, 1].mapping(), X[.., 1].mapping())
+(3, [3, 4, 5])
+> X.mapping()
+CasADi.SwigException: ...'mapping' not defined...
 \enddoctest
 \endlang
 //! [L_ri]
@@ -4371,6 +6185,34 @@ jshell> MX.get_max_depth()
 1
 \enddoctest
 \endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> [ca.MX.get_max_depth(), ca.minus(ca.plus(x, y), ca.plus(x, y))]
+[ 1, 0 ]
+> ca.MX.set_max_depth(0);
+> ca.minus(ca.plus(x, y), ca.plus(x, y))
+((x+y)-(x+y))
+> ca.MX.set_max_depth();
+> ca.MX.get_max_depth()
+1
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> (MX.get_max_depth(), (x + y) - (x + y))
+(1, 0)
+> MX.set_max_depth(0);
+> (x + y) - (x + y)
+((x+y)-(x+y))
+> MX.set_max_depth();
+> MX.get_max_depth()
+1
+\enddoctest
+\endlang
 //! [L_rj]
 
 //! [L_rl]
@@ -4407,9 +6249,27 @@ julia> ca.MX.get_input(f), ca.is_equal(ca.MX.get_input(f)[1], x)
 \lang{java}
 \doctest
 jshell> MX x = MX.sym("x");
-jshell> Function f = new Function("f", List.of(x), List.of(ca.times(2, x)));
+jshell> Function f = ca.Function("f", List.of(x), List.of(ca.times(2, x)));
 jshell> List.of(MX.get_input(f), ca.is_equal(MX.get_input(f).get(0), x))
 [[x], true]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const f = ca.Function("f", [x], [ca.times(2, x)]);
+> [ca.MX.get_input(f), ca.is_equal(ca.MX.get_input(f)[0], x)]
+[ [ x ], true ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> var f = ca.Function("f", new[] { x }, new[] { 2*x });
+> (MX.get_input(f), ca.is_equal(MX.get_input(f)[0], x))
+([x], true)
 \enddoctest
 \endlang
 //! [L_rl]
@@ -4464,15 +6324,37 @@ true
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX y = MX.sym("y");
-jshell> Function f = new Function("f", List.of(x), List.of(x.plus(y)), Map.of("allow_free", true));
-jshell> List.of(MX.get_free(f), MX.get_free(new Function("g", List.of(x), List.of(x))))
+jshell> Function f = ca.Function("f", List.of(x), List.of(x.plus(y)), Map.of("allow_free", true));
+jshell> List.of(MX.get_free(f), MX.get_free(ca.Function("g", List.of(x), List.of(x))))
 [[y], []]
 jshell> try {
-   ...>   new Function("f", List.of(x), List.of(x.plus(y)));
+   ...>   ca.Function("f", List.of(x), List.of(x.plus(y)));
    ...> } catch (CasadiException e) {
    ...>   System.out.println(e.getMessage().contains("variables [y] are free"));
    ...> }
 true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> const f = ca.Function("f", [x], [ca.plus(x, y)], {allow_free: true});
+> [ca.MX.get_free(f), ca.MX.get_free(ca.Function("g", [x], [x]))]
+[ [ y ], [] ]
+> ca.Function("f", [x], [ca.plus(x, y)])
+Uncaught Error: ...variables [y] are free...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> var f = ca.Function("f", new[] { x }, new[] { x + y }, new Dict { ["allow_free"] = true });
+> (MX.get_free(f), MX.get_free(ca.Function("g", new[] { x }, new[] { x })))
+([y], [])
+> ca.Function("f", new[] { x }, new[] { x + y })
+CasADi.SwigException: ...variables [y] are free...
 \enddoctest
 \endlang
 //! [L_rm]
@@ -4520,9 +6402,29 @@ julia> ca.eval_mx(ca.MX.sym("v", 3)[2], [ca.MX([4, 5, 6])])
 \doctest
 jshell> MX x = MX.sym("x");
 jshell> MX y = MX.sym("y");
-jshell> List.of(x.times(y).eval_mx(List.of(new MX(2), new MX(3))), x.plus(y).eval_mx(List.of(y, x)))
+jshell> List.of(x.times(y).eval_mx(List.of(ca.MX(2), ca.MX(3))), x.plus(y).eval_mx(List.of(y, x)))
 [[6], [(y+x)]]
-jshell> MX.sym("v", 3).get(1).eval_mx(List.of(new MX(new double[] {4, 5, 6})))
+jshell> MX.sym("v", 3).get(1).eval_mx(List.of(ca.MX(new double[] {4, 5, 6})))
+[[4, 5, 6][1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x"), y = ca.MX.sym("y");
+> [ca.times(x, y).eval_mx([ca.MX(2), ca.MX(3)]), ca.plus(x, y).eval_mx([y, x])]
+[ [ 6 ], [ (y+x) ] ]
+> ca.MX.sym("v", 3)[1].eval_mx([ca.MX([4, 5, 6])])
+[ [4, 5, 6][1] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x"), y = MX.sym("y");
+> ((x*y).eval_mx(new[] { ca.MX(2), ca.MX(3) }), (x + y).eval_mx(new[] { y, x }))
+([6], [(y+x)])
+> MX.sym("v", 3)[1].eval_mx(new[] { ca.MX(new double[] { 4, 5, 6 }) })
 [[4, 5, 6][1]]
 \enddoctest
 \endlang
@@ -4577,13 +6479,41 @@ DM(
 \doctest
 jshell> MX M = MX.sym("M", 4, 4);
 jshell> MX X = MX.sym("X", 2, 2);
-jshell> Function f = new Function("f", List.of(M, X), List.of(ca.kron_contract(M, X, true), ca.kron_contract(M, X, false)));
-jshell> f.invoke(new DM(new double[][] {{0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10, 11}, {12, 13, 14, 15}}), DM.eye(2))
+jshell> Function f = ca.Function("f", List.of(M, X), List.of(ca.kron_contract(M, X, true), ca.kron_contract(M, X, false)));
+jshell> f.invoke(ca.DM(new double[][] {{0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10, 11}, {12, 13, 14, 15}}), DM.eye(2))
 [
 [[5, 9],
  [21, 25]],
 [[10, 12],
  [18, 20]]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const M = ca.MX.sym("M", 4, 4), X = ca.MX.sym("X", 2, 2);
+> const f = ca.Function("f", [M, X], [ca.kron_contract(M, X, true), ca.kron_contract(M, X, false)]);
+> const [r1, r2] = f(ca.DM([[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]]), ca.DM.eye(2));
+> r1
+[[5, 9],
+ [21, 25]]
+> r2
+[[10, 12],
+ [18, 20]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX M = MX.sym("M", 4, 4), X = MX.sym("X", 2, 2);
+> var f = ca.Function("f", new[] { M, X }, new[] { ca.kron_contract(M, X, true), ca.kron_contract(M, X, false) });
+> var (r1, r2) = f.eval<(DM, DM)>(ca.DM([[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]]), DM.eye(2));
+> r1
+[[5, 9],
+ [21, 25]]
+> r2
+[[10, 12],
+ [18, 20]]
 \enddoctest
 \endlang
 //! [L_2ho]
