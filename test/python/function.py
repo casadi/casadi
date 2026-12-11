@@ -5563,6 +5563,44 @@ class Functiontests(casadiTestCase):
                 self.checkfunction_light(F_lu,F_lu2,inputs=[ca.vcat(a),data_u])
 
   @skip("simde" not in ca.CasadiMeta.feature_list())
+  def test_blazing_spline_lookup_mode_derivative(self):
+    # lookup_mode must reach the derivative functions: Jacobian, Hessian and
+    # forward-sensitivity code only call the '<name>_der' children.
+    import re
+    LOOKUP = {"linear": 0, "exact": 1, "binary": 2}
+
+    def lookup_modes_in_code(f):
+      cg = ca.CodeGenerator("lookup_check")
+      cg.add(f)
+      src = cg.dump()
+      calls = re.findall(r"casadi_blazing_\dd_boor_eval\(([^;]*)\);", src)
+      self.assertTrue(len(calls) > 0)
+      found = []
+      for call in calls:
+        name = call.split(",")[10].strip()
+        m = re.search(r"static const casadi_int " + name + r"\[\d+\] = \{([^}]*)\};", src)
+        found.append([int(v) for v in m.group(1).split(",")])
+      return found
+
+    knots_orig = [list(np.linspace(0, 1, 6)), list(np.linspace(0, 1, 7)), list(np.linspace(0, 1, 8))]
+    knots = [[k[0]]*3 + k + [k[-1]]*3 for k in knots_orig]
+    N = len(knots)
+    nc = int(np.prod([len(k)-4 for k in knots]))
+    x = ca.MX.sym("x", N)
+    C = ca.MX.sym("C", nc)
+    modes = ["binary", "exact", "linear"]
+    expected = [LOOKUP[m] for m in modes]
+    for precompute_coeff in [False, True]:
+      F = ca.blazing_spline("F", knots, {"lookup_mode": modes,
+                                         "precompute_coeff": precompute_coeff})
+      y = F(x, C)[0]
+      for f in [ca.Function("f", [x, C], [y]),
+                ca.Function("J", [x, C], [ca.jacobian(y, x)]),
+                ca.Function("H", [x, C], [ca.hessian(y, x)[0]])]:
+        for found in lookup_modes_in_code(f):
+          self.assertEqual(found, expected, f.name())
+
+  @skip("simde" not in ca.CasadiMeta.feature_list())
   def test_blazing_spline_pedantic(self):
     # The pedantic checks fire in BlazingSplineFunction::init() based purely
     # on knot counts; they don't require evaluation or JIT. We pass plain
