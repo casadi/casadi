@@ -1282,6 +1282,12 @@ public class MatrixTest : CasadiTestCase {
     Check.Throws<Exception>(() => ca.horzsplit_n(DM.rand(1, 5), 2));
     Check.Throws<Exception>(() => ca.vertsplit_n(DM.rand(5), 2));
   }
+
+  public void test_nonzero_structural_zero() {
+    message("DM(1, 1) has truth value false");
+    assertFalse(new DM(1, 1).nonzero());
+    assertTrue(new DM(2).nonzero());
+  }
 }
 
 }

@@ -37,7 +37,7 @@ namespace casadi {
     casadi_assert(numel()==1,
       "Only scalar Matrix could have a truth value, but you "
       "provided a shape" + dim());
-    return nonzeros().at(0).__nonzero__();
+    return !nonzeros().empty() && nonzeros()[0].__nonzero__();
   }
 
   template<>

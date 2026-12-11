@@ -82,7 +82,7 @@ namespace casadi {
       casadi_error("Only scalar Matrix could have a truth value, but you "
                    "provided a shape" + dim());
     }
-    return nonzeros().at(0)!=0;
+    return !nonzeros().empty() && nonzeros()[0]!=0;
   }
 
   template<typename Scalar>
