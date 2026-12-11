@@ -590,11 +590,7 @@ namespace casadi {
     Jopts = combine(Jopts, generate_options("jacobian"));
     Jopts["derivative_of"] = self();
 
-    // Propagate lookup_mode and pedantic_mode_* to the child unless explicitly
-    // overridden. combine() takes the first dict's value when keys collide, so
-    // this only fills in when no caller- or jacobian_options-supplied value exists.
-    // Jacobian, Hessian and forward-sensitivity code only ever call the child,
-    // so an option that does not reach it has no effect there.
+    // Propagate options
     Dict child_defaults;
     child_defaults["lookup_mode"] = lookup_modes_;
     child_defaults["pedantic_mode_order"] = pedantic_mode_order_;
