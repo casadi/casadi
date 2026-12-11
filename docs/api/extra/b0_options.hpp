@@ -2,7 +2,7 @@
 /** \class casadi::AlpaqaInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -77,7 +77,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -92,7 +92,7 @@
 /** \addtogroup general_AlpaqaInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -167,7 +167,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -182,7 +182,7 @@
 /** \class casadi::AmplInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -256,7 +256,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -272,7 +272,7 @@
 /** \addtogroup plugin_Nlpsol_ampl
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>solver</td><td>OT_STRING</td><td>AMPL solver binary</td></tr>
@@ -281,7 +281,7 @@
 /** \addtogroup general_AmplInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -355,7 +355,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -371,7 +371,7 @@
 /** \class casadi::BSplineInterpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -415,7 +415,7 @@
 <tr><td>jit_temp_suffix</td><td>OT_BOOL</td><td>Use a temporary (seemingly random) filename suffix for generated code and libraries. This is desired for thread-safety. This behaviour may defeat caching compiler wrappers. Default: true</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>linear_solver</td><td>OT_STRING</td><td>Solver used for constructing the coefficient tensor.</td><td>casadi::BSplineInterpolant</td></tr>
 <tr><td>linear_solver_options</td><td>OT_DICT</td><td>Options to be passed to the linear solver.</td><td>casadi::BSplineInterpolant</td></tr>
-<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when #knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when #knots&gt;100).</td><td>casadi::Interpolant</td></tr>
+<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when \#knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when \#knots&gt;100).</td><td>casadi::Interpolant</td></tr>
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -437,7 +437,7 @@
 /** \addtogroup plugin_Interpolant_bspline
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>algorithm</td><td>OT_STRING</td><td>Algorithm used for fitting the data: 'not_a_knot' (default, same as Matlab), 'smooth_linear'.</td></tr>
@@ -450,7 +450,7 @@
 /** \addtogroup general_BSplineInterpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -494,7 +494,7 @@
 <tr><td>jit_temp_suffix</td><td>OT_BOOL</td><td>Use a temporary (seemingly random) filename suffix for generated code and libraries. This is desired for thread-safety. This behaviour may defeat caching compiler wrappers. Default: true</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>linear_solver</td><td>OT_STRING</td><td>Solver used for constructing the coefficient tensor.</td><td>casadi::BSplineInterpolant</td></tr>
 <tr><td>linear_solver_options</td><td>OT_DICT</td><td>Options to be passed to the linear solver.</td><td>casadi::BSplineInterpolant</td></tr>
-<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when #knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when #knots&gt;100).</td><td>casadi::Interpolant</td></tr>
+<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when \#knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when \#knots&gt;100).</td><td>casadi::Interpolant</td></tr>
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -516,7 +516,7 @@
 /** \class casadi::BlazingSplineFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -580,7 +580,7 @@
 /** \class casadi::Blocksqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -704,7 +704,7 @@
 <tr><td>s_f</td><td>OT_DOUBLE</td><td>Filter line search parameter, cf. IPOPT paper</td><td>casadi::Blocksqp</td></tr>
 <tr><td>s_theta</td><td>OT_DOUBLE</td><td>Filter line search parameter, cf. IPOPT paper</td><td>casadi::Blocksqp</td></tr>
 <tr><td>schur</td><td>OT_BOOL</td><td>Use qpOASES Schur compliment approach</td><td>casadi::Blocksqp</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -725,7 +725,7 @@
 /** \addtogroup plugin_Nlpsol_blocksqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>block_hess</td><td>OT_INT</td><td>Blockwise Hessian approximation?</td></tr>
@@ -789,7 +789,7 @@
 /** \addtogroup general_Blocksqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -913,7 +913,7 @@
 <tr><td>s_f</td><td>OT_DOUBLE</td><td>Filter line search parameter, cf. IPOPT paper</td><td>casadi::Blocksqp</td></tr>
 <tr><td>s_theta</td><td>OT_DOUBLE</td><td>Filter line search parameter, cf. IPOPT paper</td><td>casadi::Blocksqp</td></tr>
 <tr><td>schur</td><td>OT_BOOL</td><td>Use qpOASES Schur compliment approach</td><td>casadi::Blocksqp</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -934,7 +934,7 @@
 /** \class casadi::BonminInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1020,7 +1020,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -1041,7 +1041,7 @@
 /** \addtogroup plugin_Nlpsol_bonmin
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>bonmin</td><td>OT_DICT</td><td>Options to be passed to BONMIN</td></tr>
@@ -1067,7 +1067,7 @@
 /** \addtogroup general_BonminInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1153,7 +1153,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -1174,7 +1174,7 @@
 /** \class casadi::CbcInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1229,7 +1229,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1245,7 +1245,7 @@
 /** \addtogroup plugin_Conic_cbc
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>cbc</td><td>OT_DICT</td><td>Options to be passed to CBC.Three sets of options are supported. The first can be found in OsiSolverParameters.hpp. The second can be found in CbcModel.hpp. The third are options that can be passed to CbcMain1.</td></tr>
@@ -1258,7 +1258,7 @@
 /** \addtogroup general_CbcInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1313,7 +1313,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1329,7 +1329,7 @@
 /** \class casadi::ClangCompiler
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>flags</td><td>OT_STRINGVECTOR</td><td>Compile flags for the JIT compiler. Default: None</td><td>casadi::ClangCompiler</td></tr>
@@ -1341,7 +1341,7 @@
 /** \addtogroup plugin_Importer_clang
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>flags</td><td>OT_STRINGVECTOR</td><td>Compile flags for the JIT compiler. Default: None</td></tr>
@@ -1351,7 +1351,7 @@
 /** \addtogroup general_ClangCompiler
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>flags</td><td>OT_STRINGVECTOR</td><td>Compile flags for the JIT compiler. Default: None</td><td>casadi::ClangCompiler</td></tr>
@@ -1363,7 +1363,7 @@
 /** \class casadi::ClarabelInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1417,7 +1417,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1430,7 +1430,7 @@
 /** \addtogroup plugin_Conic_clarabel
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>clarabel</td><td>OT_DICT</td><td>Options to be passed to Clarabel.</td></tr>
@@ -1439,7 +1439,7 @@
 /** \addtogroup general_ClarabelInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1493,7 +1493,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1506,7 +1506,7 @@
 /** \class casadi::ClpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1560,7 +1560,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1573,7 +1573,7 @@
 /** \addtogroup plugin_Conic_clp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>clp</td><td>OT_DICT</td><td>Options to be passed to CLP. A first set of options can be found in ClpParameters.hpp. eg. 'PrimalTolerance'. There are other options in additions. 'AutomaticScaling' (bool) is recognised. 'initial_solve' (default off) activates the use of Clp's initialSolve. 'initial_solve_options' takes a dictionary with following keys (see ClpSolve.hpp):  SolveType (string), PresolveType (string),  NumberPasses, SpecialOptions (intvectorvector), IndependentOptions (intvectorvector).</td></tr>
@@ -1582,7 +1582,7 @@
 /** \addtogroup general_ClpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1636,7 +1636,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1649,7 +1649,7 @@
 /** \class casadi::Collocation
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1732,7 +1732,7 @@
 /** \addtogroup plugin_Integrator_collocation
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>collocation_scheme</td><td>OT_STRING</td><td>Collocation scheme: radau|legendre</td></tr>
@@ -1747,7 +1747,7 @@
 /** \addtogroup general_Collocation
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1830,7 +1830,7 @@
 /** \class casadi::Conic
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1883,7 +1883,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1896,7 +1896,7 @@
 /** \addtogroup general_Conic
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -1949,7 +1949,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -1962,7 +1962,7 @@
 /** \class casadi::ConoptInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2040,7 +2040,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -2056,7 +2056,7 @@
 /** \addtogroup general_ConoptInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2134,7 +2134,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -2150,7 +2150,7 @@
 /** \class casadi::CplexInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2209,7 +2209,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -2228,7 +2228,7 @@
 /** \addtogroup plugin_Conic_cplex
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>cplex</td><td>OT_DICT</td><td>Options to be passed to CPLEX</td></tr>
@@ -2248,7 +2248,7 @@
 /** \addtogroup general_CplexInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2307,7 +2307,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -2326,7 +2326,7 @@
 /** \class casadi::CvodesInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td><td>casadi::SundialsInterface</td></tr>
@@ -2434,7 +2434,7 @@
 /** \addtogroup plugin_Integrator_cvodes
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td></tr>
@@ -2469,7 +2469,7 @@
 /** \addtogroup general_CvodesInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td><td>casadi::SundialsInterface</td></tr>
@@ -2577,7 +2577,7 @@
 /** \class casadi::DaqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2631,7 +2631,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -2644,7 +2644,7 @@
 /** \addtogroup plugin_Conic_daqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>daqp</td><td>OT_DICT</td><td>Options to be passed to Daqp.</td></tr>
@@ -2653,7 +2653,7 @@
 /** \addtogroup general_DaqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2707,7 +2707,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -2720,7 +2720,7 @@
 /** \class casadi::Dple
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2782,7 +2782,7 @@
 /** \addtogroup general_Dple
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -2844,7 +2844,7 @@
 /** \class casadi::Erk
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td><td>casadi::RuntimeIntegrator</td></tr>
@@ -2936,7 +2936,7 @@
 /** \addtogroup plugin_Integrator_erk
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td></tr>
@@ -2955,7 +2955,7 @@
 /** \addtogroup general_Erk
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td><td>casadi::RuntimeIntegrator</td></tr>
@@ -3047,7 +3047,7 @@
 /** \class casadi::Expm
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -3106,7 +3106,7 @@
 /** \addtogroup general_Expm
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -3165,7 +3165,7 @@
 /** \class casadi::FastNewton
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance on ||g||__inf)</td><td>casadi::FastNewton</td></tr>
@@ -3238,7 +3238,7 @@
 /** \addtogroup plugin_Rootfinder_fast_newton
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance on ||g||__inf)</td></tr>
@@ -3249,7 +3249,7 @@
 /** \addtogroup general_FastNewton
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance on ||g||__inf)</td><td>casadi::FastNewton</td></tr>
@@ -3322,7 +3322,7 @@
 /** \class casadi::FatropConicInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::FatropConicInterface</td></tr>
@@ -3380,7 +3380,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -3394,7 +3394,7 @@
 /** \addtogroup plugin_Conic_fatrop
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td></tr>
@@ -3408,7 +3408,7 @@
 /** \addtogroup general_FatropConicInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::FatropConicInterface</td></tr>
@@ -3466,7 +3466,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -3480,7 +3480,7 @@
 /** \class casadi::FatropInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::FatropInterface</td></tr>
@@ -3562,7 +3562,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -3578,7 +3578,7 @@
 /** \addtogroup plugin_Nlpsol_fatrop
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td></tr>
@@ -3595,7 +3595,7 @@
 /** \addtogroup general_FatropInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::FatropInterface</td></tr>
@@ -3677,7 +3677,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -3693,7 +3693,7 @@
 /** \class casadi::Feasiblesqpmethod
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -3791,7 +3791,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -3821,7 +3821,7 @@
 /** \addtogroup plugin_Nlpsol_feasiblesqpmethod
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>anderson_memory</td><td>OT_INT</td><td>Anderson memory. If Anderson is used default is 1, else default is 0.</td></tr>
@@ -3868,7 +3868,7 @@
 /** \addtogroup general_Feasiblesqpmethod
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -3966,7 +3966,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -3996,7 +3996,7 @@
 /** \class casadi::FiniteDiff
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Accuracy of function outputs [default: query object]</td><td>casadi::FiniteDiff</td></tr>
@@ -4064,7 +4064,7 @@
 /** \class casadi::FixedStepIntegrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4145,7 +4145,7 @@
 /** \addtogroup general_FixedStepIntegrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4226,7 +4226,7 @@
 /** \class casadi::FmuFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute error tolerance, scaled by nominal value</td><td>casadi::FmuFunction</td></tr>
@@ -4314,7 +4314,7 @@
 /** \class casadi::FunctionInternal
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4370,7 +4370,7 @@
 */
 /// \endcond
 /** \class casadi::Function
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4428,7 +4428,7 @@
 /** \class casadi::GraphModel
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>verbose</td><td>OT_BOOL</td><td>Verbose evaluation -- for debugging</td><td>casadi::GraphModel</td></tr>
@@ -4439,7 +4439,7 @@
 /** \class casadi::GurobiInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4494,7 +4494,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4511,7 +4511,7 @@
 /** \addtogroup plugin_Conic_gurobi
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>gurobi</td><td>OT_DICT</td><td>Options to be passed to gurobi.</td></tr>
@@ -4525,7 +4525,7 @@
 /** \addtogroup general_GurobiInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4580,7 +4580,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4597,7 +4597,7 @@
 /** \class casadi::HighsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4651,7 +4651,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4664,7 +4664,7 @@
 /** \addtogroup plugin_Conic_highs
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>highs</td><td>OT_DICT</td><td>Options to be passed to HiGHS.</td></tr>
@@ -4673,7 +4673,7 @@
 /** \addtogroup general_HighsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -4727,7 +4727,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4740,7 +4740,7 @@
 /** \class casadi::HpipmInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::HpipmInterface</td></tr>
@@ -4799,7 +4799,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4812,7 +4812,7 @@
 /** \addtogroup plugin_Conic_hpipm
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td></tr>
@@ -4826,7 +4826,7 @@
 /** \addtogroup general_HpipmInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::HpipmInterface</td></tr>
@@ -4885,7 +4885,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4898,7 +4898,7 @@
 /** \class casadi::HpmpcInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::HpmpcInterface</td></tr>
@@ -4960,7 +4960,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -4976,7 +4976,7 @@
 /** \addtogroup plugin_Conic_hpmpc
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td></tr>
@@ -4996,7 +4996,7 @@
 /** \addtogroup general_HpmpcInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>N</td><td>OT_INT</td><td>OCP horizon</td><td>casadi::HpmpcInterface</td></tr>
@@ -5058,7 +5058,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -5074,7 +5074,7 @@
 /** \class casadi::IdasInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td><td>casadi::SundialsInterface</td></tr>
@@ -5185,7 +5185,7 @@
 /** \addtogroup plugin_Integrator_idas
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td></tr>
@@ -5223,7 +5223,7 @@
 /** \addtogroup general_IdasInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td><td>casadi::SundialsInterface</td></tr>
@@ -5334,7 +5334,7 @@
 /** \class casadi::ImplicitFixedStepIntegrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5415,7 +5415,7 @@
 /** \addtogroup general_ImplicitFixedStepIntegrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5496,7 +5496,7 @@
 /** \class casadi::ImplicitToNlp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5568,7 +5568,7 @@
 /** \addtogroup plugin_Rootfinder_nlpsol
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>nlpsol</td><td>OT_STRING</td><td>Name of solver.</td></tr>
@@ -5578,7 +5578,7 @@
 /** \addtogroup general_ImplicitToNlp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5650,7 +5650,7 @@
 /** \class casadi::ImporterInternal
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>verbose</td><td>OT_BOOL</td><td>Verbose evaluation -- for debugging</td><td>casadi::ImporterInternal</td></tr>
@@ -5660,7 +5660,7 @@
 /** \addtogroup general_ImporterInternal
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>verbose</td><td>OT_BOOL</td><td>Verbose evaluation -- for debugging</td><td>casadi::ImporterInternal</td></tr>
@@ -5670,7 +5670,7 @@
 /** \class casadi::Integrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5751,7 +5751,7 @@
 /** \addtogroup general_Integrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5832,7 +5832,7 @@
 /** \class casadi::Interpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5872,7 +5872,7 @@
 <tr><td>jit_options</td><td>OT_DICT</td><td>Options to be passed to the jit compiler.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_serialize</td><td>OT_STRING</td><td>Specify behaviour when serializing a jitted function: SOURCE|link|embed.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_temp_suffix</td><td>OT_BOOL</td><td>Use a temporary (seemingly random) filename suffix for generated code and libraries. This is desired for thread-safety. This behaviour may defeat caching compiler wrappers. Default: true</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when #knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when #knots&gt;100).</td><td>casadi::Interpolant</td></tr>
+<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when \#knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when \#knots&gt;100).</td><td>casadi::Interpolant</td></tr>
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -5893,7 +5893,7 @@
 /** \addtogroup general_Interpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -5933,7 +5933,7 @@
 <tr><td>jit_options</td><td>OT_DICT</td><td>Options to be passed to the jit compiler.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_serialize</td><td>OT_STRING</td><td>Specify behaviour when serializing a jitted function: SOURCE|link|embed.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_temp_suffix</td><td>OT_BOOL</td><td>Use a temporary (seemingly random) filename suffix for generated code and libraries. This is desired for thread-safety. This behaviour may defeat caching compiler wrappers. Default: true</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when #knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when #knots&gt;100).</td><td>casadi::Interpolant</td></tr>
+<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when \#knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when \#knots&gt;100).</td><td>casadi::Interpolant</td></tr>
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -5954,7 +5954,7 @@
 /** \class casadi::IpoptInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6043,7 +6043,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -6061,7 +6061,7 @@
 /** \addtogroup plugin_Nlpsol_ipopt
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>clip_inactive_lam</td><td>OT_BOOL</td><td>Explicitly set Lagrange multipliers to 0 when bound is deemed inactive (default: false).</td></tr>
@@ -6087,7 +6087,7 @@
 /** \addtogroup general_IpoptInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6176,7 +6176,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -6194,7 +6194,7 @@
 /** \class casadi::Ipqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6256,7 +6256,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -6269,7 +6269,7 @@
 /** \addtogroup plugin_Conic_ipqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>constr_viol_tol</td><td>OT_DOUBLE</td><td>Constraint violation tolerance [1e-8].</td></tr>
@@ -6286,7 +6286,7 @@
 /** \addtogroup general_Ipqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6348,7 +6348,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -6361,7 +6361,7 @@
 /** \class casadi::JitFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6423,7 +6423,7 @@
 /** \class casadi::KinsolInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance</td><td>casadi::KinsolInterface</td></tr>
@@ -6508,7 +6508,7 @@
 /** \addtogroup plugin_Rootfinder_kinsol
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance</td></tr>
@@ -6531,7 +6531,7 @@
 /** \addtogroup general_KinsolInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance</td><td>casadi::KinsolInterface</td></tr>
@@ -6616,7 +6616,7 @@
 /** \class casadi::KnitroInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6695,7 +6695,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -6710,7 +6710,7 @@
 /** \addtogroup plugin_Nlpsol_knitro
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>complem_variables</td><td>OT_INTVECTORVECTOR</td><td>List of complementary constraints on simple bounds. Pair (i, j) encodes complementarity between the bounds on variable i and variable j.</td></tr>
@@ -6723,7 +6723,7 @@
 /** \addtogroup general_KnitroInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6802,7 +6802,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -6817,7 +6817,7 @@
 /** \class casadi::LapackLu
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6877,7 +6877,7 @@
 /** \addtogroup plugin_Linsol_lapacklu
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>allow_equilibration_failure</td><td>OT_BOOL</td><td>Non-fatal error when equilibration fails</td></tr>
@@ -6887,7 +6887,7 @@
 /** \addtogroup general_LapackLu
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -6947,7 +6947,7 @@
 /** \class casadi::LapackQr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7006,7 +7006,7 @@
 /** \addtogroup plugin_Linsol_lapackqr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>max_nrhs</td><td>OT_INT</td><td>Maximum number of right-hand-sides that get processed in a single pass [default:10].</td></tr>
@@ -7015,7 +7015,7 @@
 /** \addtogroup general_LapackQr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7074,7 +7074,7 @@
 /** \class casadi::LinearInterpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7135,7 +7135,7 @@
 /** \addtogroup plugin_Interpolant_linear
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Sets, for each grid dimenion, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; 'exact' uses floored division (only for uniform grids).</td></tr>
@@ -7144,7 +7144,7 @@
 /** \addtogroup general_LinearInterpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7205,7 +7205,7 @@
 /** \class casadi::LinsolLdl
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>error_on_fail</td><td>OT_BOOL</td><td>Throw exceptions when function evaluation fails (default true).</td><td>casadi::ProtoFunction</td></tr>
@@ -7221,7 +7221,7 @@
 /** \addtogroup plugin_Linsol_ldl
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>incomplete</td><td>OT_BOOL</td><td>Incomplete factorization, without any fill-in</td></tr>
@@ -7231,7 +7231,7 @@
 /** \addtogroup general_LinsolLdl
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>error_on_fail</td><td>OT_BOOL</td><td>Throw exceptions when function evaluation fails (default true).</td><td>casadi::ProtoFunction</td></tr>
@@ -7247,7 +7247,7 @@
 /** \class casadi::LinsolQr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>cache</td><td>OT_DOUBLE</td><td>Amount of factorisations to remember (thread-local) [0]</td><td>casadi::LinsolQr</td></tr>
@@ -7258,7 +7258,7 @@
 /** \addtogroup plugin_Linsol_qr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>cache</td><td>OT_DOUBLE</td><td>Amount of factorisations to remember (thread-local) [0]</td></tr>
@@ -7268,7 +7268,7 @@
 /** \addtogroup general_LinsolQr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>cache</td><td>OT_DOUBLE</td><td>Amount of factorisations to remember (thread-local) [0]</td><td>casadi::LinsolQr</td></tr>
@@ -7279,7 +7279,7 @@
 /** \class casadi::MXFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7345,7 +7345,7 @@
 /** \class casadi::MadmpecInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7425,7 +7425,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -7440,7 +7440,7 @@
 /** \addtogroup plugin_Nlpsol_ccopt
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>cc_pairs</td><td>OT_INTVECTORVECTOR</td><td>List of complementary constraints on simple bounds. Pair (i, j) encodes complementarity between the bounds on variable i and variable j.</td></tr>
@@ -7454,7 +7454,7 @@
 /** \addtogroup general_MadmpecInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7534,7 +7534,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -7549,7 +7549,7 @@
 /** \class casadi::MadnlpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7626,7 +7626,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -7641,7 +7641,7 @@
 /** \addtogroup plugin_Nlpsol_madnlp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>convexify_margin</td><td>OT_DOUBLE</td><td>When using a convexification strategy, make sure that the smallest eigenvalue is at least this (default: 1e-7).</td></tr>
@@ -7652,7 +7652,7 @@
 /** \addtogroup general_MadnlpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7729,7 +7729,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -7744,7 +7744,7 @@
 /** \class casadi::MosekInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7799,7 +7799,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -7812,7 +7812,7 @@
 /** \addtogroup plugin_Conic_mosek
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>detect_socp</td><td>OT_BOOL</td><td>Pass psd constraints with the sparsity of soc() as second-order cones, verifying at runtime that they have the values of soc() [true]. If false, or if any block lacks that sparsity, all blocks are passed as generic psd cones, which is slower for second-order cones.</td></tr>
@@ -7822,7 +7822,7 @@
 /** \addtogroup general_MosekInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -7877,7 +7877,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -7890,7 +7890,7 @@
 /** \class casadi::MumpsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>error_on_fail</td><td>OT_BOOL</td><td>Throw exceptions when function evaluation fails (default true).</td><td>casadi::ProtoFunction</td></tr>
@@ -7906,7 +7906,7 @@
 /** \addtogroup plugin_Linsol_mumps
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>posdef</td><td>OT_BOOL</td><td>Positive definite</td></tr>
@@ -7916,7 +7916,7 @@
 /** \addtogroup general_MumpsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>error_on_fail</td><td>OT_BOOL</td><td>Throw exceptions when function evaluation fails (default true).</td><td>casadi::ProtoFunction</td></tr>
@@ -7932,7 +7932,7 @@
 /** \class casadi::Newton
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance on max(|F|)</td><td>casadi::Newton</td></tr>
@@ -8007,7 +8007,7 @@
 /** \addtogroup plugin_Rootfinder_newton
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance on max(|F|)</td></tr>
@@ -8020,7 +8020,7 @@
 /** \addtogroup general_Newton
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Stopping criterion tolerance on max(|F|)</td><td>casadi::Newton</td></tr>
@@ -8095,7 +8095,7 @@
 /** \class casadi::Nlpsol
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8169,7 +8169,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -8184,7 +8184,7 @@
 /** \addtogroup general_Nlpsol
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8258,7 +8258,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -8273,7 +8273,7 @@
 /** \class casadi::Onnx
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>casadi_real</td><td>OT_STRING</td><td>Real type for exported tensors: 'double' (default) or 'float'</td><td>casadi::Onnx</td></tr>
@@ -8283,7 +8283,7 @@
 /** \addtogroup plugin_GraphModel_onnx
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>casadi_real</td><td>OT_STRING</td><td>Real type for exported tensors: 'double' (default) or 'float'</td></tr>
@@ -8292,7 +8292,7 @@
 /** \addtogroup general_Onnx
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>casadi_real</td><td>OT_STRING</td><td>Real type for exported tensors: 'double' (default) or 'float'</td><td>casadi::Onnx</td></tr>
@@ -8302,7 +8302,7 @@
 /** \class casadi::OnnxFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8366,7 +8366,7 @@
 /** \addtogroup general_OnnxFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8430,7 +8430,7 @@
 /** \class casadi::OnnxRuntimeInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8494,7 +8494,7 @@
 /** \addtogroup plugin_Onnx_ort
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>provider</td><td>OT_STRING</td><td>Execution provider ('CPU', 'CUDA') [CPU]</td></tr>
@@ -8503,7 +8503,7 @@
 /** \addtogroup general_OnnxRuntimeInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8567,7 +8567,7 @@
 /** \class casadi::OoqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8623,7 +8623,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -8636,7 +8636,7 @@
 /** \addtogroup plugin_Conic_ooqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>artol</td><td>OT_DOUBLE</td><td>tolerance as provided with setArTol to OOQP</td></tr>
@@ -8647,7 +8647,7 @@
 /** \addtogroup general_OoqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8703,7 +8703,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -8716,7 +8716,7 @@
 /** \class casadi::OracleFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8781,7 +8781,7 @@
 /** \class casadi::OsqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8835,7 +8835,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -8850,7 +8850,7 @@
 /** \addtogroup plugin_Conic_osqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>osqp</td><td>OT_DICT</td><td>const Options to be passed to osqp.</td></tr>
@@ -8861,7 +8861,7 @@
 /** \addtogroup general_OsqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8915,7 +8915,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -8930,7 +8930,7 @@
 /** \class casadi::PiqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -8984,7 +8984,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -8997,7 +8997,7 @@
 /** \addtogroup plugin_Conic_piqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>piqp</td><td>OT_DICT</td><td>const Options to be passed to piqp.</td></tr>
@@ -9006,7 +9006,7 @@
 /** \addtogroup general_PiqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9060,7 +9060,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9073,7 +9073,7 @@
 /** \class casadi::ProtoFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>error_on_fail</td><td>OT_BOOL</td><td>Throw exceptions when function evaluation fails (default true).</td><td>casadi::ProtoFunction</td></tr>
@@ -9088,7 +9088,7 @@
 /** \class casadi::ProxqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9142,7 +9142,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9157,7 +9157,7 @@
 /** \addtogroup plugin_Conic_proxqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>proxqp</td><td>OT_DICT</td><td>const proxqp options.</td></tr>
@@ -9168,7 +9168,7 @@
 /** \addtogroup general_ProxqpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9222,7 +9222,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9237,7 +9237,7 @@
 /** \class casadi::QpToNlp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9292,7 +9292,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9305,7 +9305,7 @@
 /** \addtogroup plugin_Conic_nlpsol
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>nlpsol</td><td>OT_STRING</td><td>Name of solver.</td></tr>
@@ -9315,7 +9315,7 @@
 /** \addtogroup general_QpToNlp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9370,7 +9370,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9383,7 +9383,7 @@
 /** \class casadi::QpoasesInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>CPUtime</td><td>OT_DOUBLE</td><td>The maximum allowed CPU time in seconds for the whole initialisation (and the actually required one on output). Disabled if unset.</td><td>casadi::QpoasesInterface</td></tr>
@@ -9471,7 +9471,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>schur</td><td>OT_BOOL</td><td>Use Schur Complement Approach [false]</td><td>casadi::QpoasesInterface</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9486,7 +9486,7 @@
 /** \addtogroup plugin_Conic_qpoases
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>CPUtime</td><td>OT_DOUBLE</td><td>The maximum allowed CPU time in seconds for the whole initialisation (and the actually required one on output). Disabled if unset.</td></tr>
@@ -9531,7 +9531,7 @@
 /** \addtogroup general_QpoasesInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>CPUtime</td><td>OT_DOUBLE</td><td>The maximum allowed CPU time in seconds for the whole initialisation (and the actually required one on output). Disabled if unset.</td><td>casadi::QpoasesInterface</td></tr>
@@ -9619,7 +9619,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>schur</td><td>OT_BOOL</td><td>Use Schur Complement Approach [false]</td><td>casadi::QpoasesInterface</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9634,7 +9634,7 @@
 /** \class casadi::Qrqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9695,7 +9695,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9708,7 +9708,7 @@
 /** \addtogroup plugin_Conic_qrqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>constr_viol_tol</td><td>OT_DOUBLE</td><td>Constraint violation tolerance [1e-8].</td></tr>
@@ -9724,7 +9724,7 @@
 /** \addtogroup general_Qrqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9785,7 +9785,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -9798,7 +9798,7 @@
 /** \class casadi::Qrsqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -9886,7 +9886,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularize</td><td>OT_BOOL</td><td>Automatic regularization of Lagrange Hessian.</td><td>casadi::Qrsqp</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -9903,7 +9903,7 @@
 /** \addtogroup plugin_Nlpsol_qrsqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>beta</td><td>OT_DOUBLE</td><td>Line-search parameter, restoration factor of stepsize</td></tr>
@@ -9927,7 +9927,7 @@
 /** \addtogroup general_Qrsqp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10015,7 +10015,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularize</td><td>OT_BOOL</td><td>Automatic regularization of Lagrange Hessian.</td><td>casadi::Qrsqp</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -10032,7 +10032,7 @@
 /** \class casadi::Rootfinder
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10102,7 +10102,7 @@
 /** \addtogroup general_Rootfinder
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10172,7 +10172,7 @@
 /** \class casadi::Rosenbrock
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td><td>casadi::RuntimeIntegrator</td></tr>
@@ -10265,7 +10265,7 @@
 /** \addtogroup plugin_Integrator_rosenbrock
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td></tr>
@@ -10285,7 +10285,7 @@
 /** \addtogroup general_Rosenbrock
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td><td>casadi::RuntimeIntegrator</td></tr>
@@ -10378,7 +10378,7 @@
 /** \class casadi::RuntimeIntegrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td><td>casadi::RuntimeIntegrator</td></tr>
@@ -10469,7 +10469,7 @@
 /** \addtogroup general_RuntimeIntegrator
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance [1e-8]</td><td>casadi::RuntimeIntegrator</td></tr>
@@ -10560,7 +10560,7 @@
 /** \class casadi::SHFInterpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10602,7 +10602,7 @@
 <tr><td>jit_options</td><td>OT_DICT</td><td>Options to be passed to the jit compiler.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_serialize</td><td>OT_STRING</td><td>Specify behaviour when serializing a jitted function: SOURCE|link|embed.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_temp_suffix</td><td>OT_BOOL</td><td>Use a temporary (seemingly random) filename suffix for generated code and libraries. This is desired for thread-safety. This behaviour may defeat caching compiler wrappers. Default: true</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when #knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when #knots&gt;100).</td><td>casadi::Interpolant</td></tr>
+<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when \#knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when \#knots&gt;100).</td><td>casadi::Interpolant</td></tr>
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -10624,7 +10624,7 @@
 /** \addtogroup plugin_Interpolant_shf
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>epsilon</td><td>OT_DOUBLEVECTOR</td><td>Absolute half-width of the smoothing balls around the interior grid points, one value shared by all axes or one per axis. Default: 0.1 times the smallest grid spacing of each axis.</td></tr>
@@ -10635,7 +10635,7 @@
 /** \addtogroup general_SHFInterpolant
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10677,7 +10677,7 @@
 <tr><td>jit_options</td><td>OT_DICT</td><td>Options to be passed to the jit compiler.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_serialize</td><td>OT_STRING</td><td>Specify behaviour when serializing a jitted function: SOURCE|link|embed.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>jit_temp_suffix</td><td>OT_BOOL</td><td>Use a temporary (seemingly random) filename suffix for generated code and libraries. This is desired for thread-safety. This behaviour may defeat caching compiler wrappers. Default: true</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when #knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when #knots&gt;100).</td><td>casadi::Interpolant</td></tr>
+<tr><td>lookup_mode</td><td>OT_STRINGVECTOR</td><td>Specifies, for each grid dimension, the lookup algorithm used to find the correct index. 'linear' uses a for-loop + break; (default when \#knots&lt;=100), 'exact' uses floored division (only for uniform grids), 'binary' uses a binary search. (default when \#knots&gt;100).</td><td>casadi::Interpolant</td></tr>
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -10699,7 +10699,7 @@
 /** \class casadi::SHFSplineFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10759,7 +10759,7 @@
 /** \class casadi::SLEQPInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10836,7 +10836,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -10852,7 +10852,7 @@
 /** \addtogroup general_SLEQPInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -10929,7 +10929,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -10945,7 +10945,7 @@
 /** \class casadi::SXFunction
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11013,7 +11013,7 @@
 /** \class casadi::Scpgen
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11103,7 +11103,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularize</td><td>OT_BOOL</td><td>Automatic regularization of Lagrange Hessian.</td><td>casadi::Scpgen</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -11122,7 +11122,7 @@
 /** \addtogroup plugin_Nlpsol_scpgen
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>beta</td><td>OT_DOUBLE</td><td>Line-search parameter, restoration factor of stepsize</td></tr>
@@ -11150,7 +11150,7 @@
 /** \addtogroup general_Scpgen
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11240,7 +11240,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularize</td><td>OT_BOOL</td><td>Automatic regularization of Lagrange Hessian.</td><td>casadi::Scpgen</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -11259,7 +11259,7 @@
 /** \class casadi::ShellCompiler
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>cleanup</td><td>OT_BOOL</td><td>Cleanup temporary files when unloading. Default: true</td><td>casadi::ShellCompiler</td></tr>
@@ -11285,7 +11285,7 @@
 /** \addtogroup plugin_Importer_shell
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>cleanup</td><td>OT_BOOL</td><td>Cleanup temporary files when unloading. Default: true</td></tr>
@@ -11309,7 +11309,7 @@
 /** \addtogroup general_ShellCompiler
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>cleanup</td><td>OT_BOOL</td><td>Cleanup temporary files when unloading. Default: true</td><td>casadi::ShellCompiler</td></tr>
@@ -11335,7 +11335,7 @@
 /** \class casadi::SlicotDple
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11400,7 +11400,7 @@
 /** \addtogroup plugin_Dple_slicot
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>linear_solver</td><td>OT_STRING</td><td>User-defined linear solver class. Needed for sensitivities.</td></tr>
@@ -11411,7 +11411,7 @@
 /** \addtogroup general_SlicotDple
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11476,7 +11476,7 @@
 /** \class casadi::SnoptInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11550,7 +11550,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -11567,7 +11567,7 @@
 /** \addtogroup plugin_Nlpsol_snopt
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>snopt</td><td>OT_DICT</td><td>Options to be passed to SNOPT</td></tr>
@@ -11577,7 +11577,7 @@
 /** \addtogroup general_SnoptInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11651,7 +11651,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -11668,7 +11668,7 @@
 /** \class casadi::Sqpmethod
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11767,7 +11767,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>second_order_corrections</td><td>OT_BOOL</td><td>Enable second order corrections. These are used when a step is considered bad by the merit function and constraint norm (default: false).</td><td>casadi::Sqpmethod</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -11784,7 +11784,7 @@
 /** \addtogroup plugin_Nlpsol_sqpmethod
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>beta</td><td>OT_DOUBLE</td><td>Line-search parameter, restoration factor of stepsize</td></tr>
@@ -11819,7 +11819,7 @@
 /** \addtogroup general_Sqpmethod
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -11918,7 +11918,7 @@
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>second_order_corrections</td><td>OT_BOOL</td><td>Enable second order corrections. These are used when a step is considered bad by the merit function and constraint norm (default: false).</td><td>casadi::Sqpmethod</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -11935,7 +11935,7 @@
 /** \class casadi::SundialsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td><td>casadi::SundialsInterface</td></tr>
@@ -12038,7 +12038,7 @@
 /** \addtogroup general_SundialsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>abstol</td><td>OT_DOUBLE</td><td>Absolute tolerance for the IVP solution</td><td>casadi::SundialsInterface</td></tr>
@@ -12141,7 +12141,7 @@
 /** \class casadi::SuperscsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12194,7 +12194,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -12208,7 +12208,7 @@
 /** \addtogroup plugin_Conic_superscs
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>superscs</td><td>OT_DICT</td><td>Options to be passed to superscs.</td></tr>
@@ -12217,7 +12217,7 @@
 /** \addtogroup general_SuperscsInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12270,7 +12270,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -12284,7 +12284,7 @@
 /** \class casadi::SymbolicQr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12343,7 +12343,7 @@
 /** \addtogroup plugin_Linsol_symbolicqr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>fopts</td><td>OT_DICT</td><td>Options to be passed to generated function objects</td></tr>
@@ -12352,7 +12352,7 @@
 /** \addtogroup general_SymbolicQr
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12411,7 +12411,7 @@
 /** \class casadi::UnoInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12485,7 +12485,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -12501,7 +12501,7 @@
 /** \addtogroup plugin_Nlpsol_uno
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>uno</td><td>OT_DICT</td><td>Options to be passed to UNO</td></tr>
@@ -12510,7 +12510,7 @@
 /** \addtogroup general_UnoInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12584,7 +12584,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -12600,7 +12600,7 @@
 /** \class casadi::WorhpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12674,7 +12674,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -12690,7 +12690,7 @@
 /** \addtogroup plugin_Nlpsol_worhp
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>worhp</td><td>OT_DICT</td><td>Options to be passed to WORHP</td></tr>
@@ -12699,7 +12699,7 @@
 /** \addtogroup general_WorhpInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12773,7 +12773,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Nlpsol</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Nlpsol</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Nlpsol</td></tr>
 <tr><td>show_eval_warnings</td><td>OT_BOOL</td><td>Show warnings generated from function evaluations [true]</td><td>casadi::OracleFunction</td></tr>
@@ -12789,7 +12789,7 @@
 /** \class casadi::XpressInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12845,7 +12845,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>
@@ -12862,7 +12862,7 @@
 /** \addtogroup plugin_Conic_xpress
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th></tr>
 <tr><td>compute_iis</td><td>OT_BOOL</td><td>When the problem is infeasible, compute an IIS immediately after the solve and expose it in get_stats() as iis_rows / iis_cols. IIS computation can be expensive; set to false to skip it [Default false].</td></tr>
@@ -12877,7 +12877,7 @@
 /** \addtogroup general_XpressInterface
 \n
 \par
-<a name='options'></a><table>
+<table>
 <caption>List of available options</caption>
 <tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>
 <tr><td>ad_weight</td><td>OT_DOUBLE</td><td>Weighting factor for derivative calculation.When there is an option of either using forward or reverse mode directional derivatives, the condition ad_weight*nf&lt;=(1-ad_weight)*na is used where nf and na are estimates of the number of forward/reverse mode directional derivatives needed. By default, ad_weight is calculated automatically, but this can be overridden by setting this option. In particular, 0 means forcing forward mode and 1 forcing reverse mode. Leave unset for (class specific) heuristics.</td><td>casadi::FunctionInternal</td></tr>
@@ -12933,7 +12933,7 @@
 <tr><td>record_time</td><td>OT_BOOL</td><td>record information about execution time, for retrieval with stats().</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>regularity_check</td><td>OT_BOOL</td><td>Throw exceptions when NaN or Inf appears during evaluation</td><td>casadi::ProtoFunction</td></tr>
 <tr><td>reverse_options</td><td>OT_DICT</td><td>Options to be passed to a reverse mode constructor</td><td>casadi::FunctionInternal</td></tr>
-<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue #2545 [false].</td><td>casadi::Conic</td></tr>
+<tr><td>sens_force_equality</td><td>OT_BOOL</td><td>Treat constraints with equal bounds as active in parametric sensitivities, regardless of the multiplier, see issue \#2545 [false].</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol</td><td>OT_STRING</td><td>Linear solver used for parametric sensitivities (default 'qr').</td><td>casadi::Conic</td></tr>
 <tr><td>sens_linsol_options</td><td>OT_DICT</td><td>Linear solver options used for parametric sensitivities.</td><td>casadi::Conic</td></tr>
 <tr><td>sens_min_lam</td><td>OT_DOUBLE</td><td>Minimum multiplier value for a constraint to be considered active in parametric sensitivities [0].</td><td>casadi::Conic</td></tr>

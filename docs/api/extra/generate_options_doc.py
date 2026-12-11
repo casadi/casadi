@@ -289,9 +289,9 @@ def newline2br(a):
   
 def optionsashtml(option,used=True):
   if used:
-    return "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" %(option['name'],option['type'],newline2br(htmlescape(option['description'])),newline2br(option['used']))
+    return "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" %(option['name'],option['type'],newline2br(htmlescape(option['description'])).replace('#', '\\#'),newline2br(option['used']))
   else:
-    return "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" %(option['name'],option['type'],newline2br(htmlescape(option['description'])))
+    return "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" %(option['name'],option['type'],newline2br(htmlescape(option['description'])).replace('#', '\\#'))
 
 def statsashtml(stat,used=True):
   if used:
@@ -374,7 +374,7 @@ for name,meta in sorted(metadata.items()):
   for t in [name]:
     f.write("/// \cond INTERNAL\n")
     f.write("/** \class %s\n\\n\n\\par\n" % t)
-    f.write("<a name='options'></a><table>\n")
+    f.write("<table>\n")
     f.write("<caption>List of available options</caption>\n")
     f.write("<tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>\n")
     for k in myoptionskeys :
@@ -397,7 +397,7 @@ for name,meta in sorted(metadata.items()):
       #print meta["file"]
     else:
       f.write("/** \\addtogroup plugin_%s_%s\n\\n\n\\par\n" % (m.group(2),m.group(1)))
-      f.write("<a name='options'></a><table>\n")
+      f.write("<table>\n")
       f.write("<caption>List of available options</caption>\n")
       f.write("<tr><th>Id</th><th>Type</th><th>Description</th></tr>\n")
       for k in myoptionskeys :
@@ -412,7 +412,7 @@ for name,meta in sorted(metadata.items()):
     
     t = name
     f.write("/** \\addtogroup general_%s\n\\n\n\\par\n" % t.replace("casadi::","") )
-    f.write("<a name='options'></a><table>\n")
+    f.write("<table>\n")
     f.write("<caption>List of available options</caption>\n")
     f.write("<tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>\n")
     for k in myoptionskeys :
@@ -425,7 +425,7 @@ for name,meta in sorted(metadata.items()):
     fdiagram.write( "*/\n")
   if "FunctionInternal" in name:
     f.write("/** \class casadi::Function\n")
-    f.write("<a name='options'></a><table>\n")
+    f.write("<table>\n")
     f.write("<caption>List of available options</caption>\n")
     f.write("<tr><th>Id</th><th>Type</th><th>Description</th><th>Used in</th></tr>\n")
     for k in myoptionskeys :
@@ -570,7 +570,7 @@ f = open(out+'a0_schemes.hpp','w')
 def enumsashtml(n,title):
   s=""
   if (n in enums):
-    s+= "<a name='schemes'></a><table>\n"
+    s+= "<table>\n"
     
     num = ""
     
@@ -599,7 +599,7 @@ for scheme in enums:
   types = ["input","output","struct"]
   for t in types:
     if re.search(t,scheme,re.IGNORECASE):
-      f.write("/** \defgroup scheme_%s\n" % scheme)
+      f.write("/** \defgroup scheme_%s %s\n" % (scheme, scheme))
       f.write(enumsashtml(scheme,"%s scheme: casadi::%s" % (t.capitalize(),scheme)))
       f.write( "*/\n")
 
