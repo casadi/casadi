@@ -99,8 +99,8 @@ function test_MXfunction2(M) {
 
 function test_MXfunction3(M) {
   const xy = M.MX.sym("xy", 2n, 1n);
-  const xy0 = xy.get(M.Slice(0n, false));
-  const xy1 = xy.get(M.Slice(1n, false));
+  const xy0 = xy.get(M.Slice(0n));
+  const xy1 = xy.get(M.Slice(1n));
   const f = M.Function("f", [xy],
     [M.plus(xy0, xy1), M.times(xy0, xy1)]);
   const outs = f([3, 7]);
@@ -110,8 +110,8 @@ function test_MXfunction3(M) {
 
 function test_MXfunction3b(M) {
   const xy = M.MX.sym("xy", 1n, 2n);
-  const xy00 = xy.get(M.Slice(0n, false));
-  const xy01 = xy.get(M.Slice(1n, false));
+  const xy00 = xy.get(M.Slice(0n));
+  const xy01 = xy.get(M.Slice(1n));
   const f = M.Function("f", [xy],
     [M.plus(xy00, xy01), M.times(xy00, xy01)]);
   // Nested array [[3, 7]] is row-major in JS: a 1x2 row DM.
@@ -122,8 +122,8 @@ function test_MXfunction3b(M) {
 
 function test_MXfunction4(M) {
   const xy = M.MX.sym("xy", 2n, 1n);
-  const xy0 = xy.get(M.Slice(0n, false));
-  const xy1 = xy.get(M.Slice(1n, false));
+  const xy0 = xy.get(M.Slice(0n));
+  const xy1 = xy.get(M.Slice(1n));
   const z = M.vcat([M.plus(xy0, xy1), M.times(xy0, xy1)]);
   const f = M.Function("f", [xy], [z]);
   const out = f([3, 7]);
@@ -137,8 +137,8 @@ function test_MXfunction4(M) {
 
 function test_MXfunction5(M) {
   const xy = M.MX.sym("xy", 2n, 1n);
-  const xy0 = xy.get(M.Slice(0n, false));
-  const xy1 = xy.get(M.Slice(1n, false));
+  const xy0 = xy.get(M.Slice(0n));
+  const xy1 = xy.get(M.Slice(1n));
   const z = M.hcat([M.plus(xy0, xy1), M.times(xy0, xy1)]);
   const f = M.Function("f", [xy], [z]);
   const out = f([3, 7]);
@@ -229,8 +229,8 @@ function test_is_regular(M) {
 function test_vertcat(M) {
   const X = M.MX.sym("X", 10n, 1n);
   const T = M.vcat([
-    X.get(M.Slice(4n, false)),
-    X.get(M.Slice(2n, false)),
+    X.get(M.Slice(4n)),
+    X.get(M.Slice(2n)),
   ]);
   const q = M.times(T, T);
   const f = M.Function("f", [X], [q]);

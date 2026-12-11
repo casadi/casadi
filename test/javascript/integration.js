@@ -31,8 +31,8 @@ function test_rk_2state(M) {
   // 2-state harmonic oscillator: x1' = x2, x2' = -x1.  At t=1 from
   // x(0)=[1,0]: x1(1) = cos(1), x2(1) = -sin(1).
   const x  = M.SX.sym("x", 2);
-  const x1 = x.get(M.Slice(0n, false));
-  const x2 = x.get(M.Slice(1n, false));
+  const x1 = x.get(M.Slice(0n));
+  const x2 = x.get(M.Slice(1n));
   const ode = M.vcat([x2, M.times(M.SX(-1), x1)]);
   const dae = { x: x, ode: ode };
   const F = M.integrator("F3", "rk", dae);

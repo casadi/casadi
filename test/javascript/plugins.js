@@ -214,8 +214,8 @@ function _nlpsol(M, plugin, opts) {
   // Rosenbrock-like simple convex bowl: f(x,y) = (x-1)^2 + (y-2)^2.
   // Optimum at (1, 2) with f* = 0.  No constraints.
   const xy = M.SX.sym("xy", 2);
-  const x  = xy.get(M.Slice(0n, false));
-  const y  = xy.get(M.Slice(1n, false));
+  const x  = xy.get(M.Slice(0n));
+  const y  = xy.get(M.Slice(1n));
   const f  = M.plus(M.times(M.minus(x, M.SX(1)), M.minus(x, M.SX(1))),
                     M.times(M.minus(y, M.SX(2)), M.minus(y, M.SX(2))));
   const nlp = { x: xy, f: f };
@@ -261,8 +261,8 @@ function test_nlpsol_scpgen(M) {
   // emitted Function is an MXFunction.  Same Rosenbrock-style bowl
   // f = (x-1)^2 + (y-2)^2 as _nlpsol, optimum at (1,2).
   const xy = M.MX.sym("xy", 2);
-  const x  = xy.get(M.Slice(0n, false));
-  const y  = xy.get(M.Slice(1n, false));
+  const x  = xy.get(M.Slice(0n));
+  const y  = xy.get(M.Slice(1n));
   const f  = M.plus(M.times(M.minus(x, M.MX(1)), M.minus(x, M.MX(1))),
                     M.times(M.minus(y, M.MX(2)), M.minus(y, M.MX(2))));
   const nlp = { x: xy, f: f };

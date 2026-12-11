@@ -236,11 +236,11 @@ function test_xfunction(M) {
   const x_sx = M.SX.sym("x", 3);
   const y_sx = M.SX.sym("y", 2);
   const f = M.Function("f", [x_sx, y_sx],
-    [M.times(x_sx, x_sx), y_sx, M.times(x_sx, y_sx.get(M.Slice(0n, false)))]);
+    [M.times(x_sx, x_sx), y_sx, M.times(x_sx, y_sx.get(M.Slice(0n)))]);
   const X = M.MX.sym("X", 3);
   const Y = M.MX.sym("Y", 2);
   const F = M.Function("F", [X, Y],
-    [M.times(X, X), Y, M.times(X, Y.get(M.Slice(0n, false)))]);
+    [M.times(X, X), Y, M.times(X, Y.get(M.Slice(0n)))]);
   const inA = M.DM([0.1, 0.7, 1.3]);
   const inB = M.DM([7.1, 2.9]);
   const r_f = f.call([inA, inB]);

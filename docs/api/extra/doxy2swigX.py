@@ -439,9 +439,11 @@ class Doxy2SWIG_X(Doxy2SWIG):
     items = []
     for item in node.getElementsByTagName("parameteritem"):
       names = [astext(n).strip() for n in item.getElementsByTagName("parametername")]
+      # the bindings take no ind1: it is the language's index base (casadi.i)
+      if names == ["ind1"]: continue
       desc = [astext(p).strip().replace("\n", " ") for p in item.getElementsByTagName("parameterdescription")[0].getElementsByTagName("para")]
       items.append(", ".join(names) + ": " + "%%newline%%        ".join(d for d in desc if d))
-    self.add_text(["\n\n", title + ":%%newline%%    " + "%%newline%%    ".join(items), "\n\n"])
+    if items: self.add_text(["\n\n", title + ":%%newline%%    " + "%%newline%%    ".join(items), "\n\n"])
 
   def do_simplesect(self, node):
     kind = node.attributes['kind'].value

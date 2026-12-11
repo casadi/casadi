@@ -523,26 +523,26 @@ _ivec(x, ::Colon, n) = Base.collect(0:n-1)
 # Shapes follow casadi (as in its Python/MATLAB and SciML CasADi.jl), not Julia's dropped
 # dimensions: A[i, :] is a 1×n row and x[range] keeps a vector's orientation.
 Base.getindex(x::_Cat, i::_AnyInd) = i isa _Ind ?
-    (_ckhi(x, i, C.numel(x)); C.get(x, false, _slice(i))) :
-    C.get(x, false, _ivec(x, i, C.numel(x)))
+    (_ckhi(x, i, C.numel(x)); C.get(x, _slice(i))) :
+    C.get(x, _ivec(x, i, C.numel(x)))
 function Base.getindex(x::_Cat, i::_AnyInd, j::_AnyInd)
     i isa _Ind && j isa _Ind ?
-        (_ckhi(x, i, C.size1(x)); _ckhi(x, j, C.size2(x)); C.get(x, false, _slice(i), _slice(j))) :
-        C.get(x, false, _ivec(x, i, C.size1(x)), _ivec(x, j, C.size2(x)))
+        (_ckhi(x, i, C.size1(x)); _ckhi(x, j, C.size2(x)); C.get(x, _slice(i), _slice(j))) :
+        C.get(x, _ivec(x, i, C.size1(x)), _ivec(x, j, C.size2(x)))
 end
 # setindex! mirrors getindex; coerce Real/array v to the matrix type, a column into a row slot
 _fitrow(v) = v isa _Cat && C.size2(v) == 1 && C.size1(v) != 1 ? C.transpose(v) : v
 function Base.setindex!(x::_Cat, v, i::_AnyInd)
     w = _asval(typeof(x), v)
     C.size1(x) == 1 && (w = _fitrow(w))
-    i isa _Ind ? C.set(x, w, false, _slice(i)) : C.set(x, w, false, _ivec(x, i, C.numel(x)))
+    i isa _Ind ? C.set(x, w, _slice(i)) : C.set(x, w, _ivec(x, i, C.numel(x)))
     x
 end
 function Base.setindex!(x::_Cat, v, i::_AnyInd, j::_AnyInd)
     w = _asval(typeof(x), v)
     i isa Integer && !(j isa Integer) && (w = _fitrow(w))
-    i isa _Ind && j isa _Ind ? C.set(x, w, false, _slice(i), _slice(j)) :
-        C.set(x, w, false, _ivec(x, i, C.size1(x)), _ivec(x, j, C.size2(x)))
+    i isa _Ind && j isa _Ind ? C.set(x, w, _slice(i), _slice(j)) :
+        C.set(x, w, _ivec(x, i, C.size1(x)), _ivec(x, j, C.size2(x)))
     x
 end
 # value coercion for set(): scalar Real / native array -> the matrix type, else pass through
@@ -550,10 +550,10 @@ _asval(::Type{T}, v::Real) where {T} = convert(T, v)
 _asval(::Type{T}, v::AbstractArray{<:Real}) where {T} = T(v)
 _asval(::Type{T}, v) where {T} = v
 # A symbolic MX index is 1-based like any other; a Sparsity index selects its pattern
-Base.getindex(x::MX, k::MX) = C.get(x, true, k)
-Base.getindex(x::MX, i::MX, j::MX) = C.get(x, true, i, j)
-Base.getindex(x::_Cat, sp::Sparsity) = C.get(x, false, sp)
-Base.setindex!(x::_Cat, v, sp::Sparsity) = (C.set(x, _asval(typeof(x), v), false, sp); x)
+Base.getindex(x::MX, k::MX) = C.get(x, k - 1)
+Base.getindex(x::MX, i::MX, j::MX) = C.get(x, i - 1, j - 1)
+Base.getindex(x::_Cat, sp::Sparsity) = C.get(x, sp)
+Base.setindex!(x::_Cat, v, sp::Sparsity) = (C.set(x, _asval(typeof(x), v), sp); x)
 
 # x.nz[k]: the structural nonzeros as a 1-based vector (Python's x.nz[k])
 struct NZ{T<:_Cat}
@@ -564,13 +564,13 @@ Base.length(n::NZ) = C.nnz(n.x)
 Base.lastindex(n::NZ) = C.nnz(n.x)
 Base.firstindex(n::NZ) = 1
 Base.getindex(n::NZ, i::_AnyInd) = i isa _Ind ?
-    (_ckhi(n.x, i, C.nnz(n.x)); C.get_nz(n.x, false, _slice(i))) :
-    C.get_nz(n.x, false, _ivec(n.x, i, C.nnz(n.x)))
-Base.getindex(n::NZ{MX}, k::MX) = C.get_nz(n.x, true, k)
-Base.setindex!(n::NZ{MX}, v, k::MX) = (C.set_nz(n.x, _asval(MX, v), true, k); n)
+    (_ckhi(n.x, i, C.nnz(n.x)); C.get_nz(n.x, _slice(i))) :
+    C.get_nz(n.x, _ivec(n.x, i, C.nnz(n.x)))
+Base.getindex(n::NZ{MX}, k::MX) = C.get_nz(n.x, k - 1)
+Base.setindex!(n::NZ{MX}, v, k::MX) = (C.set_nz(n.x, _asval(MX, v), k - 1); n)
 function Base.setindex!(n::NZ, v, i::_AnyInd)
     w = _asval(typeof(n.x), v)
-    i isa _Ind ? C.set_nz(n.x, w, false, _slice(i)) : C.set_nz(n.x, w, false, _ivec(n.x, i, C.nnz(n.x)))
+    i isa _Ind ? C.set_nz(n.x, w, _slice(i)) : C.set_nz(n.x, w, _ivec(n.x, i, C.nnz(n.x)))
     n
 end
 

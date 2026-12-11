@@ -74,8 +74,8 @@ function test_mx_jacobian_vector(M) {
   // f(x) = [x0*x1, x0+x1].  J = [[x1, x0], [1, 1]].
   // Build inputs as a 2-vector MX, output as a 2-vector MX.
   const x = M.MX.sym("x", 2n, 1n);
-  const x0 = x.get(M.Slice(0n, false));
-  const x1 = x.get(M.Slice(1n, false));
+  const x0 = x.get(M.Slice(0n));
+  const x1 = x.get(M.Slice(1n));
   const f_sym = M.vcat([M.times(x0, x1), M.plus(x0, x1)]);
   const J = M.jacobian(f_sym, x);
   assertEqual(J.size1(), 2n, "J size1");

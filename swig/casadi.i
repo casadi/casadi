@@ -1237,6 +1237,34 @@ class _SupportsMX(Protocol):
   void set_nz0(const casadi::MX& kk, const casadi::MX& m) { $self->set_nz(m, false, kk); }
 }
 #endif
+// casadi's ind1 flag is no argument in any language; it takes its former default
+%typemap(in, noblock=1, numinputs=0) bool ind1 { $1 = false; }
+#ifdef SWIGMATLAB
+// ... which was SWIG_IND1 (one-based) for these
+%ignore casadi::Sparsity::nonzeros(casadi_int nrow, casadi_int ncol, const std::vector<casadi_int>& nz, bool ind1);
+%ignore casadi::Sparsity::find(bool ind1) const;
+%extend casadi::Sparsity {
+  static casadi::Sparsity nonzeros(casadi_int nrow, casadi_int ncol, const std::vector<casadi_int>& nz) {
+    return casadi::Sparsity::nonzeros(nrow, ncol, nz, true);
+  }
+  std::vector<casadi_int> find() const { return $self->find(true); }
+}
+#endif
+%feature("compactdefaultargs") casadi::Slice::Slice(casadi_int i, bool ind1);
+%feature("compactdefaultargs") casadi::Slice::all(casadi_int len, bool ind1) const;
+%feature("compactdefaultargs") casadi::Slice::apply(casadi_int len, bool ind1) const;
+%feature("compactdefaultargs") casadi::to_slice;
+%feature("compactdefaultargs") casadi::is_slice;
+%feature("compactdefaultargs") casadi::Sparsity::nonzeros;
+%feature("compactdefaultargs") casadi::Sparsity::enlarge;
+%feature("compactdefaultargs") casadi::Sparsity::enlargeRows;
+%feature("compactdefaultargs") casadi::Sparsity::enlargeColumns;
+%feature("compactdefaultargs") casadi::Sparsity::erase;
+%feature("compactdefaultargs") casadi::Sparsity::find;
+%feature("compactdefaultargs") casadi::Matrix::erase;
+%feature("compactdefaultargs") casadi::Matrix::enlarge;
+%feature("compactdefaultargs") casadi::MX::erase;
+%feature("compactdefaultargs") casadi::MX::enlarge;
 
 
 #ifdef SWIGPYTHON

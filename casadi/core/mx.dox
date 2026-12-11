@@ -759,7 +759,7 @@ CasADi.SwigException: ...Can only determine truth value of a numeric MX...
 \lang{matlab}
 \doctest
 >> B = MX.sym('B', 3, 3);
->> B.erase(1, 2, true);
+>> B.erase(0, 1);
 >> B.sparsity(), size(B)
 3x3,8nz
 3 3
@@ -818,7 +818,7 @@ Sparsity(3x3,7nz)
 \lang{matlab}
 \doctest
 >> B = MX.sym('B', 3, 3);
->> B.erase([1, 5], true);
+>> B.erase([0, 4]);
 >> B.sparsity()
 3x3,7nz
 \enddoctest
@@ -874,7 +874,7 @@ jshell> B.sparsity()
 \lang{matlab}
 \doctest
 >> B = MX.sym('B', 2, 2);
->> B.enlarge(3, 3, [1, 3], [1, 3], true);
+>> B.enlarge(3, 3, [0, 2], [0, 2]);
 >> size(B), B.nnz(), B.sparsity().row()
 3 3
 4
@@ -4366,15 +4366,15 @@ MX(S[k])
 \lang{matlab}
 \doctest
 >> S = MX.sym('S', Sparsity.lower(3));
->> a = S.get_nz(true, 2); b = S.get_nz(true, Slice());
+>> a = S.get_nz(1); b = S.get_nz(Slice());
 >> a, size(b), S.nnz()
 S[1]
 6 1
 6
 >> k = MX.sym('k');
->> S.get_nz(true, k)
-S[(k-1)]
->> size(MX.sym('x', 2, 2).get_nz(true, []))
+>> S.get_nz(k)
+S[k]
+>> size(MX.sym('x', 2, 2).get_nz([]))
 0 0
 \enddoctest
 \endlang
@@ -4450,13 +4450,13 @@ MX((Y[0] = 7))
 \lang{matlab}
 \doctest
 >> Y = MX.sym('Y', 3, 3);
->> Y.set_nz(7, true, 1);
+>> Y.set_nz(7, 0);
 >> Y
 (Y[0] = 7)
 >> k = MX.sym('k');
->> Y.set_nz(8, true, k);
+>> Y.set_nz(8, k);
 >> Y, Y.is_op(OP_SETNONZEROS_PARAM)
-((Y[0] = 7)[(k-1)] = 8)
+((Y[0] = 7)[k] = 8)
 1
 \enddoctest
 \endlang

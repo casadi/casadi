@@ -421,10 +421,10 @@ class NZproxy:
     self.matrix = matrix
 
   def __getitem__(self,s):
-    return self.matrix.get_nz(False, s)
+    return self.matrix.get_nz(s)
 
   def __setitem__(self,s,val):
-    return self.matrix.set_nz(val, False, s)
+    return self.matrix.set_nz(val, s)
 
   def __len__(self):
     return self.matrix.nnz()

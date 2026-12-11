@@ -878,8 +878,6 @@ DM(
 >>> sp = Sparsity.banded(3, 1)
 >>> Sparsity.nonzeros(3, 3, sp.find()) == sp
 True
->>> Sparsity.nonzeros(3, 2, [1, 5], True) == Sparsity.nonzeros(3, 2, [0, 4])
-True
 \enddoctest
 \endlang
 
@@ -891,8 +889,6 @@ True
  [00, 00]]
 >> sp = Sparsity.banded(3, 1);
 >> Sparsity.nonzeros(3, 3, sp.find()) == sp
-1
->> Sparsity.nonzeros(3, 2, [0, 4], false) == Sparsity.nonzeros(3, 2, [1, 5])
 1
 \enddoctest
 \endlang
@@ -907,9 +903,6 @@ DM(
 julia> sp = ca.Sparsity.banded(3, 1);
 julia> ca.is_equal(ca.Sparsity.nonzeros(3, 3, ca.find(sp)), sp)
 true
-julia> sp1 = ca.Sparsity.nonzeros(3, 2, [1, 5], true);
-julia> ca.is_equal(sp1, ca.Sparsity.nonzeros(3, 2, [0, 4]))
-true
 \enddoctest
 \endlang
 
@@ -921,8 +914,6 @@ jshell> ca.DM(Sparsity.nonzeros(3, 2, new long[] {0, 4}), 1)
  [00, 00]]
 jshell> Sparsity sp = Sparsity.banded(3, 1);
 jshell> Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
-true
-jshell> Sparsity.nonzeros(3, 2, new long[] {1, 5}, true).is_equal(Sparsity.nonzeros(3, 2, new long[] {0, 4}))
 true
 \enddoctest
 \endlang
@@ -936,8 +927,6 @@ true
 > const sp = ca.Sparsity.banded(3, 1);
 > ca.Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
 true
-> ca.Sparsity.nonzeros(3, 2, [1, 5], true).is_equal(ca.Sparsity.nonzeros(3, 2, [0, 4]))
-true
 \enddoctest
 \endlang
 
@@ -949,8 +938,6 @@ true
  [00, 00]]
 > Sparsity sp = Sparsity.banded(3, 1);
 > Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
-true
-> Sparsity.nonzeros(3, 2, new long[] { 1, 5 }, true).is_equal(Sparsity.nonzeros(3, 2, new long[] { 0, 4 }))
 true
 \enddoctest
 \endlang
@@ -5752,8 +5739,8 @@ CasADi.SwigException: ...requires a symmetric matrix...
 \lang{python}
 \doctest
 >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
->>> sp.find(), sp.find(True)
-([0, 2, 7, 9], [1, 3, 8, 10])
+>>> sp.find()
+[0, 2, 7, 9]
 >>> Sparsity.dense(2, 2).find(), Sparsity(2, 2).find(), Sparsity(0, 3).find()
 ([0, 1, 2, 3], [], [])
 \enddoctest
@@ -5762,9 +5749,8 @@ CasADi.SwigException: ...requires a symmetric matrix...
 \lang{matlab}
 \doctest
 >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
->> sp.find(), sp.find(false)
+>> sp.find()
 1 3 8 10
-0 2 7 9
 >> Sparsity.dense(2, 2).find()
 1 2 3 4
 >> [isempty(Sparsity(2, 2).find()), isempty(Sparsity(0, 3).find())]
@@ -5775,8 +5761,8 @@ CasADi.SwigException: ...requires a symmetric matrix...
 \lang{julia}
 \doctest
 julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-julia> ca.find(sp), ca.find(sp, true)
-([0, 2, 7, 9], [1, 3, 8, 10])
+julia> println(ca.find(sp))
+[0, 2, 7, 9]
 julia> println(ca.find(ca.Sparsity.dense(2, 2)))
 [0, 1, 2, 3]
 julia> ca.find(ca.Sparsity(2, 2)), ca.find(ca.Sparsity(0, 3))
@@ -5789,8 +5775,6 @@ julia> ca.find(ca.Sparsity(2, 2)), ca.find(ca.Sparsity(0, 3))
 jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
 jshell> sp.find()
 long[4] { 0, 2, 7, 9 }
-jshell> sp.find(true)
-long[4] { 1, 3, 8, 10 }
 jshell> Sparsity.dense(2, 2).find()
 long[4] { 0, 1, 2, 3 }
 jshell> ca.Sparsity(2, 2).find()
@@ -5803,8 +5787,8 @@ long[0] {  }
 \lang{javascript}
 \doctest
 > const sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-> [sp.find(), sp.find(true)]
-[ [ 0, 2, 7, 9 ], [ 1, 3, 8, 10 ] ]
+> sp.find()
+[ 0, 2, 7, 9 ]
 > [ca.Sparsity.dense(2, 2).find(), ca.Sparsity(2, 2).find(), ca.Sparsity(0, 3).find()]
 [ [ 0, 1, 2, 3 ], [], [] ]
 \enddoctest
@@ -5813,8 +5797,8 @@ long[0] {  }
 \lang{csharp}
 \doctest
 > Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
-> (sp.find(), sp.find(true))
-([0, 2, 7, 9], [1, 3, 8, 10])
+> sp.find()
+[0, 2, 7, 9]
 > (Sparsity.dense(2, 2).find(), ca.Sparsity(2, 2).find(), ca.Sparsity(0, 3).find())
 ([0, 1, 2, 3], [], [])
 \enddoctest

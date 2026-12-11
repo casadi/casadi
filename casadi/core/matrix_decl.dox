@@ -570,7 +570,7 @@ DM(
 >>> S = DM(Sparsity.diag(2))
 >>> S[1]
 DM(00)
->>> A.get(False, Slice(0, 2))
+>>> A.get(Slice(0, 2))
 DM([1, 4])
 >>> try: A[6]
 ... except Exception as e: print("error")
@@ -593,7 +593,7 @@ error
 >> S = DM(Sparsity.diag(2));
 >> S(2)
 00
->> A.get(true, [1; 2])
+>> A.get([0; 1])
 [1, 4]
 >> try, A(7); catch e, disp('error'); end
 error
@@ -1119,17 +1119,17 @@ error
 \lang{matlab}
 \doctest
 >> S = DM(Sparsity.diag(3)); S(1, 3) = 7;
->> S.get_nz(true, Slice())
+>> S.get_nz(Slice())
 [1, 1, 7, 1]
->> S.get_nz(true, 3), S.get_nz(true, [1; 3])
+>> S.get_nz(2), S.get_nz([0; 2])
 7
 [1, 7]
 >> x = SX.sym('x', Sparsity.lower(2));
->> x.get_nz(true, [1; 3])
+>> x.get_nz([0; 2])
 [x_0, x_2]
->> SX.sym('e', 2, 0).get_nz(true, Slice()).dim()
+>> SX.sym('e', 2, 0).get_nz(Slice()).dim()
 0x1
->> try, S.get_nz(true, 5); catch e, disp('error'); end
+>> try, S.get_nz(4); catch e, disp('error'); end
 error
 \enddoctest
 \endlang
@@ -1229,14 +1229,14 @@ error
 \lang{matlab}
 \doctest
 >> S = DM(Sparsity.diag(3));
->> S.set_nz([4 5 6], true, 1:3); S.set_nz(0, true, 1);
+>> S.set_nz([4 5 6], 0:2); S.set_nz(0, 0);
 >> S
 [[0, 00, 00],
  [00, 5, 00],
  [00, 00, 6]]
 >> S.nnz()
 3
->> try, S.set_nz([1 2 3], true, [1 2]); catch e, disp('error'); end
+>> try, S.set_nz([1 2 3], [0 1]); catch e, disp('error'); end
 error
 \enddoctest
 \endlang
@@ -3790,7 +3790,7 @@ DM(
 \lang{matlab}
 \doctest
 >> A = DM([1 2 3; 4 5 6]);
->> A.erase(1, 2, true);
+>> A.erase(0, 1);
 >> A
 [[1, 00, 3],
  [4, 5, 6]]
@@ -3866,7 +3866,7 @@ DM(
 \lang{matlab}
 \doctest
 >> A = DM([1 2 3; 4 5 6]);
->> A.erase([1 6], true);
+>> A.erase([0 5]);
 >> A
 [[00, 2, 3],
  [4, 5, 00]]
@@ -3990,12 +3990,12 @@ error
 \lang{matlab}
 \doctest
 >> A = DM([1 2; 3 4]);
->> A.enlarge(3, 4, [1 3], [1 2], true);
+>> A.enlarge(3, 4, [0 2], [0 1]);
 >> A
 [[1, 2, 00, 00],
  [00, 00, 00, 00],
  [3, 4, 00, 00]]
->> try, A.enlarge(4, 4, [1 2], [1 2], true); catch e, disp('error'); end
+>> try, A.enlarge(4, 4, [0 1], [0 1]); catch e, disp('error'); end
 error
 \enddoctest
 \endlang

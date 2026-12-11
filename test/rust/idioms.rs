@@ -86,6 +86,21 @@ fn indexing() {
     x.set_nz_at(0, 1.0);
     let s = SX::sym_vec("s", 4);
     assert_eq!(s.at(1).str(), "s_1");
+    let mut z = MX::new_with(2, 3);
+    z.set_at((1, 2), MX::sym("y"));
+    assert_eq!(z.sparsity().get_triplet(), (vec![1], vec![2]));
+    // a pattern or a symbolic index, as Python's x[sp] and v[k]
+    let xx = MX::sym_mat("X", 3, 3);
+    assert_eq!(xx.at(Sparsity::lower(3)).str(), "project(X)");
+    let k = MX::sym("k");
+    let v = MX::sym_vec("v", 4);
+    assert_eq!(v.at(&k).str(), "v[k]");
+    let f = Function::new("f", vec![&v, &k], vec![v.at(&k)]);
+    let r: f64 = f.eval((vec![10.0, 20.0, 30.0, 40.0], 1.7));
+    assert_eq!(r, 20.0);
+    let mut d = DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+    d.set_at(Sparsity::lower(2), 0.0);
+    assert_eq!(d.nonzeros(), vec![0.0, 0.0, 2.0, 0.0]);
 }
 
 #[test]

@@ -147,7 +147,7 @@ impl<A: Idx, B: Idx> At for (A, B) {
 }
 
 fn args(this: &impl ToRV, ind: &[Index]) -> Vec<RV> {
-    let mut a = vec![this.to_rv(), false.to_rv()];
+    let mut a = vec![this.to_rv()];
     a.extend(ind.iter().map(|i| i.to_rv()));
     a
 }
@@ -165,7 +165,7 @@ macro_rules! indexing {
             #[track_caller]
             pub fn set_at(&mut self, idx: impl At, v: impl ToRV) {
                 let ind = idx.indices();
-                let mut a = vec![self.to_rv(), v.to_rv(), false.to_rv()];
+                let mut a = vec![self.to_rv(), v.to_rv()];
                 a.extend(ind.iter().map(|i| i.to_rv()));
                 rt::call_or_panic(ffi::$set, a, 1);
             }
@@ -179,7 +179,7 @@ macro_rules! indexing {
             #[track_caller]
             pub fn set_nz_at(&mut self, k: impl Idx, v: impl ToRV) {
                 let ind = k.index();
-                rt::call_or_panic(ffi::$set_nz, vec![self.to_rv(), v.to_rv(), false.to_rv(), ind.to_rv()], 1);
+                rt::call_or_panic(ffi::$set_nz, vec![self.to_rv(), v.to_rv(), ind.to_rv()], 1);
             }
         }
     };

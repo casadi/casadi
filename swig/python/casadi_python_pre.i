@@ -831,8 +831,8 @@ SWIG_Python_AppendOutput_Tuple(PyObject* result, PyObject* obj, int is_void) {
     def __getitem__(self, s):
           if isinstance(s, tuple) and len(s)==2:
             if s[1] is None: raise TypeError("Cannot slice with None")
-            return self.get(False, s[0], s[1])
-          return self.get(False, s)
+            return self.get(s[0], s[1])
+          return self.get(s)
 
     def __iter__(self):
       raise TypeError("""CasADi matrices are not iterable by design.
@@ -843,8 +843,8 @@ SWIG_Python_AppendOutput_Tuple(PyObject* result, PyObject* obj, int is_void) {
 
     def __setitem__(self,s,val):
           if isinstance(s,tuple) and len(s)==2:
-            return self.set(val, False, s[0], s[1])
-          return self.set(val, False, s)
+            return self.set(val, s[0], s[1])
+          return self.set(val, s)
 
     @property
     def nz(self):
