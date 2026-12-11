@@ -212,6 +212,25 @@ public:
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      let opti = ca::Opti::default();
+      println!("{:?}", (opti.nx(), opti.np(), opti.ng()));
+      //> (0, 0, 0)
+      let opti = ca::Opti::new("conic");
+      let x = opti.variable_vec(2);
+      opti.minimize(ca::sumsqr(&x - 1.0));
+      opti.subject_to(ca::le(x.at(0) + x.at(1), 1.0));
+      opti.solver_with("qrqp", dict!{"print_time" => false, "print_iter" => false,
+          "print_header" => false, "print_info" => false}, None);
+      println!("{}", opti.solve().value(&x));
+      //> [0.5, 0.5]
+      let e = ca::catch(|| ca::Opti::new("lp")).unwrap_err();
+      println!("{}", e.message.lines().last().unwrap());
+      //> Specified problem type 'lp'unknown. Choose 'nlp' (default) or 'conic'.
+      \enddoctest
+      \endlang
+
       \identifier{17} */
   Opti(const std::string& problem_type="nlp");
 
@@ -460,6 +479,29 @@ public:
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      let opti = ca::Opti::default();
+      let x = opti.variable_vec(3);
+      let y = opti.variable();
+      let p = opti.parameter();
+      opti.subject_to(ca::ge(&x, 0.0));
+      opti.subject_to(ca::eq(x.at(0) + x.at(1), &p));
+      opti.subject_to(ca::le(-1.0, ca::le(&y, 1.0)));
+      opti.subject_to_list(vec![ca::ge(&y, x.at(2)), ca::ge(&y * x.at(0), 1.0)]);
+      println!("{}", opti.ng());
+      //> 7
+      println!("{} {}", opti.lbg(), opti.ubg());
+      //> vertcat(zeros(3x1), opti..._p_1, -1, -inf, 1) vertcat(inf(3x1), opti..._p_1, 1, 0, inf)
+      let e = ca::catch(|| opti.subject_to(ca::le(ca::MX::new(2.0), 3.0))).unwrap_err();
+      println!("{}", e.message.lines().last().unwrap());
+      //> You passed a constant to `subject_to`. You need a symbol to form a constraint.
+      let e = ca::catch(|| opti.subject_to(ca::le(ca::MX::sym("w"), 3.0))).unwrap_err();
+      println!("{}", e.message.contains("MX symbol 'w' of shape 1x1, declared outside of Opti"));
+      //> true
+      \enddoctest
+      \endlang
+
       Elementwise constraints on matrices need vec(); options attach metadata:
 
       \lang{python}
@@ -566,6 +608,24 @@ public:
       > opti.subject_to(con, new Dict { ["meta"] = new Dict { ["label"] = "nonneg" } });
       > (opti.ng, opti.user_dict(con)["label"])
       (4, "nonneg")
+      \enddoctest
+      \endlang
+
+      \lang{rust}
+      \doctest
+      let opti = ca::Opti::default();
+      let A = opti.variable_mat(2, 2);
+      opti.subject_to(ca::ge(&A, 0.0));
+      opti.minimize(ca::sumsqr(&A));
+      opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+      let e = ca::catch(|| opti.solve()).unwrap_err();
+      println!("{}", e.message.contains("Psd constraints not implemented yet"));
+      //> true
+      opti.clear_constraints();
+      let con = ca::ge(ca::vec(&A), 0.0);
+      opti.subject_to_with(&con, dict!{"meta" => dict!{"label" => "nonneg"}});
+      println!("{:?}", (opti.ng(), &opti.user_dict(&con)["label"]));
+      //> (4, "nonneg")
       \enddoctest
       \endlang
 

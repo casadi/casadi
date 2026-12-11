@@ -270,6 +270,32 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+      println!("{}", ca::DM::new_with(&sp, 1.0));
+      //>
+      //> [[1, 00, 00, 1],
+      //> [00, 00, 1, 00],
+      //> [1, 00, 00, 00]]
+      println!("{sp}");
+      //> 3x4,4nz
+      println!("{:?}", (sp.size1(), sp.size2(), sp.nnz(), sp.numel()));
+      //> (3, 4, 4, 12)
+      println!("{:?}", (sp.colind(), sp.row()));
+      //> ([0, 2, 2, 3, 4], [0, 2, 1, 0])
+      println!("{}", sp == ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]));
+      //> true
+      println!("{}", ca::SX::sym_sparsity("x", &sp));
+      //>
+      //> [[x_0, 00, 00, x_3],
+      //> [00, 00, x_2, 00],
+      //> [x_1, 00, 00, 00]]
+      println!("{:?}", (ca::Sparsity::dense_with(0, 3), ca::Sparsity::default().is_null()));
+      //> (0x3, true)
+      \enddoctest
+      \endlang
+
    * \see Matrix
    *
    * \author Joel Andersson
@@ -430,6 +456,17 @@ namespace casadi {
         (1x1,0nz, 0)
         > Sparsity.scalar().is_equal(Sparsity.dense(1, 1))
         true
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        println!("{:?}", (ca::Sparsity::scalar(), ca::Sparsity::scalar().nnz()));
+        //> (1x1, 1)
+        println!("{:?}", (ca::Sparsity::scalar_with(false), ca::Sparsity::scalar_with(false).nnz()));
+        //> (1x1,0nz, 0)
+        println!("{}", ca::Sparsity::scalar() == ca::Sparsity::dense_with(1, 1));
+        //> true
         \enddoctest
         \endlang
 
@@ -639,6 +676,25 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        println!("{}", ca::DM::new_with(ca::Sparsity::band(4, 1), 1.0));
+        //>
+        //> [[00, 00, 00, 00],
+        //> [1, 00, 00, 00],
+        //> [00, 1, 00, 00],
+        //> [00, 00, 1, 00]]
+        println!("{}", ca::DM::new_with(ca::Sparsity::band(4, -2), 1.0));
+        //>
+        //> [[00, 00, 1, 00],
+        //> [00, 00, 00, 1],
+        //> [00, 00, 00, 00],
+        //> [00, 00, 00, 00]]
+        println!("{}", ca::Sparsity::band(4, 0) == ca::Sparsity::diag(4));
+        //> true
+        \enddoctest
+        \endlang
+
         \sa banded, diag
 
         \identifier{bj} */
@@ -726,6 +782,19 @@ namespace casadi {
          [00, 00, 1, 1]]
         > (Sparsity.banded(4, 1).bw_upper(), Sparsity.banded(4, 1).bw_lower())
         (1, 1)
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        println!("{}", ca::DM::new_with(ca::Sparsity::banded(4, 1), 1.0));
+        //>
+        //> [[1, 1, 00, 00],
+        //> [1, 1, 1, 00],
+        //> [00, 1, 1, 1],
+        //> [00, 00, 1, 1]]
+        println!("{:?}", (ca::Sparsity::banded(4, 1).bw_upper(), ca::Sparsity::banded(4, 1).bw_lower()));
+        //> (1, 1)
         \enddoctest
         \endlang
 
@@ -898,6 +967,21 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::compressed(vec![3, 2, 0, 1, 2, 0, 2]);
+        println!("{}", ca::DM::new_with(&sp, 1.0));
+        //>
+        //> [[1, 00],
+        //> [00, 00],
+        //> [00, 1]]
+        println!("{}", ca::Sparsity::compressed(sp.compress()) == sp);
+        //> true
+        println!("{}", ca::Sparsity::compressed(vec![2, 2, 0, 2, 4]));
+        //> 2x2
+        \enddoctest
+        \endlang
+
         \sa compress, Sparsity(nrow, ncol, colind, row)
 
         \identifier{2nl} */
@@ -1045,6 +1129,23 @@ namespace casadi {
         [0]
         > ca.Sparsity(2, 3).get_diag()
         (2x1,0nz, [])
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let (sp, mapping) = ca::Sparsity::banded(3, 1).get_diag();
+        println!("{:?}", (sp, mapping));
+        //> (3x1, [0, 3, 6])
+        let (sp, mapping) = ca::Sparsity::unit(3, 1).get_diag();
+        println!("{:?}", (ca::DM::new_with(&sp, 1.0), mapping));
+        //> (
+        //> [[00, 00, 00],
+        //> [00, 1, 00],
+        //> [00, 00, 00]], [0])
+        let (sp, mapping) = ca::Sparsity::new(2, 3).get_diag();
+        println!("{:?}", (sp, mapping));
+        //> (2x1,0nz, [])
         \enddoctest
         \endlang
 
@@ -1462,6 +1563,17 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+        println!("{:?}", (sp.row_with(1), sp.colind_with(1), sp.colind_with(4)));
+        //> (2, 2, 4)
+        ca::catch(|| sp.row_with(4)).unwrap_err();
+        println!("out of range");
+        //> out of range
+        \enddoctest
+        \endlang
+
         \sa row, get_colind
 
         \identifier{cb} */
@@ -1749,6 +1861,26 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+        let (sub, mapping) = sp.sub(vec![0, 2], vec![0, 3]);
+        println!("{:?}", (ca::DM::new_with(&sub, 1.0), mapping));
+        //> (
+        //> [[1, 1],
+        //> [1, 00]], [0, 1, 3])
+        let (sub, mapping) = sp.sub(vec![-1], vec![0]);
+        println!("{:?}", (sub, mapping));
+        //> (1x1, [1])
+        let (sub, mapping) = sp.sub(vec![0, 0], vec![0]);
+        println!("{:?}", (sub, mapping));
+        //> (2x1, [0, 0])
+        ca::catch(|| sp.sub(vec![3], vec![0])).unwrap_err();
+        println!("out of range");
+        //> out of range
+        \enddoctest
+        \endlang
+
         \sa get_nz, erase, pmult
 
         \identifier{ci} */
@@ -1870,6 +2002,23 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+        let (sub, mapping) = sp.sub(vec![0, 2, 9], ca::Sparsity::dense_with(3, 1));
+        println!("{:?}", (sub, mapping));
+        //> (3x1, [0, 1, 3])
+        let (sub, mapping) = sp.sub(vec![0, 1, 2, 3], ca::Sparsity::dense_with(2, 2));
+        println!("{:?}", (ca::DM::new_with(&sub, 1.0), mapping));
+        //> (
+        //> [[1, 1],
+        //> [00, 00]], [0, 1])
+        ca::catch(|| sp.sub(vec![0, 2], ca::Sparsity::dense_with(3, 1))).unwrap_err();
+        println!("length mismatch");
+        //> length mismatch
+        \enddoctest
+        \endlang
+
         \sa get_nz, find
 
         \identifier{cj} */
@@ -1948,6 +2097,15 @@ namespace casadi {
         > var (spT, mapping) = sp.transpose();
         > (spT, mapping)
         (4x3,4nz, [0, 3, 2, 1])
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+        let (spt, mapping) = sp.transpose();
+        println!("{:?}", (spt, mapping));
+        //> (4x3,4nz, [0, 3, 2, 1])
         \enddoctest
         \endlang
 
@@ -2108,6 +2266,23 @@ namespace casadi {
         > ca.DM(a.combine(b, false, true), 1)
         [[00, 1],
          [00, 1]]
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let a = ca::Sparsity::diag(2);
+        let b = ca::Sparsity::triplet(2, 2, vec![0, 1], vec![1, 1]);
+        println!("{:?}", (a.combine(&b, false, false) == a.unite(&b), a.combine(&b, true, true) == a.intersect(&b)));
+        //> (true, true)
+        println!("{}", ca::DM::new_with(a.combine(&b, true, false), 1.0));
+        //>
+        //> [[1, 00],
+        //> [00, 1]]
+        println!("{}", ca::DM::new_with(a.combine(&b, false, true), 1.0));
+        //>
+        //> [[00, 1],
+        //> [00, 1]]
         \enddoctest
         \endlang
 
@@ -2401,6 +2576,15 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::triplet(3, 2, vec![0, 2], vec![0, 1]);
+        let (dense, mapping) = sp.makeDense();
+        println!("{:?}", (dense, mapping));
+        //> (3x2, [0, 5])
+        \enddoctest
+        \endlang
+
         \sa find, dense
 
         \identifier{cu} */
@@ -2496,6 +2680,18 @@ namespace casadi {
          [1, 00, 1]]
         > mapping
         [0, 1, 2, 4, 6, 7, 8]
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::dense_with(3, 3);
+        let mapping = sp.erase(vec![0, 2], vec![1]);
+        println!("{:?}", (ca::DM::new_with(&sp, 1.0), mapping));
+        //> (
+        //> [[1, 00, 1],
+        //> [1, 1, 1],
+        //> [1, 00, 1]], [0, 1, 2, 4, 6, 7, 8])
         \enddoctest
         \endlang
 
@@ -2609,6 +2805,22 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let sp = ca::Sparsity::dense_with(3, 3);
+        println!("{:?}", (sp.erase_linear(vec![0, 4, 8]), &sp));
+        //> ([1, 2, 3, 5, 6, 7], 3x3,6nz)
+        println!("{}", ca::DM::new_with(&sp, 1.0));
+        //>
+        //> [[00, 1, 1],
+        //> [1, 00, 1],
+        //> [1, 1, 00]]
+        ca::catch(|| ca::Sparsity::dense_with(3, 3).erase_linear(vec![9])).unwrap_err();
+        println!("out of range");
+        //> out of range
+        \enddoctest
+        \endlang
+
         \sa erase(rr, cc), find
 
         \identifier{cw} */
@@ -2699,6 +2911,15 @@ namespace casadi {
         (true, true)
         > (ca.Sparsity(1, 1).is_scalar(true), Sparsity.dense(2, 1).is_scalar())
         (false, false)
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        println!("{:?}", (ca::Sparsity::dense_with(1, 1).is_scalar(), ca::Sparsity::new(1, 1).is_scalar()));
+        //> (true, true)
+        println!("{:?}", (ca::Sparsity::new(1, 1).is_scalar_with(true), ca::Sparsity::dense_with(2, 1).is_scalar()));
+        //> (false, false)
         \enddoctest
         \endlang
 
@@ -2922,6 +3143,20 @@ namespace casadi {
         true
         > Sparsity.diag(3, 2).is_selection()
         false
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let s = ca::Sparsity::triplet(2, 3, vec![0, 1], vec![2, 0]);
+        println!("{}", ca::mtimes(ca::DM::new_with(&s, 1.0), ca::DM::new(vec![10, 20, 30])));
+        //> [30, 10]
+        println!("{:?}", (s.is_selection(), ca::Sparsity::triplet(2, 3, vec![0], vec![2]).is_selection()));
+        //> (true, false)
+        println!("{}", ca::Sparsity::triplet(2, 3, vec![0], vec![2]).is_selection_with(true));
+        //> true
+        println!("{}", ca::Sparsity::diag_with(3, 2).is_selection());
+        //> false
         \enddoctest
         \endlang
 
@@ -3388,6 +3623,32 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let a = ca::Sparsity::triplet(3, 4, vec![0, 1, 2, 0], vec![0, 1, 2, 3]);
+        println!("{}", ca::DM::new_with(&a, 1.0));
+        //>
+        //> [[1, 00, 00, 1],
+        //> [00, 1, 00, 00],
+        //> [00, 00, 1, 00]]
+        let c = a.uni_coloring();
+        println!("{}", ca::DM::new_with(&c, 1.0));
+        //>
+        //> [[1, 00],
+        //> [1, 00],
+        //> [1, 00],
+        //> [00, 1]]
+        let (row, colind) = (c.row(), c.colind());
+        let groups: Vec<Vec<i64>> = (0..c.size2() as usize).map(|j| row[colind[j] as usize..colind[j + 1] as usize].to_vec()).collect();
+        println!("{:?}", (c.size2(), groups));
+        //> (2, [[0, 1, 2], [3]])
+        println!("{}", a.uni_coloring_with(ca::Sparsity::default(), 1).is_null());
+        //> true
+        println!("{:?}", (ca::Sparsity::dense_with(3, 3).uni_coloring(), ca::Sparsity::diag(3).uni_coloring()));
+        //> (3x3,3nz, 3x1)
+        \enddoctest
+        \endlang
+
         \sa star_coloring, star_coloring_new
 
         \identifier{db} */
@@ -3549,6 +3810,36 @@ namespace casadi {
         3 3 2
         > Sparsity.upper(3).star_coloring_new()
         CasADi.SwigException: ...Expected symmetric matrix...
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let h = ca::Sparsity::banded(4, 1);
+        let (coloring, which_color) = h.star_coloring_new();
+        println!("{}", ca::DM::new_with(&coloring, 1.0));
+        //>
+        //> [[00, 1, 00],
+        //> [1, 00, 00],
+        //> [00, 1, 00],
+        //> [00, 00, 1]]
+        let (row, col) = (h.row(), h.get_col());
+        for k in 0..h.nnz() as usize {
+            println!("{} {} {}", row[k], col[k], which_color[k]);
+        }
+        //> 0 0 1
+        //> 1 0 -1
+        //> 0 1 0
+        //> 1 1 0
+        //> 2 1 0
+        //> 1 2 -1
+        //> 2 2 1
+        //> 3 2 1
+        //> 2 3 -1
+        //> 3 3 2
+        ca::catch(|| ca::Sparsity::upper(3).star_coloring_new()).unwrap_err();
+        println!("not symmetric");
+        //> not symmetric
         \enddoctest
         \endlang
 

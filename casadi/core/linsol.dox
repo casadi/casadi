@@ -150,6 +150,37 @@ CasADi.SwigException: ...'nfact' failed...
 [[1, 1], 5]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![3.0, 1.0], vec![1.0, 2.0]]);
+let b = ca::DM::new(vec![4.0, 3.0]);
+let l = ca::Linsol::new("L", "qr", a.sparsity());
+println!("{:?}", (l.plugin_name(), l.sparsity()));
+//> ("qr", 2x2)
+let x1: ca::DM = l.solve(&a, &b);
+let x2: ca::DM = l.solve_with(ca::DM::new(vec![vec![1.0, 2.0], vec![0.0, 1.0]]), ca::DM::new(vec![1.0, 1.0]), true);
+println!("{:?}", (x1, x2));
+//> ([1, 1], [1, -1])
+let x: ca::DM = l.solve(&a, ca::DM::new(vec![vec![4.0, 1.0], vec![3.0, 0.0]]));
+println!("{x}");
+//>
+//> [[1, 0.4],
+//> [1, -0.2]]
+let d: f64 = l.det(&a);
+println!("{d:?}");
+//> 5.0
+let e = ca::catch(|| l.solve(ca::DM::new(vec![vec![1.0, 1.0], vec![1.0, 1.0]]), &b)).unwrap_err();
+println!("{}", e.message.contains("'nfact' failed"));
+//> true
+let am = ca::MX::sym_sparsity("A", a.sparsity());
+let bm = ca::MX::sym_vec("b", 2);
+let f = ca::Function::new("f", vec![&am, &bm], vec![l.solve(&am, &bm), l.det(&am)]);
+let r: (ca::DM, ca::DM) = f.eval((&a, &b));
+println!("{r:?}");
+//> ([1, 1], 5)
+\enddoctest
+\endlang
 //! [L_1kh]
 
 //! [L_2pe]
@@ -220,6 +251,17 @@ Linear solver LinsolLdl
 CasADi.SwigException: ...Unknown option...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let l = ca::Linsol::new("L", "ldl", ca::Sparsity::dense_with(2, 2));
+println!("{}", l.str());
+//> Linear solver LinsolLdl
+let e = ca::catch(|| ca::Linsol::new_with("L", "qr", ca::Sparsity::dense_with(2, 2), dict!{"no_such_option" => 1})).unwrap_err();
+println!("{}", e.message.contains("Unknown option"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pe]
 
 //! [L_2pf]
@@ -265,6 +307,13 @@ false
 \doctest
 > (Linsol.has_plugin("qr"), Linsol.has_plugin("no_such_plugin"))
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Linsol::has_plugin("qr"), ca::Linsol::has_plugin("no_such_plugin")));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2pf]
@@ -319,6 +368,14 @@ Promise { <pending> }
 CasADi.SwigException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::Linsol::load_plugin("no_such_plugin")).unwrap_err();
+println!("{}", e.message.contains("no_such_plugin"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pg]
 
 //! [L_2ph]
@@ -361,6 +418,13 @@ true
 \doctest
 > Linsol.doc("ldl").Contains("LDL")
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Linsol::doc("ldl").contains("LDL"));
+//> true
 \enddoctest
 \endlang
 //! [L_2ph]
@@ -442,6 +506,19 @@ jshell> L.neig(ca.DM(new double[][] {{-1, 0}, {0, 1}}))
 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![3.0, 1.0], vec![1.0, 2.0]]);
+let l = ca::Linsol::new("L", "ldl", a.sparsity());
+l.nfact(&a);
+println!("{:?}", (l.neig(&a), l.rank(&a)));
+//> (0, 2)
+l.nfact(ca::DM::new(vec![vec![-1.0, 0.0], vec![0.0, 1.0]]));
+println!("{}", l.neig(ca::DM::new(vec![vec![-1.0, 0.0], vec![0.0, 1.0]])));
+//> 1
+\enddoctest
+\endlang
 //! [L_2pj]
 
 //! [L_2pk]
@@ -512,6 +589,18 @@ Uncaught Error: ...matching row count...
 CasADi.SwigException: ...matching row count...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let l = ca::Linsol::new("L", "qr", ca::Sparsity::dense_with(2, 2));
+let x: ca::DM = l.solve(ca::DM::new(vec![vec![3.0, 1.0], vec![1.0, 2.0]]), ca::DM::new(vec![4.0, 3.0]));
+println!("{x}");
+//> [1, 1]
+let e = ca::catch(|| l.solve(ca::DM::new(vec![vec![3.0, 1.0], vec![1.0, 2.0]]), ca::DM::new(vec![1.0, 2.0, 3.0]))).unwrap_err();
+println!("{}", e.message.contains("matching row count"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pk]
 
 //! [L_1kl]
@@ -570,6 +659,16 @@ jshell> L.rank(A)
 > L.nfact(A);
 > L.rank(A)
 2
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![2.0, 1.0], vec![1.0, 3.0]]);
+let l = ca::Linsol::new("L", "ldl", a.sparsity());
+l.nfact(&a);
+println!("{}", l.rank(&a));
+//> 2
 \enddoctest
 \endlang
 //! [L_1kl]
@@ -667,6 +766,24 @@ CasADi.SwigException: ...did not solve a problem yet...
 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let l = ca::Linsol::new("L", "qr", ca::Sparsity::dense_with(1, 1));
+let e = ca::catch(|| l.stats()).unwrap_err();
+println!("{}", e.message.contains("did not solve a problem yet"));
+//> true
+let x: ca::DM = l.solve(ca::DM::new(2.0), ca::DM::new(4.0));
+println!("{:?}", (x, l.stats()));
+//> (2, {})
+let l = ca::Linsol::new_with("L", "qr", ca::Sparsity::dense_with(1, 1), dict!{"record_time" => true});
+let x: ca::DM = l.solve(ca::DM::new(2.0), ca::DM::new(4.0));
+println!("{x}");
+//> 2
+println!("{}", l.stats()["n_call_solve"]);
+//> 1
+\enddoctest
+\endlang
 //! [L_2pl]
 
 //! [L_2pm]
@@ -712,6 +829,13 @@ false
 \doctest
 > (ca.has_linsol("qr"), ca.has_linsol("no_such_plugin"))
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::has_linsol("qr"), ca::has_linsol("no_such_plugin")));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2pm]
@@ -766,6 +890,14 @@ Promise { <pending> }
 CasADi.SwigException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::load_linsol("no_such_plugin")).unwrap_err();
+println!("{}", e.message.contains("no_such_plugin"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pn]
 
 //! [L_2po]
@@ -808,6 +940,13 @@ true
 \doctest
 > ca.doc_linsol("qr").Contains("QR")
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::doc_linsol("qr").contains("QR"));
+//> true
 \enddoctest
 \endlang
 //! [L_2po]

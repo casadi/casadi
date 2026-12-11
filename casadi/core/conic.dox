@@ -175,6 +175,29 @@ jshell> S.stats().get("return_status")
 \enddoctest
 \endlang
 
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let qp = dict!{"x" => ca::vcat(vec![&x, &y]), "f" => ca::power(&x, 2.0) + ca::power(&y, 2.0) + &x * &y - 3.0 * &x, "g" => &x + &y};
+let opts = dict!{"print_iter" => false, "print_header" => false, "print_info" => false};
+let s = ca::qpsol_with("S", "qrqp", qp, opts);
+println!("{:?}", s.name_in());
+//> ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"]
+println!("{:?}", s.name_out());
+//> ["x", "f", "g", "lam_x", "lam_g", "lam_p"]
+let sol: std::collections::BTreeMap<String, ca::DM> = s.eval(dict!{"lbg" => 1, "ubg" => 1, "lbx" => 0});
+println!("{:?}", (&sol["x"], &sol["f"]));
+//> ([1, 0], -2)
+println!("{:?}", (&sol["lam_g"], &sol["lam_x"]));
+//> (1, [0, -2])
+println!("{:?}", (&sol["g"], sol["lam_p"].size()));
+//> (1, (0, 0))
+println!("{:?}", (&s.stats()["success"], &s.stats()["return_status"]));
+//> (true, "success")
+\enddoctest
+\endlang
+
 \lang{python}
 \doctest
 >>> H = DM([[2, 1], [1, 2]]); g = DM([-3, 0]); A = DM([[1, 1]])
@@ -310,6 +333,31 @@ CasADi.SwigException: ...square & symmetric...
 \enddoctest
 \endlang
 
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+let h = ca::DM::new(vec![vec![2.0, 1.0], vec![1.0, 2.0]]);
+let g = ca::DM::new(vec![-3.0, 0.0]);
+let a = ca::DM::new(vec![vec![1.0, 1.0]]);
+let opts = dict!{"print_iter" => false, "print_header" => false, "print_info" => false};
+let c = ca::conic_with("C", "qrqp", dict!{"h" => h.sparsity(), "a" => a.sparsity()}, &opts);
+println!("{c}");
+//> C:(h[2x2],g[2],a[1x2],lba,uba,lbx[2],ubx[2],x0[2],...)->(x[2],cost,lam_a,lam_x[2]) Qrqp
+let sol: BTreeMap<String, ca::DM> = c.eval(dict!{"h" => &h, "g" => &g, "a" => &a, "lba" => 1, "uba" => 1, "lbx" => 0});
+println!("{:?}", (&sol["x"], &sol["cost"]));
+//> ([1, 0], -2)
+println!("{:?}", (&sol["lam_a"], &sol["lam_x"]));
+//> (1, [0, -2])
+let lp = ca::conic_with("LP", "qrqp", dict!{"a" => a.sparsity()}, &opts);
+let r: BTreeMap<String, ca::DM> = lp.eval(dict!{"g" => &g, "a" => &a, "lba" => 1, "uba" => 1, "lbx" => 0, "ubx" => 1});
+println!("{}", r["x"]);
+//> [1, 0]
+let e = ca::catch(|| ca::conic_with("C", "qrqp", dict!{"h" => ca::Sparsity::upper(2)}, &opts)).unwrap_err();
+println!("{}", e.message.contains("square & symmetric"));
+//> true
+\enddoctest
+\endlang
+
 \lang{python}
 \doctest
 >>> x = SX.sym("x")
@@ -426,6 +474,29 @@ false
 CasADi.SwigException: ...integer support...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+let x = ca::SX::sym("x");
+let opts = dict!{"print_iter" => false, "print_header" => false, "print_info" => false, "error_on_fail" => false};
+let s = ca::qpsol_with("S", "qrqp", dict!{"x" => &x, "f" => ca::power(&x, 2.0), "g" => &x}, opts);
+let sol: BTreeMap<String, ca::DM> = s.eval(dict!{"lbx" => 0, "ubx" => 1, "lbg" => 2, "ubg" => 3});
+println!("{}", s.stats()["success"]);
+//> false
+let opts = dict!{"print_iter" => false, "print_header" => false, "print_info" => false};
+let s = ca::qpsol_with("S", "qrqp", dict!{"x" => &x, "f" => ca::power(&x, 2.0) - 4.0 * &x, "g" => 2.0 * &x}, &opts);
+let r1: BTreeMap<String, ca::DM> = s.eval(dict!{"ubx" => 1});
+let r2: BTreeMap<String, ca::DM> = s.eval(dict!{"lbx" => 3});
+let r3: BTreeMap<String, ca::DM> = s.eval(dict!{"ubg" => 2});
+println!("{:?}", (&r1["lam_x"], &r2["lam_x"], &r3["lam_g"]));
+//> (2, -2, 1)
+let opts = dict!{"print_iter" => false, "print_header" => false, "print_info" => false, "discrete" => vec![true]};
+let e = ca::catch(|| ca::qpsol_with("S", "qrqp", dict!{"x" => &x, "f" => ca::power(&x, 2.0)}, &opts)).unwrap_err();
+println!("{}", e.message.contains("integer support"));
+//> true
+\enddoctest
+\endlang
 //! [L_21n]
 
 //! [L_1ee]
@@ -500,6 +571,13 @@ jshell> ca.conic_in()
 ["h", "g", "a", "lba", "uba", "lbx", "ubx", "x0", "lam_x0", "lam_a0", "q", "p"]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::conic_in());
+//> ["h", "g", "a", "lba", "uba", "lbx", "ubx", "x0", "lam_x0", "lam_a0", "q", "p"]
+\enddoctest
+\endlang
 //! [L_1ee]
 
 //! [L_1ef]
@@ -549,6 +627,13 @@ jshell> ca.conic_out()
 \doctest
 > ca.conic_out()
 ["x", "cost", "lam_a", "lam_x"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::conic_out());
+//> ["x", "cost", "lam_a", "lam_x"]
 \enddoctest
 \endlang
 //! [L_1ef]
@@ -601,6 +686,13 @@ jshell> ca.conic_in(12)
 ("h", "p", "")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::conic_in_at(0), ca::conic_in_at(11), ca::conic_in_at(12)));
+//> ("h", "p", "")
+\enddoctest
+\endlang
 //! [L_1eg]
 
 //! [L_1eh]
@@ -648,6 +740,13 @@ jshell> ca.conic_out(4)
 ("cost", "")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::conic_out_at(1), ca::conic_out_at(4)));
+//> ("cost", "")
+\enddoctest
+\endlang
 //! [L_1eh]
 
 //! [L_1ei]
@@ -692,6 +791,13 @@ jshell> ca.conic_n_in()
 12
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::conic_n_in());
+//> 12
+\enddoctest
+\endlang
 //! [L_1ei]
 
 //! [L_1ej]
@@ -734,6 +840,13 @@ jshell> ca.conic_n_out()
 \doctest
 > ca.conic_n_out()
 4
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::conic_n_out());
+//> 4
 \enddoctest
 \endlang
 //! [L_1ej]
@@ -783,6 +896,14 @@ false
 (true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let o = ca::conic_options("qrqp");
+println!("{:?}", (o.contains(&"max_iter".to_string()), o.contains(&"discrete".to_string())));
+//> (true, false)
+\enddoctest
+\endlang
 //! [L_1ek]
 
 //! [L_1el]
@@ -830,6 +951,13 @@ jshell> ca.conic_option_type("qrqp", "print_iter")
 ("OT_INT", "OT_BOOL")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::conic_option_type("qrqp", "max_iter"), ca::conic_option_type("qrqp", "print_iter")));
+//> ("OT_INT", "OT_BOOL")
+\enddoctest
+\endlang
 //! [L_1el]
 
 //! [L_1em]
@@ -872,6 +1000,13 @@ jshell> ca.conic_option_info("qrqp", "max_iter")
 \doctest
 > ca.conic_option_info("qrqp", "max_iter")
 "Maximum number of iterations [1000]."
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::conic_option_info("qrqp", "max_iter"));
+//> "Maximum number of iterations [1000]."
 \enddoctest
 \endlang
 //! [L_1em]
@@ -919,6 +1054,13 @@ false
 \doctest
 > (ca.has_conic("qrqp"), ca.has_conic("no_such_plugin"))
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::has_conic("qrqp"), ca::has_conic("no_such_plugin")));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2od]
@@ -973,6 +1115,14 @@ Promise { <pending> }
 CasADi.SwigException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::load_conic("no_such_plugin")).unwrap_err();
+println!("{}", e.message.contains("no_such_plugin"));
+//> true
+\enddoctest
+\endlang
 //! [L_2oe]
 
 //! [L_2of]
@@ -1015,6 +1165,13 @@ true
 \doctest
 > ca.doc_conic("qrqp").Contains("active-set")
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::doc_conic("qrqp").contains("active-set"));
+//> true
 \enddoctest
 \endlang
 //! [L_2of]
@@ -1084,6 +1241,20 @@ Uncaught Error: ...generateNativeCode not defined...
 > var C = ca.conic("C", "qrqp", new Dict<Sparsity> { ["h"] = Sparsity.dense(1) }, new Dict { ["print_header"] = false });
 > ca.conic_debug(C, "C_debug.txt");
 CasADi.SwigException: ...generateNativeCode not defined...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let c = ca::conic_with("C", "qrqp", dict!{"h" => ca::Sparsity::dense(1)}, dict!{"print_header" => false});
+let d = std::env::temp_dir().join("casadi_conic_debug");
+std::fs::create_dir_all(&d).unwrap();
+let fname = d.join("C_debug.txt");
+let e = ca::catch(|| ca::conic_debug(&c, fname.to_str().unwrap())).unwrap_err();
+println!("{}", e.message.contains("generateNativeCode not defined"));
+//> true
+std::fs::remove_file(&fname).unwrap();
+std::fs::remove_dir(&d).unwrap();
 \enddoctest
 \endlang
 //! [L_2og]

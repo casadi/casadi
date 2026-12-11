@@ -116,6 +116,26 @@ x
 CasADi.SwigException: ...Mismatching number of rows...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::hcat(vec![ca::DM::new(vec![1.0, 2.0]), ca::DM::new(vec![3.0, 4.0]), ca::DM::new(vec![5.0, 6.0])]));
+//>
+//> [[1, 3, 5],
+//>  [2, 4, 6]]
+println!("{}", ca::hcat(vec![ca::SX::sym_vec("x", 2), ca::SX::new(ca::DM::ones_with(2, 1))]));
+//> @1=1,
+//> [[x_0, @1],
+//>  [x_1, @1]]
+println!("{}", ca::hcat(vec![ca::MX::sym_mat("x", 2, 2), ca::MX::sym_mat("y", 2, 0)]));
+//> x
+println!("{:?}", (ca::hcat(Vec::<ca::Sparsity>::new()).size(), ca::hcat(vec![ca::DM::new_with(2, 3), ca::DM::new_with(0, 0)]).size()));
+//> ((1, 0), (2, 3))
+let e = ca::catch(|| ca::hcat(vec![ca::DM::ones_with(2, 2), ca::DM::ones_with(3, 1)])).unwrap_err();
+println!("{}", e.message.contains("Mismatching number of rows"));
+//> true
+\enddoctest
+\endlang
 //! [L_3e]
 
 //! [L_3f]
@@ -222,6 +242,25 @@ horzcat(a', b')'
 (0, 1)
 > ca.vertcat(MX.sym("a", 2, 2), MX.sym("b", 2, 3))
 CasADi.SwigException: ...vertcat dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::vcat(vec![ca::SX::sym_vec("x", 2), ca::SX::new(3.0)]));
+//> [x_0, x_1, 3]
+println!("{}", ca::vcat(vec![ca::DM::new(vec![vec![1.0, 2.0]]), ca::DM::eye(2)]));
+//>
+//> [[1, 2],
+//>  [1, 00],
+//>  [00, 1]]
+println!("{}", ca::vcat(vec![ca::MX::sym_mat("a", 2, 3), ca::MX::sym_mat("b", 1, 3)]));
+//> horzcat(a', b')'
+println!("{:?}", ca::vcat(Vec::<ca::Sparsity>::new()).size());
+//> (0, 1)
+let e = ca::catch(|| ca::vcat(vec![ca::MX::sym_mat("a", 2, 2), ca::MX::sym_mat("b", 2, 3)])).unwrap_err();
+println!("{}", e.message.contains("vertcat dimension mismatch"));
+//> true
 \enddoctest
 \endlang
 //! [L_3f]
@@ -334,6 +373,23 @@ Uncaught Error: ...must start at 0, be nondecreasing and end at 5...
 CasADi.SwigException: ...must start at 0, be nondecreasing and end at 5...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 3.0, 4.0, 5.0], vec![6.0, 7.0, 8.0, 9.0, 10.0]]);
+println!("{:?}", ca::horzsplit_with(&x, vec![0, 2, 5]));
+//> [
+//> [[1, 2],
+//>  [6, 7]],
+//> [[3, 4, 5],
+//>  [8, 9, 10]]]
+println!("{:?}", ca::horzsplit_with(&x, vec![0, 0, 5])[0].size());
+//> (2, 0)
+let e = ca::catch(|| ca::horzsplit_with(&x, vec![0, 2])).unwrap_err();
+println!("{}", e.message.contains("must start at 0, be nondecreasing and end at 5"));
+//> true
+\enddoctest
+\endlang
 //! [L_3g]
 
 //! [L_3h]
@@ -442,6 +498,21 @@ jshell> ca.horzsplit(MX.sym("x", 2, 0))
 []
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::horzsplit(ca::SX::sym_mat("x", 1, 3)));
+//> [x_0, x_1, x_2]
+println!("{:?}", ca::horzsplit_with(ca::DM::new(vec![vec![1.0, 2.0, 3.0, 4.0, 5.0]]), 2));
+//> [[[1, 2]], [[3, 4]], 5]
+println!("{:?}", ca::horzsplit_with(ca::MX::sym_mat("x", 2, 4), 2));
+//> [horzsplit(x){0}, horzsplit(x){1}]
+println!("{:?}", ca::horzsplit_with(ca::Sparsity::diag(3), 2));
+//> [3x2,2nz, 3x1,1nz]
+println!("{:?}", ca::horzsplit(ca::MX::sym_mat("x", 2, 0)));
+//> []
+\enddoctest
+\endlang
 //! [L_3h]
 
 //! [L_277]
@@ -521,6 +592,18 @@ Uncaught Error: ...must be a multiple of n...
 [2x0, 2x0, 2x0]
 > ca.horzsplit_n(ca.DM([[1, 2, 3]]), 2)
 CasADi.SwigException: ...must be a multiple of n...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::horzsplit_n(ca::DM::new(vec![vec![1.0, 2.0, 3.0, 4.0]]), 2));
+//> [[[1, 2]], [[3, 4]]]
+println!("{:?}", ca::horzsplit_n(ca::DM::new_with(2, 0), 3));
+//> [2x0, 2x0, 2x0]
+let e = ca::catch(|| ca::horzsplit_n(ca::DM::new(vec![vec![1.0, 2.0, 3.0]]), 2)).unwrap_err();
+println!("{}", e.message.contains("must be a multiple of n"));
+//> true
 \enddoctest
 \endlang
 //! [L_277]
@@ -609,6 +692,19 @@ jshell> ca.vertsplit(ca.DM(new double[][]{{1, 2}, {3, 4}}), new long[]{0, 1, 2})
 [[[1, 2]], [[3, 4]]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym_vec("x", 5);
+println!("{:?}", ca::vertsplit_with(&x, vec![0, 2, 5]));
+//> [[x_0, x_1], [x_2, x_3, x_4]]
+let parts = vec![ca::DM::ones_with(2, 1), ca::DM::ones_with(3, 1)];
+println!("{:?}", ca::vertsplit_with(&x, ca::offset(parts)));
+//> [[x_0, x_1], [x_2, x_3, x_4]]
+println!("{:?}", ca::vertsplit_with(ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]), vec![0, 1, 2]));
+//> [[[1, 2]], [[3, 4]]]
+\enddoctest
+\endlang
 //! [L_3i]
 
 //! [L_3j]
@@ -671,6 +767,17 @@ long[1] { 0 }
 [0, 3, 7]
 > ca.offset(new DM[] { })
 [0]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::offset(vec![ca::DM::new_with(2, 3), ca::DM::new_with(4, 3)]));
+//> [0, 2, 6]
+println!("{:?}", ca::offset_with(vec![ca::DM::new_with(2, 3), ca::DM::new_with(2, 4)], false));
+//> [0, 3, 7]
+println!("{:?}", ca::offset(Vec::<ca::DM>::new()));
+//> [0]
 \enddoctest
 \endlang
 //! [L_3j]
@@ -781,6 +888,21 @@ jshell> ca.vertsplit(MX.sym("x", 0, 2))
 []
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::vertsplit(ca::SX::sym_vec("a", 4)));
+//> [a_0, a_1, a_2, a_3]
+println!("{:?}", ca::vertsplit_with(ca::SX::sym_vec("a", 4), 2));
+//> [[a_0, a_1], [a_2, a_3]]
+println!("{:?}", ca::vertsplit_with(ca::DM::new(vec![0.0, 1.0, 2.0, 3.0, 4.0]), 2));
+//> [[0, 1], [2, 3], 4]
+println!("{:?}", ca::vertsplit_with(ca::MX::sym_vec("x", 4), 2));
+//> [vertsplit(x){0}, vertsplit(x){1}]
+println!("{:?}", ca::vertsplit(ca::MX::sym_mat("x", 0, 2)));
+//> []
+\enddoctest
+\endlang
 //! [L_3k]
 
 //! [L_278]
@@ -844,6 +966,16 @@ Uncaught Error: ...must be a multiple of n...
 [[1, 2], [3, 4]]
 > ca.vertsplit_n(ca.DM([1, 2, 3]), 2)
 CasADi.SwigException: ...must be a multiple of n...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::vertsplit_n(ca::DM::new(vec![1.0, 2.0, 3.0, 4.0]), 2));
+//> [[1, 2], [3, 4]]
+let e = ca::catch(|| ca::vertsplit_n(ca::DM::new(vec![1.0, 2.0, 3.0]), 2)).unwrap_err();
+println!("{}", e.message.contains("must be a multiple of n"));
+//> true
 \enddoctest
 \endlang
 //! [L_278]
@@ -927,6 +1059,19 @@ horzcat(horzcat(a, b)', horzcat(c, d)')'
 horzcat(horzcat(a, b)', horzcat(c, d)')'
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::blockcat(vec![vec![ca::DM::new(1.0), ca::DM::new(vec![vec![2.0, 3.0]])], vec![ca::DM::new(vec![4.0, 5.0]), ca::DM::eye(2)]]));
+//>
+//> [[1, 2, 3],
+//>  [4, 1, 00],
+//>  [5, 00, 1]]
+let (a, b, c, d) = (ca::MX::sym_mat("a", 2, 2), ca::MX::sym_vec("b", 2), ca::MX::sym_mat("c", 1, 2), ca::MX::sym("d"));
+println!("{}", ca::blockcat(vec![vec![&a, &b], vec![&c, &d]]));
+//> horzcat(horzcat(a, b)', horzcat(c, d)')'
+\enddoctest
+\endlang
 //! [L_3l]
 
 //! [L_3m]
@@ -977,6 +1122,15 @@ jshell> ca.blockcat(1, 2, 3, 4)
 > ca.blockcat(1, 2, 3, 4)
 [[1, 2],
  [3, 4]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::blockcat_with(1.0, 2.0, 3.0, 4.0));
+//>
+//> [[1, 2],
+//>  [3, 4]]
 \enddoctest
 \endlang
 //! [L_3m]
@@ -1049,6 +1203,16 @@ jshell> ca.blocksplit(x, new long[]{0, 1, 3}, new long[]{0, 2, 3})
 [[[[1, 2]], 3], [
 [[4, 5],
  [7, 8]], [6, 9]]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0], vec![7.0, 8.0, 9.0]]);
+println!("{:?}", ca::blocksplit_with(&x, vec![0, 1, 3], vec![0, 2, 3]));
+//> [[[[1, 2]], 3], [
+//> [[4, 5],
+//>  [7, 8]], [6, 9]]]
 \enddoctest
 \endlang
 //! [L_3n]
@@ -1144,6 +1308,21 @@ jshell> ca.blockcat(ca.blocksplit(x, 2, 2))
 [[1, 2, 3],
  [4, 5, 6],
  [7, 8, 9]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0], vec![7.0, 8.0, 9.0]]);
+println!("{:?}", ca::blocksplit_with(&x, 2, 2));
+//> [[
+//> [[1, 2],
+//>  [4, 5]], [3, 6]], [[[7, 8]], 9]]
+println!("{}", ca::blockcat(ca::blocksplit_with(&x, 2, 2)));
+//>
+//> [[1, 2, 3],
+//>  [4, 5, 6],
+//>  [7, 8, 9]]
 \enddoctest
 \endlang
 //! [L_3o]
@@ -1244,6 +1423,24 @@ diagcat(x, y)
 (0, 0)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::dcat(vec![ca::DM::ones_with(1, 2), ca::DM::new(3.0)]));
+//>
+//> [[1, 1, 00],
+//>  [00, 00, 3]]
+println!("{}", ca::dcat(vec![ca::SX::sym("x"), ca::SX::sym_vec("y", 2)]));
+//>
+//> [[x, 00],
+//>  [00, y_0],
+//>  [00, y_1]]
+println!("{}", ca::dcat(vec![ca::MX::sym("x"), ca::MX::sym_mat("y", 2, 2)]));
+//> diagcat(x, y)
+println!("{:?}", ca::dcat(Vec::<ca::Sparsity>::new()).size());
+//> (0, 0)
+\enddoctest
+\endlang
 //! [L_3p]
 
 //! [L_3q]
@@ -1295,6 +1492,14 @@ jshell> ca.diagsplit(x, new long[]{0, 1, 2}, new long[]{0, 2, 3})
 > DM x = ca.DM([[1, 2, 0], [0, 0, 6]]);
 > ca.diagsplit(x, new long[] { 0, 1, 2 }, new long[] { 0, 2, 3 })
 [[[1, 2]], 6]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 0.0], vec![0.0, 0.0, 6.0]]);
+println!("{:?}", ca::diagsplit_with(&x, vec![0, 1, 2], vec![0, 2, 3]));
+//> [[[1, 2]], 6]
 \enddoctest
 \endlang
 //! [L_3q]
@@ -1380,6 +1585,19 @@ Uncaught Error: ...must be square...
  [3, 4]], 5]
 > ca.diagsplit(DM.ones(2, 3), new long[] { 0, 2 })
 CasADi.SwigException: ...must be square...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 0.0], vec![3.0, 4.0, 0.0], vec![0.0, 0.0, 5.0]]);
+println!("{:?}", ca::diagsplit_2(&x, vec![0, 2, 3]));
+//> [
+//> [[1, 2],
+//>  [3, 4]], 5]
+let e = ca::catch(|| ca::diagsplit_2(ca::DM::ones_with(2, 3), vec![0, 2])).unwrap_err();
+println!("{}", e.message.contains("must be square"));
+//> true
 \enddoctest
 \endlang
 //! [L_3r]
@@ -1501,6 +1719,24 @@ Uncaught Error: ...nonzeros outside the diagonal blocks...
 CasADi.SwigException: ...nonzeros outside the diagonal blocks...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::diagsplit(ca::DM::new(vec![vec![1.0, 0.0], vec![0.0, 4.0]])));
+//> [1, 4]
+println!("{:?}", ca::diagsplit_2(ca::dcat(vec![ca::SX::sym_mat("a", 2, 2), ca::SX::sym_mat("b", 2, 2)]), 2));
+//> [
+//> [[a_0, a_2],
+//>  [a_1, a_3]],
+//> [[b_0, b_2],
+//>  [b_1, b_3]]]
+println!("{:?}", ca::diagsplit_2(ca::MX::sym_sparsity("x", ca::Sparsity::diag(4)), 2));
+//> [diagsplit(x){0}, diagsplit(x){1}]
+let e = ca::catch(|| ca::diagsplit_2(ca::MX::sym_mat("x", 4, 4), 2)).unwrap_err();
+println!("{}", e.message.contains("nonzeros outside the diagonal blocks"));
+//> true
+\enddoctest
+\endlang
 //! [L_3s]
 
 //! [L_3t]
@@ -1546,6 +1782,13 @@ jshell> ca.diagsplit(ca.DM(new double[][]{{1, 2, 0, 0}, {0, 0, 7, 8}}), 1, 2)
 \doctest
 > ca.diagsplit(ca.DM([[1, 2, 0, 0], [0, 0, 7, 8]]), 1, 2)
 [[[1, 2]], [[7, 8]]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::diagsplit_with(ca::DM::new(vec![vec![1.0, 2.0, 0.0, 0.0], vec![0.0, 0.0, 7.0, 8.0]]), 1, 2));
+//> [[[1, 2]], [[7, 8]]]
 \enddoctest
 \endlang
 //! [L_3t]
@@ -1610,6 +1853,17 @@ vertcat(vec(x), y')
 vertcat(vec(x), y')
 > ca.veccat(new DM[] { }).size()
 (0, 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::vvcat(vec![ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]), ca::DM::new(5.0)]));
+//> [1, 3, 2, 4, 5]
+println!("{}", ca::vvcat(vec![ca::MX::sym_mat("x", 2, 2), ca::MX::sym_mat("y", 1, 3)]));
+//> vertcat(vec(x), y')
+println!("{:?}", ca::vvcat(Vec::<ca::Sparsity>::new()).size());
+//> (0, 1)
 \enddoctest
 \endlang
 //! [L_3u]
@@ -1730,6 +1984,27 @@ mac(x,y,zeros(2x1))
 CasADi.SwigException: ...incompatible dimensions...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+println!("{}", ca::mtimes(&a, &a));
+//>
+//> [[7, 10],
+//>  [15, 22]]
+println!("{}", ca::mtimes(&a, 2.0));
+//>
+//> [[2, 4],
+//>  [6, 8]]
+println!("{:?}", ca::mtimes(ca::Sparsity::diag(2), ca::Sparsity::dense_with(2, 1)));
+//> 2x1
+println!("{}", ca::mtimes(ca::MX::sym_mat("x", 2, 3), ca::MX::sym_vec("y", 3)));
+//> mac(x,y,zeros(2x1))
+let e = ca::catch(|| ca::mtimes(&a, ca::DM::ones_with(3, 1))).unwrap_err();
+println!("{}", e.message.contains("incompatible dimensions"));
+//> true
+\enddoctest
+\endlang
 //! [L_3v]
 
 //! [L_3w]
@@ -1781,6 +2056,16 @@ Uncaught Error: ...must not be empty...
 5
 > ca.mtimes(new DM[] { })
 CasADi.SwigException: ...must not be empty...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::mtimes_list(vec![ca::DM::new(vec![vec![1.0, 2.0]]), ca::DM::new(vec![vec![1.0, 0.0], vec![0.0, 2.0]]), ca::DM::new(vec![1.0, 1.0])]));
+//> 5
+let e = ca::catch(|| ca::mtimes_list(Vec::<ca::DM>::new())).unwrap_err();
+println!("{}", e.message.contains("must not be empty"));
+//> true
 \enddoctest
 \endlang
 //! [L_3w]
@@ -1874,6 +2159,22 @@ mac(x,y,z)
 mac(x,y,z)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+println!("{}", ca::mac(&a, &a, ca::DM::eye(2)));
+//>
+//> [[8, 00],
+//>  [00, 23]]
+println!("{}", ca::mac(&a, &a, ca::DM::ones_with(2, 2)));
+//>
+//> [[8, 11],
+//>  [16, 23]]
+println!("{}", ca::mac(ca::MX::sym_mat("x", 2, 3), ca::MX::sym_mat("y", 3, 2), ca::MX::sym_sparsity("z", ca::Sparsity::diag(2))));
+//> mac(x,y,z)
+\enddoctest
+\endlang
 //! [L_3x]
 
 //! [L_3y]
@@ -1942,6 +2243,17 @@ x'
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::transpose(ca::DM::new(vec![vec![1.0, 2.0, 3.0]])));
+//> [1, 2, 3]
+println!("{}", ca::transpose(ca::MX::sym_mat("x", 2, 3)));
+//> x'
+println!("{}", ca::transpose(ca::Sparsity::lower(2)) == ca::Sparsity::upper(2));
+//> true
+\enddoctest
+\endlang
 //! [L_3y]
 
 //! [L_3z]
@@ -2008,6 +2320,17 @@ x'
 [1, 00, 00, 1]
 > ca.vec(MX.sym("x", 1, 3))
 x'
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::vec(ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]])));
+//> [1, 3, 2, 4]
+println!("{}", ca::vec(ca::DM::eye(2)));
+//> [1, 00, 00, 1]
+println!("{}", ca::vec(ca::MX::sym_mat("x", 1, 3)));
+//> x'
 \enddoctest
 \endlang
 //! [L_3z]
@@ -2128,6 +2451,26 @@ reshape(x)
 CasADi.SwigException: ...number of elements must remain the same...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+println!("{}", ca::reshape(&x, 3, 2));
+//>
+//> [[1, 5],
+//>  [4, 3],
+//>  [2, 6]]
+println!("{}", ca::reshape(&x, -1, 1));
+//> [1, 4, 2, 5, 3, 6]
+println!("{}", ca::reshape(ca::DM::eye(2), 1, 4));
+//> [[1, 00, 00, 1]]
+println!("{}", ca::reshape(ca::MX::sym_mat("x", 2, 3), 3, 2));
+//> reshape(x)
+let e = ca::catch(|| ca::reshape(&x, 4, 2)).unwrap_err();
+println!("{}", e.message.contains("number of elements must remain the same"));
+//> true
+\enddoctest
+\endlang
 //! [L_40]
 
 //! [L_41]
@@ -2178,6 +2521,15 @@ jshell> ca.reshape(ca.DM(List.of(1, 2, 3, 4)), new long[]{2, 2})
 > ca.reshape(ca.DM([1, 2, 3, 4]), (2, 2))
 [[1, 3],
  [2, 4]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::reshape(ca::DM::new(vec![1.0, 2.0, 3.0, 4.0]), 2, 2));
+//>
+//> [[1, 3],
+//>  [2, 4]]
 \enddoctest
 \endlang
 //! [L_41]
@@ -2241,6 +2593,16 @@ Uncaught Error: ...Reshape mismatch...
 [x_0, x_1, x_2, x_3]
 > ca.reshape(MX.sym("x", Sparsity.diag(2)), Sparsity.dense(4, 1))
 CasADi.SwigException: ...Reshape mismatch...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::reshape_sparsity(ca::SX::sym_mat("x", 2, 2), ca::Sparsity::dense_with(4, 1)));
+//> [x_0, x_1, x_2, x_3]
+let e = ca::catch(|| ca::reshape_sparsity(ca::MX::sym_sparsity("x", ca::Sparsity::diag(2)), ca::Sparsity::dense_with(4, 1))).unwrap_err();
+println!("{}", e.message.contains("Reshape mismatch"));
+//> true
 \enddoctest
 \endlang
 //! [L_42]
@@ -2330,6 +2692,20 @@ nonzeros(x)
 CasADi.SwigException: ...Mismatching nonzero count...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::sparsity_cast(ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]), ca::Sparsity::dense_with(1, 4)));
+//> [[1, 3, 2, 4]]
+println!("{}", ca::sparsity_cast(ca::DM::eye(3), ca::Sparsity::dense_with(3, 1)));
+//> [1, 1, 1]
+println!("{}", ca::sparsity_cast(ca::MX::sym_sparsity("x", ca::Sparsity::diag(3)), ca::Sparsity::dense_with(3, 1)));
+//> nonzeros(x)
+let e = ca::catch(|| ca::sparsity_cast(ca::MX::sym_mat("x", 2, 2), ca::Sparsity::dense_with(3, 1))).unwrap_err();
+println!("{}", e.message.contains("Mismatching nonzero count"));
+//> true
+\enddoctest
+\endlang
 //! [L_24z]
 
 //! [L_43]
@@ -2410,6 +2786,19 @@ jshell> ca.sprank(ca.DM(2, 3))
 0
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::sprank(ca::Sparsity::diag(3)));
+//> 3
+println!("{}", ca::sprank(ca::Sparsity::triplet(3, 3, vec![0, 1, 2], vec![0, 0, 0])));
+//> 1
+println!("{}", ca::sprank(ca::DM::new(vec![vec![1.0, 2.0], vec![2.0, 4.0]])));
+//> 2
+println!("{}", ca::sprank(ca::DM::new_with(2, 3)));
+//> 0
+\enddoctest
+\endlang
 //! [L_43]
 
 //! [L_44]
@@ -2482,6 +2871,18 @@ Uncaught Error: ...Dimension error...
 3
 > ca.norm_0_mul(DM.ones(2, 3), DM.ones(2, 3))
 CasADi.SwigException: ...Dimension error...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::norm_0_mul(ca::DM::eye(3), ca::DM::ones_with(3, 2)));
+//> 6
+println!("{}", ca::norm_0_mul(ca::Sparsity::diag(3), ca::Sparsity::diag(3)));
+//> 3
+let e = ca::catch(|| ca::norm_0_mul(ca::DM::ones_with(2, 3), ca::DM::ones_with(2, 3))).unwrap_err();
+println!("{}", e.message.contains("Dimension error"));
+//> true
 \enddoctest
 \endlang
 //! [L_44]
@@ -2574,6 +2975,22 @@ project(x)
 project(x)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+println!("{}", ca::triu(&x));
+//>
+//> [[1, 2, 3],
+//>  [00, 5, 6]]
+println!("{}", ca::triu_with(&x, false));
+//>
+//> [[00, 2, 3],
+//>  [00, 00, 6]]
+println!("{}", ca::triu(ca::MX::sym_mat("x", 2, 2)));
+//> project(x)
+\enddoctest
+\endlang
 //! [L_45]
 
 //! [L_46]
@@ -2650,6 +3067,20 @@ jshell> ca.tril(x, false)
 > ca.tril(x, false)
 [[00, 00, 00],
  [4, 00, 00]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+println!("{}", ca::tril(&x));
+//>
+//> [[1, 00, 00],
+//>  [4, 5, 00]]
+println!("{}", ca::tril_with(&x, false));
+//>
+//> [[00, 00, 00],
+//>  [4, 00, 00]]
 \enddoctest
 \endlang
 //! [L_46]
@@ -2746,6 +3177,23 @@ long[2] { 2, 4 }
  [00, 00, 3, 4]]
 > ca.kron(MX.sym("a", 2, 2), MX.sym("b", 1, 2)).size()
 (2, 4)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::kron(ca::DM::new(vec![vec![1.0, 2.0]]), ca::DM::new(vec![vec![1.0], vec![10.0]])));
+//>
+//> [[1, 2],
+//>  [10, 20]]
+println!("{}", ca::kron(ca::DM::eye(2), ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]])));
+//>
+//> [[1, 2, 00, 00],
+//>  [3, 4, 00, 00],
+//>  [00, 00, 1, 2],
+//>  [00, 00, 3, 4]]
+println!("{:?}", ca::kron(ca::MX::sym_mat("a", 2, 2), ca::MX::sym_mat("b", 1, 2)).size());
+//> (2, 4)
 \enddoctest
 \endlang
 //! [L_47]
@@ -2856,6 +3304,25 @@ vertcat(x, x, x)
 (0, 6)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::repmat_with(ca::DM::new(vec![vec![1.0, 2.0]]), 2, 2));
+//>
+//> [[1, 2, 1, 2],
+//>  [1, 2, 1, 2]]
+println!("{}", ca::repmat_with(ca::DM::eye(2), 1, 2));
+//>
+//> [[1, 00, 1, 00],
+//>  [00, 1, 00, 1]]
+println!("{}", ca::repmat_with(ca::MX::sym_vec("x", 2), 1, 3));
+//> repmat(x, 3)
+println!("{}", ca::repmat_with(ca::MX::sym_vec("x", 2), 3, 1));
+//> vertcat(x, x, x)
+println!("{:?}", ca::repmat_with(ca::DM::ones_with(2, 3), 0, 2).size());
+//> (0, 6)
+\enddoctest
+\endlang
 //! [L_48]
 
 //! [L_49]
@@ -2898,6 +3365,13 @@ jshell> ca.repmat(ca.DM(7), new long[]{1, 3})
 \doctest
 > ca.repmat(ca.DM(7), (1, 3))
 [[7, 7, 7]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::repmat_with(ca::DM::new(7.0), 1, 3));
+//> [[7, 7, 7]]
 \enddoctest
 \endlang
 //! [L_49]
@@ -2982,6 +3456,19 @@ mac(ones(1x2),x,zeros(1x3))
 [[00, 00, 00]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::sum1(ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]])));
+//> [[5, 7, 9]]
+println!("{}", ca::sum1(ca::SX::sym_mat("x", 2, 2)));
+//> [[(x_0+x_1), (x_2+x_3)]]
+println!("{}", ca::sum1(ca::MX::sym_mat("x", 2, 3)));
+//> mac(ones(1x2),x,zeros(1x3))
+println!("{}", ca::sum1(ca::DM::new_with(0, 3)));
+//> [[00, 00, 00]]
+\enddoctest
+\endlang
 //! [L_4p]
 
 //! [L_4q]
@@ -3050,6 +3537,17 @@ jshell> ca.sum2(ca.DM(3, 3))
 [(x_0+x_2), (x_1+x_3)]
 > ca.sum2(ca.DM(3, 3))
 [00, 00, 00]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::sum2(ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]])));
+//> [6, 15]
+println!("{}", ca::sum2(ca::SX::sym_mat("x", 2, 2)));
+//> [(x_0+x_2), (x_1+x_3)]
+println!("{}", ca::sum2(ca::DM::new_with(3, 3)));
+//> [00, 00, 00]
 \enddoctest
 \endlang
 //! [L_4q]
@@ -3138,6 +3636,21 @@ ca.sum also accepts an axis argument: ca.sum(x, 0) is ca.sum1(x) and ca.sum(x, 1
 ((x_0+x_1)+x_2)
 > ca.sum(ca.DM(3, 0))
 00
+\enddoctest
+\endlang
+
+\lang{rust}
+sum also accepts an axis argument: sum_axis(x, 0) is sum1(x) and sum_axis(x, 1) is sum2(x).
+
+\doctest
+println!("{}", ca::sum(ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]])));
+//> 21
+println!("{}", ca::sum_axis(ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]), 0));
+//> [[5, 7, 9]]
+println!("{}", ca::sum(ca::SX::sym_vec("x", 3)));
+//> ((x_0+x_1)+x_2)
+println!("{}", ca::sum(ca::DM::new_with(3, 0)));
+//> 00
 \enddoctest
 \endlang
 //! [L_2d6]

@@ -1018,6 +1018,9 @@ jobs:
           choco install zip -y --no-progress > /dev/null
           test/rust/check.sh casadi $(cd docs/examples/rust && ls *.rs | sed 's/\.rs$//' | grep -v -x nlp_codegen)
         if: contains(matrix.image, 'windows')
+      - name: Rust doctests of the C++ headers
+        run: CASADI_RUST_PATH=$PWD/casadi python3 docs/api/extra/doctest_headers.py --lang rust
+        if: matrix.image == 'ubuntu-24.04'
 
   publish-npm:
     needs: [version, javascript]

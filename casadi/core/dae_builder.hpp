@@ -213,6 +213,21 @@ class CASADI_EXPORT DaeBuilder
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      let dae = ca::DaeBuilder::new("rocket");
+      println!("{:?}", (dae.name(), dae.symbolic(), dae.all()));
+      //> ("rocket", true, [])
+      if ca::catch(|| ca::DaeBuilder::new_with("m", "/nonexistent/path", None)).is_err() {
+          println!("import failed");
+      }
+      //> import failed
+      let e = ca::catch(|| ca::DaeBuilder::new_with("m", "", dict!{"foo" => true})).unwrap_err();
+      println!("{}", e.message.contains("No such option"));
+      //> true
+      \enddoctest
+      \endlang
+
       \sa load_fmi_description, symbolic
 
       \identifier{2ko} */
@@ -404,6 +419,22 @@ class CASADI_EXPORT DaeBuilder
       ([x], [z], [u], [])
       > dae.inputs("ode")
       CasADi.SwigException: ...not an input category...
+      \enddoctest
+      \endlang
+
+      \lang{rust}
+      \doctest
+      let dae = ca::DaeBuilder::new("m");
+      let x = dae.add("x");
+      let z = dae.add("z");
+      let u = dae.add_causality("u", "input");
+      dae.eq(dae.der_with(&x), -&x + &z * &u);
+      dae.eq(0.0, &x - 2.0 * &z);
+      println!("{:?}", (dae.inputs("x"), dae.inputs("z"), dae.inputs("u"), dae.inputs("p")));
+      //> ([x], [z], [u], [])
+      let e = ca::catch(|| dae.inputs("ode")).unwrap_err();
+      println!("{}", e.message.contains("not an input category"));
+      //> true
       \enddoctest
       \endlang
 
@@ -1291,6 +1322,23 @@ class CASADI_EXPORT DaeBuilder
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      let dae = ca::DaeBuilder::new("m");
+      let x = dae.add("x");
+      let z = dae.add("z");
+      dae.eq(dae.der_with(&x), -&x * &z);
+      dae.eq(0.0, &z - ca::power(&x, 2.0));
+      dae.add_lc("gamma", vec!["ode", "alg"]);
+      let hf = dae.create_io("H", vec!["x", "z", "lam_ode", "lam_alg"], vec!["hess_gamma_x_x", "hess_gamma_x_z"]);
+      println!("{hf}");
+      //> H:(x,z,lam_ode,lam_alg)->(hess_gamma_x_x,hess_gamma_x_z) MXFunction
+      let r: (ca::DM, ca::DM) = hf.eval((1.0, 2.0, 1.0, 1.0));
+      println!("{:?}", r);
+      //> (2, -1)
+      \enddoctest
+      \endlang
+
       \sa create
 
       \identifier{2lf} */
@@ -1530,6 +1578,43 @@ class CASADI_EXPORT DaeBuilder
       CasADi.SwigException: ...Cannot process "c" as input...
       > dae.create("f", new[] { "x", "z" }, new[] { "w" })
       CasADi.SwigException: ...Cannot process "w" as output...
+      \enddoctest
+      \endlang
+
+      \lang{rust}
+      \doctest
+      let dae = ca::DaeBuilder::new("m");
+      let x = dae.add("x");
+      let z = dae.add("z");
+      let u = dae.add_causality("u", "input");
+      let p = dae.add_var("p", "parameter", "tunable");
+      let c = dae.add_var_with("c", "parameter", "fixed", dict!{"start" => 3});
+      let w = dae.add("w");
+      let y = dae.add_causality("y", "output");
+      dae.eq(dae.der_with(&x), -&c * &x + &z * &u);
+      dae.eq(0.0, &x - &p * ca::power(&z, 2.0));
+      dae.eq(&w, &x + &z);
+      dae.eq(&y, ca::power(&w, 2.0));
+      let f = dae.create_io("f", vec!["x", "z", "u", "p"], vec!["ode", "alg", "y"]);
+      println!("{f}");
+      //> f:(x,z,u,p)->(ode,alg,y) MXFunction
+      let r: (ca::DM, ca::DM, ca::DM) = f.eval((1.0, 2.0, 3.0, 4.0));
+      println!("{:?}", r);
+      //> (3, 15, 9)
+      let jf = dae.create_io("J", vec!["x", "z", "u", "p"], vec!["jac_ode_x", "jac_alg_z"]);
+      let r: (ca::DM, ca::DM) = jf.eval((1.0, 2.0, 3.0, 4.0));
+      println!("{:?}", r);
+      //> (-3, 16)
+      println!("{}", dae.create_io("g", vec!["x", "z", "w"], vec!["ode", "wdef"]));
+      //> g:(x,z,w[3])->(ode,wdef[3]) MXFunction
+      println!("{}", dae.create_io("s", vec!["x", "z", "u", "p"], vec!["ode"]).expand());
+      //> s:(x,z,u,p)->(ode) SXFunction
+      let e = ca::catch(|| dae.create_io("f", vec!["x", "z", "c"], vec!["ode"])).unwrap_err();
+      println!("{}", e.message.contains("Cannot process \"c\" as input"));
+      //> true
+      let e = ca::catch(|| dae.create_io("f", vec!["x", "z"], vec!["w"])).unwrap_err();
+      println!("{}", e.message.contains("Cannot process \"w\" as output"));
+      //> true
       \enddoctest
       \endlang
 
@@ -2317,6 +2402,25 @@ class CASADI_EXPORT DaeBuilder
       (2, 0)
       > (dae.oracle(true).class_name(), dae.oracle(false, true).name_in())
       ("SXFunction", ["t", "p", "d", "u", "x", "z", "q"])
+      \enddoctest
+      \endlang
+
+      \lang{rust}
+      \doctest
+      let dae = ca::DaeBuilder::new("m");
+      let x = dae.add("x");
+      let w = dae.add("w");
+      dae.eq(&w, ca::sin(&x));
+      dae.eq(dae.der_with(&x), -&w);
+      let f = dae.oracle();
+      println!("{:?}", (f.name(), f.name_in()));
+      //> ("mx_oracle", ["t", "p", "d", "w", "u", "x", "z", "q"])
+      println!("{:?}", f.name_out());
+      //> ["ode", "alg", "quad", "zero", "ddef", "wdef", "y"]
+      println!("{:?}", (f.size1_in("w"), f.size1_in("p")));
+      //> (2, 0)
+      println!("{:?}", (dae.oracle_with(true, None, None).class_name(), dae.oracle_with(false, true, None).name_in()));
+      //> ("SXFunction", ["t", "p", "d", "u", "x", "z", "q"])
       \enddoctest
       \endlang
 

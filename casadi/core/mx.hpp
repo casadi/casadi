@@ -1513,6 +1513,22 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let g = ca::MX::sym_vec("g", 4);
+        let p = ca::MX::sym_vec("p", 5);
+        let f = ca::Function::new("f", vec![&g, &p], vec![ca::low(&g, &p)]);
+        let r: ca::DM = f.eval((vec![0.0, 1.0, 2.0, 3.0], vec![-1.0, 0.0, 1.5, 3.0, 4.0]));
+        println!("{r}");
+        //> [0, 0, 1, 2, 2]
+        println!("{}", ca::jacobian(ca::low(&g, &p), &p).nnz());
+        //> 0
+        let e = ca::catch(|| ca::low_with(&g, &p, dict! {"lookup_mode" => "foo"})).unwrap_err();
+        println!("{}", e.message.contains("Invalid lookup mode"));
+        //> true
+        \enddoctest
+        \endlang
+
         \sa find, interpn_linear, interpolant
 
         \identifier{r8} */
@@ -1734,6 +1750,25 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let x = ca::MX::sym("x");
+        let knots = vec![vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0]];
+        let c = ca::DM::new(vec![0, 1, 2, 3, 4, 5]);
+        let y = ca::bspline(&x, &c, &knots, vec![3], 1);
+        let f = ca::Function::new("f", vec![&x], vec![&y]);
+        let (r1, r2): (ca::DM, ca::DM) = (f.eval([1.5]), f.eval([4.0]));
+        println!("{:?}", (&y, r1, r2));
+        //> (BSpline(x), 2.5, 0)
+        let r: ca::DM = ca::Function::new("df", vec![&x], vec![ca::jacobian(&y, &x)]).eval([1.5]);
+        println!("{r}");
+        //> 1.125
+        let e = ca::catch(|| ca::bspline(ca::MX::sym_vec("v", 2), &c, &knots, vec![3], 1)).unwrap_err();
+        println!("{}", e.message.contains("must match"));
+        //> true
+        \enddoctest
+        \endlang
+
         \sa bspline_dual, interpolant
 
         \identifier{2qi} */
@@ -1939,6 +1974,34 @@ namespace casadi {
          [0, 0.5]]
         > ca.convexify(H, new Dict { ["strategy"] = "foo" })
         CasADi.SwigException: ...Invalid convexify strategy...
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let h = ca::MX::sym_mat("H", 2, 2);
+        let hv = ca::DM::new(vec![vec![1.0, 0.0], vec![0.0, -2.0]]);
+        let f = ca::Function::new("f", vec![&h], vec![ca::convexify(&h)]);
+        let r: ca::DM = f.eval([&hv]);
+        println!("{r}");
+        //>
+        //> [[1, 0],
+        //> [0, 1e-07]]
+        let f = ca::Function::new("f", vec![&h], vec![ca::convexify_with(&h, dict! {"strategy" => "eigen-reflect"})]);
+        let r: ca::DM = f.eval([&hv]);
+        println!("{r}");
+        //>
+        //> [[1, 0],
+        //> [0, 2]]
+        let f = ca::Function::new("f", vec![&h], vec![ca::convexify_with(&h, dict! {"strategy" => "regularize", "margin" => 0.5})]);
+        let r: ca::DM = f.eval([&hv]);
+        println!("{r}");
+        //>
+        //> [[3.5, 0],
+        //> [0, 0.5]]
+        let e = ca::catch(|| ca::convexify_with(&h, dict! {"strategy" => "foo"})).unwrap_err();
+        println!("{}", e.message.contains("Invalid convexify strategy"));
+        //> true
         \enddoctest
         \endlang
 

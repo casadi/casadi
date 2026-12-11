@@ -230,6 +230,28 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      use std::collections::BTreeMap;
+      let x = ca::SX::sym("x");
+      let p = ca::SX::sym("p");
+      let dae = dict!{"x" => &x, "p" => &p, "ode" => -&p * &x, "quad" => &x};
+      let f = ca::integrator("F", "cvodes", &dae);
+      println!("{f}");
+      //> F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+      let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "p" => 1});
+      println!("{:?}", (&r["xf"], &r["qf"]));
+      //> (0.3679, 0.6321)
+      let f = ca::integrator_grid("F", "rk", &dae, 0.0, vec![1.0, 2.0, 3.0]);
+      let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "p" => 1});
+      println!("{}", r["xf"]);
+      //> [[0.3679, 0.1353, 0.0498]]
+      let (xf, zf, _qf, adj_x0, _adj_z0, _adj_p, _adj_u): (ca::DM, ca::DM, ca::DM, ca::DM, ca::DM, ca::DM, ca::DM) = f.eval((1, 0, 1, 0, 0, 0, 0));
+      println!("{:?}", (xf.size(), zf.size(), adj_x0.size()));
+      //> ((1, 3), (0, 3), (0, 0))
+      \enddoctest
+      \endlang
+
       \lang{python}
       \doctest
       >>> x = SX.sym("x"); z = SX.sym("z"); u = SX.sym("u")
@@ -372,6 +394,33 @@ namespace casadi {
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      use std::collections::BTreeMap;
+      let x = ca::SX::sym("x");
+      let z = ca::SX::sym("z");
+      let u = ca::SX::sym("u");
+      let f = ca::integrator("F", "idas", dict!{"x" => &x, "z" => &z, "ode" => -&z, "alg" => ca::power(&z, 2.0) - &x});
+      let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "z0" => 1});
+      println!("{:?}", (&r["xf"], &r["zf"]));
+      //> (0.25, 0.5)
+      let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "z0" => -1});
+      println!("{}", r["zf"]);
+      //> -1.5
+      let f = ca::integrator_grid("F", "rk", dict!{"x" => &x, "u" => &u, "ode" => &u}, 0.0, vec![1.0, 2.0, 3.0]);
+      let r1: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 0, "u" => vec![1, 2, 3]});
+      let r2: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 0, "u" => 1});
+      println!("{:?}", (&r1["xf"], &r2["xf"]));
+      //> ([[1, 3, 6]], [[1, 2, 3]])
+      let e = ca::catch(|| ca::integrator("F", "cvodes", dict!{"x" => &x, "z" => &z, "ode" => -&z, "alg" => &z - &x})).unwrap_err();
+      println!("{}", e.message.contains("does not support algebraic variables"));
+      //> true
+      let e = ca::catch(|| ca::integrator("F", "cvodes", dict!{"x" => &x, "ode" => ca::vcat(vec![&x, &x])})).unwrap_err();
+      println!("{}", e.message.contains("Dimension mismatch for 'ode'"));
+      //> true
+      \enddoctest
+      \endlang
+
       \lang{python}
       \doctest
       >>> x = SX.sym("x"); p = SX.sym("p")
@@ -477,6 +526,28 @@ namespace casadi {
       > var J = ca.Function("J", new[] { pm }, new[] { ca.jacobian(F.call(new MXDict { ["x0"] = 1, ["p"] = pm })["xf"], pm) });
       > J.eval<DM>(1)
       -0.3679
+      \enddoctest
+      \endlang
+
+      \lang{rust}
+      \doctest
+      use std::collections::BTreeMap;
+      let x = ca::SX::sym("x");
+      let p = ca::SX::sym("p");
+      let dae = dict!{"x" => &x, "p" => &p, "ode" => -&p * &x, "quad" => &x};
+      let f = ca::integrator_with("F", "cvodes", &dae, dict!{"nadj" => 1});
+      println!("{f}");
+      //> F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+      let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "p" => 1, "adj_xf" => 1});
+      println!("{:?}", (&r["adj_x0"], &r["adj_p"]));
+      //> (0.3679, -0.3679)
+      let f = ca::integrator("F", "cvodes", &dae);
+      let pm = ca::MX::sym("p");
+      let r: BTreeMap<String, ca::MX> = f.eval(dict!{"x0" => 1, "p" => &pm});
+      let j = ca::Function::new("J", vec![&pm], vec![ca::jacobian(&r["xf"], &pm)]);
+      let v: ca::DM = j.eval([1]);
+      println!("{v}");
+      //> -0.3679
       \enddoctest
       \endlang
 

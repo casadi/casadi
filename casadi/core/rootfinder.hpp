@@ -233,6 +233,40 @@ namespace casadi {
    * \enddoctest
    * \endlang
    *
+   * \lang{rust}
+   * \doctest
+   * use std::collections::BTreeMap;
+   * let x = ca::SX::sym("x");
+   * let p = ca::SX::sym("p");
+   * let g = ca::rootfinder("G", "newton", dict!{"x" => &x, "p" => &p, "g" => ca::power(&x, 2.0) - &p});
+   * println!("{g}");
+   * //> G:(x0,p)->(x) Newton
+   * let r: BTreeMap<String, ca::DM> = g.eval(dict!{"x0" => 1, "p" => 2});
+   * let r2: ca::DM = g.eval((1, 2));
+   * println!("{:?}", (&r["x"], r2));
+   * //> (1.4142, 1.4142)
+   * println!("{:?}", (&g.stats()["success"], &g.stats()["return_status"]));
+   * //> (true, "success")
+   * let pm = ca::MX::sym("p");
+   * let xm: BTreeMap<String, ca::MX> = g.eval(dict!{"x0" => 1, "p" => &pm});
+   * let dxdp = ca::Function::new("dxdp", vec![&pm], vec![ca::jacobian(&xm["x"], &pm)]);
+   * let v: ca::DM = dxdp.eval([4]);
+   * println!("{v}");
+   * //> 0.25
+   * let f = ca::Function::named("f", vec![&x, &p], vec![ca::power(&x, 2.0) - &p, 3.0 * &x], vec!["x", "p"], vec!["g", "h"]);
+   * let g = ca::rootfinder("G", "newton", &f);
+   * println!("{g}");
+   * //> G:(x0,p)->(x,h) Newton
+   * let r: BTreeMap<String, ca::DM> = g.eval(dict!{"x0" => 1, "p" => 4});
+   * println!("{r:?}");
+   * //> {"h": 6, "x": 2}
+   * let f = ca::Function::named("f", vec![&p, &x], vec![3.0 * &x, ca::power(&x, 2.0) - &p], vec!["p", "x"], vec!["h", "g"]);
+   * let g = ca::rootfinder_with("G", "newton", &f, dict!{"implicit_input" => 1, "implicit_output" => 1});
+   * println!("{g}");
+   * //> G:(p,x0)->(h,x) Newton
+   * \enddoctest
+   * \endlang
+   *
    * \lang{python}
    * \doctest
    * >>> x = SX.sym("x"); p = SX.sym("p")
@@ -380,6 +414,30 @@ namespace casadi {
    * CasADi.SwigException: ...structurally rank-deficient...
    * > ca.rootfinder("G", "newton", new SXDict { ["x"] = X, ["g"] = X[0] })
    * CasADi.SwigException: ...Dimension mismatch...
+   * \enddoctest
+   * \endlang
+   *
+   * \lang{rust}
+   * \doctest
+   * use std::collections::BTreeMap;
+   * let x = ca::SX::sym("x");
+   * let p = ca::SX::sym("p");
+   * let g = ca::rootfinder_with("G", "newton", dict!{"x" => &x, "p" => &p, "g" => ca::power(&x, 2.0) - &p}, dict!{"max_iter" => 2});
+   * let e = ca::catch(|| g.eval::<BTreeMap<String, ca::DM>>(dict!{"x0" => 1, "p" => 2})).unwrap_err();
+   * println!("{}", e.message.contains("rootfinder process failed"));
+   * //> true
+   * let opts = dict!{"max_iter" => 2, "error_on_fail" => false, "print_iteration" => false};
+   * let g = ca::rootfinder_with("G", "newton", dict!{"x" => &x, "p" => &p, "g" => ca::power(&x, 2.0) - &p}, opts);
+   * let r: BTreeMap<String, ca::DM> = g.eval(dict!{"x0" => 1, "p" => 2});
+   * println!("{:?}", (&r["x"], &g.stats()["return_status"]));
+   * //> (1.4167, "max_iteration_reached")
+   * let xv = ca::SX::sym_vec("x", 2);
+   * let e = ca::catch(|| ca::rootfinder("G", "newton", dict!{"x" => &xv, "g" => ca::vcat(vec![xv.at(0) - 1.0, ca::SX::new(1.0)])})).unwrap_err();
+   * println!("{}", e.message.contains("structurally rank-deficient"));
+   * //> true
+   * let e = ca::catch(|| ca::rootfinder("G", "newton", dict!{"x" => &xv, "g" => xv.at(0)})).unwrap_err();
+   * println!("{}", e.message.contains("Dimension mismatch"));
+   * //> true
    * \enddoctest
    * \endlang
    *

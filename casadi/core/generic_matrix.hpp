@@ -1190,6 +1190,27 @@ namespace casadi {
     * (true, false)
     * \enddoctest
     * \endlang
+    *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * let z = ca::SX::sym("z");
+    * let e = &x + &y;
+    * println!("{:?}", (ca::contains(vec![&x, &y], &y), ca::contains(vec![&e], &y), ca::contains(vec![&e], &e)));
+    * //> (true, false, true)
+    * println!("{}", ca::contains(vec![ca::SX::sym("x")], &x));
+    * //> false
+    * println!("{:?}", (ca::contains_all(vec![&x, &y, &z], vec![&x, &y]), ca::contains_all(vec![&x, &y], vec![&x, &z])));
+    * //> (true, false)
+    * println!("{:?}", (ca::contains_any(vec![&x, &y], vec![&x, &z]), ca::contains_any(vec![&x, &y], vec![&z])));
+    * //> (true, false)
+    * let xx = ca::MX::sym("X");
+    * let yy = ca::MX::sym("Y");
+    * println!("{:?}", (ca::contains(vec![&xx, &yy], &yy), ca::contains(vec![&xx + &yy], &yy)));
+    * //> (true, false)
+    * \enddoctest
+    * \endlang
 
         \identifier{2c8} */
     /// @{
@@ -1401,6 +1422,15 @@ namespace casadi {
     * > SX x = SX.sym("x"), y = SX.sym("y");
     * > ca.linearize(ca.sin(x), x, y)
     * (sin(y)+(cos(y)*x))
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * println!("{}", ca::linearize(ca::sin(&x), &x, &y));
+    * //> (sin(y)+(cos(y)*x))
     * \enddoctest
     * \endlang
     *
@@ -1770,6 +1800,17 @@ namespace casadi {
     * \enddoctest
     * \endlang
     *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * println!("{:?}", (ca::is_linear(2.0 * &x + &y, ca::vcat(vec![&x, &y])), ca::is_linear(&x * &y, ca::vcat(vec![&x, &y]))));
+    * //> (true, false)
+    * println!("{:?}", (ca::is_linear(ca::sin(&y) * &x, &x), ca::is_linear(&x * &x / &x, &x)));
+    * //> (true, false)
+    * \enddoctest
+    * \endlang
+    *
     * \sa is_quadratic, linear_coeff, which_depends
 
         \identifier{1d0} */
@@ -1843,6 +1884,17 @@ namespace casadi {
     * (true, false)
     * > ca.is_quadratic(x, x)
     * true
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * println!("{:?}", (ca::is_quadratic(&x * &y + ca::power(&x, 2.0), ca::vcat(vec![&x, &y])), ca::is_quadratic(ca::power(&x, 3.0), &x)));
+    * //> (true, false)
+    * println!("{}", ca::is_quadratic(&x, &x));
+    * //> true
     * \enddoctest
     * \endlang
     *
@@ -1962,6 +2014,24 @@ namespace casadi {
     * \enddoctest
     * \endlang
     *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * let (a, b, c) = ca::quadratic_coeff(ca::power(&x, 2.0) + 2.0 * &x * &y + 3.0 * &x + 4.0, ca::vcat(vec![&x, &y]));
+    * println!("{a}");
+    * //> @1=2,
+    * //> [[@1, @1],
+    * //>  [@1, 00]]
+    * println!("{:?}", (b, c));
+    * //> ([3, 0], 4)
+    * if ca::catch(|| ca::quadratic_coeff(ca::power(&x, 3.0), &x)).is_err() {
+    *     println!("error");
+    * }
+    * //> error
+    * \enddoctest
+    * \endlang
+    *
     * \sa linear_coeff, is_quadratic, hessian
 
         \identifier{1d2} */
@@ -2052,6 +2122,20 @@ namespace casadi {
     *  [00, 3]]
     * > b
     * [1, 0]
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * let (a, b) = ca::linear_coeff(ca::vcat(vec![2.0 * &x + &y + 1.0, 3.0 * &y]), ca::vcat(vec![&x, &y]));
+    * println!("{a}");
+    * //>
+    * //> [[2, 1],
+    * //>  [00, 3]]
+    * println!("{b}");
+    * //> [1, 0]
     * \enddoctest
     * \endlang
     *
@@ -2190,6 +2274,23 @@ namespace casadi {
      * ((x*p), [], [])
      * > ca.extract_parametric(x*p, p, new Dict { ["extract_trivial"] = true })
      * ((x*e_0), [e_0], [p])
+     * \enddoctest
+     * \endlang
+     *
+     * \lang{rust}
+     * \doctest
+     * let x = ca::SX::sym("x");
+     * let y = ca::SX::sym("y");
+     * let p = ca::SX::sym("p");
+     * let (expr_ret, symbols, parametric) = ca::extract_parametric((&x - ca::sqrt(&p)) * &y + ca::power(ca::cos(&p), 2.0), &p);
+     * println!("{expr_ret}");
+     * //> (((x-e_0)*y)+e_1)
+     * println!("{:?}", (symbols, parametric));
+     * //> ([e_0, e_1], [sqrt(p), sq(cos(p))])
+     * println!("{:?}", ca::extract_parametric(&x * &p, &p));
+     * //> ((x*p), [], [])
+     * println!("{:?}", ca::extract_parametric_with(&x * &p, &p, dict! {"extract_trivial" => true}));
+     * //> ((x*e_0), [e_0], [p])
      * \enddoctest
      * \endlang
      *
@@ -2340,6 +2441,18 @@ namespace casadi {
     * (cos(p), (7*x), (x*y))
     * > ca.separate_linear(p*x, x, p)
     * (0, (p*x), 0)
+    * \enddoctest
+    * \endlang
+    *
+    * \lang{rust}
+    * \doctest
+    * let x = ca::SX::sym("x");
+    * let y = ca::SX::sym("y");
+    * let p = ca::SX::sym("p");
+    * println!("{:?}", ca::separate_linear(ca::cos(&p) + 7.0 * &x + &x * &y, ca::vcat(vec![&x, &y]), &p));
+    * //> (cos(p), (7*x), (x*y))
+    * println!("{:?}", ca::separate_linear(&p * &x, &x, &p));
+    * //> (0, (p*x), 0)
     * \enddoctest
     * \endlang
     *
@@ -2560,6 +2673,27 @@ namespace casadi {
         > var f = ca.Function("f", new[] { X }, new[] { ca.sin(X) }); MX E = X + Y;
         > ca.extract(new[] { f.eval<MX>(E)*f.eval<MX>(E) }, new Dict { ["lift_shared"] = false, ["lift_calls"] = true })
         ([(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}])
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let y = ca::SX::sym("y");
+        let e = &x + &y;
+        println!("{:?}", ca::extract(vec![ca::sin(&e), ca::cos(&e)]));
+        //> ([sin(v_0), cos(v_0)], [v_0], [(x+y)])
+        println!("{:?}", ca::extract_with(vec![ca::sin(&e), ca::cos(&e)], dict! {"prefix" => "w_", "offset" => 3}));
+        //> ([sin(w_3), cos(w_3)], [w_3], [(x+y)])
+        println!("{:?}", ca::extract(vec![ca::sin(&x + &y), ca::cos(&x + &y)]));
+        //> ([sin((x+y)), cos((x+y))], [], [])
+        let xx = ca::MX::sym("X");
+        let yy = ca::MX::sym("Y");
+        let f = ca::Function::new("f", vec![&xx], vec![ca::sin(&xx)]);
+        let ee = &xx + &yy;
+        let (f1, f2): (ca::MX, ca::MX) = (f.eval([&ee]), f.eval([&ee]));
+        println!("{:?}", ca::extract_with(vec![&f1 * &f2], dict! {"lift_shared" => false, "lift_calls" => true}));
+        //> ([(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}])
         \enddoctest
         \endlang
 

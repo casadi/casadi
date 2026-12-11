@@ -432,6 +432,19 @@ class GenericExpression : public GenericExpressionCommon {
       \enddoctest
       \endlang
 
+      \lang{rust}
+      \doctest
+      println!("{}", ca::logic_not(ca::DM::new(vec![1.0, 0.0, -1.0])));
+      //> [0, 1, 0]
+      println!("{}", ca::logic_not(ca::DM::eye(2)));
+      //>
+      //> [[0, 1],
+      //> [1, 0]]
+      println!("{}", ca::logic_not(ca::SX::sym("x")));
+      //> (!x)
+      \enddoctest
+      \endlang
+
       \sa logic_and, logic_or
 
        \identifier{oz} */
@@ -1036,6 +1049,20 @@ class GenericExpression : public GenericExpressionCommon {
     \enddoctest
     \endlang
 
+    \lang{rust}
+    \doctest
+    println!("{}", ca::fmod(ca::DM::new(vec![5.0, 5.0, -5.0, -5.0]), ca::DM::new(vec![3.0, -3.0, 3.0, -3.0])));
+    //> [2, 2, -2, -2]
+    let a = ca::DM::new(vec![5.0, 5.0, -5.0, -5.0]);
+    let b = ca::DM::new(vec![3.0, -3.0, 3.0, -3.0]);
+    println!("{}", &a % &b);
+    //> [2, 2, -2, -2]
+    let x = ca::SX::sym("x");
+    println!("{:?}", (ca::fmod(&x, 2.0), &x % 2.0));
+    //> (fmod(x,2), fmod(x,2))
+    \enddoctest
+    \endlang
+
     \sa remainder, floor
 
         \identifier{pq} */
@@ -1129,6 +1156,17 @@ class GenericExpression : public GenericExpressionCommon {
     [0.5, -0.5]
     > ca.IEEERemainder(MX.sym("x"), 2)
     remainder(x,2)
+    \enddoctest
+    \endlang
+
+    \lang{rust}
+    \doctest
+    println!("{}", ca::remainder(ca::DM::new(vec![5.0, 5.0, -5.0, -5.0]), ca::DM::new(vec![3.0, -3.0, 3.0, -3.0])));
+    //> [-1, -1, 1, 1]
+    println!("{}", ca::remainder(ca::DM::new(vec![2.5, 3.5]), 2.0));
+    //> [0.5, -0.5]
+    println!("{}", ca::remainder(ca::MX::sym("x"), 2.0));
+    //> remainder(x,2)
     \enddoctest
     \endlang
 

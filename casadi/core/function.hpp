@@ -872,6 +872,34 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym_vec("x", 2);
+        let p = ca::SX::sym("p");
+        let f = ca::Function::named("f", vec![&x, &p], vec![&p * ca::dot(&x, &x), x.at(0) * x.at(1)], vec!["x", "p"], vec!["f", "g"]);
+        let g = f.factory("g", vec!["x", "p"], vec!["jac:f:x", "hess:f:x:x", "jac:g:x"]);
+        println!("{g}");
+        //> g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+        let r: (ca::DM, ca::DM, ca::DM) = g.eval((vec![1.0, 2.0], 3.0));
+        println!("{:?}", r);
+        //> ([[6, 12]],
+        //> [[6, 00],
+        //>  [00, 6]], [[2, 1]])
+        let l = f.factory_with("L", vec!["x", "p", "lam:f", "lam:g"], vec!["grad:gamma:x"],
+                               dict!{"gamma" => vec!["f", "g"]}, None);
+        let r: ca::DM = l.eval((vec![1.0, 2.0], 3.0, 1.0, 2.0));
+        println!("{:?}", (&l, r));
+        //> (L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction, [10, 14])
+        let h = f.factory("h", vec!["x", "p", "fwd:x", "fwd:p"], vec!["fwd:f"]);
+        let r: ca::DM = h.eval((vec![1.0, 2.0], 3.0, vec![1.0, 0.0], 0.0));
+        println!("{r}");
+        //> 6
+        let e = ca::catch(|| f.factory("bad", vec!["x"], vec!["jac:q:x"])).unwrap_err();
+        println!("{}", e.message.contains("Cannot process \"q\" as output. Available: f,g."));
+        //> true
+        \enddoctest
+        \endlang
+
         \sa jacobian, forward, reverse, which_depends
 
         \identifier{2mi} */
@@ -975,6 +1003,26 @@ namespace casadi {
         1
         >> f.which_jump('y', {'a', 'b'}, true)
         0 1
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+        > const f = ca.Function("f", [x, y], [ca.times(ca.floor(x), y),
+        ...   ca.if_else(ca.gt(y, 0), x, ca.times(2, x))], ["x", "y"], ["a", "b"]);
+        > [f.which_jump("x", ["a", "b"]), f.which_jump("y", ["a", "b"], true)]
+        [ [ true ], [ false, true ] ]
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let y = ca::SX::sym("y");
+        let f = ca::Function::named("f", vec![&x, &y], vec![ca::floor(&x) * &y, ca::if_else(ca::gt(&y, 0.0), &x, 2.0 * &x)], vec!["x", "y"], vec!["a", "b"]);
+        println!("{:?}", (f.which_jump("x", vec!["a", "b"]), f.which_jump_with("y", vec!["a", "b"], true)));
+        //> ([true], [false, true])
         \enddoctest
         \endlang
 
@@ -1389,6 +1437,49 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let y = ca::SX::sym_vec("y", 2);
+        let f = ca::Function::named("f", vec![&x, &y], vec![&x * &y, ca::sin(&x)], vec!["x", "y"], vec!["r", "s"]);
+        let r: Vec<ca::DM> = f.call(vec![vec![2.0], vec![3.0, 4.0]]).unwrap();
+        println!("{:?}", r);
+        //> [[6, 8], 0.909297]
+        let r: std::collections::BTreeMap<String, ca::DM> = f.call(dict!{"x" => 2.0}).unwrap();
+        println!("{:?}", r);
+        //> {"r": [0, 0], "s": 0.909297}
+        let r: (ca::DM, ca::DM) = f.eval((2.0, vec![3.0, 4.0]));
+        println!("{:?}", r);
+        //> ([6, 8], 0.909297)
+        let r: std::collections::BTreeMap<String, ca::DM> = f.eval(dict!{"x" => 2.0, "y" => vec![3.0, 4.0]});
+        println!("{:?}", r);
+        //> {"r": [6, 8], "s": 0.909297}
+        let r: (ca::DM, ca::DM) = f.eval((2.0, ca::DM::new(vec![vec![3.0, 5.0], vec![4.0, 6.0]])));
+        println!("{:?}", r);
+        //> (
+        //> [[6, 10],
+        //>  [8, 12]], [[0.909297, 0.909297]])
+        let r: (ca::DM, ca::DM) = f.eval((ca::DM::new_with(0, 0), 3.0));
+        println!("{:?}", r);
+        //> ([0, 0], 0)
+        let z = ca::MX::sym("z");
+        let w = ca::MX::sym_vec("w", 2);
+        println!("{:?}", f.call_symbolic(vec![&z, &w]));
+        //> [f(z, w){0}, f(z, w){1}]
+        println!("{:?}", f.call_symbolic_with(vec![&z, &w], true, None));
+        //> [vertcat((z*w[0]), (z*w[1])), sin(z)]
+        let a = ca::SX::sym("a");
+        println!("{:?}", f.call_symbolic(vec![a.clone(), ca::SX::new(vec![1.0, 2.0])]));
+        //> [[a, (2.*a)], sin(a)]
+        let e = f.call(vec![1.0]).unwrap_err();
+        println!("{}", e.message.contains("Incorrect number of inputs: Expected 2, got 1"));
+        //> true
+        let e = f.call(vec![vec![1.0], vec![1.0, 2.0, 3.0]]).unwrap_err();
+        println!("{}", e.message.contains("Input 1 (y) has mismatching shape. Got 3-by-1"));
+        //> true
+        \enddoctest
+        \endlang
+
         \sa default_in, convert_in, map, mapsum
 
         \identifier{1w7} */
@@ -1736,6 +1827,26 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let p = ca::SX::sym("p");
+        let f = ca::Function::named("f", vec![&x, &p], vec![&p * ca::power(&x, 2.0)], vec!["x", "p"], vec!["y"]);
+        let ff = f.map(3);
+        println!("{ff}");
+        //> map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+        let r: ca::DM = ff.eval((ca::DM::new(vec![vec![1.0, 2.0, 3.0]]), 2.0));
+        println!("{r}");
+        //> [[2, 8, 18]]
+        println!("{}", f.map_threads(4, "thread", 2));
+        //> threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+        println!("{}", f.map_with(3, "unroll"));
+        //> f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+        println!("{:?}", (f.map(1).__hash__() == f.__hash__(), f.map(1).name()));
+        //> (true, "f")
+        \enddoctest
+        \endlang
+
         \sa mapaccum, mapsum, call
 
         \identifier{1wj} */
@@ -1948,6 +2059,24 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let f = ca::Function::bspline("f", vec![vec![0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0]], vec![0.0, 1.0, 2.0, 3.0], vec![2]);
+        println!("{f}");
+        //> f:(i0)->(o0) MXFunction
+        let r: (ca::DM, ca::DM, ca::DM) = (f.eval([0.0]), f.eval([0.5]), f.eval([2.0]));
+        println!("{:?}", r);
+        //> (0, 0.875, 3)
+        let g = ca::Function::bspline("g", vec![vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]], vec![0.0, 1.0, 2.0, 3.0], vec![1, 1]);
+        let r: ca::DM = g.eval([vec![0.5, 0.5]]);
+        println!("{r}");
+        //> 1.5
+        let e = ca::catch(|| ca::Function::bspline("f", vec![vec![0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0]], vec![0.0, 1.0, 2.0, 3.0], vec![2, 2])).unwrap_err();
+        println!("{}", e.message.contains("must match knot list length"));
+        //> true
+        \enddoctest
+        \endlang
+
         \sa interpolant, MX::bspline
 
         \identifier{1wo} */
@@ -2095,6 +2224,18 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let d = ca::SX::sym_sparsity("D", ca::Sparsity::diag(2));
+        let f = ca::Function::new("f", vec![&x, &d], vec![&x * &d, ca::sin(&x)]);
+        println!("{:?}", f.jac_sparsity());
+        //> [4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz]
+        println!("{:?}", f.jac_sparsity_with(true));
+        //> [2x1, 2x2,2nz, 1x1, 1x2,0nz]
+        \enddoctest
+        \endlang
+
         \sa jacobian, which_depends
 
         \identifier{1ws} */
@@ -2132,6 +2273,24 @@ namespace casadi {
         >> f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)
         2x2,1nz
         2x2,3nz
+        \enddoctest
+        \endlang
+
+        \lang{javascript}
+        \doctest
+        > const x = ca.SX.sym("x", 2);
+        > const f = ca.Function("f", [x], [ca.vcat([ca.floor(x[0]), ca.times(x[0], x[1])])]);
+        > [f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)]
+        [ 2x2,1nz, 2x2,3nz ]
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym_vec("x", 2);
+        let f = ca::Function::new("f", vec![&x], vec![ca::vcat(vec![ca::floor(&x.at(0)), x.at(0) * x.at(1)])]);
+        println!("{:?}", (f.jump_sparsity(0, 0), f.jac_sparsity_block(0, 0)));
+        //> (2x2,1nz, 2x2,3nz)
         \enddoctest
         \endlang
 
@@ -2264,6 +2423,25 @@ namespace casadi {
         True True
         > (f.generate("g", new Dict { ["with_header"] = true }), System.IO.File.Exists("g.h"))
         ("g.c", true)
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let y = ca::SX::sym_vec("y", 2);
+        let f = ca::Function::named("f", vec![&x, &y], vec![&x * &y, ca::sin(&x)], vec!["x", "y"], vec!["r", "s"]);
+        let fname = f.generate_with("f.c", None);
+        println!("{:?}", (&fname, std::path::Path::new("f.c").is_file()));
+        //> ("f.c", true)
+        let src = std::fs::read_to_string("f.c").unwrap();
+        println!("{} {}", src.contains("int f(const casadi_real** arg, casadi_real** res"), src.contains("f_n_in"));
+        //> true true
+        std::fs::remove_file("f.c").unwrap();
+        println!("{:?}", (f.generate_with("g", dict!{"with_header" => true}), std::path::Path::new("g.h").is_file() as i32));
+        //> ("g.c", 1)
+        std::fs::remove_file("g.c").unwrap();
+        std::fs::remove_file("g.h").unwrap();
         \enddoctest
         \endlang
 
@@ -2532,6 +2710,19 @@ namespace casadi {
         > var r = f.call([2]);
         > f.stats().Keys.OrderBy(k => k)
         ["n_call_total", "t_proc_total", "t_wall_total"]
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let x = ca::SX::sym("x");
+        let f = ca::Function::new_with("f", vec![&x], vec![ca::power(&x, 2.0)], dict!{"record_time" => true});
+        let e = ca::catch(|| f.stats()).unwrap_err();
+        println!("{}", e.message.contains("first evaluate it numerically"));
+        //> true
+        let _r: ca::DM = f.eval([2.0]);
+        println!("{:?}", f.stats().keys().collect::<Vec<_>>());
+        //> ["n_call_total", "t_proc_total", "t_wall_total"]
         \enddoctest
         \endlang
 

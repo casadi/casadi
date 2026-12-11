@@ -278,6 +278,21 @@ namespace casadi {
      * \enddoctest
      * \endlang
      *
+     * \lang{rust}
+     * \doctest
+     * let x = ca::SX::sym("x");
+     * let s = ca::StringSerializer::default();
+     * s.pack(&x);
+     * s.pack(ca::sin(&x));
+     * let data = s.encode();
+     * let s = ca::StringDeserializer::new(data);
+     * let a = s.unpack_sx();
+     * let b = s.unpack_sx();
+     * println!("{:?}", (a, b));
+     * //> (x, sin(x))
+     * \enddoctest
+     * \endlang
+     *
      * Note:
      *  Saving SX/MX objects individually has a substantial overhead
      *  (both time and length of encoded string).

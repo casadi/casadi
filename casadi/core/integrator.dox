@@ -43,6 +43,13 @@ false
 (true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::has_integrator("rk"), ca::has_integrator("no_such_plugin")));
+//> (true, false)
+\enddoctest
+\endlang
 //! [L_2oi]
 
 //! [L_2oj]
@@ -95,6 +102,14 @@ Promise { <pending> }
 CasADi.SwigException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::load_integrator("no_such_plugin")).unwrap_err();
+println!("{}", e.message.contains("no_such_plugin"));
+//> true
+\enddoctest
+\endlang
 //! [L_2oj]
 
 //! [L_2ok]
@@ -137,6 +152,13 @@ true
 \doctest
 > ca.doc_integrator("rk").Contains("Runge-Kutta")
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::doc_integrator("rk").contains("Runge-Kutta"));
+//> true
 \enddoctest
 \endlang
 //! [L_2ok]
@@ -201,6 +223,13 @@ jshell> ca.integrator_in()
 ["x0", "z0", "p", "u", "adj_xf", "adj_zf", "adj_qf"]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::integrator_in());
+//> ["x0", "z0", "p", "u", "adj_xf", "adj_zf", "adj_qf"]
+\enddoctest
+\endlang
 //! [L_7b]
 
 //! [L_7c]
@@ -263,6 +292,13 @@ jshell> ca.integrator_out()
 ["xf", "zf", "qf", "adj_x0", "adj_z0", "adj_p", "adj_u"]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::integrator_out());
+//> ["xf", "zf", "qf", "adj_x0", "adj_z0", "adj_p", "adj_u"]
+\enddoctest
+\endlang
 //! [L_7c]
 
 //! [L_7d]
@@ -311,6 +347,13 @@ jshell> ca.integrator_in(7)
 \doctest
 > (ca.integrator_in(0), ca.integrator_in(6), ca.integrator_in(7))
 ("x0", "adj_qf", "")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::integrator_in_at(0), ca::integrator_in_at(6), ca::integrator_in_at(7)));
+//> ("x0", "adj_qf", "")
 \enddoctest
 \endlang
 //! [L_7d]
@@ -363,6 +406,13 @@ jshell> ca.integrator_out(7)
 ("xf", "adj_u", "")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::integrator_out_at(0), ca::integrator_out_at(6), ca::integrator_out_at(7)));
+//> ("xf", "adj_u", "")
+\enddoctest
+\endlang
 //! [L_7e]
 
 //! [L_7f]
@@ -407,6 +457,13 @@ jshell> ca.integrator_n_in()
 7
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::integrator_n_in());
+//> 7
+\enddoctest
+\endlang
 //! [L_7f]
 
 //! [L_7g]
@@ -449,6 +506,13 @@ jshell> ca.integrator_n_out()
 \doctest
 > ca.integrator_n_out()
 7
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::integrator_n_out());
+//> 7
 \enddoctest
 \endlang
 //! [L_7g]
@@ -502,6 +566,13 @@ jshell> ca.dyn_in()
 \doctest
 > ca.dyn_in()
 ["t", "x", "z", "p", "u"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::dyn_in());
+//> ["t", "x", "z", "p", "u"]
 \enddoctest
 \endlang
 //! [L_25p]
@@ -579,6 +650,20 @@ jshell> ca.integrator("F", "rk", dae).invoke(Map.of("x0", 1)).get("xf")
 0.3679
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::dyn_out());
+//> ["ode", "alg", "quad", "zero"]
+let x = ca::SX::sym("x");
+let t = ca::SX::sym("t");
+let e = ca::SX::new_with(0, 1);
+let dae = ca::Function::named("dae", vec![&t, &x, &e, &e, &e], vec![-&x, e.clone(), x.clone(), e.clone()], ca::dyn_in(), ca::dyn_out());
+let r: std::collections::BTreeMap<String, ca::DM> = ca::integrator("F", "rk", &dae).eval(dict!{"x0" => 1});
+println!("{}", r["xf"]);
+//> 0.3679
+\enddoctest
+\endlang
 //! [L_25q]
 
 //! [L_25r]
@@ -624,6 +709,13 @@ jshell> ca.dyn_in(5)
 \doctest
 > (ca.dyn_in(1), ca.dyn_in(5))
 ("x", "")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::dyn_in_at(1), ca::dyn_in_at(5)));
+//> ("x", "")
 \enddoctest
 \endlang
 //! [L_25r]
@@ -673,6 +765,13 @@ jshell> ca.dyn_out(4)
 ("ode", "")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::dyn_out_at(0), ca::dyn_out_at(4)));
+//> ("ode", "")
+\enddoctest
+\endlang
 //! [L_25s]
 
 //! [L_25t]
@@ -717,6 +816,13 @@ jshell> ca.dyn_n_in()
 5
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::dyn_n_in());
+//> 5
+\enddoctest
+\endlang
 //! [L_25t]
 
 //! [L_25u]
@@ -759,6 +865,13 @@ jshell> ca.dyn_n_out()
 \doctest
 > ca.dyn_n_out()
 4
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::dyn_n_out());
+//> 4
 \enddoctest
 \endlang
 //! [L_25u]
@@ -816,6 +929,13 @@ jshell> ca.event_in()
 ["index", "t", "x", "z", "p", "u"]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::event_in());
+//> ["index", "t", "x", "z", "p", "u"]
+\enddoctest
+\endlang
 //! [L_2b4]
 
 //! [L_2b5]
@@ -861,6 +981,13 @@ jshell> ca.event_out()
 \doctest
 > ca.event_out()
 ["post_x", "post_z"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::event_out());
+//> ["post_x", "post_z"]
 \enddoctest
 \endlang
 //! [L_2b5]

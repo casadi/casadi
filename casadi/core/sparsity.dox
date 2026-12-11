@@ -66,6 +66,17 @@ Uncaught Error: ...Assertion "!is_null()" failed...
 CasADi.SwigException: ...Assertion "!is_null()" failed...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::default();
+println!("{:?}", (sp.is_null(), &sp));
+//> (true, NULL)
+ca::catch(|| sp.nnz()).unwrap_err();
+println!("error");
+//> error
+\enddoctest
+\endlang
 //! [L_2nj]
 
 //! [L_ba]
@@ -156,6 +167,20 @@ jshell> ca.DM(ca.Sparsity(2, 2), 1)
 > ca.DM(ca.Sparsity(2, 2), 1)
 [[00, 00],
  [00, 00]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::new(2, 3);
+println!("{:?}", (&sp, sp.nnz(), sp.is_dense()));
+//> (2x3,0nz, 0, false)
+println!("{:?}", (ca::Sparsity::new(0, 0), ca::Sparsity::new(0, 0).is_dense()));
+//> (0x0, true)
+println!("{}", ca::DM::new_with(ca::Sparsity::new(2, 2), 1.0));
+//>
+//> [[00, 00],
+//>  [00, 00]]
 \enddoctest
 \endlang
 //! [L_ba]
@@ -266,6 +291,24 @@ CasADi.SwigException: ...not strictly monotonically increasing...
 [0, 2, 1]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::from_ccs(3, 2, vec![0, 2, 3], vec![0, 2, 1]);
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 00],
+//>  [00, 1],
+//>  [1, 00]]
+println!("{}", ca::Sparsity::from_ccs(2, 2, vec![0, 2, 4], vec![0, 1, 0, 1]).is_dense());
+//> true
+ca::catch(|| ca::Sparsity::from_ccs(3, 2, vec![0, 2, 3], vec![2, 0, 1])).unwrap_err();
+println!("not sorted");
+//> not sorted
+println!("{:?}", ca::Sparsity::from_ccs_with(3, 2, vec![0, 2, 3], vec![2, 0, 1], true).row());
+//> [0, 2, 1]
+\enddoctest
+\endlang
 //! [L_2nk]
 
 //! [L_be]
@@ -368,6 +411,20 @@ true
 (0, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(2, 3);
+println!("{:?}", (&sp, sp.nnz(), sp.is_dense()));
+//> (2x3, 6, true)
+println!("{:?}", (sp.colind(), sp.row()));
+//> ([0, 2, 4, 6], [0, 1, 0, 1, 0, 1])
+println!("{:?}", (ca::Sparsity::dense(3), ca::Sparsity::dense_with(2, 3)));
+//> (3x1, 2x3)
+println!("{:?}", (ca::Sparsity::dense_with(0, 3).nnz(), ca::Sparsity::dense_with(0, 3).is_dense()));
+//> (0, true)
+\enddoctest
+\endlang
 //! [L_be]
 
 //! [L_bf]
@@ -423,6 +480,15 @@ long[1] { 1 }
 [00, 1, 00, 00]
 > Sparsity.unit(4, 1).row()
 [1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::unit(4, 1), 1.0));
+//> [00, 1, 00, 00]
+println!("{:?}", ca::Sparsity::unit(4, 1).row());
+//> [1]
 \enddoctest
 \endlang
 //! [L_bf]
@@ -496,6 +562,18 @@ true
  [00, 00, 1]]
 > (Sparsity.upper(3).nnz(), Sparsity.upper(3).is_triu())
 (6, true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::upper(3), 1.0));
+//>
+//> [[1, 1, 1],
+//>  [00, 1, 1],
+//>  [00, 00, 1]]
+println!("{:?}", (ca::Sparsity::upper(3).nnz(), ca::Sparsity::upper(3).is_triu()));
+//> (6, true)
 \enddoctest
 \endlang
 //! [L_bg]
@@ -574,6 +652,20 @@ jshell> SX.sym("x", Sparsity.lower(2))
 > SX.sym("x", Sparsity.lower(2))
 [[x_0, 00],
  [x_1, x_2]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::lower(3), 1.0));
+//>
+//> [[1, 00, 00],
+//>  [1, 1, 00],
+//>  [1, 1, 1]]
+println!("{}", ca::SX::sym_sparsity("x", ca::Sparsity::lower(2)));
+//>
+//> [[x_0, 00],
+//>  [x_1, x_2]]
 \enddoctest
 \endlang
 //! [L_bh]
@@ -669,6 +761,22 @@ jshell> Sparsity.diag(0).nnz()
 (2, 0)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::diag(3), 1.0));
+//>
+//> [[1, 00, 00],
+//>  [00, 1, 00],
+//>  [00, 00, 1]]
+println!("{}", ca::DM::new_with(ca::Sparsity::diag_with(2, 4), 1.0));
+//>
+//> [[1, 00, 00, 00],
+//>  [00, 1, 00, 00]]
+println!("{:?}", (ca::Sparsity::diag_with(4, 2).nnz(), ca::Sparsity::diag(0).nnz()));
+//> (2, 0)
+\enddoctest
+\endlang
 //! [L_bi]
 
 //! [L_bl]
@@ -737,6 +845,18 @@ jshell> Sparsity.rowcol(new long[] {}, new long[] {1}, 3, 4).nnz()
  [00, 1, 1, 00]]
 > Sparsity.rowcol(new long[] { }, new long[] { 1 }, 3, 4).nnz()
 0
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::rowcol(vec![0, 2], vec![1, 2], 3, 4), 1.0));
+//>
+//> [[00, 1, 1, 00],
+//>  [00, 00, 00, 00],
+//>  [00, 1, 1, 00]]
+println!("{}", ca::Sparsity::rowcol(Vec::<i64>::new(), vec![1], 3, 4).nnz());
+//> 0
 \enddoctest
 \endlang
 //! [L_bl]
@@ -865,6 +985,27 @@ Uncaught Error: ...out of bounds...
 CasADi.SwigException: ...out of bounds...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::triplet(3, 3, vec![0, 2, 1], vec![0, 0, 2]), 1.0));
+//>
+//> [[1, 00, 00],
+//>  [00, 00, 1],
+//>  [1, 00, 00]]
+println!("{}", ca::Sparsity::triplet(2, 2, vec![0, 0, 1], vec![0, 0, 1]).nnz());
+//> 2
+let (sp, mapping) = ca::Sparsity::triplet_with(3, 3, vec![2, 0, 1], vec![1, 0, 0], false);
+println!("{:?}", mapping);
+//> [1, 2, 0]
+let (sp, mapping) = ca::Sparsity::triplet_with(3, 3, vec![2, 0, 1], vec![1, 0, 0], true);
+println!("{:?}", mapping);
+//> [2, 0, 1]
+ca::catch(|| ca::Sparsity::triplet(2, 2, vec![0, 2], vec![0, 0])).unwrap_err();
+println!("out of bounds");
+//> out of bounds
+\enddoctest
+\endlang
 //! [L_bm]
 
 //! [L_23g]
@@ -939,6 +1080,19 @@ true
 > Sparsity sp = Sparsity.banded(3, 1);
 > Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::nonzeros(3, 2, vec![0, 4]), 1.0));
+//>
+//> [[1, 00],
+//>  [00, 1],
+//>  [00, 00]]
+let sp = ca::Sparsity::banded(3, 1);
+println!("{}", ca::Sparsity::nonzeros(3, 3, sp.find()) == sp);
+//> true
 \enddoctest
 \endlang
 //! [L_23g]
@@ -1058,6 +1212,26 @@ true
 CasADi.SwigException: ...not a permutation...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let p = ca::Sparsity::permutation(vec![2, 0, 1]);
+println!("{}", ca::DM::new_with(&p, 1.0));
+//>
+//> [[00, 00, 1],
+//>  [1, 00, 00],
+//>  [00, 1, 00]]
+println!("{}", ca::mtimes(ca::DM::new_with(&p, 1.0), ca::DM::new(vec![10, 20, 30])));
+//> [30, 10, 20]
+println!("{}", ca::mtimes(ca::DM::new_with(ca::Sparsity::permutation_with(vec![2, 0, 1], true), 1.0), ca::DM::new(vec![10, 20, 30])));
+//> [20, 30, 10]
+println!("{}", ca::Sparsity::permutation_with(vec![2, 0, 1], true) == p.T());
+//> true
+ca::catch(|| ca::Sparsity::permutation(vec![0, 0, 1])).unwrap_err();
+println!("not a permutation");
+//> not a permutation
+\enddoctest
+\endlang
 //! [L_244]
 
 //! [L_245]
@@ -1135,6 +1309,18 @@ Uncaught Error: ...non-permutation matrix...
 [1, 2, 0]
 > Sparsity.dense(2, 2).permutation_vector()
 CasADi.SwigException: ...non-permutation matrix...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::Sparsity::permutation(vec![2, 0, 1]).permutation_vector());
+//> [2, 0, 1]
+println!("{:?}", ca::Sparsity::permutation(vec![2, 0, 1]).permutation_vector_with(true));
+//> [1, 2, 0]
+ca::catch(|| ca::Sparsity::dense_with(2, 2).permutation_vector()).unwrap_err();
+println!("not a permutation matrix");
+//> not a permutation matrix
 \enddoctest
 \endlang
 //! [L_245]
@@ -1221,6 +1407,19 @@ long[5] { 0, 2, 0, 0, 0 }
 [2, 2, 1]
 > ca.Sparsity(0, 2).compress()
 [0, 2, 0, 0, 0]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::Sparsity::diag(2).compress());
+//> [2, 2, 0, 1, 2, 0, 1]
+println!("{:?}", ca::Sparsity::dense_with(2, 2).compress());
+//> [2, 2, 0, 2, 4, 0, 1, 0, 1]
+println!("{:?}", ca::Sparsity::dense_with(2, 2).compress_with(false));
+//> [2, 2, 1]
+println!("{:?}", ca::Sparsity::new(0, 2).compress());
+//> [0, 2, 0, 0, 0]
 \enddoctest
 \endlang
 //! [L_2nn]
@@ -1314,6 +1513,20 @@ false
 false
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::Sparsity::diag(2);
+println!("{:?}", (a.is_equal(ca::Sparsity::diag(2)), a == ca::Sparsity::diag(2), a != ca::Sparsity::dense_with(2, 2)));
+//> (true, true, true)
+println!("{}", a.is_equal_with(2, 2, vec![0, 1, 2], vec![0, 1]));
+//> true
+println!("{}", ca::Sparsity::dense_with(2, 2) == ca::Sparsity::dense_with(2, 3));
+//> false
+println!("{}", ca::Sparsity::new(2, 2) == ca::Sparsity::dense_with(2, 2));
+//> false
+\enddoctest
+\endlang
 //! [L_2no]
 
 //! [L_2np]
@@ -1380,6 +1593,16 @@ false
 false
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::hcat(vec![ca::Sparsity::diag(2), ca::Sparsity::diag(2), ca::Sparsity::diag(2)]);
+println!("{:?}", (sp.is_stacked(ca::Sparsity::diag(2), 3), sp.is_stacked(ca::Sparsity::diag(2), 2)));
+//> (true, false)
+println!("{}", ca::Sparsity::dense_with(2, 6).is_stacked(ca::Sparsity::diag(2), 3));
+//> false
+\enddoctest
+\endlang
 //! [L_2np]
 
 //! [L_2nq]
@@ -1436,6 +1659,14 @@ jshell> sp.columns()
 (2, 2, 3, 3)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::diag_with(2, 3);
+println!("{:?}", (sp.size1(), sp.rows(), sp.size2(), sp.columns()));
+//> (2, 2, 3, 3)
+\enddoctest
+\endlang
 //! [L_2nq]
 
 //! [L_bq]
@@ -1488,6 +1719,14 @@ jshell> ca.Sparsity(0, 3).numel()
 > Sparsity sp = Sparsity.diag(2, 3);
 > (sp.numel(), sp.nnz(), ca.Sparsity(0, 3).numel())
 (6, 2, 0)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::diag_with(2, 3);
+println!("{:?}", (sp.numel(), sp.nnz(), ca::Sparsity::new(0, 3).numel()));
+//> (6, 2, 0)
 \enddoctest
 \endlang
 //! [L_bq]
@@ -1546,6 +1785,15 @@ jshell> ca.Sparsity(0, 3).density()
 (25, 100)
 > ca.Sparsity(0, 3).density()
 100
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::diag(4).density(), ca::Sparsity::dense_with(2, 2).density()));
+//> (25.0, 100.0)
+println!("{:?}", ca::Sparsity::new(0, 3).density());
+//> 100.0
 \enddoctest
 \endlang
 //! [L_br]
@@ -1620,6 +1868,17 @@ true
 true
 > (ca.Sparsity(3, 3).is_empty(), ca.Sparsity(3, 3).nnz())
 (false, 0)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::new(0, 3).is_empty(), ca::Sparsity::new(0, 3).is_empty_with(true)));
+//> (true, false)
+println!("{}", ca::Sparsity::new(0, 0).is_empty_with(true));
+//> true
+println!("{:?}", (ca::Sparsity::new(3, 3).is_empty(), ca::Sparsity::new(3, 3).nnz()));
+//> (false, 0)
 \enddoctest
 \endlang
 //! [L_bs]
@@ -1725,6 +1984,21 @@ jshell> Sparsity.lower(3).nnz_upper(true)
 (3, 0)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(3, 3);
+println!("{:?}", (sp.nnz_upper(), sp.nnz_upper_with(true), sp.nnz_lower(), sp.nnz_lower_with(true)));
+//> (6, 3, 6, 3)
+println!("{}", sp.nnz_diag());
+//> 3
+let sp = ca::Sparsity::dense_with(2, 4);
+println!("{:?}", (sp.nnz_upper(), sp.nnz_lower(), sp.nnz_diag()));
+//> (7, 3, 2)
+println!("{:?}", (ca::Sparsity::lower(3).nnz_upper(), ca::Sparsity::lower(3).nnz_upper_with(true)));
+//> (3, 0)
+\enddoctest
+\endlang
 //! [L_bu]
 
 //! [L_bx]
@@ -1799,6 +2073,17 @@ jshell> Sparsity.dense(2, 5).bw_upper()
 (0, 4)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::banded(5, 2).bw_upper(), ca::Sparsity::band(5, -2).bw_upper()));
+//> (2, 2)
+println!("{:?}", (ca::Sparsity::band(5, 2).bw_upper(), ca::Sparsity::diag(3).bw_upper()));
+//> (0, 0)
+println!("{:?}", (ca::Sparsity::new(3, 3).bw_upper(), ca::Sparsity::dense_with(2, 5).bw_upper()));
+//> (0, 4)
+\enddoctest
+\endlang
 //! [L_bx]
 
 //! [L_by]
@@ -1869,6 +2154,17 @@ jshell> Sparsity.dense(5, 2).bw_lower()
 4
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::banded(5, 2).bw_lower(), ca::Sparsity::band(5, 2).bw_lower()));
+//> (2, 2)
+println!("{}", ca::Sparsity::band(5, -2).bw_lower());
+//> 0
+println!("{}", ca::Sparsity::dense_with(5, 2).bw_lower());
+//> 4
+\enddoctest
+\endlang
 //! [L_by]
 
 //! [L_bz]
@@ -1925,6 +2221,14 @@ jshell> sp.size(2)
 > Sparsity sp = Sparsity.diag(2, 3);
 > (sp.size(), sp.size(1), sp.size(2))
 ((2, 3), 2, 3)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::diag_with(2, 3);
+println!("{:?}", (sp.size(), sp.size_with(1), sp.size_with(2), sp.size()));
+//> ((2, 3), 2, 3, (2, 3))
 \enddoctest
 \endlang
 //! [L_bz]
@@ -1997,6 +2301,15 @@ jshell> ca.Sparsity().info()
 {colind: [0, 1, 2, 2], ncol: 3, nrow: 2, row: [0, 1]}
 > ca.Sparsity().info()
 {}
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::Sparsity::diag_with(2, 3).info());
+//> {"colind": [0, 1, 2, 2], "ncol": 3, "nrow": 2, "row": [0, 1]}
+println!("{:?}", ca::Sparsity::default().info());
+//> {}
 \enddoctest
 \endlang
 //! [L_2nr]
@@ -2118,6 +2431,28 @@ true
 CasADi.SwigException: ...Extension 'txt' not recognised...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let d = std::env::temp_dir().join(format!("casadi_sp_{}", std::process::id()));
+std::fs::create_dir_all(&d).unwrap();
+let f = d.join("pattern.mtx").to_str().unwrap().to_string();
+let sp = ca::Sparsity::triplet(3, 2, vec![0, 2, 1], vec![0, 0, 1]);
+sp.to_file(&f);
+println!("{}", std::fs::read_to_string(&f).unwrap());
+//> %%MatrixMarket matrix coordinate pattern general
+//> 3 2 3
+//> 1 1
+//> 3 1
+//> 2 2
+println!("{}", ca::Sparsity::from_file(&f) == sp);
+//> true
+std::fs::remove_dir_all(&d).unwrap();
+ca::catch(|| sp.to_file("pattern.txt")).unwrap_err();
+println!("unknown extension");
+//> unknown extension
+\enddoctest
+\endlang
 //! [L_2ns]
 
 //! [L_c2]
@@ -2182,6 +2517,16 @@ true
 ("String", true)
 > Sparsity.deserialize(ca.Sparsity().serialize()).is_null()
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let s = ca::Sparsity::diag_with(2, 3).serialize();
+println!("{:?}", (std::any::type_name_of_val(&s), ca::Sparsity::deserialize(&s) == ca::Sparsity::diag_with(2, 3)));
+//> ("alloc::string::String", true)
+println!("{}", ca::Sparsity::deserialize(ca::Sparsity::default().serialize()).is_null());
+//> true
 \enddoctest
 \endlang
 //! [L_c2]
@@ -2291,6 +2636,23 @@ long[1] { 0 }
 ([0, 0, 0], [0])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 00, 00, 1],
+//>  [00, 00, 1, 00],
+//>  [1, 00, 00, 00]]
+println!("{:?}", (sp.row(), sp.colind(), sp.get_col()));
+//> ([0, 2, 1, 0], [0, 2, 2, 3, 4], [0, 0, 2, 3])
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).row(), ca::Sparsity::new(2, 2).colind()));
+//> ([0, 1, 0, 1], [0, 0, 0])
+println!("{:?}", (ca::Sparsity::new(0, 2).colind(), ca::Sparsity::new(2, 0).colind()));
+//> ([0, 0, 0], [0])
+\enddoctest
+\endlang
 //! [L_c9]
 
 //! [L_2nu]
@@ -2377,6 +2739,25 @@ jshell> sp.resize(0, 2); System.out.println(sp)
  [00, 00, 00, 00]]
 > sp.resize(0, 2); Console.WriteLine(sp);
 0x2
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(3, 3);
+sp.resize(2, 2);
+println!("{sp}");
+//> 2x2
+sp.resize(4, 4);
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 1, 00, 00],
+//>  [1, 1, 00, 00],
+//>  [00, 00, 00, 00],
+//>  [00, 00, 00, 00]]
+sp.resize(0, 2);
+println!("{sp}");
+//> 0x2
 \enddoctest
 \endlang
 //! [L_2nu]
@@ -2479,6 +2860,22 @@ Uncaught Error: ...out of bounds...
 CasADi.SwigException: ...out of bounds...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::new(3, 3);
+println!("{:?}", (sp.add_nz(1, 1), sp.add_nz(0, 0), sp.add_nz(1, 1), &sp));
+//> (0, 0, 1, 3x3,2nz)
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 00, 00],
+//>  [00, 1, 00],
+//>  [00, 00, 00]]
+ca::catch(|| sp.add_nz(3, 0)).unwrap_err();
+println!("out of bounds");
+//> out of bounds
+\enddoctest
+\endlang
 //! [L_ce]
 
 //! [L_cf]
@@ -2552,6 +2949,17 @@ Uncaught Error: ...out of bounds...
 CasADi.SwigException: ...out of bounds...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", (sp.get_nz_with(0, 0), sp.get_nz_with(2, 0), sp.get_nz_with(1, 0), sp.get_nz_with(-1, 0)));
+//> (0, 1, -1, 1)
+ca::catch(|| sp.get_nz_with(3, 0)).unwrap_err();
+println!("out of bounds");
+//> out of bounds
+\enddoctest
+\endlang
 //! [L_cf]
 
 //! [L_2nv]
@@ -2604,6 +3012,14 @@ false
 (true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", (sp.has_nz(2, 0), sp.has_nz(1, 0)));
+//> (true, false)
+\enddoctest
+\endlang
 //! [L_2nv]
 
 //! [L_cg]
@@ -2652,6 +3068,14 @@ long[4] { 0, 1, 3, -1 }
 > Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
 > sp.get_nz(new long[] { 0, 2 }, new long[] { 0, 3 })
 [0, 1, 3, -1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", sp.get_nz_with(vec![0, 2], vec![0, 3]));
+//> [0, 1, 3, -1]
 \enddoctest
 \endlang
 //! [L_cg]
@@ -2723,6 +3147,16 @@ long[2] { 3, 0 }
 [3, 0]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", sp.get_nz(vec![0, 2, 4, 9, 1]));
+//> [0, 1, -1, 3, -1]
+println!("{:?}", ca::Sparsity::dense_with(2, 2).get_nz(vec![3, 0]));
+//> [3, 0]
+\enddoctest
+\endlang
 //! [L_ch]
 
 //! [L_2nw]
@@ -2791,6 +3225,16 @@ long[3] { 0, 2, 3 }
 ([0, 1, 3], [0, 2, 3])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", (sp.get_lower(), sp.get_upper()));
+//> ([0, 1], [0, 2, 3])
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).get_lower(), ca::Sparsity::dense_with(2, 2).get_upper()));
+//> ([0, 1, 3], [0, 2, 3])
+\enddoctest
+\endlang
 //! [L_2nw]
 
 //! [L_2ny]
@@ -2847,6 +3291,15 @@ long[4] { 0, 2, 1, 0 }
 > var (colind, row) = sp.get_ccs();
 > (colind, row)
 ([0, 2, 2, 3, 4], [0, 2, 1, 0])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+let (colind, row) = sp.get_ccs();
+println!("{:?}", (colind, row));
+//> ([0, 2, 2, 3, 4], [0, 2, 1, 0])
 \enddoctest
 \endlang
 //! [L_2ny]
@@ -2907,6 +3360,15 @@ long[4] { 0, 3, 2, 0 }
 ([0, 2, 3, 4], [0, 3, 2, 0])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+let (rowind, col) = sp.get_crs();
+println!("{:?}", (rowind, col));
+//> ([0, 2, 3, 4], [0, 3, 2, 0])
+\enddoctest
+\endlang
 //! [L_2nz]
 
 //! [L_2o0]
@@ -2963,6 +3425,15 @@ long[4] { 0, 0, 2, 3 }
 > var (row, col) = sp.get_triplet();
 > (row, col)
 ([0, 2, 1, 0], [0, 0, 2, 3])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+let (row, col) = sp.get_triplet();
+println!("{:?}", (row, col));
+//> ([0, 2, 1, 0], [0, 0, 2, 3])
 \enddoctest
 \endlang
 //! [L_2o0]
@@ -3065,6 +3536,22 @@ jshell> ca.Sparsity(0, 3).T()
 (3x2, 3x0)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{}", ca::DM::new_with(sp.T(), 1.0));
+//>
+//> [[1, 00, 1],
+//>  [00, 00, 00],
+//>  [00, 1, 00],
+//>  [1, 00, 00]]
+println!("{:?}", (sp.T().colind(), sp.T().row()));
+//> ([0, 2, 3, 4], [0, 3, 2, 0])
+println!("{:?}", (ca::Sparsity::dense_with(2, 3).T(), ca::Sparsity::new(0, 3).T()));
+//> (3x2, 3x0)
+\enddoctest
+\endlang
 //! [L_2o1]
 
 //! [L_2o2]
@@ -3133,6 +3620,17 @@ false
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Sparsity::band(3, 1).is_transpose(ca::Sparsity::band(3, -1)));
+//> true
+println!("{}", ca::Sparsity::band(3, 1).is_transpose(ca::Sparsity::band(3, 1)));
+//> false
+println!("{}", ca::Sparsity::dense_with(2, 3).is_transpose(ca::Sparsity::dense_with(3, 2)));
+//> true
+\enddoctest
+\endlang
 //! [L_2o2]
 
 //! [L_2o3]
@@ -3199,6 +3697,17 @@ true
 true
 > Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] { 0, 2 }))
 false
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Sparsity::dense_with(2, 3).is_reshape(ca::Sparsity::dense_with(6, 1)));
+//> true
+println!("{}", ca::Sparsity::diag(2).is_reshape(ca::Sparsity::nonzeros(4, 1, vec![0, 3])));
+//> true
+println!("{}", ca::Sparsity::diag(2).is_reshape(ca::Sparsity::nonzeros(4, 1, vec![0, 2])));
+//> false
 \enddoctest
 \endlang
 //! [L_2o3]
@@ -3275,6 +3784,17 @@ long[3] { 0, 1, 2 }
 > (ok, row, col) = Sparsity.diag(3).is_compactible();
 > (ok, row, col)
 (false, [0, 1, 2], [0, 1, 2])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let (ok, row, col) = ca::Sparsity::rowcol(vec![0, 2], vec![0, 2], 3, 3).is_compactible();
+println!("{:?}", (ok, row, col));
+//> (true, [0, 2], [0, 2])
+let (ok, row, col) = ca::Sparsity::diag(3).is_compactible();
+println!("{:?}", (ok, row, col));
+//> (false, [0, 1, 2], [0, 1, 2])
 \enddoctest
 \endlang
 //! [L_2gf]
@@ -3369,6 +3889,22 @@ Uncaught Error: ...Dimension mismatch...
 CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::Sparsity::diag(2);
+let b = ca::Sparsity::triplet(2, 2, vec![0, 1], vec![1, 1]);
+println!("{}", ca::DM::new_with(a.unite(&b), 1.0));
+//>
+//> [[1, 1],
+//>  [00, 1]]
+println!("{:?}", (a.unite(&b) == a.unite(&b), a.intersect(&b) == a.intersect(&b)));
+//> (true, true)
+ca::catch(|| a.unite(ca::Sparsity::dense_with(3, 3))).unwrap_err();
+println!("dimension mismatch");
+//> dimension mismatch
+\enddoctest
+\endlang
 //! [L_cm]
 
 //! [L_cn]
@@ -3431,6 +3967,17 @@ jshell> ca.DM(a.intersect(b), 1)
 > ca.DM(a.intersect(b), 1)
 [[00, 00],
  [00, 1]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::Sparsity::diag(2);
+let b = ca::Sparsity::triplet(2, 2, vec![0, 1], vec![1, 1]);
+println!("{}", ca::DM::new_with(a.intersect(&b), 1.0));
+//>
+//> [[00, 00],
+//>  [00, 1]]
 \enddoctest
 \endlang
 //! [L_cn]
@@ -3513,6 +4060,19 @@ true
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Sparsity::diag(3).is_subset(ca::Sparsity::dense_with(3, 3)));
+//> true
+println!("{}", ca::Sparsity::dense_with(3, 3).is_subset(ca::Sparsity::diag(3)));
+//> false
+println!("{}", ca::Sparsity::new(3, 3).is_subset(ca::Sparsity::diag(3)));
+//> true
+println!("{}", ca::Sparsity::diag(3).is_subset(ca::Sparsity::diag(3)));
+//> true
+\enddoctest
+\endlang
 //! [L_2o4]
 
 //! [L_246]
@@ -3583,6 +4143,18 @@ jshell> ca.DM(x.sparsity_cast_mod(X, Y), 1)
  [00, 1]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let xx = ca::Sparsity::diag(4);
+let yy = ca::Sparsity::dense_with(2, 2);
+let x = ca::Sparsity::nonzeros(4, 4, vec![0, 10, 15]);
+println!("{}", ca::DM::new_with(x.sparsity_cast_mod(&xx, &yy), 1.0));
+//>
+//> [[1, 1],
+//>  [00, 1]]
+\enddoctest
+\endlang
 //! [L_246]
 
 //! [L_2o5]
@@ -3648,6 +4220,17 @@ jshell> ca.Sparsity(2, 2).pattern_inverse()
  [1, 00]]
 > (Sparsity.dense(2, 2).pattern_inverse(), ca.Sparsity(2, 2).pattern_inverse())
 (2x2,0nz, 2x2)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::diag(2).pattern_inverse(), 1.0));
+//>
+//> [[00, 1],
+//>  [1, 00]]
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).pattern_inverse(), ca::Sparsity::new(2, 2).pattern_inverse()));
+//> (2x2,0nz, 2x2)
 \enddoctest
 \endlang
 //! [L_2o5]
@@ -3743,6 +4326,22 @@ Uncaught Error: ...Expected 2 row indices, but got 1...
 CasADi.SwigException: ...Expected 2 row indices, but got 1...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(2, 2);
+sp.enlarge(4, 3, vec![0, 3], vec![1, 2]);
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[00, 1, 1],
+//>  [00, 00, 00],
+//>  [00, 00, 00],
+//>  [00, 1, 1]]
+ca::catch(|| ca::Sparsity::dense_with(2, 2).enlarge(4, 3, vec![0], vec![1, 2])).unwrap_err();
+println!("wrong length");
+//> wrong length
+\enddoctest
+\endlang
 //! [L_cr]
 
 //! [L_cs]
@@ -3800,6 +4399,18 @@ jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeRows(3, new long[] {0, 2})
  [1, 1]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(2, 2);
+sp.enlargeRows(3, vec![0, 2]);
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 1],
+//>  [00, 00],
+//>  [1, 1]]
+\enddoctest
+\endlang
 //! [L_cs]
 
 //! [L_ct]
@@ -3849,6 +4460,17 @@ jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, new long[] {0, 
 > Sparsity sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, new long[] { 0, 2 }); Console.WriteLine(ca.DM(sp, 1));
 [[1, 00, 1],
  [1, 00, 1]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(2, 2);
+sp.enlargeColumns(3, vec![0, 2]);
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 00, 1],
+//>  [1, 00, 1]]
 \enddoctest
 \endlang
 //! [L_ct]
@@ -3943,6 +4565,26 @@ Uncaught Error: ...The number of columns must match...
 CasADi.SwigException: ...The number of columns must match...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(2, 2);
+sp.append(ca::Sparsity::diag(2));
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 1],
+//>  [1, 1],
+//>  [1, 00],
+//>  [00, 1]]
+let sp = ca::Sparsity::new(0, 0);
+sp.append(ca::Sparsity::diag(2));
+println!("{sp}");
+//> 2x2,2nz
+ca::catch(|| ca::Sparsity::dense_with(2, 2).append(ca::Sparsity::dense_with(2, 3))).unwrap_err();
+println!("column mismatch");
+//> column mismatch
+\enddoctest
+\endlang
 //! [L_2o6]
 
 //! [L_2o7]
@@ -4009,6 +4651,20 @@ Uncaught Error: ...The number of rows must match...
  [1, 1, 00, 1]]
 > Sparsity.dense(2, 2).appendColumns(Sparsity.dense(3, 2))
 CasADi.SwigException: ...The number of rows must match...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::dense_with(2, 2);
+sp.appendColumns(ca::Sparsity::diag(2));
+println!("{}", ca::DM::new_with(&sp, 1.0));
+//>
+//> [[1, 1, 1, 00],
+//>  [1, 1, 00, 1]]
+ca::catch(|| ca::Sparsity::dense_with(2, 2).appendColumns(ca::Sparsity::dense_with(3, 2))).unwrap_err();
+println!("row mismatch");
+//> row mismatch
 \enddoctest
 \endlang
 //! [L_2o7]
@@ -4083,6 +4739,17 @@ true
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::dense_with(2, 3).is_dense(), ca::Sparsity::diag(3).is_dense()));
+//> (true, false)
+println!("{:?}", (ca::Sparsity::new(0, 3).is_dense(), ca::Sparsity::new(1, 1).is_dense()));
+//> (true, false)
+println!("{}", ca::DM::new(vec![vec![1, 0], vec![0, 1]]).sparsity().is_dense());
+//> true
+\enddoctest
+\endlang
 //! [L_2o9]
 
 //! [L_cx]
@@ -4141,6 +4808,15 @@ true
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::dense_with(1, 3).is_row(), ca::Sparsity::dense_with(3, 1).is_row()));
+//> (true, false)
+println!("{}", ca::Sparsity::new(1, 0).is_row());
+//> true
+\enddoctest
+\endlang
 //! [L_cx]
 
 //! [L_cy]
@@ -4197,6 +4873,15 @@ true
 (true, false)
 > ca.Sparsity(1, 1).is_column()
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::dense_with(3, 1).is_column(), ca::Sparsity::dense_with(1, 3).is_column()));
+//> (true, false)
+println!("{}", ca::Sparsity::new(1, 1).is_column());
+//> true
 \enddoctest
 \endlang
 //! [L_cy]
@@ -4269,6 +4954,17 @@ false
 (true, false)
 > ca.Sparsity(0, 3).is_vector()
 false
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::dense_with(3, 1).is_vector(), ca::Sparsity::dense_with(1, 3).is_vector()));
+//> (true, true)
+println!("{:?}", (ca::Sparsity::dense_with(1, 1).is_vector(), ca::Sparsity::dense_with(2, 2).is_vector()));
+//> (true, false)
+println!("{}", ca::Sparsity::new(0, 3).is_vector());
+//> false
 \enddoctest
 \endlang
 //! [L_cz]
@@ -4345,6 +5041,17 @@ false
 (true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::diag(3).is_diag(), ca::Sparsity::diag_with(2, 3).is_diag()));
+//> (true, false)
+println!("{:?}", (ca::Sparsity::dense_with(1, 1).is_diag(), ca::Sparsity::new(2, 2).is_diag()));
+//> (true, false)
+println!("{:?}", (ca::Sparsity::new(0, 0).is_diag(), ca::Sparsity::dense_with(2, 2).is_diag()));
+//> (true, false)
+\enddoctest
+\endlang
 //! [L_247]
 
 //! [L_248]
@@ -4401,6 +5108,15 @@ true
 (true, false)
 > ca.Sparsity(0, 0).is_square()
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).is_square(), ca::Sparsity::dense_with(2, 3).is_square()));
+//> (true, false)
+println!("{}", ca::Sparsity::new(0, 0).is_square());
+//> true
 \enddoctest
 \endlang
 //! [L_248]
@@ -4461,6 +5177,15 @@ false
 (true, false)
 > (ca.Sparsity(3, 3).is_symmetric(), Sparsity.dense(2, 3).is_symmetric())
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::banded(3, 1).is_symmetric(), ca::Sparsity::upper(3).is_symmetric()));
+//> (true, false)
+println!("{:?}", (ca::Sparsity::new(3, 3).is_symmetric(), ca::Sparsity::dense_with(2, 3).is_symmetric()));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_249]
@@ -4537,6 +5262,17 @@ false
 (true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::upper(3).is_triu(), ca::Sparsity::upper(3).is_triu_with(true)));
+//> (true, false)
+println!("{:?}", (ca::Sparsity::band(3, -1).is_triu_with(true), ca::Sparsity::new(3, 3).is_triu()));
+//> (true, true)
+println!("{:?}", (ca::Sparsity::dense_with(1, 3).is_triu(), ca::Sparsity::dense_with(3, 1).is_triu()));
+//> (true, false)
+\enddoctest
+\endlang
 //! [L_24a]
 
 //! [L_24b]
@@ -4609,6 +5345,17 @@ false
 (true, true)
 > (Sparsity.dense(3, 1).is_tril(), Sparsity.dense(1, 3).is_tril())
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::lower(3).is_tril(), ca::Sparsity::lower(3).is_tril_with(true)));
+//> (true, false)
+println!("{:?}", (ca::Sparsity::band(3, 1).is_tril_with(true), ca::Sparsity::diag(3).is_tril()));
+//> (true, true)
+println!("{:?}", (ca::Sparsity::dense_with(3, 1).is_tril(), ca::Sparsity::dense_with(1, 3).is_tril()));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_24b]
@@ -4690,6 +5437,18 @@ Uncaught Error: ...only defined for square matrices...
 CasADi.SwigException: ...only defined for square matrices...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::diag(3).is_singular(), ca::Sparsity::new(3, 3).is_singular()));
+//> (false, true)
+println!("{:?}", (ca::Sparsity::nonzeros(3, 3, vec![0, 1, 2]).is_singular(), ca::Sparsity::new(0, 0).is_singular()));
+//> (true, false)
+ca::catch(|| ca::Sparsity::dense_with(2, 3).is_singular()).unwrap_err();
+println!("not square");
+//> not square
+\enddoctest
+\endlang
 //! [L_24c]
 
 //! [L_24d]
@@ -4758,6 +5517,17 @@ true
 true
 > (Sparsity.dense(2, 2).is_permutation(), Sparsity.diag(2, 3).is_permutation())
 (false, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Sparsity::permutation(vec![1, 2, 0]).is_permutation());
+//> true
+println!("{}", ca::Sparsity::diag(3).is_permutation());
+//> true
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).is_permutation(), ca::Sparsity::diag_with(2, 3).is_permutation()));
+//> (false, false)
 \enddoctest
 \endlang
 //! [L_24d]
@@ -4855,6 +5625,21 @@ false
 (false, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Sparsity::diag(3).is_orthonormal());
+//> true
+println!("{}", ca::Sparsity::triplet(3, 3, vec![0, 1], vec![0, 1]).is_orthonormal());
+//> false
+println!("{}", ca::Sparsity::triplet(3, 3, vec![0, 1], vec![0, 1]).is_orthonormal_with(true));
+//> true
+println!("{}", ca::Sparsity::triplet(3, 3, vec![0, 0], vec![0, 1]).is_orthonormal_with(true));
+//> false
+println!("{:?}", (ca::Sparsity::diag_with(2, 3).is_orthonormal(), ca::Sparsity::diag_with(2, 3).is_orthonormal_with(true)));
+//> (false, true)
+\enddoctest
+\endlang
 //! [L_24f]
 
 //! [L_24g]
@@ -4921,6 +5706,16 @@ true
 (false, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::diag_with(2, 3);
+println!("{:?}", (sp.is_orthonormal_rows(), sp.is_orthonormal_columns()));
+//> (true, false)
+println!("{:?}", (sp.T().is_orthonormal_rows(), sp.T().is_orthonormal_columns()));
+//> (false, true)
+\enddoctest
+\endlang
 //! [L_24g]
 
 //! [L_d0]
@@ -4975,6 +5770,15 @@ true
 true
 > Sparsity.dense(2, 2).rowsSequential(false)
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::Sparsity::banded(3, 1).rowsSequential());
+//> true
+println!("{}", ca::Sparsity::dense_with(2, 2).rowsSequential_with(false));
+//> true
 \enddoctest
 \endlang
 //! [L_d0]
@@ -5041,6 +5845,15 @@ jshell> sp
 ([0, 1, 2, 3, 4, 5, 6], 3x3,7nz)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::banded(3, 1);
+let m = sp.removeDuplicates(vec![0, 1, 2, 3, 4, 5, 6]);
+println!("{:?}", (m, &sp));
+//> ([0, 1, 2, 3, 4, 5, 6], 3x3,7nz)
+\enddoctest
+\endlang
 //! [L_d1]
 
 //! [L_d2]
@@ -5098,6 +5911,15 @@ long[3] { 1, 2, -1 }
 ([1, 2, 3, -1], [-1, -1, -1, -1])
 > Sparsity.dense(2, 3).etree(true)
 [1, 2, -1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::banded(4, 1).etree(), ca::Sparsity::diag(4).etree()));
+//> ([1, 2, 3, -1], [-1, -1, -1, -1])
+println!("{:?}", ca::Sparsity::dense_with(2, 3).etree_with(true));
+//> [1, 2, -1]
 \enddoctest
 \endlang
 //! [L_d2]
@@ -5213,6 +6035,25 @@ Uncaught Error: ...requires a symmetric matrix...
 CasADi.SwigException: ...requires a symmetric matrix...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let (lt, p) = ca::Sparsity::banded(4, 1).ldl_with(false);
+println!("{:?}", (ca::DM::new_with(&lt, 1.0), p));
+//> (
+//> [[00, 1, 00, 00],
+//>  [00, 00, 1, 00],
+//>  [00, 00, 00, 1],
+//>  [00, 00, 00, 00]], [0, 1, 2, 3])
+let a = ca::Sparsity::nonzeros(4, 4, vec![0, 3, 5, 10, 12, 15]);
+let (lt, p) = a.ldl();
+println!("{:?}", (lt.nnz(), p));
+//> (1, [1, 2, 0, 3])
+ca::catch(|| ca::Sparsity::upper(3).ldl()).unwrap_err();
+println!("not symmetric");
+//> not symmetric
+\enddoctest
+\endlang
 //! [L_d3]
 
 //! [L_d4]
@@ -5297,6 +6138,17 @@ long[4] { 0, 1, 2, 3 }
 (4x4,7nz, 4x4,9nz, [0, 1, 2, 3], [0, 1, 2, 3])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let (v, r, prinv, pc) = ca::Sparsity::dense_with(3, 2).qr_sparse();
+println!("{:?}", (v, r, prinv, pc));
+//> (3x2,5nz, 3x2,3nz, [0, 1, 2], [0, 1])
+let (v, r, prinv, pc) = ca::Sparsity::banded(4, 1).qr_sparse_with(false);
+println!("{:?}", (v, r, prinv, pc));
+//> (4x4,7nz, 4x4,9nz, [0, 1, 2, 3], [0, 1, 2, 3])
+\enddoctest
+\endlang
 //! [L_d4]
 
 //! [L_d5]
@@ -5351,6 +6203,13 @@ boolean[3] { true, true, true }
 \doctest
 > Sparsity.banded(3, 1).dfs(0, 3, new long[] { 0, 0, 0 }, new long[] { 0, 0, 0 }, new long[] { }, new bool[3])
 (0, [0, 1, 2], [1, 4, 5], [true, true, true])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::Sparsity::banded(3, 1).dfs(0, 3, vec![0, 0, 0], vec![0, 0, 0], Vec::<i64>::new(), vec![false; 3]));
+//> (0, [0, 1, 2], [1, 4, 5], [true, true, true])
 \enddoctest
 \endlang
 //! [L_d5]
@@ -5520,6 +6379,29 @@ long[1] { 0 }
 ((3, [0, 1, 2], [0, 1, 2, 3]), (1, [0, 1, 2], [0, 3]), (0, [], [0]))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::Sparsity::nonzeros(4, 4, vec![0, 2, 5, 7, 10, 13, 15]);
+println!("{}", ca::DM::new_with(&a, 1.0));
+//>
+//> [[1, 00, 00, 00],
+//>  [00, 1, 00, 1],
+//>  [1, 00, 1, 00],
+//>  [00, 1, 00, 1]]
+let (n, index, offset) = a.scc();
+println!("{:?}", (n, &index, offset));
+//> (3, [2, 0, 1, 3], [0, 1, 2, 4])
+println!("{}", ca::DM::new_with(&a, 1.0).at((&index, &index)));
+//>
+//> [[1, 1, 00, 00],
+//>  [00, 1, 00, 00],
+//>  [00, 00, 1, 1],
+//>  [00, 00, 1, 1]]
+println!("{:?}", (ca::Sparsity::diag(3).scc(), ca::Sparsity::dense_with(3, 3).scc(), ca::Sparsity::new(0, 0).scc()));
+//> ((3, [0, 1, 2], [0, 1, 2, 3]), (1, [0, 1, 2], [0, 3]), (0, [], [0]))
+\enddoctest
+\endlang
 //! [L_d6]
 
 //! [L_d7]
@@ -5663,6 +6545,29 @@ jshell> ca.sprank(Sparsity.diag(3))
 (1, 3)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let b = ca::Sparsity::triplet(3, 3, vec![0, 0, 1, 2], vec![0, 2, 1, 2]);
+println!("{}", ca::DM::new_with(&b, 1.0));
+//>
+//> [[1, 00, 1],
+//>  [00, 1, 00],
+//>  [00, 00, 1]]
+let (nb, rowperm, colperm, rowblock, colblock, crb, ccb) = b.btf();
+println!("{:?}", (nb, &rowperm, &colperm, rowblock, colblock));
+//> (3, [2, 0, 1], [2, 0, 1], [0, 1, 2, 3], [0, 1, 2, 3])
+println!("{:?}", (crb, ccb));
+//> ([0, 0, 0, 3, 3], [0, 0, 3, 3, 3])
+println!("{}", ca::DM::new_with(&b, 1.0).at((rowperm, colperm)));
+//>
+//> [[1, 00, 00],
+//>  [1, 1, 00],
+//>  [00, 00, 1]]
+println!("{:?}", (ca::sprank(ca::Sparsity::nonzeros(3, 3, vec![0, 1, 2])), ca::sprank(ca::Sparsity::diag(3))));
+//> (1, 3)
+\enddoctest
+\endlang
 //! [L_d7]
 
 //! [L_d8]
@@ -5733,6 +6638,16 @@ Uncaught Error: ...requires a symmetric matrix...
 CasADi.SwigException: ...requires a symmetric matrix...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::banded(4, 1).amd(), ca::Sparsity::dense_with(3, 3).amd(), ca::Sparsity::new(0, 0).amd()));
+//> ([3, 2, 0, 1], [0, 1, 2], [])
+ca::catch(|| ca::Sparsity::upper(3).amd()).unwrap_err();
+println!("not symmetric");
+//> not symmetric
+\enddoctest
+\endlang
 //! [L_d8]
 
 //! [L_da]
@@ -5801,6 +6716,16 @@ long[0] {  }
 [0, 2, 7, 9]
 > (Sparsity.dense(2, 2).find(), ca.Sparsity(2, 2).find(), ca.Sparsity(0, 3).find())
 ([0, 1, 2, 3], [], [])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", sp.find());
+//> [0, 2, 7, 9]
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).find(), ca::Sparsity::new(2, 2).find(), ca::Sparsity::new(0, 3).find()));
+//> ([0, 1, 2, 3], [], [])
 \enddoctest
 \endlang
 //! [L_da]
@@ -5897,6 +6822,22 @@ true
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let h = ca::Sparsity::banded(4, 1);
+println!("{}", ca::DM::new_with(h.star_coloring(), 1.0));
+//>
+//> [[00, 1, 00],
+//>  [1, 00, 00],
+//>  [00, 1, 00],
+//>  [00, 00, 1]]
+println!("{}", ca::Sparsity::diag(5).star_coloring());
+//> 5x1
+println!("{}", ca::Sparsity::dense_with(4, 4).star_coloring_with(1, 2).is_null());
+//> true
+\enddoctest
+\endlang
 //! [L_dc]
 
 //! [L_dd]
@@ -5967,6 +6908,18 @@ jshell> ca.DM(H.star_coloring2(), 1)
  [00, 00, 1]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let h = ca::Sparsity::banded(4, 1);
+println!("{}", ca::DM::new_with(h.star_coloring2(), 1.0));
+//>
+//> [[00, 1, 00],
+//>  [1, 00, 00],
+//>  [00, 1, 00],
+//>  [00, 00, 1]]
+\enddoctest
+\endlang
 //! [L_dd]
 
 //! [L_de]
@@ -6018,6 +6971,14 @@ long[3] { 0, 1, 2 }
 > Sparsity sp = Sparsity.triplet(3, 4, new long[] { 0, 2, 1, 0 }, new long[] { 0, 0, 2, 3 });
 > (sp.largest_first(), Sparsity.diag(3).largest_first())
 ([0, 2, 3, 1], [0, 1, 2])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{:?}", (sp.largest_first(), ca::Sparsity::diag(3).largest_first()));
+//> ([0, 2, 3, 1], [0, 1, 2])
 \enddoctest
 \endlang
 //! [L_de]
@@ -6172,6 +7133,33 @@ true
  [1, 1, 00]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::Sparsity::triplet(3, 3, vec![0, 1, 2, 0], vec![1, 2, 0, 0]);
+println!("{}", ca::DM::new_with(&a, 1.0));
+//>
+//> [[1, 1, 00],
+//>  [00, 00, 1],
+//>  [1, 00, 00]]
+let p = vec![2, 0, 1];
+println!("{}", ca::DM::new_with(a.pmult(&p), 1.0));
+//>
+//> [[00, 1, 00],
+//>  [00, 00, 1],
+//>  [1, 00, 1]]
+let pp = ca::DM::new_with(ca::Sparsity::permutation(&p), 1.0);
+println!("{}", a.pmult(&p) == ca::mtimes(ca::mtimes(pp.T(), ca::DM::new_with(&a, 1.0)), &pp).sparsity());
+//> true
+println!("{}", a.pmult_with(&p, true, true, true) == a.sub(&p, &p).0);
+//> true
+println!("{}", ca::DM::new_with(a.pmult_with(&p, true, false, None), 1.0));
+//>
+//> [[00, 00, 1],
+//>  [1, 00, 00],
+//>  [1, 1, 00]]
+\enddoctest
+\endlang
 //! [L_df]
 
 //! [L_2oa]
@@ -6250,6 +7238,18 @@ jshell> sp
 ("2x2", "2x2,4nz")
 > sp
 2x3,2nz
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::diag_with(2, 3);
+println!("{:?}", (sp.dim(), sp.dim_with(true)));
+//> ("2x3", "2x3,2nz")
+println!("{:?}", (ca::Sparsity::dense_with(2, 2).dim(), ca::Sparsity::dense_with(2, 2).dim_with(true)));
+//> ("2x2", "2x2,4nz")
+println!("{:?}", sp);
+//> 2x3,2nz
 \enddoctest
 \endlang
 //! [L_2oa]
@@ -6343,6 +7343,19 @@ jshell> ca.Sparsity(0, 3).postfix_dim()
 ("[1x5]", "[0x3]")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::Sparsity::dense_with(1, 1).postfix_dim(), ca::Sparsity::new(0, 0).postfix_dim()));
+//> ("", "[]")
+println!("{:?}", (ca::Sparsity::dense(5).postfix_dim(), ca::Sparsity::dense_with(5, 10).postfix_dim()));
+//> ("[5]", "[5x10]")
+println!("{:?}", (ca::Sparsity::diag_with(5, 10).postfix_dim(), ca::Sparsity::new(1, 1).postfix_dim()));
+//> ("[5x10,5nz]", "[1x1,0nz]")
+println!("{:?}", (ca::Sparsity::dense_with(1, 5).postfix_dim(), ca::Sparsity::new(0, 3).postfix_dim()));
+//> ("[1x5]", "[0x3]")
+\enddoctest
+\endlang
 //! [L_dg]
 
 //! [L_2ob]
@@ -6403,6 +7416,16 @@ jshell> Sparsity.dense(2, 2).repr_el(3)
 "nonzero index 1 (row 2, col 0)"
 > Sparsity.dense(2, 2).repr_el(3)
 "(row 1, col 1)"
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::triplet(3, 4, vec![0, 2, 1, 0], vec![0, 0, 2, 3]);
+println!("{}", sp.repr_el(1));
+//> nonzero index 1 (row 2, col 0)
+println!("{}", ca::Sparsity::dense_with(2, 2).repr_el(3));
+//> (row 1, col 1)
 \enddoctest
 \endlang
 //! [L_2ob]
@@ -6512,6 +7535,25 @@ A_v = ones(size(A_i));
 A = sparse(A_i, A_j, A_v, A_m, A_n);
 spy(A);
 > System.IO.Directory.Delete(d, true);
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let d = std::env::temp_dir().join(format!("casadi_spy_{}", std::process::id()));
+std::fs::create_dir_all(&d).unwrap();
+let f = d.join("show_pattern.m").to_str().unwrap().to_string();
+ca::Sparsity::diag_with(2, 3).spy_matlab(&f);
+println!("{}", std::fs::read_to_string(&f).unwrap());
+//> % This function was automatically generated by CasADi
+//> A_m = 2;
+//> A_n = 3;
+//> A_j = [1, 2];
+//> A_i = [1, 2];
+//> A_v = ones(size(A_i));
+//> A = sparse(A_i, A_j, A_v, A_m, A_n);
+//> spy(A);
+std::fs::remove_dir_all(&d).unwrap();
 \enddoctest
 \endlang
 //! [L_di]
@@ -6633,6 +7675,28 @@ A_v = [1.5, 2];
 CasADi.SwigException: ...Only matlab language supported...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+ca::Sparsity::diag_with(2, 3).export_code("matlab");
+//> sp_m = 2;
+//> sp_n = 3;
+//> sp_j = [1, 2];
+//> sp_i = [1, 2];
+//> sp_v = ones(size(sp_i));
+//> sp = sparse(sp_i, sp_j, sp_v, sp_m, sp_n);
+let opts = dict!{"name" => "A", "as_matrix" => false, "nonzeros" => vec!["1.5", "2"]};
+ca::Sparsity::diag(2).export_code_with("matlab", opts);
+//> A_m = 2;
+//> A_n = 2;
+//> A_j = [1, 2];
+//> A_i = [1, 2];
+//> A_v = [1.5, 2];
+ca::catch(|| ca::Sparsity::diag(2).export_code("python")).unwrap_err();
+println!("unsupported language");
+//> unsupported language
+\enddoctest
+\endlang
 //! [L_dj]
 
 //! [L_2oc]
@@ -6687,6 +7751,14 @@ false
 > Sparsity sp = Sparsity.diag(2, 3);
 > (sp.hash() == Sparsity.diag(2, 3).hash(), sp.hash() == Sparsity.dense(2, 3).hash())
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let sp = ca::Sparsity::diag_with(2, 3);
+println!("{:?}", (sp.hash() == ca::Sparsity::diag_with(2, 3).hash(), sp.hash() == ca::Sparsity::dense_with(2, 3).hash()));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2oc]
@@ -6789,6 +7861,24 @@ Uncaught Error: ...Dimension mismatch...
  [1, 1, 00]]
 > Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 3))
 CasADi.SwigException: ...Dimension mismatch...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::kkt(ca::Sparsity::diag(2), ca::Sparsity::dense_with(1, 2)), 1.0));
+//>
+//> [[1, 00, 1],
+//>  [00, 1, 1],
+//>  [1, 1, 1]]
+println!("{}", ca::DM::new_with(ca::Sparsity::kkt_with(ca::Sparsity::new(2, 2), ca::Sparsity::dense_with(1, 2), false, false), 1.0));
+//>
+//> [[00, 00, 1],
+//>  [00, 00, 1],
+//>  [1, 1, 00]]
+ca::catch(|| ca::Sparsity::kkt(ca::Sparsity::diag(2), ca::Sparsity::dense_with(1, 3))).unwrap_err();
+println!("dimension mismatch");
+//> dimension mismatch
 \enddoctest
 \endlang
 //! [L_dk]

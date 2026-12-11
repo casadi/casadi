@@ -88,6 +88,22 @@ jshell> f.invoke(ca.DM(new double[][] {{1, 2}, {3, 4}}), ca.DM(List.of(1, 1)))
 [4, 8]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+let a = ca::MX::sym_mat("A", 2, 2);
+let e = ca::mtimes(&a, &x) + 1.0;
+println!("{e}");
+//> (ones(2x1)+mac(A,x,zeros(2x1)))
+println!("{:?}", (e.size(), e.n_dep(), e.is_symbolic()));
+//> ((2, 1), 2, false)
+let f = ca::Function::new("f", vec![&a, &x], vec![&e]);
+let r: ca::DM = f.eval((vec![vec![1.0, 2.0], vec![3.0, 4.0]], vec![1.0, 1.0]));
+println!("{r}");
+//> [4, 8]
+\enddoctest
+\endlang
 //! [L_py]
 
 //! [L_q0]
@@ -136,6 +152,13 @@ true
 \doctest
 > (ca.MX(), ca.MX().size(), ca.MX().is_constant())
 (0x0, (0, 0), true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::default(), ca::MX::default().size(), ca::MX::default().is_constant()));
+//> (0x0, (0, 0), true)
 \enddoctest
 \endlang
 //! [L_q0]
@@ -209,6 +232,17 @@ x
 2x3,1nz
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let mut z = ca::MX::new_with(2, 3);
+println!("{:?}", (&z, z.nnz(), z.is_zero()));
+//> (zeros(2x3,0nz), 0, true)
+z.set_at((1, 2), ca::MX::sym("x"));
+println!("{}", z.sparsity());
+//> 2x3,1nz
+\enddoctest
+\endlang
 //! [L_q1]
 
 //! [L_q3]
@@ -271,6 +305,17 @@ ones(2x2,3nz)
 > ca.evalf(ca.MX(Sparsity.lower(2)))
 [[1, 00],
  [1, 1]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::MX::new(ca::Sparsity::lower(2)));
+//> ones(2x2,3nz)
+println!("{}", ca::evalf(ca::MX::new(ca::Sparsity::lower(2))));
+//>
+//> [[1, 00],
+//>  [1, 1]]
 \enddoctest
 \endlang
 //! [L_q3]
@@ -371,6 +416,24 @@ jshell> ca.evalf(ca.MX(Sparsity.lower(2), ca.MX(7)))
  [7, 7]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let v = ca::MX::sym_vec("v", 3);
+let l = ca::MX::new_with(ca::Sparsity::lower(2), &v);
+println!("{:?}", (l.sparsity(), l.is_constant()));
+//> (2x2,3nz, false)
+let r: ca::DM = ca::Function::new("f", vec![&v], vec![&l]).eval([vec![1.0, 2.0, 3.0]]);
+println!("{r}");
+//>
+//> [[1, 00],
+//>  [2, 3]]
+println!("{}", ca::evalf(ca::MX::new_with(ca::Sparsity::lower(2), ca::MX::new(7.0))));
+//>
+//> [[7, 00],
+//>  [7, 7]]
+\enddoctest
+\endlang
 //! [L_q4]
 
 //! [L_q5]
@@ -424,6 +487,14 @@ Uncaught Error: ...Cannot open file...
 \doctest
 > ca.MX(Sparsity.lower(2), "no_such_file.txt")
 CasADi.SwigException: ...Cannot open file...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::MX::new_with(ca::Sparsity::lower(2), "no_such_file.txt")).unwrap_err();
+println!("{}", e.message.contains("Cannot open file"));
+//> true
 \enddoctest
 \endlang
 //! [L_q5]
@@ -489,6 +560,16 @@ jshell> ca.evalf(ca.times(2, p))
 [2, 4]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let p = ca::MX::new_with(ca::DM::new(vec![1.0, 2.0]), "p");
+println!("{:?}", (&p, p.is_constant()));
+//> (constant_pool('p'): [1, 2], true)
+println!("{}", ca::evalf(2.0 * &p));
+//> [2, 4]
+\enddoctest
+\endlang
 //! [L_2aa]
 
 //! [L_q6]
@@ -544,6 +625,14 @@ jshell> c.to_double()
 > MX c = ca.MX(3.5);
 > (c, c.is_constant(), c.size(), c.to_double())
 (3.5, true, (1, 1), 3.5)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let c = ca::MX::new(3.5);
+println!("{:?}", (&c, c.is_constant(), c.size(), c.to_double()));
+//> (3.5, true, (1, 1), 3.5)
 \enddoctest
 \endlang
 //! [L_q6]
@@ -629,6 +718,20 @@ jshell> ca.MX(new double[][] {{1, 2}, {3, 4}})
  [3, 4]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let c = ca::MX::new(ca::DM::new_with(ca::Sparsity::diag(2), vec![1.0, 2.0]));
+println!("{:?}", (c.sparsity(), c.is_constant()));
+//> (2x2,2nz, true)
+println!("{:?}", ca::MX::new(vec![1.0, 2.0, 3.0]).size());
+//> (3, 1)
+println!("{}", ca::MX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]));
+//>
+//> [[1, 2],
+//>  [3, 4]]
+\enddoctest
+\endlang
 //! [L_q8]
 
 //! [L_qc]
@@ -684,6 +787,15 @@ jshell> MX.sym("S", Sparsity.lower(2)).plus(1).sparsity()
 2x2,3nz
 > (MX.sym("S", Sparsity.lower(2)) + 1).sparsity()
 2x2
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::MX::sym_sparsity("S", ca::Sparsity::lower(2)).sparsity());
+//> 2x2,3nz
+println!("{}", (ca::MX::sym_sparsity("S", ca::Sparsity::lower(2)) + 1.0).sparsity());
+//> 2x2
 \enddoctest
 \endlang
 //! [L_qc]
@@ -742,6 +854,16 @@ Uncaught Error: ...Can only determine truth value of a numeric MX...
 (true, false)
 > MX.sym("x").nonzero()
 CasADi.SwigException: ...Can only determine truth value of a numeric MX...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(2.0).nonzero(), ca::MX::new(0.0).nonzero()));
+//> (true, false)
+let e = ca::catch(|| ca::MX::sym("x").nonzero()).unwrap_err();
+println!("{}", e.message.contains("Can only determine truth value of a numeric MX"));
+//> true
 \enddoctest
 \endlang
 //! [L_2pp]
@@ -803,6 +925,15 @@ long[2] { 3, 3 }
 (3x3,8nz, (3, 3))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let b = ca::MX::sym_mat("B", 3, 3);
+b.erase(vec![0], vec![1]);
+println!("{:?}", (b.sparsity(), b.size()));
+//> (3x3,8nz, (3, 3))
+\enddoctest
+\endlang
 //! [L_qe]
 
 //! [L_qf]
@@ -857,6 +988,15 @@ jshell> B.sparsity()
 > B.erase(new long[] { 0, 4 });
 > B.sparsity()
 3x3,7nz
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let b = ca::MX::sym_mat("B", 3, 3);
+b.erase_linear(vec![0, 4]);
+println!("{}", b.sparsity());
+//> 3x3,7nz
 \enddoctest
 \endlang
 //! [L_qf]
@@ -921,6 +1061,15 @@ long[4] { 0, 2, 0, 2 }
 ((3, 3), 4, [0, 2, 0, 2])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let b = ca::MX::sym_mat("B", 2, 2);
+b.enlarge(3, 3, vec![0, 2], vec![0, 2]);
+println!("{:?}", (b.size(), b.nnz(), b.sparsity().row()));
+//> ((3, 3), 4, [0, 2, 0, 2])
+\enddoctest
+\endlang
 //! [L_qg]
 
 //! [L_2pq]
@@ -972,6 +1121,14 @@ jshell> List.of(x.unaryMinus(), x.unaryMinus().unaryMinus())
 ((-x), x)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+println!("{:?}", (-&x, -(-&x)));
+//> ((-x), x)
+\enddoctest
+\endlang
 //! [L_2pq]
 
 //! [L_2dz]
@@ -1012,6 +1169,16 @@ jshell> ca.evalf(ca.MX(4).inv())
 ((1./A), A)
 > ca.evalf(ca.MX(4).inv())
 0.25
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (a.inv(), a.inv().inv()));
+//> ((1./A), A)
+println!("{}", ca::evalf(ca::MX::new(4.0).inv()));
+//> 0.25
 \enddoctest
 \endlang
 //! [L_2dz]
@@ -1085,6 +1252,18 @@ jshell> List.of(e.dep(1).dep(0), x.n_dep())
 (2, 1, (x*y))
 > (e.dep(1).dep(0), x.n_dep())
 (x, 0)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+let e = &x * &y + 1.0;
+println!("{:?}", (e.n_dep(), e.dep_with(0), e.dep_with(1)));
+//> (2, 1, (x*y))
+println!("{:?}", (e.dep_with(1).dep_with(0), x.n_dep()));
+//> (x, 0)
 \enddoctest
 \endlang
 //! [L_qj]
@@ -1162,6 +1341,18 @@ jshell> List.of(call, call.n_out(), r0.n_out())
 > MX call = r0.dep(0);
 > (call, call.n_out(), r0.n_out())
 (f(x), 2, 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![&a + 1.0, 2.0 * &a]);
+let x = ca::MX::sym("x");
+let (r0, r1): (ca::MX, ca::MX) = f.eval([&x]);
+let call = r0.dep();
+println!("{:?}", (&call, call.n_out(), r0.n_out()));
+//> (f(x), 2, 1)
 \enddoctest
 \endlang
 //! [L_qk]
@@ -1252,6 +1443,20 @@ x
 x
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![&a + 1.0, 2.0 * &a]);
+let x = ca::MX::sym("x");
+let (r0, r1): (ca::MX, ca::MX) = f.eval([&x]);
+let call = r0.dep();
+println!("{:?}", (call.get_output(1), ca::is_equal(&call.get_output(0), &r0)));
+//> (f(x){1}, true)
+println!("{}", x.get_output(0));
+//> x
+\enddoctest
+\endlang
 //! [L_ql]
 
 //! [L_qm]
@@ -1321,6 +1526,17 @@ jshell> List.of(ca.mtimes(A, A).n_dep(), A.get(0, 0).n_dep(), ca.MX(1).n_dep())
 (0, 1, 2, 3)
 > (ca.mtimes(A, A).n_dep(), A[0, 0].n_dep(), ca.MX(1).n_dep())
 (3, 1, 0)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (x.n_dep(), ca::sin(&x).n_dep(), (&x + 1.0).n_dep(), ca::vcat(vec![&x, &x, &x]).n_dep()));
+//> (0, 1, 2, 3)
+println!("{:?}", (ca::mtimes(&a, &a).n_dep(), a.at((0, 0)).n_dep(), ca::MX::new(1.0).n_dep()));
+//> (3, 1, 0)
 \enddoctest
 \endlang
 //! [L_qm]
@@ -1397,6 +1613,17 @@ Uncaught Error: ...'name' not defined...
 CasADi.SwigException: ...'name' not defined...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+println!("{}", x.name());
+//> x
+let e = ca::catch(|| (&x + 1.0).name()).unwrap_err();
+println!("{}", e.message.contains("'name' not defined"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pr]
 
 //! [L_2ps]
@@ -1462,6 +1689,16 @@ Uncaught Error: ...'to_double' not defined...
 2
 > MX.sym("x").to_double()
 CasADi.SwigException: ...'to_double' not defined...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::MX::new(2.0).to_double());
+//> 2
+let e = ca::catch(|| ca::MX::sym("x").to_double()).unwrap_err();
+println!("{}", e.message.contains("'to_double' not defined"));
+//> true
 \enddoctest
 \endlang
 //! [L_2ps]
@@ -1540,6 +1777,18 @@ Uncaught Error: ...'get_DM' not defined...
 CasADi.SwigException: ...'get_DM' not defined...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::MX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]).to_DM());
+//>
+//> [[1, 2],
+//>  [3, 4]]
+let e = ca::catch(|| (ca::MX::sym("x") + 1.0).to_DM()).unwrap_err();
+println!("{}", e.message.contains("'get_DM' not defined"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pt]
 
 //! [L_2pu]
@@ -1604,6 +1853,16 @@ false
 false
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+println!("{:?}", (x.is_symbolic(), (&x + 1.0).is_symbolic(), ca::vcat(vec![&x, &x]).is_symbolic()));
+//> (true, false, false)
+println!("{}", ca::MX::sym_mat("e", 2, 0).is_symbolic());
+//> false
+\enddoctest
+\endlang
 //! [L_2pu]
 
 //! [L_2pv]
@@ -1663,6 +1922,15 @@ true
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(1.0).is_constant(), ca::MX::new_with(2, 2).is_constant(), ca::MX::sym("x").is_constant()));
+//> (true, true, false)
+println!("{}", (ca::MX::new(1.0) + ca::MX::new(2.0)).is_constant());
+//> true
+\enddoctest
+\endlang
 //! [L_2pv]
 
 //! [L_2pw]
@@ -1707,6 +1975,13 @@ jshell> List.of(ca.MX(3).is_integer(), ca.MX(3.5).is_integer(), MX.sym("x").is_i
 \doctest
 > (ca.MX(3).is_integer(), ca.MX(3.5).is_integer(), MX.sym("x").is_integer())
 (true, false, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(3.0).is_integer(), ca::MX::new(3.5).is_integer(), ca::MX::sym("x").is_integer()));
+//> (true, false, false)
 \enddoctest
 \endlang
 //! [L_2pw]
@@ -1762,6 +2037,15 @@ jshell> List.of(x.plus(x).is_doubled(), ca.times(2, x).is_doubled(), x.plus(y).i
 > MX x = MX.sym("x"), y = MX.sym("y");
 > ((x + x).is_doubled(), (2*x).is_doubled(), (x + y).is_doubled())
 (true, true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+println!("{:?}", ((&x + &x).is_doubled(), (2.0 * &x).is_doubled(), (&x + &y).is_doubled()));
+//> (true, true, false)
 \enddoctest
 \endlang
 //! [L_2e0]
@@ -1846,6 +2130,19 @@ jshell> r0.dep(0).which_function().name()
 (false, true, true)
 > r0.dep(0).which_function().name()
 "f"
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![&a + 1.0, 2.0 * &a]);
+let x = ca::MX::sym("x");
+let (r0, r1): (ca::MX, ca::MX) = f.eval([&x]);
+println!("{:?}", (r0.is_call(), r0.is_output(), r0.dep().is_call()));
+//> (false, true, true)
+println!("{}", r0.dep().which_function().name());
+//> f
 \enddoctest
 \endlang
 //! [L_2px]
@@ -1940,6 +2237,20 @@ Uncaught Error: ...'which_function' not defined...
 CasADi.SwigException: ...'which_function' not defined...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![2.0 * &a]);
+let x = ca::MX::sym("x");
+let r: ca::MX = f.eval([&x]);
+println!("{}", r.dep().which_function().name());
+//> f
+let e = ca::catch(|| r.which_function()).unwrap_err();
+println!("{}", e.message.contains("'which_function' not defined"));
+//> true
+\enddoctest
+\endlang
 //! [L_2py]
 
 //! [L_2pz]
@@ -2026,6 +2337,19 @@ jshell> List.of(x.is_output(), x.plus(1).is_output())
 (false, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![&a + 1.0, 2.0 * &a]);
+let x = ca::MX::sym("x");
+let (r0, r1): (ca::MX, ca::MX) = f.eval([&x]);
+println!("{:?}", (&r1, r1.is_output(), r1.which_output(), r1.dep()));
+//> (f(x){1}, true, 1, f(x))
+println!("{:?}", (x.is_output(), (&x + 1.0).is_output()));
+//> (false, false)
+\enddoctest
+\endlang
 //! [L_2pz]
 
 //! [L_284]
@@ -2098,6 +2422,17 @@ jshell> List.of(r0.dep(0).has_output(), r0.has_output(), x.has_output())
 (true, false, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![&a + 1.0, 2.0 * &a]);
+let x = ca::MX::sym("x");
+let (r0, r1): (ca::MX, ca::MX) = f.eval([&x]);
+println!("{:?}", (r0.dep().has_output(), r0.has_output(), x.has_output()));
+//> (true, false, false)
+\enddoctest
+\endlang
 //! [L_284]
 
 //! [L_2q0]
@@ -2168,6 +2503,17 @@ jshell> List.of(r0.which_output(), r1.which_output())
 (0, 1)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::SX::sym("a");
+let f = ca::Function::new("f", vec![&a], vec![&a + 1.0, 2.0 * &a]);
+let x = ca::MX::sym("x");
+let (r0, r1): (ca::MX, ca::MX) = f.eval([&x]);
+println!("{:?}", (r0.which_output(), r1.which_output()));
+//> (0, 1)
+\enddoctest
+\endlang
 //! [L_2q0]
 
 //! [L_2q1]
@@ -2236,6 +2582,16 @@ jshell> List.of(x.get(0).is_op(Operation.OP_GETNONZEROS.swigValue()), ca.MX(1).i
 (true, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+println!("{:?}", ((&x + 1.0).is_op(ca::OP_ADD), ca::sin(&x).is_op(ca::OP_SIN), x.is_op(ca::OP_PARAMETER)));
+//> (true, true, true)
+println!("{:?}", (x.at(0).is_op(ca::OP_GETNONZEROS), ca::MX::new(1.0).is_op(ca::OP_CONST)));
+//> (true, true)
+\enddoctest
+\endlang
 //! [L_2q1]
 
 //! [L_2q2]
@@ -2286,6 +2642,14 @@ jshell> List.of(ca.mtimes(A, A).is_multiplication(), A.times(A).is_multiplicatio
 > MX A = MX.sym("A", 2, 2);
 > (ca.mtimes(A, A).is_multiplication(), (A*A).is_multiplication())
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (ca::mtimes(&a, &a).is_multiplication(), (&a * &a).is_multiplication()));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2q2]
@@ -2342,6 +2706,15 @@ jshell> List.of(x.plus(y).is_commutative(), x.minus(y).is_commutative())
 (true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+println!("{:?}", ((&x + &y).is_commutative(), (&x - &y).is_commutative()));
+//> (true, false)
+\enddoctest
+\endlang
 //! [L_2q3]
 
 //! [L_2q4]
@@ -2393,6 +2766,14 @@ jshell> List.of(ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot
 > MX A = MX.sym("A", 2, 2);
 > (ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot(A, A)).is_norm())
 (true, true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (ca::norm_2(&a).is_norm(), ca::norm_fro(&a).is_norm(), ca::sqrt(ca::dot(&a, &a)).is_norm()));
+//> (true, true, false)
 \enddoctest
 \endlang
 //! [L_2q4]
@@ -2464,6 +2845,17 @@ jshell> List.of(x.plus(1).is_valid_input(), ca.MX(1).is_valid_input(), ca.MX(2, 
 (false, false, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+let y = ca::MX::sym_vec("y", 3);
+println!("{:?}", (ca::vcat(vec![&x, &y]).is_valid_input(), ca::vcat(vec![&x, &y]).T().is_valid_input()));
+//> (true, true)
+println!("{:?}", ((&x + 1.0).is_valid_input(), ca::MX::new(1.0).is_valid_input(), ca::MX::new_with(2, 2).is_valid_input()));
+//> (false, false, true)
+\enddoctest
+\endlang
 //! [L_qn]
 
 //! [L_qo]
@@ -2516,6 +2908,15 @@ jshell> List.of(ca.vcat(List.of(x, y)).n_primitives(), x.n_primitives())
 > MX x = MX.sym("x", 2), y = MX.sym("y", 3);
 > (ca.vertcat(x, y).n_primitives(), x.n_primitives())
 (2, 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+let y = ca::MX::sym_vec("y", 3);
+println!("{:?}", (ca::vcat(vec![&x, &y]).n_primitives(), x.n_primitives()));
+//> (2, 1)
 \enddoctest
 \endlang
 //! [L_qo]
@@ -2589,6 +2990,17 @@ jshell> ca.reshape(x, 1, 2).primitives()
 [x, y]
 > ca.reshape(x, 1, 2).primitives()
 [x]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+let y = ca::MX::sym_vec("y", 3);
+println!("{:?}", ca::vcat(vec![&x, &y]).primitives());
+//> [x, y]
+println!("{:?}", ca::reshape(&x, 1, 2).primitives());
+//> [x]
 \enddoctest
 \endlang
 //! [L_qp]
@@ -2667,6 +3079,18 @@ jshell> X.split_primitives(SX.sym("z", 5))
 [[1, 2], [3, 4, 5]]
 > X.split_primitives(SX.sym("z", 5))
 [[z_0, z_1], [z_2, z_3, z_4]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+let y = ca::MX::sym_vec("y", 3);
+let xy = ca::vcat(vec![&x, &y]);
+println!("{:?}", xy.split_primitives(ca::DM::new(vec![1.0, 2.0, 3.0, 4.0, 5.0])));
+//> [[1, 2], [3, 4, 5]]
+println!("{:?}", xy.split_primitives(ca::SX::sym_vec("z", 5)));
+//> [[z_0, z_1], [z_2, z_3, z_4]]
 \enddoctest
 \endlang
 //! [L_qq]
@@ -2750,6 +3174,19 @@ Uncaught Error: ...Wrong number of primitives...
 CasADi.SwigException: ...Wrong number of primitives...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+let y = ca::MX::sym_vec("y", 3);
+let xy = ca::vcat(vec![&x, &y]);
+println!("{}", xy.join_primitives(vec![ca::DM::new(vec![1.0, 2.0]), ca::DM::new(vec![3.0, 4.0, 5.0])]));
+//> [1, 2, 3, 4, 5]
+let e = ca::catch(|| xy.join_primitives(vec![ca::DM::new(vec![1.0, 2.0])])).unwrap_err();
+println!("{}", e.message.contains("Wrong number of primitives"));
+//> true
+\enddoctest
+\endlang
 //! [L_qr]
 
 //! [L_qs]
@@ -2819,6 +3256,17 @@ true
 false
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym_vec("x", 2);
+println!("{}", ca::vcat(vec![&x, &x]).has_duplicates());
+//> true
+ca::vcat(vec![&x, &x]).reset_input();
+println!("{}", ca::vcat(vec![&x, &ca::MX::sym("y")]).has_duplicates());
+//> false
+\enddoctest
+\endlang
 //! [L_qs]
 
 //! [L_qu]
@@ -2863,6 +3311,13 @@ jshell> List.of(MX.eye(2).is_eye(), ca.MX(ca.DM(new double[][] {{1, 0}, {0, 1}})
 \doctest
 > (MX.eye(2).is_eye(), ca.MX(ca.DM([[1, 0], [0, 1]])).is_eye(), ca.MX(1).is_eye())
 (true, false, true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::eye(2).is_eye(), ca::MX::new(vec![vec![1.0, 0.0], vec![0.0, 1.0]]).is_eye(), ca::MX::new(1.0).is_eye()));
+//> (true, false, true)
 \enddoctest
 \endlang
 //! [L_qu]
@@ -2930,6 +3385,16 @@ true
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+println!("{:?}", (ca::MX::new(0.0).is_zero(), ca::MX::new_with(2, 2).is_zero(), (&x - &x).is_zero(), x.is_zero()));
+//> (true, true, true, false)
+println!("{}", ca::MX::sym_mat("e", 2, 0).is_zero());
+//> true
+\enddoctest
+\endlang
 //! [L_qv]
 
 //! [L_qw]
@@ -2977,6 +3442,13 @@ jshell> List.of(ca.MX(1).is_one(), MX.ones(2, 2).is_one(), ca.MX(Sparsity.lower(
 (true, true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(1.0).is_one(), ca::MX::ones_with(2, 2).is_one(), ca::MX::new(ca::Sparsity::lower(2)).is_one()));
+//> (true, true, false)
+\enddoctest
+\endlang
 //! [L_qw]
 
 //! [L_qx]
@@ -3022,6 +3494,13 @@ jshell> List.of(ca.MX(-1).is_minus_one(), ca.MX(1).unaryMinus().is_minus_one(), 
 \doctest
 > (ca.MX(-1).is_minus_one(), (-ca.MX(1)).is_minus_one(), ca.MX(1).is_minus_one())
 (true, true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(-1.0).is_minus_one(), (-ca::MX::new(1.0)).is_minus_one(), ca::MX::new(1.0).is_minus_one()));
+//> (true, true, false)
 \enddoctest
 \endlang
 //! [L_qx]
@@ -3084,6 +3563,15 @@ false
 false
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(3.0).is_value(3.0), ca::MX::new(vec![3.0, 3.0]).is_value(3.0), ca::MX::new(vec![3.0, 4.0]).is_value(3.0)));
+//> (true, true, false)
+println!("{}", ca::MX::sym("x").is_value(3.0));
+//> false
+\enddoctest
+\endlang
 //! [L_2eq]
 
 //! [L_2e1]
@@ -3130,6 +3618,13 @@ jshell> List.of(MX.inf().is_inf(), MX.inf(2, 2).is_inf(), ca.MX(1).is_inf())
 (true, true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::inf().is_inf(), ca::MX::inf_with(2, 2).is_inf(), ca::MX::new(1.0).is_inf()));
+//> (true, true, false)
+\enddoctest
+\endlang
 //! [L_2e1]
 
 //! [L_2e2]
@@ -3174,6 +3669,13 @@ jshell> List.of(MX.inf().unaryMinus().is_minus_inf(), MX.inf().is_minus_inf())
 \doctest
 > ((-MX.inf()).is_minus_inf(), MX.inf().is_minus_inf())
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ((-ca::MX::inf()).is_minus_inf(), ca::MX::inf().is_minus_inf()));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2e2]
@@ -3226,6 +3728,14 @@ jshell> List.of(A.T().is_transpose(), A.is_transpose(), MX.sym("v", 2).T().is_tr
 > MX A = MX.sym("A", 2, 2);
 > (A.T.is_transpose(), A.is_transpose(), MX.sym("v", 2).T.is_transpose())
 (true, false, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (a.T().is_transpose(), a.is_transpose(), ca::MX::sym_vec("v", 2).T().is_transpose()));
+//> (true, false, false)
 \enddoctest
 \endlang
 //! [L_qy]
@@ -3298,6 +3808,16 @@ Uncaught Error: ...Cannot check regularity for symbolic MX...
 CasADi.SwigException: ...Cannot check regularity for symbolic MX...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::new(1.0).is_regular(), ca::MX::inf().is_regular(), ca::MX::new(vec![1.0, f64::NAN]).is_regular()));
+//> (true, false, false)
+let e = ca::catch(|| ca::MX::sym("x").is_regular()).unwrap_err();
+println!("{}", e.message.contains("Cannot check regularity for symbolic MX"));
+//> true
+\enddoctest
+\endlang
 //! [L_2q5]
 
 //! [L_2q6]
@@ -3354,6 +3874,16 @@ jshell> List.of(x.plus(y).is_binary(), ca.power(x, y).is_binary(), ca.mtimes(A, 
 > MX x = MX.sym("x"), y = MX.sym("y"), A = MX.sym("A", 2, 2);
 > ((x + y).is_binary(), ca.power(x, y).is_binary(), ca.mtimes(A, A).is_binary(), (x + x).is_binary())
 (true, true, false, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", ((&x + &y).is_binary(), ca::power(&x, &y).is_binary(), ca::mtimes(&a, &a).is_binary(), (&x + &x).is_binary()));
+//> (true, true, false, false)
 \enddoctest
 \endlang
 //! [L_2q6]
@@ -3423,6 +3953,16 @@ jshell> List.of(x.is_nonnegative(), ca.MX(-3).is_nonnegative(), ca.MX(0).is_nonn
 (false, false, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+println!("{:?}", (ca::power(&x, 2.0).is_nonnegative(), ca::fabs(&x).is_nonnegative(), ca::exp(&x).is_nonnegative()));
+//> (true, true, true)
+println!("{:?}", (x.is_nonnegative(), ca::MX::new(-3.0).is_nonnegative(), ca::MX::new(0.0).is_nonnegative()));
+//> (false, false, true)
+\enddoctest
+\endlang
 //! [L_2e3]
 
 //! [L_2q7]
@@ -3477,6 +4017,15 @@ jshell> List.of(ca.sin(x).is_unary(), x.unaryMinus().is_unary(), x.is_unary(), A
 > MX x = MX.sym("x"), A = MX.sym("A", 2, 2);
 > (ca.sin(x).is_unary(), (-x).is_unary(), x.is_unary(), A.T.is_unary())
 (true, true, false, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (ca::sin(&x).is_unary(), (-&x).is_unary(), x.is_unary(), a.T().is_unary()));
+//> (true, true, false, false)
 \enddoctest
 \endlang
 //! [L_2q7]
@@ -3542,6 +4091,16 @@ jshell> ca.print_operator(x.plus(1), List.of("a", "b"))
 (true, true, true)
 > ca.print_operator(x + 1, new[] { "a", "b" })
 "(a+b)"
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+println!("{:?}", (x.op() == ca::OP_PARAMETER, (&x + 1.0).op() == ca::OP_ADD, ca::MX::new(1.0).op() == ca::OP_CONST));
+//> (true, true, true)
+println!("{}", ca::print_operator(&x + 1.0, vec!["a", "b"]));
+//> (a+b)
 \enddoctest
 \endlang
 //! [L_2q8]
@@ -3610,6 +4169,16 @@ jshell> X.info()
 {}
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let xx = ca::MX::sym_mat("X", 2, 2);
+println!("{:?}", xx.at((0, 1)).info());
+//> {"slice": {"start": 2, "step": 1, "stop": 3}}
+println!("{:?}", xx.info());
+//> {}
+\enddoctest
+\endlang
 //! [L_2q9]
 
 //! [L_qz]
@@ -3676,6 +4245,17 @@ jshell> d.unpack()
 > var d = ca.StringDeserializer(s.encode());
 > d.unpack()
 (1+x)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let s = ca::StringSerializer::default();
+s.pack(&x + 1.0);
+let d = ca::StringDeserializer::new(s.encode());
+println!("{}", d.unpack_mx());
+//> (1+x)
 \enddoctest
 \endlang
 //! [L_qz]
@@ -3767,6 +4347,20 @@ Uncaught Error: ...Dimension mismatch...
 CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+println!("{:?}", (ca::MX::binary(ca::OP_ADD, &x, &y), ca::MX::unary(ca::OP_SIN, &x)));
+//> ((x+y), sin(x))
+println!("{}", ca::MX::binary(ca::OP_ADD, ca::MX::sym_mat("V", 2, 4), ca::MX::sym_mat("W", 2, 2)));
+//> (V+repmat(W, 2))
+let e = ca::catch(|| ca::MX::binary(ca::OP_ADD, ca::MX::sym_vec("v", 2), ca::MX::sym_vec("w", 3))).unwrap_err();
+println!("{}", e.message.contains("Dimension mismatch"));
+//> true
+\enddoctest
+\endlang
 //! [L_r1]
 
 //! [L_r2]
@@ -3811,6 +4405,13 @@ jshell> List.of(MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2)))
 \doctest
 > (MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2)))
 (inf, inf(2x1), inf(2x2,3nz))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::inf(), ca::MX::inf_with(2, 1), ca::MX::inf_sparsity(ca::Sparsity::lower(2))));
+//> (inf, inf(2x1), inf(2x2,3nz))
 \enddoctest
 \endlang
 //! [L_r2]
@@ -3858,6 +4459,13 @@ jshell> List.of(MX.nan(), MX.nan(Sparsity.lower(2)))
 (nan, nan(2x2,3nz))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::nan(), ca::MX::nan_sparsity(ca::Sparsity::lower(2))));
+//> (nan, nan(2x2,3nz))
+\enddoctest
+\endlang
 //! [L_r3]
 
 //! [L_r4]
@@ -3901,6 +4509,13 @@ jshell> List.of(MX.eye(2), MX.eye(2).is_eye())
 \doctest
 > (MX.eye(2), MX.eye(2).is_eye())
 (ones(2x2,2nz), true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::MX::eye(2), ca::MX::eye(2).is_eye()));
+//> (ones(2x2,2nz), true)
 \enddoctest
 \endlang
 //! [L_r4]
@@ -4035,6 +4650,27 @@ project(X)
 (v[k], 20)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let xx = ca::MX::sym_mat("X", 3, 3);
+println!("{:?}", (xx.at(4), xx.at(-1), xx.at(vec![0, 4]), xx.at(1..3).size()));
+//> (X[4], X[8], X[:8:4], (2, 1))
+let e = ca::catch(|| xx.at(9)).unwrap_err();
+println!("{}", e.message.contains("Out of bounds"));
+//> true
+let s = ca::MX::sym_sparsity("S", ca::Sparsity::lower(2));
+println!("{:?}", (s.at(2), s.at(2).nnz()));
+//> (00, 0)
+println!("{}", xx.at(ca::Sparsity::lower(3)));
+//> project(X)
+let k = ca::MX::sym("k");
+let v = ca::MX::sym_vec("v", 4);
+let r: ca::DM = ca::Function::new("f", vec![&v, &k], vec![v.at(&k)]).eval((vec![10.0, 20.0, 30.0, 40.0], 1.7));
+println!("{:?}", (v.at(&k), r));
+//> (v[k], 20)
+\enddoctest
+\endlang
 //! [L_2qa]
 
 //! [L_2qb]
@@ -4122,6 +4758,20 @@ X[(k;3:6:3)]
 > MX k = MX.sym("k");
 > X.get(k, ca.Slice(1))
 X[(k;3:6:3)]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let xx = ca::MX::sym_mat("X", 3, 3);
+println!("{:?}", (xx.at((0, 1)), xx.at((1, ..)).size(), xx.at((vec![0, 2], vec![0, 2])).size()));
+//> (X[3], (1, 3), (2, 2))
+let s = ca::MX::sym_sparsity("S", ca::Sparsity::lower(3));
+println!("{:?}", (s.at((.., 0)).sparsity(), s.at((0, 2)).nnz()));
+//> (3x1, 0)
+let k = ca::MX::sym("k");
+println!("{}", xx.at((&k, 1)));
+//> X[(k;3:6:3)]
 \enddoctest
 \endlang
 //! [L_2qb]
@@ -4248,6 +4898,26 @@ Y
 (Y[0, 1, 2, 4, 5, 8] = ones(6x1))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let mut y = ca::MX::sym_mat("Y", 3, 3);
+let (copy, twice) = (y.clone(), 2.0 * &y);
+y.set_at(vec![4], 5.0);
+println!("{:?}", (&y, y.n_dep(), y.dep_with(0), y.dep_with(1)));
+//> ((Y[4] = 5), 2, Y, 5)
+println!("{:?}", (copy, twice));
+//> (Y, (2.*Y))
+let mut z = ca::MX::new_with(3, 3);
+z.set_at(vec![0, 8], ca::MX::sym_vec("a", 2));
+println!("{}", z.sparsity());
+//> 3x3,2nz
+let mut y = ca::MX::sym_mat("Y", 3, 3);
+y.set_at(ca::Sparsity::lower(3), 1.0);
+println!("{y}");
+//> (Y[0, 1, 2, 4, 5, 8] = ones(6x1))
+\enddoctest
+\endlang
 //! [L_2qc]
 
 //! [L_2qd]
@@ -4347,6 +5017,21 @@ Uncaught Error: ...Dimension mismatch...
 CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let mut y = ca::MX::sym_mat("Y", 3, 3);
+y.set_at((.., 0), ca::MX::sym_mat("c", 1, 3));
+println!("{y}");
+//> (Y[:3] = c')
+y.set_at((0..2, 0..2), 0.0);
+println!("{}", y.sparsity());
+//> 3x3
+let e = ca::catch(|| y.clone().set_at((.., 0), ca::MX::sym_vec("d", 2))).unwrap_err();
+println!("{}", e.message.contains("Dimension mismatch"));
+//> true
+\enddoctest
+\endlang
 //! [L_2qd]
 
 //! [L_2qe]
@@ -4431,6 +5116,19 @@ S[k]
 (0, 1)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let s = ca::MX::sym_sparsity("S", ca::Sparsity::lower(3));
+println!("{:?}", (s.nz(1), s.nz(..).size(), s.nnz()));
+//> (S[1], (6, 1), 6)
+let k = ca::MX::sym("k");
+println!("{}", s.nz(&k));
+//> S[k]
+println!("{:?}", ca::MX::sym_mat("x", 2, 2).nz(Vec::<i64>::new()).size());
+//> (0, 1)
+\enddoctest
+\endlang
 //! [L_2qe]
 
 //! [L_2qf]
@@ -4511,6 +5209,19 @@ true
 > Y.set_nz(k, 8);
 > (Y, Y.is_op(ca.OP_SETNONZEROS_PARAM))
 (((Y[0] = 7)[k] = 8), true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let mut y = ca::MX::sym_mat("Y", 3, 3);
+y.set_nz_at(0, 7.0);
+println!("{y}");
+//> (Y[0] = 7)
+let k = ca::MX::sym("k");
+y.set_nz_at(&k, 8.0);
+println!("{:?}", (&y, y.is_op(ca::OP_SETNONZEROS_PARAM)));
+//> (((Y[0] = 7)[k] = 8), true)
 \enddoctest
 \endlang
 //! [L_2qf]
@@ -4612,6 +5323,25 @@ jshell> ca.mtimes(ca.reshape(r, 2, 3), ca.reshape(r, 3, 2))
  [28, 64]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_vec("A", 6);
+let b = ca::MX::sym_vec("B", 6);
+let c = ca::einstein(&a, &b, vec![2, 3], vec![3, 2], vec![2, 2], vec![-1, -3], vec![-3, -2], vec![-1, -2]);
+println!("{:?}", c.size());
+//> (4, 1)
+let f = ca::Function::new("f", vec![&a, &b], vec![&c]);
+let r: ca::DM = f.eval((vec![1, 2, 3, 4, 5, 6], vec![1, 2, 3, 4, 5, 6]));
+println!("{r}");
+//> [22, 28, 49, 64]
+let v = ca::DM::new(vec![1, 2, 3, 4, 5, 6]);
+println!("{}", ca::mtimes(ca::reshape(&v, 2, 3), ca::reshape(&v, 3, 2)));
+//>
+//> [[22, 49],
+//>  [28, 64]]
+\enddoctest
+\endlang
 //! [L_r5]
 
 //! [L_2qg]
@@ -4681,6 +5411,17 @@ jshell> ca.mtimes(B, ca.DM(List.of(0, 1, 2, 3, 4, 5)))
 ((2, 6), [1, 1])
 > ca.mtimes(B, ca.DM([0, 1, 2, 3, 4, 5]))
 [1.17708, 2.5]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let knots = vec![vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0]];
+let b = ca::MX::bspline_dual(vec![0.5, 1.5], knots, vec![3]);
+println!("{:?}", (b.size(), ca::sum2(&b)));
+//> ((2, 6), [1, 1])
+println!("{}", ca::mtimes(&b, ca::DM::new(vec![0, 1, 2, 3, 4, 5])));
+//> [1.17708, 2.5]
 \enddoctest
 \endlang
 //! [L_2qg]
@@ -4773,6 +5514,22 @@ Uncaught Error: ...Dimension mismatch...
 CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let g = ca::MX::sym_vec("g", 3);
+let v = ca::MX::sym_vec("v", 3);
+let xq = ca::MX::sym_vec("xq", 2);
+let e = ca::MX::interpn_linear(vec![&g], &v, vec![&xq]);
+let f = ca::Function::new("f", vec![&g, &v, &xq], vec![&e]);
+let r: ca::DM = f.eval((vec![0.0, 1.0, 2.0], vec![0.0, 10.0, 40.0], vec![0.5, 3.0]));
+println!("{r}");
+//> [5, 70]
+let err = ca::catch(|| ca::MX::interpn_linear(vec![&g], ca::MX::sym_vec("w", 4), vec![&xq])).unwrap_err();
+println!("{}", err.message.contains("Dimension mismatch"));
+//> true
+\enddoctest
+\endlang
 //! [L_r6]
 
 //! [L_2qh]
@@ -4830,6 +5587,16 @@ jshell> List.of(e, e.is_op(Operation.OP_PRINTME.swigValue()))
 > MX e = x.printme(y);
 > (e, e.is_op(ca.OP_PRINTME))
 (printme(x,y), true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+let e = x.printme(&y);
+println!("{:?}", (&e, e.is_op(ca::OP_PRINTME)));
+//> (printme(x,y), true)
 \enddoctest
 \endlang
 //! [L_2qh]
@@ -4925,6 +5692,21 @@ Uncaught Error: ...Argument must be vector...
 2
 > ca.find(MX.sym("A", 2, 2))
 CasADi.SwigException: ...Argument must be vector...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let v = ca::MX::sym_vec("v", 3);
+let f = ca::Function::new("f", vec![&v], vec![ca::find(&v)]);
+let (r1, r2): (ca::DM, ca::DM) = (f.eval([vec![0.0, 3.0, 1.0]]), f.eval([vec![0.0, 0.0, 0.0]]));
+println!("{:?}", (ca::find(&v).size(), r1, r2));
+//> ((1, 1), 1, 3)
+println!("{}", ca::evalf(ca::find(ca::MX::new(ca::DM::new_with(ca::Sparsity::unit(3, 2), vec![1.0])))));
+//> 2
+let e = ca::catch(|| ca::find(ca::MX::sym_mat("A", 2, 2))).unwrap_err();
+println!("{}", e.message.contains("Argument must be vector"));
+//> true
 \enddoctest
 \endlang
 //! [L_r7]
@@ -5050,6 +5832,25 @@ CasADi.SwigException: ...not symbolic...
 CasADi.SwigException: ...Inconsistent shapes...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+let s = &x + &y;
+let e = ca::sin(&s) + &s;
+println!("{}", ca::graph_substitute(&e, vec![&s], vec![ca::MX::new(3.0)]));
+//> 3.14112
+println!("{}", ca::graph_substitute(&e, vec![&x + &y], vec![ca::MX::new(3.0)]));
+//> @1=(x+y), (sin(@1)+@1)
+let err = ca::catch(|| ca::substitute(&e, &s, ca::MX::new(3.0))).unwrap_err();
+println!("{}", err.message.contains("not symbolic"));
+//> true
+let err = ca::catch(|| ca::graph_substitute(&e, vec![&s], vec![ca::MX::sym_vec("z", 2)])).unwrap_err();
+println!("{}", err.message.contains("Inconsistent shapes"));
+//> true
+\enddoctest
+\endlang
 //! [L_r9]
 
 //! [L_ra]
@@ -5108,6 +5909,15 @@ jshell> ca.graph_substitute(List.of(ca.sin(s), ca.times(2, s)), List.of(s), List
 > MX s = x + 1;
 > ca.graph_substitute(new[] { ca.sin(s), 2*s }, new[] { s }, new[] { ca.MX(3) })
 [0.14112, 6]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let s = &x + 1.0;
+println!("{:?}", ca::graph_substitute_list(vec![ca::sin(&s), 2.0 * &s], vec![&s], vec![ca::MX::new(3.0)]));
+//> [0.14112, 6]
 \enddoctest
 \endlang
 //! [L_ra]
@@ -5217,6 +6027,24 @@ expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
 expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let g = ca::Function::new("g", vec![&x], vec![ca::power(&x, 2.0) + 1.0]);
+let sx = ca::sin(&x);
+let gx: ca::MX = g.eval([&x]);
+let e = gx + &sx;
+let r = ca::matrix_expand(&e);
+println!("{:?}", (&r, r.is_output(), r.dep().which_function()));
+//> (expand_tmp_matrix_expand(x){0}, true, expand_tmp_matrix_expand:(i0)->(o0) SXFunction)
+let v: ca::DM = ca::Function::new("f", vec![&x], vec![&r]).eval([2.0]);
+println!("{v}");
+//> 5.9093
+println!("{}", ca::matrix_expand_with(&e, vec![&sx], None).dep().which_function());
+//> expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
+\enddoctest
+\endlang
 //! [L_rb]
 
 //! [L_2qj]
@@ -5295,6 +6123,20 @@ BSplineParametric(x, C)
 2.5
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let c = ca::MX::sym_vec("C", 6);
+let knots = vec![vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0]];
+let y = ca::bspline(&x, &c, knots, vec![3], 1);
+println!("{y}");
+//> BSplineParametric(x, C)
+let r: ca::DM = ca::Function::new("f", vec![&x, &c], vec![&y]).eval((1.5, vec![0, 1, 2, 3, 4, 5]));
+println!("{r}");
+//> 2.5
+\enddoctest
+\endlang
 //! [L_2qj]
 
 //! [L_2qk]
@@ -5361,6 +6203,19 @@ jshell> f.invoke(1.5, ca.DM(List.of(0, 1, 2, 3, 4, 5)), ca.DM(List.of(0, 0, 0, 0
 > var f = ca.Function("f", new[] { x, C, K }, new[] { y });
 > f.eval<DM>(1.5, ca.DM([0, 1, 2, 3, 4, 5]), ca.DM([0, 0, 0, 0, 1, 2, 3, 3, 3, 3]))
 2.5
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let c = ca::MX::sym_vec("C", 6);
+let k = ca::MX::sym_vec("K", 10);
+let y = ca::bspline(&x, &c, vec![&k], vec![3], 1);
+let f = ca::Function::new("f", vec![&x, &c, &k], vec![&y]);
+let r: ca::DM = f.eval((1.5, vec![0, 1, 2, 3, 4, 5], vec![0, 0, 0, 0, 1, 2, 3, 3, 3, 3]));
+println!("{r}");
+//> 2.5
 \enddoctest
 \endlang
 //! [L_2qk]
@@ -5440,6 +6295,17 @@ Uncaught Error: ...must be square...
 (inv(A), true, (4, 4))
 > ca.inv_node(MX.sym("B", 2, 3))
 CasADi.SwigException: ...must be square...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_mat("A", 2, 2);
+println!("{:?}", (ca::inv_node(&a), ca::inv_node(&a).is_op(ca::OP_INVERSE), ca::jacobian(ca::inv_node(&a), &a).size()));
+//> (inv(A), true, (4, 4))
+let e = ca::catch(|| ca::inv_node(ca::MX::sym_mat("B", 2, 3))).unwrap_err();
+println!("{}", e.message.contains("must be square"));
+//> true
 \enddoctest
 \endlang
 //! [L_re]
@@ -5529,6 +6395,20 @@ Uncaught Error: ...are free...
 CasADi.SwigException: ...are free...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::evalf(ca::mtimes(ca::MX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]), ca::MX::new(vec![1.0, 1.0]))));
+//> [3, 7]
+println!("{}", ca::evalf(ca::MX::new(ca::Sparsity::lower(2)) * 2.0));
+//>
+//> [[2, 00],
+//>  [2, 2]]
+let e = ca::catch(|| ca::evalf(ca::MX::sym("x") + 1.0)).unwrap_err();
+println!("{}", e.message.contains("are free"));
+//> true
+\enddoctest
+\endlang
 //! [L_rf]
 
 //! [L_25l]
@@ -5586,6 +6466,16 @@ jshell> ca.Function("f", List.of(x), List.of(e, ca.jacobian(e, x))).invoke(3.0)
 > MX e = x*ca.stop_diff(ca.power(x, 2), 1);
 > ca.Function("f", new[] { x }, new[] { e, ca.jacobian(e, x) }).eval<(DM, DM)>(3)
 (27, 9)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let e = &x * ca::stop_diff(ca::power(&x, 2.0), 1);
+let r: (ca::DM, ca::DM) = ca::Function::new("f", vec![&x], vec![e.clone(), ca::jacobian(&e, &x)]).eval([3.0]);
+println!("{:?}", r);
+//> (27, 9)
 \enddoctest
 \endlang
 //! [L_25l]
@@ -5659,6 +6549,19 @@ jshell> ca.Function("f", List.of(x), List.of(ca.jacobian(x.times(y), x))).invoke
 9
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::no_grad(ca::power(&x, 2.0));
+let r: ca::DM = ca::Function::new("f", vec![&x], vec![&y]).eval([3.0]);
+println!("{:?}", (r, ca::jacobian(&y, &x).nnz()));
+//> (9, 0)
+let r: ca::DM = ca::Function::new("f", vec![&x], vec![ca::jacobian(&x * &y, &x)]).eval([3.0]);
+println!("{r}");
+//> 9
+\enddoctest
+\endlang
 //! [L_25m]
 
 //! [L_25n]
@@ -5716,6 +6619,16 @@ jshell> List.of(ca.Function("f", List.of(x), List.of(ca.jacobian(y, x))).invoke(
 > MX y = ca.no_hess(ca.power(x, 3));
 > (ca.Function("f", new[] { x }, new[] { ca.jacobian(y, x) }).eval<DM>(2), ca.hessian(y, x).Item1.nnz())
 (12, 0)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::no_hess(ca::power(&x, 3.0));
+let r: ca::DM = ca::Function::new("f", vec![&x], vec![ca::jacobian(&y, &x)]).eval([2.0]);
+println!("{:?}", (r, ca::hessian(&y, &x).0.nnz()));
+//> (12, 0)
 \enddoctest
 \endlang
 //! [L_25n]
@@ -5781,6 +6694,17 @@ jshell> List.of(ca.jacobian(e, x).nnz(), ca.Function("f", List.of(x, y), List.of
 (0, 2)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+let e = ca::stop_diff_with(&x * &y, &x, 1);
+let r: ca::DM = ca::Function::new("f", vec![&x, &y], vec![ca::jacobian(&e, &y)]).eval((2.0, 3.0));
+println!("{:?}", (ca::jacobian(&e, &x).nnz(), r));
+//> (0, 2)
+\enddoctest
+\endlang
 //! [L_25o]
 
 //! [L_2qm]
@@ -5838,6 +6762,15 @@ jshell> List.of(ca.difference(List.of(x, y, x), List.of(y)), ca.difference(List.
 > MX x = MX.sym("x"), y = MX.sym("y");
 > (ca.difference(new[] { x, y, x }, new[] { y }), ca.difference(new[] { x + 1 }, new[] { x + 1 }))
 ([x, x], [(1+x)])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+println!("{:?}", (ca::difference(vec![&x, &y, &x], vec![&y]), ca::difference(vec![&x + 1.0], vec![&x + 1.0])));
+//> ([x, x], [(1+x)])
 \enddoctest
 \endlang
 //! [L_2qm]
@@ -5937,6 +6870,22 @@ assertion(x, (0<x))
 CasADi.SwigException: ...Assertion error: x must be positive...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let e = x.attachAssert_with(ca::gt(&x, 0.0), "x must be positive");
+println!("{e}");
+//> assertion(x, (0<x))
+let f = ca::Function::new("f", vec![&x], vec![&e]);
+let r: ca::DM = f.eval([1.0]);
+println!("{r}");
+//> 1
+let err = f.call(vec![ca::DM::new(-1.0)]).unwrap_err();
+println!("{}", err.message.contains("Assertion error: x must be positive"));
+//> true
+\enddoctest
+\endlang
 //! [L_rg]
 
 //! [L_rh]
@@ -5994,6 +6943,15 @@ jshell> List.of(e, e.is_op(Operation.OP_MONITOR.swigValue()))
 (monitor(x, value of x), true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let e = x.monitor("value of x");
+println!("{:?}", (&e, e.is_op(ca::OP_MONITOR)));
+//> (monitor(x, value of x), true)
+\enddoctest
+\endlang
 //! [L_rh]
 
 //! [L_2qn]
@@ -6049,6 +7007,14 @@ A
 > MX A = MX.sym("A", 2, 3);
 > (A.T, A.T.size(), A.T.T)
 (A', (3, 2), A)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym_mat("A", 2, 3);
+println!("{:?}", (a.T(), a.T().size(), a.T().T()));
+//> (A', (3, 2), A)
 \enddoctest
 \endlang
 //! [L_2qn]
@@ -6122,6 +7088,17 @@ Uncaught Error: ...'mapping' not defined...
 (3, [3, 4, 5])
 > X.mapping()
 CasADi.SwigException: ...'mapping' not defined...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let xx = ca::MX::sym_mat("X", 3, 3);
+println!("{:?}", (xx.at((0, 1)).mapping(), xx.at((.., 1)).mapping()));
+//> (3, [3, 4, 5])
+let e = ca::catch(|| xx.mapping()).unwrap_err();
+println!("{}", e.message.contains("'mapping' not defined"));
+//> true
 \enddoctest
 \endlang
 //! [L_ri]
@@ -6213,6 +7190,21 @@ jshell> MX.get_max_depth()
 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+println!("{:?}", (ca::MX::get_max_depth(), (&x + &y) - (&x + &y)));
+//> (1, 0)
+ca::MX::set_max_depth_with(0);
+println!("{}", (&x + &y) - (&x + &y));
+//> ((x+y)-(x+y))
+ca::MX::set_max_depth();
+println!("{}", ca::MX::get_max_depth());
+//> 1
+\enddoctest
+\endlang
 //! [L_rj]
 
 //! [L_rl]
@@ -6270,6 +7262,15 @@ jshell> List.of(MX.get_input(f), ca.is_equal(MX.get_input(f).get(0), x))
 > var f = ca.Function("f", new[] { x }, new[] { 2*x });
 > (MX.get_input(f), ca.is_equal(MX.get_input(f)[0], x))
 ([x], true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let f = ca::Function::new("f", vec![&x], vec![2.0 * &x]);
+println!("{:?}", (ca::MX::get_input(&f), ca::is_equal(&ca::MX::get_input(&f)[0], &x)));
+//> ([x], true)
 \enddoctest
 \endlang
 //! [L_rl]
@@ -6357,6 +7358,19 @@ Uncaught Error: ...variables [y] are free...
 CasADi.SwigException: ...variables [y] are free...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+let f = ca::Function::new_with("f", vec![&x], vec![&x + &y], dict! {"allow_free" => true});
+println!("{:?}", (ca::MX::get_free(&f), ca::MX::get_free(ca::Function::new("g", vec![&x], vec![&x]))));
+//> ([y], [])
+let e = ca::catch(|| ca::Function::new("f", vec![&x], vec![&x + &y])).unwrap_err();
+println!("{}", e.message.contains("variables [y] are free"));
+//> true
+\enddoctest
+\endlang
 //! [L_rm]
 
 //! [L_rn]
@@ -6426,6 +7440,17 @@ jshell> MX.sym("v", 3).get(1).eval_mx(List.of(ca.MX(new double[] {4, 5, 6})))
 ([6], [(y+x)])
 > MX.sym("v", 3)[1].eval_mx(new[] { ca.MX(new double[] { 4, 5, 6 }) })
 [[4, 5, 6][1]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let y = ca::MX::sym("y");
+println!("{:?}", ((&x * &y).eval_mx(vec![ca::MX::new(2.0), ca::MX::new(3.0)]), (&x + &y).eval_mx(vec![&y, &x])));
+//> ([6], [(y+x)])
+println!("{:?}", ca::MX::sym_vec("v", 3).at(1).eval_mx(vec![ca::MX::new(vec![4.0, 5.0, 6.0])]));
+//> [[4, 5, 6][1]]
 \enddoctest
 \endlang
 //! [L_rn]
@@ -6514,6 +7539,23 @@ jshell> f.invoke(ca.DM(new double[][] {{0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10, 11
 > r2
 [[10, 12],
  [18, 20]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let m = ca::MX::sym_mat("M", 4, 4);
+let xx = ca::MX::sym_mat("X", 2, 2);
+let f = ca::Function::new("f", vec![&m, &xx], vec![ca::kron_contract(&m, &xx, true), ca::kron_contract(&m, &xx, false)]);
+let mm = ca::DM::new(vec![vec![0, 1, 2, 3], vec![4, 5, 6, 7], vec![8, 9, 10, 11], vec![12, 13, 14, 15]]);
+let (a, b): (ca::DM, ca::DM) = f.eval((mm, ca::DM::eye(2)));
+println!("{a}\n{b}");
+//>
+//> [[5, 9],
+//>  [21, 25]]
+//>
+//> [[10, 12],
+//>  [18, 20]]
 \enddoctest
 \endlang
 //! [L_2ho]

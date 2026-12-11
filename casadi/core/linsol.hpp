@@ -258,6 +258,19 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        let a = ca::DM::new(vec![vec![-2.0, 0.0], vec![0.0, 1.0]]);
+        let l = ca::Linsol::new("L", "ldl", a.sparsity());
+        l.nfact(&a);
+        println!("{}", l.neig(&a));
+        //> 1
+        let e = ca::catch(|| ca::Linsol::new("L", "qr", a.sparsity()).neig(&a)).unwrap_err();
+        println!("{}", e.message.contains("'neig' not defined"));
+        //> true
+        \enddoctest
+        \endlang
+
         \identifier{1kk} */
     casadi_int neig(const DM& A) const;
 
@@ -341,6 +354,18 @@ namespace casadi {
         5
         > ca.Linsol("L", "ldl", A.sparsity()).det(A)
         CasADi.SwigException: ...'det' not defined...
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        let a = ca::DM::new(vec![vec![3.0, 1.0], vec![1.0, 2.0]]);
+        let d: f64 = ca::Linsol::new("L", "qr", a.sparsity()).det(&a);
+        println!("{d:?}");
+        //> 5.0
+        let e = ca::catch(|| ca::Linsol::new("L", "ldl", a.sparsity()).det(&a)).unwrap_err();
+        println!("{}", e.message.contains("'det' not defined"));
+        //> true
         \enddoctest
         \endlang
 

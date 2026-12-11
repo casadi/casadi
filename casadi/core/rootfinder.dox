@@ -43,6 +43,13 @@ jshell> ca.rootfinder_in()
 ["x0", "p"]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::rootfinder_in());
+//> ["x0", "p"]
+\enddoctest
+\endlang
 //! [L_1ty]
 
 //! [L_1tz]
@@ -86,6 +93,13 @@ jshell> ca.rootfinder_out()
 \doctest
 > ca.rootfinder_out()
 ["x"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::rootfinder_out());
+//> ["x"]
 \enddoctest
 \endlang
 //! [L_1tz]
@@ -138,6 +152,13 @@ jshell> ca.rootfinder_in(2)
 ("x0", "p", "")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::rootfinder_in_at(0), ca::rootfinder_in_at(1), ca::rootfinder_in_at(2)));
+//> ("x0", "p", "")
+\enddoctest
+\endlang
 //! [L_1u0]
 
 //! [L_1u1]
@@ -185,6 +206,13 @@ jshell> ca.rootfinder_out(1)
 ("x", "")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::rootfinder_out_at(0), ca::rootfinder_out_at(1)));
+//> ("x", "")
+\enddoctest
+\endlang
 //! [L_1u1]
 
 //! [L_1u2]
@@ -229,6 +257,13 @@ jshell> ca.rootfinder_n_in()
 2
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::rootfinder_n_in());
+//> 2
+\enddoctest
+\endlang
 //! [L_1u2]
 
 //! [L_1u3]
@@ -271,6 +306,13 @@ jshell> ca.rootfinder_n_out()
 \doctest
 > ca.rootfinder_n_out()
 1
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::rootfinder_n_out());
+//> 1
 \enddoctest
 \endlang
 //! [L_1u3]
@@ -325,6 +367,15 @@ false
 > var opts = ca.rootfinder_options("newton");
 > (opts.Contains("max_iter"), opts.Contains("abstol"), opts.Contains("linear_solver"))
 (true, true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opts = ca::rootfinder_options("newton");
+let has = |s: &str| opts.iter().any(|o| o == s);
+println!("{:?}", (has("max_iter"), has("abstol"), has("linear_solver")));
+//> (true, true, false)
 \enddoctest
 \endlang
 //! [L_1u4]
@@ -383,6 +434,15 @@ jshell> ca.rootfinder_option_type("newton", "abstol")
 "OT_DOUBLE"
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::rootfinder_option_type("newton", "max_iter"));
+//> "OT_INT"
+println!("{:?}", ca::rootfinder_option_type("newton", "abstol"));
+//> "OT_DOUBLE"
+\enddoctest
+\endlang
 //! [L_1u5]
 
 //! [L_1u6]
@@ -425,6 +485,13 @@ jshell> ca.rootfinder_option_info("newton", "abstol")
 \doctest
 > ca.rootfinder_option_info("newton", "abstol")
 "Stopping criterion tolerance on max(|F|)"
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::rootfinder_option_info("newton", "abstol"));
+//> "Stopping criterion tolerance on max(|F|)"
 \enddoctest
 \endlang
 //! [L_1u6]
@@ -472,6 +539,13 @@ false
 \doctest
 > (ca.has_rootfinder("newton"), ca.has_rootfinder("no_such_plugin"))
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::has_rootfinder("newton"), ca::has_rootfinder("no_such_plugin")));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2ng]
@@ -530,6 +604,14 @@ Promise { <pending> }
 CasADi.SwigException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::load_rootfinder("no_such_plugin")).unwrap_err();
+println!("{}", e.message.contains("no_such_plugin"));
+//> true
+\enddoctest
+\endlang
 //! [L_2nh]
 
 //! [L_2ni]
@@ -572,6 +654,13 @@ true
 \doctest
 > ca.doc_rootfinder("newton").Contains("newton iterations")
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::doc_rootfinder("newton").contains("newton iterations"));
+//> true
 \enddoctest
 \endlang
 //! [L_2ni]

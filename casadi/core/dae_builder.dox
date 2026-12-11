@@ -123,6 +123,28 @@ f:(x[3],u,p)->(ode[3]) MXFunction
 [0, -8.81, -1]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("rocket");
+let a = dae.add_var("a", "parameter", "tunable");
+let u = dae.add_causality("u", "input");
+let h = dae.add_with("h", dict!{"start" => 0});
+let v = dae.add_with("v", dict!{"start" => 0, "unit" => "m/s"});
+let m = dae.add_with("m", dict!{"start" => 1});
+dae.eq(dae.der_with(&h), &v);
+dae.eq(dae.der_with(&v), (&u - &a * ca::power(&v, 2.0)) / &m - 9.81);
+dae.eq(dae.der_with(&m), -ca::power(&u, 2.0));
+println!("{:?}", (dae.x(), dae.u(), dae.p()));
+//> (["h", "v", "m"], ["u"], ["a"])
+let f = dae.create_io("f", vec!["x", "u", "p"], vec!["ode"]);
+println!("{f}");
+//> f:(x[3],u,p)->(ode[3]) MXFunction
+let r: ca::DM = f.eval((vec![0.0, 0.0, 1.0], 1.0, 0.5));
+println!("{r}");
+//> [0, -8.81, -1]
+\enddoctest
+\endlang
 //! [L_5c]
 
 //! [L_5d]
@@ -183,6 +205,16 @@ rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunctio
 "rocket"
 > dae.create()
 rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("rocket");
+println!("{}", dae.name());
+//> rocket
+println!("{}", dae.create_default());
+//> rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
 \enddoctest
 \endlang
 //! [L_5d]
@@ -292,6 +324,23 @@ Uncaught Error: ...No explicit time variable...
 CasADi.SwigException: ...No explicit time variable...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let t = dae.add_causality("t", "independent");
+let x = dae.add("x");
+println!("{:?}", (dae.time(), dae.has_t(), dae.t_new()));
+//> (t, true, ["t"])
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+println!("{:?}", (dae.all(), dae.has_t(), dae.t_new()));
+//> (["time", "x"], false, [])
+let e = ca::catch(|| dae.time()).unwrap_err();
+println!("{}", e.message.contains("No explicit time variable"));
+//> true
+\enddoctest
+\endlang
 //! [L_2by]
 
 //! [L_5f]
@@ -371,6 +420,19 @@ jshell> List.of(dae.x(), dae.z(), dae.nx())
 > dae.eq(dae.der(x), -y);
 > (dae.x(), dae.z(), dae.nx())
 (["x"], ["y"], 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+println!("{:?}", (dae.x(), dae.z()));
+//> ([], ["x", "y"])
+dae.eq(dae.der_with(&x), -&y);
+println!("{:?}", (dae.x(), dae.z(), dae.nx()));
+//> (["x"], ["y"], 1)
 \enddoctest
 \endlang
 //! [L_5f]
@@ -493,6 +555,25 @@ jshell> List.of(dae.y(), dae.ny())
 (["x"], 1)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_causality("x", "output");
+let y = dae.add_causality("y", "output");
+let w = dae.add("w");
+dae.eq(dae.der_with(&x), -&w);
+dae.eq(&w, ca::power(&x, 2.0));
+dae.eq(&y, 2.0 * &x);
+println!("{:?}", (dae.y(), dae.x(), dae.w()));
+//> (["x", "y"], ["x"], ["der(x)", "w", "y"])
+println!("{:?}", dae.outputs("y"));
+//> [x, y]
+dae.set_causality("y", "local");
+println!("{:?}", (dae.y(), dae.ny()));
+//> (["x"], 1)
+\enddoctest
+\endlang
 //! [L_2fu]
 
 //! [L_2fw]
@@ -583,6 +664,21 @@ jshell> List.of(dae.x(), dae.q(), dae.outputs("quad"))
 > dae.set_category("q", "q");
 > (dae.x(), dae.q(), dae.outputs("quad"))
 (["x"], ["q"], [sq(x)])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let q = dae.add("q");
+dae.eq(dae.der_with(&x), -&x);
+dae.eq(dae.der_with(&q), ca::power(&x, 2.0));
+println!("{:?}", (dae.x(), dae.q()));
+//> (["x", "q"], [])
+dae.set_category("q", "q");
+println!("{:?}", (dae.x(), dae.q(), dae.outputs("quad")));
+//> (["x"], ["q"], [sq(x)])
 \enddoctest
 \endlang
 //! [L_2fw]
@@ -681,6 +777,22 @@ Uncaught Error: ...No input category...
 CasADi.SwigException: ...No input category...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let z = dae.add("z");
+let u = dae.add_causality("u", "input");
+dae.eq(dae.der_with(&x), -&x + &z * &u);
+dae.eq(0.0, &x - 2.0 * &z);
+println!("{:?}", (dae.outputs("ode"), dae.outputs("alg"), dae.outputs("y")));
+//> ([((z*u)-x)], [(-(x-(2.*z)))], [])
+let e = ca::catch(|| dae.outputs("x")).unwrap_err();
+println!("{}", e.message.contains("No input category"));
+//> true
+\enddoctest
+\endlang
 //! [L_2fy]
 
 //! [L_5o]
@@ -746,6 +858,17 @@ jshell> List.of(dae.p(), dae.c(), dae.u())
 > MX u = dae.add("u", "input");
 > (dae.p(), dae.c(), dae.u())
 (["p"], ["c"], ["u"])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let p = dae.add_var("p", "parameter", "tunable");
+let c = dae.add_var("c", "parameter", "fixed");
+let u = dae.add_causality("u", "input");
+println!("{:?}", (dae.p(), dae.c(), dae.u()));
+//> (["p"], ["c"], ["u"])
 \enddoctest
 \endlang
 //! [L_5o]
@@ -836,6 +959,20 @@ jshell> dae.wdef()
 [sin(x), (-w)]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let w = dae.add("w");
+dae.eq(&w, ca::sin(&x));
+dae.eq(dae.der_with(&x), -&w);
+println!("{:?}", dae.w());
+//> ["w", "der(x)"]
+println!("{:?}", dae.wdef());
+//> [sin(x), (-w)]
+\enddoctest
+\endlang
 //! [L_5t]
 
 //! [L_2b1]
@@ -906,6 +1043,18 @@ jshell> List.of(dae.init_lhs(), dae.init_rhs())
 ([x], [(2.*p)])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let p = dae.add_var("p", "parameter", "tunable");
+dae.eq(dae.der_with(&x), -&x);
+dae.set_init("x", 2.0 * &p);
+println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
+//> ([x], [(2.*p)])
+\enddoctest
+\endlang
 //! [L_2b1]
 
 //! [L_65]
@@ -968,6 +1117,16 @@ m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction
 > dae.eq(dae.der(pos), -pos);
 > (dae.nx(), dae.create())
 (1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let pos = dae.add_with("pos", dict!{"dimension" => vec![3]});
+dae.eq(dae.der_with(&pos), -&pos);
+println!("{:?}", (dae.nx(), dae.create_default()));
+//> (1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction)
 \enddoctest
 \endlang
 //! [L_65]
@@ -1135,6 +1294,30 @@ Uncaught Error: ...requires 'fixed' or 'tunable'...
 CasADi.SwigException: ...already exists...
 > dae.add("q", "parameter", "continuous")
 CasADi.SwigException: ...requires 'fixed' or 'tunable'...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+println!("{:?}", (&x, x.size(), dae.category("x"), dae.causality("x"), dae.variability("x")));
+//> (x, (1, 1), "z", "local", "continuous")
+let p = dae.add_var("p", "parameter", "tunable");
+println!("{:?}", (dae.category("p"), dae.variability("p")));
+//> ("p", "tunable")
+let b = dae.add_causality_with("b", "input", dict!{"type" => "Boolean", "start" => false});
+println!("{:?}", (dae.category("b"), dae.variability("b"), dae.type_with("b", None)));
+//> ("u", "discrete", "Boolean")
+let r = dae.add_with("r", dict!{"dimension" => vec![3], "start" => vec![1, 2, 3], "min" => 0, "unit" => "m"});
+println!("{:?}", (r.size(), dae.start("r"), dae.min("r"), dae.unit("r")));
+//> ((3, 1), [1.0, 2.0, 3.0], 0.0, "m")
+let e = ca::catch(|| dae.add("x")).unwrap_err();
+println!("{}", e.message.contains("already exists"));
+//> true
+let e = ca::catch(|| dae.add_var("q", "parameter", "continuous")).unwrap_err();
+println!("{}", e.message.contains("requires 'fixed' or 'tunable'"));
+//> true
 \enddoctest
 \endlang
 //! [L_2kp]
@@ -1336,6 +1519,36 @@ CasADi.SwigException: ...Cannot handle left-hand-side...
 CasADi.SwigException: ...Mismatched dimensions...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+let z = dae.add("z");
+let w = dae.add("w");
+println!("{:?}", (dae.x(), dae.z(), dae.w()));
+//> ([], ["x", "y", "z", "w"], [])
+dae.eq(dae.der_with(&x), -&x + &z);
+println!("{:?}", (dae.x(), dae.z(), dae.w()));
+//> (["x"], ["y", "z", "w"], ["der(x)"])
+dae.eq(0.0, &x - 2.0 * &z);
+println!("{:?}", (dae.z(), dae.outputs("alg")));
+//> (["y", "z", "w"], [(-(x-(2.*z)))])
+dae.eq(&w, &x * &z);
+println!("{:?}", (dae.w(), dae.wdef()));
+//> (["der(x)", "w"], [(z-x), (x*z)])
+dae.eq(ca::vcat(vec![&dae.der_with(&y), &w]), ca::vcat(vec![&w, &ca::MX::new(1.0)]));
+println!("{:?}", (dae.x(), dae.outputs("ode"), dae.outputs("alg")));
+//> (["x", "y"], [(z-x), w], [(-(x-(2.*z))), (-(w-1))])
+let e = ca::catch(|| dae.eq(&x, 1.0)).unwrap_err();
+println!("{}", e.message.contains("Cannot handle left-hand-side"));
+//> true
+let e = ca::catch(|| dae.eq(ca::vcat(vec![dae.der_with(&x), dae.der_with(&y)]), ca::vcat(vec![1.0, 2.0, 3.0]))).unwrap_err();
+println!("{}", e.message.contains("Mismatched dimensions"));
+//> true
+\enddoctest
+\endlang
 //! [L_2kt]
 
 //! [L_2ku]
@@ -1462,6 +1675,28 @@ ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunc
 [[-0.1, 2.4], 0x1]
 > dae.when(h <= 0, new string[0]);
 CasADi.SwigException: ...Only strict inequality...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("ball");
+let h = dae.add_with("h", dict!{"start" => 5});
+let v = dae.add_with("v", dict!{"start" => 0});
+dae.eq(dae.der_with(&h), &v);
+dae.eq(dae.der_with(&v), -9.81);
+dae.when(ca::lt(&h, 0.0), vec![dae.reinit("v", -0.8 * &v)]);
+println!("{:?}", (dae.nzero(), dae.outputs("zero")));
+//> (1, [h])
+let t = dae.transition();
+println!("{t}");
+//> ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+let r: (ca::DM, ca::DM) = t.eval((0.0, 0.0, vec![-0.1, -3.0], ca::DM::default(), ca::DM::default(), ca::DM::default()));
+println!("{:?}", r);
+//> ([-0.1, 2.4], 0x1)
+let e = ca::catch(|| dae.when(ca::le(&h, 0.0), Vec::<String>::new())).unwrap_err();
+println!("{}", e.message.contains("Only strict inequality"));
+//> true
 \enddoctest
 \endlang
 //! [L_2ku]
@@ -1615,6 +1850,31 @@ When equations:
     b := 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"start" => 0});
+let b = dae.add_with("b", dict!{"type" => "Boolean", "start" => false});
+dae.eq(dae.der_with(&x), 1.0);
+println!("{}", dae.assign("b", true));
+//> __assign__b__
+dae.when(ca::gt(&x, 1.0), vec![dae.assign("b", true)]);
+dae.disp_with(true);
+//> nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
+//> Model variables:
+//>   x = [x, b]
+//>   w = [der(x)]
+//> List of dependent variables (w):
+//>   der(x) := 1
+//> Time derivatives of differential states (x):
+//>   x: der(x)
+//>   b: 0
+//> When equations:
+//>   when (1-x) < 0 :
+//>     b := 1
+\enddoctest
+\endlang
 //! [L_2kv]
 
 //! [L_2kw]
@@ -1708,6 +1968,22 @@ jshell> dae.nzero()
 > dae.when(h < 0, new[] { r });
 > dae.nzero()
 1
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("ball");
+let h = dae.add_with("h", dict!{"start" => 5});
+let v = dae.add_with("v", dict!{"start" => 0});
+dae.eq(dae.der_with(&h), &v);
+dae.eq(dae.der_with(&v), -9.81);
+let r = dae.reinit("v", -0.8 * &v);
+println!("{:?}", (&r, dae.category(&r)));
+//> ("__reinit__v__0", "calculated")
+dae.when(ca::lt(&h, 0.0), vec![&r]);
+println!("{}", dae.nzero());
+//> 1
 \enddoctest
 \endlang
 //! [L_2kw]
@@ -1813,6 +2089,23 @@ jshell> List.of(dae.init_lhs(), dae.init_rhs())
 ([], [])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let p = dae.add_var("p", "parameter", "tunable");
+dae.eq(dae.der_with(&x), -&x);
+println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
+//> ([], [])
+dae.set_init("x", 2.0 * &p);
+println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
+//> ([x], [(2.*p)])
+dae.set_init("x", ca::MX::default());
+println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
+//> ([], [])
+\enddoctest
+\endlang
 //! [L_2kx]
 
 //! [L_2ky]
@@ -1855,6 +2148,13 @@ jshell> dae.sanity_check();
 \doctest
 > var dae = ca.DaeBuilder("m");
 > dae.sanity_check();
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+dae.sanity_check();
 \enddoctest
 \endlang
 //! [L_2ky]
@@ -1969,6 +2269,24 @@ Uncaught Error: ...1 elements provided for 2 components...
 (["y", "x"], [x, (-y)])
 > dae.reorder("x", new[] { "y" });
 CasADi.SwigException: ...1 elements provided for 2 components...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+dae.eq(dae.der_with(&x), -&y);
+dae.eq(dae.der_with(&y), &x);
+println!("{:?}", (dae.x(), dae.outputs("ode")));
+//> (["x", "y"], [(-y), x])
+dae.reorder("x", vec!["y", "x"]);
+println!("{:?}", (dae.x(), dae.outputs("ode")));
+//> (["y", "x"], [x, (-y)])
+let e = ca::catch(|| dae.reorder("x", vec!["y"])).unwrap_err();
+println!("{}", e.message.contains("1 elements provided for 2 components"));
+//> true
 \enddoctest
 \endlang
 //! [L_2kz]
@@ -2107,6 +2425,28 @@ Uncaught Error: ...Duplicate names...
 CasADi.SwigException: ...Duplicate names...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let u1 = dae.add_causality("u1", "input");
+let p1 = dae.add_var("p1", "parameter", "tunable");
+dae.eq(dae.der_with(&x), -&x + &u1 * &p1);
+dae.set_all("u", vec!["p1", "u1"]);
+println!("{:?}", (dae.u(), dae.p(), dae.c()));
+//> (["p1", "u1"], [], [])
+dae.set_all("p", vec!["u1"]);
+println!("{:?}", (dae.u(), dae.p(), dae.c()));
+//> (["p1"], ["u1"], [])
+dae.set_all("y", vec!["x"]);
+println!("{:?}", (dae.y(), dae.causality("x")));
+//> (["x"], "output")
+let e = ca::catch(|| dae.set_all("x", vec!["x", "x"])).unwrap_err();
+println!("{}", e.message.contains("Duplicate names"));
+//> true
+\enddoctest
+\endlang
 //! [L_2l0]
 
 //! [L_2l1]
@@ -2214,6 +2554,24 @@ Uncaught Error: ...Elimination not supported...
 CasADi.SwigException: ...Elimination not supported...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let w1 = dae.add("w1");
+let w2 = dae.add("w2");
+dae.eq(&w2, ca::power(&w1, 2.0));
+dae.eq(&w1, 2.0 * &x);
+dae.eq(dae.der_with(&x), -&w2);
+dae.eliminate("w");
+println!("{:?}", (dae.w(), dae.outputs("ode"), dae.category("w1")));
+//> ([], [(-sq((2.*x)))], "calculated")
+let e = ca::catch(|| dae.eliminate("x")).unwrap_err();
+println!("{}", e.message.contains("Elimination not supported"));
+//> true
+\enddoctest
+\endlang
 //! [L_2l1]
 
 //! [L_2l2]
@@ -2319,6 +2677,23 @@ jshell> List.of(dae.w(), dae.wdef())
 > dae.sort("w");
 > (dae.w(), dae.wdef())
 (["w1", "w2", "der(x)"], [(2.*x), sq(w1), (-w2)])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let w1 = dae.add("w1");
+let w2 = dae.add("w2");
+dae.eq(&w2, ca::power(&w1, 2.0));
+dae.eq(&w1, 2.0 * &x);
+dae.eq(dae.der_with(&x), -&w2);
+println!("{:?}", (dae.w(), dae.wdef()));
+//> (["w2", "w1", "der(x)"], [sq(w1), (2.*x), (-w2)])
+dae.sort("w");
+println!("{:?}", (dae.w(), dae.wdef()));
+//> (["w1", "w2", "der(x)"], [(2.*x), sq(w1), (-w2)])
 \enddoctest
 \endlang
 //! [L_2l2]
@@ -2464,6 +2839,29 @@ f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
 f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym("a");
+let ff = ca::Function::new("F", vec![&a], vec![ca::sin(&a) + ca::power(&a, 2.0)]);
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+let fy: ca::MX = ff.eval([&y]);
+dae.eq(0.0, &x - fy);
+let (fx, fy): (ca::MX, ca::MX) = (ff.eval([&x]), ff.eval([&y]));
+dae.eq(0.0, &y - ca::power(&fx, 2.0) - &fy);
+dae.lift();
+println!("{:?}", dae.w());
+//> ["w_0", "w_1", "w_2", "w_3", "w_4"]
+println!("{:?}", dae.wdef());
+//> [x, y, F(w_1){0}, F(w_0){0}, F(w_1){0}]
+println!("{:?}", dae.outputs("alg"));
+//> [(-(w_0-w_2)), (-((w_1-sq(w_3))-w_4))]
+println!("{}", dae.create_io("f", vec!["z", "w"], vec!["alg", "wdef"]));
+//> f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
+\enddoctest
+\endlang
 //! [L_2l3]
 
 //! [L_2l6]
@@ -2570,6 +2968,24 @@ wfun:(x)->(w) MXFunction
 CasADi.SwigException: ...Cannot find dependent...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let w = dae.add("w");
+dae.eq(&w, ca::sin(&x));
+dae.eq(dae.der_with(&x), -&w);
+let f = dae.add_fun_3("wfun", vec!["x"], vec!["w"]);
+println!("{f}");
+//> wfun:(x)->(w) MXFunction
+println!("{:?}", (dae.has_fun("wfun"), dae.has_fun("nope")));
+//> (true, false)
+let e = ca::catch(|| dae.add_fun_3("bad", vec!["x"], vec!["x"])).unwrap_err();
+println!("{}", e.message.contains("Cannot find dependent"));
+//> true
+\enddoctest
+\endlang
 //! [L_2l6]
 
 //! [L_2l7]
@@ -2642,6 +3058,18 @@ F:(i0)->(o0) MXFunction
 F:(i0)->(o0) MXFunction
 > dae.fun().Select(g => g.name()).ToList()
 ["F"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym("a");
+let ff = ca::Function::new("F", vec![&a], vec![ca::power(&a, 2.0)]);
+let dae = ca::DaeBuilder::new("m");
+println!("{}", dae.add_fun(&ff));
+//> F:(i0)->(o0) MXFunction
+println!("{:?}", dae.fun().iter().map(|g| g.name()).collect::<Vec<_>>());
+//> ["F"]
 \enddoctest
 \endlang
 //! [L_2l7]
@@ -2722,6 +3150,19 @@ Uncaught Error: ...No such function...
 F:(i0)->(o0) MXFunction
 > dae.fun("nope")
 CasADi.SwigException: ...No such function...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym("a");
+let dae = ca::DaeBuilder::new("m");
+let f = dae.add_fun(ca::Function::new("F", vec![&a], vec![ca::power(&a, 2.0)]));
+println!("{}", dae.fun_with("F"));
+//> F:(i0)->(o0) MXFunction
+let e = ca::catch(|| dae.fun_with("nope")).unwrap_err();
+println!("{}", e.message.contains("No such function"));
+//> true
 \enddoctest
 \endlang
 //! [L_2la]
@@ -2815,6 +3256,22 @@ jshell> dae.fun().stream().map(g -> g.name()).toList()
 ["F"]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::MX::sym("a");
+let ff = ca::Function::new("F", vec![&a], vec![ca::power(&a, 2.0)]);
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let fx: ca::MX = ff.eval([&x]);
+dae.eq(dae.der_with(&x), &fx);
+println!("{:?}", dae.fun().iter().map(|g| g.name()).collect::<Vec<_>>());
+//> []
+dae.gather_fun();
+println!("{:?}", dae.fun().iter().map(|g| g.name()).collect::<Vec<_>>());
+//> ["F"]
+\enddoctest
+\endlang
 //! [L_2lb]
 
 //! [L_2c0]
@@ -2901,6 +3358,21 @@ mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
 mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
 > f.call([0, 1, new double[0], new double[0], 3])
 [2, 0x1, 0x1, 0x1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let u = dae.add_causality("u", "input");
+dae.eq(dae.der_with(&x), -&x + &u);
+let f = dae.create("mydae");
+println!("{f}");
+//> mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
+let r: (ca::DM, ca::DM, ca::DM, ca::DM) = f.eval((0.0, 1.0, ca::DM::default(), ca::DM::default(), 3.0));
+println!("{:?}", r);
+//> (2, 0x1, 0x1, 0x1)
 \enddoctest
 \endlang
 //! [L_2c0]
@@ -3024,6 +3496,28 @@ f:(x,p)->(w[3]) MXFunction
 CasADi.SwigException: ...cannot be both input and output...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let w1 = dae.add("w1");
+let w2 = dae.add("w2");
+let p = dae.add_var("p", "parameter", "tunable");
+dae.eq(&w1, 2.0 * &x);
+dae.eq(&w2, ca::power(&w1, 2.0) + &p);
+dae.eq(dae.der_with(&x), -&w2);
+let f = dae.dependent_fun("f", vec!["x", "p"], vec!["w"]);
+println!("{f}");
+//> f:(x,p)->(w[3]) MXFunction
+let r: ca::DM = f.eval((1.0, 3.0));
+println!("{r}");
+//> [2, 7, -7]
+let e = ca::catch(|| dae.dependent_fun("f", vec!["x", "w"], vec!["w"])).unwrap_err();
+println!("{}", e.message.contains("cannot be both input and output"));
+//> true
+\enddoctest
+\endlang
 //! [L_2lh]
 
 //! [L_2li]
@@ -3139,6 +3633,26 @@ tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 CasADi.SwigException: ...Illegal event index...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("ball");
+let h = dae.add_with("h", dict!{"start" => 5});
+let v = dae.add_with("v", dict!{"start" => 0});
+dae.eq(dae.der_with(&h), &v);
+dae.eq(dae.der_with(&v), -9.81);
+dae.when(ca::lt(&h, 0.0), vec![dae.reinit("v", -0.8 * &v)]);
+let t = dae.transition_with("tr", 0);
+println!("{t}");
+//> tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+let r: (ca::DM, ca::DM) = t.eval((0.0, vec![-0.1, -3.0], ca::DM::default(), ca::DM::default(), ca::DM::default()));
+println!("{:?}", r);
+//> ([-0.1, 2.4], 0x1)
+let e = ca::catch(|| dae.transition_with("tr", 1)).unwrap_err();
+println!("{}", e.message.contains("Illegal event index"));
+//> true
+\enddoctest
+\endlang
 //! [L_2li]
 
 //! [L_2lj]
@@ -3227,6 +3741,21 @@ true
 > dae.when(h < 0, new[] { dae.reinit("v", -0.8*v) });
 > dae.transition("tr")
 tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("ball");
+let h = dae.add_with("h", dict!{"start" => 5});
+let v = dae.add_with("v", dict!{"start" => 0});
+dae.eq(dae.der_with(&h), &v);
+dae.eq(dae.der_with(&v), -9.81);
+println!("{}", dae.transition().is_null());
+//> true
+dae.when(ca::lt(&h, 0.0), vec![dae.reinit("v", -0.8 * &v)]);
+println!("{}", dae.transition_1("tr"));
+//> tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 //! [L_2lj]
@@ -3319,6 +3848,20 @@ Uncaught Error: ...No such variable...
 CasADi.SwigException: ...No such variable...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"dimension" => vec![2]});
+println!("{:?}", (dae.var("x"), dae.var("x").size()));
+//> (x, (2, 1))
+println!("{:?}", (dae.has("x"), dae.has("y")));
+//> (true, false)
+let e = ca::catch(|| dae.var("y")).unwrap_err();
+println!("{}", e.message.contains("No such variable"));
+//> true
+\enddoctest
+\endlang
 //! [L_2ll]
 
 //! [L_2fz]
@@ -3402,6 +3945,20 @@ jshell> dae.der()
 > dae.eq(dae.der(y), x);
 > dae.der()
 ["der(x)", "der(y)"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+println!("{:?}", dae.der());
+//> []
+dae.eq(dae.der_with(&x), -&y);
+dae.eq(dae.der_with(&y), &x);
+println!("{:?}", dae.der());
+//> ["der(x)", "der(y)"]
 \enddoctest
 \endlang
 //! [L_2fz]
@@ -3498,6 +4055,22 @@ Uncaught Error: ...No derivative expression...
 ("der(x)", ["der(x)", "der(y)"])
 > dae.der("p")
 CasADi.SwigException: ...No derivative expression...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+let p = dae.add_var("p", "parameter", "tunable");
+dae.eq(dae.der_with(&x), -&y);
+dae.eq(dae.der_with(&y), &x);
+println!("{:?}", (dae.der_with("x"), dae.der_with(vec!["x", "y"])));
+//> ("der(x)", ["der(x)", "der(y)"])
+let e = ca::catch(|| dae.der_with("p")).unwrap_err();
+println!("{}", e.message.contains("No derivative expression"));
+//> true
 \enddoctest
 \endlang
 //! [L_2lm]
@@ -3657,6 +4230,31 @@ CasADi.SwigException: ...must be a vector...
 CasADi.SwigException: ...No such variable...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+let p = dae.add_var("p", "parameter", "tunable");
+println!("{}", dae.der_with(&x));
+//> der(x)
+println!("{}", dae.der_with(ca::vcat(vec![&x, &y])));
+//> vertcat(der(x), der(y))
+println!("{}", dae.der_with(&x * &y + &p));
+//> ((y*der(x))+(x*der(y)))
+println!("{}", dae.der_with(&p));
+//> 0
+println!("{:?}", dae.z());
+//> ["x", "y", "der(x)", "der(y)"]
+let e = ca::catch(|| dae.der_with(ca::vcat(vec![&x, &y]).T())).unwrap_err();
+println!("{}", e.message.contains("must be a vector"));
+//> true
+let e = ca::catch(|| dae.der_with(ca::MX::sym("foo"))).unwrap_err();
+println!("{}", e.message.contains("No such variable"));
+//> true
+\enddoctest
+\endlang
 //! [L_2ln]
 
 //! [L_2lr]
@@ -3725,6 +4323,18 @@ jshell> List.of(dae.beq("w"), dae.beq("der(x)"))
 > dae.eq(dae.der(x), -w);
 > (dae.beq("w"), dae.beq("der(x)"))
 (sin(x), (-w))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let w = dae.add("w");
+dae.eq(&w, ca::sin(&x));
+dae.eq(dae.der_with(&x), -&w);
+println!("{:?}", (dae.beq("w"), dae.beq("der(x)")));
+//> (sin(x), (-w))
 \enddoctest
 \endlang
 //! [L_2lr]
@@ -3805,6 +4415,19 @@ jshell> dae.value_reference("x")
 100
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add("y");
+println!("{:?}", (dae.value_reference("x"), dae.value_reference("y")));
+//> (1, 2)
+dae.set_value_reference("x", 100);
+println!("{}", dae.value_reference("x"));
+//> 100
+\enddoctest
+\endlang
 //! [L_2ls]
 
 //! [L_2lt]
@@ -3876,6 +4499,18 @@ jshell> dae.description("x")
 > dae.set_description("x", "height");
 > dae.description("x")
 "height"
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"description" => "position"});
+println!("{}", dae.description("x"));
+//> position
+dae.set_description("x", "height");
+println!("{}", dae.description("x"));
+//> height
 \enddoctest
 \endlang
 //! [L_2lt]
@@ -3977,6 +4612,22 @@ Uncaught Error: ...No such enum...
 CasADi.SwigException: ...No such enum...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let n = dae.add_with("n", dict!{"type" => "Int32"});
+println!("{:?}", (dae.type_with("x", None), dae.type_with("x", 2), dae.type_with("n", None), dae.type_with("n", 2)));
+//> ("Float64", "real", "Int32", "integer")
+dae.set_type("x", "Float32");
+println!("{}", dae.type_with("x", None));
+//> Float32
+let e = ca::catch(|| dae.set_type("x", "bogus")).unwrap_err();
+println!("{}", e.message.contains("No such enum"));
+//> true
+\enddoctest
+\endlang
 //! [L_2lu]
 
 //! [L_2lv]
@@ -4041,6 +4692,17 @@ jshell> List.of(dae.causality("t"), dae.causality("u"), dae.causality("x"))
 > MX t = dae.add("t", "independent"), u = dae.add("u", "input"), x = dae.add("x");
 > (dae.causality("t"), dae.causality("u"), dae.causality("x"))
 ("independent", "input", "local")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let t = dae.add_causality("t", "independent");
+let u = dae.add_causality("u", "input");
+let x = dae.add("x");
+println!("{:?}", (dae.causality("t"), dae.causality("u"), dae.causality("x")));
+//> ("independent", "input", "local")
 \enddoctest
 \endlang
 //! [L_2lv]
@@ -4120,6 +4782,19 @@ jshell> List.of(dae.categories("u"), dae.categories("x"), dae.categories("q"))
 > dae.eq(dae.der(q), ca.power(x, 2));
 > (dae.categories("u"), dae.categories("x"), dae.categories("q"))
 (["p", "u", "c"], ["x"], ["x", "q", ""])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let u = dae.add_causality("u", "input");
+let x = dae.add("x");
+let q = dae.add("q");
+dae.eq(dae.der_with(&x), -&x);
+dae.eq(dae.der_with(&q), ca::power(&x, 2.0));
+println!("{:?}", (dae.categories("u"), dae.categories("x"), dae.categories("q")));
+//> (["p", "u", "c"], ["x"], ["x", "q", ""])
 \enddoctest
 \endlang
 //! [L_2lw]
@@ -4221,6 +4896,23 @@ Uncaught Error: ...Cannot change causality...
 (["x"], "local")
 > dae.set_causality("x", "input");
 CasADi.SwigException: ...Cannot change causality...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let y = dae.add_causality("y", "output");
+dae.eq(dae.der_with(&x), -&x);
+dae.eq(&y, 2.0 * &x);
+dae.set_causality("y", "local");
+dae.set_causality("x", "output");
+println!("{:?}", (dae.y(), dae.causality("y")));
+//> (["x"], "local")
+let e = ca::catch(|| dae.set_causality("x", "input")).unwrap_err();
+println!("{}", e.message.contains("Cannot change causality"));
+//> true
 \enddoctest
 \endlang
 //! [L_2c2]
@@ -4351,6 +5043,27 @@ Uncaught Error: ...Cannot change variability...
 (["u"], "input")
 > dae.set_variability("x", "discrete");
 CasADi.SwigException: ...Cannot change variability...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let u = dae.add_causality("u", "input");
+let x = dae.add("x");
+dae.eq(dae.der_with(&x), -&u * &x);
+dae.set_variability("u", "fixed");
+println!("{:?}", (dae.u(), dae.c(), dae.causality("u")));
+//> ([], ["u"], "parameter")
+dae.set_variability("u", "tunable");
+println!("{:?}", (dae.p(), dae.causality("u")));
+//> (["u"], "parameter")
+dae.set_variability("u", "continuous");
+println!("{:?}", (dae.u(), dae.causality("u")));
+//> (["u"], "input")
+let e = ca::catch(|| dae.set_variability("x", "discrete")).unwrap_err();
+println!("{}", e.message.contains("Cannot change variability"));
+//> true
 \enddoctest
 \endlang
 //! [L_2c3]
@@ -4496,6 +5209,29 @@ Uncaught Error: ...Cannot change category of x from 'x' to 'q'...
 CasADi.SwigException: ...Cannot change category of x from 'x' to 'q'...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let u = dae.add_causality("u", "input");
+let x = dae.add("x");
+let q = dae.add("q");
+dae.eq(dae.der_with(&x), -&x);
+dae.eq(dae.der_with(&q), ca::power(&x, 2.0));
+dae.set_category("q", "q");
+println!("{:?}", (dae.x(), dae.q()));
+//> (["x"], ["q"])
+dae.set_category("q", "");
+println!("{:?}", (dae.x(), dae.q(), dae.category("q")));
+//> (["x"], [], "")
+dae.set_category("u", "p");
+println!("{:?}", (dae.u(), dae.p(), dae.causality("u"), dae.variability("u")));
+//> ([], ["u"], "parameter", "tunable")
+let e = ca::catch(|| dae.set_category("x", "q")).unwrap_err();
+println!("{}", e.message.contains("Cannot change category of x from 'x' to 'q'"));
+//> true
+\enddoctest
+\endlang
 //! [L_2c4]
 
 //! [L_2lz]
@@ -4581,6 +5317,20 @@ jshell> dae.initial("x")
 "exact"
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"initial" => "approx"});
+let p = dae.add_var("p", "parameter", "tunable");
+let u = dae.add_causality("u", "input");
+println!("{:?}", (dae.initial("x"), dae.initial("p"), dae.initial("u")));
+//> ("approx", "exact", "na")
+dae.set_initial("x", "exact");
+println!("{}", dae.initial("x"));
+//> exact
+\enddoctest
+\endlang
 //! [L_2lz]
 
 //! [L_2m0]
@@ -4654,6 +5404,18 @@ jshell> dae.unit("v")
 "km/h"
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let v = dae.add_with("v", dict!{"unit" => "m/s"});
+println!("{}", dae.unit("v"));
+//> m/s
+dae.set_unit("v", "km/h");
+println!("{}", dae.unit("v"));
+//> km/h
+\enddoctest
+\endlang
 //! [L_2m0]
 
 //! [L_2m2]
@@ -4723,6 +5485,16 @@ long[2] { 6, 1 }
 (1, 6)
 > (dae.dimension("m"), dae.var("m").size())
 ([2, 3], (6, 1))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let m = dae.add_with("m", dict!{"dimension" => vec![2, 3]});
+println!("{:?}", (dae.numel("x"), dae.numel("m"), dae.dimension("m"), dae.var("m").size()));
+//> (1, 6, [2, 3], (6, 1))
 \enddoctest
 \endlang
 //! [L_2m2]
@@ -4807,6 +5579,20 @@ jshell> List.of(dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_siz
 > dae.set_step_size(0.01);
 > (dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
 (0, 10, 1E-06, 0.01)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+println!("{:?}", (dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size()));
+//> (NaN, NaN, NaN, NaN)
+dae.set_start_time(0.0);
+dae.set_stop_time(10.0);
+dae.set_tolerance(1e-6);
+dae.set_step_size(0.01);
+println!("{:?}", (dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size()));
+//> (0.0, 10.0, 1e-06, 0.01)
 \enddoctest
 \endlang
 //! [L_2m4]
@@ -4931,6 +5717,25 @@ Uncaught Error: ...No such enum...
 CasADi.SwigException: ...No such enum...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"start" => 1, "min" => -2, "nominal" => 10});
+let v = dae.add_with("v", dict!{"dimension" => vec![2], "start" => vec![1, 2]});
+println!("{:?}", (dae.attribute("start", "x"), dae.attribute("min", "x")));
+//> (1.0, -2.0)
+println!("{:?}", (dae.attribute("start", vec!["x", "v"]), dae.attribute("nominal", vec!["x"])));
+//> ([1.0, 1.0, 2.0], [10.0])
+dae.set_attribute("min", "x", -1.0);
+dae.set_attribute("start", vec!["x", "v"], vec![9.0, 8.0, 7.0]);
+println!("{:?}", (dae.min("x"), dae.start("v")));
+//> (-1.0, [8.0, 7.0])
+let e = ca::catch(|| dae.attribute("unit", "x")).unwrap_err();
+println!("{}", e.message.contains("No such enum"));
+//> true
+\enddoctest
+\endlang
 //! [L_2m6]
 
 //! [L_2m7]
@@ -5020,6 +5825,20 @@ double[1] { 2.0 }
 > dae.set_nominal("x", 2);
 > (dae.min(new[] { "x" }), dae.max("x"), dae.nominal(new[] { "x" }))
 ([0], 5, [2])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"min" => -2, "max" => 2, "nominal" => 10});
+println!("{:?}", (dae.min("x"), dae.max("x"), dae.nominal("x")));
+//> (-2.0, 2.0, 10.0)
+dae.set_min("x", 0.0);
+dae.set_max(vec!["x"], vec![5.0]);
+dae.set_nominal("x", 2.0);
+println!("{:?}", (dae.min(vec!["x"]), dae.max("x"), dae.nominal(vec!["x"])));
+//> ([0.0], 5.0, [2.0])
 \enddoctest
 \endlang
 //! [L_2m7]
@@ -5155,6 +5974,26 @@ Uncaught Error: ...expected number of elements (2) or number of variables (1)...
 [1, 2, 3]
 > dae.set_start("v", new double[] { 1, 2, 3 });
 CasADi.SwigException: ...expected number of elements (2) or number of variables (1)...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add_with("x", dict!{"start" => 1});
+let v = dae.add_with("v", dict!{"dimension" => vec![2]});
+println!("{:?}", (dae.start("x"), dae.start("v"), dae.start(vec!["x", "v"])));
+//> ([1.0], [0.0, 0.0], [1.0, 0.0, 0.0])
+dae.set_start("v", vec![3.0, 4.0]);
+dae.set_start(vec!["x", "v"], vec![0.0, 1.0]);
+println!("{:?}", dae.start(vec!["x", "v"]));
+//> [0.0, 1.0, 1.0]
+dae.set_start(vec!["x", "v"], vec![1.0, 2.0, 3.0]);
+println!("{:?}", dae.start(vec!["x", "v"]));
+//> [1.0, 2.0, 3.0]
+let e = ca::catch(|| dae.set_start("v", vec![1.0, 2.0, 3.0])).unwrap_err();
+println!("{}", e.message.contains("expected number of elements (2) or number of variables (1)"));
+//> true
 \enddoctest
 \endlang
 //! [L_2m8]
@@ -5316,6 +6155,30 @@ jshell> dae.get(List.of("c", "x"))
 [NaN, NaN]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let c = dae.add_var("c", "parameter", "fixed");
+let x = dae.add_with("x", dict!{"start" => 1});
+let v = dae.add_with("v", dict!{"dimension" => vec![2]});
+let s = dae.add_with("s", dict!{"type" => "String"});
+println!("{:?}", (dae.get("c"), dae.get("x"), dae.get("v"), dae.get("s")));
+//> (NaN, 1.0, [NaN, NaN], "")
+dae.set("c", 2.5);
+dae.set("v", 1.0);
+dae.set("s", "hello");
+println!("{:?}", dae.get(vec!["c", "v", "s"]));
+//> [2.5, [1.0, 1.0], "hello"]
+dae.set(vec!["c", "x"], vec![3.0, 4.0]);
+dae.set(vec!["v"], vec![5.0, 6.0]);
+println!("{:?}", dae.get(vec!["c", "x", "v"]));
+//> [3.0, 4.0, [5.0, 6.0]]
+dae.reset();
+println!("{:?}", dae.get(vec!["c", "x"]));
+//> [NaN, NaN]
+\enddoctest
+\endlang
 //! [L_2ma]
 
 //! [L_2ma_2]
@@ -5375,6 +6238,19 @@ jshell> dae.create("f", List.of("x"), List.of("ode")).invoke(2)
 -6
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let c = dae.add_var("c", "parameter", "fixed");
+let x = dae.add("x");
+dae.eq(dae.der_with(&x), -&c * &x);
+dae.set("c", 3.0);
+let r: ca::DM = dae.create_io("f", vec!["x"], vec!["ode"]).eval([2.0]);
+println!("{r}");
+//> -6
+\enddoctest
+\endlang
 //! [L_2ma_2]
 
 //! [L_2mc]
@@ -5410,6 +6286,13 @@ true
 \doctest
 > ca.DaeBuilder("m").symbolic()
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DaeBuilder::new("m").symbolic());
+//> true
 \enddoctest
 \endlang
 //! [L_2mc]
@@ -5480,6 +6363,17 @@ jshell> List.of(dae.der(x), dae.has("der(x)"))
 (true, false, true)
 > (dae.der(x), dae.has("der(x)"))
 (der(x), true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+println!("{:?}", (dae.has("x"), dae.has("der(x)"), dae.has("time")));
+//> (true, false, true)
+println!("{:?}", (dae.der_with(&x), dae.has("der(x)")));
+//> (der(x), true)
 \enddoctest
 \endlang
 //! [L_2me]
@@ -5563,6 +6457,18 @@ jshell> List.of(dae.all("x"), dae.all("w"), dae.all("calculated"))
 (["x"], ["der(x)"], ["__assign__der(x)__"])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+dae.eq(dae.der_with(&x), -&x);
+println!("{:?}", dae.all());
+//> ["time", "x", "der(x)", "__assign__der(x)__"]
+println!("{:?}", (dae.all_with("x"), dae.all_with("w"), dae.all_with("calculated")));
+//> (["x"], ["der(x)"], ["__assign__der(x)__"])
+\enddoctest
+\endlang
 //! [L_2mf]
 
 //! [L_6g]
@@ -5626,6 +6532,17 @@ jshell> dae.jac_sparsity(List.of("der(x)"), List.of("x", "u"))
 > dae.eq(dae.der(x), -x*u);
 > dae.jac_sparsity(new[] { "der(x)" }, new[] { "x", "u" })
 1x2,0nz
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dae = ca::DaeBuilder::new("m");
+let x = dae.add("x");
+let u = dae.add_causality("u", "input");
+dae.eq(dae.der_with(&x), -&x * &u);
+println!("{}", dae.jac_sparsity(vec!["der(x)"], vec!["x", "u"]));
+//> 1x2,0nz
 \enddoctest
 \endlang
 //! [L_6g]

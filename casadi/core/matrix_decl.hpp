@@ -271,6 +271,25 @@ namespace casadi {
         \enddoctest
         \endlang
 
+        \lang{rust}
+        \doctest
+        println!("{}", ca::DM::new_with(ca::Sparsity::diag(2), vec![5.0, 6.0]));
+        //>
+        //> [[5, 00],
+        //>  [00, 6]]
+        println!("{}", ca::DM::new_with(ca::Sparsity::diag(2), 5.0));
+        //>
+        //> [[5, 00],
+        //>  [00, 5]]
+        println!("{}", ca::SX::new_with(ca::Sparsity::lower(2), ca::SX::sym_vec("v", 3)));
+        //>
+        //> [[v_0, 00],
+        //>  [v_1, v_2]]
+        if ca::catch(|| ca::DM::new_with(ca::Sparsity::diag(3), vec![1.0, 2.0])).is_err() { println!("error"); }
+        //> error
+        \enddoctest
+        \endlang
+
         \identifier{18l} */
     Matrix(const Sparsity& sp, const Matrix<Scalar>& d);
 
@@ -1483,6 +1502,14 @@ namespace casadi {
         > ca.DM(Sparsity.diag(2)).print_dense()
         [[1, 00],
          [00, 1]]
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        ca::DM::new(ca::Sparsity::diag(2)).print_dense();
+        //> [[1, 00],
+        //>  [00, 1]]
         \enddoctest
         \endlang
 

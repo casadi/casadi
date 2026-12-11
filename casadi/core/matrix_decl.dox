@@ -88,6 +88,21 @@ jshell> S.numel()
 (2, 4)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+println!("{:?}", (a.sparsity().dim(), a.nonzeros()));
+//> ("2x2", [1.0, 3.0, 2.0, 4.0])
+let s = ca::DM::new(ca::Sparsity::diag(2));
+println!("{s}");
+//>
+//> [[1, 00],
+//>  [00, 1]]
+println!("{:?}", (s.nnz(), s.numel()));
+//> (2, 4)
+\enddoctest
+\endlang
 //! [L_18e]
 
 //! [L_18f]
@@ -132,6 +147,13 @@ true
 \doctest
 > (ca.DM().dim(), ca.SX().is_empty())
 ("0x0", true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::default().dim(), ca::SX::default().is_empty()));
+//> ("0x0", true)
 \enddoctest
 \endlang
 //! [L_18f]
@@ -212,6 +234,19 @@ jshell> ca.SX(2, 0).dim()
 "2x0"
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(2, 3));
+//>
+//> [[00, 00, 00],
+//>  [00, 00, 00]]
+println!("{:?}", (ca::DM::new_with(2, 3).nnz(), ca::DM::zeros_with(2, 3).nnz()));
+//> (0, 6)
+println!("{}", ca::SX::new_with(2, 0).dim());
+//> 2x0
+\enddoctest
+\endlang
 //! [L_18g]
 
 //! [L_18k]
@@ -262,6 +297,15 @@ jshell> ca.DM(Sparsity.diag(2))
 > ca.DM(Sparsity.diag(2))
 [[1, 00],
  [00, 1]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new(ca::Sparsity::diag(2)));
+//>
+//> [[1, 00],
+//>  [00, 1]]
 \enddoctest
 \endlang
 //! [L_18k]
@@ -325,6 +369,19 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]));
+//>
+//> [[1, 2],
+//>  [3, 4]]
+println!("{}", ca::DM::new([[1.0, 2.0], [3.0, 4.0]]).dim());
+//> 2x2
+if ca::catch(|| ca::DM::new(vec![vec![1.0, 2.0], vec![3.0]])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_2oo]
 
 //! [L_18m]
@@ -362,6 +419,13 @@ jshell> ca.DM(List.of()).dim()
 \doctest
 > (ca.DM([1, 2, 3]).dim(), ca.DM(new List<double> { 1, 2, 3 }.ToArray()).dim(), ca.DM(new double[0]).dim())
 ("3x1", "3x1", "0x1")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::new(vec![1.0, 2.0, 3.0]).dim(), ca::DM::new([1.0, 2.0, 3.0]).dim(), ca::DM::new(Vec::<f64>::new()).dim()));
+//> ("3x1", "3x1", "0x1")
 \enddoctest
 \endlang
 //! [L_18m]
@@ -432,6 +496,17 @@ nan
 nan
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::SX::new(ca::DM::new(ca::Sparsity::diag(2))).dim());
+//> 2x2
+println!("{}", ca::DM::new(ca::SX::new(vec![1.0, 2.0])));
+//> [1, 2]
+println!("{}", ca::DM::new(ca::SX::sym("x")));
+//> nan
+\enddoctest
+\endlang
 //! [L_18n]
 
 //! [L_2op]
@@ -484,6 +559,14 @@ true
 > DM S = ca.DM(Sparsity.diag(2));
 > (S.has_nz(0, 0), S.has_nz(0, 1), ca.DM([0, 1]).has_nz(0, 0))
 (true, false, true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let s = ca::DM::new(ca::Sparsity::diag(2));
+println!("{:?}", (s.has_nz(0, 0), s.has_nz(0, 1), ca::DM::new(vec![0.0, 1.0]).has_nz(0, 0)));
+//> (true, false, true)
 \enddoctest
 \endlang
 //! [L_2op]
@@ -551,6 +634,18 @@ error
 true
 > try { (x > 0).nonzero(); } catch (Exception) { Console.WriteLine("error"); }
 error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::new(2.0).nonzero(), ca::DM::new(0.0).nonzero(), ca::DM::new_with(1, 1).nonzero()));
+//> (true, false, false)
+let x = ca::SX::sym("x");
+println!("{}", ca::eq(&x, &x).nonzero());
+//> true
+if ca::catch(|| ca::gt(&x, 0.0).nonzero()).is_err() { println!("error"); }
+//> error
 \enddoctest
 \endlang
 //! [L_2oq]
@@ -677,6 +772,27 @@ error
 [1, 4]
 > try { _ = A[6]; } catch (Exception) { Console.WriteLine("error"); }
 error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+println!("{:?}", (a.at(1), a.at(2), a.at(-1)));
+//> (4, 2, 6)
+println!("{}", a.at(vec![0, 5]));
+//> [1, 6]
+println!("{}", a.at(ca::Sparsity::diag_with(2, 3)));
+//>
+//> [[1, 00, 00],
+//>  [00, 5, 00]]
+let s = ca::DM::new(ca::Sparsity::diag(2));
+println!("{}", s.at(1));
+//> 00
+println!("{}", a.at(0..2));
+//> [1, 4]
+if ca::catch(|| a.at(6)).is_err() { println!("error"); }
+//> error
 \enddoctest
 \endlang
 //! [L_2or]
@@ -820,6 +936,29 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+println!("{:?}", (a.at((0, 1)), a.at((1, -1))));
+//> (2, 6)
+println!("{}", a.at((.., 1)));
+//> [2, 5]
+println!("{}", a.at((vec![1, 0], vec![0, 2])));
+//>
+//> [[4, 6],
+//>  [1, 3]]
+println!("{}", a.at((1..1, ..)).dim());
+//> 0x3
+let x = ca::SX::sym_mat("x", 2, 2);
+println!("{}", x.at((0, ..)));
+//> [[x_0, x_2]]
+println!("{}", ca::DM::new(ca::Sparsity::diag(2)).at((1, 0)));
+//> 00
+if ca::catch(|| a.at((2, 0))).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_2os]
 
 //! [L_2ot]
@@ -944,6 +1083,28 @@ error
 (3, 00)
 > try { A[new long[] { 0, 1 }] = new double[] { 1, 2, 3 }; } catch (Exception) { Console.WriteLine("error"); }
 error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let mut a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+a.set_at(1, 10.0); a.set_at(vec![0, 3], vec![7.0, 8.0]);
+println!("{a}");
+//>
+//> [[7, 2],
+//>  [10, 8]]
+a.set_at(ca::Sparsity::diag(2), 0.0);
+println!("{a}");
+//>
+//> [[0, 2],
+//>  [10, 0]]
+let mut s = ca::DM::new(ca::Sparsity::diag(2));
+s.set_at(1, 5.0);
+println!("{:?}", (s.nnz(), s.at((0, 1))));
+//> (3, 00)
+if ca::catch(|| a.set_at(vec![0, 1], vec![1.0, 2.0, 3.0])).is_err() { println!("error"); }
+//> error
 \enddoctest
 \endlang
 //! [L_2ot]
@@ -1095,6 +1256,31 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let mut a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+a.set_at((0, 1), 9.0); a.set_at((1, ..), 0.0);
+println!("{a}");
+//>
+//> [[1, 9, 3],
+//>  [0, 0, 0]]
+a.set_at((0, ..), ca::DM::new(vec![7.0, 8.0, 9.0]));
+println!("{}", a.at((0, ..)));
+//> [[7, 8, 9]]
+a.set_at((.., 0), ca::DM::new_with(2, 1));
+println!("{}", a.nnz());
+//> 4
+let mut x = ca::SX::sym_mat("x", 2, 2);
+x.set_at((0, 0), 0.0);
+println!("{x}");
+//>
+//> [[0, x_2],
+//>  [x_1, x_3]]
+if ca::catch(|| a.set_at((0, ..), vec![1.0, 2.0])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_2ou]
 
 //! [L_2ov]
@@ -1206,6 +1392,23 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let mut s = ca::DM::new(ca::Sparsity::diag(3)); s.set_at((0, 2), 7.0);
+println!("{}", s.nz(..));
+//> [1, 1, 7, 1]
+println!("{:?}", (s.nz(2), s.nz(-1), s.nnz()));
+//> (7, 1, 4)
+let x = ca::SX::sym_sparsity("x", ca::Sparsity::lower(2));
+println!("{}", x.nz(vec![0, 2]));
+//> [x_0, x_2]
+println!("{}", ca::SX::sym_mat("e", 2, 0).nz(..).dim());
+//> 0x1
+if ca::catch(|| s.nz(4)).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_2ov]
 
 //! [L_2ow]
@@ -1302,6 +1505,22 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let mut s = ca::DM::new(ca::Sparsity::diag(3));
+s.set_nz_at(.., vec![4.0, 5.0, 6.0]); s.set_nz_at(0, 0.0);
+println!("{s}");
+//>
+//> [[0, 00, 00],
+//>  [00, 5, 00],
+//>  [00, 00, 6]]
+println!("{}", s.nnz());
+//> 3
+if ca::catch(|| s.set_nz_at(vec![0, 1], vec![1.0, 2.0, 3.0])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_2ow]
 
 //! [L_18p]
@@ -1395,6 +1614,22 @@ jshell> ca.adj(ca.DM(Sparsity.diag(3))).nnz()
 (1, 3)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::adj(ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]])));
+//>
+//> [[4, -2],
+//>  [-3, 1]]
+let x = ca::SX::sym_mat("X", 2, 2);
+println!("{}", ca::adj(&x));
+//>
+//> [[X_3, (-X_2)],
+//>  [(-X_1), X_0]]
+println!("{:?}", (ca::adj(ca::DM::new(5.0)), ca::adj(ca::DM::new(ca::Sparsity::diag(3))).nnz()));
+//> (1, 3)
+\enddoctest
+\endlang
 //! [L_18p]
 
 //! [L_18q]
@@ -1463,6 +1698,17 @@ X_2
 X_2
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![0.0, 1.0, 4.0], vec![5.0, 6.0, 0.0]]);
+println!("{}", ca::minor(&a, 0, 1));
+//> -18
+let x = ca::SX::sym_mat("X", 2, 2);
+println!("{}", ca::minor(&x, 0, 1));
+//> X_2
+\enddoctest
+\endlang
 //! [L_18q]
 
 //! [L_18r]
@@ -1514,6 +1760,14 @@ jshell> ca.cofactor(A, 0, 0)
 > DM A = ca.DM([[1, 2, 3], [0, 1, 4], [5, 6, 0]]);
 > (ca.cofactor(A, 0, 1), ca.cofactor(A, 0, 0))
 (18, -24)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![0.0, 1.0, 4.0], vec![5.0, 6.0, 0.0]]);
+println!("{:?}", (ca::cofactor(&a, 0, 1), ca::cofactor(&a, 0, 0)));
+//> (18, -24)
 \enddoctest
 \endlang
 //! [L_18r]
@@ -1628,6 +1882,26 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let (q, r) = ca::qr(ca::DM::new(vec![vec![3.0, 1.0], vec![4.0, 2.0]]));
+println!("{q}");
+//>
+//> [[0.6, -0.8],
+//>  [0.8, 0.6]]
+println!("{r}");
+//>
+//> [[5, 2.2],
+//>  [00, 0.4]]
+println!("{}", ca::mtimes(&q, &r));
+//>
+//> [[3, 1],
+//>  [4, 2]]
+if ca::catch(|| ca::qr(ca::DM::new(vec![vec![1.0, 2.0, 3.0]]))).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_18s]
 
 //! [L_18t]
@@ -1706,6 +1980,19 @@ jshell> ca.qr_solve(ca.DM(List.of(1, 2)), V, R, beta, prinv, pc)
 [0, 1]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![3.0, 1.0], vec![4.0, 2.0]]);
+let (v, r, beta, prinv, pc) = ca::qr_sparse(&a);
+println!("{r}");
+//>
+//> [[5, 2.2],
+//>  [00, 0.4]]
+println!("{}", ca::qr_solve(ca::DM::new(vec![1.0, 2.0]), &v, &r, &beta, &prinv, &pc));
+//> [0, 1]
+\enddoctest
+\endlang
 //! [L_18t]
 
 //! [L_18u]
@@ -1774,6 +2061,17 @@ jshell> ca.solve(A.T(), ca.DM(List.of(1, 2)))
 [-3, 2.5]
 > ca.solve(A.T, ca.DM([1, 2]))
 [-3, 2.5]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![3.0, 1.0], vec![4.0, 2.0]]);
+let (v, r, beta, prinv, pc) = ca::qr_sparse(&a);
+println!("{}", ca::qr_solve_with(ca::DM::new(vec![1.0, 2.0]), &v, &r, &beta, &prinv, &pc, true));
+//> [-3, 2.5]
+println!("{}", ca::solve(a.T(), ca::DM::new(vec![1.0, 2.0])));
+//> [-3, 2.5]
 \enddoctest
 \endlang
 //! [L_18u]
@@ -1863,6 +2161,22 @@ jshell> ca.chol(ca.DM(Sparsity.diag(3)).times(4)).nnz()
  [2, 3]]
 > ca.chol(ca.DM(Sparsity.diag(3)) * 4).nnz()
 3
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let r = ca::chol(ca::DM::new(vec![vec![4.0, 2.0], vec![2.0, 3.0]]));
+println!("{r}");
+//>
+//> [[2, 1],
+//>  [00, 1.41421]]
+println!("{}", ca::mtimes(r.T(), &r));
+//>
+//> [[4, 2],
+//>  [2, 3]]
+println!("{}", ca::chol(ca::DM::new(ca::Sparsity::diag(3)) * 4.0).nnz());
+//> 3
 \enddoctest
 \endlang
 //! [L_18v]
@@ -1969,6 +2283,23 @@ jshell> ca.mtimes(ca.mtimes(L, ca.diag(D)), L.T())
  [2, 3]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let (d, lt, p) = ca::ldl(ca::DM::new(vec![vec![4.0, 2.0], vec![2.0, 3.0]]));
+println!("{:?}", (&d, &p));
+//> ([4, 2], [0, 1])
+println!("{lt}");
+//>
+//> [[00, 0.5],
+//>  [00, 00]]
+let l = ca::DM::eye(2) + lt.T();
+println!("{}", ca::mtimes(ca::mtimes(&l, ca::diag(&d)), l.T()));
+//>
+//> [[4, 2],
+//>  [2, 3]]
+\enddoctest
+\endlang
 //! [L_18w]
 
 //! [L_18x]
@@ -2036,6 +2367,17 @@ jshell> ca.solve(A, ca.DM(List.of(1, 2)))
 [-0.125, 0.75]
 > ca.solve(A, ca.DM([1, 2]))
 [-0.125, 0.75]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![4.0, 2.0], vec![2.0, 3.0]]);
+let (d, lt, p) = ca::ldl(&a);
+println!("{}", ca::ldl_solve(ca::DM::new(vec![1.0, 2.0]), &d, &lt, &p));
+//> [-0.125, 0.75]
+println!("{}", ca::solve(&a, ca::DM::new(vec![1.0, 2.0])));
+//> [-0.125, 0.75]
 \enddoctest
 \endlang
 //! [L_18x]
@@ -2135,6 +2477,14 @@ jshell> ca.norm_inf(ca.mtimes(A, A))
 (22, 22)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+println!("{:?}", (ca::norm_inf_mul(&a, &a), ca::norm_inf(ca::mtimes(&a, &a))));
+//> (22, 22)
+\enddoctest
+\endlang
 //! [L_190]
 
 //! [L_191]
@@ -2225,6 +2575,21 @@ jshell> ca.sparsify(ca.vcat(List.of(x, ca.SX(0), x.times(0))))
 [x, 00, 00]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::sparsify(ca::DM::new(vec![vec![1.0, 0.0], vec![0.0, 2.0]])));
+//>
+//> [[1, 00],
+//>  [00, 2]]
+let a = ca::DM::new(vec![vec![1.0, 0.0], vec![1e-9, 2.0]]);
+println!("{:?}", (ca::sparsify(&a).nnz(), ca::sparsify_with(&a, 1e-6).nnz()));
+//> (3, 2)
+let x = ca::SX::sym("x");
+println!("{}", ca::sparsify(ca::vcat(vec![&x, &ca::SX::new(0.0), &(&x * 0.0)])));
+//> [x, 00, 00]
+\enddoctest
+\endlang
 //! [L_191]
 
 //! [L_192]
@@ -2301,6 +2666,18 @@ jshell> wt.get(1)
 > (w, t) = ca.expand(3*(x + y) + 1);
 > t
 [x, y, 1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+let (w, t) = ca::expand(3.0 * &x - &x + 5.0 * &y);
+println!("{:?}", (&w, &t));
+//> ([2, 5], [x, y])
+let (w, t) = ca::expand(3.0 * (&x + &y) + 1.0);
+println!("{t}");
+//> [x, y, 1]
 \enddoctest
 \endlang
 //! [L_192]
@@ -2385,6 +2762,18 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let t = ca::SX::sym("t");
+let e = ca::pw_const(&t, vec![0.0, 2.0], vec![7.0, 1.0, 3.0]);
+let f = ca::Function::new("f", vec![&t], vec![&e]);
+println!("{:?}", [-1.0, 0.0, 1.0, 2.0, 5.0].iter().map(|&v| -> f64 { f.eval([v]) }).collect::<Vec<_>>());
+//> [7.0, 1.0, 1.0, 3.0, 3.0]
+if ca::catch(|| ca::pw_const(&t, vec![0.0], vec![7.0, 1.0, 3.0])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_193]
 
 //! [L_194]
@@ -2464,6 +2853,17 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let t = ca::SX::sym("t");
+let f = ca::Function::new("f", vec![&t], vec![ca::pw_lin(&t, vec![0.0, 1.0, 3.0], vec![0.0, 2.0, 1.0])]);
+println!("{:?}", [-1.0, 0.0, 0.5, 1.0, 2.0, 3.0, 4.0].iter().map(|&v| -> f64 { f.eval([v]) }).collect::<Vec<_>>());
+//> [-2.0, 0.0, 1.0, 2.0, 1.5, 1.0, 0.5]
+if ca::catch(|| ca::pw_lin(&t, vec![0.0], vec![7.0])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_194]
 
 //! [L_195]
@@ -2520,6 +2920,15 @@ jshell> ca.heaviside(SX.sym("x"))
 ((1+sign(x))/2)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::heaviside(ca::DM::new(vec![-1.0, 0.0, 1.0])));
+//> [0, 0.5, 1]
+println!("{}", ca::heaviside(ca::SX::sym("x")));
+//> ((1+sign(x))/2)
+\enddoctest
+\endlang
 //! [L_195]
 
 //! [L_23n]
@@ -2564,6 +2973,13 @@ jshell> ca.rectangle(ca.DM(List.of(-1, -0.5, 0, 0.5, 1)))
 [0, 0.5, 1, 0.5, 0]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::rectangle(ca::DM::new(vec![-1.0, -0.5, 0.0, 0.5, 1.0])));
+//> [0, 0.5, 1, 0.5, 0]
+\enddoctest
+\endlang
 //! [L_23n]
 
 //! [L_23o]
@@ -2606,6 +3022,13 @@ jshell> ca.triangle(ca.DM(List.of(-1, -0.5, 0, 0.5, 1)))
 \doctest
 > ca.triangle(ca.DM([-1, -0.5, 0, 0.5, 1]))
 [0, 0.5, 1, 0.5, 0]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::triangle(ca::DM::new(vec![-1.0, -0.5, 0.0, 0.5, 1.0])));
+//> [0, 0.5, 1, 0.5, 0]
 \enddoctest
 \endlang
 //! [L_23o]
@@ -2664,6 +3087,15 @@ jshell> ca.ramp(SX.sym("x"))
 (x*((1+sign(x))/2))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::ramp(ca::DM::new(vec![0.0, 0.5, 3.0])));
+//> [0, 0.5, 3]
+println!("{}", ca::ramp(ca::SX::sym("x")));
+//> (x*((1+sign(x))/2))
+\enddoctest
+\endlang
 //! [L_23p]
 
 //! [L_196]
@@ -2713,6 +3145,14 @@ error
 > SX x = SX.sym("x");
 > try { ca.gauss_quadrature(ca.power(x, 2), x, 0, 1, 3); } catch (Exception) { Console.WriteLine("error"); }
 error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+if ca::catch(|| ca::gauss_quadrature_with(ca::power(&x, 2.0), &x, 0.0, 1.0, 3, ca::SX::default())).is_err() { println!("error"); }
+//> error
 \enddoctest
 \endlang
 //! [L_196]
@@ -2801,6 +3241,20 @@ x
 [x, (1+(-0.5*sq(x)))]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let a = ca::SX::sym("a");
+println!("{}", ca::taylor(ca::sin(&x), &x));
+//> x
+println!("{}", ca::taylor_with(ca::sin(&x), &x, &a, 1));
+//> (sin(a)+(cos(a)*(x-a)))
+println!("{}", ca::taylor_with(ca::exp(&x), &x, 0.0, 3));
+//> @1=sq(x), (((1+x)+(0.5*@1))+(0.166667*(@1*x)))
+println!("{}", ca::taylor_with(ca::vcat(vec![ca::sin(&x), ca::cos(&x)]), &x, 0.0, 2));
+//> [x, (1+(-0.5*sq(x)))]
+\enddoctest
+\endlang
 //! [L_23q]
 
 //! [L_23r]
@@ -2863,6 +3317,16 @@ jshell> ca.mtaylor(ca.exp(x.times(y)), ca.vcat(List.of(x, y)), ca.DM(List.of(0, 
 @1=2, ((1+((x*y)/@1))+((y*x)/@1))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y"); let a = ca::SX::sym("a"); let b = ca::SX::sym("b");
+println!("{}", ca::mtaylor(ca::sin(&x + &y), ca::vcat(vec![&x, &y]), ca::vcat(vec![&a, &b])));
+//> ((sin((a+b))+(cos((a+b))*(x-a)))+(cos((a+b))*(y-b)))
+println!("{}", ca::mtaylor_with(ca::exp(&x * &y), ca::vcat(vec![&x, &y]), ca::DM::new(vec![0.0, 0.0]), 2, vec![1, 1]));
+//> @1=2, ((1+((x*y)/@1))+((y*x)/@1))
+\enddoctest
+\endlang
 //! [L_23r]
 
 //! [L_23s]
@@ -2912,6 +3376,14 @@ jshell> ca.mtaylor(ca.sin(x.plus(y)), ca.vcat(List.of(x, y)), ca.DM(List.of(0, 0
 > SX x = SX.sym("x"), y = SX.sym("y");
 > ca.mtaylor(ca.sin(x + y), ca.vertcat(x, y), ca.vertcat(0, 0), 3, new long[] { 1, 2 })
 ((x-((sq(x)*x)/6))+y)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+println!("{}", ca::mtaylor_with(ca::sin(&x + &y), ca::vcat(vec![&x, &y]), ca::vcat(vec![0.0, 0.0]), 3, vec![1, 2]));
+//> ((x-((sq(x)*x)/6))+y)
 \enddoctest
 \endlang
 //! [L_23s]
@@ -2987,6 +3459,18 @@ error
 [1, 0, (-sq(a))]
 > try { ca.poly_coeff(ca.sin(x), x); } catch (Exception) { Console.WriteLine("error"); }
 error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let a = ca::SX::sym("a");
+println!("{}", ca::poly_coeff(3.0 * ca::power(&x, 2.0) + 2.0 * &x + 1.0, &x));
+//> [3, 2, 1]
+println!("{}", ca::poly_coeff((&x - &a) * (&x + &a), &x));
+//> [1, 0, (-sq(a))]
+if ca::catch(|| ca::poly_coeff(ca::sin(&x), &x)).is_err() { println!("error"); }
+//> error
 \enddoctest
 \endlang
 //! [L_197]
@@ -3076,6 +3560,20 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::poly_roots(ca::SX::new(vec![1.0, -3.0, 2.0])));
+//> [1, 2]
+println!("{}", ca::evalf(ca::poly_roots(ca::SX::new(vec![1.0, -6.0, 11.0, -6.0]))));
+//> [3, 1, 2]
+let a = ca::SX::sym("a");
+println!("{}", ca::poly_roots(ca::vcat(vec![&a, &ca::SX::new(2.0)])));
+//> (-2/a)
+if ca::catch(|| ca::poly_roots(ca::SX::new(vec![1.0, 1.0, 1.0, 1.0, 1.0, 1.0]))).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_198]
 
 //! [L_199]
@@ -3156,6 +3654,19 @@ jshell> ca.evalf(ca.eig_symbolic(SX.eye(5).times(3))).T()
 [[3, 3, 3, 3, 3]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::evalf(ca::eig_symbolic(ca::SX::new(vec![vec![2.0, 1.0], vec![1.0, 2.0]]))));
+//> [1, 3]
+let m = ca::SX::sym_mat("M", 2, 2);
+println!("{}", ca::eig_symbolic(&m));
+//> @1=(M_3+M_0), @2=sqrt((sq(@1)-(4*((M_0*M_3)-(M_2*M_1))))), @3=2, [((@1-@2)/@3),
+//> ((@1+@2)/@3)]
+println!("{}", ca::evalf(ca::eig_symbolic(ca::SX::eye(5) * 3.0)).T());
+//> [[3, 3, 3, 3, 3]]
+\enddoctest
+\endlang
 //! [L_199]
 
 //! [L_19a]
@@ -3231,6 +3742,19 @@ error
 [2, 3]
 > try { ca.evalf(SX.sym("x")); } catch (Exception) { Console.WriteLine("error"); }
 error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::evalf(ca::SX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]) * 2.0));
+//>
+//> [[2, 4],
+//>  [6, 8]]
+println!("{}", ca::evalf(ca::MX::new(ca::DM::new(vec![1.0, 2.0])) + 1.0));
+//> [2, 3]
+if ca::catch(|| ca::evalf(ca::SX::sym("x"))).is_err() { println!("error"); }
+//> error
 \enddoctest
 \endlang
 //! [L_19a]
@@ -3319,6 +3843,20 @@ jshell> SX.get_max_depth()
 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+println!("{}", ca::sin(&x + &y) - ca::sin(&x + &y));
+//> (sin((x+y))-sin((x+y)))
+ca::SX::set_max_depth_with(2);
+println!("{}", ca::sin(&x + &y) - ca::sin(&x + &y));
+//> 0
+ca::SX::set_max_depth();
+println!("{}", ca::SX::get_max_depth());
+//> 1
+\enddoctest
+\endlang
 //! [L_19b]
 
 //! [L_19d]
@@ -3370,6 +3908,14 @@ jshell> SX.get_input(ca.Function("f", List.of(x), List.of(x.plus(1))))
 > SX x = SX.sym("x");
 > SX.get_input(ca.Function("f", new[] { x }, new[] { x + 1 }))
 [x]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+println!("{:?}", ca::SX::get_input(ca::Function::new("f", vec![&x], vec![&x + 1.0])));
+//> [x]
 \enddoctest
 \endlang
 //! [L_19d]
@@ -3424,6 +3970,14 @@ jshell> SX.get_free(ca.Function("f", List.of(x), List.of(x.plus(y)), Map.of("all
 [y]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+println!("{:?}", ca::SX::get_free(ca::Function::new_with("f", vec![&x], vec![&x + &y], dict!{"allow_free" => true})));
+//> [y]
+\enddoctest
+\endlang
 //! [L_19e]
 
 //! [L_2ox]
@@ -3468,6 +4022,13 @@ jshell> SX.type_name()
 \doctest
 > (DM.type_name(), SX.type_name())
 ("DM", "SX")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::type_name(), ca::SX::type_name()));
+//> ("DM", "SX")
 \enddoctest
 \endlang
 //! [L_2ox]
@@ -3542,6 +4103,17 @@ jshell> ca.vcat(List.of(e.plus(1), e.minus(1))).print_split()
 (["(@1+@2)", "(@1-@2)"], ["(x*y)", "1"])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]).print_split());
+//> (["1", "3", "2", "4"], [])
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+let e = &x * &y;
+println!("{:?}", ca::vcat(vec![&e + 1.0, &e - 1.0]).print_split());
+//> (["(@1+@2)", "(@1-@2)"], ["(x*y)", "1"])
+\enddoctest
+\endlang
 //! [L_2oy]
 
 //! [L_2p0]
@@ -3589,6 +4161,15 @@ jshell> ca.DM(1, 1).print_scalar()
 00
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+ca::DM::new(3.0).print_scalar();
+//> 3
+ca::DM::new_with(1, 1).print_scalar();
+//> 00
+\enddoctest
+\endlang
 //! [L_2p0]
 
 //! [L_2p1]
@@ -3624,6 +4205,13 @@ jshell> ca.DM(Sparsity.unit(3, 1)).print_vector()
 \doctest
 > ca.DM(Sparsity.unit(3, 1)).print_vector()
 [00, 1, 00]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+ca::DM::new(ca::Sparsity::unit(3, 1)).print_vector();
+//> [00, 1, 00]
 \enddoctest
 \endlang
 //! [L_2p1]
@@ -3681,6 +4269,17 @@ sparse: 2-by-2, 2 nnz
  (1, 1) -> 1
 > ca.DM(2, 2).print_sparse()
 all zero sparse: 2-by-2
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+ca::DM::new(ca::Sparsity::diag(2)).print_sparse();
+//> sparse: 2-by-2, 2 nnz
+//>  (0, 0) -> 1
+//>  (1, 1) -> 1
+ca::DM::new_with(2, 2).print_sparse();
+//> all zero sparse: 2-by-2
 \enddoctest
 \endlang
 //! [L_2p3]
@@ -3771,6 +4370,21 @@ jshell> A
 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+a.resize(3, 3);
+println!("{a}");
+//>
+//> [[1, 2, 00],
+//>  [3, 4, 00],
+//>  [00, 00, 00]]
+a.resize(1, 1);
+println!("{a}");
+//> 1
+\enddoctest
+\endlang
 //! [L_2p4]
 
 //! [L_19f]
@@ -3849,6 +4463,19 @@ jshell> A.nnz()
 ("2x3", 5)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+a.erase(vec![0], vec![1]);
+println!("{a}");
+//>
+//> [[1, 00, 3],
+//>  [4, 5, 6]]
+println!("{:?}", (a.dim(), a.nnz()));
+//> ("2x3", 5)
+\enddoctest
+\endlang
 //! [L_19f]
 
 //! [L_19g]
@@ -3913,6 +4540,17 @@ jshell> A
  [4, 5, 00]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+a.erase_linear(vec![0, -1]);
+println!("{a}");
+//>
+//> [[00, 2, 3],
+//>  [4, 5, 00]]
+\enddoctest
+\endlang
 //! [L_19g]
 
 //! [L_19h]
@@ -3967,6 +4605,15 @@ jshell> A
 > A.remove(new long[] { 0 }, new long[] { 1 });
 > A
 [[4, 6]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]]);
+a.remove(vec![0], vec![1]);
+println!("{a}");
+//> [[4, 6]]
 \enddoctest
 \endlang
 //! [L_19h]
@@ -4052,6 +4699,20 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let a = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]);
+a.enlarge(3, 4, vec![0, 2], vec![0, 1]);
+println!("{a}");
+//>
+//> [[1, 2, 00, 00],
+//>  [00, 00, 00, 00],
+//>  [3, 4, 00, 00]]
+if ca::catch(|| a.enlarge(4, 4, vec![0, 1], vec![0, 1])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_19i]
 
 //! [L_19j]
@@ -4094,6 +4755,13 @@ jshell> ca.DM(Sparsity.diag(2)).sparsity()
 \doctest
 > ca.DM(Sparsity.diag(2)).sparsity()
 2x2,2nz
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new(ca::Sparsity::diag(2)).sparsity());
+//> 2x2,2nz
 \enddoctest
 \endlang
 //! [L_19j]
@@ -4210,6 +4878,26 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::triplet_with(vec![0, 1], vec![1, 0], vec![5.0, 6.0], 3, 3));
+//>
+//> [[00, 5, 00],
+//>  [6, 00, 00],
+//>  [00, 00, 00]]
+println!("{:?}", ca::DM::triplet_with(vec![0, 1], vec![1, 0], vec![5.0, 6.0], 3, 3).nonzeros());
+//> [6.0, 5.0]
+println!("{}", ca::SX::triplet_with(vec![0, 1], vec![0, 1], ca::SX::sym_vec("v", 2), 2, 2));
+//>
+//> [[v_0, 00],
+//>  [00, v_1]]
+println!("{}", ca::DM::triplet_with(Vec::<i64>::new(), Vec::<i64>::new(), Vec::<f64>::new(), 2, 2).nnz());
+//> 0
+if ca::catch(|| ca::DM::triplet_with(vec![0, 1], vec![1, 0], vec![5.0], 3, 3)).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_23t]
 
 //! [L_19k]
@@ -4277,6 +4965,17 @@ jshell> DM.inf(Sparsity.diag(2))
  [00, inf]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::inf(), ca::DM::inf_with(2, 1).is_inf()));
+//> (inf, true)
+println!("{}", ca::DM::inf_sparsity(ca::Sparsity::diag(2)));
+//>
+//> [[inf, 00],
+//>  [00, inf]]
+\enddoctest
+\endlang
 //! [L_19k]
 
 //! [L_19l]
@@ -4334,6 +5033,15 @@ false
 (nan, "2x1")
 > DM.nan(2, 2).is_regular()
 false
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::nan(), ca::DM::nan_with(2, 1).dim()));
+//> (nan, "2x1")
+println!("{}", ca::DM::nan_with(2, 2).is_regular());
+//> false
 \enddoctest
 \endlang
 //! [L_19l]
@@ -4402,6 +5110,17 @@ jshell> DM.eye(0).dim()
 (3, "0x0")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::eye(2));
+//>
+//> [[1, 00],
+//>  [00, 1]]
+println!("{:?}", (ca::DM::eye(3).nnz(), ca::DM::eye(0).dim()));
+//> (3, "0x0")
+\enddoctest
+\endlang
 //! [L_19m]
 
 //! [L_19n]
@@ -4453,6 +5172,14 @@ false
 > SX x = SX.sym("x"), y = SX.sym("y");
 > (x.element_hash() == x.element_hash(), x.element_hash() == y.element_hash())
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+println!("{:?}", (x.element_hash() == x.element_hash(), x.element_hash() == y.element_hash()));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_19n]
@@ -4534,6 +5261,17 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::new(vec![1.0, 2.0]).is_regular(), ca::DM::new(vec![1.0, f64::INFINITY]).is_regular(), ca::DM::nan_with(2, 2).is_regular()));
+//> (true, false, false)
+println!("{:?}", (ca::DM::new_with(2, 2).is_regular(), ca::SX::new(vec![1.0, 2.0]).is_regular()));
+//> (true, true)
+if ca::catch(|| ca::SX::sym("x").is_regular()).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_2p5]
 
 //! [L_19o]
@@ -4603,6 +5341,16 @@ true
 (true, true, false)
 > (ca.if_else(x > 0, x, 0).is_smooth(), (x > 0).is_smooth(), ca.DM(1).is_smooth())
 (false, false, true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+println!("{:?}", (ca::sin(&x).is_smooth(), ca::fabs(&x).is_smooth(), ca::floor(&x).is_smooth()));
+//> (true, true, false)
+println!("{:?}", (ca::if_else(ca::gt(&x, 0.0), &x, 0.0).is_smooth(), ca::gt(&x, 0.0).is_smooth(), ca::DM::new(1.0).is_smooth()));
+//> (false, false, true)
 \enddoctest
 \endlang
 //! [L_19o]
@@ -4680,6 +5428,18 @@ false
 true
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+let v = ca::vcat(vec![&x, &y]);
+println!("{}", v.has_duplicates());
+//> false
+v.reset_input();
+println!("{}", ca::vcat(vec![&x, &x]).has_duplicates());
+//> true
+\enddoctest
+\endlang
 //! [L_19t]
 
 //! [L_19v]
@@ -4746,6 +5506,16 @@ true
 (true, false, true)
 > (ca.vertcat(x, 1).is_constant(), SX.sym("e", 2, 0).is_constant())
 (false, true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+println!("{:?}", (ca::SX::new(vec![1.0, 2.0]).is_constant(), x.is_constant(), (&x * 0.0).is_constant()));
+//> (true, false, true)
+println!("{:?}", (ca::vcat(vec![&x, &ca::SX::new(1.0)]).is_constant(), ca::SX::sym_mat("e", 2, 0).is_constant()));
+//> (false, true)
 \enddoctest
 \endlang
 //! [L_19v]
@@ -4816,6 +5586,16 @@ true
 > SX x = SX.sym("x");
 > (ca.vertcat(x, 0).has_zeros(), ca.vertcat(x, x * 0).has_zeros())
 (true, true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::new(vec![1.0, 0.0]).has_zeros(), ca::DM::new(vec![1.0, 2.0]).has_zeros(), ca::DM::new_with(2, 2).has_zeros()));
+//> (true, false, false)
+let x = ca::SX::sym("x");
+println!("{:?}", (ca::vcat(vec![&x, &ca::SX::new(0.0)]).has_zeros(), ca::vcat(vec![&x, &(&x * 0.0)]).has_zeros()));
+//> (true, true)
 \enddoctest
 \endlang
 //! [L_1a1]
@@ -4894,6 +5674,17 @@ jshell> SX.sym("x", 2).nonzeros()
 [x_0, x_1]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]).nonzeros());
+//> [1.0, 3.0, 2.0, 4.0]
+println!("{:?}", (ca::DM::new(ca::Sparsity::diag(2)).nonzeros(), ca::DM::new_with(2, 0).nonzeros()));
+//> ([1.0, 1.0], [])
+println!("{:?}", ca::SX::sym_vec("x", 2).nonzeros());
+//> [x_0, x_1]
+\enddoctest
+\endlang
 //! [L_1a2]
 
 //! [L_1a3]
@@ -4940,6 +5731,13 @@ double[4] { 1.0, 0.0, 0.0, 1.0 }
 \doctest
 > ca.DM(Sparsity.diag(2)).elements()
 [1, 0, 0, 1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::DM::new(ca::Sparsity::diag(2)).elements());
+//> [1.0, 0.0, 0.0, 1.0]
 \enddoctest
 \endlang
 //! [L_1a3]
@@ -5001,6 +5799,15 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::new(2.5).to_double(), ca::SX::new(3.0).to_double()));
+//> (2.5, 3.0)
+if ca::catch(|| ca::DM::new(vec![1.0, 2.0]).to_double()).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_1a5]
 
 //! [L_1a6]
@@ -5043,6 +5850,13 @@ jshell> ca.DM(3.7).to_int()
 \doctest
 > ca.DM(3.7).to_int()
 3
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new(3.7).to_int());
+//> 3
 \enddoctest
 \endlang
 //! [L_1a6]
@@ -5090,6 +5904,13 @@ jshell> SX.sym("v", 2).get(1).name()
 \doctest
 > (SX.sym("x").name(), SX.sym("v", 2)[1].name())
 ("x", "v_1")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::SX::sym("x").name(), ca::SX::sym_vec("v", 2).at(1).name()));
+//> ("x", "v_1")
 \enddoctest
 \endlang
 //! [L_1a8]
@@ -5152,6 +5973,15 @@ jshell> e.n_dep()
 > SX e = x * y;
 > (e.dep(0), e.dep(1), e.n_dep())
 (x, y, 2)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x"); let y = ca::SX::sym("y");
+let e = &x * &y;
+println!("{:?}", (e.dep_with(0), e.dep_with(1), e.n_dep()));
+//> (x, y, 2)
 \enddoctest
 \endlang
 //! [L_1a9]
@@ -5222,6 +6052,17 @@ jshell> ca.DM(1.0 / 3)
 0.333333
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+ca::DM::set_precision(3);
+println!("{}", ca::DM::new(1.0 / 3.0));
+//> 0.333
+ca::DM::set_precision(6);
+println!("{}", ca::DM::new(1.0 / 3.0));
+//> 0.333333
+\enddoctest
+\endlang
 //! [L_2p6]
 
 //! [L_2p7]
@@ -5276,6 +6117,15 @@ jshell> ca.norm_inf(a.minus(b))
 > DM.rng(1); DM b = DM.rand(2, 2);
 > ca.norm_inf(a - b)
 0
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+ca::DM::rng(1); let a = ca::DM::rand_with(2, 2);
+ca::DM::rng(1); let b = ca::DM::rand_with(2, 2);
+println!("{}", ca::norm_inf(&a - &b));
+//> 0
 \enddoctest
 \endlang
 //! [L_2p7]
@@ -5343,6 +6193,15 @@ error
 error
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::DM::rand_with(2, 3).dim(), ca::DM::rand().dim(), ca::DM::rand_sparsity(ca::Sparsity::diag(3)).nnz()));
+//> ("2x3", "1x1", 3)
+if ca::catch(|| ca::SX::rand_with(2, None)).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
 //! [L_1ab]
 
 //! [L_2p8]
@@ -5388,6 +6247,13 @@ jshell> new TreeSet<>(ca.DM(List.of(1, 2)).info().keySet())
 \doctest
 > ca.DM([1, 2]).info().Keys.OrderBy(k => k).ToList()
 ["data", "sparsity"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::DM::new(vec![1.0, 2.0]).info().keys().collect::<Vec<_>>());
+//> ["data", "sparsity"]
 \enddoctest
 \endlang
 //! [L_2p8]
@@ -5466,6 +6332,19 @@ jshell> SX.deserialize(ca.sin(x).plus(x).serialize())
 (sin(x)+x)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let s = ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]).serialize();
+println!("{}", ca::DM::deserialize(&s));
+//>
+//> [[1, 2],
+//>  [3, 4]]
+let x = ca::SX::sym("x");
+println!("{}", ca::SX::deserialize((ca::sin(&x) + &x).serialize()));
+//> (sin(x)+x)
+\enddoctest
+\endlang
 //! [L_1ae]
 
 //! [L_2p9]
@@ -5537,6 +6416,21 @@ jshell> Files.delete(Path.of(fn)); Files.delete(d);
 > DM.from_file("a.txt")
 [[2.5, 00],
  [00, 2.5]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dir = std::env::temp_dir().join(format!("casadi_to_file_{}", std::process::id()));
+std::fs::create_dir_all(&dir).unwrap();
+let fname = dir.join("a.txt");
+let a = ca::DM::new(ca::Sparsity::diag(2)) * 2.5;
+a.to_file(fname.to_str().unwrap());
+println!("{}", ca::DM::from_file(fname.to_str().unwrap()));
+//>
+//> [[2.5, 00],
+//>  [00, 2.5]]
+std::fs::remove_dir_all(&dir).unwrap();
 \enddoctest
 \endlang
 //! [L_2p9]
@@ -5621,6 +6515,23 @@ jshell> Files.delete(Path.of(fn)); Files.delete(d);
  [0, 2]]
 > A.nnz()
 3
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let dir = std::env::temp_dir().join(format!("casadi_from_file_{}", std::process::id()));
+std::fs::create_dir_all(&dir).unwrap();
+let fname = dir.join("a.txt");
+std::fs::write(&fname, "# comment\n1 00\n0 2\n").unwrap();
+let a = ca::DM::from_file(fname.to_str().unwrap());
+println!("{a}");
+//>
+//> [[1, 00],
+//>  [0, 2]]
+println!("{}", a.nnz());
+//> 3
+std::fs::remove_dir_all(&dir).unwrap();
 \enddoctest
 \endlang
 //! [L_2pa]

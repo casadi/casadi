@@ -158,6 +158,27 @@ namespace casadi {
    * \enddoctest
    * \endlang
    *
+   * \lang{rust}
+   * \doctest
+   * let xgrid: Vec<f64> = (1..=6).map(|i| i as f64).collect();
+   * let v = vec![-1.0, -1.0, -2.0, -3.0, 0.0, 2.0];
+   * let lut = ca::interpolant("LUT", "bspline", vec![xgrid], v);
+   * let r: ca::DM = lut.eval([2.5]);
+   * println!("{r}");
+   * //> -1.35
+   * let xgrid: Vec<f64> = (-5..=5).map(|i| i as f64).collect();
+   * let ygrid: Vec<f64> = (-4..=4).map(|j| j as f64).collect();
+   * let v: Vec<f64> = ygrid.iter().flat_map(|y| xgrid.iter().map(move |x| {
+   *     let r = (5.0 * x * x + y * y).sqrt() + 1.0;
+   *     r.sin() / r
+   * })).collect();
+   * let lut = ca::interpolant("LUT", "bspline", vec![xgrid, ygrid], v);
+   * let r: ca::DM = lut.eval([vec![0.5, 1.0]]);
+   * println!("{r}");
+   * //> 0.245507
+   * \enddoctest
+   * \endlang
+   *
    *  \generalsection{Interpolant}
    *  \pluginssection{Interpolant}
    * \author Joel Andersson

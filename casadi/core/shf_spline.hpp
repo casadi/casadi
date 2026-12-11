@@ -125,6 +125,23 @@ namespace casadi {
    * (1, 0.6875, 0, -1)
    * \enddoctest
    * \endlang
+   *
+   * \lang{rust}
+   * \doctest
+   * let f = ca::shf_spline("F", vec![vec![0.0, 1.0, 2.0, 3.0]], vec![0.0, 1.0, 0.0, 2.0], 2, 1);
+   * println!("{f}");
+   * //> F:(x,#eps)->(f) SHFSplineFunction
+   * let (a, b): (ca::DM, ca::DM) = (f.eval((0.5, 0.2)), f.eval((1, 0.2)));
+   * println!("{a} {b}");
+   * //> 0.5 0.925
+   * let x = ca::MX::sym("x");
+   * let fx: ca::MX = f.eval((&x, 0.2));
+   * let df = ca::Function::new("dF", vec![&x], vec![ca::jacobian(&fx, &x)]);
+   * let r: Vec<ca::DM> = [0.75, 0.9, 1.0, 1.25].iter().map(|&v| df.eval([v])).collect();
+   * println!("{} {} {} {}", r[0], r[1], r[2], r[3]);
+   * //> 1 0.6875 0 -1
+   * \enddoctest
+   * \endlang
 
       \identifier{2qr} */
   CASADI_EXPORT Function shf_spline(const std::string& name,

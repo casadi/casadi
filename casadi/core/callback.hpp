@@ -243,6 +243,46 @@ namespace casadi {
    \enddoctest
    \endlang
 
+   \lang{rust}
+   \doctest
+   struct MyCallback {
+       d: f64,
+   }
+   impl ca::CallbackImpl for MyCallback {
+       fn get_n_in(&self) -> i64 {
+           1
+       }
+       fn get_n_out(&self) -> i64 {
+           1
+       }
+       fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+           vec![ca::sin(self.d * &arg[0])]
+       }
+   }
+   let f = ca::Callback::from_impl(MyCallback { d: 0.5 });
+   f.construct("f");
+   println!("{f}");
+   //> f:(i0)->(o0) CallbackInternal
+   let r: ca::DM = f.eval([2]);
+   println!("{r}");
+   //> 0.8415
+   let x = ca::MX::sym("x");
+   let fx: ca::MX = f.eval([&x]);
+   println!("{fx}");
+   //> f(x){0}
+   let e = ca::catch(|| ca::jacobian(&fx, &x)).unwrap_err();
+   println!("{}", e.message.contains("Derivatives cannot be calculated for f"));
+   //> true
+   let f = ca::Callback::from_impl(MyCallback { d: 0.5 });
+   f.construct_with("f", dict!{"enable_fd" => true});
+   let fx: ca::MX = f.eval([&x]);
+   let jf = ca::Function::new("J", vec![&x], vec![ca::jacobian(&fx, &x)]);
+   let r: ca::DM = jf.eval([2]);
+   println!("{r}");
+   //> 0.2702
+   \enddoctest
+   \endlang
+
    The callback object must outlive every use of the Function:
 
    \lang{python}
@@ -370,6 +410,29 @@ namespace casadi {
    \enddoctest
    \endlang
 
+   \lang{rust}
+   \doctest
+   struct Sq;
+   impl ca::CallbackImpl for Sq {
+       fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+           vec![ca::power(&arg[0], 2.0)]
+       }
+   }
+   let x = ca::MX::sym("x");
+   let f = ca::Callback::from_impl(Sq);
+   f.construct("f");
+   let fx: ca::MX = f.eval([&x]);
+   let ff = ca::Function::new("F", vec![&x], vec![&fx]);
+   let r: ca::DM = ff.eval([3]);
+   println!("{r}");
+   //> 9
+   drop(f);
+   let e = ca::catch(|| ff.eval::<ca::DM>([3])).unwrap_err();
+   println!("{}", e.message.lines().last().unwrap());
+   //> Callback object has been deleted
+   \enddoctest
+   \endlang
+
    Use in an NLP with finite differences:
 
    \lang{python}
@@ -477,6 +540,26 @@ namespace casadi {
    > opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
    > opti.solve().value(v)
    1
+   \enddoctest
+   \endlang
+
+   \lang{rust}
+   \doctest
+   struct Sq;
+   impl ca::CallbackImpl for Sq {
+       fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+           vec![ca::power(&arg[0], 2.0)]
+       }
+   }
+   let f = ca::Callback::from_impl(Sq);
+   f.construct_with("f", dict!{"enable_fd" => true});
+   let opti = ca::Opti::default();
+   let v = opti.variable();
+   let fv: ca::MX = f.eval([&v - 1.0]);
+   opti.minimize(&fv);
+   opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+   println!("{:?}", opti.solve().value(&v));
+   //> 1.0
    \enddoctest
    \endlang
 
@@ -633,6 +716,24 @@ namespace casadi {
         ("f", 1, 1)
         > f.construct("g")
         CasADi.SwigException: ...Internal class already created...
+        \enddoctest
+        \endlang
+
+        \lang{rust}
+        \doctest
+        struct Sq;
+        impl ca::CallbackImpl for Sq {
+            fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+                vec![ca::power(&arg[0], 2.0)]
+            }
+        }
+        let f = ca::Callback::from_impl(Sq);
+        f.construct_with("f", dict!{"enable_fd" => true, "fd_method" => "forward"});
+        println!("{:?}", (f.name(), f.n_in(), f.n_out()));
+        //> ("f", 1, 1)
+        let e = ca::catch(|| f.construct("g")).unwrap_err();
+        println!("{}", e.message.contains("Internal class already created"));
+        //> true
         \enddoctest
         \endlang
 

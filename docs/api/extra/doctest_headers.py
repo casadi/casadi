@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run the \\doctest blocks of CasADi C++ headers directly, without regenerating doc.i.
 
-Usage: python docs/api/extra/doctest_headers.py [--verbose] [--lang python|matlab|julia|javascript|java|csharp|all] [header.hpp ...]
+Usage: python docs/api/extra/doctest_headers.py [--verbose] [--lang python|matlab|julia|javascript|java|csharp|rust|all] [header.hpp ...]
 With no headers all headers under casadi/ are scanned. Default language: python.
 Block syntax in a header comment:
   \\lang{julia}          everything up to \\endlang (prose, lists, examples) is for this language only
@@ -19,6 +19,12 @@ Block syntax in a header comment:
                         dictionaries {k: v}, tuples (a, b), exceptions "Type: message"), run by
                         doctest_csharp/ with System, System.Collections.Generic, System.Linq and CasADi
                         imported; CASADI_DOTNET_PATH is the directory of CasADi.dll (default install/casadi)
+                        rust: Rust statements, each with what it prints written below it as comment lines
+                        "//> line"; casadi is imported as ca, plus the casadi::dict macro. All blocks become
+                        one cargo crate, a function per block (one compile); a block that does not compile
+                        fails alone. CASADI_RUST_PATH is a build dir with -DWITH_RUST=ON or an unpacked
+                        casadi-<os>-rust.zip, as for test/rust/check.sh (default build); CARGO_TARGET_DIR
+                        overrides the cargo target directory
   \\enddoctest
   \\endlang
 A \\snippetdoc foo.dox xyz line stands for block xyz of the .dox next to the header, between two
@@ -72,7 +78,7 @@ def parse(path):
             if block is not None:
                 raise ValueError("%s: nested %s" % (where, t))
             block = (t[1:], i, [], src)
-            indent = line[:line.index(t)]  # julia continuation lines keep their 7 spaces
+            indent = line[:line.index(t)]  # julia continuation lines and rust code keep their indentation
         elif block is not None and t == "\\end" + block[0]:
             text = "\n".join(block[2]) + "\n"
             group["parts"].append(("doctest", block[1], text, block[3]) if block[0] == "doctest" else ("verbatim", text))
@@ -80,7 +86,7 @@ def parse(path):
         elif "\\lang" in s or "\\endlang" in s or "\\doctest" in s:
             raise ValueError("%s: malformed line: %r" % (where, line))
         elif block is not None:
-            block[2].append(line[len(indent):] if group["lang"] == "julia" and line.startswith(indent) else s)
+            block[2].append(line[len(indent):] if group["lang"] in ("julia", "rust") and line.startswith(indent) else s)
         elif group is not None:
             if group["parts"] and group["parts"][-1][0] == "text":
                 group["parts"][-1][1].append(t)
@@ -297,6 +303,224 @@ def run_csharp(blocks, verbose):
     return failed == 0
 
 
+RUST_MARK = "@@casadi-doctest@@"
+
+
+def rust_depth(line, depth):
+    """bracket depth after a line of Rust code, strings, chars and comments skipped"""
+    i, n = 0, len(line)
+    while i < n:
+        c = line[i]
+        if line.startswith("//", i):
+            break
+        m = re.match(r'r(#*)"', line[i:]) if c == "r" and (i == 0 or not (line[i - 1].isalnum() or line[i - 1] == "_")) else None
+        if m:
+            end = line.find('"' + m.group(1), i + len(m.group()))
+            i = n if end < 0 else end + 1 + len(m.group(1))
+            continue
+        if c == '"':
+            i += 1
+            while i < n and line[i] != '"':
+                i += 2 if line[i] == "\\" else 1
+        elif c == "'":
+            m = re.match(r"'(\\.[^']*|[^\\'])'", line[i:])
+            if m:
+                i += len(m.group()) - 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        i += 1
+    return depth
+
+
+def rust_examples(text):
+    """(code lines, expected) pairs of a block: an example ends with the //> lines that follow
+    a statement at the top level; //> lines inside braces belong to the enclosing statement"""
+    out, code, want, depth = [], [], [], 0
+    for i, line in enumerate(text.rstrip("\n").split("\n")):
+        t = line.strip()
+        if re.match(r"//>( |$)", t):
+            want.append(t[4:])
+            continue
+        if want and depth == 0 and t:
+            out.append((code, "\n".join(want)))
+            code, want = [], []
+        code.append((i, line))
+        depth = rust_depth(line, depth)
+    if code or want:
+        out.append((code, "\n".join(want)))
+    return out
+
+
+RUST_MAIN = r"""#![allow(warnings)]
+use casadi as ca;
+use casadi::dict;
+
+fn mark(tag: &str) {
+    use std::io::Write;
+    unsafe { fflush(std::ptr::null_mut()) };
+    let mut o = std::io::stdout();
+    write!(o, "\n%(mark)s {}\n", tag).unwrap();
+    o.flush().unwrap();
+}
+
+extern "C" {
+    fn fflush(f: *mut std::ffi::c_void) -> i32;
+    fn setvbuf(f: *mut std::ffi::c_void, buf: *mut u8, mode: i32, size: usize) -> i32;
+    #[cfg_attr(target_os = "macos", link_name = "__stdoutp")]
+    static mut stdout: *mut std::ffi::c_void;
+}
+
+%(blocks)s
+fn main() {
+    // casadi prints through C stdio: line-buffered, as Rust's stdout
+    #[cfg(not(windows))]
+    unsafe { setvbuf(stdout, std::ptr::null_mut(), 1, 0) };
+    let blocks: &[fn()] = &[%(names)s];
+    for (k, b) in blocks.iter().enumerate() {
+        mark(&format!("block {}", k));
+        if let Err(e) = ca::catch(b) {
+            mark(&format!("panic {}", e.message.replace('\n', " ")));
+        }
+    }
+    mark("done");
+}
+"""
+
+
+def rust_crate():
+    """(crate dir, cargo target dir, library dirs, environment) of CASADI_RUST_PATH, as test/rust/check.sh"""
+    path = os.path.abspath(os.environ.get("CASADI_RUST_PATH", os.path.join(ROOT, "build")))
+    env = dict(os.environ)
+    if os.path.exists(os.path.join(path, "rust", "Cargo.toml")):
+        env["PATH"] = path + os.pathsep + env["PATH"]
+        return os.path.join(path, "rust"), os.path.join(path, "rust", "target"), [path], env
+    lib, gen = os.path.join(path, "lib"), os.path.join(path, "swig", "rust")
+    env.update(CASADI_RUST_GEN=gen, CASADI_LIB=lib, CASADI_PLUGIN_SEARCH_PATH=lib)
+    env["LD_LIBRARY_PATH"] = os.pathsep.join([lib, os.path.join(path, "external_projects", "lib")] +
+                                             ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else []))
+    return os.path.join(ROOT, "swig", "rust"), os.path.join(gen, "cargo"), [gen, lib], env
+
+
+def rust_source(examples, skip):
+    """main.rs and, per line of it, the (block, source line) it comes from"""
+    lines, origin = RUST_MAIN.split("%(blocks)s")[0].split("\n")[:-1], []
+    head = len(lines)
+    body = []
+    for k, (name, ex) in enumerate(examples):
+        body.append(("fn b%d() {" % k, (k, None)))
+        if k in skip:
+            body.append(('    panic!("does not compile");', (k, None)))
+        else:
+            lineno = int(name.rsplit(":", 1)[1])
+            for code, _ in ex:
+                body += [("    " + line, (k, lineno + 1 + i)) for i, line in code]
+                body.append(('    mark("end");', (k, None)))
+        body.append(("}", (k, None)))
+    text = RUST_MAIN % {"mark": RUST_MARK, "blocks": "\n".join(l for l, _ in body),
+                        "names": ", ".join("b%d" % k for k in range(len(examples)))}
+    origin = [None] * head + [o for _, o in body]
+    return text, origin
+
+
+def run_rust(blocks, verbose):
+    """Compile all blocks into one cargo crate in a scratch directory and run it"""
+    import json
+    crate, target, libs, env = rust_crate()
+    tmp = tempfile.mkdtemp()
+    os.makedirs(os.path.join(tmp, "src"))
+    with open(os.path.join(tmp, "build.rs"), "w") as f:  # the casadi crate's rpath does not reach dependents
+        f.write("fn main() {\n    if std::env::var(\"CARGO_CFG_TARGET_OS\").unwrap() != \"windows\" {\n%s    }\n}\n" % "".join(
+            '        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", %s);\n' % json.dumps(l) for l in libs))
+    with open(os.path.join(tmp, "Cargo.toml"), "w") as f:
+        f.write('[package]\nname = "casadi_doctest"\nversion = "0.0.0"\nedition = "2021"\n\n'
+                '[dependencies]\ncasadi = { path = %s }\n\n[workspace]\n' % json.dumps(crate))
+    target = env.setdefault("CARGO_TARGET_DIR", target)
+    examples = [(name, rust_examples(text)) for name, text in blocks]
+    skip, errors = set(), {}
+    while True:
+        text, origin = rust_source(examples, skip)
+        with open(os.path.join(tmp, "src", "main.rs"), "w") as f:
+            f.write(text)
+        p = subprocess.run(["cargo", "build", "--quiet", "--message-format=json"], cwd=tmp, env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if p.returncode == 0:
+            break
+        new = set()
+        for l in p.stdout.split("\n"):
+            msg = json.loads(l).get("message", {}) if l.startswith("{") else {}
+            if msg.get("level") != "error":
+                continue
+            spans = [s for s in msg["spans"] if s["file_name"].endswith("main.rs") and s["is_primary"]]
+            where = [origin[s["line_start"] - 1] for s in spans if s["line_start"] <= len(origin)]
+            where = [w for w in where if w]
+            if not where:
+                if not spans:
+                    continue
+                print(msg["rendered"])
+                return False
+            k, n = where[0]
+            path = examples[k][0].rsplit(":", 1)[0]
+            errors.setdefault(k, []).append("%s:%s: %s" % (path, n or "?", msg["rendered"].split("\n")[0]))
+            new.add(k)
+        if not new:
+            print(p.stdout[-4000:] + p.stderr[-4000:])
+            return False
+        skip |= new
+    # stderr (casadi warnings, panic messages) is not compared, as in Python's doctest
+    exe = os.path.join(target, "debug", "casadi_doctest" + (".exe" if os.name == "nt" else ""))
+    p = subprocess.run([exe], cwd=tmp, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    got = {}  # block -> list of example outputs
+    cur, buf = None, []
+    for line in p.stdout.split("\n"):
+        if not line.startswith(RUST_MARK + " "):
+            buf.append(line)
+            continue
+        tag = line[len(RUST_MARK) + 1:]
+        out = "\n".join(buf).strip("\n")
+        buf = []
+        if tag.startswith("block "):
+            cur = got.setdefault(int(tag[6:]), [])
+        elif tag == "end":
+            cur.append(out)
+        elif tag.startswith("panic "):
+            cur.append(("panic", out, tag[6:]))
+    checker = Checker()
+    flags = doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE
+    failed, attempted = 0, 0
+    for k, (name, ex) in enumerate(examples):
+        outs = got.get(k, [])
+        for j, (code, want) in enumerate(ex):
+            attempted += 1
+            src = "\n".join(l for _, l in code).strip("\n")
+            stop = True
+            if k in errors:
+                g = "does not compile:\n" + "\n".join(errors[k])
+            elif j >= len(outs):
+                g = "<not run>"
+            elif isinstance(outs[j], tuple):
+                g = (outs[j][1] + "\n" if outs[j][1] else "") + "panicked: " + outs[j][2]
+            else:
+                g, stop = outs[j], False
+                if checker.check_output(want + "\n", g + "\n", flags):
+                    if verbose:
+                        print("%s: ok: %s" % (name, src.split("\n")[0]))
+                    continue
+            failed += 1
+            print("%s\nFailed example:\n    %s\nExpected:\n    %s\nGot:\n    %s\n" % (
+                name, src.replace("\n", "\n    "), want.replace("\n", "\n    "), g.replace("\n", "\n    ")))
+            if stop:  # the rest of the block did not run
+                failed += len(ex) - j - 1
+                attempted += len(ex) - j - 1
+                break
+    if not p.stdout.rstrip().endswith(RUST_MARK + " done"):
+        print("rust: the doctest program died: %s" % p.stderr[-2000:])
+        failed += 1
+    print("rust: %d blocks, %d examples, %d failures" % (len(blocks), attempted, failed))
+    return failed == 0
+
+
 def run(paths, langs, verbose=False):
     by_lang = {}
     for path in paths:
@@ -316,6 +540,8 @@ def run(paths, langs, verbose=False):
             ok &= run_java(by_lang[lang], verbose)
         elif lang == "csharp":
             ok &= run_csharp(by_lang[lang], verbose)
+        elif lang == "rust":
+            ok &= run_rust(by_lang[lang], verbose)
         elif lang == "matlab":
             files = sorted({name.rsplit(":", 1)[0] for name, _ in by_lang[lang]})
             ok &= run_matlab([f if os.path.isabs(f) else os.path.join(ROOT, f) for f in files], verbose)

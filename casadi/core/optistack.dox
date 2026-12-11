@@ -101,6 +101,23 @@ jshell> sol.value(opti.f())
 0
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let y = opti.variable();
+opti.minimize(ca::power(&y - ca::power(&x, 2.0), 2.0));
+opti.subject_to(ca::eq(ca::power(&x, 2.0) + ca::power(&y, 2.0), 1.0));
+opti.subject_to(ca::ge(&x + &y, 1.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (sol.value(&x), sol.value(&y)));
+//> (0.7862, 0.6180)
+println!("{}", sol.value(opti.f()));
+//> 0
+\enddoctest
+\endlang
 //! [L_16]
 
 //! [L_16_2]
@@ -214,6 +231,25 @@ jshell> sol.value(ca.sum1(x))
 1
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+let p = opti.parameter();
+opti.minimize(ca::sumsqr(&x - &p));
+opti.subject_to(ca::le(1.0, ca::le(ca::sum1(&x), 2.0)));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+opti.set_value(&p, 3.0);
+let sol = opti.solve();
+println!("{}", sol.value(ca::sum1(&x)));
+//> 2
+opti.set_value(&p, 0.0);
+let sol = opti.solve();
+println!("{}", sol.value(ca::sum1(&x)));
+//> 1
+\enddoctest
+\endlang
 //! [L_16_2]
 
 //! [L_16_3]
@@ -302,6 +338,25 @@ jshell> history.size()
 > sol = opti.solve();
 > history.Count
 2
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let history = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+let (h, o, xc) = (history.clone(), opti.clone(), x.clone());
+opti.callback(move |i| h.borrow_mut().push((i, o.debug().value(&xc).to_double())));
+let sol = opti.solve();
+println!("{:?}", history.borrow());
+//> [(0, 0.0), (1, 1.0)]
+opti.clear_callback();
+let sol = opti.solve();
+println!("{}", history.borrow().len());
+//> 2
 \enddoctest
 \endlang
 //! [L_16_3]
@@ -426,6 +481,25 @@ Uncaught Error: ...You specified attribute 'symmetric', while matrix is not even
 CasADi.SwigException: ...You specified attribute 'symmetric', while matrix is not even square, but 2-by-3...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let X = opti.variable_mat(3, 2);
+println!("{:?}", (x.size(), X.size(), X.is_symbolic()));
+//> ((1, 1), (3, 2), true)
+let S = opti.variable_with(2, 2, "symmetric");
+println!("{:?}", (S.size(), S.is_symbolic()));
+//> ((2, 2), false)
+opti.minimize(ca::sumsqr(&X) + ca::power(&x, 2.0) + ca::sumsqr(&S));
+println!("{}", opti.nx());
+//> 10
+let e = ca::catch(|| opti.variable_with(2, 3, "symmetric")).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> You specified attribute 'symmetric', while matrix is not even square, but 2-by-3.
+\enddoctest
+\endlang
 //! [L_18]
 
 //! [L_19]
@@ -523,6 +597,22 @@ CasADi.SwigException: ...You have forgotten to assign a value to a parameter ('s
 2
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter_vec(2);
+opti.minimize(ca::sumsqr(&x - &p));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let e = ca::catch(|| opti.solve()).unwrap_err();
+println!("{}", e.message.contains("You have forgotten to assign a value to a parameter ('set_value'), or have set it to NaN/Inf:"));
+//> true
+opti.set_value(&p, vec![1.0, 3.0]);
+println!("{}", opti.solve().value(&x));
+//> 2
+\enddoctest
+\endlang
 //! [L_19]
 
 //! [L_1a]
@@ -607,6 +697,20 @@ Uncaught Error: ...Objective must be scalar, got 2x1...
 sq(opti..._x_1[0]) 2
 > opti.minimize(x)
 CasADi.SwigException: ...Objective must be scalar, got 2x1...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+opti.minimize(ca::sumsqr(&x));
+opti.minimize_with(ca::power(x.at(0), 2.0), 2.0);
+println!("{} {:?}", opti.f(), opti.f_linear_scale());
+//> sq(opti..._x_1[0]) 2.0
+let e = ca::catch(|| opti.minimize(&x)).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> Objective must be scalar, got 2x1.
 \enddoctest
 \endlang
 //! [L_1a]
@@ -728,6 +832,26 @@ Uncaught Error: ...This expression has a dual for a constraint that is not given
 CasADi.SwigException: ...This expression has a dual for a constraint that is not given to Opti:...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let con = ca::ge(&x, 1.0);
+opti.subject_to(&con);
+opti.minimize(ca::power(&x, 2.0));
+println!("{}", opti.ng());
+//> 1
+opti.clear_constraints();
+println!("{}", opti.ng());
+//> 0
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+let e = ca::catch(|| sol.value(opti.dual(&con))).unwrap_err();
+println!("{}", e.message.contains("This expression has a dual for a constraint that is not given to Opti:"));
+//> true
+\enddoctest
+\endlang
 //! [L_2ms]
 
 //! [L_1c]
@@ -845,6 +969,25 @@ CasADi.SwigException: ...You must call 'solver' on the Opti stack...
 2
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 2.0, 2.0));
+let e = ca::catch(|| opti.solve()).unwrap_err();
+println!("{}", e.message.contains("You must call 'solver' on the Opti stack"));
+//> true
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+println!("{}", opti.solve().value(&x));
+//> 2
+opti.solver_with("sqpmethod", dict!{"print_time" => false, "print_header" => false,
+    "print_iteration" => false, "print_status" => false, "qpsol" => "qrqp",
+    "qpsol_options" => dict!{"print_iter" => false, "print_header" => false, "print_info" => false}}, None);
+println!("{}", opti.solve().value(&x));
+//> 2
+\enddoctest
+\endlang
 //! [L_1c]
 
 //! [L_2mt]
@@ -955,6 +1098,24 @@ CasADi.SwigException: ...You cannot set an initial value for a parameter. Did yo
 CasADi.SwigException: ...Use symbols or simple mappings of symbols...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+let p = opti.parameter();
+opti.set_initial(&x, 1.0);
+opti.set_initial(10.0 * x.at(0), 2.0);
+println!("{:?}", opti.initial());
+//> [([0.2, 1]==opti..._x_1)]
+let e = ca::catch(|| opti.set_initial(&p, 1.0)).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> You cannot set an initial value for a parameter. Did you mean 'set_value'?
+let e = ca::catch(|| opti.set_initial(x.at(0) * x.at(1), 1.0)).unwrap_err();
+println!("{}", e.message.contains("Use symbols or simple mappings of symbols"));
+//> true
+\enddoctest
+\endlang
 //! [L_2mt]
 
 //! [L_2mt_2]
@@ -1055,6 +1216,23 @@ true
 > opti.set_initial(opti.lam_g, sol.value(opti.lam_g));
 > (long) opti.solve().stats()["iter_count"] < (long) sol.stats()["iter_count"]
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let y = opti.variable();
+opti.minimize(ca::power(&y - ca::power(&x, 2.0), 2.0));
+opti.subject_to(ca::eq(ca::power(&x, 2.0) + ca::power(&y, 2.0), 1.0));
+opti.subject_to(ca::ge(&x + &y, 1.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+opti.set_initial_list(sol.value_variables());
+opti.set_initial(opti.lam_g(), sol.value(opti.lam_g()));
+println!("{}", opti.solve().stats()["iter_count"].as_i64() < sol.stats()["iter_count"].as_i64());
+//> true
 \enddoctest
 \endlang
 //! [L_2mt_2]
@@ -1167,6 +1345,24 @@ CasADi.SwigException: ...You cannot set a value for a variable. Did you mean 'se
 [7, 7]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter_vec(2);
+opti.set_value(&p, vec![1.0, 2.0]);
+opti.set_value(p.at(1), 5.0);
+println!("{}", opti.value(&p));
+//> [1, 5]
+let e = ca::catch(|| opti.set_value(&x, 1.0)).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> You cannot set a value for a variable. Did you mean 'set_initial'?
+opti.set_value_list(vec![ca::eq(&p, 7.0)]);
+println!("{}", opti.value(&p));
+//> [7, 7]
+\enddoctest
+\endlang
 //! [L_1d]
 
 //! [L_27t]
@@ -1267,6 +1463,22 @@ CasADi.SwigException: ...Discrete variables require a solver with integer suppor
 CasADi.SwigException: ...Unknown domain 'binary'. Known values are 'real', 'integer'...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.set_domain(&x, "integer");
+opti.minimize(ca::power(&x - 1.4, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let e = ca::catch(|| opti.solve()).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> Discrete variables require a solver with integer support
+let e = ca::catch(|| opti.set_domain(&x, "binary")).unwrap_err();
+println!("{}", e.message.contains("Unknown domain 'binary'. Known values are 'real', 'integer'."));
+//> true
+\enddoctest
+\endlang
 //! [L_27t]
 
 //! [L_2bs]
@@ -1358,6 +1570,21 @@ jshell> opti.debug().arg().get("x0")
 (300, 20, 273.15)
 > opti.debug.arg()["x0"]
 -13.6575
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let T = opti.variable();
+opti.set_linear_scale_with(&T, 20.0, 273.15);
+opti.minimize(ca::power(&T - 300.0, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (sol.value(&T), opti.x_linear_scale(), opti.x_linear_scale_offset()));
+//> (300, 20, 273.15)
+println!("{}", opti.debug().arg()["x0"]);
+//> -13.6575
 \enddoctest
 \endlang
 //! [L_2bs]
@@ -1479,6 +1706,25 @@ CasADi.SwigException: ...Solver failed...'Maximum_Iterations_Exceeded'...
 (0.9856, true)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 6.0));
+opti.solver_with("ipopt", dict!{"print_time" => false},
+    dict!{"print_level" => 0, "max_iter" => 2, "sb" => "yes"});
+let e = ca::catch(|| opti.solve()).unwrap_err();
+println!("{} {}", e.message.contains("Solver failed"), e.message.contains("'Maximum_Iterations_Exceeded'"));
+//> true true
+println!("{:?}", (opti.debug().value(&x), opti.return_status()));
+//> (0.36, "Maximum_Iterations_Exceeded")
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (sol.value(&x), &sol.stats()["success"]));
+//> (0.985588, true)
+\enddoctest
+\endlang
 //! [L_2mu]
 
 //! [L_1e]
@@ -1556,6 +1802,19 @@ jshell> List.of(sol.stats().get("unified_return_status"), sol.value(x))
 > var sol = opti.solve_limited();
 > (sol.stats()["unified_return_status"], sol.value(x))
 ("SOLVER_RET_LIMITED", 0.36)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 6.0));
+opti.solver_with("ipopt", dict!{"print_time" => false},
+    dict!{"print_level" => 0, "max_iter" => 2, "sb" => "yes"});
+let sol = opti.solve_limited();
+println!("{:?}", (&sol.stats()["unified_return_status"], sol.value(&x)));
+//> ("SOLVER_RET_LIMITED", 0.36)
 \enddoctest
 \endlang
 //! [L_1e]
@@ -1717,6 +1976,31 @@ CasADi.SwigException: ...This action is forbidden since you have not solved the 
 ("DM", [1, 2])
 \enddoctest
 \endlang
+
+\lang{rust}
+The result is always a DM, also for a scalar or a sparse matrix.
+
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x - &p, 2.0));
+opti.set_value(&p, 3.0);
+println!("{}", opti.value(2.0 * &p));
+//> 6
+let e = ca::catch(|| opti.value(&x)).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> This action is forbidden since you have not solved the Opti stack yet (with calling 'solve').
+println!("{:?}", (opti.value_with(&x + &p, vec![ca::eq(&x, 1.0)]), opti.value_with(ca::power(&x, 2.0), opti.initial())));
+//> (4, 0)
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (opti.value(&x), sol.value(&x), sol.value_with(&x + &p, vec![ca::eq(&p, 10.0)])));
+//> (3, 3, 13)
+println!("{:?}", (sol.value(ca::vcat(vec![&x, &p])).size(), sol.value(ca::DM::new(vec![1.0, 2.0]))));
+//> ((2, 1), [1, 2])
+\enddoctest
+\endlang
 //! [L_2mv]
 
 //! [L_1f]
@@ -1796,6 +2080,19 @@ jshell> List.of(s.get("success"), s.get("return_status"), s.get("unified_return_
 > var s = sol.stats();
 > (s["success"], s["return_status"], s["unified_return_status"], s["iter_count"])
 (true, "Solve_Succeeded", "SOLVER_RET_SUCCESS", 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+let s = sol.stats();
+println!("{:?}", (&s["success"], &s["return_status"], &s["unified_return_status"], &s["iter_count"]));
+//> (true, "Solve_Succeeded", "SOLVER_RET_SUCCESS", 1)
 \enddoctest
 \endlang
 //! [L_1f]
@@ -1884,6 +2181,23 @@ Infeasible_Problem_Detected
 Infeasible_Problem_Detected
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x, 2.0));
+println!("{}", opti.return_status());
+//> unknown
+opti.subject_to(ca::ge(&x, 1.0));
+opti.subject_to(ca::le(&x, -1.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+if ca::catch(|| opti.solve()).is_err() {
+    println!("{}", opti.return_status());
+}
+//> Infeasible_Problem_Detected
+\enddoctest
+\endlang
 //! [L_1g]
 
 //! [L_266]
@@ -1959,6 +2273,19 @@ jshell> opti.value(x.power(2).plus(1), opti.initial())
 [(2==opti..._x_1)]
 > opti.value(ca.power(x, 2) + 1, opti.initial())
 5
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.set_initial(&x, 2.0);
+opti.minimize(ca::power(&x, 2.0));
+println!("{:?}", opti.initial());
+//> [(2==opti..._x_1)]
+println!("{}", opti.value_with(ca::power(&x, 2.0) + 1.0, opti.initial()));
+//> 5
 \enddoctest
 \endlang
 //! [L_266]
@@ -2063,6 +2390,23 @@ jshell> opti.value(x, opti.initial())
 2
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x - &p, 2.0));
+opti.set_value(&p, 2.0);
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?} {:?}", opti.value_variables(), opti.value_parameters());
+//> [(2==opti..._x_1)] [(2==opti..._p_1)]
+opti.set_initial_list(sol.value_variables());
+println!("{}", opti.value_with(&x, opti.initial()));
+//> 2
+\enddoctest
+\endlang
 //! [L_267]
 
 //! [L_2ci]
@@ -2158,6 +2502,22 @@ jshell> hs.call(Map.of("x", ca.DM(3), "p", ca.DM(0)))
 > var hs = opti.scale_helper(h);
 > hs.call(new DMDict { ["x"] = 3, ["p"] = 0 })
 {g: 7, jac_g_x: 2}
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.set_linear_scale_with(&x, 2.0, 1.0);
+opti.minimize(ca::power(&x - &p, 2.0));
+opti.subject_to(ca::ge(&x, 0.0));
+let h = ca::Function::named("nlp_jac_g", vec![opti.x(), opti.p()], vec![opti.g(), ca::jacobian(opti.g(), opti.x())],
+    vec!["x", "p"], vec!["g", "jac_g_x"]);
+let hs = opti.scale_helper(&h);
+println!("{:?}", hs.call(&dict!{"x" => 3, "p" => 0}).unwrap());
+//> {"g": 7, "jac_g_x": 2}
 \enddoctest
 \endlang
 //! [L_2ci]
@@ -2302,6 +2662,29 @@ Uncaught Error: ...Constraint not present in Opti stack...
 CasADi.SwigException: ...Constraint not present in Opti stack...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 3.0, 2.0));
+let con = ca::le(&x, 1.0);
+opti.subject_to(&con);
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (sol.value(opti.dual(&con)), sol.value(opti.lam_g())));
+//> (4, 4)
+opti.clear_constraints();
+let con = ca::ge(&x, 4.0);
+opti.subject_to(&con);
+let sol = opti.solve();
+println!("{:?}", (sol.value(opti.dual(&con)), sol.value(opti.lam_g())));
+//> (2, -2)
+let e = ca::catch(|| opti.dual(ca::ge(&x, 4.0))).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> Constraint not present in Opti stack.
+\enddoctest
+\endlang
 //! [L_1h]
 
 //! [L_268]
@@ -2365,6 +2748,17 @@ jshell> opti.nx()
 > opti.minimize(ca.sumsqr(x));
 > opti.nx
 3
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(3);
+let y = opti.variable();
+opti.minimize(ca::sumsqr(&x));
+println!("{}", opti.nx());
+//> 3
 \enddoctest
 \endlang
 //! [L_268]
@@ -2432,6 +2826,17 @@ jshell> opti.np()
 4
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter_mat(2, 2);
+opti.minimize(&x * ca::sum1(ca::vec(&p)));
+println!("{}", opti.np());
+//> 4
+\enddoctest
+\endlang
 //! [L_269]
 
 //! [L_26a]
@@ -2495,6 +2900,17 @@ jshell> opti.ng()
 > opti.subject_to(x[0] == x[1]);
 > opti.ng
 3
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+opti.subject_to(ca::le(0.0, ca::le(&x, 1.0)));
+opti.subject_to(ca::eq(x.at(0), x.at(1)));
+println!("{}", opti.ng());
+//> 3
 \enddoctest
 \endlang
 //! [L_26a]
@@ -2589,6 +3005,21 @@ jshell> sol.value(ca.jacobian(opti.f(), opti.x()))
 [[0, 0, 0]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+let y = opti.variable();
+opti.minimize(ca::sumsqr(&x) + ca::power(&y, 2.0));
+println!("{:?}", opti.x().size());
+//> (3, 1)
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{}", sol.value(ca::jacobian(opti.f(), opti.x())));
+//> [[0, 0, 0]]
+\enddoctest
+\endlang
 //! [L_26b]
 
 //! [L_26c]
@@ -2652,6 +3083,17 @@ long[2] { 2, 1 }
 > opti.minimize(x*p[0]);
 > opti.p.size()
 (2, 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter_vec(2);
+opti.minimize(&x * p.at(0));
+println!("{:?}", opti.p().size());
+//> (2, 1)
 \enddoctest
 \endlang
 //! [L_26c]
@@ -2725,6 +3167,18 @@ vertcat(opti..._x_1, sq(opti..._x_1))
 vertcat(opti..._x_1, sq(opti..._x_1))
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.subject_to(ca::ge(&x, 1.0));
+opti.subject_to(ca::eq(ca::power(&x, 2.0), 4.0));
+opti.minimize(&x);
+println!("{}", opti.g());
+//> vertcat(opti..._x_1, sq(opti..._x_1))
+\enddoctest
+\endlang
 //! [L_26d]
 
 //! [L_26e]
@@ -2794,6 +3248,18 @@ sq(opti..._x_1)
 > opti.minimize(ca.power(x, 2));
 > Console.WriteLine(opti.f)
 sq(opti..._x_1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+println!("{}", opti.f());
+//> 0
+opti.minimize(ca::power(&x, 2.0));
+println!("{}", opti.f());
+//> sq(opti..._x_1)
 \enddoctest
 \endlang
 //! [L_26e]
@@ -2876,6 +3342,20 @@ vertcat(1, -inf, 4) vertcat(inf, opti..._p_1, 4)
 > opti.minimize(x);
 > Console.WriteLine(opti.lbg + " " + opti.ubg)
 vertcat(1, -inf, 4) vertcat(inf, opti..._p_1, 4)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.subject_to(ca::ge(&x, 1.0));
+opti.subject_to(ca::le(&x, &p));
+opti.subject_to(ca::eq(ca::power(&x, 2.0), 4.0));
+opti.minimize(&x);
+println!("{} {}", opti.lbg(), opti.ubg());
+//> vertcat(1, -inf, 4) vertcat(inf, opti..._p_1, 4)
 \enddoctest
 \endlang
 //! [L_26f]
@@ -2977,6 +3457,24 @@ jshell> sol.value((MX) ca.hessian(opti.f().plus(ca.dot(opti.lam_g(), opti.g())),
 -2
 > sol.value(ca.hessian(opti.f + ca.dot(opti.lam_g, opti.g), opti.x).Item1)
 2
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x, 2.0));
+opti.subject_to(ca::ge(&x, &p));
+opti.set_value(&p, 1.0);
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{}", sol.value(opti.lam_g()));
+//> -2
+let (H, _) = ca::hessian(opti.f() + ca::dot(opti.lam_g(), opti.g()), opti.x());
+println!("{}", sol.value(&H));
+//> 2
 \enddoctest
 \endlang
 //! [L_1i]
@@ -3139,6 +3637,34 @@ true
 CasADi.SwigException: ...Argument 0 is not purely symbolic...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let y = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x - &p, 2.0) + ca::power(&y - &x, 2.0));
+opti.subject_to(ca::ge(&x, 0.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let F = opti.to_function_named("F", vec![&p, &x], vec![ca::vcat(vec![&x, &y]), opti.lam_g()],
+    vec!["p", "x0"], vec!["xy", "lam"]);
+println!("{F}");
+//> F:(p,x0)->(xy[2],lam) MXFunction
+let r = F.call(&dict!{"p" => 2, "x0" => 1}).unwrap();
+println!("{:?}", (&r["xy"], &r["lam"]));
+//> ([2, 2], 0.0000)
+println!("{:?}", F.stats()["success"]);
+//> true
+let F = opti.to_function_dict("F", dict!{"p" => &p, "x" => &x}, vec!["p"], vec!["x"]);
+let r: ca::DM = F.eval([3.0]);
+println!("{r}");
+//> 3
+let e = ca::catch(|| opti.to_function("F", vec![&p + 1.0], vec![&x])).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> Argument 0 is not purely symbolic.
+\enddoctest
+\endlang
 //! [L_1j]
 
 //! [L_1k]
@@ -3194,6 +3720,17 @@ jshell> List.of(opti.ng(), opti.lbg(), opti.ubg())
 > opti.subject_to(opti.bounded(0, x[0] + x[1], 1));
 > (opti.ng, opti.lbg, opti.ubg)
 (3, vertcat(all_-1(2x1), 0), ones(3x1))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+opti.subject_to(ca::Opti::bounded(-1.0, &x, 1.0));
+opti.subject_to(ca::Opti::bounded(0.0, x.at(0) + x.at(1), 1.0));
+println!("{:?}", (opti.ng(), opti.lbg(), opti.ubg()));
+//> (3, vertcat(all_-1(2x1), 0), ones(3x1))
 \enddoctest
 \endlang
 //! [L_1k]
@@ -3295,6 +3832,21 @@ Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
 Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 6.0));
+opti.solver_with("ipopt", dict!{"print_time" => false},
+    dict!{"print_level" => 0, "max_iter" => 2, "sb" => "yes"});
+let _ = ca::catch(|| opti.solve());
+println!("{}", opti.debug().value(&x));
+//> 0.36
+println!("{}", opti.debug().x_describe(0));
+//> Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
+\enddoctest
+\endlang
 //! [L_1l]
 
 //! [L_1m]
@@ -3354,6 +3906,16 @@ jshell> System.out.println(opti.advanced().symvar())
 > opti.minimize(ca.power(x, 2));
 > opti.advanced.symvar()
 [opti..._x_1]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x, 2.0));
+println!("{:?}", opti.advanced().symvar());
+//> [opti..._x_1]
 \enddoctest
 \endlang
 //! [L_1m]
@@ -3424,6 +3986,18 @@ jshell> List.of(opti.ng(), opti2.ng())
 > opti2.subject_to(x >= 2);
 > (opti.ng, opti2.ng)
 (0, 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x, 2.0));
+let opti2 = opti.copy();
+opti2.subject_to(ca::ge(&x, 2.0));
+println!("{:?}", (opti.ng(), opti2.ng()));
+//> (0, 1)
 \enddoctest
 \endlang
 //! [L_1n]
@@ -3520,6 +4094,22 @@ jshell> opti.user_dict(con).get("name")
 "nonneg"
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.update_user_dict(&x, dict!{"name" => "speed", "unit" => "m/s"});
+let d = opti.user_dict(&x);
+println!("{:?}", (&d["name"], &d["unit"], d.contains_key("stacktrace")));
+//> ("speed", "m/s", true)
+let con = ca::ge(&x, 0.0);
+opti.subject_to(&con);
+opti.update_user_dict(&con, dict!{"name" => "nonneg"});
+println!("{:?}", opti.user_dict(&con)["name"]);
+//> "nonneg"
+\enddoctest
+\endlang
 //! [L_1o]
 
 //! [L_2mw]
@@ -3592,6 +4182,18 @@ Uncaught Error: ...Symbol expected, got expression...
 ["stacktrace"]
 > opti.user_dict(x + 1)
 CasADi.SwigException: ...Symbol expected, got expression...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+println!("{:?}", opti.user_dict(&x).keys().collect::<Vec<_>>());
+//> ["stacktrace"]
+let e = ca::catch(|| opti.user_dict(&x + 1.0)).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> Symbol expected, got expression.
 \enddoctest
 \endlang
 //! [L_2mw]
@@ -3695,6 +4297,23 @@ Opti {
 }
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+opti.minimize(ca::sumsqr(&x));
+opti.subject_to(ca::ge(x.at(0), 1.0));
+println!("{}", opti.str());
+//> Opti {
+//>   instance #...
+//>   #variables: 1 (nx = 2)
+//>   #parameters: 0 (np = 0)
+//>   #constraints: 1 (ng = 1)
+//>   CasADi solver needs updating.
+//> }
+\enddoctest
+\endlang
 //! [L_2mx]
 
 //! [L_2n0]
@@ -3792,6 +4411,20 @@ jshell> List.of(S.name(), S.class_name(), S.name_in())
 ("solver", "IpoptInterface", ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+opti.minimize(ca::sumsqr(&x));
+opti.subject_to(ca::ge(x.at(0), 1.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+let S = opti.debug().casadi_solver();
+println!("{:?}", (S.name(), S.class_name(), S.name_in()));
+//> ("solver", "IpoptInterface", ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"])
+\enddoctest
+\endlang
 //! [L_2n0]
 
 //! [L_2n1]
@@ -3851,6 +4484,16 @@ jshell> List.of(opti.debug().is_parametric(ca.times(2, p)), opti.debug().is_para
 > MX p = opti.parameter();
 > (opti.debug.is_parametric(2*p), opti.debug.is_parametric(x*p))
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+println!("{:?}", (opti.debug().is_parametric(2.0 * &p), opti.debug().is_parametric(&x * &p)));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2n1]
@@ -3936,6 +4579,19 @@ jshell> System.out.println(opti.debug().symvar(y.times(p).plus(1)) + " " + opti.
 ([opti..._p_1, opti..._x_2], [opti..._p_1])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+let y = opti.variable();
+println!("{:?}", opti.debug().symvar());
+//> [opti..._x_1, opti..._p_1, opti..._x_2]
+println!("{:?} {:?}", opti.debug().symvar_of(&y * &p + 1.0), opti.debug().symvar_with(&y * &p, ca::OPTI_PAR));
+//> [opti..._p_1, opti..._x_2] [opti..._p_1]
+\enddoctest
+\endlang
 //! [L_1u]
 
 //! [L_2n2]
@@ -4010,6 +4666,18 @@ true
 True 0 1 opti..._x_1
 > opti.debug.canon_expr(x + 1).type == ca.OPTI_UNKNOWN
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let c = opti.debug().canon_expr(ca::le(0.0, ca::le(&x, 1.0)));
+println!("{} {} {} {}", c.type_() == ca::OPTI_DOUBLE_INEQUALITY, c.lb(), c.ub(), c.canon());
+//> true 0 1 opti..._x_1
+println!("{}", opti.debug().canon_expr(&x + 1.0).type_() == ca::OPTI_UNKNOWN);
+//> true
 \enddoctest
 \endlang
 //! [L_2n2]
@@ -4101,6 +4769,21 @@ jshell> System.out.println(d.active_symvar(VariableType.OPTI_VAR) + " " + d.acti
 ([opti..._x_1], [0])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let y = opti.variable();
+opti.minimize(ca::power(&x, 2.0));
+let d = opti.debug();
+println!("{:?}", d.active_symvar(ca::OPTI_VAR));
+//> []
+d.bake();
+println!("{:?} {:?}", d.active_symvar(ca::OPTI_VAR), d.active_values(ca::OPTI_VAR));
+//> [opti..._x_1] [0]
+\enddoctest
+\endlang
 //! [L_2n3]
 
 //! [L_2n4]
@@ -4169,6 +4852,17 @@ opti..._x_1 opti..._x_2
 opti..._x_1 opti..._x_2
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+let y = opti.variable();
+opti.minimize(ca::sumsqr(&x) + ca::power(&y, 2.0));
+println!("{} {}", opti.debug().x_lookup(1), opti.debug().x_lookup(2));
+//> opti..._x_1 opti..._x_2
+\enddoctest
+\endlang
 //! [L_2n4]
 
 //! [L_2n5]
@@ -4233,6 +4927,17 @@ jshell> System.out.println(opti.debug().g_lookup(2))
 > opti.subject_to(x[0] + x[1] == 1);
 > Console.WriteLine(opti.debug.g_lookup(2))
 (1==(opti..._x_1[0]+opti..._x_1[1]))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(2);
+opti.subject_to(ca::ge(&x, 0.0));
+opti.subject_to(ca::eq(x.at(0) + x.at(1), 1.0));
+println!("{}", opti.debug().g_lookup(2));
+//> (1==(opti..._x_1[0]+opti..._x_1[1]))
 \enddoctest
 \endlang
 //! [L_2n5]
@@ -4301,6 +5006,17 @@ Opti decision variable 'opti..._x_1' of shape 3x1, called from ...
 At nonzero 2.
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(3);
+opti.minimize(ca::sumsqr(&x));
+println!("{}", opti.debug().x_describe(2));
+//> Opti decision variable 'opti..._x_1' of shape 3x1, called from ...
+//> At nonzero 2.
+\enddoctest
+\endlang
 //! [L_2n6]
 
 //! [L_2n7]
@@ -4365,6 +5081,17 @@ At nonzero 1, part 0.
 > Console.WriteLine(opti.debug.g_describe(1))
 Opti constraint of shape 3x1, called from ...
 At nonzero 1, part 0.
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable_vec(3);
+opti.subject_to(ca::ge(&x, 0.0));
+println!("{}", opti.debug().g_describe(1));
+//> Opti constraint of shape 3x1, called from ...
+//> At nonzero 1, part 0.
 \enddoctest
 \endlang
 //! [L_2n7]
@@ -4449,6 +5176,20 @@ General expression, dependent on 2 symbols:
 General expression, dependent on 2 symbols:
   Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
   Opti parameter 'opti..._p_1' of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+println!("{:?}", opti.debug().describe(ca::MX::sym("w")));
+//> "MX symbol 'w' of shape 1x1, declared outside of Opti."
+println!("{}", opti.debug().describe(&x * &p));
+//> General expression, dependent on 2 symbols:
+//>   Opti decision variable 'opti..._x_1' of shape 1x1, called from ...
+//>   Opti parameter 'opti..._p_1' of shape 1x1, called from ...
 \enddoctest
 \endlang
 //! [L_2n8]
@@ -4558,6 +5299,26 @@ Opti constraint of shape 1x1, called from ...
 ------- i = 1/2 ------
 -inf <= ... <= -1 (viol ...)
 Opti constraint of shape 1x1, called from ...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x, 2.0));
+opti.subject_to(ca::ge(&x, 1.0));
+opti.subject_to(ca::le(&x, -1.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let _ = ca::catch(|| opti.solve());
+opti.debug().show_infeasibilities_with(1e-6, None);
+//> Violated constraints (tol 1e-06), in order of declaration:
+//> ------- i = 0/2 ------
+//> 1 <= ... <= inf (viol ...)
+//> Opti constraint of shape 1x1, called from ...
+//> ------- i = 1/2 ------
+//> -inf <= ... <= -1 (viol ...)
+//> Opti constraint of shape 1x1, called from ...
 \enddoctest
 \endlang
 //! [L_2n9]
@@ -4690,6 +5451,27 @@ jshell> List.of(d.value(x), new TreeSet<>(d.res().keySet()))
 (1, ["f", "g", "lam_g", "lam_p", "lam_x", "x"])
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x - &p, 2.0));
+opti.subject_to(ca::le(&x, 1.0));
+opti.set_value(&p, 3.0);
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+let d = opti.debug();
+d.solve_prepare();
+println!("{:?}", d.arg());
+//> {"lam_g0": 0, "lbg": -inf, "p": 3, "ubg": 1, "x0": 0}
+let r = d.solve_actual(&d.arg());
+d.set_res(&r);
+println!("{:?}", (d.value(&x), d.res().keys().collect::<Vec<_>>()));
+//> (1, ["f", "g", "lam_g", "lam_p", "lam_x", "x"])
+\enddoctest
+\endlang
 //! [L_2na]
 
 //! [L_2nb]
@@ -4755,6 +5537,17 @@ jshell> System.out.println(opti.debug().constraints())
 > opti.subject_to(1 <= (ca.power(x, 2) <= 4));
 > opti.debug.constraints()
 [(0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4))]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.subject_to(ca::ge(&x, 0.0));
+opti.subject_to(ca::le(1.0, ca::le(ca::power(&x, 2.0), 4.0)));
+println!("{:?}", opti.debug().constraints());
+//> [(0<=opti..._x_1), (1<=(sq(opti..._x_1)<=4))]
 \enddoctest
 \endlang
 //! [L_2nb]
@@ -4851,6 +5644,22 @@ jshell> List.of(sol1.value(x), sol2.value(x))
 > var sol2 = opti.solve();
 > (sol1.value(x), sol2.value(x))
 (1, 2)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x - &p, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+opti.set_value(&p, 1.0);
+let sol1 = opti.solve();
+opti.set_value(&p, 2.0);
+let sol2 = opti.solve();
+println!("{:?}", (sol1.value(&x), sol2.value(&x)));
+//> (1, 2)
 \enddoctest
 \endlang
 //! [L_1v]
@@ -4994,6 +5803,29 @@ The result is always a DM, also for a scalar or a sparse matrix.
 (2, 2)
 \enddoctest
 \endlang
+
+\lang{rust}
+The result is always a DM, also for a scalar or a sparse matrix.
+
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let y = opti.variable();
+opti.minimize(ca::power(&y - ca::power(&x, 2.0), 2.0));
+opti.subject_to(ca::eq(ca::power(&x, 2.0) + ca::power(&y, 2.0), 1.0));
+opti.subject_to(ca::ge(&x + &y, 1.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (sol.value(&x), sol.value(ca::vcat(vec![&x, &y])).size()));
+//> (0.7862, (2, 1))
+println!("{}", sol.value_with(opti.f(), vec![ca::eq(&y, 2.0)]));
+//> 1.9098
+println!("{}", sol.value_with(ca::power(&x, 2.0) + &y, opti.initial()));
+//> 0
+println!("{:?}", sol.value(ca::jacobian(opti.g(), opti.x())).size());
+//> (2, 2)
+\enddoctest
+\endlang
 //! [L_2nd]
 
 //! [L_2ne]
@@ -5097,6 +5929,23 @@ jshell> opti.solve().stats().get("iter_count")
 0
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+let p = opti.parameter();
+opti.minimize(ca::power(&x - &p, 2.0));
+opti.set_value(&p, 2.0);
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?} {:?}", sol.value_variables(), sol.value_parameters());
+//> [(2==opti..._x_1)] [(2==opti..._p_1)]
+opti.set_initial_list(sol.value_variables());
+println!("{:?}", opti.solve().stats()["iter_count"]);
+//> 0
+\enddoctest
+\endlang
 //! [L_2ne]
 
 //! [L_1w]
@@ -5168,6 +6017,18 @@ jshell> List.of(sol.stats().get("success"), sol.stats().get("return_status"))
 > var sol = opti.solve();
 > (sol.stats()["success"], sol.stats()["return_status"])
 (true, "Solve_Succeeded")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (&sol.stats()["success"], &sol.stats()["return_status"]));
+//> (true, "Solve_Succeeded")
 \enddoctest
 \endlang
 //! [L_1w]
@@ -5242,6 +6103,18 @@ jshell> List.of(sol.opti().return_status(), sol.opti().debug().value(x))
 > var sol = opti.solve();
 > (sol.opti.return_status(), sol.opti.debug.value(x))
 ("Solve_Succeeded", 1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let opti = ca::Opti::default();
+let x = opti.variable();
+opti.minimize(ca::power(&x - 1.0, 2.0));
+opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+let sol = opti.solve();
+println!("{:?}", (sol.opti().return_status(), sol.opti().debug().value(&x)));
+//> ("Solve_Succeeded", 1)
 \enddoctest
 \endlang
 //! [L_2nf]

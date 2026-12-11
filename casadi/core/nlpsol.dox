@@ -141,6 +141,31 @@ S:(x0[2],p,lbx[2],ubx[2],lbg,ubg,lam_x0[2],lam_g0)->(x[2],f,g,lam_x[2],lam_g,lam
 \enddoctest
 \endlang
 
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let p = ca::SX::sym("p");
+let nlp = dict!{"x" => ca::vcat(vec![&x, &y]), "p" => &p,
+    "f" => ca::power(1.0 - &x, 2.0) + &p * ca::power(&y - ca::power(&x, 2.0), 2.0), "g" => &x + &y};
+let opts = dict!{"ipopt.print_level" => 0, "ipopt.sb" => "yes", "print_time" => false};
+let s = ca::nlpsol_with("S", "ipopt", &nlp, &opts);
+println!("{s}");
+//> S:(x0[2],p,lbx[2],ubx[2],lbg,ubg,lam_x0[2],lam_g0)->(x[2],f,g,lam_x[2],lam_g,lam_p) ...
+let sol = s.call(&dict!{"x0" => vec![2.5, 3.0], "p" => 100, "lbg" => -1, "ubg" => 1}).unwrap();
+println!("{:?}", (&sol["f"], &sol["x"]));
+//> (0.1456, [0.6188, 0.3812])
+println!("{:?}", (&s.stats()["success"], &s.stats()["return_status"]));
+//> (true, "Solve_Succeeded")
+let (x_opt, f_opt, g_opt, lam_x, lam_g, lam_p): (ca::DM, ca::DM, ca::DM, ca::DM, ca::DM, ca::DM) =
+    s.eval((vec![2.5, 3.0], 100, -f64::INFINITY, f64::INFINITY, -1, 1, 0, 0));
+println!("{:?}", (f_opt, lam_g));
+//> (0.1456, 0.3407)
+println!("{}", s.call(&dict!{"p" => 100}).unwrap()["x"]);
+//> [1, 1]
+\enddoctest
+\endlang
+
 \lang{python}
 \doctest
 >>> x = SX.sym("x"); p = SX.sym("p")
@@ -256,6 +281,28 @@ jshell> dxdp.invoke(5)
 > var dxdp = ca.Function("dxdp", new[] { pm }, new[] { ca.jacobian(S.call(new MXDict { ["p"] = pm })["x"], pm) });
 > dxdp.eval<DM>(5)
 1
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let p = ca::SX::sym("p");
+let opts = dict!{"ipopt.print_level" => 0, "ipopt.sb" => "yes", "print_time" => false};
+let s = ca::nlpsol_with("S", "ipopt", &dict!{"x" => &x, "p" => &p, "f" => ca::power(&x - &p, 2.0) + 3.0 * &p, "g" => 2.0 * &x}, &opts);
+let sol = s.call(&dict!{"p" => 1, "lbg" => 4}).unwrap();
+println!("{:?}", (&sol["x"], &sol["lam_g"]));
+//> (2, -1)
+println!("{}", sol["lam_p"]);
+//> -1
+println!("{}", s.call(&dict!{"p" => 1, "ubx" => 0}).unwrap()["lam_x"]);
+//> 2
+let pm = ca::MX::sym("p");
+let xm: std::collections::BTreeMap<String, ca::MX> = s.eval(dict!{"p" => &pm});
+let dxdp = ca::Function::new("dxdp", vec![&pm], vec![ca::jacobian(&xm["x"], &pm)]);
+let r: ca::DM = dxdp.eval([5.0]);
+println!("{r}");
+//> 1
 \enddoctest
 \endlang
 
@@ -402,6 +449,28 @@ CasADi.SwigException: ...Ill-posed problem detected: LBX[0] <= UBX[0] was violat
 CasADi.SwigException: ...No such field: h...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let opts = dict!{"ipopt.print_level" => 0, "ipopt.sb" => "yes", "print_time" => false};
+let s = ca::nlpsol_with("S", "ipopt", &dict!{"x" => &x, "f" => &x, "g" => &x}, &opts);
+let sol = s.call(&dict!{"lbx" => 0, "ubx" => 1, "lbg" => 2, "ubg" => 3}).unwrap();
+println!("{:?}", (&s.stats()["success"], &s.stats()["return_status"]));
+//> (false, "Infeasible_Problem_Detected")
+let opts2 = dict!{"ipopt.print_level" => 0, "ipopt.sb" => "yes", "print_time" => false, "error_on_fail" => true};
+let s = ca::nlpsol_with("S", "ipopt", &dict!{"x" => &x, "f" => &x, "g" => &x}, &opts2);
+let e = s.call(&dict!{"lbx" => 0, "ubx" => 1, "lbg" => 2, "ubg" => 3}).unwrap_err();
+println!("{}", e.message.contains("nlpsol process failed"));
+//> true
+let e = s.call(&dict!{"lbx" => 1, "ubx" => 0}).unwrap_err();
+println!("{}", e.message.lines().last().unwrap());
+//> Ill-posed problem detected: LBX[0] <= UBX[0] was violated. Got LBX[0]=1 and UBX[0] = 0.
+let e = ca::catch(|| ca::nlpsol_with("S", "ipopt", &dict!{"x" => &x, "f" => &x, "h" => &x}, &opts)).unwrap_err();
+println!("{}", e.message.contains("No such field: h"));
+//> true
+\enddoctest
+\endlang
 //! [L_21q]
 
 //! [L_1t2]
@@ -448,6 +517,13 @@ jshell> ca.nlpsol_in().size()
 (8, 8)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::nlpsol_n_in(), ca::nlpsol_in().len()));
+//> (8, 8)
+\enddoctest
+\endlang
 //! [L_1t2]
 
 //! [L_1t3]
@@ -492,6 +568,13 @@ jshell> ca.nlpsol_out().size()
 \doctest
 > (ca.nlpsol_n_out(), ca.nlpsol_out().Count)
 (6, 6)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::nlpsol_n_out(), ca::nlpsol_out().len()));
+//> (6, 6)
 \enddoctest
 \endlang
 //! [L_1t3]
@@ -558,6 +641,15 @@ Infinity
 Infinity
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", ca::nlpsol_default_in());
+//> [0.0, 0.0, -inf, inf, -inf, inf, 0.0, 0.0]
+println!("{}", ca::nlpsol_default_in_with(3));
+//> inf
+\enddoctest
+\endlang
 //! [L_1t4]
 
 //! [L_1t5]
@@ -612,6 +704,14 @@ false
 (true, true, false)
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let opts = ca::nlpsol_options("sqpmethod");
+println!("{:?}", (opts.iter().any(|o| o == "max_iter"), opts.iter().any(|o| o == "qpsol"), opts.iter().any(|o| o == "print_time")));
+//> (true, true, false)
+\enddoctest
+\endlang
 //! [L_1t5]
 
 //! [L_1t6]
@@ -660,6 +760,13 @@ jshell> ca.nlpsol_option_type("ipopt", "ipopt")
 ("OT_INT", "OT_DICT")
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::nlpsol_option_type("sqpmethod", "max_iter"), ca::nlpsol_option_type("ipopt", "ipopt")));
+//> ("OT_INT", "OT_DICT")
+\enddoctest
+\endlang
 //! [L_1t6]
 
 //! [L_1t7]
@@ -702,6 +809,13 @@ jshell> ca.nlpsol_option_info("sqpmethod", "max_iter")
 \doctest
 > ca.nlpsol_option_info("sqpmethod", "max_iter")
 "Maximum number of SQP iterations"
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::nlpsol_option_info("sqpmethod", "max_iter"));
+//> Maximum number of SQP iterations
 \enddoctest
 \endlang
 //! [L_1t7]
@@ -749,6 +863,13 @@ false
 \doctest
 > (ca.has_nlpsol("ipopt"), ca.has_nlpsol("no_such_plugin"))
 (true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{:?}", (ca::has_nlpsol("ipopt"), ca::has_nlpsol("no_such_plugin")));
+//> (true, false)
 \enddoctest
 \endlang
 //! [L_2pb]
@@ -803,6 +924,14 @@ Promise { <pending> }
 CasADi.SwigException: ...no_such_plugin...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+let e = ca::catch(|| ca::load_nlpsol("no_such_plugin")).unwrap_err();
+println!("{}", e.message.contains("no_such_plugin"));
+//> true
+\enddoctest
+\endlang
 //! [L_2pc]
 
 //! [L_2pd]
@@ -845,6 +974,13 @@ true
 \doctest
 > ca.doc_nlpsol("sqpmethod").Contains("max_iter")
 true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::doc_nlpsol("sqpmethod").contains("max_iter"));
+//> true
 \enddoctest
 \endlang
 //! [L_2pd]

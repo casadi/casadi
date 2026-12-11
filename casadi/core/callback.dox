@@ -94,6 +94,23 @@ Uncaught Error: ...Callback objects cannot be copied...
 CasADi.SwigException: ...Callback objects cannot be copied...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+struct Sq;
+impl ca::CallbackImpl for Sq {
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0)]
+    }
+}
+let f = ca::Callback::from_impl(Sq);
+f.construct("f");
+// Callback is not Clone; a Function handle shares the object
+let g = ca::Function::from(&f);
+println!("{}", g.name());
+//> f
+\enddoctest
+\endlang
 //! [L_o3]
 
 //! [L_o6]
@@ -220,6 +237,31 @@ before construct
 init 1
 finalize
 after construct
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+struct Sq;
+impl ca::CallbackImpl for Sq {
+    fn init(&self) {
+        println!("init {}", self.base().n_in());
+    }
+    fn finalize(&self) {
+        println!("finalize");
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0)]
+    }
+}
+let f = ca::Callback::from_impl(Sq);
+println!("before construct");
+f.construct("f");
+println!("after construct");
+//> before construct
+//> init 1
+//> finalize
+//> after construct
 \enddoctest
 \endlang
 //! [L_o6]
@@ -387,6 +429,51 @@ Uncaught Error: ...Shape mismatch...
 CasADi.SwigException: ...Shape mismatch...
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+struct Scale;
+impl ca::CallbackImpl for Scale {
+    fn get_n_in(&self) -> i64 {
+        2
+    }
+    fn get_sparsity_in(&self, i: i64) -> ca::Sparsity {
+        if i == 0 { ca::Sparsity::dense_with(2, 1) } else { ca::Sparsity::dense_with(1, 1) }
+    }
+    fn get_sparsity_out(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(2, 1)
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![&arg[0] * &arg[1]]
+    }
+}
+let f = ca::Callback::from_impl(Scale);
+f.construct("f");
+let r: ca::DM = f.eval((vec![1, 2], 3));
+println!("{r}");
+//> [3, 6]
+struct Bad(Scale);
+impl ca::CallbackImpl for Bad {
+    fn get_n_in(&self) -> i64 {
+        self.0.get_n_in()
+    }
+    fn get_sparsity_in(&self, i: i64) -> ca::Sparsity {
+        self.0.get_sparsity_in(i)
+    }
+    fn get_sparsity_out(&self, i: i64) -> ca::Sparsity {
+        self.0.get_sparsity_out(i)
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![arg[1].clone()]
+    }
+}
+let b = ca::Callback::from_impl(Bad(Scale));
+b.construct("b");
+let e = ca::catch(|| b.eval::<ca::DM>((vec![1, 2], 3))).unwrap_err();
+println!("{}", e.message.contains("Shape mismatch"));
+//> true
+\enddoctest
+\endlang
 //! [L_o8]
 
 //! [L_o9]
@@ -482,6 +569,34 @@ jshell> f.invoke(ca.DM(List.of(1, 2, 3)))
 > var f = new Sq("f");
 > f.eval<DM>(new double[] { 1, 2, 3 })
 [1, 4, 9]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+struct Sq;
+impl ca::CallbackImpl for Sq {
+    fn get_sparsity_in(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(3, 1)
+    }
+    fn get_sparsity_out(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(3, 1)
+    }
+    fn has_eval_buffer(&self) -> bool {
+        true
+    }
+    fn eval_buffer(&self, arg: Vec<&[f64]>, mut res: Vec<&mut [f64]>) -> i64 {
+        for (r, a) in res[0].iter_mut().zip(arg[0]) {
+            *r = a * a;
+        }
+        0
+    }
+}
+let f = ca::Callback::from_impl(Sq);
+f.construct("f");
+let r: ca::DM = f.eval([vec![1, 2, 3]]);
+println!("{r}");
+//> [1, 4, 9]
 \enddoctest
 \endlang
 //! [L_o9]
@@ -581,6 +696,28 @@ jshell> f.invoke(3.0)
 > var f = new Split("f");
 > f.call([3])
 [9, -3]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+struct Split;
+impl ca::CallbackImpl for Split {
+    fn get_n_in(&self) -> i64 {
+        1
+    }
+    fn get_n_out(&self) -> i64 {
+        2
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0), -&arg[0]]
+    }
+}
+let f = ca::Callback::from_impl(Split);
+f.construct("f");
+let r: (ca::DM, ca::DM) = f.eval([3]);
+println!("{r:?}");
+//> (9, -3)
 \enddoctest
 \endlang
 //! [L_ob]
@@ -688,6 +825,27 @@ jshell> List.of(f.sparsity_in(0), f.invoke(DM.ones(3, 3)))
 > var f = new Trace("f", 3);
 > (f.sparsity_in(0), f.eval<DM>(DM.ones(3, 3)))
 (3x3,3nz, 3)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+struct Trace {
+    n: i64,
+}
+impl ca::CallbackImpl for Trace {
+    fn get_sparsity_in(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::diag(self.n)
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::sum1(ca::diag(&arg[0]))]
+    }
+}
+let f = ca::Callback::from_impl(Trace { n: 3 });
+f.construct("f");
+let r: ca::DM = f.eval([ca::DM::ones_with(3, 3)]);
+println!("{:?}", (f.sparsity_in(0), r));
+//> (3x3,3nz, 3)
 \enddoctest
 \endlang
 //! [L_oc]
@@ -807,6 +965,33 @@ f:(x,a)->(y) CallbackInternal
 f:(x,a)->(y) CallbackInternal
 > f.call(new DMDict { ["x"] = 2, ["a"] = 3 })
 {y: 6}
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+struct Lin;
+impl ca::CallbackImpl for Lin {
+    fn get_n_in(&self) -> i64 {
+        2
+    }
+    fn get_name_in(&self, i: i64) -> String {
+        ["x", "a"][i as usize].to_string()
+    }
+    fn get_name_out(&self, _i: i64) -> String {
+        "y".to_string()
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![&arg[1] * &arg[0]]
+    }
+}
+let f = ca::Callback::from_impl(Lin);
+f.construct("f");
+println!("{f}");
+//> f:(x,a)->(y) CallbackInternal
+let r: std::collections::BTreeMap<String, ca::DM> = f.eval(dict!{"x" => 2, "a" => 3});
+println!("{r:?}");
+//> {"y": 6}
 \enddoctest
 \endlang
 //! [L_oe]
@@ -941,6 +1126,37 @@ jshell> List.of(new Sq("f").jacobian().sparsity_in(1), new SqU("f").jacobian().s
 . }
 > (new Sq("f").jacobian().sparsity_in(1), new SqU("f").jacobian().sparsity_in(1))
 (1x1,0nz, 1x1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+struct Sq {
+    u: bool,
+}
+impl ca::CallbackImpl for Sq {
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0)]
+    }
+    fn uses_output(&self) -> bool {
+        self.u
+    }
+    fn has_jacobian(&self) -> bool {
+        true
+    }
+    fn get_jacobian(&self, name: String, inames: Vec<String>, onames: Vec<String>, opts: BTreeMap<String, ca::Value>) -> ca::Function {
+        let x = ca::SX::sym("x");
+        let y = ca::SX::sym_sparsity("y", if self.uses_output() { self.base().sparsity_out(0) } else { ca::Sparsity::new(1, 1) });
+        ca::Function::named_with(name, vec![&x, &y], vec![2.0 * &x], inames, onames, opts)
+    }
+}
+let f = ca::Callback::from_impl(Sq { u: false });
+f.construct("f");
+let fu = ca::Callback::from_impl(Sq { u: true });
+fu.construct("f");
+println!("{:?}", (f.jacobian().sparsity_in(1), fu.jacobian().sparsity_in(1)));
+//> (1x1,0nz, 1x1)
 \enddoctest
 \endlang
 //! [L_og]
@@ -1145,6 +1361,55 @@ jac_f [i0, out_o0] [jac_o0_i0]
  [0, 4, 5, 0]]
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+struct F43;
+impl ca::CallbackImpl for F43 {
+    fn get_sparsity_in(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(4, 1)
+    }
+    fn get_sparsity_out(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(3, 1)
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        let v: Vec<ca::DM> = ca::vertsplit(&arg[0]);
+        let (a, b, c, d) = (&v[0], &v[1], &v[2], &v[3]);
+        vec![ca::vcat(vec![ca::sin(c) * d + ca::power(d, 2.0), 2.0 * a + c, ca::power(b, 2.0) + 5.0 * c])]
+    }
+    fn has_jacobian(&self) -> bool {
+        true
+    }
+    fn get_jacobian(&self, name: String, inames: Vec<String>, onames: Vec<String>, opts: BTreeMap<String, ca::Value>) -> ca::Function {
+        println!("{} {:?} {:?}", name, inames, onames);
+        let x = ca::SX::sym_vec("x", 4);
+        let y = ca::SX::sym_sparsity("y", ca::Sparsity::new(3, 1));
+        let v: Vec<ca::SX> = ca::vertsplit(&x);
+        let (b, c, d) = (&v[1], &v[2], &v[3]);
+        let z = ca::SX::new(0.0);
+        let j = ca::blockcat(vec![
+            vec![z.clone(), z.clone(), d * ca::cos(c), ca::sin(c) + 2.0 * d],
+            vec![ca::SX::new(2.0), z.clone(), ca::SX::new(1.0), z.clone()],
+            vec![z.clone(), 2.0 * b, ca::SX::new(5.0), z.clone()],
+        ]);
+        ca::Function::named_with(name, vec![&x, &y], vec![j], inames, onames, opts)
+    }
+}
+let f = ca::Callback::from_impl(F43);
+f.construct("f");
+let x = ca::MX::sym_vec("x", 4);
+let fx: ca::MX = f.eval([&x]);
+let jf = ca::Function::new("J", vec![&x], vec![ca::jacobian(&fx, &x)]);
+//> jac_f ["i0", "out_o0"] ["jac_o0_i0"]
+let r: ca::DM = jf.eval([vec![1, 2, 0, 3]]);
+println!("{r}");
+//>
+//> [[0, 0, 3, 6],
+//> [2, 0, 1, 0],
+//> [0, 4, 5, 0]]
+\enddoctest
+\endlang
 //! [L_oh]
 
 //! [L_oi]
@@ -1289,6 +1554,35 @@ jshell> J.invoke(3.0)
 6
 \enddoctest
 \endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+struct Sq;
+impl ca::CallbackImpl for Sq {
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0)]
+    }
+    fn has_forward(&self, nfwd: i64) -> bool {
+        nfwd == 1
+    }
+    fn get_forward(&self, nfwd: i64, name: String, inames: Vec<String>, onames: Vec<String>, opts: BTreeMap<String, ca::Value>) -> ca::Function {
+        println!("{} {} {:?} {:?}", nfwd, name, inames, onames);
+        let (x, y, xd) = (ca::SX::sym("x"), ca::SX::sym_sparsity("y", ca::Sparsity::new(1, 1)), ca::SX::sym("xd"));
+        ca::Function::named_with(name, vec![&x, &y, &xd], vec![2.0 * &x * &xd], inames, onames, opts)
+    }
+}
+let f = ca::Callback::from_impl(Sq);
+f.construct("f");
+let x = ca::MX::sym("x");
+let fx: ca::MX = f.eval([&x]);
+let jf = ca::Function::new("J", vec![&x], vec![ca::jacobian(&fx, &x)]);
+//> 1 fwd1_f ["i0", "out_o0", "fwd_i0"] ["fwd_o0"]
+let r: ca::DM = jf.eval([3]);
+println!("{r}");
+//> 6
+\enddoctest
+\endlang
 //! [L_oi]
 
 //! [L_oj]
@@ -1431,6 +1725,35 @@ jshell> G.invoke(3.0)
 1 adj1_f [i0, out_o0, adj_o0] [adj_i0]
 > G.eval<DM>(3)
 6
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+struct Sq;
+impl ca::CallbackImpl for Sq {
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0)]
+    }
+    fn has_reverse(&self, nadj: i64) -> bool {
+        nadj == 1
+    }
+    fn get_reverse(&self, nadj: i64, name: String, inames: Vec<String>, onames: Vec<String>, opts: BTreeMap<String, ca::Value>) -> ca::Function {
+        println!("{} {} {:?} {:?}", nadj, name, inames, onames);
+        let (x, y, yb) = (ca::SX::sym("x"), ca::SX::sym_sparsity("y", ca::Sparsity::new(1, 1)), ca::SX::sym("yb"));
+        ca::Function::named_with(name, vec![&x, &y, &yb], vec![2.0 * &x * &yb], inames, onames, opts)
+    }
+}
+let f = ca::Callback::from_impl(Sq);
+f.construct("f");
+let x = ca::MX::sym("x");
+let fx: ca::MX = f.eval([&x]);
+let g = ca::Function::new("G", vec![&x], vec![ca::gradient(&fx, &x)]);
+//> 1 adj1_f ["i0", "out_o0", "adj_o0"] ["adj_i0"]
+let r: ca::DM = g.eval([3]);
+println!("{r}");
+//> 6
 \enddoctest
 \endlang
 //! [L_oj]
@@ -1581,6 +1904,42 @@ jshell> ca.Function("J", List.of(x), List.of(J)).invoke(ca.DM(List.of(1, 2, 3)))
 [[2, 00, 00],
  [00, 4, 00],
  [00, 00, 6]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+struct Diag;
+impl ca::CallbackImpl for Diag {
+    fn get_sparsity_in(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(3, 1)
+    }
+    fn get_sparsity_out(&self, _i: i64) -> ca::Sparsity {
+        ca::Sparsity::dense_with(3, 1)
+    }
+    fn eval(&self, arg: Vec<ca::DM>) -> Vec<ca::DM> {
+        vec![ca::power(&arg[0], 2.0)]
+    }
+    fn has_jac_sparsity(&self, _oind: i64, _iind: i64) -> bool {
+        true
+    }
+    fn get_jac_sparsity(&self, _oind: i64, _iind: i64, _symmetric: bool) -> ca::Sparsity {
+        ca::Sparsity::diag(3)
+    }
+}
+let f = ca::Callback::from_impl(Diag);
+f.construct_with("f", dict!{"enable_fd" => true});
+let x = ca::MX::sym_vec("x", 3);
+let fx: ca::MX = f.eval([&x]);
+let j = ca::jacobian(&fx, &x);
+println!("{}", j.sparsity());
+//> 3x3,3nz
+let r: ca::DM = ca::Function::new("J", vec![&x], vec![&j]).eval([vec![1, 2, 3]]);
+println!("{r}");
+//>
+//> [[2, 00, 00],
+//> [00, 4, 00],
+//> [00, 00, 6]]
 \enddoctest
 \endlang
 //! [L_ok]
