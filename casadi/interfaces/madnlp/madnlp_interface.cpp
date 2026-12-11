@@ -39,6 +39,7 @@
 #include <cstring>
 #include <string>
 
+/// \cond INTERNAL
 namespace casadi {
 
 extern "C"
@@ -425,3 +426,4 @@ void MadnlpInterface::serialize_body(SerializingStream &s) const {
 }
 
 } // namespace casadi
+/// \endcond

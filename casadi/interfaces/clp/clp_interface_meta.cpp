@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "clp_interface.hpp"
       #include <string>
 
@@ -55,3 +56,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

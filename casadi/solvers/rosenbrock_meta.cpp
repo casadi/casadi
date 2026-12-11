@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "rosenbrock.hpp"
       #include <string>
 
@@ -109,3 +110,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

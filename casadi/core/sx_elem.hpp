@@ -313,6 +313,7 @@ namespace casadi {
     SXNode* node;
   };
 
+  /// \cond INTERNAL
   template<>
   class CASADI_EXPORT casadi_limits<SXElem>{
   public:
@@ -338,9 +339,9 @@ namespace casadi {
     static const SXElem inf;
     static const SXElem minus_inf;
   };
+  /// \endcond
 
 #endif // SWIG
-/// \endcond
 
 } // namespace casadi
 

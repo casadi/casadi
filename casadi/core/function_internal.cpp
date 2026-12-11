@@ -57,6 +57,7 @@
 #endif // WITH_DL
 #include <iomanip>
 
+/// \cond INTERNAL
 namespace casadi {
 
   ProtoFunction::ProtoFunction(const std::string& name) : name_(name) {
@@ -4620,3 +4621,4 @@ namespace casadi {
   };
 
 } // namespace casadi
+/// \endcond

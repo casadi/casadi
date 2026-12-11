@@ -299,6 +299,7 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   std::string CodeGenerator::wrapper(const Function& base, const std::string& name) {
     FunctionInternal* f = base.get();
     std::map<FunctionInternal*, casadi_int>& funs = added_wrappers_[name];
@@ -311,6 +312,7 @@ namespace casadi {
       return name + str(it->second);
     }
   }
+  /// \endcond
 
   std::string CodeGenerator::add_dependency(const Function& f) {
     // Quick return if it already exists
@@ -1411,6 +1413,7 @@ namespace casadi {
     return const_cast<CodeGenerator&>(*this).get_constant(sp, false);
   }
 
+  /// \cond INTERNAL
   size_t CodeGenerator::hash(const std::vector<double>& v) {
     // Calculate a hash value for the vector
     std::size_t seed=0;
@@ -1442,6 +1445,7 @@ namespace casadi {
     hash_combine(seed, v);
     return seed;
   }
+  /// \endcond
 
   casadi_int CodeGenerator::get_constant(const std::vector<double>& v, bool allow_adding) {
     // Hash the vector

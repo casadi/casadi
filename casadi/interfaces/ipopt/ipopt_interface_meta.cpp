@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "ipopt_interface.hpp"
       #include <string>
 
@@ -144,3 +145,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

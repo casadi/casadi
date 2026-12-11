@@ -43,6 +43,7 @@ namespace casadi {
     return Interpolant::getPlugin(name).doc;
   }
 
+  /// \cond INTERNAL
   void Interpolant::stack_grid(const std::vector< std::vector<double> >& grid,
     std::vector<casadi_int>& offset, std::vector<double>& stacked) {
 
@@ -121,6 +122,7 @@ namespace casadi {
     }
     return m*ret;
   }
+  /// \endcond
 
   Function interpolant(const std::string& name,
                        const std::string& solver,
@@ -146,6 +148,7 @@ namespace casadi {
       return Interpolant::construct(solver, name, stacked, offset, values, m, opts);
   }
 
+  /// \cond INTERNAL
   Function Interpolant::construct(const std::string& solver,
                     const std::string& name,
                     const std::vector<double>& grid,
@@ -167,6 +170,7 @@ namespace casadi {
               .creator(name, grid, offset, values, m), options);
     }
   }
+  /// \endcond
 
   Function interpolant(const std::string& name,
                        const std::string& solver,
@@ -212,6 +216,7 @@ namespace casadi {
         cumsum0(grid_dims), std::vector<double>{}, m, opts);
   }
 
+  /// \cond INTERNAL
   Interpolant::
   Interpolant(const std::string& name,
               const std::vector<double>& grid,
@@ -251,11 +256,13 @@ namespace casadi {
   }
 
   std::map<std::string, Interpolant::Plugin> Interpolant::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Interpolant::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string Interpolant::infix_ = "interpolant";
 
   const Options Interpolant::options_
@@ -379,5 +386,6 @@ namespace casadi {
       s.unpack("Interpolant::batch_x", batch_x_);
     }
   }
+  /// \endcond
 
 } // namespace casadi

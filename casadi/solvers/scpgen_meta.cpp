@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "scpgen.hpp"
       #include <string>
 
@@ -102,3 +103,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

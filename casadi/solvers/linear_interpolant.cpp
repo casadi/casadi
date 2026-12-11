@@ -25,6 +25,7 @@
 
 #include "linear_interpolant.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -250,3 +251,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

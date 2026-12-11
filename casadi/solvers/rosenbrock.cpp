@@ -26,6 +26,7 @@
 #include "rosenbrock.hpp"
 #include "rosenbrock_tableau.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -274,3 +275,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

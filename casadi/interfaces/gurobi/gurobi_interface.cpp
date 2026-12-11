@@ -27,6 +27,7 @@
 #include "casadi/core/casadi_misc.hpp"
 #include "casadi/core/nlp_tools.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   // Helper functions for cleaner C API usage
@@ -867,3 +868,4 @@ void GurobiInterface::handle_lazy_constraints_callback(GurobiMemory* mem,
 }
 
 } // namespace casadi
+/// \endcond

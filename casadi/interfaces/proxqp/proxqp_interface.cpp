@@ -29,6 +29,7 @@
 
 using namespace proxsuite::proxqp;
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -474,3 +475,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -137,6 +137,7 @@ namespace casadi {
   }
 
   // Constructor
+  /// \cond INTERNAL
   Dple::Dple(const std::string& name, const SpDict &st)
     : FunctionInternal(name) {
     for (auto i=st.begin(); i!=st.end(); ++i) {
@@ -333,11 +334,14 @@ namespace casadi {
   }
 
   std::map<std::string, Dple::Plugin> Dple::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Dple::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string Dple::infix_ = "dple";
+  /// \endcond
 
 } // namespace casadi

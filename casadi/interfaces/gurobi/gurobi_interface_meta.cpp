@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "gurobi_interface.hpp"
       #include <string>
 
@@ -68,3 +69,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

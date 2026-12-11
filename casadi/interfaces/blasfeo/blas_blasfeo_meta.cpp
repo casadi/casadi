@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "blas_blasfeo.hpp"
       #include <string>
 
@@ -34,3 +35,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

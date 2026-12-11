@@ -24,6 +24,7 @@
 
 
 #include "logsumexp.hpp"
+/// \cond INTERNAL
 namespace casadi {
 
   LogSumExp::LogSumExp(const MX& A) {
@@ -83,3 +84,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

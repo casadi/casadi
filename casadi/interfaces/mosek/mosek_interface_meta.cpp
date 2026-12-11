@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "mosek_interface.hpp"
       #include <string>
 
@@ -62,3 +63,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

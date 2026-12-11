@@ -485,6 +485,7 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   Function Function::create(FunctionInternal* node) {
     Function ret;
     ret.own(node);
@@ -505,6 +506,7 @@ namespace casadi {
   FunctionInternal* Function::get() const {
     return static_cast<FunctionInternal*>(SharedObject::get());
   }
+  /// \endcond
 
   void Function::call(const std::vector<DM> &arg, std::vector<DM> &res,
                       bool always_inline, bool never_inline) const {
@@ -1093,9 +1095,11 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   bool Function::test_cast(const SharedObjectInternal* ptr) {
     return dynamic_cast<const FunctionInternal*>(ptr)!=nullptr;
   }
+  /// \endcond
 
   Dict Function::stats(int mem) const {
     if (!(*this)->has_memory(mem)) {

@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <iomanip>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -599,3 +600,4 @@ std::map<int, std::string> SnoptInterface::secondary_status_ =
     s.pack("SnoptInterface::opts", opts_);
   }
 }  // namespace casadi
+/// \endcond

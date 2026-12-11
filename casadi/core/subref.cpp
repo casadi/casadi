@@ -25,6 +25,7 @@
 
 #include "subref.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   SubRef::SubRef(const MX& x, const Slice& i, const Slice& j) : i_(i), j_(j) {
@@ -89,3 +90,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

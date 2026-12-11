@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "libzip.hpp"
       #include <string>
 
@@ -34,3 +35,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

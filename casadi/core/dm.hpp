@@ -31,6 +31,7 @@
 namespace casadi {
 
 
+  /// \cond INTERNAL
   template<>
   DM DM::
   solve(const DM& A, const DM& b,
@@ -80,6 +81,7 @@ namespace casadi {
 
   template<>
   DM DM::from_file(const std::string& filename, const std::string& format_hint);
+  /// \endcond
 
 #ifndef CASADI_DM_INSTANTIATOR_CPP
   extern template class Matrix<double>;

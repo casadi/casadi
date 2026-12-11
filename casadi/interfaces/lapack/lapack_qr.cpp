@@ -26,6 +26,7 @@
 #include "lapack_qr.hpp"
 #include "../../core/casadi_misc.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -183,3 +184,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

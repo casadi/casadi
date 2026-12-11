@@ -26,6 +26,7 @@
 #include "reshape.hpp"
 #include "casadi_misc.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Reshape::Reshape(const MX& x, Sparsity sp) {
@@ -168,3 +169,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

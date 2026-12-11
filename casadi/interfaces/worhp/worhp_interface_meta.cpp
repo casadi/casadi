@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "worhp_interface.hpp"
       #include <string>
 
@@ -45,3 +46,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

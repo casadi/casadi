@@ -147,6 +147,7 @@ namespace casadi {
       serializer().pack(Function::order(e));
       serializer().pack(e);
     }
+    /// \cond INTERNAL
     void SerializerBase::pack(const SX& e) {
       serializer().pack(static_cast<char>(SERIALIZED_SX));
       serializer().pack(Function::order({e}));
@@ -157,6 +158,7 @@ namespace casadi {
       serializer().pack(Function::order(e));
       serializer().pack(e);
     }
+    /// \endcond
     MX DeserializerBase::blind_unpack_mx() {
       std::vector<MX> sorted;
       deserializer().unpack(sorted);

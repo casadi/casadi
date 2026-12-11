@@ -27,6 +27,7 @@
 #include "casadi/core/casadi_misc.hpp"
 #include "casadi/core/conic.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -2980,3 +2981,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

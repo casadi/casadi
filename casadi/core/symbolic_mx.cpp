@@ -27,6 +27,7 @@
 #include "casadi_misc.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   SymbolicMX::SymbolicMX(const std::string& name, casadi_int nrow, casadi_int ncol) : name_(name) {
@@ -99,3 +100,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

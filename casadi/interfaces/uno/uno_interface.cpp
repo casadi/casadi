@@ -32,6 +32,7 @@
 #include <cstdlib>
 #include <limits>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -451,3 +452,4 @@ namespace casadi {
   }
 
 }  // namespace casadi
+/// \endcond

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "hpipm_interface.hpp"
       #include <string>
 
@@ -88,3 +89,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

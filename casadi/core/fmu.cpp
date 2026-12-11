@@ -38,6 +38,7 @@
 #include "fmu3.hpp"
 #endif  // WITH_FMI3
 
+/// \cond INTERNAL
 namespace casadi {
 
 // Throw informative error message
@@ -1665,3 +1666,4 @@ FmuInternal* FmuInternal::deserialize(DeserializingStream& s) {
 }
 
 } // namespace casadi
+/// \endcond

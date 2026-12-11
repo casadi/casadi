@@ -27,13 +27,17 @@
 
 namespace casadi {
 
+/// \cond INTERNAL
 std::map<std::string, Archiver::Plugin> Archiver::solvers_;
+/// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
 std::mutex Archiver::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+/// \cond INTERNAL
 const std::string Archiver::infix_ = "archiver";
+/// \endcond
 
   bool has_archiver(const std::string& name) {
     return Archiver::has_plugin(name);

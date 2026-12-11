@@ -25,6 +25,7 @@
 
 #include "bilin.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Bilin::Bilin(const MX& A, const MX& x, const MX& y) {
@@ -145,3 +146,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "lapack_qr.hpp"
       #include <string>
 
@@ -48,3 +49,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

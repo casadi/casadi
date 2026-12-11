@@ -31,6 +31,7 @@ namespace casadi {
 
   // ---------- Node ----------
 
+  /// \cond INTERNAL
   void Node::disp(std::ostream& stream, bool more) const {
     (void)more;
     stream << io << " " << name << ": " << dtype << "[";
@@ -49,6 +50,7 @@ namespace casadi {
     disp(ss, more);
     return ss.str();
   }
+  /// \endcond
 
   // Infer the model format from a file suffix
   static std::string format_from_path(const std::string& path) {
@@ -145,6 +147,7 @@ namespace casadi {
 
   // ---------- GraphBuilderInternal ----------
 
+  /// \cond INTERNAL
   GraphBuilderInternal::GraphBuilderInternal(const std::string& name,
                                              const std::vector<uint8_t>& model_data,
                                              const std::string& format, const Dict& opts)
@@ -328,5 +331,6 @@ namespace casadi {
       for (const std::string& p : dp) stream << " " << p;
     }
   }
+  /// \endcond
 
 } // namespace casadi

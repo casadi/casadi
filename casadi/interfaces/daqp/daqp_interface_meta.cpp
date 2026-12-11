@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "daqp_interface.hpp"
       #include <string>
 
@@ -48,3 +49,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

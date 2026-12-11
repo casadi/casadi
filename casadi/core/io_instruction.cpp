@@ -26,6 +26,7 @@
 #include "io_instruction.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
   Input::Input(const Sparsity& sp, casadi_int ind, casadi_int segment, casadi_int offset)
     : IOInstruction(ind, segment, offset) {
@@ -121,3 +122,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

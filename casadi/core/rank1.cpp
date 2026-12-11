@@ -24,6 +24,7 @@
 
 
 #include "rank1.hpp"
+/// \cond INTERNAL
 namespace casadi {
 
   Rank1::Rank1(const MX& A, const MX& alpha, const MX& x, const MX& y) {
@@ -161,3 +162,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

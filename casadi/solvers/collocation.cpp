@@ -27,6 +27,7 @@
 #include "casadi/core/polynomial.hpp"
 #include "casadi/core/casadi_misc.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -259,3 +260,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

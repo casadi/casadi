@@ -35,6 +35,7 @@
 
 namespace casadi {
 
+  /// \cond INTERNAL
   template<bool ScX, bool ScY>
   BinaryMX<ScX, ScY>::BinaryMX(Operation op, const MX& x, const MX& y) : op_(op) {
     set_dep(x, y);
@@ -392,6 +393,7 @@ namespace casadi {
     // Fall back to default routine
     return MXNode::get_solve_tril(r, tr);
   }
+  /// \endcond
 
 } // namespace casadi
 

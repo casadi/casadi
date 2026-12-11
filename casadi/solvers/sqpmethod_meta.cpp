@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "sqpmethod.hpp"
       #include <string>
 
@@ -141,3 +142,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

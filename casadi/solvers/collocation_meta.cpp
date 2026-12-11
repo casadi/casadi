@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "collocation.hpp"
       #include <string>
 
@@ -72,3 +73,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

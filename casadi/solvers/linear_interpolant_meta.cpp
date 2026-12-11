@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "linear_interpolant.hpp"
       #include <string>
 
@@ -49,3 +50,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

@@ -1978,7 +1978,6 @@ namespace casadi {
     void merge(const std::vector<MX>& arg,
         std::vector<MX>& subs_from, std::vector<MX>& subs_to) const;
 #endif // SWIG
-    /// \endcond
 
     /** \brief Get the name given at construction ("null" for a null object)
 

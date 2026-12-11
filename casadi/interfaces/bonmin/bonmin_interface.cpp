@@ -37,6 +37,7 @@
 #include <iomanip>
 #include <chrono>
 
+/// \cond INTERNAL
 namespace casadi {
   extern "C"
   int CASADI_NLPSOL_BONMIN_EXPORT
@@ -764,3 +765,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -69,6 +69,7 @@ namespace casadi {
     return ROOTFINDER_NUM_OUT;
   }
 
+  /// \cond INTERNAL
   std::string Rootfinder::get_name_in(casadi_int i) {
     if (i==iin_) return oracle_.name_in(i) + "0";
     return oracle_.name_in(i);
@@ -83,6 +84,7 @@ namespace casadi {
     if (i==iout_) return oracle_.sparsity_in(iin_);
     return oracle_.sparsity_out(i);
   }
+  /// \endcond
 
   std::vector<std::string> rootfinder_options(const std::string& name) {
     return Rootfinder::plugin_options(name).all();
@@ -118,6 +120,7 @@ namespace casadi {
     return rootfinder(name, solver, Rootfinder::create_oracle(rfp, opts), opts);
   }
 
+  /// \cond INTERNAL
   template<typename XType>
   Function Rootfinder::create_oracle(const std::map<std::string, XType>& d,
                                  const Dict& opts) {
@@ -151,6 +154,7 @@ namespace casadi {
     // Create oracle
     return Function("rfp", rfp_in, rfp_out, {"x", "p"}, {"g"}, oracle_options);
   }
+  /// \endcond
 
   Function rootfinder(const std::string& name, const std::string& solver,
                    const Function& f, const Dict& opts) {
@@ -161,6 +165,7 @@ namespace casadi {
     return Function::create(Rootfinder::instantiate(name, solver, f), opts);
   }
 
+  /// \cond INTERNAL
   Rootfinder::Rootfinder(const std::string& name, const Function& oracle)
     : OracleFunction(name, oracle) {
 
@@ -443,11 +448,13 @@ namespace casadi {
   }
 
   std::map<std::string, Rootfinder::Plugin> Rootfinder::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Rootfinder::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string Rootfinder::infix_ = "rootfinder";
 
   void Rootfinder::
@@ -605,5 +612,6 @@ namespace casadi {
     s.unpack("Rootfinder::iin", iin_);
     s.unpack("Rootfinder::iout", iout_);
   }
+  /// \endcond
 
 } // namespace casadi

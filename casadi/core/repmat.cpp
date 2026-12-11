@@ -27,6 +27,7 @@
 #include "casadi_misc.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   HorzRepmat::HorzRepmat(const MX& x, casadi_int n) : n_(n) {
@@ -222,3 +223,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -35,6 +35,7 @@
 // This is the only possible way to access it using the C++ interface
 extern casadi_int gOoqpPrintLevel;
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -533,3 +534,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

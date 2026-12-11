@@ -28,6 +28,7 @@
 
 
 using namespace std;
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -518,3 +519,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

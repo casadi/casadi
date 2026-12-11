@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "linsol_ldl.hpp"
       #include <string>
 
@@ -49,3 +50,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

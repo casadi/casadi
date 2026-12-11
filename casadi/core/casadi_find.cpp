@@ -25,6 +25,7 @@
 
 #include "casadi_find.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Find::Find(const MX& x) {
@@ -93,3 +94,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

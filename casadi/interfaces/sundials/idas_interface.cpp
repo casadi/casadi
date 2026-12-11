@@ -30,6 +30,7 @@
 #define THROWING(fcn, ...) \
 idas_error(CASADI_STR(fcn), fcn(__VA_ARGS__))
 
+/// \cond INTERNAL
 namespace casadi {
 
 extern "C"
@@ -1078,3 +1079,4 @@ void IdasInterface::serialize_body(SerializingStream &s) const {
 }
 
 } // namespace casadi
+/// \endcond

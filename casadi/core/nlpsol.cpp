@@ -194,6 +194,7 @@ namespace casadi {
     return construct_nlpsol(name, solver, nlp, opts);
   }
 
+  /// \cond INTERNAL
   template<typename XType>
   Function Nlpsol::create_oracle(const std::map<std::string, XType>& d,
                                  const Dict& opts) {
@@ -233,6 +234,7 @@ namespace casadi {
     // Create oracle
     return Function("nlp", nl_in, nl_out, NL_INPUTS, NL_OUTPUTS, oracle_options);
   }
+  /// \endcond
 
   Function nlpsol(const std::string& name, const std::string& solver,
                   const NlpBuilder& nl, const Dict& opts) {
@@ -339,6 +341,7 @@ namespace casadi {
     return NLPSOL_NUM_OUT;
   }
 
+  /// \cond INTERNAL
   Nlpsol::Nlpsol(const std::string& name, const Function& oracle)
     : OracleFunction(name, oracle) {
 
@@ -664,6 +667,7 @@ namespace casadi {
                       {{"gamma", {"f", "g"}}});
     }
   }
+  /// \endcond
 
   int detect_bounds_callback(const double** arg, double** res,
       casadi_int* iw, double* w, void* callback_data) {
@@ -671,6 +675,7 @@ namespace casadi {
     return f->operator()(arg, res, iw, w);
   }
 
+  /// \cond INTERNAL
   void Nlpsol::set_nlpsol_prob() {
     p_nlp_.nx = nx_;
     p_nlp_.ng = ng_;
@@ -751,11 +756,13 @@ namespace casadi {
   }
 
   std::map<std::string, Nlpsol::Plugin> Nlpsol::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Nlpsol::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string Nlpsol::infix_ = "nlpsol";
 
   DM Nlpsol::getReducedHessian() {
@@ -918,6 +925,7 @@ namespace casadi {
 
     casadi_nlpsol_set_work(&m->d_nlp, &arg, &res, &iw, &w);
   }
+  /// \endcond
 
   std::vector<std::string> nlpsol_options(const std::string& name) {
     return Nlpsol::plugin_options(name).all();
@@ -931,6 +939,7 @@ namespace casadi {
     return Nlpsol::plugin_options(name).info(op);
   }
 
+  /// \cond INTERNAL
   void Nlpsol::disp_more(std::ostream& stream) const {
     stream << "minimize f(x;p) subject to lbx<=x<=ubx, lbg<=g(x;p)<=ubg defined by:\n";
     oracle_.disp(stream, true);
@@ -1480,5 +1489,6 @@ namespace casadi {
     }
     set_nlpsol_prob();
   }
+  /// \endcond
 
 } // namespace casadi

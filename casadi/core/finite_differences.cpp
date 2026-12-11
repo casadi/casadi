@@ -25,6 +25,7 @@
 
 #include "finite_differences.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 std::string to_string(FdMode v) {
@@ -535,3 +536,4 @@ Function Smoothing::get_forward(casadi_int nfwd, const std::string& name,
 }
 
 } // namespace casadi
+/// \endcond

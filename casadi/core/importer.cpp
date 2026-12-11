@@ -113,6 +113,7 @@ namespace casadi {
     return Importer::create(ImporterInternal::deserialize(s));
   }
 
+  /// \cond INTERNAL
   Importer Importer::create(ImporterInternal* node) {
     Importer ret;
     ret.own(node);
@@ -124,5 +125,6 @@ namespace casadi {
     ret->construct(opts);
     return ret;
   }
+  /// \endcond
 
 } // namespace casadi

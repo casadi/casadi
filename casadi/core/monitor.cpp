@@ -25,6 +25,7 @@
 
 #include "monitor.hpp"
 #include "function_internal.hpp"
+/// \cond INTERNAL
 namespace casadi {
 
   Monitor::Monitor(const MX& x, const std::string& comment) : comment_(comment) {
@@ -122,3 +123,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

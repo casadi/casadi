@@ -55,6 +55,7 @@ extern char **environ;
 #endif // __APPLE__
 #endif // _WIN32
 
+/// \cond INTERNAL
 namespace casadi {
 
 namespace {
@@ -604,3 +605,4 @@ namespace {
   }
 
 } // namespace casadi
+/// \endcond

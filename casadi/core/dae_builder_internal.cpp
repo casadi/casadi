@@ -58,6 +58,7 @@ throw CasadiException("Error in DaeBuilderInternal::" FNAME " for '" + this->nam
   + "' at " \
   + CASADI_WHERE + ":\n" + std::string(WHAT));
 
+/// \cond INTERNAL
 namespace casadi {
 
 Type from_fmi2(TypeFmi2 v) {
@@ -4934,3 +4935,4 @@ std::string DaeBuilderInternal::generate_guid() {
 }
 
 } // namespace casadi
+/// \endcond

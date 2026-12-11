@@ -28,6 +28,7 @@
 #include "casadi/core/timing.hpp"
 #include "casadi/core/convexify.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   IpoptUserClass::IpoptUserClass(const IpoptInterface& solver, IpoptMemory* mem)
@@ -361,3 +362,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

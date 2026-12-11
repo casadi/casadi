@@ -24,6 +24,7 @@
 
 #include "clp_interface.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -469,3 +470,4 @@ namespace casadi {
   }
 
 } // end namespace casadi
+/// \endcond

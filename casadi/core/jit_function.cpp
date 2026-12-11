@@ -30,6 +30,7 @@
 #include <iostream>
 #include <sstream>
 
+/// \cond INTERNAL
 namespace casadi {
   JitFunction::JitFunction(const std::string& name, const std::string& body,
                       const std::vector<std::string>& name_in,
@@ -136,3 +137,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

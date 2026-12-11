@@ -26,6 +26,7 @@
 #include "runtime_integrator.hpp"
 #include "casadi_misc.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 RuntimeIntegrator::RuntimeIntegrator(const std::string& name, const Function& dae, double t0,
@@ -1136,3 +1137,4 @@ void RuntimeIntegrator::serialize_body(SerializingStream &s) const {
 }
 
 } // namespace casadi
+/// \endcond

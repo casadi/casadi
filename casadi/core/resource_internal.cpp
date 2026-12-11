@@ -30,6 +30,7 @@
 #include "filesystem_impl.hpp"
 
 
+/// \cond INTERNAL
 namespace casadi {
 
 
@@ -288,3 +289,4 @@ void ZipMemResource::serialize_body(SerializingStream& s) const {
 
 
 } // namespace casadi
+/// \endcond

@@ -73,6 +73,7 @@ std::string to_string(EventOut v) {
   return "";
 }
 
+/// \cond INTERNAL
 std::string Integrator::bdyn_in(casadi_int i) {
   switch (i) {
     case BDYN_T: return "t";
@@ -118,6 +119,7 @@ std::vector<std::string> Integrator::bdyn_out() {
     ret[i] = bdyn_out(i);
   return ret;
 }
+/// \endcond
 
 bool has_integrator(const std::string& name) {
   return Integrator::has_plugin(name);
@@ -261,6 +263,7 @@ std::vector<std::string> event_out() {
   return enum_names<EventOut>();
 }
 
+/// \cond INTERNAL
 Integrator::Integrator(const std::string& name, const Function& oracle,
     double t0, const std::vector<double>& tout)
     : OracleFunction(name, oracle), t0_(t0), tout_(tout) {
@@ -1921,11 +1924,13 @@ Sparsity Integrator::sp_jac_rdae() {
 }
 
 std::map<std::string, Integrator::Plugin> Integrator::solvers_;
+/// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Integrator::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+/// \cond INTERNAL
 const std::string Integrator::infix_ = "integrator";
 
 FixedStepIntegrator::FixedStepIntegrator(const std::string& name, const Function& dae,
@@ -2830,6 +2835,7 @@ bool Integrator::all_zero(const double* v, casadi_int n) {
   // All zero if reached here
   return true;
 }
+/// \endcond
 
 
 } // namespace casadi

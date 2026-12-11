@@ -27,6 +27,7 @@
 #include "casadi/core/nlpsol.hpp"
 #include "casadi/core/nlpsol_impl.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -212,3 +213,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

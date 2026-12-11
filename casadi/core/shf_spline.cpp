@@ -31,6 +31,7 @@
 
 namespace casadi {
 
+  /// \cond INTERNAL
   casadi_int SHFSplineFunction::get_coeff_size(casadi_int m,
       const std::vector<casadi_int>& offset) {
     casadi_int ret = m;
@@ -388,6 +389,7 @@ namespace casadi {
   ProtoFunction* SHFSplineFunction::deserialize(DeserializingStream& s) {
     return new SHFSplineFunction(s);
   }
+  /// \endcond
 
   Function shf_spline(const std::string& name,
       const std::vector< std::vector<double> >& grid, const std::vector<double>& values,

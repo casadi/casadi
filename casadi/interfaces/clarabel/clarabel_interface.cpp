@@ -25,6 +25,7 @@
 #include "clarabel_interface.hpp"
 #include "casadi/core/nlp_tools.hpp"
 #include <clarabel_runtime_str.h>  // analogous to highs_runtime_str.h
+/// \cond INTERNAL
 namespace casadi {
 
 
@@ -246,3 +247,4 @@ void ClarabelInterface::serialize_body(SerializingStream &s) const {
 }
 
 } // end namespace casadi
+/// \endcond

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "bspline_interpolant.hpp"
       #include <string>
 
@@ -62,3 +63,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

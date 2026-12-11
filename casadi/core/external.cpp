@@ -56,6 +56,7 @@ Function external(const std::string& name, const std::string& bin_name,
   return external(name, Importer(bin_name, "dll"), opts);
 }
 
+/// \cond INTERNAL
 External::External(const std::string& name, const Importer& li,
                     const std::vector<std::string> config_args)
   : FunctionInternal(name), config_args_(config_args) {
@@ -550,5 +551,6 @@ External::External(DeserializingStream & s) : FunctionInternal(s) {
 GenericExternal::GenericExternal(DeserializingStream& s) : External(s) {
   GenericExternal::init_external();
 }
+/// \endcond
 
 } // namespace casadi

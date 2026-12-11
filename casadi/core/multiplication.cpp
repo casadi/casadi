@@ -32,6 +32,7 @@
 #include "function_internal.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   MX Multiplication::create(const MX& z, const MX& x, const MX& y,
@@ -364,5 +365,6 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond
 
 #endif // CASADI_MULTIPLICATION_CPP

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "piqp_interface.hpp"
       #include <string>
 
@@ -46,3 +47,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

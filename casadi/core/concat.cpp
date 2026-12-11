@@ -26,6 +26,7 @@
 #include "concat.hpp"
 #include "casadi_misc.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Concat::Concat(const std::vector<MX>& x) {
@@ -459,3 +460,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

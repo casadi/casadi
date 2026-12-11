@@ -29,6 +29,7 @@
 #include "mx_node.hpp"
 
 namespace casadi {
+  /// \cond INTERNAL
   /** \brief An input or output instruction
 
       \author Joel Andersson

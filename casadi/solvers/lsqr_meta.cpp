@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "lsqr.hpp"
       #include <string>
 
@@ -36,3 +37,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

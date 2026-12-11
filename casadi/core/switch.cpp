@@ -26,6 +26,7 @@
 #include "switch.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Switch::Switch(const std::string& name,
@@ -499,3 +500,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

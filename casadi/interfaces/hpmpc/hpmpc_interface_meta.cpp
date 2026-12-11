@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "hpmpc_interface.hpp"
       #include <string>
 
@@ -106,3 +107,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

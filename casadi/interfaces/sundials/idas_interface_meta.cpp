@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "idas_interface.hpp"
       #include <string>
 
@@ -151,3 +152,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

@@ -24,6 +24,7 @@
 
 
 #include "dot.hpp"
+/// \cond INTERNAL
 namespace casadi {
 
   Dot::Dot(const MX& x, const MX& y) {
@@ -131,3 +132,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -30,6 +30,7 @@
 #include <iomanip>
 #include <iostream>
 
+/// \cond INTERNAL
 namespace casadi {
 
 OracleCallback::OracleCallback(const std::string& name,
@@ -665,3 +666,4 @@ OracleFunction::OracleFunction(DeserializingStream& s) : FunctionInternal(s) {
 }
 
 } // namespace casadi
+/// \endcond

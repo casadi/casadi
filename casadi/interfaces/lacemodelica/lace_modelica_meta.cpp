@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "lace_modelica.hpp"
       #include <string>
 
@@ -36,3 +37,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

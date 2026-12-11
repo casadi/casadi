@@ -74,6 +74,7 @@
 
 #include <typeinfo>
 
+/// \cond INTERNAL
 namespace casadi {
 
   MXNode::MXNode() {
@@ -1472,3 +1473,4 @@ namespace casadi {
 
 
 } // namespace casadi
+/// \endcond

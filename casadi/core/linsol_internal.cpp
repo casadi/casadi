@@ -25,6 +25,7 @@
 
 #include "linsol_internal.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   LinsolInternal::LinsolInternal(const std::string& name, const Sparsity& sp)
@@ -149,3 +150,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

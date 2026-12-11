@@ -31,6 +31,7 @@
 #include <sstream>
 #include <vector>
 
+/// \cond INTERNAL
 namespace casadi {
   extern "C"
   int CASADI_CONIC_CPLEX_EXPORT
@@ -796,3 +797,4 @@ namespace casadi {
   }
 
 } // end namespace casadi
+/// \endcond

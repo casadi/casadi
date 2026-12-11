@@ -26,6 +26,7 @@
 #include "mapsum.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Function MapSum::create(const std::string& name, const std::string& parallelization,
@@ -525,3 +526,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

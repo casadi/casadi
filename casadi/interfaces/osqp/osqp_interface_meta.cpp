@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "osqp_interface.hpp"
       #include <string>
 
@@ -57,3 +58,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

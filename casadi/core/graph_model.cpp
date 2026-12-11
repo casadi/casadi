@@ -29,6 +29,7 @@ namespace casadi {
 
   // ---------- public GraphModel handle ----------
 
+  /// \cond INTERNAL
   GraphModel::GraphModel() {
   }
 
@@ -73,6 +74,7 @@ namespace casadi {
   std::string GraphModel::doc(const std::string& name) {
     return GraphModelInternal::getPlugin(name).doc;
   }
+  /// \endcond
 
   bool has_graphmodel(const std::string& name) { return GraphModel::has_plugin(name); }
   void load_graphmodel(const std::string& name) { GraphModel::load_plugin(name); }
@@ -80,6 +82,7 @@ namespace casadi {
 
   // ---------- GraphModelInternal ----------
 
+  /// \cond INTERNAL
   GraphModelInternal::GraphModelInternal(const std::vector<uint8_t>& model_data)
     : model_data_(model_data), verbose_(false) {
   }
@@ -108,11 +111,14 @@ namespace casadi {
   }
 
   std::map<std::string, GraphModelInternal::Plugin> GraphModelInternal::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex GraphModelInternal::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string GraphModelInternal::infix_ = "graphmodel";
+  /// \endcond
 
 } // namespace casadi

@@ -28,6 +28,7 @@
 #include <limits>
 #include "casadi_misc.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 bool XmlNode::has_attribute(const std::string& att_name) const {
@@ -206,3 +207,4 @@ std::vector<std::string> XmlNode::attribute_names() const {
 }
 
 } // namespace casadi
+/// \endcond

@@ -30,6 +30,7 @@
 INPUTSCHEME(IntegratorInput)
 OUTPUTSCHEME(IntegratorOutput)
 
+/// \cond INTERNAL
 namespace casadi {
 
 SundialsInterface::SundialsInterface(const std::string& name, const Function& dae,
@@ -782,3 +783,4 @@ int SundialsInterface::calc_jacF(SundialsMemory* m, double t, const double* x, c
 }
 
 } // namespace casadi
+/// \endcond

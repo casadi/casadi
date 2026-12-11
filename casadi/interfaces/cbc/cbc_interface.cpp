@@ -27,6 +27,7 @@
 #include "CbcSOS.hpp"
 #include "casadi/core/nlp_tools.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -470,3 +471,4 @@ namespace casadi {
   }
 
 } // end namespace casadi
+/// \endcond

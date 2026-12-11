@@ -25,6 +25,7 @@
 #include "hpmpc_interface.hpp"
 #include <numeric>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -773,3 +774,4 @@ namespace casadi {
     }
   }
 } // namespace casadi
+/// \endcond

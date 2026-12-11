@@ -25,6 +25,7 @@
 
 #include "runge_kutta.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -149,3 +150,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

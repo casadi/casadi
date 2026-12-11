@@ -1,3 +1,4 @@
+/// \cond INTERNAL
 #include "bisection.hpp"
 #include <string>
 
@@ -43,3 +44,4 @@ const std::string casadi::Bisection::meta_doc =
     "| max_search     | OT_INT    | Maximum number of iterations                |\n"
     "+-----------+----------+---------------------------------------------------+\n"
     "\n";
+/// \endcond

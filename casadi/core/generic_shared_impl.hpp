@@ -32,6 +32,7 @@
 
 namespace casadi {
 
+  /// \cond INTERNAL
   template<typename Shared, typename Internal>
   void GenericShared<Shared, Internal>::count_up() {
 #ifdef WITH_EXTRA_CHECKS
@@ -86,6 +87,7 @@ namespace casadi {
   void GenericShared<Shared, Internal>::assign(Internal* node_) {
     node = node_;
   }
+  /// \endcond
 
   template<typename Shared, typename Internal>
   std::string GenericShared<Shared, Internal>::debug_repr() const {
@@ -111,16 +113,19 @@ namespace casadi {
     return *this;
   }
 
+  /// \cond INTERNAL
   template<typename Shared, typename Internal>
   Internal* GenericShared<Shared, Internal>::get() const {
     return node;
   }
+  /// \endcond
 
   template<typename Shared, typename Internal>
   bool GenericShared<Shared, Internal>::is_null() const {
     return node==nullptr;
   }
 
+  /// \cond INTERNAL
   template<typename Shared, typename Internal>
   Internal* GenericShared<Shared, Internal>::operator->() const {
     casadi_assert_dev(!is_null());
@@ -143,6 +148,7 @@ namespace casadi {
   GenericWeakRef<Shared, Internal>* GenericShared<Shared, Internal>::weak() {
     return (*this)->weak();
   }
+  /// \endcond
 
   template<typename Shared, typename Internal>
   casadi_int GenericShared<Shared, Internal>::__hash__() const {

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "slicot_expm.hpp"
       #include <string>
 
@@ -34,3 +35,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

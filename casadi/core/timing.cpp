@@ -25,6 +25,7 @@
 
 #include "timing.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   using namespace std::chrono;
@@ -71,3 +72,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

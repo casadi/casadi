@@ -851,6 +851,7 @@ if __name__ == '__main__':
       f = open(fn.replace(".hpp","_meta.cpp"),"w")
       f.write(open('../../../misc/license_header.txt','r').read())
       f.write("""
+/// \\cond INTERNAL
       #include "%s"
       #include <string>
 
@@ -861,5 +862,5 @@ if __name__ == '__main__':
         f.write('"')
         f.write(p.replace('%%newline%%','\\n"\n"')+"\\n")
         f.write('"\n')
-      f.write(';\n')
+      f.write(';\n/// \\endcond\n')
       f.close()

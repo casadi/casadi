@@ -50,6 +50,7 @@
 #include <cfenv>
 #endif
 
+/// \cond INTERNAL
 namespace casadi {
 
 void FmuFunction::check_mem_count(casadi_int n) const {
@@ -1889,3 +1890,4 @@ FmuFunction::FmuFunction(DeserializingStream& s) : FunctionInternal(s) {
 
 
 } // namespace casadi
+/// \endcond

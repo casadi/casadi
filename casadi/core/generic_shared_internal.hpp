@@ -147,6 +147,7 @@ namespace casadi {
   /// \endcond
 
 
+  /// \cond INTERNAL
   template<typename Shared, typename Internal>
   GenericSharedInternal<Shared, Internal>::
   GenericSharedInternal(const GenericSharedInternal& node) {
@@ -157,9 +158,11 @@ namespace casadi {
     weak_ref_ = nullptr; // nor will they have the same weak references
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
   }
+  /// \endcond
 
   template<typename Shared, typename Internal>
   GenericSharedInternal<Shared, Internal>&
+  /// \cond INTERNAL
   GenericSharedInternal<Shared, Internal>::
   operator=(const GenericSharedInternal<Shared, Internal>& node) {
     // do _not_ copy the reference counter
@@ -247,6 +250,7 @@ namespace casadi {
   template<typename Shared, typename Internal>
   GenericWeakRefInternal<Shared, Internal>::~GenericWeakRefInternal() {
   }
+  /// \endcond
 
 
 } // namespace casadi

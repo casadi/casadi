@@ -26,6 +26,7 @@
 #include "lace_modelica.hpp"
 #include <lacemodelica/lacemodelica.h>
 
+/// \cond INTERNAL
 namespace casadi {
 
 extern "C"
@@ -56,3 +57,4 @@ void LaceModelica::parse(const std::string& filename, const std::string& output_
 }
 
 } // namespace casadi
+/// \endcond

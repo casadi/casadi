@@ -30,6 +30,7 @@
 
 #include <mutex>
 
+/// \cond INTERNAL
 namespace casadi {
 
   // Xpress requires a single global library init via XPRSinit().
@@ -561,3 +562,4 @@ namespace casadi {
   }
 
 } // end namespace casadi
+/// \endcond

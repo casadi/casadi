@@ -25,6 +25,7 @@
 
 #include "inverse.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Inverse::Inverse(const MX& x) {
@@ -61,3 +62,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

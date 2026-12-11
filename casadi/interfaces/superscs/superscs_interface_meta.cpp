@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "superscs_interface.hpp"
       #include <string>
 
@@ -49,3 +50,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

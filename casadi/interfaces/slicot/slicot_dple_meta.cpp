@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "slicot_dple.hpp"
       #include <string>
 
@@ -66,3 +67,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

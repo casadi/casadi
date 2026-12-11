@@ -27,6 +27,7 @@
 #include <iomanip>
 #include "../core/linsol_internal.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -278,3 +279,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

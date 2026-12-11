@@ -28,6 +28,7 @@
 #include "casadi_misc.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   MultipleOutput::MultipleOutput() {
@@ -67,3 +68,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -26,6 +26,7 @@
 #ifndef CASADI_SLICOT_LAYER_HPP
 #define CASADI_SLICOT_LAYER_HPP
 
+/// \cond INTERNAL
 namespace casadi {
   int slicot_mb03vd(int n, int p, int ilo, int ihi, double * a, int lda1, int lda2, double * tau,
                      int ldtau, double * dwork=nullptr);

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "linsol_qr.hpp"
       #include <string>
 
@@ -51,3 +52,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

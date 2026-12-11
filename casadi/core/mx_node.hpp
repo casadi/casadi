@@ -37,6 +37,7 @@
 #include <array>
 
 namespace casadi {
+  /// \cond INTERNAL
 
   class SerializingStream;
   class DeserializingStream;

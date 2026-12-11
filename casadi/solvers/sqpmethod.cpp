@@ -36,6 +36,7 @@
 #include <cmath>
 #include <cfloat>
 
+/// \cond INTERNAL
 namespace casadi {
 
 extern "C"
@@ -1647,3 +1648,4 @@ void Sqpmethod::serialize_body(SerializingStream &s) const {
 }
 
 } // namespace casadi
+/// \endcond

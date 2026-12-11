@@ -38,6 +38,7 @@
 throw CasadiException("Error in MXFunction::" FNAME " at " + CASADI_WHERE + ":\n"\
   + std::string(WHAT));
 
+/// \cond INTERNAL
 namespace casadi {
 
   MXFunction::MXFunction(const std::string& name,
@@ -2211,3 +2212,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

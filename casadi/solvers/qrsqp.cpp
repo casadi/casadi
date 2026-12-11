@@ -35,6 +35,7 @@
 #include <cmath>
 #include <cfloat>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -569,3 +570,4 @@ namespace casadi {
     return stats;
   }
 } // namespace casadi
+/// \endcond

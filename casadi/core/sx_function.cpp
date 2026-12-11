@@ -39,6 +39,7 @@
 #include "serializing_stream.hpp"
 #include "global_options.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   SXFunction::ExtendedAlgEl::ExtendedAlgEl(const Function& fun) : f(fun) {
@@ -2335,3 +2336,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -42,8 +42,10 @@ namespace casadi {
 
 
   // Allocate storage for the caching
+  /// \cond INTERNAL
   CACHING_MAP<casadi_int, IntegerSX*> IntegerSX::cached_constants_;
   CACHING_MAP<double, RealtypeSX*> RealtypeSX::cached_constants_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex IntegerSX::mutex_cached_constants;
@@ -55,6 +57,7 @@ namespace casadi {
     node->count++;
   }
 
+  /// \cond INTERNAL
   SXElem::SXElem(SXNode* node_, bool dummy) : node(node_) {
     node->count++;
   }
@@ -62,6 +65,7 @@ namespace casadi {
   SXElem SXElem::create(SXNode* node) {
     return SXElem(node, false);
   }
+  /// \endcond
 
   SXElem::SXElem(const SXElem& scalar) {
     node = scalar.node;
@@ -115,6 +119,7 @@ namespace casadi {
     return *this;
   }
 
+  /// \cond INTERNAL
   void SXElem::assignIfDuplicate(const SXElem& scalar, casadi_int depth) {
     casadi_assert_dev(depth>=1);
     if (!is_equal(*this, scalar, 0) && is_equal(*this, scalar, depth)) {
@@ -139,6 +144,7 @@ namespace casadi {
     // Return a pointer to the old node
     return ret;
   }
+  /// \endcond
 
   SXElem& SXElem::operator=(double scalar) {
     return *this = SXElem(scalar);
@@ -175,6 +181,7 @@ namespace casadi {
     return unary(OP_INV, *this);
   }
 
+  /// \cond INTERNAL
   SXNode* SXElem::get() const {
     return node;
   }
@@ -186,6 +193,7 @@ namespace casadi {
   SXNode* SXElem::operator->() {
     return node;
   }
+  /// \endcond
 
   SXElem SXElem::binary(casadi_int op, const SXElem& x, const SXElem& y,
       bool unique_x, bool unique_y) {
@@ -477,6 +485,7 @@ namespace casadi {
     return val.is_nan();
   }
 
+  /// \cond INTERNAL
   SXElem::operator SX() const {
     return SX(Sparsity::scalar(), *this, false);
   }
@@ -496,6 +505,7 @@ namespace casadi {
   void SXElem::mark() const {
     (*this)->mark();
   }
+  /// \endcond
 
   bool SXElem::is_regular() const {
     if (is_constant()) {
@@ -521,6 +531,7 @@ namespace casadi {
 
 using namespace casadi;
 namespace std {
+  /// \cond INTERNAL
   SXElem std::numeric_limits<SXElem>::infinity() throw() {
     return casadi::casadi_limits<SXElem>::inf;
   }
@@ -544,5 +555,6 @@ namespace std {
   SXElem std::numeric_limits<SXElem>::round_error() throw() {
     return SXElem(std::numeric_limits<double>::round_error());
   }
+  /// \endcond
 
 } // namespace std

@@ -25,6 +25,7 @@
 
 #include "convexify.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   std::string strategy_to_string(casadi_convexify_strategy_t s) {
@@ -293,3 +294,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

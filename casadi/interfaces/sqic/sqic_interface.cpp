@@ -31,6 +31,7 @@
 #include "wsqic.hpp"
 #include "casadi/interfaces/sqic/resource_sqic.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -310,3 +311,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

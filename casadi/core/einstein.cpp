@@ -31,6 +31,7 @@
 #include "function_internal.hpp"
 #include "runtime/shared.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Einstein::Einstein(const MX& C, const MX& A, const MX& B,
@@ -200,5 +201,6 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond
 
 #endif // CASADI_EINSTEIN_CPP

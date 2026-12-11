@@ -29,6 +29,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -414,3 +415,4 @@ namespace casadi {
 
 
 } // namespace casadi
+/// \endcond

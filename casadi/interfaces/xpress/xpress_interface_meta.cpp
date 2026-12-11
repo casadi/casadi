@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "xpress_interface.hpp"
       #include <string>
 
@@ -83,3 +84,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

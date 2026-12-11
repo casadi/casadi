@@ -39,6 +39,7 @@
 #include <dlfcn.h>
 #endif // _WIN32
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -294,3 +295,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

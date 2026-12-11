@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "clarabel_interface.hpp"
       #include <string>
 
@@ -47,3 +48,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "proxqp_interface.hpp"
       #include <string>
 
@@ -46,3 +47,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

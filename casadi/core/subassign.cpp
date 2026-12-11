@@ -25,6 +25,7 @@
 
 #include "subassign.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   SubAssign::SubAssign(const MX& x, const MX& y, const Slice& i, const Slice& j) : i_(i), j_(j) {
@@ -90,3 +91,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

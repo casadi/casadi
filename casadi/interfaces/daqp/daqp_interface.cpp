@@ -26,6 +26,7 @@
 #include "casadi/core/nlp_tools.hpp"
 
 #include <daqp_runtime_str.h>
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -319,3 +320,4 @@ namespace casadi {
   }
 
 } // end namespace casadi
+/// \endcond

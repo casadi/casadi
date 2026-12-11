@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "fatrop_conic_interface.hpp"
       #include <string>
 
@@ -89,3 +90,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

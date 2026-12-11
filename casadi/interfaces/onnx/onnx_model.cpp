@@ -26,6 +26,7 @@
 #include <casadi/core/graph_builder_internal.hpp>
 #include <map>
 
+/// \cond INTERNAL
 namespace casadi {
 
   // Defined in casadi core (onnx.cpp): human-readable name of an ONNX element-type enum
@@ -157,3 +158,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

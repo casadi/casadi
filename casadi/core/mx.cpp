@@ -55,8 +55,10 @@ namespace casadi {
 
   template class GenericMatrix< MX >;
 
+  /// \cond INTERNAL
   MX::~MX() {
   }
+  /// \endcond
 
   MX::MX() {
     own(ZeroByZero::getInstance());
@@ -66,9 +68,11 @@ namespace casadi {
     own(node);
   }
 
+  /// \cond INTERNAL
   MX MX::create(MXNode* node) {
     return MX(node, false, false, false, false);
   }
+  /// \endcond
 
   MX::MX(double x) {
     own(ConstantMX::create(Sparsity::dense(1, 1), x));
@@ -128,6 +132,7 @@ namespace casadi {
     own(ConstantMX::create(val, name));
   }
 
+  /// \cond INTERNAL
   std::vector<MX> MX::createMultipleOutput(MXNode* node) {
     casadi_assert_dev(dynamic_cast<MultipleOutput*>(node) != nullptr);
     MX x =  MX::create(node);
@@ -142,14 +147,17 @@ namespace casadi {
     }
     return ret;
   }
+  /// \endcond
 
   bool MX::__nonzero__() const {
     return (*this)->__nonzero__();
   }
 
+  /// \cond INTERNAL
   MX MX::nzref(const Sparsity& sp, const std::vector<casadi_int>& nz) const {
     return (*this)->get_nzref(sp, nz);
   }
+  /// \endcond
 
   void MX::get(MX& m, bool ind1, const Slice& rr, const Slice& cc) const {
     // Fall back on (IM, IM)
@@ -568,6 +576,7 @@ namespace casadi {
     return static_cast<MXNode*>(SharedObject::get());
   }
 
+  /// \cond INTERNAL
   MXNode* MX::operator->() {
     return static_cast<MXNode*>(SharedObject::operator->());
   }
@@ -575,6 +584,7 @@ namespace casadi {
   const MXNode* MX::operator->() const {
     return static_cast<const MXNode*>(SharedObject::operator->());
   }
+  /// \endcond
 
   MX MX::inf(casadi_int nrow, casadi_int ncol) {
     return inf(Sparsity::dense(nrow, ncol));
@@ -839,9 +849,11 @@ namespace casadi {
     return (*this)->to_double();
   }
 
+  /// \cond INTERNAL
   MX::operator DM() const {
     return (*this)->get_DM();
   }
+  /// \endcond
 
   bool MX::is_binary() const {
     return (*this)->is_binary();
@@ -890,6 +902,7 @@ namespace casadi {
     return (*this)->mapping();
   }
 
+  /// \cond INTERNAL
   casadi_int MX::get_temp() const {
     return (*this)->temp;
   }
@@ -897,6 +910,7 @@ namespace casadi {
   void MX::set_temp(casadi_int t) const {
     (*this)->temp = t;
   }
+  /// \endcond
 
   casadi_int MX::n_out() const {
     return (*this)->nout();
@@ -1018,6 +1032,7 @@ namespace casadi {
     return ret;
   }
 
+  /// \cond INTERNAL
   bool MX::has_duplicates() const {
     return (*this)->has_duplicates();
   }
@@ -1025,6 +1040,7 @@ namespace casadi {
   void MX::reset_input() const {
     (*this)->reset_input();
   }
+  /// \endcond
 
   bool MX::is_eye() const {
     return (*this)->is_eye();

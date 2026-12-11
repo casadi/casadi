@@ -28,6 +28,7 @@
 #include "dm.hpp"
 #include "filesystem_impl.hpp"
 #include <iomanip>
+/// \cond INTERNAL
 namespace casadi {
 
   void Dump::reset_dump_count() {
@@ -170,3 +171,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

@@ -29,6 +29,7 @@
 #define ALLOW_QPROBLEMB true
 #define ALLOW_ALL_OPTIONS
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -1072,3 +1073,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

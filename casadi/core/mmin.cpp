@@ -25,6 +25,7 @@
 
 #include "mmin.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   MMin::MMin(const MX& x) {
@@ -139,3 +140,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

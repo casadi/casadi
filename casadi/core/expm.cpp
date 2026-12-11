@@ -55,6 +55,7 @@ namespace casadi {
   }
 
   // Constructor
+  /// \cond INTERNAL
   Expm::Expm(const std::string& name, const Sparsity &A)
     : FunctionInternal(name), A_(Sparsity::dense(A.size1(), A.size2())) {
 
@@ -174,11 +175,14 @@ namespace casadi {
   }
 
   std::map<std::string, Expm::Plugin> Expm::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Expm::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string Expm::infix_ = "expm";
+  /// \endcond
 
 } // namespace casadi

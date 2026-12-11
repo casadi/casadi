@@ -27,6 +27,7 @@
 
 #include "blas_impl.hpp"
 #include "filesystem_impl.hpp"
+/// \cond INTERNAL
 namespace casadi {
 
 
@@ -417,3 +418,4 @@ namespace casadi {
   #endif
 
 } // namespace casadi
+/// \endcond

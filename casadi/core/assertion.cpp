@@ -26,6 +26,7 @@
 #include "assertion.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Assertion::Assertion(const MX& x, const MX& y, const std::string & fail_message)
@@ -127,3 +128,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

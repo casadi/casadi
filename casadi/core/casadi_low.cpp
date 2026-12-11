@@ -25,6 +25,7 @@
 
 #include "casadi_low.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Low::Low(const MX& v, const MX& p, const Dict& opts) {
@@ -138,3 +139,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

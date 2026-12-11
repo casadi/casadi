@@ -34,6 +34,7 @@ template<> inline std::string matrixName<SXElem>() { return "SX"; }
 
 
 
+  /// \cond INTERNAL
   template<>
   bool SX::__nonzero__() const;
   template<>
@@ -268,6 +269,7 @@ template<> inline std::string matrixName<SXElem>() { return "SX"; }
   template<>
   std::mutex& SX::get_mutex_temp();
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
+  /// \endcond
 
 #ifndef CASADI_SX_INSTANTIATOR_CPP
   extern template class Matrix<SXElem>;

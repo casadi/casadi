@@ -35,6 +35,7 @@ throw CasadiException("Error in Opti::" FNAME " "\
   + std::string(WHAT));
 
 
+/// \cond INTERNAL
 OptiNode* Opti::operator->() {
   return static_cast<OptiNode*>(SharedObject::operator->());
 }
@@ -42,6 +43,7 @@ OptiNode* Opti::operator->() {
 const OptiNode* Opti::operator->() const {
   return static_cast<const OptiNode*>(SharedObject::operator->());
 }
+/// \endcond
 
 
 Opti::Opti(const std::string& problem_type) {

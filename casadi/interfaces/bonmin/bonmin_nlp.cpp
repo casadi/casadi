@@ -27,6 +27,7 @@
 #include "bonmin_interface.hpp"
 #include "casadi/core/timing.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   BonminUserClass::BonminUserClass(const BonminInterface& solver, BonminMemory* mem)
@@ -272,3 +273,4 @@ namespace casadi {
 
 
 } // namespace casadi
+/// \endcond

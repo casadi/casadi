@@ -29,6 +29,7 @@
 #include <fatrop_conic_runtime_str.h>
 
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -1191,3 +1192,4 @@ casadi_int i, column;
   }
 
 } // namespace casadi
+/// \endcond

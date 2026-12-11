@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "newton.hpp"
       #include <string>
 
@@ -56,3 +57,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

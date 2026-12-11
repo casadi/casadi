@@ -37,6 +37,7 @@
 #endif // CASADI_WITH_THREAD_MINGW
 #endif //CASADI_WITH_THREAD
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -568,3 +569,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

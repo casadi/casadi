@@ -42,6 +42,7 @@
 
 #include <ipopt_runtime_str.h>
 
+/// \cond INTERNAL
 namespace casadi {
   extern "C"
   int CASADI_NLPSOL_IPOPT_EXPORT
@@ -1055,3 +1056,4 @@ void IpoptInterface::set_ipopt_prob(CodeGenerator& g) const {
 }
 
 } // namespace casadi
+/// \endcond

@@ -259,10 +259,12 @@ namespace casadi {
     return linsol;
   }
 
+  /// \cond INTERNAL
   Linsol Linsol::create(LinsolInternal* node) {
     Linsol ret;
     ret.own(node);
     return ret;
   }
+  /// \endcond
 
 } // namespace casadi

@@ -32,6 +32,7 @@
 
 namespace casadi {
 
+    /// \cond INTERNAL
     template<class M>
     M BSplineCommon::derivative_coeff(casadi_int i,
         const std::vector< std::vector<double> >& knots,
@@ -116,6 +117,7 @@ namespace casadi {
 
     return horzcat(parts);
   }
+    /// \endcond
 
 } // namespace casadi
 

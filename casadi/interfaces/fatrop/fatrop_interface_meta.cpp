@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "fatrop_interface.hpp"
       #include <string>
 
@@ -65,3 +66,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

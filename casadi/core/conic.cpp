@@ -269,6 +269,7 @@ namespace casadi {
   }
 
   // Constructor
+  /// \cond INTERNAL
   Conic::Conic(const std::string& name, const std::map<std::string, Sparsity> &st)
     : FunctionInternal(name) {
 
@@ -548,11 +549,13 @@ namespace casadi {
   }
 
   std::map<std::string, Conic::Plugin> Conic::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex Conic::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string Conic::infix_ = "conic";
 
   double Conic::get_default_in(casadi_int ind) const {
@@ -600,6 +603,7 @@ namespace casadi {
                    "Set 'error_on_fail' option to false to ignore this error.");
     return ret;
   }
+  /// \endcond
 
   std::vector<std::string> conic_options(const std::string& name) {
     return Conic::plugin_options(name).all();
@@ -613,6 +617,7 @@ namespace casadi {
     return Conic::plugin_options(name).info(op);
   }
 
+  /// \cond INTERNAL
   bool Conic::is_a(const std::string& type, bool recursive) const {
     return type=="Conic" || (recursive && FunctionInternal::is_a(type, recursive));
   }
@@ -637,6 +642,7 @@ namespace casadi {
     MX H_22 = diag(-iIa);
     return MX::blockcat({{H_11, H_12}, {H_21, H_22}});
   }
+  /// \endcond
 
   // (x, lam_a, h, g, a) -> (cost, r, ax) with r = -lam_x at a solution
   static Function conic_kkt_res(const Sparsity& sp_h, const Sparsity& sp_a) {
@@ -647,6 +653,7 @@ namespace casadi {
     return Function("conic_kkt_res", {x, lam_a, h, g, a}, {cost, r, mtimes(a, x)});
   }
 
+  /// \cond INTERNAL
   Function Conic::
   get_forward(casadi_int nfwd, const std::string& name,
               const std::vector<std::string>& inames,
@@ -949,6 +956,7 @@ namespace casadi {
 
     sdp_to_socp_check_init(mem);
   }
+  /// \endcond
 
   // Nonzeros of columns c1 and c2, paired by row (-1: structural zero)
   static void column_pairs(const Sparsity& sp, casadi_int c1, casadi_int c2,
@@ -963,6 +971,7 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   void Conic::sdp_to_socp_check_init(SDPToSOCPMem& mem) const {
     // One column per entry of the psd constraint
     std::vector<casadi_int> mapping;
@@ -1210,5 +1219,6 @@ namespace casadi {
     g << "d_qp.lam_x = res[" << CONIC_LAM_X << "];\n";
     g << "d_qp.lam_a = res[" << CONIC_LAM_A << "];\n";
   }
+  /// \endcond
 
 } // namespace casadi

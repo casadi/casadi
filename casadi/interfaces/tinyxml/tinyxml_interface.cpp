@@ -25,6 +25,7 @@
 
 #include "tinyxml_interface.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 extern "C"
@@ -144,3 +145,4 @@ void TinyXmlInterface::export_node(TiXmlNode* n, const XmlNode& node) {
 
 
 } // namespace casadi
+/// \endcond

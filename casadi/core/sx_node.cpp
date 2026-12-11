@@ -35,6 +35,7 @@
 #include <limits>
 #include <stack>
 
+/// \cond INTERNAL
 namespace casadi {
 
   SXNode::SXNode() {
@@ -282,3 +283,4 @@ namespace casadi {
 
 
 } // namespace casadi
+/// \endcond

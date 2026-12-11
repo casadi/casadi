@@ -30,6 +30,7 @@
 #include <sstream>
 #include <vector>
 
+/// \cond INTERNAL
 namespace casadi {
 
   UnaryMX::UnaryMX(Operation op, MX x) : op_(op) {
@@ -184,3 +185,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

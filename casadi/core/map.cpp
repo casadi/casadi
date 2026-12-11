@@ -38,6 +38,7 @@
 #include <cfenv>
 #endif
 
+/// \cond INTERNAL
 namespace casadi {
 
   Function Map::create(const std::string& parallelization, const Function& f, casadi_int n) {
@@ -726,3 +727,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

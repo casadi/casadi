@@ -26,6 +26,7 @@
 #include "newton.hpp"
 #include <iomanip>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -302,3 +303,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

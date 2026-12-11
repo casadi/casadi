@@ -30,6 +30,7 @@
 #include <linsys/common.h>
 #include <cstring>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -601,3 +602,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

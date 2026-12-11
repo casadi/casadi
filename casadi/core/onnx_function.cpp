@@ -29,11 +29,13 @@
 
 namespace casadi {
 
+  /// \cond INTERNAL
   Dict OnnxFunction::info() const {
     Dict ret = FunctionInternal::info();
     ret["model_path"] = model_path_;
     return ret;
   }
+  /// \endcond
 
   bool has_onnxbackend(const std::string& solver) {
     return OnnxFunction::has_plugin(solver);
@@ -53,12 +55,15 @@ namespace casadi {
     return OnnxFunction::getPlugin(solver).doc;
   }
 
+  /// \cond INTERNAL
   std::map<std::string, OnnxFunction::Plugin> OnnxFunction::solvers_;
+  /// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
   std::mutex OnnxFunction::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   const std::string OnnxFunction::infix_ = "onnx";
 
   std::string OnnxFunction::meta_doc = "";
@@ -79,6 +84,7 @@ namespace casadi {
        {OT_STRING, "Symbolic dimension naming the adjoint seed count [nadj]"}}
      }
     };
+  /// \endcond
 
   std::string onnx_dtype_name(casadi_int t) {
     switch (t) {
@@ -114,6 +120,7 @@ namespace casadi {
     return sel;
   }
 
+  /// \cond INTERNAL
   OnnxFunction::OnnxFunction(const std::string& name, const GraphBuilderInternal* gb,
                              const std::vector<std::string>& inputs,
                              const std::vector<std::string>& outputs)
@@ -149,6 +156,7 @@ namespace casadi {
   OnnxFunction::~OnnxFunction() {
     clear_mem();
   }
+  /// \endcond
 
   // Pack/unpack a vector<OnnxTensorInfo> as parallel arrays
   static void pack_tensors(SerializingStream& s, const std::string& d,
@@ -181,6 +189,7 @@ namespace casadi {
       v.push_back(OnnxTensorInfo{names[k], shapes[k], elem_types[k], numels[k]});
   }
 
+  /// \cond INTERNAL
   void OnnxFunction::serialize_type(SerializingStream &s) const {
     FunctionInternal::serialize_type(s);
     PluginInterface<OnnxFunction>::serialize_type(s);
@@ -561,5 +570,6 @@ namespace casadi {
     }
     return OnnxFunction::create(solver, name, bi, inputs, outputs, fopts);
   }
+  /// \endcond
 
 } // namespace casadi

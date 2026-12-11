@@ -1022,6 +1022,7 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::unary(casadi_int op, const Matrix<Scalar> &x) {
     // Return value
@@ -1048,6 +1049,7 @@ namespace casadi {
 
     return ret;
   }
+  /// \endcond
 
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::operator-() const {
@@ -1282,6 +1284,7 @@ namespace casadi {
       return casadi_limits<Scalar>::zero;
   }
 
+  /// \cond INTERNAL
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::binary(casadi_int op,
                                             const Matrix<Scalar> &x,
@@ -1457,6 +1460,7 @@ namespace casadi {
 
     return r;
   }
+  /// \endcond
 
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::triplet(const std::vector<casadi_int>& row,
@@ -1580,6 +1584,7 @@ namespace casadi {
     return false;
   }
 
+  /// \cond INTERNAL
   template<typename Scalar>
   bool Matrix<Scalar>::has_duplicates() const {
     casadi_error("'has_duplicates' not defined for " + type_name());
@@ -1589,6 +1594,7 @@ namespace casadi {
   void Matrix<Scalar>::reset_input() const {
     casadi_error("'reset_input' not defined for " + type_name());
   }
+  /// \endcond
 
   template<typename Scalar>
   Matrix<double> Matrix<Scalar>::from_file(const std::string& filename,
@@ -3051,10 +3057,12 @@ namespace casadi {
     return static_cast<casadi_int>(scalar());
   }
 
+  /// \cond INTERNAL
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::_sym(const std::string& name, const Sparsity& sp) {
     casadi_error("'sym' not defined for " + type_name());
   }
+  /// \endcond
 
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::rand(const Sparsity& sp) { // NOLINT(runtime/threadsafe_fn)

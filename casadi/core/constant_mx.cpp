@@ -29,6 +29,7 @@
 #include "casadi_misc.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   ConstantMX::ConstantMX(const Sparsity& sp) {
@@ -505,3 +506,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

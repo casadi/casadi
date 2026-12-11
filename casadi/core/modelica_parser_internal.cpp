@@ -25,6 +25,7 @@
 
 #include "modelica_parser_internal.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 ModelicaParserInternal::ModelicaParserInternal() {
@@ -49,3 +50,4 @@ void ModelicaParserInternal::parse(const std::string& filename, const std::strin
 }
 
 } // namespace casadi
+/// \endcond

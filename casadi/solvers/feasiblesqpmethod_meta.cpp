@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "feasiblesqpmethod.hpp"
       #include <string>
 
@@ -202,3 +203,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

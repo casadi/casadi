@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <locale>
 
+/// \cond INTERNAL
 namespace casadi {
 
   const Options::Entry* Options::find(const std::string& name) const {
@@ -299,3 +300,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

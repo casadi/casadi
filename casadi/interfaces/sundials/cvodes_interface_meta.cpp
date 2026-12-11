@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "cvodes_interface.hpp"
       #include <string>
 
@@ -135,3 +136,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "ghc.hpp"
       #include <string>
 
@@ -34,3 +35,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

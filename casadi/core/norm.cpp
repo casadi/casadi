@@ -25,6 +25,7 @@
 
 #include "norm.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Norm::Norm(const MX& x) {
@@ -201,3 +202,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

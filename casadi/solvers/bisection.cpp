@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <limits>
 
+/// \cond INTERNAL
 namespace casadi {
   extern "C" int CASADI_ROOTFINDER_BISECTION_EXPORT
   casadi_register_rootfinder_bisection(Rootfinder::Plugin *plugin) {
@@ -265,3 +266,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

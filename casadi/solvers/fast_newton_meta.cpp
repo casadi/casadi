@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "fast_newton.hpp"
       #include <string>
 
@@ -52,3 +53,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

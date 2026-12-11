@@ -28,6 +28,7 @@
 #include <sstream>
 #include <vector>
 
+/// \cond INTERNAL
 namespace casadi {
 
   Project::Project(const MX& x, const Sparsity& sp) {
@@ -214,3 +215,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

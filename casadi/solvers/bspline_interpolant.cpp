@@ -26,6 +26,7 @@
 #include "bspline_interpolant.hpp"
 #include "casadi/core/bspline.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -236,3 +237,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

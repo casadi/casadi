@@ -26,6 +26,7 @@
 #include "importer_internal.hpp"
 #include "filesystem_impl.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   ImporterInternal::ImporterInternal(const std::string& name) : name_(name) {
@@ -357,3 +358,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

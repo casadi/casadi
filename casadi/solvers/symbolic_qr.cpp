@@ -29,6 +29,7 @@
 #include <cstdlib>
 #endif // WITH_DL
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -298,3 +299,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

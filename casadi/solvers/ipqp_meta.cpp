@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "ipqp.hpp"
       #include <string>
 
@@ -69,3 +70,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

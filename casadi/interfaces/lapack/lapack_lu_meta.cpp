@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "lapack_lu.hpp"
       #include <string>
 
@@ -50,3 +51,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

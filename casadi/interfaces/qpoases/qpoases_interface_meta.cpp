@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "qpoases_interface.hpp"
       #include <string>
 
@@ -184,3 +185,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

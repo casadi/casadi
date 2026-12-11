@@ -47,6 +47,7 @@
 
 #include <fatrop_runtime_str.h>
 
+/// \cond INTERNAL
 namespace casadi {
   extern "C"
   int CASADI_NLPSOL_FATROP_EXPORT
@@ -959,3 +960,4 @@ void FatropInterface::serialize_body(SerializingStream &s) const {
 }
 
 } // namespace casadi
+/// \endcond

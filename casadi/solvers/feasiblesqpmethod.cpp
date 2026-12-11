@@ -38,6 +38,7 @@
 #include <cfloat>
 #include <signal.h>
 
+/// \cond INTERNAL
 namespace casadi {
 
 
@@ -2488,3 +2489,4 @@ void Feasiblesqpmethod::codegen_declarations(CodeGenerator& g) const {
     s.pack("Feasiblesqpmethod::max_inner_iter", max_inner_iter_);
   }
 } // namespace casadi
+/// \endcond

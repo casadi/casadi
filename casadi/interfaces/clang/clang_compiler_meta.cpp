@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "clang_compiler.hpp"
       #include <string>
 
@@ -52,3 +53,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

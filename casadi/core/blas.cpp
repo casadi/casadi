@@ -30,6 +30,7 @@
 
 #include <cstring>
 
+/// \cond INTERNAL
 namespace casadi {
 
 std::map<std::string, Blas::Plugin> Blas::solvers_;
@@ -339,3 +340,4 @@ bool Blas::codegen_norm_1_aux(CodeGenerator& g,
 }
 
 } // namespace casadi
+/// \endcond

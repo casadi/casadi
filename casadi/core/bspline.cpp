@@ -25,6 +25,7 @@
 
 #include "bspline_impl.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   MXNode* BSplineCommon::deserialize(DeserializingStream& s) {
@@ -550,3 +551,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

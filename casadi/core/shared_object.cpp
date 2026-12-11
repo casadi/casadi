@@ -40,9 +40,11 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   void SharedObject::print_ptr(std::ostream &stream) const {
     stream << get();
   }
+  /// \endcond
 
   void WeakRefInternal::disp(std::ostream& stream, bool more) const {
     SharedObject shared;

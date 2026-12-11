@@ -27,6 +27,7 @@
 #include "casadi_misc.hpp"
 #include "getnonzeros.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   SparsityCast::SparsityCast(const MX& x, Sparsity sp) {
@@ -183,3 +184,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

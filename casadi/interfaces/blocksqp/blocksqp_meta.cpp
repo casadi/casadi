@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "blocksqp.hpp"
       #include <string>
 
@@ -208,3 +209,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

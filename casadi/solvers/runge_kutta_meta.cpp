@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "runge_kutta.hpp"
       #include <string>
 
@@ -39,3 +40,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

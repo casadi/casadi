@@ -27,6 +27,7 @@
 #include "mumps_interface.hpp"
 #include "casadi/core/global_options.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -215,3 +216,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

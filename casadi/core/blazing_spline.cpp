@@ -206,6 +206,7 @@ namespace casadi {
                     {{"always_inline", true}});
   }
 
+  /// \cond INTERNAL
   size_t BlazingSplineFunction::get_n_in() {
     casadi_int n = 2; // x, C
     if (precompute_coeff_) n += diff_order_; // dC, ddC
@@ -782,6 +783,7 @@ namespace casadi {
   ProtoFunction* BlazingSplineFunction::deserialize(DeserializingStream& s) {
     return new BlazingSplineFunction(s);
   }
+  /// \endcond
 
   class BlazingSplineIncrementalSerializer {
     public:
@@ -816,6 +818,7 @@ namespace casadi {
       SerializingStream serializer;
   };
 
+  /// \cond INTERNAL
   void BlazingSplineFunction::merge(const std::vector<MX>& arg,
       std::vector<MX>& subs_from,
       std::vector<MX>& subs_to) const {
@@ -916,6 +919,7 @@ namespace casadi {
     }
 
   }
+  /// \endcond
 
 
 } // namespace casadi

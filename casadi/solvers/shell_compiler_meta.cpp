@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "shell_compiler.hpp"
       #include <string>
 
@@ -112,3 +113,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

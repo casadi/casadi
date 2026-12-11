@@ -28,6 +28,7 @@
 #include "global_options.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Split::Split(DeserializingStream& s) : MultipleOutput(s) {
@@ -410,3 +411,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

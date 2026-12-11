@@ -27,6 +27,7 @@
 #include "casadi_misc.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   MX GetNonzerosParam::create(const MX& x, const MX& nz) {
@@ -482,3 +483,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

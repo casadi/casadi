@@ -28,6 +28,7 @@
 
 #include <hpipm_runtime_str.h>
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -832,3 +833,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

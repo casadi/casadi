@@ -30,6 +30,7 @@
 #include "linsol_internal.hpp"
 #include <array>
 
+/// \cond INTERNAL
 namespace casadi {
 
   template<>
@@ -1814,3 +1815,4 @@ template class CASADI_EXPORT Matrix< SXElem >;
 #endif
 
 } // namespace casadi
+/// \endcond

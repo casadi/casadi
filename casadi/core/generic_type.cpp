@@ -819,11 +819,13 @@ namespace casadi {
     }
   }
 
+  /// \cond INTERNAL
   GenericType GenericType::create(SharedObjectInternal* node) {
     GenericType ret;
     ret.own(node);
     return ret;
   }
+  /// \endcond
 
 
   Dict combine(const Dict& first, const Dict& second, bool recurse) {

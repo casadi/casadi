@@ -26,6 +26,7 @@
 #include "transpose.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Transpose::Transpose(const MX& x) {
@@ -234,3 +235,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

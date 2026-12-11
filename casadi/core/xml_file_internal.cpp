@@ -25,6 +25,7 @@
 
 #include "xml_file_internal.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 XmlFileInternal::XmlFileInternal() {
@@ -54,3 +55,4 @@ void XmlFileInternal::dump(const std::string& filename, const XmlNode& node) {
 }
 
 } // namespace casadi
+/// \endcond

@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "implicit_to_nlp.hpp"
       #include <string>
 
@@ -49,3 +50,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

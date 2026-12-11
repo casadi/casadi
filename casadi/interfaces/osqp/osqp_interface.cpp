@@ -43,6 +43,7 @@ struct casadiOSQPData {
 };
 #endif
 
+/// \cond INTERNAL
 namespace casadi {
 
   extern "C"
@@ -701,3 +702,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

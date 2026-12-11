@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "sqic_interface.hpp"
       #include <string>
 
@@ -36,3 +37,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

@@ -27,6 +27,7 @@
 #include "casadi_misc.hpp"
 #include "serializing_stream.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   // ============ Sparsity-propagation traits (Fwd vs Rev) ============
@@ -706,3 +707,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

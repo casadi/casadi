@@ -31,6 +31,7 @@
 #include <cstdlib>
 #include <cmath>
 
+/// \cond INTERNAL
 namespace casadi {
   void SparsityInternal::etree(const casadi_int* sp, casadi_int* parent,
       casadi_int *w, casadi_int ata) {
@@ -4026,3 +4027,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

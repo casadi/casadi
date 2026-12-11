@@ -23,6 +23,7 @@
  */
 
 
+/// \cond INTERNAL
       #include "shf_interpolant.hpp"
       #include <string>
 
@@ -65,3 +66,4 @@
 "\n"
 "\n"
 ;
+/// \endcond

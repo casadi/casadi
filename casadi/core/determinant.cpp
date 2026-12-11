@@ -27,6 +27,7 @@
 #include "determinant.hpp"
 #include "linsol_internal.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
   Determinant::Determinant(const MX& x, const Linsol& linsol) : linsol_(linsol) {
@@ -122,3 +123,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

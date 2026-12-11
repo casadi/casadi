@@ -32,6 +32,7 @@
 throw CasadiException("Error in Call::" FNAME " for '" + fcn_.name() + "' "\
   "[" + fcn_.class_name() + "] at " + CASADI_WHERE + ":\n" + std::string(WHAT));
 
+/// \cond INTERNAL
 namespace casadi {
 
   MX Call::projectArg(const MX& x, const Sparsity& sp, casadi_int i) {
@@ -338,3 +339,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

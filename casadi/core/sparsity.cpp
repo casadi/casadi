@@ -249,6 +249,7 @@ namespace casadi {
     return (*this)->get_nz(rr, cc);
   }
 
+  /// \cond INTERNAL
   Sparsity Sparsity::reshape(const Sparsity& x, const Sparsity& sp) {
     casadi_assert_dev(x.is_reshape(sp));
     return sp;
@@ -262,6 +263,7 @@ namespace casadi {
   Sparsity Sparsity::reshape(const Sparsity& x, casadi_int nrow, casadi_int ncol) {
     return x->_reshape(nrow, ncol);
   }
+  /// \endcond
 
   std::vector<casadi_int> Sparsity::get_nz(const std::vector<casadi_int>& rr,
       const std::vector<casadi_int>& cc) const {
@@ -429,6 +431,7 @@ namespace casadi {
     return (*this)->is_subset(rhs);
   }
 
+  /// \cond INTERNAL
   Sparsity Sparsity::mtimes(const Sparsity& x, const Sparsity& y,
                             const std::string& /*blas*/) {
     // Check matching dimensions
@@ -438,6 +441,7 @@ namespace casadi {
 
     return x->_mtimes(y);
   }
+  /// \endcond
 
   bool Sparsity::is_stacked(const Sparsity& y, casadi_int n) const {
     return (*this)->is_stacked(y, n);
@@ -1005,6 +1009,7 @@ namespace casadi {
   std::mutex Sparsity::cachingmap_mtx;
 #endif //CASADI_WITH_THREADSAFE_SYMBOLICS
 
+  /// \cond INTERNAL
   Sparsity Sparsity::tril(const Sparsity& x, bool includeDiagonal) {
     return x->_tril(includeDiagonal);
   }
@@ -1012,6 +1017,7 @@ namespace casadi {
   Sparsity Sparsity::triu(const Sparsity& x, bool includeDiagonal) {
     return x->_triu(includeDiagonal);
   }
+  /// \endcond
 
   std::vector<casadi_int> Sparsity::get_lower() const {
     return (*this)->get_lower();
@@ -1421,6 +1427,7 @@ namespace casadi {
     return (*this)->bw_lower();
   }
 
+  /// \cond INTERNAL
   Sparsity Sparsity::horzcat(const std::vector<Sparsity> & sp) {
     // Quick return if possible
     if (sp.empty()) return Sparsity(1, 0);
@@ -1736,11 +1743,13 @@ namespace casadi {
     x.btf(rowperm, colperm, rowblock, colblock, coarse_rowblock, coarse_colblock);
     return coarse_colblock.at(3);
   }
+  /// \endcond
 
   Sparsity::operator const casadi_int*() const {
     return &(*this)->sp().front();
   }
 
+  /// \cond INTERNAL
   casadi_int Sparsity::norm_0_mul(const Sparsity& x, const Sparsity& A) {
     // Implementation borrowed from Scipy's sparsetools/csr.h
     casadi_assert(A.size1()==x.size2(), "Dimension error. Got " + x.dim()
@@ -1822,6 +1831,7 @@ namespace casadi {
     }
     return nnz;
   }
+  /// \endcond
 
   // Shared bvec matrix-product forward sweep. COMBINE_AND selects the per-term
   // factor combination: OR (dependency, mul_sparsityF) or AND (activity, where an

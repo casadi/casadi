@@ -33,6 +33,7 @@
 #endif // CASADI_WITH_THREAD_MINGW
 #endif //CASADI_WITH_THREAD
 
+/// \cond INTERNAL
 namespace casadi {
 
   bool (*InterruptHandler::checkInterrupted)() =
@@ -51,3 +52,4 @@ namespace casadi {
   }
 
 } // namespace casadi
+/// \endcond

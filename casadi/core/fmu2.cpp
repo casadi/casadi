@@ -27,6 +27,7 @@
 #include "fmu_function.hpp"
 #include "dae_builder_internal.hpp"
 
+/// \cond INTERNAL
 namespace casadi {
 
 // Memory object
@@ -617,3 +618,4 @@ void Fmu2::serialize_body(SerializingStream &s) const {
 }
 
 } // namespace casadi
+/// \endcond

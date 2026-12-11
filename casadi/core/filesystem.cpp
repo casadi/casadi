@@ -27,23 +27,29 @@
 
 namespace casadi {
 
+/// \cond INTERNAL
 std::map<std::string, Filesystem::Plugin> Filesystem::solvers_;
+/// \endcond
 
 #ifdef CASADI_WITH_THREADSAFE_SYMBOLICS
 std::mutex Filesystem::mutex_solvers_;
 #endif // CASADI_WITH_THREADSAFE_SYMBOLICS
 
+/// \cond INTERNAL
 const std::string Filesystem::infix_ = "filesystem";
+/// \endcond
 
 bool Filesystem::is_directory(const std::string& path) {
   assert_enabled();
   return Filesystem::getPlugin("ghc").exposed.is_directory(path);
 }
 
+/// \cond INTERNAL
 bool Filesystem::remove(const std::string& path) {
   assert_enabled();
   return Filesystem::getPlugin("ghc").exposed.remove(path);
 }
+/// \endcond
 
 casadi_int Filesystem::remove_all(const std::string& path) {
   assert_enabled();
@@ -80,6 +86,7 @@ std::string Filesystem::absolute(const std::string& path) {
   return Filesystem::getPlugin("ghc").exposed.absolute(path);
 }
 
+/// \cond INTERNAL
 bool Filesystem::is_enabled() {
   return Filesystem::has_plugin("ghc");
 }
@@ -88,6 +95,7 @@ void Filesystem::assert_enabled() {
   casadi_assert(Filesystem::is_enabled(),
   "This action requires advanced filesystem access. Compile CasADi with WITH_GHC_FILESYSTEM=ON.");
 }
+/// \endcond
 
 bool has_filesystem(const std::string& name) {
   return Filesystem::has_plugin(name);
@@ -102,6 +110,7 @@ std::string doc_filesystem(const std::string& name) {
 }
 
 
+/// \cond INTERNAL
 bool Filesystem::ensure_directory_exists(const std::string& filename) {
   if (has_parent_path(filename)) {
     std::string dir = parent_path(filename);
@@ -174,5 +183,6 @@ bool Filesystem::is_absolute(const std::string& path) {
   }
   return false;
 }
+/// \endcond
 
 } // namespace casadi
