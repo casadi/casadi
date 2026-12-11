@@ -8,7 +8,7 @@ namespace CasADi.Tests {
 public class OptistackTest : CasadiTestCase {
 
   const string nlpsolver = "ipopt";
-  static readonly Dictionary<string, object> nlpsolver_options = new Dictionary<string, object>();
+  static readonly Dict nlpsolver_options = new Dict();
   const double pi = Math.PI;
   const double inf = double.PositiveInfinity;
 
@@ -19,14 +19,14 @@ public class OptistackTest : CasadiTestCase {
 
   static double tol(int digits) => Math.Pow(10, -digits);
 
-  static Dictionary<string, object> d(params object[] kv) {
-    var r = new Dictionary<string, object>();
+  static Dict d(params object[] kv) {
+    var r = new Dict();
     for (int i = 0; i < kv.Length; i += 2) r[(string)kv[i]] = kv[i + 1];
     return r;
   }
 
-  static Dictionary<string, object> dumpOptions(params string[] fs) {
-    var spec = new Dictionary<string, object>();
+  static Dict dumpOptions(params string[] fs) {
+    var spec = new Dict();
     foreach (string f in fs) {
       var fo = f == "nlp_f" ? d("dump_in", true, "dump_out", true) : d("dump_out", true);
       spec[f] = d("final_options", fo);
@@ -143,14 +143,14 @@ public class OptistackTest : CasadiTestCase {
     opti.subject_to(ca.eq(x, y * 2));
     opti.solver("ipopt");
     F = opti.to_function("F", new[] { ca.vertcat(x, y, z), p }, new[] { ca.vertcat(x, y, z) });
-    checkarray(F.call(ca.vertcat(3.9, 1.8, 0), 6)[0], ca.vertcat(4, 2, 0));
-    checkarray(F.call(ca.vertcat(0, 1, 0), 6)[0], ca.vertcat(2.0 / 3, 1.0 / 3, 0));
-    checkarray(F.call(ca.vertcat(3.9, 1.8, 7.8), 6)[0], ca.vertcat(4, 2, 8));
-    checkarray(F.call(ca.vertcat(0, 1, 7.8), 6)[0], ca.vertcat(2.0 / 3, 1.0 / 3, 8));
+    checkarray(F.call([ca.vertcat(3.9, 1.8, 0), 6])[0], ca.vertcat(4, 2, 0));
+    checkarray(F.call([ca.vertcat(0, 1, 0), 6])[0], ca.vertcat(2.0 / 3, 1.0 / 3, 0));
+    checkarray(F.call([ca.vertcat(3.9, 1.8, 7.8), 6])[0], ca.vertcat(4, 2, 8));
+    checkarray(F.call([ca.vertcat(0, 1, 7.8), 6])[0], ca.vertcat(2.0 / 3, 1.0 / 3, 8));
 
     F = opti.to_function("F", new[] { ca.vertcat(z, x, y), p }, new[] { ca.vertcat(x, y, z) });
-    checkarray(F.call(ca.vertcat(7.8, 3.9, 1.8), 6)[0], ca.vertcat(4, 2, 8));
-    checkarray(F.call(ca.vertcat(7.8, 0, 1), 6)[0], ca.vertcat(2.0 / 3, 1.0 / 3, 8));
+    checkarray(F.call([ca.vertcat(7.8, 3.9, 1.8), 6])[0], ca.vertcat(4, 2, 8));
+    checkarray(F.call([ca.vertcat(7.8, 0, 1), 6])[0], ca.vertcat(2.0 / 3, 1.0 / 3, 8));
 
     MX b = opti.variable();
     var opti2 = ca.Opti();
@@ -211,7 +211,7 @@ public class OptistackTest : CasadiTestCase {
     checkarray(sol.value(grad_f), sol.value(solver.get_function("nlp_grad_f").call(new[] { opti.x, opti.p })[1]));
     DM hess_lag = sol.value(ca.hessian(opti.f + ca.dot(opti.lam_g, opti.g), opti.x).Item1);
     MX h = solver.get_function("nlp_hess_l").eval<MX>(opti.x, opti.p, 1, opti.lam_g);
-    checkarray(sol.value(hess_lag), sol.value(ca.tril2symm(h.T())));
+    checkarray(sol.value(hess_lag), sol.value(ca.tril2symm(h.T)));
   }
 
   public void test_warmstart() {
@@ -321,7 +321,7 @@ public class OptistackTest : CasadiTestCase {
     opti.minimize(ca.pow(x - 1, 4) + ca.pow(y - p, 4));
     opti.solver(nlpsolver, nlpsolver_options);
 
-    var ret = new Dictionary<string, DM>();
+    var ret = new DMDict();
     opti.callback(i => ret.TryAdd("a", opti.debug.value(p)));
     opti.set_value(p, 3);
     ret.Clear();
@@ -655,14 +655,14 @@ public class OptistackTest : CasadiTestCase {
   public void test_broadcast() {
     var opti = ca.Opti();
     MX x = opti.variable(3, 1);
-    MX f = ca.mtimes(x.T(), x);
+    MX f = ca.mtimes(x.T, x);
     opti.minimize(f);
     opti.subject_to(x[0] >= ca.vertcat(1, 2, 3));
     opti.solver(nlpsolver, nlpsolver_options);
     OptiSol sol = opti.solve();
     checkarray(sol.value(x[0]), ca.DM(3), tol(7), "");
 
-    f = ca.mtimes(x.T(), x);
+    f = ca.mtimes(x.T, x);
     opti.minimize(f);
     opti.subject_to();
     opti.subject_to(x[0] >= ca.vertcat(x[1] + 1, 0.5, 0));
@@ -744,8 +744,8 @@ public class OptistackTest : CasadiTestCase {
     opti.set_value(p, 3);
     OptiSol sol = opti.solve();
 
-    Function solver = ca.nlpsol("solver", "ipopt", new Dictionary<string, MX> { ["x"] = opti.x, ["f"] = opti.f, ["g"] = opti.g, ["p"] = opti.p });
-    var sol2 = solver.call(new Dictionary<string, DM> { ["p"] = sol.value(p), ["lbg"] = sol.value(opti.lbg), ["ubg"] = sol.value(opti.ubg) });
+    Function solver = ca.nlpsol("solver", "ipopt", new MXDict { ["x"] = opti.x, ["f"] = opti.f, ["g"] = opti.g, ["p"] = opti.p });
+    var sol2 = solver.call(new DMDict { ["p"] = sol.value(p), ["lbg"] = sol.value(opti.lbg), ["ubg"] = sol.value(opti.ubg) });
     checkarray(sol2["x"], sol.value(opti.x));
   }
 
@@ -829,7 +829,7 @@ public class OptistackTest : CasadiTestCase {
     checkarray(ca.DM(Math.Round((double)xsol_integer, MidpointRounding.AwayFromZero)), xsol_integer);
     assertTrue(f_integer > f_real);
     Function f = opti.to_function("f", new[] { p }, new[] { x });
-    checkarray(f.call(ca.DM(-1))[0], xsol_integer);
+    checkarray(f.call([ca.DM(-1)])[0], xsol_integer);
   }
 
   public void test_linear_scale() {
@@ -946,9 +946,9 @@ public class OptistackTest : CasadiTestCase {
 
   public void test_detect_simple_bounds() {
     string[] checks = { "f", "g", "lbg", "ubg", "lam_g" };
-    var get = new Dictionary<string, Func<Opti, MX>> {
+    var get = new Dict<Func<Opti, MX>> {
       ["f"] = o => o.f, ["g"] = o => o.g, ["lbg"] = o => o.lbg, ["ubg"] = o => o.ubg, ["lam_g"] = o => o.lam_g };
-    var refv = new Dictionary<string, DM>();
+    var refv = new DMDict();
     foreach (double? scale_x in new double?[] { null, 1.0, 9.0 }) {
       foreach (double? scale_g in new double?[] { null, 1.0, 100.0 }) {
         foreach (bool detect_simple_bounds in new[] { false, true }) {
@@ -1103,8 +1103,8 @@ public class OptistackTest : CasadiTestCase {
 
   public void test_dual() {
     requireConic("highs");
-    var refv = new Dictionary<string, DM>();
-    Dictionary<string, DM> data = null;
+    var refv = new DMDict();
+    DMDict data = null;
     foreach (string t in new[] { "nlp", "conic" }) {
       var opti = ca.Opti(t);
       MX x = opti.variable();
@@ -1117,7 +1117,7 @@ public class OptistackTest : CasadiTestCase {
       opti.subject_to(g2);
       opti.solver(t == "conic" ? "highs" : "ipopt");
       OptiSol sol = opti.solve();
-      data = t == "conic" ? new Dictionary<string, DM>() : refv;
+      data = t == "conic" ? new DMDict() : refv;
       data["x"] = sol.value(opti.x);
       data["lam_g"] = sol.value(opti.lam_g);
       data["g1"] = sol.value(opti.dual(g1));
@@ -1143,7 +1143,7 @@ public class OptistackTest : CasadiTestCase {
       if (t == "conic") opti.solver("superscs", d("superscs", d("eps", 1e-9, "do_super_scs", 1, "verbose", 0)));
       else opti.solver("ipopt");
       OptiSol sol = opti.solve();
-      var data = new Dictionary<string, DM> { ["f"] = sol.value(opti.f), ["x"] = sol.value(opti.x), ["lam_g"] = sol.value(opti.lam_g) };
+      var data = new DMDict { ["f"] = sol.value(opti.f), ["x"] = sol.value(opti.x), ["lam_g"] = sol.value(opti.lam_g) };
       Console.WriteLine(string.Join(", ", data));
     }
   }
@@ -1201,8 +1201,8 @@ public class OptistackTest : CasadiTestCase {
 
 /// <summary>OptistackTest.test_stacktrace, kept apart because it needs no solver (OptistackTest skips entirely without ipopt)</summary>
 public class OptistackNoSolverTest : CasadiTestCase {
-  static IDictionary<string, object> caller(Dictionary<string, object> user_dict) =>
-    (IDictionary<string, object>)((System.Collections.IList)user_dict["stacktrace"])[0];
+  static Dict caller(Dict user_dict) =>
+    (Dict)((System.Collections.IList)user_dict["stacktrace"])[0];
 
   public void test_stacktrace() {
     var opti = ca.Opti();
@@ -1210,9 +1210,9 @@ public class OptistackNoSolverTest : CasadiTestCase {
     MX p = opti.parameter(2);
     MX g = x >= 1;
     opti.subject_to(g);
-    opti.subject_to(new[] { x <= 3 }, new Dictionary<string, object>());
+    opti.subject_to(new[] { x <= 3 }, new Dict());
     foreach (MX e in new[] { x, p, g }) {
-      IDictionary<string, object> f = caller(opti.user_dict(e));
+      Dict f = caller(opti.user_dict(e));
       assertEquals<object>("test_stacktrace", f["name"]);
       assertEquals<object>("OptistackTest.cs", f["file"]);
     }

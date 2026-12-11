@@ -218,7 +218,7 @@ public class TypemapsTest : CasadiTestCase {
     // every Dict value type the typemaps accept, round-tripped through casadi
     SX x = SX.sym("x");
     var fx = ca.Function("fx", new[] { x }, new[] { x });
-    var inp = new Dictionary<string, object> {
+    var inp = new Dict {
       ["bool"] = true,
       ["int"] = 3,
       ["long"] = 3000000000L,
@@ -235,12 +235,12 @@ public class TypemapsTest : CasadiTestCase {
       ["list_bool"] = new List<bool> { true, false },
       ["doubles2"] = new double[][] { new double[] { 1, 2 }, new double[] { 3 } },
       ["longs2"] = new List<List<long>> { new List<long> { 1, 2 }, new List<long> { 3 } },
-      ["dict"] = new Dictionary<string, object> { ["k"] = 1, ["n"] = new Dictionary<string, object> { ["j"] = "v" } },
+      ["dict"] = new Dict { ["k"] = 1, ["n"] = new Dict { ["j"] = "v" } },
       ["function"] = fx,
       ["functions"] = new List<Function> { fx, fx },
       ["mixed"] = new List<object> { "a", 1 },
     };
-    Dictionary<string, object> o = Options.sanitize(inp);
+    Dict o = Options.sanitize(inp);
     assertEquals<object>(true, o["bool"]);
     assertEquals<object>(3L, o["int"]);
     assertEquals<object>(3000000000L, o["long"]);
@@ -270,36 +270,38 @@ public class TypemapsTest : CasadiTestCase {
     assertEquals(2, longs2.Count);
     assertSeq(new long[] { 1, 2 }, (IEnumerable)longs2[0], "longs2[0]");
     assertSeq(new long[] { 3 }, (IEnumerable)longs2[1], "longs2[1]");
-    var dict = (IDictionary<string, object>)o["dict"];
+    var dict = (Dict)o["dict"];
     assertEquals<object>(1L, dict["k"]);
-    var n = (IDictionary<string, object>)dict["n"];
+    var n = (Dict)dict["n"];
     assertEquals(1, n.Count);
     assertEquals<object>("v", n["j"]);
+    // dicts come back as Dict at every depth
+    assertTrue(o is Dict && o["dict"] is Dict && dict["n"] is Dict, "nested: " + dict["n"].GetType());
     assertEquals("fx", ((Function)o["function"]).name());
     assertEquals(2, ((IList)o["functions"]).Count);
     assertSeq(new object[] { "a", 1L }, (IEnumerable)o["mixed"]);
-    Check.Throws<ArgumentException>(() => Options.sanitize(new Dictionary<string, object> { ["o"] = new object() }));
-    Check.Throws<Exception>(() => Options.sanitize(new Dictionary<string, object> { ["o"] = ca.DM(3) }));
+    Check.Throws<ArgumentException>(() => Options.sanitize(new Dict { ["o"] = new object() }));
+    Check.Throws<Exception>(() => Options.sanitize(new Dict { ["o"] = ca.DM(3) }));
     // options with typed values reach casadi
     SX y = SX.sym("y");
     var f = ca.Function("f", new[] { x, y }, new[] { x + y },
-                         new Dictionary<string, object> { ["default_in"] = new double[] { 3, 4 },
+                         new Dict { ["default_in"] = new double[] { 3, 4 },
                                                           ["is_diff_in"] = new bool[] { true, false } });
     assertEquals(4.0, f.default_in(1));
     assertSeq(new bool[] { true, false }, f.is_diff_in());
     f = ca.Function("f", new[] { x, y }, new[] { x + y },
-                     new Dictionary<string, object> { ["default_in"] = new List<int> { 3, 4 } });
+                     new Dict { ["default_in"] = new List<int> { 3, 4 } });
     assertEquals(4.0, f.default_in(1));
     f = ca.Function("f", new[] { x, y }, new[] { x + y },
-                     new Dictionary<string, object> { ["default_in"] = new long[] { 3, 4 } });
+                     new Dict { ["default_in"] = new long[] { 3, 4 } });
     assertEquals(4.0, f.default_in(1));
     assertInException("OT_STRING cannot be cast to OT_BOOL",
                       () => ca.Function("f", new[] { x }, new[] { x },
-                                         new Dictionary<string, object> { ["verbose"] = "true" }));
+                                         new Dict { ["verbose"] = "true" }));
   }
 
   public void test_conversion_dict_empty_arrays() {
-    object sanitized(object v) => Options.sanitize(new Dictionary<string, object> { ["o"] = v })["o"];
+    object sanitized(object v) => Options.sanitize(new Dict { ["o"] = v })["o"];
     object r = sanitized(new double[0]);
     assertTrue(r is double[], "double[0] -> " + r?.GetType());
     r = sanitized(new long[0]);
@@ -308,7 +310,7 @@ public class TypemapsTest : CasadiTestCase {
     assertTrue(r is IEnumerable && !((IEnumerable)r).Cast<object>().Any(), "string[0] -> " + r?.GetType());
     r = sanitized(new double[0][]);
     assertTrue(r is IEnumerable && !((IEnumerable)r).Cast<object>().Any(), "double[0][] -> " + r?.GetType());
-    ca.Function("f", new SX[0], new[] { ca.SX(1) }, new Dictionary<string, object> { ["default_in"] = new double[0] });
+    ca.Function("f", new SX[0], new[] { ca.SX(1) }, new Dict { ["default_in"] = new double[0] });
   }
 
   public void test_autoconversion() {
@@ -355,12 +357,12 @@ public class TypemapsTest : CasadiTestCase {
     SX As = SX.sym("x", 2, 2), Bs = SX.sym("x", 2, 2);
     foreach (SX y in new SX[] { ca.mtimes(As, Bs), ca.mtimes(As, B), ca.mtimes(A, Bs), ca.SX(ca.mtimes(A, B)) }) {
       var yf = ca.Function("y", new[] { As, Bs }, new[] { y });
-      checkarray(yf.call(A, B)[0], AB);
+      checkarray(yf.call([A, B])[0], AB);
     }
     MX Am = MX.sym("x", 2, 2), Bm = MX.sym("x", 2, 2);
     foreach (MX y in new MX[] { ca.mtimes(Am, Bm), ca.mtimes(Am, B), ca.mtimes(A, Bm), ca.MX(ca.mtimes(A, B)) }) {
       var yf = ca.Function("y", new[] { Am, Bm }, new[] { y });
-      checkarray(yf.call(A, B)[0], AB);
+      checkarray(yf.call([A, B])[0], AB);
     }
   }
 
@@ -566,17 +568,17 @@ public class TypemapsTest : CasadiTestCase {
     SX x = SX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { x });
     // python-only: the __DM__ protocol; C# analog: what a call converts, and what it rejects
-    assertEquals(4.0, (double)f.call(ca.DM(4))[0]);
-    assertEquals(4.0, (double)f.call(4)[0]);
-    assertEquals(4.0, (double)f.call(4L)[0]);
-    assertEquals(4.0, (double)f.call(4.0f)[0]);
-    assertEquals(4.0, (double)f.call(new double[] { 4 })[0]);
-    assertEquals(4.0, (double)f.call(new double[,] { { 4 } })[0]);
-    assertEquals(typeof(SX), f.call(SX.sym("y"))[0].GetType());
-    assertEquals(typeof(MX), f.call(MX.sym("y"))[0].GetType());
+    assertEquals(4.0, (double)f.call([ca.DM(4)])[0]);
+    assertEquals(4.0, (double)f.call([4])[0]);
+    assertEquals(4.0, (double)f.call([4L])[0]);
+    assertEquals(4.0, (double)f.call([4.0f])[0]);
+    assertEquals(4.0, (double)f.call([new double[] { 4 }])[0]);
+    assertEquals(4.0, (double)f.call([new double[,] { { 4 } }])[0]);
+    assertEquals(typeof(SX), f.call([SX.sym("y")])[0].GetType());
+    assertEquals(typeof(MX), f.call([MX.sym("y")])[0].GetType());
     // new Object(), "4" and true do not compile
-    rejectsNull(() => f.call((DM)null));
-    assertEquals(4.0, (double)f.call(new Dictionary<string, DM> { ["i0"] = 4 })["o0"]);
+    rejectsNull(() => f.call([(DM)null]));
+    assertEquals(4.0, (double)f.call(new DMDict { ["i0"] = 4 })["o0"]);
   }
 
   // test_casting_SX, test_casting_MX: python-only (__SX__/__MX__ protocols)
@@ -588,13 +590,13 @@ public class TypemapsTest : CasadiTestCase {
     SX x = SX.sym("x");
     assertEquals("y", SX.sym("y").name());
     assertEquals("y", MX.sym("y").name());
-    ca.Function("f", new[] { x }, new[] { x }, new Dictionary<string, object> { ["jit"] = false });
+    ca.Function("f", new[] { x }, new[] { x }, new Dict { ["jit"] = false });
     string u = "äλ€😀";
     assertEquals(u, SX.sym(u).name());
     assertEquals(u, MX.sym(u).name());
     assertEquals(u, SX.sym(u).ToString());
-    assertEquals<object>(u, Options.sanitize(new Dictionary<string, object> { ["o"] = u })["o"]);
-    assertTrue(Options.sanitize(new Dictionary<string, object> { [u] = 1 }).ContainsKey(u));
+    assertEquals<object>(u, Options.sanitize(new Dict { ["o"] = u })["o"]);
+    assertTrue(Options.sanitize(new Dict { [u] = 1 }).ContainsKey(u));
     assertEquals("a\0b", SX.sym("a\0b").name());
     rejectsNull(() => SX.sym(null));
     rejectsNull(() => MX.sym(null));
@@ -633,7 +635,7 @@ public class TypemapsTest : CasadiTestCase {
       Console.WriteLine(val(a));
       Console.WriteLine(val(aT));
       checkarray(val(a), ca.DM(a));
-      checkarray(val(((SX)aT).T()), ca.DM(a));
+      checkarray(val(((SX)aT).T), ca.DM(a));
     }
   }
 
@@ -680,7 +682,7 @@ public class TypemapsTest : CasadiTestCase {
     SX x = SX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { x });
     rejectsNull(() => f.call(new DM[] { null }));
-    var m = new Dictionary<string, DM> { ["i0"] = null };
+    var m = new DMDict { ["i0"] = null };
     rejectsNull(() => f.call(m));
     rejectsNull(() => ca.Function(null, new[] { x }, new[] { x }));
   }
@@ -689,10 +691,10 @@ public class TypemapsTest : CasadiTestCase {
     Check.Assume(hasNlpsol("ipopt"), "no nlpsol ipopt");
     SX x = SX.sym("x");
     Check.Throws<Exception>(() => ca.nlpsol("mysolver", "ipopt",
-        new Dictionary<string, SX> { ["x"] = x, ["f"] = x * x },
-        new Dictionary<string, object> { ["ipopt"] = new Dictionary<string, object> { ["acceptable_tol"] = SX.sym("x") } }));
-    ca.nlpsol("mysolver", "ipopt", new Dictionary<string, SX> { ["x"] = x, ["f"] = x * x },
-           new Dictionary<string, object> { ["ipopt"] = new Dictionary<string, object> { ["acceptable_tol"] = 1 } });
+        new SXDict { ["x"] = x, ["f"] = x * x },
+        new Dict { ["ipopt"] = new Dict { ["acceptable_tol"] = SX.sym("x") } }));
+    ca.nlpsol("mysolver", "ipopt", new SXDict { ["x"] = x, ["f"] = x * x },
+           new Dict { ["ipopt"] = new Dict { ["acceptable_tol"] = 1 } });
   }
 
   // test_to_longlong: commented out in Python
@@ -733,11 +735,11 @@ public class TypemapsTest : CasadiTestCase {
     long big = (1L << 53) + 1, top = long.MaxValue;
     var s = ca.StringSerializer();
     s.pack(new long[] { big, top, -top });
-    s.pack(new Dictionary<string, object> { ["v"] = new long[] { big, top }, ["s"] = top });
+    s.pack(new Dict { ["v"] = new long[] { big, top }, ["s"] = top });
     s.pack(top);
     var d = ca.StringDeserializer(s.encode());
     assertSeq(new[] { big, top, -top }, (List<long>)d.unpack(), "int vector");
-    var dict = (Dictionary<string, object>)d.unpack();
+    var dict = (Dict)d.unpack();
     assertSeq(new[] { big, top }, (long[])dict["v"], "int vector in a dict");
     assertEquals(top, dict["s"], "int in a dict");
     assertEquals(top, d.unpack(), "int");

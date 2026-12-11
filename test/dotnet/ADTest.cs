@@ -12,13 +12,13 @@ public class ADTest : CasadiTestCase {
   static readonly string[] TYPES = { "dense", "sparse" };
   const double CODEGEN_TOL = 0.5e-15;
 
-  readonly Dictionary<string, SX> sxinputs, sxoutputs;
-  readonly Dictionary<string, MX> mxinputs;
-  readonly Dictionary<string, Func<MX, MX>> mxoutputs;
+  readonly SXDict sxinputs, sxoutputs;
+  readonly MXDict mxinputs;
+  readonly Dict<Func<MX, MX>> mxoutputs;
 
-  static Dictionary<string, object> D(params (string, object)[] kv) => kv.ToDictionary(e => e.Item1, e => e.Item2);
+  static Dict D(params (string, object)[] kv) => new Dict(kv.ToDictionary(e => e.Item1, e => e.Item2));
 
-  static MX nz(MX x, long k) => x.get_nz(false, k);
+  static MX nz(MX x, long k) => x.get_nz(k);
 
   static MX temp1(MX xyz) {
     var X = ca.MX(6, 1);
@@ -54,24 +54,24 @@ public class ADTest : CasadiTestCase {
     inp[2, 0] = y;
     inp[4, 0] = z;
     inp[5, 0] = w;
-    Sparsity sp = ca.Sparsity(1, 6, new long[] { 0, 1, 1, 2, 2, 3, 4 }, new long[] { 0, 0, 0, 0 }).T();
-    Sparsity spT = ca.Sparsity(6, 1, new long[] { 0, 4 }, new long[] { 0, 2, 4, 5 }).T();
+    Sparsity sp = ca.Sparsity(1, 6, new long[] { 0, 1, 1, 2, 2, 3, 4 }, new long[] { 0, 0, 0, 0 }).T;
+    Sparsity spT = ca.Sparsity(6, 1, new long[] { 0, 4 }, new long[] { 0, 2, 4, 5 }).T;
     SX xyzw = ca.vertcat(x, y, z, w);
-    sxinputs = new Dictionary<string, SX> {
-      ["column dense"] = xyzw, ["column sparse"] = inp, ["row dense"] = xyzw.T(), ["row sparse"] = inp.T(),
+    sxinputs = new SXDict {
+      ["column dense"] = xyzw, ["column sparse"] = inp, ["row dense"] = xyzw.T, ["row sparse"] = inp.T,
       ["matrix dense"] = ca.reshape(xyzw, 2, 2), ["matrix sparse"] = ca.reshape(inp, 3, 2) };
-    mxinputs = new Dictionary<string, MX> {
+    mxinputs = new MXDict {
       ["column dense"] = MX.sym("xyzw", 4, 1), ["column sparse"] = MX.sym("xyzw", sp),
       ["row dense"] = MX.sym("xyzw", 1, 4), ["row sparse"] = MX.sym("xyzw", spT),
       ["matrix dense"] = MX.sym("xyzw", 2, 2), ["matrix sparse"] = MX.sym("xyzw", ca.reshape(inp, 3, 2).sparsity()) };
-    mxoutputs = new Dictionary<string, Func<MX, MX>> {
-      ["column dense"] = xyz => ca.vertcat(outList(xyz)), ["column sparse"] = temp1,
-      ["row dense"] = xyz => ca.horzcat(outList(xyz)), ["row sparse"] = temp2,
-      ["matrix dense"] = xyz => ca.reshape(ca.vertcat(outList(xyz)), 2, 2),
+    mxoutputs = new Dict<Func<MX, MX>> {
+      ["column dense"] = xyz => ca.vcat(outList(xyz)), ["column sparse"] = temp1,
+      ["row dense"] = xyz => ca.hcat(outList(xyz)), ["row sparse"] = temp2,
+      ["matrix dense"] = xyz => ca.reshape(ca.vcat(outList(xyz)), 2, 2),
       ["matrix sparse"] = xyz => ca.reshape(temp1(xyz), 3, 2) };
     SX o = ca.vertcat(x, x + 2.0 * ca.pow(y, 2.0), x + 2.0 * ca.pow(y, 3.0) + 3.0 * ca.pow(z, 4.0), w);
-    sxoutputs = new Dictionary<string, SX> {
-      ["column dense"] = o, ["column sparse"] = outp, ["row dense"] = o.T(), ["row sparse"] = outp.T(),
+    sxoutputs = new SXDict {
+      ["column dense"] = o, ["column sparse"] = outp, ["row dense"] = o.T, ["row sparse"] = outp.T,
       ["matrix dense"] = ca.reshape(o, 2, 2), ["matrix sparse"] = ca.reshape(outp, 3, 2) };
   }
 
@@ -136,13 +136,13 @@ public class ADTest : CasadiTestCase {
             checkarray(r, re);
             for (int i = 0; i < fwdsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { fwdsens[i][0] });
-              re = fe.call(f_in)[0];
+              re = fe.call([f_in])[0];
               checkarray(ca.vec(re), ca.mtimes(J, ca.vec(fseeds[i])), "AD");
             }
             for (int i = 0; i < adjsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { adjsens[i][0] });
-              re = fe.call(f_in)[0];
-              checkarray(ca.vec(re), ca.mtimes(J.T(), ca.vec(aseeds[i])), "AD");
+              re = fe.call([f_in])[0];
+              checkarray(ca.vec(re), ca.mtimes(J.T, ca.vec(aseeds[i])), "AD");
             }
           }
   }
@@ -169,13 +169,13 @@ public class ADTest : CasadiTestCase {
             checkarray(r, re);
             for (int i = 0; i < fwdsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { fwdsens[i][0] });
-              re = fe.call(f_in)[0];
+              re = fe.call([f_in])[0];
               checkarray(ca.vec(re), ca.mtimes(J, ca.vec(fseeds[i])), "AD");
             }
             for (int i = 0; i < adjsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { adjsens[i][0] });
-              re = fe.call(f_in)[0];
-              checkarray(ca.vec(re), ca.mtimes(J.T(), ca.vec(aseeds[i])), "AD");
+              re = fe.call([f_in])[0];
+              checkarray(ca.vec(re), ca.mtimes(J.T, ca.vec(aseeds[i])), "AD");
             }
           }
   }
@@ -205,11 +205,11 @@ public class ADTest : CasadiTestCase {
             checkarray(r, fe.call(fe_in)[0]);
             for (int i = 0; i < fwdsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { fwdsens[i][0] });
-              checkarray(ca.vec(fe.call(fe_in)[0].T()), ca.mtimes(J, ca.vec(fseeds[i].T())), "AD");
+              checkarray(ca.vec(fe.call(fe_in)[0].T), ca.mtimes(J, ca.vec(fseeds[i].T)), "AD");
             }
             for (int i = 0; i < adjsens.Count; i++) {
               fe = ca.Function("fe", new[] { y }, new[] { adjsens[i][0] });
-              checkarray(ca.vec(fe.call(fe_in)[0].T()), ca.mtimes(J.T(), ca.vec(aseeds[i].T())), "AD");
+              checkarray(ca.vec(fe.call(fe_in)[0].T), ca.mtimes(J.T, ca.vec(aseeds[i].T)), "AD");
             }
           }
   }
@@ -235,7 +235,7 @@ public class ADTest : CasadiTestCase {
           }
   }
 
-  static Dictionary<string, object> adOpts(string mode) {
+  static Dict adOpts(string mode) {
     int w = mode == "forward" ? 0 : 1;
     return D(("ad_weight", w), ("ad_weight_sp", w));
   }
@@ -331,8 +331,8 @@ public class ADTest : CasadiTestCase {
     Function J = jacobian_old(f, 0, 0);
     MX m = MX.sym("m", 3, 1);
     MX JT = J.call(new[] { m })[0];
-    var JTf = ca.Function("JT", new[] { m }, new[] { JT.T() });
-    JTf.call((DM)n);
+    var JTf = ca.Function("JT", new[] { m }, new[] { JT.T });
+    JTf.call([(DM)n]);
     Function H = jacobian_old(JTf, 0, 0);
     H.call(new DM[] { n });
   }
@@ -455,7 +455,7 @@ public class ADTest : CasadiTestCase {
     for (int i = 0; i < F.n_out(); i++) checkarray(a[i], b[i], 0.5e-16, "serialize");
   }
 
-  void check_eval_mx(List<MX> l) => check_eval_mx(ca.veccat(l));
+  void check_eval_mx(List<MX> l) => check_eval_mx(ca.vvcat(l));
 
   void check_eval_mx(MX e) {
     List<MX> args = ca.symvar(e);
@@ -492,7 +492,7 @@ public class ADTest : CasadiTestCase {
   sealed class Sym<T> {
     public Func<string, Sparsity, T> sym;
     public Func<Function, List<T>, bool, List<T>> call;
-    public Func<List<T>, List<T>, List<List<T>>, Dictionary<string, object>, List<List<T>>> fwd, rev;
+    public Func<List<T>, List<T>, List<List<T>>, Dict, List<List<T>>> fwd, rev;
     public Func<string, List<T>, List<T>, Function> mk;
     public bool isMX;
   }
@@ -506,7 +506,7 @@ public class ADTest : CasadiTestCase {
 
   /// <summary>First-order sweeps of f with symbolic seeds; returns the last vf</summary>
   Function firstOrder<T>(Sym<T> S, Function f, int ndir, List<Func<Sparsity, Sparsity>> spmods, List<DM> values, DM J_,
-                         string std, Dictionary<string, List<List<DM>>> storage, ref string storagekey, ref Function vf_mx) {
+                         string std, Dict<List<List<DM>>> storage, ref string storagekey, ref Function vf_mx) {
     Function vf = null;
     for (int a = 0; a < 3; a++)
       for (int b = 0; b < 3; b++) {
@@ -553,8 +553,8 @@ public class ADTest : CasadiTestCase {
         }
         List<DM> vf_out = vf.call(vf_in);
         if (S.isMX) {
-          check_eval_mx(fwdsens.Select(e => ca.veccat((List<MX>)(object)e)).ToList());
-          check_eval_mx(adjsens.Select(e => ca.veccat((List<MX>)(object)e)).ToList());
+          check_eval_mx(fwdsens.Select(e => ca.vvcat((List<MX>)(object)e)).ToList());
+          check_eval_mx(adjsens.Select(e => ca.vvcat((List<MX>)(object)e)).ToList());
         }
         check_codegen(vf, vf_in, std);
         check_serialize(vf, vf_in);
@@ -565,7 +565,7 @@ public class ADTest : CasadiTestCase {
           checkarray(ca.vec(sens), ca.mtimes(J_, ca.vec(fseed[d])), "eval Fwd " + d + " " + f.class_name() + " " + S.isMX);
           sens = vf_out[offset];
           offset += inputss.Count;
-          checkarray(ca.vec(sens), ca.mtimes(J_.T(), ca.vec(aseed[d])), "eval Adj " + d);
+          checkarray(ca.vec(sens), ca.mtimes(J_.T, ca.vec(aseed[d])), "eval Adj " + d);
         }
         assertEquals(vf.n_out(), (long)offset);
         var rnd = new Random(1);
@@ -583,7 +583,7 @@ public class ADTest : CasadiTestCase {
 
   /// <summary>Second-order sweeps through vf</summary>
   void secondOrder<T>(Sym<T> S, Function vf, Function vf_mx, int ndir, string std, string storagekey,
-                      Dictionary<string, List<List<DM>>> storage2) {
+                      Dict<List<List<DM>>> storage2) {
     for (int a = 0; a < 3; a++)
       for (int b = 0; b < 3; b++) {
         var fseeds2 = new List<List<T>>();
@@ -603,8 +603,8 @@ public class ADTest : CasadiTestCase {
         var fwdsens2 = S.fwd(res2, inputss2, fseeds2, D(("always_inline", notSX)));
         var adjsens2 = S.rev(res2, inputss2, aseeds2, D(("always_inline", notSX)));
         if (S.isMX) {
-          check_eval_mx(fwdsens2.Select(e => ca.veccat((List<MX>)(object)e)).ToList());
-          check_eval_mx(adjsens2.Select(e => ca.veccat((List<MX>)(object)e)).ToList());
+          check_eval_mx(fwdsens2.Select(e => ca.vvcat((List<MX>)(object)e)).ToList());
+          check_eval_mx(adjsens2.Select(e => ca.vvcat((List<MX>)(object)e)).ToList());
         }
         var vin = new List<T>(inputss2);
         var vout = new List<T>(res2);
@@ -652,18 +652,18 @@ public class ADTest : CasadiTestCase {
     MX yy2 = y[all, all];
     yy2[all, 0] = sq(x);
     MX yyy = y[all, all];
-    yyy.set(x, false, idx(1, 0), (DM)0.0);
+    yyy.set(idx(1, 0), (DM)0.0, x);
     MX yyy2 = y[all, all];
-    yyy2.set(sq(x), false, idx(1, 0), (DM)0.0);
+    yyy2.set(idx(1, 0), (DM)0.0, sq(x));
     var spmods = new List<Func<Sparsity, Sparsity>> { s => s, remove_first, remove_last };
     MX y_nz = ca.sin(y);
-    y_nz.set_nz(ca.vertcat(x[1], x[0]), false, idx(2, 1));
+    y_nz.set_nz(idx(2, 1), ca.vertcat(x[1], x[0]));
     MX y_nzx = ca.sin(x);
-    y_nzx.set_nz(sq(x[0]), false, 1L);
+    y_nzx.set_nz(1L, sq(x[0]));
     MX y_nzs = ca.sin(y);
-    y_nzs.set_nz(ca.vertcat(x[1], x[0]), false, y[all, 0]);
+    y_nzs.set_nz(y[all, 0], ca.vertcat(x[1], x[0]));
     MX y_nzxs = ca.sin(x);
-    y_nzxs.set_nz(sq(x[0]), false, y[1, 0]);
+    y_nzxs.set_nz(y[1, 0], sq(x[0]));
     MX xx = ca.horzcat(ca.sin(x), ca.cos(x));
     var Z = ca.MX(1, 1);
     DM eye2 = DM.eye(2);
@@ -679,51 +679,51 @@ public class ADTest : CasadiTestCase {
     var cases = new List<Case> {
       new Case(v1, ca.sparsity_cast(sq(x), sp01.sparsity()),
                ca.sparsity_cast(x, ca.sparsify(ca.DM(new double[,] { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 0, 0 } })).sparsity()) * 2.0, true, "c89"),
-      new Case(v1, f1_noninline.call(new[] { sq(x), y })[1], y * 2.0 * ca.vertcat(x.T(), x.T()), true, "c89"),
-      new Case(v2, xx.get(false, y[all, 0], all), bc(new object[] { 0, ca.cos(x[1]) }, new object[] { ca.cos(x[0]), 0 },
+      new Case(v1, f1_noninline.call(new[] { sq(x), y })[1], y * 2.0 * ca.vertcat(x.T, x.T), true, "c89"),
+      new Case(v2, xx.get(y[all, 0], all), bc(new object[] { 0, ca.cos(x[1]) }, new object[] { ca.cos(x[0]), 0 },
                new object[] { 0, -ca.sin(x[1]) }, new object[] { -ca.sin(x[0]), 0 }), false, "c99"),
-      new Case(v2, xx.get(false, all, y[all, 0]), bc(new object[] { -ca.sin(x[0]), 0 },
+      new Case(v2, xx.get(all, y[all, 0]), bc(new object[] { -ca.sin(x[0]), 0 },
                new object[] { 0, -ca.sin(x[1]) }, new object[] { ca.cos(x[0]), 0 }, new object[] { 0, ca.cos(x[1]) }), false, "c99"),
-      new Case(v2, xx.get(false, y[all, 0], y[all, 0]), bc(new object[] { 0, -ca.sin(x[1]) },
+      new Case(v2, xx.get(y[all, 0], y[all, 0]), bc(new object[] { 0, -ca.sin(x[1]) },
                new object[] { -ca.sin(x[0]), 0 }, new object[] { 0, ca.cos(x[1]) }, new object[] { ca.cos(x[0]), 0 }), false, "c99"),
       new Case(v1, y_nz, bc(new object[] { Z, Z }, new object[] { 1, Z }, new object[] { Z, 1 }, new object[] { Z, Z }), true, "c89"),
       new Case(v1, y_nzx, bc(new object[] { ca.cos(x[0]), Z }, new object[] { x[0] * 2.0, Z }), true, "c89"),
-      new Case(new List<DM> { ca.vertcat(2, 1), v1[1] }, y.get_nz(false, x), ca.DM(2, 2), false, "c99"),
-      new Case(v2, ca.sin(x).get_nz(false, y[all, 0]), bc(new object[] { 0, ca.cos(x[1]) }, new object[] { ca.cos(x[0]), 0 }), false, "c99"),
+      new Case(new List<DM> { ca.vertcat(2, 1), v1[1] }, y.get_nz(x), ca.DM(2, 2), false, "c99"),
+      new Case(v2, ca.sin(x).get_nz(y[all, 0]), bc(new object[] { 0, ca.cos(x[1]) }, new object[] { ca.cos(x[0]), 0 }), false, "c99"),
       new Case(new List<DM> { v1[0], ca.DM(new double[,] { { 2, 1.5 }, { 1, 0.9 } }) }, y_nzs,
                bc(new object[] { 0, 0 }, new object[] { 1, 0 }, new object[] { 0, 1 }, new object[] { 0, 0 }), false, "c99"),
       new Case(new List<DM> { v1[0], ca.DM(new double[,] { { 0, 1.5 }, { 1, 0.9 } }) }, y_nzxs,
                bc(new object[] { ca.cos(x[0]), 0 }, new object[] { x[0] * 2.0, 0 }), false, "c99"),
-      new Case(new List<DM> { v1[0], ca.DM(new double[,] { { 1, 1.5 }, { 1, 0.9 } }) }, x.get_nz(false, y[all, 0]),
+      new Case(new List<DM> { v1[0], ca.DM(new double[,] { { 1, 1.5 }, { 1, 0.9 } }) }, x.get_nz(y[all, 0]),
                bc(new object[] { 0, 1 }, new object[] { 0, 1 }), false, "c99"),
       new Case(v1, x, eye2, true, "c89"),
-      new Case(v1, x.T(), eye2, true, "c89"),
+      new Case(v1, x.T, eye2, true, "c89"),
       new Case(v1, sq(x), ca.diag(x) * 2.0, true, "c89"),
       new Case(v1, sq(x).attachAssert(1.0), ca.diag(x) * 2.0, true, "c89"),
-      new Case(v1, sq(x).T(), ca.diag(x) * 2.0, true, "c89"),
+      new Case(v1, sq(x).T, ca.diag(x) * 2.0, true, "c89"),
       new Case(v1, ca.reshape(x, 1, 2), eye2, true, "c89"),
       new Case(v1, ca.reshape(sq(x), 1, 2), ca.diag(x) * 2.0, true, "c89"),
-      new Case(v1, x + y.get_nz(false, 0L), eye2, true, "c89"),
+      new Case(v1, x + y.get_nz(0L), eye2, true, "c89"),
       new Case(v1, x + y[0, 0], eye2, true, "c89"),
       new Case(v1, x + x, eye2 * 2.0, true, "c89"),
       new Case(v1, sq(x) + x, ca.diag(x) * 2.0 + eye2, true, "c89"),
       new Case(v1, x * x, ca.diag(x) * 2.0, true, "c89"),
-      new Case(v1, x * y.get_nz(false, 0L), eye2 * y.get_nz(false, 0L), true, "c89"),
+      new Case(v1, x * y.get_nz(0L), eye2 * y.get_nz(0L), true, "c89"),
       new Case(v1, x * y[0, 0], eye2 * y[0, 0], true, "c89"),
       new Case(v1, x[0], eye2[0, all], true, "c89"),
       new Case(v1, sq(x)[0], ca.horzcat(x[0] * 2.0, Z), true, "c89"),
       new Case(v1, x[0] + x[1], DM.ones(1, 2), true, "c89"),
       new Case(v1, ca.sin(ca.repmat(sq(x), 1, 3)), ca.repmat(ca.cos(ca.diag(sq(x))) * 2.0 * ca.diag(x), 3, 1), true, "c89"),
-      new Case(v1, ca.sin(ca.repsum(sq(x).T(), 1, 2)), ca.cos(sq(x[0]) + sq(x[1])) * 2.0 * x.T(), true, "c89"),
+      new Case(v1, ca.sin(ca.repsum(sq(x).T, 1, 2)), ca.cos(sq(x[0]) + sq(x[1])) * 2.0 * x.T, true, "c89"),
       new Case(v1, ca.vertcat(x[1], x[0]), sp01, true, "c89"),
       new Case(v1, ca.vertsplit(x, new long[] { 0, 1, 2 })[1], ca.sparsify(ca.DM(new double[,] { { 0, 1 } })), true, "c89"),
       new Case(v1, ca.vertcat(sq(x[1]), sq(x[0])), bc(new object[] { Z, x[1] * 2.0 }, new object[] { x[0] * 2.0, Z }), true, "c89"),
       new Case(v1, ca.vertsplit(sq(x), new long[] { 0, 1, 2 })[1], bc(new object[] { Z, x[1] * 2.0 }), true, "c89"),
       new Case(v1, ca.pow(ca.vertsplit(sq(x), new long[] { 0, 1, 2 })[1], 3.0), bc(new object[] { Z, ca.pow(x[1], 5.0) * 6.0 }), true, "c89"),
-      new Case(v1, ca.horzcat(x[1], x[0]).T(), sp01, true, "c89"),
-      new Case(v1, ca.horzcat(sq(x[1]), sq(x[0])).T(), bc(new object[] { Z, x[1] * 2.0 }, new object[] { x[0] * 2.0, Z }), true, "c89"),
+      new Case(v1, ca.horzcat(x[1], x[0]).T, sp01, true, "c89"),
+      new Case(v1, ca.horzcat(sq(x[1]), sq(x[0])).T, bc(new object[] { Z, x[1] * 2.0 }, new object[] { x[0] * 2.0, Z }), true, "c89"),
       new Case(v1, ca.diagcat(sq(x[1]), y, sq(x[0])), bc(blk16), true, "c89"),
-      new Case(v1, ca.horzcat(sq(x[1]), sq(x[0])).T(), bc(new object[] { Z, x[1] * 2.0 }, new object[] { x[0] * 2.0, Z }), true, "c89"),
+      new Case(v1, ca.horzcat(sq(x[1]), sq(x[0])).T, bc(new object[] { Z, x[1] * 2.0 }, new object[] { x[0] * 2.0, Z }), true, "c89"),
       new Case(v1, x[new long[] { 0, 1 }], ca.sparsify(ca.DM(new double[,] { { 1, 0 }, { 0, 1 } })), true, "c89"),
       new Case(v1, sq(x)[new long[] { 0, 1 }], ca.diag(x) * 2.0, true, "c89"),
       new Case(v1, x[new long[] { 0, 0, 1, 1 }], ca.sparsify(ca.DM(new double[,] { { 1, 0 }, { 1, 0 }, { 0, 1 }, { 0, 1 } })), true, "c89"),
@@ -735,47 +735,47 @@ public class ADTest : CasadiTestCase {
       new Case(v1, w, ca.sparsify(ca.DM(new double[,] { { 1, 0 }, { 0, 2 } })), true, "c89"),
       new Case(v1, w2, bc(new object[] { 1, Z }, new object[] { x[1], x[0] }), true, "c89"),
       new Case(v1, ww, ca.diag(x) * 2.0, true, "c89"),
-      new Case(v1, wwf, ca.vertcat(x[new long[] { 1, 0 }].T(), x[new long[] { 1, 0 }].T()), true, "c89"),
+      new Case(v1, wwf, ca.vertcat(x[new long[] { 1, 0 }].T, x[new long[] { 1, 0 }].T), true, "c89"),
       new Case(v1, yy[all, 0], eye2, true, "c89"),
       new Case(v1, yy2[all, 0], ca.diag(x) * 2.0, true, "c89"),
       new Case(v1, yyy[all, 0], sp01, true, "c89"),
       new Case(v1, ca.mtimes(y, x), y, true, "c89"),
-      new Case(v1, ca.mtimes(x.T(), y.T()), y, true, "c89"),
+      new Case(v1, ca.mtimes(x.T, y.T), y, true, "c89"),
       new Case(v1, ca.mac(y, x, DM.zeros(t1)), y.get(t2), true, "c89"),
-      new Case(v1, ca.mac(x.T(), y.T(), DM.zeros(t1.T())), y.get(t2), true, "c89"),
+      new Case(v1, ca.mac(x.T, y.T, DM.zeros(t1.T)), y.get(t2), true, "c89"),
       new Case(v1, ca.mtimes(y.get(t3), x), y.get(t3), true, "c89"),
-      new Case(v1, ca.mtimes(x.T(), y.get(t3).T()), y.get(t3), true, "c89"),
-      new Case(v1, ca.mtimes(y, sq(x)), y * 2.0 * ca.vertcat(x.T(), x.T()), true, "c89"),
+      new Case(v1, ca.mtimes(x.T, y.get(t3).T), y.get(t3), true, "c89"),
+      new Case(v1, ca.mtimes(y, sq(x)), y * 2.0 * ca.vertcat(x.T, x.T), true, "c89"),
       new Case(v1, ca.sin(x), ca.diag(ca.cos(x)), true, "c89"),
       new Case(v1, ca.sin(sq(x)), ca.diag(ca.cos(sq(x)) * 2.0 * x), true, "c89"),
       new Case(v1, x * y[all, 0], ca.diag(y[all, 0]), true, "c89"),
-      new Case(v1, x * y.get_nz(false, idx(0, 1)), ca.diag(y.get_nz(false, idx(0, 1))), true, "c89"),
-      new Case(v1, x * y.get_nz(false, idx(1, 0)), ca.diag(y.get_nz(false, idx(1, 0))), true, "c89"),
+      new Case(v1, x * y.get_nz(idx(0, 1)), ca.diag(y.get_nz(idx(0, 1))), true, "c89"),
+      new Case(v1, x * y.get_nz(idx(1, 0)), ca.diag(y.get_nz(idx(1, 0))), true, "c89"),
       new Case(v1, x * y.get(idx(0, 1), (DM)0.0), ca.diag(y.get(idx(0, 1), (DM)0.0)), true, "c89"),
       new Case(v1, x * y.get(idx(1, 0), (DM)0.0), ca.diag(y.get(idx(1, 0), (DM)0.0)), true, "c89"),
-      new Case(v1, ca.dot(x, x), (x * 2.0).T(), true, "c89"),
-      new Case(v1, ca.dot(sq(x), x), (sq(x) * 3.0).T(), true, "c89"),
+      new Case(v1, ca.dot(x, x), (x * 2.0).T, true, "c89"),
+      new Case(v1, ca.dot(sq(x), x), (sq(x) * 3.0).T, true, "c89"),
       new Case(v1, ca.det(ca.horzcat(x, (MX)ca.vertcat(1, 2))), ca.DM(new double[,] { { 2, -1 } }), true, "c89"),
       new Case(v1, ca.det(ca.horzcat(ca.vertcat(x[0], (MX)1.0), ca.vertcat((MX)1.0, x[1]))), ca.horzcat(x[1], x[0]), true, "c89"),
       new Case(v1, f1.call(in1)[1], y, true, "c89"),
-      new Case(v1, f1.call(new[] { sq(x), y })[1], y * 2.0 * ca.vertcat(x.T(), x.T()), true, "c89"),
+      new Case(v1, f1.call(new[] { sq(x), y })[1], y * 2.0 * ca.vertcat(x.T, x.T), true, "c89"),
       new Case(v1, f2.call(in1)[0], DM.zeros(0, 2), true, "c89"),
-      new Case(v1, f2.call(sq(x), y)[0], DM.zeros(0, 2), true, "c89"),
+      new Case(v1, f2.call([sq(x), y])[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f3.call(in1)[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f3.call(new[] { sq(x), y })[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f4.call(in1)[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, f4.call(new[] { sq(x), y })[0], DM.zeros(0, 2), true, "c89"),
       new Case(v1, ca.vertcat(x, ca.MX(ca.DM(0, 1))), eye2, true, "c89"),
       new Case(v1, ca.project(sq(x), ca.sparsify(ca.vertcat(0, 1)).sparsity()), bc(new object[] { Z, Z }, new object[] { Z, x[1] * 2.0 }), true, "c89"),
-      new Case(v1, ca.dot(x, y[all, 0]), y[all, 0].T(), true, "c89"),
-      new Case(v1, x.get_nz(false, ca.DM(new double[,] { { 1, 0 } })).T() * y.get_nz(false, ca.DM(new double[,] { { 0, 2 } })),
-               bc(new object[] { Z, y.get_nz(false, 0L) }, new object[] { y.get_nz(false, 2L), Z }), true, "c89"),
-      new Case(v1, x.get_nz(false, ca.diag(ca.vertcat(1, 0))) * y.get_nz(false, ca.diag(ca.vertcat(0, 2))),
-               bc(new object[] { Z, y.get_nz(false, 0L) }, new object[] { Z, Z }, new object[] { Z, Z }, new object[] { y.get_nz(false, 2L), Z }), true, "c89"),
+      new Case(v1, ca.dot(x, y[all, 0]), y[all, 0].T, true, "c89"),
+      new Case(v1, x.get_nz(ca.DM(new double[,] { { 1, 0 } })).T * y.get_nz(ca.DM(new double[,] { { 0, 2 } })),
+               bc(new object[] { Z, y.get_nz(0L) }, new object[] { y.get_nz(2L), Z }), true, "c89"),
+      new Case(v1, x.get_nz(ca.diag(ca.vertcat(1, 0))) * y.get_nz(ca.diag(ca.vertcat(0, 2))),
+               bc(new object[] { Z, y.get_nz(0L) }, new object[] { Z, Z }, new object[] { Z, Z }, new object[] { y.get_nz(2L), Z }), true, "c89"),
       new Case(v1, ca.kron(x, y), ca.horzcat(ca.vec(ca.vertcat(y, ca.MX(2, 2))), ca.vec(ca.vertcat(ca.MX(2, 2), y))), true, "c89"),
       new Case(v1, ca.kron(y, x), ca.vertcat(y[0, 0] * eye2, y[1, 0] * eye2, y[0, 1] * eye2, y[1, 1] * eye2), true, "c89"),
       new Case(v1, ca.kron_contract(ca.kron(x, y), y, true), ca.sumsqr(y) * eye2, true, "c89"),
-      new Case(v1, ca.kron_contract(ca.kron(x, y), x, false), ca.mtimes(ca.vec(y) * 2.0, x.T()), true, "c89"),
+      new Case(v1, ca.kron_contract(ca.kron(x, y), x, false), ca.mtimes(ca.vec(y) * 2.0, x.T), true, "c89"),
     };
 
     cgBatch = new Dictionary<string, List<(Function, List<DM>)>>();
@@ -805,8 +805,8 @@ public class ADTest : CasadiTestCase {
         check_codegen(fun, values, std);
         check_serialize(fun, values);
         DM J_ = fun_out[1];
-        var storage2 = new Dictionary<string, List<List<DM>>>();
-        var storage = new Dictionary<string, List<List<DM>>>();
+        var storage2 = new Dict<List<List<DM>>>();
+        var storage = new Dict<List<List<DM>>>();
         Function vf_mx = null;
         var fs = new List<Function> { fun };
         if (with_sx) fs.Add(fun.expand("expand_" + fun.name()));
@@ -858,7 +858,7 @@ public class ADTest : CasadiTestCase {
         foreach (bool expand in with_sx ? new[] { false, true } : new[] { false })
           foreach (string mode in new[] { "forward", "reverse" }) {
             int wt = mode == "forward" ? 0 : 1;
-            var f = ca.Function("fun", in1, new[] { outp[s_i, s_j], jac[s_k, all].T() }, D(("ad_weight", wt), ("ad_weight_sp", wt)));
+            var f = ca.Function("fun", in1, new[] { outp[s_i, s_j], jac[s_k, all].T }, D(("ad_weight", wt), ("ad_weight_sp", wt)));
             if (expand) f = f.expand("expand_" + f.name());
             f.call(values);
             Function Hf = hessian_old(f, 0, 0);
@@ -875,7 +875,7 @@ public class ADTest : CasadiTestCase {
 
   public void test_repmat() {
     MX X = MX.sym("x", 2, 2);
-    foreach (MX e in new[] { X.T() + ca.repmat(MX.zeros(2, 1), 1, 2) })
+    foreach (MX e in new[] { X.T + ca.repmat(MX.zeros(2, 1), 1, 2) })
       foreach (int weight in new[] { 0, 1 }) {
         var F = ca.Function("f", new[] { ca.vec(X) }, new[] { e }, D(("ad_weight_sp", weight)));
         Sparsity J0 = F.jac_sparsity(0, 0, false);

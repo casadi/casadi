@@ -40,7 +40,7 @@ public static class sensitivity_analysis {
     var ODE_integrators = new List<string> { "cvodes", "rk", "idas", "collocation" };
 
     foreach (var Integrators in new[] { ODE_integrators, DAE_integrators }) {
-      Dictionary<string, SX> dae;
+      SXDict dae;
       double tf;
       DM x0;
       double u0;
@@ -72,7 +72,7 @@ public static class sensitivity_analysis {
         SX quad = ca.pow(v, 3) + ca.pow(3 - ca.sin(t) - u, 2);
 
         // DAE callback function
-        dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = u, ["ode"] = ode, ["quad"] = quad };
+        dae = new SXDict { ["t"] = t, ["x"] = x, ["p"] = u, ["ode"] = ode, ["quad"] = quad };
 
         // Time length
         tf = 0.5;
@@ -106,7 +106,7 @@ public static class sensitivity_analysis {
         SX quad = x * x + 3.0 * u * u;
 
         // DAE callback function
-        dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = u, ["ode"] = ode, ["alg"] = alg, ["quad"] = quad };
+        dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = u, ["ode"] = ode, ["alg"] = alg, ["quad"] = quad };
 
         // End time
         tf = 5.0;
@@ -125,7 +125,7 @@ public static class sensitivity_analysis {
         Console.WriteLine("========");
 
         // Integrator options
-        var opts = new Dictionary<string, object>();
+        var opts = new Dict();
         if (MyIntegrator == "collocation") {
           opts["rootfinder"] = "kinsol";
         }
@@ -134,48 +134,48 @@ public static class sensitivity_analysis {
         Function I = ca.integrator("I", MyIntegrator, dae, 0, tf, opts);
 
         // Integrate to get results
-        var res = I.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0 });
+        var res = I.call(new DMDict { ["x0"] = x0, ["p"] = u0 });
         DM xf = res["xf"];
         DM qf = res["qf"];
         print("Unperturbed solution:", "xf  = ", xf, ", qf  = ", qf);
 
         // Perturb solution to get a finite difference approximation
         double h = 0.001;
-        res = I.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0 + h });
+        res = I.call(new DMDict { ["x0"] = x0, ["p"] = u0 + h });
         DM fd_xf = (res["xf"] - xf) / h;
         DM fd_qf = (res["qf"] - qf) / h;
         print("Finite difference approximation:", "d(xf)/d(p) = ", fd_xf, ", d(qf)/d(p) = ", fd_qf);
 
         // Calculate once, forward
         Function I_fwd = I.factory("I_fwd", ["x0", "z0", "p", "fwd:p"], ["fwd:xf", "fwd:qf"]);
-        res = I_fwd.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0, ["fwd_p"] = 1 });
+        res = I_fwd.call(new DMDict { ["x0"] = x0, ["p"] = u0, ["fwd_p"] = 1 });
         DM fwd_xf = res["fwd_xf"];
         DM fwd_qf = res["fwd_qf"];
         print("Forward sensitivities:", "d(xf)/d(p) = ", fwd_xf, ", d(qf)/d(p) = ", fwd_qf);
 
         // Calculate once, adjoint
         Function I_adj = I.factory("I_adj", ["x0", "z0", "p", "adj:qf"], ["adj:x0", "adj:p"]);
-        res = I_adj.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0, ["adj_qf"] = 1 });
+        res = I_adj.call(new DMDict { ["x0"] = x0, ["p"] = u0, ["adj_qf"] = 1 });
         DM adj_x0 = res["adj_x0"];
         DM adj_p = res["adj_p"];
         print("Adjoint sensitivities:", "d(qf)/d(x0) = ", adj_x0, ", d(qf)/d(p) = ", adj_p);
 
         // Perturb adjoint solution to get a finite difference approximation of the second order sensitivities
-        res = I_adj.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0 + h, ["adj_qf"] = 1 });
+        res = I_adj.call(new DMDict { ["x0"] = x0, ["p"] = u0 + h, ["adj_qf"] = 1 });
         DM fd_adj_x0 = (res["adj_x0"] - adj_x0) / h;
         DM fd_adj_p = (res["adj_p"] - adj_p) / h;
         print("FD of adjoint sensitivities:", "d2(qf)/d(x0)d(p) = ", fd_adj_x0, ", d2(qf)/d(p)d(p) = ", fd_adj_p);
 
         // Forward over adjoint to get the second order sensitivities
         Function I_foa = I_adj.factory("I_foa", ["x0", "z0", "p", "adj_qf", "fwd:p"], ["fwd:adj_x0", "fwd:adj_p"]);
-        res = I_foa.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0, ["adj_qf"] = 1, ["fwd_p"] = 1 });
+        res = I_foa.call(new DMDict { ["x0"] = x0, ["p"] = u0, ["adj_qf"] = 1, ["fwd_p"] = 1 });
         DM fwd_adj_x0 = res["fwd_adj_x0"];
         DM fwd_adj_p = res["fwd_adj_p"];
         print("Forward over adjoint sensitivities:", "d2(qf)/d(x0)d(p) = ", fwd_adj_x0, ", d2(qf)/d(p)d(p) = ", fwd_adj_p);
 
         // Adjoint over adjoint to get the second order sensitivities
         Function I_aoa = I_adj.factory("I_aoa", ["x0", "z0", "p", "adj_qf", "adj:adj_p"], ["adj:x0", "adj:p"]);
-        res = I_aoa.call(new Dictionary<string, DM> { ["x0"] = x0, ["p"] = u0, ["adj_qf"] = 1, ["adj_adj_p"] = 1 });
+        res = I_aoa.call(new DMDict { ["x0"] = x0, ["p"] = u0, ["adj_qf"] = 1, ["adj_adj_p"] = 1 });
         adj_x0 = res["adj_x0"];
         adj_p = res["adj_p"];
         print("Adjoint over adjoint sensitivities:", "d2(qf)/d(x0)d(p) = ", adj_x0, ", d2(qf)/d(p)d(p) = ", adj_p);

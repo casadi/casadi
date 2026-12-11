@@ -52,9 +52,9 @@ public static class vdp_collocation {
 
   static bool hasMa27() {
     SX z = SX.sym("z");
-    Function s = ca.nlpsol("probe", "ipopt", new Dictionary<string, SX> { ["x"] = z, ["f"] = z * z },
-        new Dictionary<string, object> { ["ipopt.linear_solver"] = "ma27", ["ipopt.print_level"] = 0L, ["print_time"] = false });
-    s.call(new Dictionary<string, DM> { ["x0"] = 1 });
+    Function s = ca.nlpsol("probe", "ipopt", new SXDict { ["x"] = z, ["f"] = z * z },
+        new Dict { ["ipopt.linear_solver"] = "ma27", ["ipopt.print_level"] = 0L, ["print_time"] = false });
+    s.call(new DMDict { ["x0"] = 1 });
     return (bool)s.stats()["success"];
   }
 
@@ -218,7 +218,7 @@ public static class vdp_collocation {
         }
 
         // Add collocation equations to the NLP
-        var (fk, qk) = f.call(T[k, j], X[k, j], U[k]);
+        var (fk, qk) = f.call([T[k, j], X[k, j], U[k]]);
         g.Add(h * fk - xp_jk);
         ng += nx; // equality constraints
 
@@ -238,24 +238,24 @@ public static class vdp_collocation {
     }
 
     // Concatenate constraints
-    MX gc = ca.vertcat(g);
+    MX gc = ca.vcat(g);
 
     // NLP
-    var nlp = new Dictionary<string, MX> { ["x"] = V, ["f"] = J, ["g"] = gc };
+    var nlp = new MXDict { ["x"] = V, ["f"] = J, ["g"] = gc };
 
     // ----
     // SOLVE THE NLP
     // ----
 
     // Set options
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     opts["expand"] = true;
     // opts["ipopt.max_iter"] = 4L;
     opts["ipopt.linear_solver"] = "ma27";
 
     // Allocate an NLP solver
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Initial condition
     arg["x0"] = vars_init;

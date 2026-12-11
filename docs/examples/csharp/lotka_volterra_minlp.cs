@@ -61,7 +61,7 @@ public static class lotka_volterra_minlp {
     Function F;
     if (false) {
       // CVODES from the SUNDIALS suite
-      var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = u, ["ode"] = xdot, ["quad"] = L };
+      var dae = new SXDict { ["x"] = x, ["p"] = u, ["ode"] = xdot, ["quad"] = L };
       F = ca.integrator("F", "cvodes", dae, 0, T / N);
     } else {
       // Fixed step Runge-Kutta 4 integrator
@@ -73,10 +73,10 @@ public static class lotka_volterra_minlp {
       MX X = X0;
       MX Q = 0;
       for (int j = 0; j < M; j++) {
-        var (k1, k1_q) = f.call(X, U);
-        var (k2, k2_q) = f.call(X + DT / 2 * k1, U);
-        var (k3, k3_q) = f.call(X + DT / 2 * k2, U);
-        var (k4, k4_q) = f.call(X + DT * k3, U);
+        var (k1, k1_q) = f.call([X, U]);
+        var (k2, k2_q) = f.call([X + DT / 2 * k1, U]);
+        var (k3, k3_q) = f.call([X + DT / 2 * k2, U]);
+        var (k4, k4_q) = f.call([X + DT * k3, U]);
         X += DT / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
         Q += DT / 6 * (k1_q + 2 * k2_q + 2 * k3_q + k4_q);
       }
@@ -90,7 +90,7 @@ public static class lotka_volterra_minlp {
     DM xk = x0;
     var x_start = new List<DM> { xk };
     for (int k = 0; k < N; k++) {
-      xk = F.call(new Dictionary<string, DM> { ["x0"] = xk, ["p"] = u_start[k] })["xf"];
+      xk = F.call(new DMDict { ["x0"] = xk, ["p"] = u_start[k] })["xf"];
       x_start.Add(xk);
     }
 
@@ -126,7 +126,7 @@ public static class lotka_volterra_minlp {
         discrete.Add(true);
 
         // Integrate till the end of the interval
-        var Fk = F.call(new Dictionary<string, MX> { ["x0"] = Xk, ["p"] = Uk });
+        var Fk = F.call(new MXDict { ["x0"] = Xk, ["p"] = Uk });
         MX Xk_end = Fk["xf"];
         J += Fk["qf"];
 
@@ -146,21 +146,21 @@ public static class lotka_volterra_minlp {
     }
 
     // Concatenate decision variables and constraint terms
-    MX w_all = ca.vertcat(w);
-    MX g_all = ca.vertcat(g);
+    MX w_all = ca.vcat(w);
+    MX g_all = ca.vcat(g);
 
     // Create an NLP solver
-    var nlp_prob = new Dictionary<string, MX> { ["f"] = J, ["x"] = w_all, ["g"] = g_all };
-    Function nlp_solver = ca.nlpsol("nlp_solver", "bonmin", nlp_prob, new Dictionary<string, object> { ["discrete"] = discrete });
-    //Function nlp_solver = nlpsol("nlp_solver", "knitro", nlp_prob, new Dictionary<string, object> { ["discrete"] = discrete });
+    var nlp_prob = new MXDict { ["f"] = J, ["x"] = w_all, ["g"] = g_all };
+    Function nlp_solver = ca.nlpsol("nlp_solver", "bonmin", nlp_prob, new Dict { ["discrete"] = discrete });
+    //Function nlp_solver = nlpsol("nlp_solver", "knitro", nlp_prob, new Dict { ["discrete"] = discrete });
     //Function nlp_solver = nlpsol("nlp_solver", "ipopt", nlp_prob); // Solve relaxed problem
 
     // Plot the solution
     double[] tgrid = Enumerable.Range(0, N + 1).Select(k => T / N * k).ToArray();
 
     // Solve the NLP
-    var sol = nlp_solver.call(new Dictionary<string, DM> {
-      ["x0"] = ca.vertcat(w0), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(),
+    var sol = nlp_solver.call(new DMDict {
+      ["x0"] = ca.vcat(w0), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(),
       ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
 
     Console.WriteLine($"{{{string.Join(", ", nlp_solver.stats().Select(e => $"{e.Key}={e.Value}"))}}}");

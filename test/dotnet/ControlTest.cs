@@ -6,14 +6,14 @@ namespace CasADi.Tests {
 
 /// <summary>Port of test/java ControlTest (test/python/control.py)</summary>
 public class ControlTest : CasadiTestCase {
-  readonly List<(string, Dictionary<string, object>)> dplesolvers = new List<(string, Dictionary<string, object>)>();
+  readonly List<(string, Dict)> dplesolvers = new List<(string, Dict)>();
 
   // Reseedable generator (Java's random.setSeed(1))
   Random rng = new Random(1);
 
   public ControlTest() {
     if (ca.has_dple("slicot"))
-      dplesolvers.Add(("slicot", new Dictionary<string, object> { ["linear_solver"] = "csparse" }));
+      dplesolvers.Add(("slicot", new Dict { ["linear_solver"] = "csparse" }));
   }
 
   DM uniform(int n, int m) {
@@ -35,7 +35,7 @@ public class ControlTest : CasadiTestCase {
       A_[i, i] = eig;
     }
     var (Q, _) = ca.qr(uniform(n, n));
-    return ca.mtimes(new[] { Q, A_, Q.T() });
+    return ca.mtimes(new[] { Q, A_, Q.T });
   }
 
   static List<T> isigma<T>(List<T> a) {
@@ -44,14 +44,14 @@ public class ControlTest : CasadiTestCase {
     return r;
   }
 
-  static List<DM> inputList(Function f, Dictionary<string, DM> inputs) =>
+  static List<DM> inputList(Function f, DMDict inputs) =>
     f.name_in().Select(n => inputs.TryGetValue(n, out DM v) ? v : DM.zeros(f.sparsity_in(n))).ToList();
 
   List<DM> symm(int n, int K) {
     var r = new List<DM>();
     for (int i = 0; i < K; i++) {
       DM v = uniform(n, n);
-      r.Add(ca.mtimes(v, v.T()));
+      r.Add(ca.mtimes(v, v.T));
     }
     return r;
   }
@@ -73,20 +73,20 @@ public class ControlTest : CasadiTestCase {
           List<DM> V_ = symm(n, K), V2_ = symm(n, K);
           Sparsity S = ca.kron(Sparsity.diag(K), Sparsity.dense(n, n));
           Function solver = ca.dplesol("solver", Solver,
-            new Dictionary<string, Sparsity> { ["a"] = S, ["v"] = ca.repmat(S, 1, 2) }, options);
+            new Dict<Sparsity> { ["a"] = S, ["v"] = ca.repmat(S, 1, 2) }, options);
 
-          var inputs = new Dictionary<string, DM> {
-            ["a"] = ca.diagcat(A_), ["v"] = ca.horzcat(ca.diagcat(V_), ca.diagcat(V2_)) };
+          var inputs = new DMDict {
+            ["a"] = ca.dcat(A_), ["v"] = ca.horzcat(ca.dcat(V_), ca.dcat(V2_)) };
 
           MX As = MX.sym("A", S), Vs = MX.sym("V", S);
-          MX Vss = ca.horzcat(isigma(ca.diagsplit(Vs, n)).Select(i => (i + i.T()) / 2).ToList());
-          MX AA = ca.diagcat(ca.diagsplit(As, n).Select(i => ca.kron(i, i)).ToList());
+          MX Vss = ca.hcat(isigma(ca.diagsplit(Vs, n)).Select(i => (i + i.T) / 2).ToList());
+          MX AA = ca.dcat(ca.diagsplit(As, n).Select(i => ca.kron(i, i)).ToList());
           MX A_total = DM.eye((long)n * n * K) - stackShifted(AA, n, K);
           MX Pf = ca.solve(A_total, ca.vec(Vss), "csparse");
           MX P = ca.reshape(Pf, n, (long)K * n);
-          P = ca.diagcat(ca.horzsplit(P, n));
+          P = ca.dcat(ca.horzsplit(P, n));
 
-          var d = new Dictionary<string, MX> { ["a"] = As, ["v"] = Vs, ["p"] = P };
+          var d = new MXDict { ["a"] = As, ["v"] = Vs, ["p"] = P };
           Function refsol = ca.Function("refsol", d, ca.dple_in(), ca.dple_out())
             .map("map", "serial", 2, new[] { "a" }, new string[0]);
 
@@ -107,20 +107,20 @@ public class ControlTest : CasadiTestCase {
           var A_ = Enumerable.Range(0, K).Select(_ => randstable(n)).ToList();
           List<DM> V_ = symm(n, K);
 
-          var inputs = new Dictionary<string, DM> { ["a"] = ca.horzcat(A_), ["v"] = ca.horzcat(V_) };
+          var inputs = new DMDict { ["a"] = ca.hcat(A_), ["v"] = ca.hcat(V_) };
 
           MX As = MX.sym("A", n, (long)n * K), Vs = MX.sym("V", n, (long)n * K);
-          MX Vss = ca.horzcat(isigma(ca.horzsplit(Vs, n)).Select(i => (i + i.T()) / 2).ToList());
-          MX AA = ca.diagcat(ca.horzsplit(As, n).Select(i => ca.kron(i, i)).ToList());
+          MX Vss = ca.hcat(isigma(ca.horzsplit(Vs, n)).Select(i => (i + i.T) / 2).ToList());
+          MX AA = ca.dcat(ca.horzsplit(As, n).Select(i => ca.kron(i, i)).ToList());
           MX A_total = DM.eye((long)n * n * K) - stackShifted(AA, n, K);
           MX Pf = ca.solve(A_total, ca.vec(Vss), "csparse");
           MX P = ca.reshape(Pf, n, (long)K * n);
 
-          var ds = new Dictionary<string, MX> {
+          var ds = new MXDict {
             ["a"] = As, ["v"] = Vs,
-            ["p"] = ca.horzcat(ca.dplesol(ca.horzsplit(As, n), ca.horzsplit(Vs, n), Solver, options)) };
+            ["p"] = ca.hcat(ca.dplesol(ca.horzsplit(As, n), ca.horzsplit(Vs, n), Solver, options)) };
           var solver = ca.Function("solver", ds, ca.dple_in(), ca.dple_out());
-          var dr = new Dictionary<string, MX> { ["a"] = As, ["v"] = Vs, ["p"] = P };
+          var dr = new MXDict { ["a"] = As, ["v"] = Vs, ["p"] = P };
           var refsol = ca.Function("refsol", dr, ca.dple_in(), ca.dple_out());
 
           checkfunction(solver, refsol, inputList(solver, inputs));

@@ -67,7 +67,7 @@ public static class dae_single_shooting {
     SX f_q = ca.pow(x[0], 2) + ca.pow(x[1], 2) + ca.pow(u, 2);
 
     // Create an integrator
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = u, ["ode"] = f_x, ["alg"] = f_z, ["quad"] = f_q };
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = u, ["ode"] = f_x, ["alg"] = f_z, ["quad"] = f_q };
     // interval length 0.5s
     Function I = ca.integrator("I", "idas", dae, 0, 0.5);
 
@@ -78,18 +78,18 @@ public static class dae_single_shooting {
     MX X = new double[] { 0, 1 };
     MX J = 0;
     for (int k = 0; k < 20; k++) {
-      var Ik = I.call(new Dictionary<string, MX> { ["x0"] = X, ["p"] = U[k] });
+      var Ik = I.call(new MXDict { ["x0"] = X, ["p"] = U[k] });
       X = Ik["xf"];
       J += Ik["qf"];   // Sum up quadratures
     }
 
     // Allocate an NLP solver
-    var nlp = new Dictionary<string, MX> { ["x"] = U, ["f"] = J, ["g"] = X };
-    var opts = new Dictionary<string, object> { ["ipopt.linear_solver"] = "ma27" };
+    var nlp = new MXDict { ["x"] = U, ["f"] = J, ["g"] = X };
+    var opts = new Dict { ["ipopt.linear_solver"] = "ma27" };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
 
     // Pass bounds, initial guess and solve NLP
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["lbx"] = -0.75, // Lower variable bound
       ["ubx"] = 1.0,   // Upper variable bound
       ["lbg"] = 0.0,   // Lower constraint bound

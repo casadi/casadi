@@ -173,7 +173,7 @@ public static class nlp_sensitivities {
         for (int r = 0; r < d; r++) xp += C[r + 1, j] * Xc[r];
 
         // Append collocation equations
-        var (fj, qj) = f.call(Xc[j - 1], Uk);
+        var (fj, qj) = f.call([Xc[j - 1], Uk]);
         g.Add(h * fj - xp);
         lbg.AddRange([0, 0]);
         ubg.AddRange([0, 0]);
@@ -200,10 +200,10 @@ public static class nlp_sensitivities {
     }
 
     // Concatenate vectors
-    MX wv = ca.vertcat(w);
-    MX gv = ca.vertcat(g);
-    MX x_plotv = ca.horzcat(x_plot);
-    MX u_plotv = ca.horzcat(u_plot);
+    MX wv = ca.vcat(w);
+    MX gv = ca.vcat(g);
+    MX x_plotv = ca.hcat(x_plot);
+    MX u_plotv = ca.hcat(u_plot);
     DM w0v = w0.ToArray();
     DM lbwv = lbw.ToArray();
     DM ubwv = ubw.ToArray();
@@ -211,21 +211,21 @@ public static class nlp_sensitivities {
     DM ubgv = ubg.ToArray();
 
     // Create an NLP solver
-    var prob = new Dictionary<string, MX> { ["f"] = J, ["x"] = wv, ["g"] = gv, ["p"] = P };
+    var prob = new MXDict { ["f"] = J, ["x"] = wv, ["g"] = gv, ["p"] = P };
 
     // Function to get x and u trajectories from w
     var trajectories = ca.Function("trajectories", [wv], [x_plotv, u_plotv],
         ["w"], ["x", "u"]);
 
     // Create an NLP solver, using SQP and active-set QP for accurate multipliers
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["qpsol"] = "qrqp",
-      ["qpsol_options"] = new Dictionary<string, object> { ["print_iter"] = false, ["error_on_fail"] = false },
+      ["qpsol_options"] = new Dict { ["print_iter"] = false, ["error_on_fail"] = false },
       ["print_time"] = false };
     Function solver = ca.nlpsol("solver", "sqpmethod", prob, opts);
 
     // Solve the NLP
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["x0"] = w0v, ["lbx"] = lbwv, ["ubx"] = ubwv,
       ["lbg"] = lbgv, ["ubg"] = ubgv, ["p"] = 0 });
 
@@ -241,7 +241,7 @@ public static class nlp_sensitivities {
     // Use factory to e.g. to calculate Hessian of optimal f w.r.t. p
     Function hsolver = solver.factory("h", solver.name_in(), ["hess:f:p:p"]);
     Console.WriteLine("hsolver generated");
-    var hsol = hsolver.call(new Dictionary<string, DM> {
+    var hsol = hsolver.call(new DMDict {
       ["x0"] = sol["x"], ["lam_x0"] = sol["lam_x"], ["lam_g0"] = sol["lam_g"],
       ["lbx"] = lbwv, ["ubx"] = ubwv, ["lbg"] = lbgv, ["ubg"] = ubgv, ["p"] = 0 });
     Console.WriteLine("Hessian of f w.r.t. p:");
@@ -267,7 +267,7 @@ public static class nlp_sensitivities {
     fwd_p[1][1] = 1; // second nonzero of P
 
     // Calculate sensitivities using AD
-    var sol_fwd = fwd_solver.call(new Dictionary<string, DM> {
+    var sol_fwd = fwd_solver.call(new DMDict {
       ["out_x"] = sol["x"],
       ["out_lam_g"] = sol["lam_g"],
       ["out_lam_x"] = sol["lam_x"],
@@ -277,20 +277,20 @@ public static class nlp_sensitivities {
       ["ubx"] = ubwv,
       ["lbg"] = lbgv,
       ["ubg"] = ubgv,
-      ["fwd_lbx"] = ca.horzcat(fwd_lbx),
-      ["fwd_ubx"] = ca.horzcat(fwd_ubx),
-      ["fwd_lbg"] = ca.horzcat(fwd_lbg),
-      ["fwd_ubg"] = ca.horzcat(fwd_ubg),
+      ["fwd_lbx"] = ca.hcat(fwd_lbx),
+      ["fwd_ubx"] = ca.hcat(fwd_ubx),
+      ["fwd_lbg"] = ca.hcat(fwd_lbg),
+      ["fwd_ubg"] = ca.hcat(fwd_ubg),
       ["p"] = 0,
-      ["fwd_p"] = ca.horzcat(fwd_p) });
+      ["fwd_p"] = ca.hcat(fwd_p) });
 
     // Calculate the same thing using finite differences
     h = 1e-3;
-    var pert = new List<Dictionary<string, DM>>();
+    var pert = new List<Dict<DM>>();
     for (int dd = 0; dd < nfwd; dd++) {
       DM dx = h * (fwd_lbx[dd] + fwd_ubx[dd]);
       DM dg = h * (fwd_lbg[dd] + fwd_ubg[dd]);
-      pert.Add(solver.call(new Dictionary<string, DM> {
+      pert.Add(solver.call(new DMDict {
         ["x0"] = sol["x"], ["lam_g0"] = sol["lam_g"], ["lam_x0"] = sol["lam_x"],
         ["lbx"] = lbwv + dx, ["ubx"] = ubwv + dx, ["lbg"] = lbgv + dg, ["ubg"] = ubgv + dg,
         ["p"] = 0 + h * fwd_p[dd] }));
@@ -308,11 +308,11 @@ public static class nlp_sensitivities {
     }
 
     // Perturb again, in the opposite direction for second order derivatives
-    var pert2 = new List<Dictionary<string, DM>>();
+    var pert2 = new List<Dict<DM>>();
     for (int dd = 0; dd < nfwd; dd++) {
       DM dx = h * (fwd_lbx[dd] + fwd_ubx[dd]);
       DM dg = h * (fwd_lbg[dd] + fwd_ubg[dd]);
-      pert2.Add(solver.call(new Dictionary<string, DM> {
+      pert2.Add(solver.call(new DMDict {
         ["x0"] = sol["x"], ["lam_g0"] = sol["lam_g"], ["lam_x0"] = sol["lam_x"],
         ["lbx"] = lbwv - dx, ["ubx"] = ubwv - dx, ["lbg"] = lbgv - dg, ["ubg"] = ubgv - dg,
         ["p"] = 0 - h * fwd_p[dd] }));
@@ -339,7 +339,7 @@ public static class nlp_sensitivities {
     adj_f[0][0] = 1;
 
     // Calculate sensitivities using AD
-    var sol_adj = adj_solver.call(new Dictionary<string, DM> {
+    var sol_adj = adj_solver.call(new DMDict {
       ["out_x"] = sol["x"],
       ["out_lam_g"] = sol["lam_g"],
       ["out_lam_x"] = sol["lam_x"],
@@ -349,10 +349,10 @@ public static class nlp_sensitivities {
       ["ubx"] = ubwv,
       ["lbg"] = lbgv,
       ["ubg"] = ubgv,
-      ["adj_f"] = ca.horzcat(adj_f),
-      ["adj_g"] = ca.horzcat(adj_g),
+      ["adj_f"] = ca.hcat(adj_f),
+      ["adj_g"] = ca.hcat(adj_g),
       ["p"] = 0,
-      ["adj_x"] = ca.horzcat(adj_x) });
+      ["adj_x"] = ca.hcat(adj_x) });
 
     // Print the result
     foreach (string s in new[] { "p" }) {

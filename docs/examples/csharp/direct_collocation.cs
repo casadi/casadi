@@ -165,7 +165,7 @@ public static class direct_collocation {
         for (int r = 0; r < d; r++) xp += C[r + 1, j] * Xc[r];
 
         // Append collocation equations
-        var (fj, qj) = f.call(Xc[j - 1], Uk);
+        var (fj, qj) = f.call([Xc[j - 1], Uk]);
         g.Add(h * fj - xp);
         lbg.AddRange([0, 0]);
         ubg.AddRange([0, 0]);
@@ -192,13 +192,13 @@ public static class direct_collocation {
     }
 
     // Concatenate vectors
-    MX w_all = ca.vertcat(w);
-    MX g_all = ca.vertcat(g);
-    MX x_plot_all = ca.horzcat(x_plot);
-    MX u_plot_all = ca.horzcat(u_plot);
+    MX w_all = ca.vcat(w);
+    MX g_all = ca.vcat(g);
+    MX x_plot_all = ca.hcat(x_plot);
+    MX u_plot_all = ca.hcat(u_plot);
 
     // Create an NLP solver
-    var prob = new Dictionary<string, MX> { ["f"] = J, ["x"] = w_all, ["g"] = g_all };
+    var prob = new MXDict { ["f"] = J, ["x"] = w_all, ["g"] = g_all };
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Function to get x and u trajectories from w
@@ -206,7 +206,7 @@ public static class direct_collocation {
         ["w"], ["x", "u"]);
 
     // Solve the NLP
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["x0"] = w0.ToArray(), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(),
       ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
     List<DM> traj = trajectories.call(new[] { sol["x"] });

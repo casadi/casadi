@@ -26,9 +26,9 @@ public static class dae_collocation {
 
   static bool hasMa27() {
     SX z = SX.sym("z");
-    Function s = ca.nlpsol("probe", "ipopt", new Dictionary<string, SX> { ["x"] = z, ["f"] = z * z },
-        new Dictionary<string, object> { ["ipopt.linear_solver"] = "ma27", ["ipopt.print_level"] = 0L, ["print_time"] = false });
-    s.call(new Dictionary<string, DM> { ["x0"] = 1 });
+    Function s = ca.nlpsol("probe", "ipopt", new SXDict { ["x"] = z, ["f"] = z * z },
+        new Dict { ["ipopt.linear_solver"] = "ma27", ["ipopt.print_level"] = 0L, ["print_time"] = false });
+    s.call(new DMDict { ["x0"] = 1 });
     return (bool)s.stats()["success"];
   }
 
@@ -375,7 +375,7 @@ public static class dae_collocation {
     }
 
     // Implement Lagrange term
-    DM lDotAtTauRoot = ((DM)C).T();
+    DM lDotAtTauRoot = ((DM)C).T;
     DM lAtOne = D;
 
     DM ldInv = ca.inv(lDotAtTauRoot[1..(deg + 1), 1..(deg + 1)]);
@@ -385,9 +385,9 @@ public static class dae_collocation {
       for (int i = 0; i < nicp; i++) {
         var lt = new List<MX>();
         for (int j = 1; j < deg + 1; j++) lt.Add(LagrangeTerm.eval<MX>(0.0, XD[k, i, j], XA[k, i, j - 1], U[k], P));
-        MX dQs = h * ca.veccat(lt);
+        MX dQs = h * ca.vvcat(lt);
         MX Qs = ca.mtimes(ldInv, dQs);
-        MX m_ = ca.mtimes(Qs.T(), lAtOne[1..(deg + 1)]);
+        MX m_ = ca.mtimes(Qs.T, lAtOne[1..(deg + 1)]);
         lagrangeTerm += m_;
       }
     }
@@ -395,14 +395,14 @@ public static class dae_collocation {
     Obj += lagrangeTerm;
 
     // NLP
-    var nlp = new Dictionary<string, MX> { ["x"] = V, ["f"] = Obj, ["g"] = ca.vertcat(gl) };
+    var nlp = new MXDict { ["x"] = V, ["f"] = Obj, ["g"] = ca.vcat(gl) };
 
     // ----
     // SOLVE THE NLP
     // ----
 
     // NLP solver options
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["expand"] = true,
       ["ipopt.max_iter"] = 1000L,
       ["ipopt.tol"] = 1e-4,
@@ -410,7 +410,7 @@ public static class dae_collocation {
 
     // Allocate an NLP solver
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Initial condition
     arg["x0"] = vars_init;

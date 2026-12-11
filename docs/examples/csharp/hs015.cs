@@ -48,14 +48,14 @@ public static class hs015 {
     DM lbx = new double[] { -ca.inf, -ca.inf };
     DM lbg = new double[] { 1, 0 };
     DM ubg = new double[] { ca.inf, ca.inf };
-    var nlp = new Dictionary<string, MX> { ["x"] = x, ["f"] = f, ["g"] = g };
+    var nlp = new MXDict { ["x"] = x, ["f"] = f, ["g"] = g };
 
     // Create an NLP solver
-    Function solver = ca.nlpsol("solver", "uno", nlp, new Dictionary<string, object> {
-      ["uno"] = new Dictionary<string, object> { ["preset"] = "ipopt" } });
+    Function solver = ca.nlpsol("solver", "uno", nlp, new Dict {
+      ["uno"] = new Dict { ["preset"] = "ipopt" } });
 
     // Solve the problem
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["x0"] = new double[] { -2.0, 1.0 },
       ["ubg"] = ubg,
       ["lbg"] = lbg,

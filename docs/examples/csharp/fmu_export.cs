@@ -36,8 +36,8 @@ public static class fmu_export {
 
     // States
     MX t = dae.add("t", "independent");
-    MX x1 = dae.add("x1", "output", new Dictionary<string, object> { ["start"] = 1.0 });
-    MX x2 = dae.add("x2", "output", new Dictionary<string, object> { ["start"] = 0.0 });
+    MX x1 = dae.add("x1", "output", new Dict { ["start"] = 1.0 });
+    MX x2 = dae.add("x2", "output", new Dict { ["start"] = 0.0 });
     MX q = dae.add("q");
 
     // Input

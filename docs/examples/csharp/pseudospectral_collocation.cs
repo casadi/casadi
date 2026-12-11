@@ -198,13 +198,13 @@ public static class pseudospectral_collocation {
 
     // obtain LGL nodes, quadrature weights, differentiation matrices
     double[] tau = lgl_nodes(N);
-    DM wi = ((DM)lgl_weights(N)).T(); // row vector
+    DM wi = ((DM)lgl_weights(N)).T; // row vector
     DM D = lgl_diff_matrix(N);
 
     // define event, defect constraints
     MX @event = ca.vertcat(x0 - x_t0);
     // differentiation matrix
-    MX defect = ca.eq(ca.mtimes(X, D.T()) - (tf - t0) / 2 * xd.map(N + 1, "serial").eval<MX>(X, U),
+    MX defect = ca.eq(ca.mtimes(X, D.T) - (tf - t0) / 2 * xd.map(N + 1, "serial").eval<MX>(X, U),
         0); // to extract dual vars later
 
     // intergral approx. with quadrature
@@ -218,7 +218,7 @@ public static class pseudospectral_collocation {
 
     // ipopt solver and initial guess from linear interpolation
     nlp.solver("ipopt");
-    DM lin = ca.linspace(0, 1, N + 1).T();
+    DM lin = ca.linspace(0, 1, N + 1).T;
     nlp.set_initial(X, ca.vertcat(lin, lin));
     nlp.set_initial(U, DM.ones(U.size1(), U.size2()));
     OptiSol sol = nlp.solve();
@@ -226,7 +226,7 @@ public static class pseudospectral_collocation {
     // numerical state control state derivative time costates
     DM Xs = sol.value(X);
     DM Us = ca.reshape(sol.value(U), nu, -1);
-    DM Xds = sol.value(ca.mtimes(2 / (tf - t0) * X, D.T()));
+    DM Xds = sol.value(ca.mtimes(2 / (tf - t0) * X, D.T));
     var ts = new double[N + 1];
     for (int i = 0; i <= N; i++) ts[i] = (tf - t0) / 2 * tau[i] + 0.5 * (tf + t0);
 
@@ -249,7 +249,7 @@ public static class pseudospectral_collocation {
       double lam2a = 64 / Math.Pow(2 + t, 3);
       var_analytical[i] = [x1a, x2a, ua, lam1a, lam2a];
     }
-    double[,] var_numerical = ca.horzcat(Xs.T(), Us.T(), adjoint.T()).ToArray();
+    double[,] var_numerical = ca.horzcat(Xs.T, Us.T, adjoint.T).ToArray();
     var label_a = new List<string> { "$x_{1a}$", "$x_{2a}$", "$u_a$", "$\\lambda_{1a}$", "$\\lambda_{2a}$" };
     var label_n = new List<string> { "$x_1$", "$x_2$", "$u$", "$\\lambda_1$", "$\\lambda_2$" };
 

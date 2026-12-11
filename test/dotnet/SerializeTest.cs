@@ -88,11 +88,11 @@ public class SerializeTest : CasadiTestCase {
   public void test_identity() {
     var obj = new List<object> {
       "foo",
-      new Dictionary<string, object> { ["foo"] = "bar" },
-      new List<object> { new Dictionary<string, object> { ["a"] = 3L }, new Dictionary<string, object> { ["b"] = 9L } },
+      new Dict { ["foo"] = "bar" },
+      new List<object> { new Dict { ["a"] = 3L }, new Dict { ["b"] = 9L } },
       new List<object> { "a", 5L },
-      new Dictionary<string, object> { ["foo"] = new List<object> { "a", 5L } },
-      new Dictionary<string, object> { ["foo"] = new List<object> { new List<object> { "a", 5L }, new List<object> { "b", 2L } } },
+      new Dict { ["foo"] = new List<object> { "a", 5L } },
+      new Dict { ["foo"] = new List<object> { new List<object> { "a", 5L }, new List<object> { "b", 2L } } },
       new List<object> { new List<object> { "a", 5L }, new List<object> { "b", 2L } },
       new List<object> { new List<object> { new List<object> { "a", 5L }, new List<object> { "b", 2L } } },
     };

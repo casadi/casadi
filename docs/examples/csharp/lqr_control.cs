@@ -85,11 +85,11 @@ public static class lqr_control {
       p = ca.mtimes(new[] { A, p });
     }
 
-    DM R = ca.horzcat(Rl);
+    DM R = ca.hcat(Rl);
 
     // R must be of full rank
     // singular values of R: square roots of the eigenvalues of R R^T
-    double[,] RRt = ca.mtimes(R, R.T()).ToArray();
+    double[,] RRt = ca.mtimes(R, R.T).ToArray();
     double eps = 1e-9;
     int rank = eig3(RRt).Count(l => Math.Abs(Math.Sqrt(Math.Abs(l[0]))) > eps);
     if (rank != ns) throw new Exception("assertion failed");

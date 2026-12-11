@@ -46,7 +46,7 @@ public static class implicit_runge_kutta {
     SX ode = ca.vertcat((1 - x[1] * x[1]) * x[0] - x[1] + p,
                      x[0],
                      x[0] * x[0] + x[1] * x[1] + p * p);
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ode };
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ode };
     var f = ca.Function("f", [x, p], [ode]);
 
     // Number of finite elements
@@ -113,7 +113,7 @@ public static class implicit_runge_kutta {
     }
 
     // Concatenate constraints
-    MX V_eq_all = ca.vertcat(V_eq);
+    MX V_eq_all = ca.vcat(V_eq);
 
     // Root-finding function, implicitly defines V as a function of X0 and P
     var vfcn = ca.Function("vfcn", [V, X0, P], [V_eq_all]);
@@ -143,7 +143,7 @@ public static class implicit_runge_kutta {
     }
 
     // Fixed-step integrator
-    var irk_integrator = ca.Function("irk_integrator", new Dictionary<string, MX> { ["x0"] = X0, ["p"] = P, ["xf"] = Xi },
+    var irk_integrator = ca.Function("irk_integrator", new MXDict { ["x0"] = X0, ["p"] = P, ["xf"] = Xi },
         ca.integrator_in(), ca.integrator_out());
 
     // Create a convensional integrator for reference
@@ -162,7 +162,7 @@ public static class implicit_runge_kutta {
       // Generate a new function that calculates forward and reverse directional derivatives
       Function dF = Fi.factory("dF", ["x0", "p", "fwd:x0", "fwd:p", "adj:xf"],
                                      ["xf", "fwd:xf", "adj:x0", "adj:p"]);
-      var arg = new Dictionary<string, DM>();
+      var arg = new DMDict();
 
       // Pass arguments
       arg["x0"] = x0_val;

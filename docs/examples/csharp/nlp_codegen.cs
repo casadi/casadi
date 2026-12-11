@@ -42,7 +42,7 @@ public static class nlp_codegen {
     MX g = x + y - 10;
 
     // Create an NLP problem structure
-    var nlp = new Dictionary<string, MX> { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = g };
+    var nlp = new MXDict { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = g };
 
     // Pick a compiler
     string compiler = "gcc";    // Linux
@@ -63,8 +63,8 @@ public static class nlp_codegen {
 
       if (mode == "jit") {
         // By default, the compiler will be gcc or cl.exe
-        var jit_options = new Dictionary<string, object> { ["flags"] = flags, ["verbose"] = true, ["compiler"] = compiler };
-        var options = new Dictionary<string, object> { ["jit"] = true, ["compiler"] = "shell", ["jit_options"] = jit_options };
+        var jit_options = new Dict { ["flags"] = flags, ["verbose"] = true, ["compiler"] = compiler };
+        var options = new Dict { ["jit"] = true, ["compiler"] = "shell", ["jit_options"] = jit_options };
 
         // Create an NLP solver instance
         solver = ca.nlpsol("solver", "ipopt", nlp, options);
@@ -86,7 +86,7 @@ public static class nlp_codegen {
         solver = ca.nlpsol("solver", "ipopt", "./nlp.so");
       }
 
-      var arg = new Dictionary<string, DM>();
+      var arg = new DMDict();
 
       arg["lbx"] = -DM.inf();
       arg["ubx"] = DM.inf();

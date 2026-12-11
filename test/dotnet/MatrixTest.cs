@@ -17,7 +17,7 @@ public class MatrixTest : CasadiTestCase {
     return ca.DM(sp, v);
   }
 
-  static DM row(params double[] x) => ((DM)x).T();
+  static DM row(params double[] x) => ((DM)x).T;
 
   long[] permutation(int n) {
     var p = new long[n];
@@ -135,7 +135,7 @@ public class MatrixTest : CasadiTestCase {
   public void test_trans() {
     message("trans");
     var a = ca.DM(0, 1);
-    DM b = a.T();
+    DM b = a.T;
     assertEquals(1L, b.size1());
     assertEquals(0L, b.size2());
   }
@@ -160,15 +160,27 @@ public class MatrixTest : CasadiTestCase {
     Check.Throws<Exception>(() => ca.vertcat(A, B));
   }
 
+  /// <summary>vertcat(a, b) takes the parts, vcat(list) a list, as in Python (same for hcat, dcat, vvcat)</summary>
+  public void test_cat_list_names() {
+    var L = new List<DM> { DM.ones(2, 1), DM.ones(1, 1) };
+    assertEquals((3L, 1L), ca.vcat(L).size(), "vcat");
+    assertEquals((3L, 1L), ca.vertcat(L[0], L[1]).size(), "vertcat");
+    assertEquals((3L, 2L), ca.dcat(L).size(), "dcat");
+    assertEquals((3L, 1L), ca.vvcat(L).size(), "vvcat");
+    foreach (var f in new[] { "vertcat", "horzcat", "diagcat", "veccat" })
+      assertTrue(typeof(ca).GetMethods().Where(m => m.Name == f).All(m => m.GetParameters().All(
+        p => !p.ParameterType.IsGenericType)), f + " takes the parts, not a list");
+  }
+
   /// <summary>First test_diagcat of matrix.py, shadowed there by the later definition</summary>
   public void test_diagcat_shadowed() {
     MX x = MX.sym("x", 2, 2);
     MX y = MX.sym("y", Sparsity.lower(3));
     MX z = MX.sym("z", 4, 2);
     var L = new List<MX> { x, y, z };
-    var fMX = ca.Function("fMX", L, new[] { ca.diagcat(L) });
+    var fMX = ca.Function("fMX", L, new[] { ca.dcat(L) });
     var LSX = L.Select(i => SX.sym("", i.sparsity())).ToList();
-    var fSX = ca.Function("fSX", LSX, new[] { ca.diagcat(LSX) });
+    var fSX = ca.Function("fSX", LSX, new[] { ca.dcat(LSX) });
     var inputs = new List<DM>();
     for (long i = 0; i < 3; i++) inputs.Add(range(fMX.sparsity_in(i)));
     checkfunction(fMX, fSX, inputs);
@@ -278,7 +290,7 @@ public class MatrixTest : CasadiTestCase {
     checkarray(B.ToArray(), ca.vertcat(1, 1, 2, 4, 3), "Imatrix indexing assignement");
 
     var B2 = ca.DM(5, 1);
-    Check.Throws<Exception>(() => B2.get_nz(false, A));
+    Check.Throws<Exception>(() => B2.get_nz(A));
   }
 
   public void test_sparsity_indexing() {
@@ -361,7 +373,7 @@ public class MatrixTest : CasadiTestCase {
     Sparsity sp = Sparsity.lower(n);
     var syms = new List<SX>();
     for (int i = 0; i < sp.nnz(); i++) syms.Add(SX.sym("a" + i));
-    var x = ca.SX(sp, ca.vertcat(syms));
+    var x = ca.SX(sp, ca.vcat(syms));
     DM x_ = DM.ones(x.sparsity());
     DM I_ = DM.ones(ca.inv(x).sparsity());
     checkarray(x_, I_, "inv");
@@ -501,7 +513,7 @@ public class MatrixTest : CasadiTestCase {
     checkListslice(range(Sparsity.dense(3, 3)), new long[] { 1, 1, 2 }, new long[] { 1, 1, 2 });
     DM d = range(Sparsity.lower(4));
     checkListslice(d, new long[] { 0, 1, 3 }, new long[] { 0, 2, 3 });
-    checkListslice(d.T(), new long[] { 0, 1, 3 }, new long[] { 0, 2, 3 });
+    checkListslice(d.T, new long[] { 0, 1, 3 }, new long[] { 0, 2, 3 });
     d = range(Sparsity.rowcol(new long[] { 0, 1, 2 }, new long[] { 0, 1 }, 4, 4));
     checkListslice(d, new long[] { 0, 3 }, new long[] { 0, 2 });
     checkListslice(range(Sparsity.dense(2, 2)), new long[] { 0, 0, 0 }, new long[] { 0, 0, 0 });
@@ -510,7 +522,7 @@ public class MatrixTest : CasadiTestCase {
     checkListslice(range(Sparsity.dense(2, 2)), new long[] { 1, 1, 1 }, new long[] { 1, 1, 1 });
     d = range(Sparsity.lower(3));
     checkListslice(d, new long[] { 0, 1, 2 }, new long[] { 0, 1, 2 });
-    checkListslice(d.T(), new long[] { 0, 1, 2 }, new long[] { 0, 1, 2 });
+    checkListslice(d.T, new long[] { 0, 1, 2 }, new long[] { 0, 1, 2 });
     d = range(Sparsity.rowcol(new long[] { 0, 2 }, new long[] { 0, 1 }, 4, 4));
     checkListslice(d, new long[] { 0, 1, 3 }, new long[] { 0, 2, 3 });
   }
@@ -565,14 +577,14 @@ public class MatrixTest : CasadiTestCase {
     message("cross products");
     checkarray(ca.cross(ca.vertcat(1, 0, 0), ca.vertcat(0, 1, 0)), ca.vertcat(0, 0, 1));
     checkarray(ca.cross(ca.vertcat(1.1, 1.3, 1.7), ca.vertcat(2, 3, 13)), ca.vertcat(11.8, -10.9, 0.7));
-    checkarray(ca.cross(ca.vertcat(1.1, 1.3, 1.7).T(), ca.vertcat(2, 3, 13).T()), ca.vertcat(11.8, -10.9, 0.7).T());
+    checkarray(ca.cross(ca.vertcat(1.1, 1.3, 1.7).T, ca.vertcat(2, 3, 13).T), ca.vertcat(11.8, -10.9, 0.7).T);
     DM a = ca.DM(new double[,] { { 1.1, 1.3, 1.7 }, { 1, 0, 0 }, { 0, 0, 1 }, { 4, 5, 6 } });
     DM b = ca.DM(new double[,] { { 2, 3, 13 }, { 0, 1, 0 }, { 0, 0, 1 }, { 1, 0, 1 } });
     DM r = ca.DM(new double[,] { { 11.8, -10.9, 0.7 }, { 0, 0, 1 }, { 0, 0, 0 }, { 5, 2, -5 } });
     checkarray(ca.cross(a, b), r);
-    checkarray(ca.cross(a.T(), b.T()), r.T());
+    checkarray(ca.cross(a.T, b.T), r.T);
     checkarray(ca.cross(a, b, 2), r);
-    checkarray(ca.cross(a.T(), b.T(), 1), r.T());
+    checkarray(ca.cross(a.T, b.T, 1), r.T);
   }
 
   public void test_is_regular() {
@@ -595,7 +607,7 @@ public class MatrixTest : CasadiTestCase {
   }
 
   public void test_tril2symm() {
-    DM a = range(Sparsity.upper(3)).T();
+    DM a = range(Sparsity.upper(3)).T;
     DM s = ca.tril2symm(a);
     checkarray(s, ca.DM(new double[,] { { 0, 1, 3 }, { 1, 2, 4 }, { 3, 4, 5 } }));
     Check.Throws<Exception>(() => ca.tril2symm(DM.ones(5, 3)));
@@ -637,7 +649,7 @@ public class MatrixTest : CasadiTestCase {
   }
 
   public void test_vertsplit() {
-    DM a = range(Sparsity.upper(5)).T();
+    DM a = range(Sparsity.upper(5)).T;
     List<DM> v = ca.vertsplit(a, new long[] { 0, 2, 4, 5 });
     assertEquals(3, v.Count);
     checkarray(v[0], ca.DM(new double[,] { { 0, 0, 0, 0, 0 }, { 1, 2, 0, 0, 0 } }));
@@ -667,7 +679,7 @@ public class MatrixTest : CasadiTestCase {
   }
 
   public void test_horzsplit() {
-    DM a = range(Sparsity.upper(5)).T();
+    DM a = range(Sparsity.upper(5)).T;
     List<DM> v = ca.horzsplit(a, new long[] { 0, 2, 4, 5 });
     assertEquals(3, v.Count);
     checkarray(v[0], ca.DM(new double[,] { { 0, 0 }, { 1, 2 }, { 3, 4 }, { 6, 7 }, { 10, 11 } }));
@@ -697,7 +709,7 @@ public class MatrixTest : CasadiTestCase {
   }
 
   public void test_blocksplit() {
-    DM a = range(Sparsity.upper(5)).T();
+    DM a = range(Sparsity.upper(5)).T;
     List<List<DM>> v = ca.blocksplit(a, new long[] { 0, 2, 4, 5 }, new long[] { 0, 1, 3, 5 });
     checkarray(v[0][0], ca.vertcat(0, 1));
     checkarray(v[0][1], ca.DM(new double[,] { { 0, 0 }, { 2, 0 } }));
@@ -709,10 +721,10 @@ public class MatrixTest : CasadiTestCase {
     var spA = new List<Sparsity> { Sparsity.dense(1, 1) };
     for (long n = 2; n < 5; n++) {
       spA.AddRange(new[] {
-        Sparsity.diag(n), Sparsity.dense(n, n), Sparsity.lower(n), Sparsity.lower(n).T(), Sparsity.banded(n, 1),
+        Sparsity.diag(n), Sparsity.dense(n, n), Sparsity.lower(n), Sparsity.lower(n).T, Sparsity.banded(n, 1),
         ca.diagcat(new[] { Sparsity.diag(n), Sparsity.dense(n, n) }), ca.diagcat(new[] { Sparsity.diag(n), Sparsity.lower(n) }),
-        ca.diagcat(new[] { Sparsity.diag(n), Sparsity.lower(n).T() }),
-        ca.diagcat(new[] { Sparsity.lower(n), Sparsity.lower(n).T() }),
+        ca.diagcat(new[] { Sparsity.diag(n), Sparsity.lower(n).T }),
+        ca.diagcat(new[] { Sparsity.lower(n), Sparsity.lower(n).T }),
         Sparsity.diag(n).plus(Sparsity.rowcol(new long[] { 0 }, new long[] { n - 1 }, n, n)),
         Sparsity.diag(n).plus(Sparsity.rowcol(new long[] { 0, n - 1 }, new long[] { n - 1, 0 }, n, n)),
         Sparsity.diag(n).plus(Sparsity.triplet(n, n, new long[] { 0 }, new long[] { n - 1 })),
@@ -723,7 +735,7 @@ public class MatrixTest : CasadiTestCase {
       SX A = SX.sym("a", a.sparsity());
       long n1 = a.size1();
       foreach (Sparsity sB in new[] { Sparsity.dense(n1, 1), ca.vertcat(new[] { Sparsity.dense(1, 1), ca.Sparsity(n1 - 1, 1) }),
-                                      Sparsity.lower(n1), Sparsity.lower(n1).T() }) {
+                                      Sparsity.lower(n1), Sparsity.lower(n1).T }) {
         var b = ca.DM(sB, randomValues(sB.nnz()));
         SX B = SX.sym("B", b.sparsity());
         SX C = ca.solve(A, B);
@@ -763,11 +775,11 @@ public class MatrixTest : CasadiTestCase {
     SX A = SX.sym("A", 2, 3);
     SX B = SX.sym("B", 4, 5);
     SX P = SX.sym("P", A.size2(), B.size1());
-    var f = ca.Function("f", new[] { ca.vec(P.T()), A, B }, new[] { ca.vec(ca.mtimes(new[] { A, P, B }).T()) });
+    var f = ca.Function("f", new[] { ca.vec(P.T), A, B }, new[] { ca.vec(ca.mtimes(new[] { A, P, B }).T) });
     Function J = jacobian_old(f, 0, 0);
-    var J_in = new List<DM> { ca.vertcat(npRandom((int)ca.vec(P.T()).size1(), 1)), ca.vertcat(npRandom(2, 3)), ca.vertcat(npRandom(4, 5)) };
+    var J_in = new List<DM> { ca.vertcat(npRandom((int)ca.vec(P.T).size1(), 1)), ca.vertcat(npRandom(2, 3)), ca.vertcat(npRandom(4, 5)) };
     DM res = J.call(J_in)[0];
-    DM reference = ca.kron(J_in[1], J_in[2].T());
+    DM reference = ca.kron(J_in[1], J_in[2].T);
     checkarray(res, reference);
   }
 
@@ -788,10 +800,10 @@ public class MatrixTest : CasadiTestCase {
 
   public void test_nz() {
     DM a = ca.sparsify(ca.DM(new double[,] { { 1, 2 }, { 0, 0 }, { 3, 4 } }));
-    checkarray(a.get_nz(false, ca.Slice()), ca.vertcat(1, 3, 2, 4));
+    checkarray(a.get_nz(ca.Slice()), ca.vertcat(1, 3, 2, 4));
     assertEquals(4L, a.nnz());
-    checkarray(a.get_nz(false, ca.Slice(0, -1)), ca.vertcat(1, 3, 2));
-    checkarray(a.get_nz(false, ca.Slice(0)), ca.vertcat(1));
+    checkarray(a.get_nz(ca.Slice(0, -1)), ca.vertcat(1, 3, 2));
+    checkarray(a.get_nz(ca.Slice(0)), ca.vertcat(1));
   }
 
   // get_nz/set_nz without the ind1 flag, like get/set
@@ -833,28 +845,28 @@ public class MatrixTest : CasadiTestCase {
     SX w2 = SX.sym("w", 2, 1);
     SX w3 = SX.sym("w", 3, 1);
     DM Q = DM.eye(2);
-    ca.mtimes(w2.T(), Q);
+    ca.mtimes(w2.T, Q);
     assertInException("Matrix product with incompatible dimensions. Lhs is 1x3 and rhs is 2x2.",
-                      () => ca.mtimes(w3.T(), Q));
-    // Java's instance forms w.T().mtimes(Q) are the same call as mtimes(w.T(), Q) here
+                      () => ca.mtimes(w3.T, Q));
+    // Java's instance forms w.T.mtimes(Q) are the same call as mtimes(w.T, Q) here
     var Qs = ca.SX(Q);
-    ca.mtimes(new[] { w2.T(), Qs, w2 });
+    ca.mtimes(new[] { w2.T, Qs, w2 });
     assertInException("Matrix product with incompatible dimensions. Lhs is 1x3 and rhs is 2x2.",
-                      () => ca.mtimes(new[] { w3.T(), Qs, w2 }));
+                      () => ca.mtimes(new[] { w3.T, Qs, w2 }));
     assertInException("Matrix product with incompatible dimensions. Lhs is 1x2 and rhs is 3x1.",
-                      () => ca.mtimes(new[] { w2.T(), Qs, w3 }));
+                      () => ca.mtimes(new[] { w2.T, Qs, w3 }));
     assertInException("Matrix product with incompatible dimensions. Lhs is 1x3 and rhs is 2x2.",
-                      () => ca.mtimes(new[] { w3.T(), Qs, w3 }));
+                      () => ca.mtimes(new[] { w3.T, Qs, w3 }));
     // python-only: @ None and mtimes(x, y, non-string) do not compile
   }
 
   public void test_chol() {
     for (int i = 0; i < 4; i++) {
       DM A = ca.vertcat(npRandom(3, 3));
-      DM H = ca.mtimes(A, A.T());
+      DM H = ca.mtimes(A, A.T);
       DM R = ca.chol(H);
       assertTrue(R.is_triu());
-      checkarray(ca.mtimes(R.T(), R), H);
+      checkarray(ca.mtimes(R.T, R), H);
     }
   }
 
@@ -867,7 +879,7 @@ public class MatrixTest : CasadiTestCase {
 
   public void test_nz_overflow() {
     DM d = ca.vertcat(2, 3);
-    DM r = d.get_nz(false, ca.Slice());
+    DM r = d.get_nz(ca.Slice());
     checkarray(r, d);
   }
 
@@ -950,7 +962,7 @@ public class MatrixTest : CasadiTestCase {
   public void test_toarray() {
     // C# analog of toarray(): ToArray() / elements(); numpy layout flags are python-only
     DM A = ca.DM(new double[,] { { 1, 2, 0 }, { 0, 4, 5 } });
-    foreach (DM a in new[] { A, ca.sparsify(A), ca.tril(ca.DM(new double[,] { { 1, 2 }, { 3, 4 } })), ca.vertcat(1, 2, 3), ca.vertcat(1, 2, 3).T(),
+    foreach (DM a in new[] { A, ca.sparsify(A), ca.tril(ca.DM(new double[,] { { 1, 2 }, { 3, 4 } })), ca.vertcat(1, 2, 3), ca.vertcat(1, 2, 3).T,
                              ca.DM(3), ca.DM(3, 0), ca.DM(0, 3) }) {
       double[,] r = a.ToArray();
       assertEquals(a.size1(), (long)r.GetLength(0));
@@ -998,25 +1010,25 @@ public class MatrixTest : CasadiTestCase {
     double[] a = { 1, 2, 3 };
     double r = Math.Sqrt(14);
     checkarray(ca.evalf(ca.norm_2((DM)a)), r);
-    checkarray(ca.evalf(ca.norm_2(((DM)a).T())), r);
+    checkarray(ca.evalf(ca.norm_2(((DM)a).T)), r);
     checkarray(ca.evalf(ca.norm_2((MX)a)), r);
-    checkarray(ca.evalf(ca.norm_2(((MX)a).T())), r);
+    checkarray(ca.evalf(ca.norm_2(((MX)a).T)), r);
     // ca.SX(a) does not compile: ambiguous between SX(IEnumerable<double>) and SX(DM)
     checkarray(ca.evalf(ca.norm_2((SX)a)), r);
-    checkarray(ca.evalf(ca.norm_2(((SX)a).T())), r);
+    checkarray(ca.evalf(ca.norm_2(((SX)a).T)), r);
   }
 
   public void test_ldl() {
     DM.rng(1);
     DM H = ca.diagcat(DM.rand(5, 5), DM.rand(5, 5));
-    H = H + H.T() + DM.eye(10) * 2;
+    H = H + H.T + DM.eye(10) * 2;
     DM p0 = idx(permutation(10));
     H = H.get(p0, p0);
     var (D, Lt, p) = ca.ldl(H);
     DM P = DM.eye(10).get(ca.Slice(), idx(p.ToArray()));
-    DM F = ca.mtimes(new[] { ca.sqrt(ca.diag(D)), DM.eye(10) + Lt, P.T() });
-    Console.WriteLine(H - ca.mtimes(F.T(), F));
-    assertTrue((double)ca.norm_fro(H - ca.mtimes(F.T(), F)) <= 1e-14);
+    DM F = ca.mtimes(new[] { ca.sqrt(ca.diag(D)), DM.eye(10) + Lt, P.T });
+    Console.WriteLine(H - ca.mtimes(F.T, F));
+    assertTrue((double)ca.norm_fro(H - ca.mtimes(F.T, F)) <= 1e-14);
   }
 
   public void test_im_bugs() {
@@ -1044,10 +1056,10 @@ public class MatrixTest : CasadiTestCase {
         Check.True(reference.SequenceEqual(ca.linspace(ca.DM(a), ca.DM(b), n).nonzeros()), "DM linspace mismatch" + w);
         MX x = MX.sym("x"), y = MX.sym("y");
         var f = ca.Function("f", new[] { x, y }, new[] { ca.linspace(x, y, n) });
-        Check.True(reference.SequenceEqual(f.call(a, b)[0].nonzeros()), "MX linspace mismatch" + w);
+        Check.True(reference.SequenceEqual(f.call([a, b])[0].nonzeros()), "MX linspace mismatch" + w);
         SX xs = SX.sym("x"), ys = SX.sym("y");
         f = ca.Function("f", new[] { xs, ys }, new[] { ca.linspace(xs, ys, n) });
-        Check.True(reference.SequenceEqual(f.call(a, b)[0].nonzeros()), "SX linspace mismatch" + w);
+        Check.True(reference.SequenceEqual(f.call([a, b])[0].nonzeros()), "SX linspace mismatch" + w);
       }
     }
   }
@@ -1136,7 +1148,7 @@ public class MatrixTest : CasadiTestCase {
     generateAndDelete(f1);
     DM x0 = DM.rand(xm.sparsity());
     DM b0 = DM.rand(bm.sparsity());
-    checkarray(f0.call(x0, b0)[0], f1.call(x0, b0)[0]);
+    checkarray(f0.call([x0, b0])[0], f1.call([x0, b0])[0]);
   }
 
   public void test_permutation_inv() {
@@ -1151,14 +1163,14 @@ public class MatrixTest : CasadiTestCase {
     var f1 = ca.Function("f", new[] { xm }, new[] { ca.solve(xm, MX.eye(n)) });
     generateAndDelete(f1);
     var x0 = ca.DM(P, DM.rand(n));
-    checkarray(f0.call(x0)[0], f1.call(x0)[0]);
+    checkarray(f0.call([x0])[0], f1.call([x0])[0]);
 
     f0 = ca.Function("f", new[] { xs }, new[] { ca.inv(xs) });
     f0.disp(true);
     f1 = ca.Function("f", new[] { xm }, new[] { ca.inv(xm) });
     f1.disp(true);
     x0 = ca.DM(P, DM.rand(n));
-    checkarray(f0.call(x0)[0], f1.call(x0)[0]);
+    checkarray(f0.call([x0])[0], f1.call([x0])[0]);
   }
 
   public void test_mac_simplify() {
@@ -1174,7 +1186,7 @@ public class MatrixTest : CasadiTestCase {
     generateAndDelete(f1);
     var x0 = ca.DM(P, DM.rand(n));
     DM b0 = DM.rand(bm.sparsity());
-    checkarray(f0.call(x0, b0)[0], f1.call(x0, b0)[0]);
+    checkarray(f0.call([x0, b0])[0], f1.call([x0, b0])[0]);
   }
 
   public void test_logsumexp_empty() {
@@ -1194,7 +1206,7 @@ public class MatrixTest : CasadiTestCase {
     checkarray(ca.polyval(ca.vertcat(1, 2), ca.DM(Sparsity.diag(2), 1)), ca.DM(new double[,] { { 3, 2 }, { 2, 3 } }));
     MX x = MX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { ca.polyval(ca.MX(ca.DM(new double[,] { { 1, 2 } })), x) });
-    checkarray(f.call(3)[0], ca.DM(5));
+    checkarray(f.call([3])[0], ca.DM(5));
   }
 
   public void test_det_empty_column() {
@@ -1217,7 +1229,7 @@ public class MatrixTest : CasadiTestCase {
   public void test_split_n_zero() {
     DM x = DM.ones(2, 4);
     assertInException("must be a multiple of n", () => ca.horzsplit_n(x, 0));
-    assertInException("must be a multiple of n", () => ca.vertsplit_n(x.T(), 0));
+    assertInException("must be a multiple of n", () => ca.vertsplit_n(x.T, 0));
   }
 
   public void test_diagsplit_offset_lengths() {
@@ -1281,6 +1293,43 @@ public class MatrixTest : CasadiTestCase {
     assertTrue(ca.vertsplit_n(ca.DM(0, 0), 2).Count == 2);
     Check.Throws<Exception>(() => ca.horzsplit_n(DM.rand(1, 5), 2));
     Check.Throws<Exception>(() => ca.vertsplit_n(DM.rand(5), 2));
+  }
+
+  public void test_index_list_and_sparsity() {
+    message("Index lists casadi returns, Sparsity indices");
+    DM A = new DM(new double[,] { { 1, 2, 3 }, { 4, 5, 6 } });
+    var idx = new List<long> { 0, 5 };
+    checkarray(A[idx], new DM(new double[] { 1, 6 }));
+    checkarray(A[new List<long> { 1 }, new List<long> { 0, 2 }], new DM(new double[,] { { 4, 6 } }));
+    checkarray(A[Sparsity.diag(2, 3)], new DM(Sparsity.diag(2, 3), new DM(new double[] { 1, 5 })));
+    A[Sparsity.diag(2, 3)] = 0;
+    checkarray(A, new DM(new double[,] { { 0, 2, 3 }, { 4, 0, 6 } }));
+  }
+
+  public void test_nz_view() {
+    message("x.nz as Python's");
+    DM x = new DM(new double[] { 1, 2, 3, 4 });
+    checkarray(x.nz[2], 3);
+    checkarray(x.nz[^1], 4);
+    checkarray(x.nz[1..3], new DM(new double[] { 2, 3 }));
+    checkarray(x.nz[new long[] { 0, 3 }], new DM(new double[] { 1, 4 }));
+    assertEquals(4L, x.nz.Count);
+    x.nz[0] = 7;
+    x.nz[2..] = 0;
+    checkarray(x, new DM(new double[] { 7, 2, 0, 0 }));
+    SX s = SX.sym("s", 3);
+    assertEquals("s_1", s.nz[1].ToString());
+  }
+
+  public void test_mod_and_double() {
+    message("% is C#'s remainder on doubles (sign of the dividend, as ca.fmod); explicit double of SX/MX");
+    checkarray(new DM(new double[] { 5, -5 }) % 3, new DM(new double[] { 2, -2 }));
+    SX x = SX.sym("x");
+    var f = new Function("f", new[] { x }, new[] { x % 3 });
+    checkarray(f.eval<DM>(-5), -2);
+    checkarray(f.eval<DM>(-5), -5.0 % 3);
+    assertEquals(3.5, (double)new MX(3.5));
+    assertEquals(3.5, (double)new SX(3.5));
   }
 
   public void test_nonzero_structural_zero() {

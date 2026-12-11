@@ -98,7 +98,7 @@ public static class modelica_fmu_import {
 
     // Analytic first derivatives with sparsities are also available
     Function jac = f.factory("jac_f", ["x", "u"], ["jac:ode:x", "jac:ode:u"]);
-    var (jac_ode_x0, jac_ode_u0) = jac.call(x0, u0);
+    var (jac_ode_x0, jac_ode_u0) = jac.call([x0, u0]);
     Console.WriteLine($"jac_ode_x0:  {jac_ode_x0}");
     Console.WriteLine($"jac_ode_u0:  {jac_ode_u0}");
 

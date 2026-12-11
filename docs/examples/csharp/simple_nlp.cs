@@ -34,20 +34,20 @@ public static class simple_nlp {
     // Form the NLP
     SX f = ca.pow(x[0], 2) + ca.pow(x[1], 2); // objective
     SX g = x[0] + x[1] - 10;            // constraint
-    var nlp = new Dictionary<string, SX> { ["x"] = x, ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = x, ["f"] = f, ["g"] = g };
 
     // Solver options
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     if (MySolver == "sqpmethod") {
       opts["qpsol"] = "qpoases";
-      opts["qpsol_options"] = new Dictionary<string, object> { ["printLevel"] = "none" };
+      opts["qpsol_options"] = new Dict { ["printLevel"] = "none" };
     }
 
     // Allocate a solver
     Function solver = ca.nlpsol("solver", MySolver, nlp, opts);
 
     // Solve the NLP
-    var sol = solver.call(new Dictionary<string, DM> { ["lbg"] = 0 });
+    var sol = solver.call(new DMDict { ["lbg"] = 0 });
 
     // Print solution
     Console.WriteLine("-----");

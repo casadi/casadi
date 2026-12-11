@@ -39,24 +39,24 @@ public static class bouncing_ball {
     SX event_indicator = h;
 
     // DAE problem structure, with zero-crossing output
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["ode"] = xdot, ["zero"] = event_indicator };
+    var dae = new SXDict { ["x"] = x, ["ode"] = xdot, ["zero"] = event_indicator };
 
     // Event transition function
     SX post_x = ca.vertcat(h, -0.8 * v);
-    var transition = ca.Function("transition", new Dictionary<string, SX> { ["x"] = x, ["post_x"] = post_x },
+    var transition = ca.Function("transition", new SXDict { ["x"] = x, ["post_x"] = post_x },
                                   ca.event_in(), ca.event_out());
 
     // Create an integrator instance for integrating over 7s
     double[] tgrid = Enumerable.Range(0, 100).Select(i => 7.0 * i / 99).ToArray();
     Function sim = ca.integrator("sim", "cvodes", dae, 0, tgrid,
-                              new Dictionary<string, object> { ["transition"] = transition });
+                              new Dict { ["transition"] = transition });
 
     // Simulate with initial height of 5
     double[] x0 = { 5, 0 };
-    var simres = sim.call(new Dictionary<string, DM> { ["x0"] = x0 });
+    var simres = sim.call(new DMDict { ["x0"] = x0 });
 
     // Visualize the solution
-    DM h_traj = simres["xf"][0, ..].T();
+    DM h_traj = simres["xf"][0, ..].T;
     // plot: h_traj over tgrid
   }
 }

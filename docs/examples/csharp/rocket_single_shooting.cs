@@ -75,11 +75,11 @@ public static class rocket_single_shooting {
     double[] x0 = { 0, 0, 1 };
 
     // DAE
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = u, ["t"] = t, ["ode"] = rhs };
+    var dae = new SXDict { ["x"] = x, ["p"] = u, ["t"] = t, ["ode"] = rhs };
 
     // Integrator options
     string plugin;
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     if (sundials_integrator) {
       if (explicit_integrator) {
         // Explicit integrator (CVODES)
@@ -116,7 +116,7 @@ public static class rocket_single_shooting {
     MX X = X0;
     for (int k = 0; k < nu; ++k) {
       // Integrate
-      X = F.call(new Dictionary<string, MX> { ["x0"] = X, ["p"] = U[k] })["xf"];
+      X = F.call(new MXDict { ["x0"] = X, ["p"] = U[k] })["xf"];
 
       // Lift X
       if (lifted_newton) {
@@ -134,10 +134,10 @@ public static class rocket_single_shooting {
     MX G = ca.vertcat(X[0], X[1]);
 
     // Create the NLP
-    var nlp = new Dictionary<string, MX> { ["x"] = U, ["f"] = J, ["g"] = G };
+    var nlp = new MXDict { ["x"] = U, ["f"] = J, ["g"] = G };
 
     // NLP solver options
-    var solver_opts = new Dictionary<string, object>();
+    var solver_opts = new Dict();
     string solver_name;
     if (lifted_newton) {
       solver_name = "scpgen";
@@ -146,12 +146,12 @@ public static class rocket_single_shooting {
       solver_opts["max_iter_ls"] = 1L;
       solver_opts["max_iter"] = 100L;
       solver_opts["qpsol"] = "nlp"; // Use IPOPT as QP solver
-      var ipopt_options = new Dictionary<string, object> {
+      var ipopt_options = new Dict {
         ["tol"] = 1e-12,
         ["print_level"] = 0L,
         ["print_time"] = false };
-      solver_opts["qpsol_options"] = new Dictionary<string, object> {
-        ["nlpsol_options"] = new Dictionary<string, object> { ["nlpsol"] = "ipopt" } };
+      solver_opts["qpsol_options"] = new Dict {
+        ["nlpsol_options"] = new Dict { ["nlpsol"] = "ipopt" } };
     } else {
       solver_name = "ipopt";
       solver_opts["ipopt.tol"] = 1e-10;
@@ -171,7 +171,7 @@ public static class rocket_single_shooting {
     double[] gmin = { 10, 0 }, gmax = { 10, 0 };
 
     // Solve NLP
-    DM Usol = solver.call(new Dictionary<string, DM> {
+    DM Usol = solver.call(new DMDict {
       ["lbx"] = umin, ["ubx"] = umax, ["x0"] = u0,
       ["lbg"] = gmin, ["ubg"] = gmax })["x"];
     Console.WriteLine($"optimal solution: {Usol}");

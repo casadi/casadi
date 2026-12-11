@@ -75,7 +75,7 @@ public static class multiple_shooting_from_scratch {
     // ODE right hand side and quadrature
     SX ode = ca.vertcat((1 - s * s) * r - s + u, r);
     SX quad = r * r + s * s + u * u;
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = u, ["ode"] = ode, ["quad"] = quad };
+    var dae = new SXDict { ["x"] = x, ["p"] = u, ["ode"] = ode, ["quad"] = quad };
 
     // Create an integrator (CVodes)
     Function F = ca.integrator("integrator", "cvodes", dae, 0, tf / ns);
@@ -134,7 +134,7 @@ public static class multiple_shooting_from_scratch {
     // Loop over shooting nodes
     for (int k = 0; k < ns; ++k) {
       // Create an evaluation node
-      var I_out = F.call(new Dictionary<string, MX> { ["x0"] = X[k], ["p"] = U[k] });
+      var I_out = F.call(new MXDict { ["x0"] = X[k], ["p"] = U[k] });
 
       // Save continuity constraints
       g.Add(I_out["xf"] - X[k + 1]);
@@ -144,16 +144,16 @@ public static class multiple_shooting_from_scratch {
     }
 
     // NLP
-    var nlp = new Dictionary<string, MX> { ["x"] = V, ["f"] = J, ["g"] = ca.vertcat(g) };
+    var nlp = new MXDict { ["x"] = V, ["f"] = J, ["g"] = ca.vcat(g) };
 
     // Set options
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     opts["ipopt.tol"] = 1e-5;
     opts["ipopt.max_iter"] = 100L;
 
     // Create an NLP solver and buffers
     Function solver = ca.nlpsol("nlpsol", "ipopt", nlp, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Bounds and initial guess
     arg["lbx"] = v_min.ToArray();

@@ -26,9 +26,9 @@ public static class callback {
   class MyCallback : Callback {
     readonly double d;
 
-    public MyCallback(string name, double d) : this(name, d, new Dictionary<string, object>()) { }
+    public MyCallback(string name, double d) : this(name, d, new Dict()) { }
 
-    public MyCallback(string name, double d, IDictionary<string, object> opts) {
+    public MyCallback(string name, double d, Dict opts) {
       this.d = d;
       construct(name, opts);
     }
@@ -54,9 +54,9 @@ public static class callback {
   // Example from https://www.youtube.com/watch?v=mYOkLkS5yqc&t=4s
 
   class Example4To3 : Callback {
-    public Example4To3(string name) : this(name, new Dictionary<string, object>()) { }
+    public Example4To3(string name) : this(name, new Dict()) { }
 
-    public Example4To3(string name, IDictionary<string, object> opts) {
+    public Example4To3(string name, Dict opts) {
       construct(name, opts);
     }
 
@@ -92,9 +92,9 @@ public static class callback {
     }
 
     class ForwardFun : Callback {
-      public ForwardFun(string name) : this(name, new Dictionary<string, object>()) { }
+      public ForwardFun(string name) : this(name, new Dict()) { }
 
-      public ForwardFun(string name, IDictionary<string, object> opts) {
+      public ForwardFun(string name, Dict opts) {
         construct(name, opts);
       }
 
@@ -147,7 +147,7 @@ public static class callback {
     }
 
     public override Function get_forward(long nfwd, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames,
-        IDictionary<string, object> opts) {
+        Dict opts) {
       // You are required to keep a reference alive to the returned Callback object
       fwd_callback = new ForwardFun(name);
       return fwd_callback;
@@ -168,9 +168,9 @@ public static class callback {
     }
 
     class ReverseFun : Callback {
-      public ReverseFun(string name) : this(name, new Dictionary<string, object>()) { }
+      public ReverseFun(string name) : this(name, new Dict()) { }
 
-      public ReverseFun(string name, IDictionary<string, object> opts) {
+      public ReverseFun(string name, Dict opts) {
         construct(name, opts);
       }
 
@@ -227,7 +227,7 @@ public static class callback {
     }
 
     public override Function get_reverse(long nadj, string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames,
-        IDictionary<string, object> opts) {
+        Dict opts) {
       // You are required to keep a reference alive to the returned Callback object
       rev_callback = new ReverseFun(name);
       return rev_callback;
@@ -244,9 +244,9 @@ public static class callback {
     public override bool has_jacobian() => true;
 
     class JacFun : Callback {
-      public JacFun(string name) : this(name, new Dictionary<string, object>()) { }
+      public JacFun(string name) : this(name, new Dict()) { }
 
-      public JacFun(string name, IDictionary<string, object> opts) {
+      public JacFun(string name, Dict opts) {
         construct(name, opts);
       }
 
@@ -281,7 +281,7 @@ public static class callback {
     }
 
     public override Function get_jacobian(string name, IReadOnlyList<string> inames, IReadOnlyList<string> onames,
-        IDictionary<string, object> opts) {
+        Dict opts) {
       // You are required to keep a reference alive to the returned Callback object
       jac_callback = new JacFun(name);
       return jac_callback;
@@ -302,7 +302,7 @@ public static class callback {
     double eps = 1e-5;
     Console.WriteLine((f.eval<DM>(2 + eps) - f.eval<DM>(2.0)) / eps);
 
-    f = new MyCallback("f", 0.5, new Dictionary<string, object> { ["enable_fd"] = true });
+    f = new MyCallback("f", 0.5, new Dict { ["enable_fd"] = true });
     var J = ca.Function("J", [x], [ca.jacobian(f.eval<MX>(x), x)]);
     Console.WriteLine(J.eval<DM>(2.0));
 

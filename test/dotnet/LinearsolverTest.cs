@@ -11,7 +11,7 @@ public class LinearsolverTest : CasadiTestCase {
 
   sealed class LSolver {
     public readonly string name;
-    public readonly Dictionary<string, object> options = new Dictionary<string, object>();
+    public readonly Dict options = new Dict();
     public readonly HashSet<string> req;
     public LSolver(string name, IEnumerable<string> req) {
       this.name = name;
@@ -37,7 +37,7 @@ public class LinearsolverTest : CasadiTestCase {
     Console.WriteLine("linear solvers " + string.Join(" ", lsolvers.Select(l => l.name)));
   }
 
-  static Function nullspacewrapper(string name, Sparsity sp, IDictionary<string, object> options) {
+  static Function nullspacewrapper(string name, Sparsity sp, Dict options) {
     SX a = SX.sym("a", sp);
     return ca.Function(name, new[] { a }, new[] { ca.nullspace(a) }, options);
   }
@@ -57,17 +57,17 @@ public class LinearsolverTest : CasadiTestCase {
 
   static DM ev(Function f, params DM[] args) => f.call(args)[0];
 
-  static List<DM> inputList(Function f, IDictionary<string, DM> inputs) => f.name_in().Select(n => inputs[n]).ToList();
+  static List<DM> inputList(Function f, DMDict inputs) => f.name_in().Select(n => inputs[n]).ToList();
 
   static void checkSerialize(Function F, List<DM> inputs) {
-    Function F2 = Function.deserialize(F.serialize(new Dictionary<string, object> { ["debug"] = true }));
+    Function F2 = Function.deserialize(F.serialize(new Dict { ["debug"] = true }));
     List<DM> a = F.call(inputs), b = F2.call(inputs);
     for (int i = 0; i < F.n_out(); i++) checkarray(a[i], b[i], 1e-16, "serialize output " + i);
   }
 
-  static void checkSerialize(Function F, IDictionary<string, DM> inputs) {
-    Function F2 = Function.deserialize(F.serialize(new Dictionary<string, object> { ["debug"] = true }));
-    Dictionary<string, DM> a = F.call(inputs), b = F2.call(inputs);
+  static void checkSerialize(Function F, DMDict inputs) {
+    Function F2 = Function.deserialize(F.serialize(new Dict { ["debug"] = true }));
+    DMDict a = F.call(inputs), b = F2.call(inputs);
     assertTrue(F.name_out().SequenceEqual(F2.name_out()), "name_out");
     foreach (string k in F.name_out()) checkarray(a[k], b[k], 1e-16, "serialize output " + k);
   }
@@ -97,7 +97,7 @@ public class LinearsolverTest : CasadiTestCase {
     for (int i = 0; i < F.n_out(); i++) checkarray(ra[i], rb[i], 1e-13, "codegen output " + i);
   }
 
-  static void checkCodegen(Function F, IDictionary<string, DM> inputs) => checkCodegen(F, inputList(F, inputs));
+  static void checkCodegen(Function F, DMDict inputs) => checkCodegen(F, inputList(F, inputs));
 
   public void test_nullspace() {
     DM[] As = {
@@ -106,50 +106,50 @@ public class LinearsolverTest : CasadiTestCase {
       ca.DM(new double[,] { { 1, 1.3 }, { 2, 5 }, { 1, 0.5 }, { 0.2, 0.3 }, { -0.3, 0.7 } }),
       ca.DM(new double[,] { { 1, 0 }, { 0, 0 }, { 0, 1 }, { 0, 0 } }),
       ca.DM(new double[,] { { 1.3, 0, 0.4, 1 }, { 0.2, 0.1, 11, 0 }, { 0, 1, 0, 0 }, { 0.7, 0.9, 0, 0 }, { 1.1, 0.99, 0, 0 } }) };
-    var options = new Dictionary<string, object>();
+    var options = new Dict();
     foreach (DM A in As) {
       long n = A.size1(), m = A.size2();
-      Function solver = nullspacewrapper("solver", A.T().sparsity(), options);
-      List<DM> solver_out = solver.call(new[] { A.T() });
+      Function solver = nullspacewrapper("solver", A.T.sparsity(), options);
+      List<DM> solver_out = solver.call(new[] { A.T });
 
-      checkarray(ca.mtimes(A.T(), solver_out[0]), DM.zeros(m, n - m));
-      checkarray(ca.mtimes(solver_out[0].T(), solver_out[0]), DM.eye(n - m));
+      checkarray(ca.mtimes(A.T, solver_out[0]), DM.zeros(m, n - m));
+      checkarray(ca.mtimes(solver_out[0].T, solver_out[0]), DM.eye(n - m));
 
       options["ad_weight"] = 0;
       options["ad_weight_sp"] = 0;
-      solver = nullspacewrapper("solver", A.T().sparsity(), options);
+      solver = nullspacewrapper("solver", A.T.sparsity(), options);
       Function Jf = jacobianOld(solver, 0, 0);
 
       options["ad_weight"] = 1;
       options["ad_weight_sp"] = 1;
-      solver = nullspacewrapper("solver", A.T().sparsity(), options);
+      solver = nullspacewrapper("solver", A.T.sparsity(), options);
       Function Jb = jacobianOld(solver, 0, 0);
 
-      List<DM> Jf_out = Jf.call(new[] { A.T() });
-      List<DM> Jb_out = Jb.call(new[] { A.T() });
+      List<DM> Jf_out = Jf.call(new[] { A.T });
+      List<DM> Jb_out = Jb.call(new[] { A.T });
       checkarray(Jf_out[0], Jb_out[0]);
       checkarray(Jf_out[1], Jb_out[1]);
 
       Function d = solver.forward(1);
       DM r = uniform((int)n, (int)m);
-      List<DM> d_out = d.call(new[] { A.T(), 5, r.T() });
+      List<DM> d_out = d.call(new[] { A.T, 5, r.T });
       DM exact = d_out[0];
 
-      DM nom = ev(solver, A.T());
+      DM nom = ev(solver, A.T);
       double eps = 1e-6;
-      DM pert = ev(solver, (A + r * eps).T());
+      DM pert = ev(solver, (A + r * eps).T);
       DM fd = (pert - nom) / eps;
 
       DM V = uniform((int)(n - m), (int)(n - m));
-      V = V + V.T();
+      V = V + V.T;
       Console.WriteLine(V);
-      DM a = ca.mtimes(new[] { nom, V, fd.T() }) + ca.mtimes(new[] { fd, V, nom.T() });
-      DM b = ca.mtimes(new[] { nom, V, exact.T() }) + ca.mtimes(new[] { exact, V, nom.T() });
+      DM a = ca.mtimes(new[] { nom, V, fd.T }) + ca.mtimes(new[] { fd, V, nom.T });
+      DM b = ca.mtimes(new[] { nom, V, exact.T }) + ca.mtimes(new[] { exact, V, nom.T });
       Console.WriteLine("here: " + (a - b));
 
       V = DM.eye(n);
-      a = ca.mtimes(new[] { nom.T(), V, fd }) + ca.mtimes(new[] { fd.T(), V, nom });
-      b = ca.mtimes(new[] { nom.T(), V, exact }) + ca.mtimes(new[] { exact.T(), V, nom });
+      a = ca.mtimes(new[] { nom.T, V, fd }) + ca.mtimes(new[] { fd.T, V, nom });
+      b = ca.mtimes(new[] { nom.T, V, exact }) + ca.mtimes(new[] { exact.T, V, nom });
       checkarray(a, b, 1e-5, "");
     }
   }
@@ -160,7 +160,7 @@ public class LinearsolverTest : CasadiTestCase {
     MX A = MX.sym("A", A_.sparsity()), b = MX.sym("b", b_.sparsity());
     foreach (LSolver s in lsolvers) {
       MX C = ca.solve(A, b, s.name, s.options);
-      DM A0 = s.req.Contains("symmetry") ? A_.T() + A_ : A_;
+      DM A0 = s.req.Contains("symmetry") ? A_.T + A_ : A_;
       var f = ca.Function("f", new[] { A, b }, new[] { C });
       DM f_out = ev(f, A0, b_);
       checkarray(f_out, ca.solve(A0, b_));
@@ -181,7 +181,7 @@ public class LinearsolverTest : CasadiTestCase {
       checkarray(ca.mtimes(A_, ev(f, A_)), DM.eye(4));
       f = ca.Function("f", new[] { As }, new[] { ca.pinv(As) });
       checkarray(ca.mtimes(A_, ev(f, A_)), DM.eye(4));
-      ca.solve(ca.mtimes(A, A.T()), A, s.name, s.options);
+      ca.solve(ca.mtimes(A, A.T), A, s.name, s.options);
       ca.pinv(A_, s.name, s.options);
     }
 
@@ -204,7 +204,7 @@ public class LinearsolverTest : CasadiTestCase {
     DM b = ca.vertcat(1, 0.5);
     foreach (LSolver s in lsolvers) {
       Console.WriteLine(s.name);
-      DM A0 = s.req.Contains("symmetry") ? A.T() + A : A;
+      DM A0 = s.req.Contains("symmetry") ? A.T + A : A;
       DM C = ca.solve(A0, b, s.name, s.options);
       DM sol = ca.solve(A0, b);
       checkarray(C, sol);
@@ -215,12 +215,12 @@ public class LinearsolverTest : CasadiTestCase {
   public void test_simple_trans() {
     DM A = ca.DM(new double[,] { { 3, 1 }, { 7, 2 } });
     foreach (LSolver s in lsolvers) {
-      DM A0 = s.req.Contains("symmetry") ? A.T() + A : A;
+      DM A0 = s.req.Contains("symmetry") ? A.T + A : A;
       var solver = ca.Linsol("solver", s.name, A0.sparsity(), s.options);
       assertInException("No stats available since Linsol did not solve a problem yet.", () => solver.stats());
       DM b = ca.vertcat(1, 0.5);
-      DM x = solver.solve(A0.T(), b);
-      DM res = ca.solve(A0.T(), b);
+      DM x = solver.solve(A0.T, b);
+      DM res = ca.solve(A0.T, b);
       Console.WriteLine(string.Join(", ", solver.stats().Select(kv => kv.Key + ": " + kv.Value)));
       checkarray(x, res);
     }
@@ -230,7 +230,7 @@ public class LinearsolverTest : CasadiTestCase {
     DM A = ca.DM(new double[,] { { 3, 1 }, { 7, 2 } });
     foreach (LSolver s in lsolvers) {
       Console.WriteLine(s.name);
-      DM A0 = s.req.Contains("symmetry") ? A.T() + A : A;
+      DM A0 = s.req.Contains("symmetry") ? A.T + A : A;
       var solver = ca.Linsol("solver", s.name, A0.sparsity(), s.options);
       DM b = ca.vertcat(1, 0.5);
       DM x = solver.solve(A0, b);
@@ -244,19 +244,19 @@ public class LinearsolverTest : CasadiTestCase {
       MX A = MX.sym("A", A_.sparsity());
       DM b_ = ca.vertcat(1, 0.5);
       MX b = MX.sym("b", b_.sparsity());
-      if (s.req.Contains("symmetry")) A_ = A_.T() + A_;
+      if (s.req.Contains("symmetry")) A_ = A_.T + A_;
       Console.WriteLine(s.name);
       var solver = ca.Linsol("solver", s.name, A.sparsity(), s.options);
-      var solver_in = new Dictionary<string, DM> { ["A"] = A_, ["B"] = b_ };
+      var solver_in = new DMDict { ["A"] = A_, ["B"] = b_ };
 
-      var sol = new Dictionary<string, MX> { ["X"] = solver.solve(A, b), ["A"] = A, ["B"] = b };
+      var sol = new MXDict { ["X"] = solver.solve(A, b), ["A"] = A, ["B"] = b };
       var relay = ca.Function("relay", sol, new[] { "A", "B" }, new[] { "X" });
 
       MX A_0 = A[0, 0], A_1 = A[0, 1], A_2 = A[1, 0], A_3 = A[1, 1];
       MX b_0 = b[0], b_1 = b[1];
       MX det = A_0 * A_3 - A_2 * A_1;
       MX X = ca.vertcat(A_3 / det * b_0 + -A_1 / det * b_1, -A_2 / det * b_0 + A_0 / det * b_1);
-      var sd = new Dictionary<string, MX> { ["A"] = A, ["B"] = b, ["X"] = X };
+      var sd = new MXDict { ["A"] = A, ["B"] = b, ["X"] = X };
       var solution = ca.Function("solution", sd, new[] { "A", "B" }, new[] { "X" });
 
       checkfunction(relay, solution, inputList(relay, solver_in));
@@ -274,7 +274,7 @@ public class LinearsolverTest : CasadiTestCase {
         new[] { ca.DM(new double[,] { { 3, 1 }, { 7, 2 } }), ca.sparsify(ca.DM(new double[,] { { 1, 0 }, { 0, 0.7 } })) } };
       foreach (DM[] c in cases) {
         DM A_ = c[0], b_ = c[1];
-        if (s.req.Contains("symmetry")) A_ = A_.T() + A_;
+        if (s.req.Contains("symmetry")) A_ = A_.T + A_;
         MX A = MX.sym("A", A_.sparsity()), b = MX.sym("b", b_.sparsity());
         Console.WriteLine(s.name);
         var solver = ca.Linsol("solver", s.name, A.sparsity(), s.options);
@@ -323,12 +323,12 @@ public class LinearsolverTest : CasadiTestCase {
       A0 = randDM(n, n, 0.5);
       b0 = randDM(n, 3, 0.5);
       if (!hasLinsol("ldl")) break;
-      DM t = ca.solve(A0.T() + A0, b0, "ldl");
+      DM t = ca.solve(A0.T + A0, b0, "ldl");
       if (t.nonzeros().All(v => !double.IsNaN(v) && !double.IsInfinity(v))) break;
     }
     foreach (LSolver s in lsolvers) {
       DM A = A0;
-      if (s.req.Contains("symmetry")) A = A.T() + A;
+      if (s.req.Contains("symmetry")) A = A.T + A;
       DM b = b0;
       MX As = MX.sym("A", A.sparsity()), bs = MX.sym("B", b.sparsity());
       DM C = ca.solve(A, b, s.name, s.options);
@@ -360,10 +360,10 @@ public class LinearsolverTest : CasadiTestCase {
       DM A = randDM(n, n, 0.5);
       DM b = randDM(n, 3);
       if (s.req.Contains("posdef")) {
-        A = ca.mtimes(A.T(), A);
+        A = ca.mtimes(A.T, A);
         A = ca.densify(A);
       } else if (s.req.Contains("symmetry")) {
-        A = A.T() + A;
+        A = A.T + A;
         A.set(Sparsity.diag(n), 1e-8);
         A = ca.densify(A);
       }
@@ -372,8 +372,8 @@ public class LinearsolverTest : CasadiTestCase {
       double tol = s.name.Contains("ma") ? 1e-7 : 1e-10;
       checkarray(ca.mtimes(A, C), b, tol, s.name);
 
-      var sym = new List<MX> { As, ca.densify(As), ca.densify(As).T(), ca.densify(As.T()), As.T() };
-      var num = new List<DM> { A, ca.densify(A), ca.densify(A).T(), ca.densify(A.T()), A.T() };
+      var sym = new List<MX> { As, ca.densify(As), ca.densify(As).T, ca.densify(As.T), As.T };
+      var num = new List<DM> { A, ca.densify(A), ca.densify(A).T, ca.densify(A.T), A.T };
       for (int k = 0; k < sym.Count; k++) {
         var f = ca.Function("f", new[] { As, bs }, new[] { ca.solve(sym[k], bs, s.name, s.options) });
         checkarray(ca.mtimes(num[k], ev(f, A, b)), b, tol, s.name + " case " + k);
@@ -397,7 +397,7 @@ public class LinearsolverTest : CasadiTestCase {
     for (int i = 0; i < 10; i++) As.Add(uniform(n, n));
 
     MX A = MX.sym("A", n, n);
-    var f = ca.Function("f", new[] { A }, new[] { ca.solve(A, (MX)DM.ones(n), "qr", new Dictionary<string, object> { ["cache"] = 2 }) });
+    var f = ca.Function("f", new[] { A }, new[] { ca.solve(A, (MX)DM.ones(n), "qr", new Dict { ["cache"] = 2 }) });
 
     DM S1 = ev(f, As[0]);
     checkarray(S1, ev(f, As[0]));
@@ -422,17 +422,17 @@ public class LinearsolverTest : CasadiTestCase {
       Console.WriteLine(s.name);
       var f = ca.Function("f", new[] { x, y }, new[] { x * x - y });
       Function finv = ca.rootfinder("finv", "newton", f,
-        new Dictionary<string, object> { ["linear_solver"] = s.name, ["linear_solver_options"] = s.options });
+        new Dict { ["linear_solver"] = s.name, ["linear_solver_options"] = s.options });
 
       Function finv_par = finv.map(200, "thread", 4);
       DM lin = ca.linspace(0.0, 10.0, 200);
-      DM res = ev(finv_par, DM.ones(1, 200), lin.T());
-      checkarray(ca.norm_inf(res.T() - ca.sqrt(lin)), 0, 1e-5, s.name);
+      DM res = ev(finv_par, DM.ones(1, 200), lin.T);
+      checkarray(ca.norm_inf(res.T - ca.sqrt(lin)), 0, 1e-5, s.name);
 
       MX z = ca.solve(ca.blockcat(new[] { new[] { x + 1.0, (MX)0 }, new[] { (MX)0, y + 1.0 } }), ca.vertcat(x, y), s.name, s.options);
       f = ca.Function("f", new[] { x, y }, new[] { z });
       Function f_par = f.map(200, "thread", 4);
-      f_par.call(ca.linspace(10.0, 0.0, 200).T(), lin.T());
+      f_par.call([ca.linspace(10.0, 0.0, 200).T, lin.T]);
     }
   }
 
@@ -473,19 +473,19 @@ public class LinearsolverTest : CasadiTestCase {
     var all_vars = new List<SX> { k_f, k_r, x_1, x_2, x_3, x_4, r_1, r_2, r_3, r_4, y_1, y_2, y_3, y_4 };
     var all_eq = new List<SX> { eq11, eq12, eq13, eq14, eq3, eq4, eq5, eq6, eq7, eq8, eq9, eq10, eq1, eq2 };
 
-    SX x = ca.vertcat(all_vars);
+    SX x = ca.vcat(all_vars);
     SX p = ca.vertcat(E_f, E_r, k0_f, k0_r, T);
-    SX g = ca.vertcat(all_eq);
+    SX g = ca.vcat(all_eq);
 
     DM A = ca.evalf(ca.jacobian(g, x));
     DM B = ca.evalf(ca.jacobian(g, p));
     MX.sym("A", A.sparsity());
     MX.sym("B", B.sparsity());
 
-    var rf = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["g"] = g };
-    Function sim = ca.rootfinder("s", "fast_newton", rf, new Dictionary<string, object> { ["ad_weight_sp"] = 0 });
+    var rf = new SXDict { ["x"] = x, ["p"] = p, ["g"] = g };
+    Function sim = ca.rootfinder("s", "fast_newton", rf, new Dict { ["ad_weight_sp"] = 0 });
     Sparsity S1 = sim.jac_sparsity(0, 1);
-    sim = ca.rootfinder("s", "fast_newton", rf, new Dictionary<string, object> { ["ad_weight_sp"] = 1 });
+    sim = ca.rootfinder("s", "fast_newton", rf, new Dict { ["ad_weight_sp"] = 1 });
     Sparsity S2 = sim.jac_sparsity(0, 1);
     assertTrue(S1.is_equal(S2));
 
@@ -499,9 +499,9 @@ public class LinearsolverTest : CasadiTestCase {
       DM Br = randDM(m, np, 0.1);
       Sparsity C = ca.sparsify(ca.solve(Ar, Br), 1e-7).sparsity();
       MX P = MX.sym("p", np);
-      var f0 = ca.Function("f", new[] { P }, new[] { ca.solve((MX)Ar, ca.mtimes(Br, P)) }, new Dictionary<string, object> { ["ad_weight_sp"] = 0 });
+      var f0 = ca.Function("f", new[] { P }, new[] { ca.solve((MX)Ar, ca.mtimes(Br, P)) }, new Dict { ["ad_weight_sp"] = 0 });
       S1 = f0.jac_sparsity(0, 0);
-      var f1 = ca.Function("f", new[] { P }, new[] { ca.solve((MX)Ar, ca.mtimes(Br, P)) }, new Dictionary<string, object> { ["ad_weight_sp"] = 1 });
+      var f1 = ca.Function("f", new[] { P }, new[] { ca.solve((MX)Ar, ca.mtimes(Br, P)) }, new Dict { ["ad_weight_sp"] = 1 });
       S2 = f1.jac_sparsity(0, 0);
       assertTrue(S1.is_equal(S2));
       assertTrue(C.is_subset(S1));

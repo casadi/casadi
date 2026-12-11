@@ -37,8 +37,8 @@ public static class mhe_spring_damper {
     }
     return e;
   }
-  static SX shootingVec(SX[] X, SX[] W) => ca.vertcat(shootingList(X, W));
-  static DM shootingVec(DM[] X, DM[] W) => ca.vertcat(shootingList(X, W));
+  static SX shootingVec(SX[] X, SX[] W) => ca.vcat(shootingList(X, W));
+  static DM shootingVec(DM[] X, DM[] W) => ca.vcat(shootingList(X, W));
 
   static List<T> parametersList<T>(T[] U, T[] Y, T vecS, T x0) {
     var e = new List<T>();
@@ -50,8 +50,8 @@ public static class mhe_spring_damper {
     e.Add(x0);
     return e;
   }
-  static SX parametersVec(SX[] U, SX[] Y, SX vecS, SX x0) => ca.vertcat(parametersList(U, Y, vecS, x0));
-  static DM parametersVec(DM[] U, DM[] Y, DM vecS, DM x0) => ca.vertcat(parametersList(U, Y, vecS, x0));
+  static SX parametersVec(SX[] U, SX[] Y, SX vecS, SX x0) => ca.vcat(parametersList(U, Y, vecS, x0));
+  static DM parametersVec(DM[] U, DM[] Y, DM vecS, DM x0) => ca.vcat(parametersList(U, Y, vecS, x0));
 
   // solution["X",i] and solution["W",i]
   static DM solX(DM v, int i) => v[(3 * i)..(3 * i + 2)];
@@ -136,15 +136,15 @@ public static class mhe_spring_damper {
     // Build the objective
     SX obj = 0;
     // First the arrival cost
-    obj += ca.mtimes([(Xs[0] - x0s).T(), S, Xs[0] - x0s]);
+    obj += ca.mtimes([(Xs[0] - x0s).T, S, Xs[0] - x0s]);
     // Next the cost for the measurement noise
     for (int i = 0; i < N; i++) {
       SX vm = h.eval<SX>(Xs[i]) - Ys[i];
-      obj += ca.mtimes([vm.T(), R, vm]);
+      obj += ca.mtimes([vm.T, R, vm]);
     }
     // And also the cost for the process noise
     for (int i = 0; i < N - 1; i++) {
-      obj += ca.mtimes([Ws[i].T(), Q, Ws[i]]);
+      obj += ca.mtimes([Ws[i].T, Q, Ws[i]]);
     }
 
     // Build the multiple shooting constraints
@@ -154,13 +154,13 @@ public static class mhe_spring_damper {
     }
 
     // Formulate the NLP
-    var nlp = new Dictionary<string, SX> { ["x"] = shooting, ["p"] = parameters, ["f"] = obj, ["g"] = ca.vertcat(g) };
+    var nlp = new SXDict { ["x"] = shooting, ["p"] = parameters, ["f"] = obj, ["g"] = ca.vcat(g) };
 
     // Make a simulation to create the data for the problem
     DM simulated_X = DM.zeros(Nstates, Nsimulation);
     simulated_X[.., 0] = new double[] { 1, 0 }; // Initial state
     DM t = ca.linspace(0, (Nsimulation - 1) * dt, Nsimulation); // Time grid
-    DM simulated_U = ca.cos(t[0..(Nsimulation - 1)]).T(); // control input for the simulation
+    DM simulated_U = ca.cos(t[0..(Nsimulation - 1)]).T; // control input for the simulation
     simulated_U[.., (Nsimulation / 2)..(Nsimulation - 1)] = 0.0;
     DM simulated_W = sigma_w * randn(rng, Ndisturbances, Nsimulation - 1); // Process noise for the simulation
     for (int i = 0; i < Nsimulation - 1; i++) {
@@ -179,7 +179,7 @@ public static class mhe_spring_damper {
     DM P = sigma_x0 * sigma_x0 * DM.eye(Nstates);
     DM x0 = simulated_X[.., 0] + sigma_x0 * randn(rng, Nstates, 1);
     // Create the solver
-    var opts = new Dictionary<string, object> { ["ipopt.print_level"] = 0L, ["print_time"] = false, ["ipopt.max_iter"] = 100L };
+    var opts = new Dict { ["ipopt.print_level"] = 0L, ["print_time"] = false, ["ipopt.max_iter"] = 100L };
     Function nlpsol = ca.nlpsol("nlpsol", "ipopt", nlp, opts);
 
     // Create a holder for the estimated states and disturbances
@@ -194,7 +194,7 @@ public static class mhe_spring_damper {
     DM[] init_X = new DM[N], init_W = new DM[N - 1];
     for (int j = 0; j < N; j++) init_X[j] = simulated_X[.., j];
     for (int j = 0; j < N - 1; j++) init_W[j] = DM.zeros(Ndisturbances, 1);
-    var res = nlpsol.call(new Dictionary<string, DM> {
+    var res = nlpsol.call(new DMDict {
       ["p"] = parametersVec(cur_U, cur_Y, ca.vec(cur_S), cur_x0),
       ["x0"] = shootingVec(init_X, init_W), ["lbg"] = 0, ["ubg"] = 0 });
 
@@ -209,13 +209,13 @@ public static class mhe_spring_damper {
       // Update the arrival cost, using linearisations around the estimate of MHE at the beginning of the horizon (according to the 'Smoothed EKF Update'): first update the state and covariance with the measurement that will be deleted, and next propagate the state and covariance because of the shifting of the horizon
       Console.WriteLine($"step {i}/{Nsimulation - N} ({nlpsol.stats()["return_status"]})");
       DM H0 = H.eval<DM>(solX(solution, 0));
-      DM K = ca.mtimes(new[] { P, H0.T(), ca.inv(ca.mtimes(new[] { H0, P, H0.T() }) + R) });
+      DM K = ca.mtimes(new[] { P, H0.T, ca.inv(ca.mtimes(new[] { H0, P, H0.T }) + R) });
       P = ca.mtimes(DM.eye(Nstates) - ca.mtimes(K, H0), P);
       DM h0 = h.eval<DM>(solX(solution, 0));
       x0 += ca.mtimes(K, cur_Y[0] - h0 - ca.mtimes(H0, x0 - solX(solution, 0)));
       x0 = phi.eval<DM>(x0, cur_U[0], solW(solution, 0));
       DM Fk = PHI.eval<DM>(solX(solution, 0), cur_U[0], solW(solution, 0));
-      P = ca.mtimes(new[] { Fk, P, Fk.T() }) + ca.inv(Q);
+      P = ca.mtimes(new[] { Fk, P, Fk.T }) + ca.inv(Q);
       // Get the measurements and control inputs
       for (int j = 0; j < N - 1; j++) cur_U[j] = simulated_U[.., i + j];
       for (int j = 0; j < N; j++) cur_Y[j] = simulated_Y[.., i + j];
@@ -229,7 +229,7 @@ public static class mhe_spring_damper {
       DM phi0 = phi.eval<DM>(init_X[N - 1], cur_U[N - 2], init_W[N - 2]);
       init_X[N - 1] = phi0;
       // And now initialize the solver and solve the problem
-      res = nlpsol.call(new Dictionary<string, DM> {
+      res = nlpsol.call(new DMDict {
         ["p"] = parametersVec(cur_U, cur_Y, ca.vec(cur_S), cur_x0),
         ["x0"] = shootingVec(init_X, init_W), ["lbg"] = 0, ["ubg"] = 0 });
       solution = res["x"];
@@ -241,7 +241,7 @@ public static class mhe_spring_damper {
     // plot: estimated vs real position, and the position error, over t
 
     DM error = estimated_X[0, ..] - simulated_X[0, ..];
-    Console.WriteLine(ca.mtimes(error, error.T()));
-    if (!((double)ca.mtimes(error, error.T()) < 0.01)) throw new Exception("assertion failed");
+    Console.WriteLine(ca.mtimes(error, error.T));
+    if (!((double)ca.mtimes(error, error.T) < 0.01)) throw new Exception("assertion failed");
   }
 }

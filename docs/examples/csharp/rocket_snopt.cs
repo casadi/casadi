@@ -69,11 +69,11 @@ public static class rocket_snopt {
     SX g = ca.vertcat(s, v, v_traj);
 
     // Create an NLP
-    var nlp = new Dictionary<string, SX> { ["x"] = u, ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = u, ["f"] = f, ["g"] = g };
 
     // Create an NLP solver and buffers
     Function solver = ca.nlpsol("solver", "snopt", nlp);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Bounds on u and initial condition
     arg["lbx"] = -10;

@@ -12,7 +12,7 @@ public class FeasiblesqpmethodTest : CasadiTestCase {
     Check.Assume(hasNlpsol("ipopt"), "nlpsol ipopt not available");
   }
 
-  static Dictionary<string, object> qpOpts() => new Dictionary<string, object> {
+  static Dict qpOpts() => new Dict {
     ["expand"] = true,
     ["hessian_approximation"] = "exact",
     ["qpsol"] = "nlpsol",
@@ -35,9 +35,9 @@ public class FeasiblesqpmethodTest : CasadiTestCase {
     SX x = SX.sym("x"), y = SX.sym("y");
     SX f = x * x + (y - 2) * (y - 2);
     SX g = x * x + y * y;
-    Function solver = ca.nlpsol("solver", "feasiblesqpmethod", new Dictionary<string, SX> { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = g }, opts);
+    Function solver = ca.nlpsol("solver", "feasiblesqpmethod", new SXDict { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = g }, opts);
 
-    var res = solver.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(2, 0), ["lbg"] = 4, ["ubg"] = 4 });
+    var res = solver.call(new DMDict { ["x0"] = ca.vertcat(2, 0), ["lbg"] = 4, ["ubg"] = 4 });
     assertEquals(9L, iterCount(solver));
     checkarray(res["x"], ca.vertcat(0, 2), 1e-7, "");
   }
@@ -46,10 +46,10 @@ public class FeasiblesqpmethodTest : CasadiTestCase {
     var opts = qpOpts();
     SX x = SX.sym("x");
     SX f = ca.log(ca.exp(x) + ca.exp(-x));
-    Function solver = ca.nlpsol("solver", "feasiblesqpmethod", new Dictionary<string, SX> { ["x"] = x, ["f"] = f, ["g"] = x }, opts);
+    Function solver = ca.nlpsol("solver", "feasiblesqpmethod", new SXDict { ["x"] = x, ["f"] = f, ["g"] = x }, opts);
 
     Console.WriteLine("Here goes the non-converging initial point for local SQP");
-    var arg = new Dictionary<string, DM> { ["x0"] = 1.4, ["lbg"] = -2, ["ubg"] = 2 };
+    var arg = new DMDict { ["x0"] = 1.4, ["lbg"] = -2, ["ubg"] = 2 };
     var res = solver.call(arg);
     assertEquals(4L, iterCount(solver));
     checkarray(res["x"], ca.vertcat(0), 1e-3, "");
@@ -67,9 +67,9 @@ public class FeasiblesqpmethodTest : CasadiTestCase {
       opts["tr_rad0"] = tr_rad0;
       SX x = SX.sym("x");
       SX f = (x + 4) * (x + 4) * 2 + 2;
-      Function solver = ca.nlpsol("solver", "feasiblesqpmethod", new Dictionary<string, SX> { ["x"] = x, ["f"] = f, ["g"] = x }, opts);
+      Function solver = ca.nlpsol("solver", "feasiblesqpmethod", new SXDict { ["x"] = x, ["f"] = f, ["g"] = x }, opts);
 
-      var res = solver.call(new Dictionary<string, DM> { ["x0"] = 1, ["lbg"] = -5, ["ubg"] = 5 });
+      var res = solver.call(new DMDict { ["x0"] = 1, ["lbg"] = -5, ["ubg"] = 5 });
       assertEquals(iters, iterCount(solver));
       checkarray(res["x"], ca.vertcat(-4), 1e-6, "");
     }

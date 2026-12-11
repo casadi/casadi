@@ -36,16 +36,16 @@ public static class sysid {
   static string compiler;
 
   //########### Create a Gauss-Newton solver ##########
-  static Function gauss_newton(MX e, IDictionary<string, MX> nlp, MX V) {
+  static Function gauss_newton(MX e, MXDict nlp, MX V) {
     MX J = ca.jacobian(e, V);
-    MX H = ca.triu(ca.mtimes(J.T(), J));
+    MX H = ca.triu(ca.mtimes(J.T, J));
     MX sigma = MX.sym("sigma");
     var hessLag = ca.Function("nlp_hess_l",
-        new Dictionary<string, MX> { ["x"] = V, ["lam_f"] = sigma, ["hess_gamma_x_x"] = sigma * H },
+        new MXDict { ["x"] = V, ["lam_f"] = sigma, ["hess_gamma_x_x"] = sigma * H },
         ["x", "p", "lam_f", "lam_g"], ["hess_gamma_x_x"],
-        new Dictionary<string, object> { ["jit"] = with_jit, ["compiler"] = compiler });
+        new Dict { ["jit"] = with_jit, ["compiler"] = compiler });
     return ca.nlpsol("solver", "ipopt", nlp,
-        new Dictionary<string, object> { ["hess_lag"] = hessLag, ["jit"] = with_jit, ["compiler"] = compiler });
+        new Dict { ["hess_lag"] = hessLag, ["jit"] = with_jit, ["compiler"] = compiler });
   }
 
   public static void Main() {
@@ -115,7 +115,7 @@ public static class sysid {
     DM x0 = new double[] { 0, 0 };
     DM X_measured = all_samples.eval<DM>(x0, u_data, ca.repmat(param_truth, 1, N));
 
-    DM y_data = X_measured[0, ..].T();
+    DM y_data = X_measured[0, ..].T;
 
     // You may add some noise here
     //y_data = y_data + 0.001*random(N);
@@ -141,12 +141,12 @@ public static class sysid {
     // that they are in the order of ~0.1..100
     MX X_symbolic = all_samples.eval<MX>(x0, u_data, ca.repmat(@params * scale, 1, N));
 
-    MX e = y_data - X_symbolic[0, ..].T();
-    var nlp = new Dictionary<string, MX> { ["x"] = @params, ["f"] = 0.5 * ca.dot(e, e) };
+    MX e = y_data - X_symbolic[0, ..].T;
+    var nlp = new MXDict { ["x"] = @params, ["f"] = 0.5 * ca.dot(e, e) };
 
     Function solver = gauss_newton(e, nlp, @params);
 
-    var sol = solver.call(new Dictionary<string, DM> { ["x0"] = param_guess });
+    var sol = solver.call(new DMDict { ["x0"] = param_guess });
 
     Console.WriteLine(sol["x"] * scale);
 
@@ -157,25 +157,25 @@ public static class sysid {
     // All states become decision variables
     X = MX.sym("X", 2, N);
 
-    MX Xn = one_sample.map(N, "openmp").eval<MX>(X, u_data.T(), ca.repmat(@params * scale, 1, N));
+    MX Xn = one_sample.map(N, "openmp").eval<MX>(X, u_data.T, ca.repmat(@params * scale, 1, N));
 
     MX gaps = Xn[.., 0..^1] - X[.., 1..N];
 
-    e = y_data - Xn[0, ..].T();
+    e = y_data - Xn[0, ..].T;
 
     MX V = ca.veccat(@params, X);
 
-    nlp = new Dictionary<string, MX> { ["x"] = V, ["f"] = 0.5 * ca.dot(e, e), ["g"] = ca.vec(gaps) };
+    nlp = new MXDict { ["x"] = V, ["f"] = 0.5 * ca.dot(e, e), ["g"] = ca.vec(gaps) };
 
     // Multipleshooting allows for careful initialization
     DM yd = (y_data[1..N] - y_data[0..(N - 1)]) * fs; // numpy.diff
-    DM X_guess = ca.horzcat(y_data, ca.vertcat(yd, yd[^1])).T();
+    DM X_guess = ca.horzcat(y_data, ca.vertcat(yd, yd[^1])).T;
 
     DM x0_ms = ca.veccat(param_guess, X_guess);
 
     solver = gauss_newton(e, nlp, V);
 
-    sol = solver.call(new Dictionary<string, DM> { ["x0"] = x0_ms, ["lbg"] = 0, ["ubg"] = 0 });
+    sol = solver.call(new DMDict { ["x0"] = x0_ms, ["lbg"] = 0, ["ubg"] = 0 });
 
     Console.WriteLine(sol["x"][0..4] * scale);
 

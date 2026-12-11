@@ -50,13 +50,13 @@ public class EvalTest : CasadiTestCase {
     MXDict s = two().eval<MXDict>(("x", a), ("p", b));
     Check.True(s["y"] is MX && s.Count == 2);
     var f = new Function("fs", new[] { a, b }, new[] { s["y"], s["z"] });
-    checkarray(f.call(2.0, 5.0)[0], 10);
+    checkarray(f.call([2.0, 5.0])[0], 10);
     // named inputs, positional outputs; a missing input is 0 (its default)
     var (y, z) = two().eval<(DM, DM)>(("x", 3.0));
     checkarray(y, 0);
     checkarray(z, 3);
     // call(dict) returns the named type
-    DMDict c = two().call(new Dictionary<string, DM> { ["x"] = 3, ["p"] = 4 });
+    DMDict c = two().call(new DMDict { ["x"] = 3, ["p"] = 4 });
     checkarray(c["y"], 12);
   }
 
@@ -66,7 +66,7 @@ public class EvalTest : CasadiTestCase {
     // numbers and SX: SX evaluation, the numbers promoted
     var (y, z) = f.eval<(SX, SX)>(x, 2.0);
     Check.True(ca.depends_on(y, x));
-    checkarray(new Function("t", new[] { x }, new[] { y, z }).call(5.0)[0], 10);
+    checkarray(new Function("t", new[] { x }, new[] { y, z }).call([5.0])[0], 10);
     // numbers only, but MX asked for: MX evaluation of constants
     MX m = f.eval<(MX, MX)>(3.0, 4.0).Item1;
     checkarray(ca.evalf(m), 12);
@@ -89,7 +89,7 @@ public class EvalTest : CasadiTestCase {
   }
 
   public void test_call_unchanged_Call_removed() {
-    var (y, z) = two().call(3.0, 4.0);
+    var (y, z) = two().call([3.0, 4.0]);
     checkarray(y, 12);
     checkarray(z, 7);
     // Call returned output 0 and dropped the rest: gone, eval<T> says how many outputs it takes

@@ -65,25 +65,25 @@ public static class fmu_collocation {
       bool inverted = true; // Inverted pendulum on a cart rather than crane with hanging load
 
       // States
-      MX xL = dae.add("xL", new Dictionary<string, object> { ["initial"] = "exact", ["start"] = 0.0,
+      MX xL = dae.add("xL", new Dict { ["initial"] = "exact", ["start"] = 0.0,
           ["description"] = "Horizontal position of the load" });
-      MX y = dae.add("y", new Dictionary<string, object> { ["initial"] = "exact", ["start"] = inverted ? length : -length,
+      MX y = dae.add("y", new Dict { ["initial"] = "exact", ["start"] = inverted ? length : -length,
           ["description"] = "Vertical position of the load" });
-      MX xC = dae.add("xC", new Dictionary<string, object> { ["initial"] = "exact", ["start"] = 0.0,
+      MX xC = dae.add("xC", new Dict { ["initial"] = "exact", ["start"] = 0.0,
           ["description"] = "Horizontal position of the crane" });
-      MX dxL = dae.add("dxL", new Dictionary<string, object> { ["initial"] = "exact", ["start"] = 0.0,
+      MX dxL = dae.add("dxL", new Dict { ["initial"] = "exact", ["start"] = 0.0,
           ["description"] = "Horizontal velocity of the load" });
-      MX dy = dae.add("dy", new Dictionary<string, object> { ["initial"] = "exact", ["start"] = 0.0,
+      MX dy = dae.add("dy", new Dict { ["initial"] = "exact", ["start"] = 0.0,
           ["description"] = "Vertical velocity of the load" });
-      MX dxC = dae.add("dxC", new Dictionary<string, object> { ["initial"] = "exact", ["start"] = 0.0,
+      MX dxC = dae.add("dxC", new Dict { ["initial"] = "exact", ["start"] = 0.0,
           ["description"] = "Horizontal velocity of the crane" });
 
       // Input
-      MX u = dae.add("u", "input", new Dictionary<string, object> { ["min"] = -2.0, ["max"] = 2.0, ["start"] = 0.0,
+      MX u = dae.add("u", "input", new Dict { ["min"] = -2.0, ["max"] = 2.0, ["start"] = 0.0,
           ["description"] = "Horizontal force applied to the crane" });
 
       // Algebraic variables
-      MX T = dae.add("T", new Dictionary<string, object> { ["initial"] = "approx", ["start"] = inverted ? g : -g,
+      MX T = dae.add("T", new Dict { ["initial"] = "approx", ["start"] = inverted ? g : -g,
           ["description"] = "Tension in the rope/pole" });
 
       // Ordinary differential equations
@@ -105,8 +105,8 @@ public static class fmu_collocation {
       // In CasADi, the most efficient way to do index reduction it to use forward
       // mode AD, e.g. us using Jacobian-times-vector products (jtimes):
       // Using the chain rule we have: d(res)/dt = d(res)/dx * dx/dt
-      MX res1 = ca.jtimes(res, ca.vertcat(dae.inputs("x")), ca.vertcat(dae.outputs("ode")));
-      MX res2 = ca.jtimes(res1, ca.vertcat(dae.inputs("x")), ca.vertcat(dae.outputs("ode")));
+      MX res1 = ca.jtimes(res, ca.vcat(dae.inputs("x")), ca.vcat(dae.outputs("ode")));
+      MX res2 = ca.jtimes(res1, ca.vcat(dae.inputs("x")), ca.vcat(dae.outputs("ode")));
       Console.WriteLine($"Residual equation after index reduction: {res2}");
 
       // Add algebraic equations
@@ -150,7 +150,7 @@ public static class fmu_collocation {
       dae = ca.DaeBuilder("Crane", "./Crane.fmu");
     } else if (fmu == "casadi_blackbox_fmu") {
       // Use FMU generated from CasADi using the script above: Standard FMU + LS-DAE
-      dae = ca.DaeBuilder("Crane", "./Crane.fmu", new Dictionary<string, object> { ["enable_ls_serialization"] = false });
+      dae = ca.DaeBuilder("Crane", "./Crane.fmu", new Dict { ["enable_ls_serialization"] = false });
     } else if (fmu == "dymola_fmu") {
       // Use FMU compiled from Modelica using Dymola
       dae = ca.DaeBuilder("crane", "../../../test/data/Crane.fmu");
@@ -277,7 +277,7 @@ public static class fmu_collocation {
         MX Xdot_j = C[0, j] * Xk;
         for (int r = 0; r < deg; r++) Xdot_j += C[r + 1, j] * Xc[r];
         // Call the DAE right-hand-side function
-        var (Ode_j, Alg_j, Y_j) = ffcn.call(Xc[j], Zc[j], Uk);
+        var (Ode_j, Alg_j, Y_j) = ffcn.call([Xc[j], Zc[j], Uk]);
         // Append collocation equations
         G.Add(h * Ode_j - Xdot_j);
         // Add algebraic equations
@@ -316,28 +316,28 @@ public static class fmu_collocation {
     }
 
     // Concatenate vectors
-    MX Wv = ca.vertcat(W);
-    MX Gv = ca.vertcat(G);
+    MX Wv = ca.vcat(W);
+    MX Gv = ca.vcat(G);
 
     // Allocate an NLP solver
-    var nlp = new Dictionary<string, MX> { ["x"] = Wv, ["f"] = J, ["g"] = Gv };
-    var opts = new Dictionary<string, object> { ["ipopt.max_iter"] = 100L, ["ipopt.tol"] = 1e-4 };
+    var nlp = new MXDict { ["x"] = Wv, ["f"] = J, ["g"] = Gv };
+    var opts = new Dict { ["ipopt.max_iter"] = 100L, ["ipopt.tol"] = 1e-4 };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
 
     // Create mappings from (X, Z, U) -> (W) and back
-    MX X_allv = ca.horzcat(X_all);
-    MX Z_allv = ca.horzcat(Z_all);
-    MX U_allv = ca.horzcat(U_all);
-    MX Y_allv = ca.horzcat(Y_all);
+    MX X_allv = ca.hcat(X_all);
+    MX Z_allv = ca.hcat(Z_all);
+    MX U_allv = ca.hcat(U_all);
+    MX Y_allv = ca.hcat(Y_all);
     var to_W = ca.Function("to_W", [X_allv, Z_allv, Y_allv, U_allv], [Wv],
         ["X", "Z", "Y", "U"], ["W"]);
     var from_W = ca.Function("from_W", [Wv], [X_allv, Z_allv, Y_allv, U_allv],
         ["W"], ["X", "Z", "Y", "U"]);
 
     // Variable bounds, initial guess: Get data structures of correct size
-    var (X0, Z0, Y0, U0) = from_W.call(0);
-    var (lbX, lbZ, lbY, lbU) = from_W.call(-ca.inf);
-    var (ubX, ubZ, ubY, ubU) = from_W.call(ca.inf);
+    var (X0, Z0, Y0, U0) = from_W.call([0]);
+    var (lbX, lbZ, lbY, lbU) = from_W.call([-ca.inf]);
+    var (ubX, ubZ, ubY, ubU) = from_W.call([ca.inf]);
 
     // Initial guess, bounds for control trajectory
     List<object> Uinit = dae.get(U);
@@ -389,8 +389,8 @@ public static class fmu_collocation {
     DM W0 = to_W.eval<DM>(X0, Z0, Y0, U0);
     DM lbW = to_W.eval<DM>(lbX, lbZ, lbY, lbU);
     DM ubW = to_W.eval<DM>(ubX, ubZ, ubY, ubU);
-    var sol = solver.call(new Dictionary<string, DM> { ["x0"] = W0, ["lbx"] = lbW, ["ubx"] = ubW, ["lbg"] = 0, ["ubg"] = 0 });
-    var (Xopt, Zopt, Yopt, Uopt) = from_W.call(sol["x"]);
+    var sol = solver.call(new DMDict { ["x0"] = W0, ["lbx"] = lbW, ["ubx"] = ubW, ["lbg"] = 0, ["ubg"] = 0 });
+    var (Xopt, Zopt, Yopt, Uopt) = from_W.call([sol["x"]]);
 
     // Variables to plot
     var plot_vars = new List<string>();

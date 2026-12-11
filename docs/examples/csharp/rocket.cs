@@ -69,16 +69,16 @@ public static class rocket {
     }
 
     // Objective function and constraints
-    MX J = ca.mtimes(U.T(), U); // u'*u in Matlab
+    MX J = ca.mtimes(U.T, U); // u'*u in Matlab
     MX G = X[0..2];          // x(1:2) in Matlab
 
     // NLP
-    var nlp = new Dictionary<string, MX> { ["x"] = U, ["f"] = J, ["g"] = G };
+    var nlp = new MXDict { ["x"] = U, ["f"] = J, ["g"] = G };
 
     // Allocate an NLP solver
-    var opts = new Dictionary<string, object> { ["ipopt.tol"] = 1e-10, ["expand"] = true };
+    var opts = new Dict { ["ipopt.tol"] = 1e-10, ["expand"] = true };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Bounds on u and initial condition
     arg["lbx"] = -0.5;

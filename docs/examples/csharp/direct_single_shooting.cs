@@ -46,7 +46,7 @@ public static class direct_single_shooting {
     Function F;
     if (false) {
       // CVODES from the SUNDIALS suite
-      var dae = new Dictionary<string, MX> { ["x"] = x, ["p"] = u, ["ode"] = xdot, ["quad"] = L };
+      var dae = new MXDict { ["x"] = x, ["p"] = u, ["ode"] = xdot, ["quad"] = L };
       F = ca.integrator("F", "cvodes", dae, 0, T / N);
     } else {
       // Fixed step Runge-Kutta 4 integrator
@@ -58,10 +58,10 @@ public static class direct_single_shooting {
       MX X = X0;
       MX Q = 0;
       for (int j = 0; j < M; j++) {
-        var (k1, k1_q) = f.call(X, U);
-        var (k2, k2_q) = f.call(X + DT / 2 * k1, U);
-        var (k3, k3_q) = f.call(X + DT / 2 * k2, U);
-        var (k4, k4_q) = f.call(X + DT * k3, U);
+        var (k1, k1_q) = f.call([X, U]);
+        var (k2, k2_q) = f.call([X + DT / 2 * k1, U]);
+        var (k3, k3_q) = f.call([X + DT / 2 * k2, U]);
+        var (k4, k4_q) = f.call([X + DT * k3, U]);
         X += DT / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
         Q += DT / 6 * (k1_q + 2 * k2_q + 2 * k3_q + k4_q);
       }
@@ -69,7 +69,7 @@ public static class direct_single_shooting {
     }
 
     // Evaluate at a test point
-    var Fk = F.call(new Dictionary<string, DM> { ["x0"] = new double[] { 0.2, 0.3 }, ["p"] = 0.4 });
+    var Fk = F.call(new DMDict { ["x0"] = new double[] { 0.2, 0.3 }, ["p"] = 0.4 });
     Console.WriteLine(Fk["xf"]);
     Console.WriteLine(Fk["qf"]);
 
@@ -94,7 +94,7 @@ public static class direct_single_shooting {
       w0.Add(0.0);
 
       // Integrate till the end of the interval
-      var Fkk = F.call(new Dictionary<string, MX> { ["x0"] = Xk, ["p"] = Uk });
+      var Fkk = F.call(new MXDict { ["x0"] = Xk, ["p"] = Uk });
       Xk = Fkk["xf"];
       J += Fkk["qf"];
 
@@ -105,11 +105,11 @@ public static class direct_single_shooting {
     }
 
     // Create an NLP solver
-    var prob = new Dictionary<string, MX> { ["f"] = J, ["x"] = ca.vertcat(w), ["g"] = ca.vertcat(g) };
+    var prob = new MXDict { ["f"] = J, ["x"] = ca.vcat(w), ["g"] = ca.vcat(g) };
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["x0"] = w0.ToArray(), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(),
       ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
     DM w_opt = sol["x"];
@@ -118,11 +118,11 @@ public static class direct_single_shooting {
     DM u_opt = w_opt;
     var x_opt = new List<DM> { new double[] { 0, 1 } };
     for (int k = 0; k < N; k++) {
-      Fk = F.call(new Dictionary<string, DM> { ["x0"] = x_opt[^1], ["p"] = u_opt[k] });
+      Fk = F.call(new DMDict { ["x0"] = x_opt[^1], ["p"] = u_opt[k] });
       x_opt.Add(Fk["xf"]);
     }
-    DM x1_opt = ca.vertcat(x_opt.Select(r => r[0]));
-    DM x2_opt = ca.vertcat(x_opt.Select(r => r[1]));
+    DM x1_opt = ca.vcat(x_opt.Select(r => r[0]));
+    DM x2_opt = ca.vcat(x_opt.Select(r => r[1]));
 
     double[] tgrid = Enumerable.Range(0, N + 1).Select(k => T / N * k).ToArray();
     // plot: x1_opt (dashed), x2_opt over tgrid, and step plot of vertcat(nan, u_opt)

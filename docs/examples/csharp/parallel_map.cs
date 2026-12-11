@@ -45,7 +45,7 @@ public static class parallel_map {
     MX X = MX.sym("x", N);
     var Ys = new List<MX>();
     for (int k = 0; k < N; k++) Ys.Add(f0.eval<MX>(X[k]));
-    MX Y = ca.vertcat(Ys);
+    MX Y = ca.vcat(Ys);
     var fNaiveParallel = ca.Function("fParallel", [X], [Y]);
 
     Console.WriteLine("evaluating naive parallel function...");

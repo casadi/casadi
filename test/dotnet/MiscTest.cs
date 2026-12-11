@@ -16,7 +16,7 @@ public class MiscTest : CasadiTestCase {
     for (int i = 0; i < a.Count; i++) checkarray(a[i], b[i], 1e-9, "output " + i);
   }
 
-  static Dictionary<string, DM> call0(Function f) => f.call(new Dictionary<string, DM>());
+  static DMDict call0(Function f) => f.call(new DMDict());
 
   static void assertOutput(IEnumerable<string> included, IEnumerable<string> excluded, Action r) {
     string o = captureStdout(r);
@@ -82,7 +82,7 @@ public class MiscTest : CasadiTestCase {
   public void test_getscheme() {
     SX x = SX.sym("x"), p = SX.sym("p");
     var F = ca.Function("F", new[] { x, p }, new[] { x + p, ca.pow(x, 2.0) }, new[] { "x", "p" }, new[] { "f", "g" });
-    var fc = F.call(new Dictionary<string, DM> { ["x"] = 3, ["p"] = 4 });
+    var fc = F.call(new DMDict { ["x"] = 3, ["p"] = 4 });
     checkarray(fc["f"], ca.vertcat(7));
     checkarray(fc["g"], ca.vertcat(9));
   }
@@ -94,8 +94,8 @@ public class MiscTest : CasadiTestCase {
     MX v = ca.sin(z);
     var f = ca.Function("f", new[] { x }, new[] { v });
     Console.WriteLine(f);
-    f.call(-6.0);
-    assertInException("x must be larger than 3", () => f.call(1.0));
+    f.call([-6.0]);
+    assertInException("x must be larger than 3", () => f.call([1.0]));
   }
 
   // test_doc: python-only
@@ -105,9 +105,9 @@ public class MiscTest : CasadiTestCase {
     string result = captureStdout(() => ca.vertcat(1, 2).print_dense());
     assertTrue(result.Contains("2"));
     SX x = SX.sym("x");
-    var f = new Dictionary<string, SX> { ["x"] = x, ["f"] = ca.pow(x, 2.0) };
+    var f = new SXDict { ["x"] = x, ["f"] = ca.pow(x, 2.0) };
     Function solver = ca.nlpsol("solver", "ipopt", f);
-    result = captureStdout(() => solver.call(new Dictionary<string, DM> { ["x0"] = 0 }));
+    result = captureStdout(() => solver.call(new DMDict { ["x0"] = 0 }));
     assertTrue(result.Contains("Number of nonzeros in equality constraint"), result);
     assertTrue(result.Contains("iter    objective    inf_pr"), result);
     string err = captureStderr(() => {
@@ -200,28 +200,28 @@ public class MiscTest : CasadiTestCase {
     foreach (bool print_time in new[] { true, false }) {
       var included = print_time ? new[] { "t_wall" } : new string[0];
       var excluded = print_time ? new string[0] : new[] { "t_wall" };
-      var opts = new Dictionary<string, object> { ["print_time"] = print_time };
+      var opts = new Dict { ["print_time"] = print_time };
       var ff = ca.Function("f", new[] { x }, new[] { f }, opts);
-      assertOutput(included, excluded, () => ff.call(3.0));
+      assertOutput(included, excluded, () => ff.call([3.0]));
 
       if (hasNlpsol("ipopt")) {
-        Function solver = ca.nlpsol("nlpsol", "ipopt", new Dictionary<string, MX> { ["x"] = x, ["f"] = f }, opts);
+        Function solver = ca.nlpsol("nlpsol", "ipopt", new MXDict { ["x"] = x, ["f"] = f }, opts);
         assertOutput(included, excluded, () => call0(solver));
       }
 
       if (hasConic("ipopt")) {
-        Function solver = ca.qpsol("qpsol", "qpoases", new Dictionary<string, MX> { ["x"] = x, ["f"] = f }, opts);
+        Function solver = ca.qpsol("qpsol", "qpoases", new MXDict { ["x"] = x, ["f"] = f }, opts);
         assertOutput(included, excluded, () => call0(solver));
       }
 
-      Function rf = ca.rootfinder("rootfinder", "newton", new Dictionary<string, MX> { ["x"] = x, ["g"] = x }, opts);
+      Function rf = ca.rootfinder("rootfinder", "newton", new MXDict { ["x"] = x, ["g"] = x }, opts);
       assertOutput(included, excluded, () => call0(rf));
 
-      Function in1 = ca.integrator("integrator", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = f }, opts);
+      Function in1 = ca.integrator("integrator", "rk", new MXDict { ["x"] = x, ["ode"] = f }, opts);
       assertOutput(included, excluded, () => call0(in1));
 
-      var integr_options = new Dictionary<string, object>(opts) { ["simplify"] = true };
-      Function in2 = ca.integrator("integrator", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = f }, integr_options);
+      var integr_options = new Dict(opts) { ["simplify"] = true };
+      Function in2 = ca.integrator("integrator", "rk", new MXDict { ["x"] = x, ["ode"] = f }, integr_options);
       assertOutput(included, excluded, () => call0(in2));
 
       DM A = DM.rand(3, 3);
@@ -251,38 +251,38 @@ public class MiscTest : CasadiTestCase {
     for (int i = 0; i < 10000; i++) f = ca.sin(f) * f;
     f = f + ca.pow(x, 2.0);
 
-    var opts = new Dictionary<string, object> { ["record_time"] = true };
+    var opts = new Dict { ["record_time"] = true };
     var ff = ca.Function("f", new[] { x }, new[] { f }, opts);
-    ff.call(3.0);
+    ff.call([3.0]);
     assertTrue(ff.stats().ContainsKey("t_proc_total"));
     assertTrue((double)ff.stats()["t_wall_total"] >= 0);
 
     if (hasNlpsol("ipopt")) {
-      Function s = ca.nlpsol("nlpsol", "ipopt", new Dictionary<string, MX> { ["x"] = x, ["f"] = f }, opts);
+      Function s = ca.nlpsol("nlpsol", "ipopt", new MXDict { ["x"] = x, ["f"] = f }, opts);
       call0(s);
       assertTrue(s.stats().ContainsKey("t_proc_total"));
       assertTrue((double)s.stats()["t_wall_total"] > 0);
     }
 
     if (hasConic("qpoases")) {
-      Function s = ca.qpsol("qpsol", "qpoases", new Dictionary<string, MX> { ["x"] = x, ["f"] = f }, opts);
+      Function s = ca.qpsol("qpsol", "qpoases", new MXDict { ["x"] = x, ["f"] = f }, opts);
       call0(s);
       assertTrue(s.stats().ContainsKey("t_proc_total"));
       assertTrue((double)s.stats()["t_wall_total"] > 0);
     }
 
-    Function solver = ca.rootfinder("rootfinder", "newton", new Dictionary<string, MX> { ["x"] = x, ["g"] = x }, opts);
+    Function solver = ca.rootfinder("rootfinder", "newton", new MXDict { ["x"] = x, ["g"] = x }, opts);
     call0(solver);
     assertTrue(solver.stats().ContainsKey("t_proc_total"));
     assertTrue((double)solver.stats()["t_wall_total"] >= 0);
 
-    solver = ca.integrator("integrator", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = f }, opts);
+    solver = ca.integrator("integrator", "rk", new MXDict { ["x"] = x, ["ode"] = f }, opts);
     call0(solver);
     assertTrue(solver.stats().ContainsKey("t_proc_total"));
     assertTrue((double)solver.stats()["t_wall_total"] >= 0);
 
-    var integr_options = new Dictionary<string, object> { ["simplify"] = true, ["simplify_options"] = opts };
-    solver = ca.integrator("integrator", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = f }, integr_options);
+    var integr_options = new Dict { ["simplify"] = true, ["simplify_options"] = opts };
+    solver = ca.integrator("integrator", "rk", new MXDict { ["x"] = x, ["ode"] = f }, integr_options);
     call0(solver);
     assertTrue(solver.stats().ContainsKey("t_proc_total"));
     assertTrue((double)solver.stats()["t_wall_total"] >= 0);

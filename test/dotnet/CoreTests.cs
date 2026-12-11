@@ -35,7 +35,7 @@ public class CoreMatrixTest {
     Check.Near(new double[] { 0.5, 1, 1.5 }, x / 2);
     Check.Near(new double[] { -1, -2, -3 }, -x);
     Check.Near(new double[] { 1, 0, 0 }, x < 2);
-    Check.Near(14.0, (double)ca.mtimes(x.T(), x));
+    Check.Near(14.0, (double)ca.mtimes(x.T, x));
     Check.Near(Math.Sin(2.0), (double)ca.sin(ca.DM(2.0)));
     Check.Near(Math.Sin(2.0), ca.sin(2.0));
   }
@@ -59,7 +59,7 @@ public class CoreMatrixTest {
     Check.Equal((4L, 1L), ca.vertcat(a, a).size());
     Check.Equal((2L, 2L), ca.horzcat(a, a).size());
     Check.Equal((0L, 1L), ca.vertcat().size());
-    Check.Equal((4L, 1L), ca.vertcat(new List<DM> { a, a }).size());
+    Check.Equal((4L, 1L), ca.vcat(new List<DM> { a, a }).size());
   }
 
   public void ToStringAndNonzeros() {
@@ -85,12 +85,12 @@ public class CoreSymbolicTest {
     Check.Equal(2L, f.n_in());
     var r = f.call(new DM[] { 0.5, new double[] { 1, 2 } });
     Check.Near(new[] { Math.Sin(0.5) + 1, 2 * Math.Sin(0.5) + 1 }, r[0]);
-    Check.Near(new[] { Math.Sin(0.5) + 1, 2 * Math.Sin(0.5) + 1 }, f.call(0.5, new double[] { 1, 2 })[0]);
+    Check.Near(new[] { Math.Sin(0.5) + 1, 2 * Math.Sin(0.5) + 1 }, f.call([0.5, new double[] { 1, 2 }])[0]);
   }
 
   public void MXFunctionAndJacobian() {
     MX x = MX.sym("x", 2);
-    MX e = ca.mtimes(x.T(), x);
+    MX e = ca.mtimes(x.T, x);
     var f = ca.Function("f", new[] { x }, new[] { e, ca.jacobian(e, x) });
     var r = f.call(new DM[] { new double[] { 1, 2 } });
     Check.Near(5.0, (double)r[0]);
@@ -110,13 +110,13 @@ public class CoreSymbolicTest {
   public void DictCall() {
     SX x = SX.sym("x");
     var f = ca.Function("f", new[] { x }, new[] { 2 * x }, new[] { "x" }, new[] { "y" });
-    var r = f.call(new Dictionary<string, DM> { ["x"] = 3.0 });
+    var r = f.call(new DMDict { ["x"] = 3.0 });
     Check.Near(6.0, (double)r["y"]);
   }
 
   public void Options() {
     SX x = SX.sym("x");
-    var opts = new Dictionary<string, object> { ["verbose"] = false, ["max_io"] = 3L };
+    var opts = new Dict { ["verbose"] = false, ["max_io"] = 3L };
     var f = ca.Function("f", new[] { x }, new[] { x }, opts);
     Check.Equal("f", f.name());
   }
@@ -144,9 +144,9 @@ public class CoreOptiTest {
     MX y = opti.variable();
     opti.minimize(ca.pow(1 - x, 2) + 100 * ca.pow(y - x * x, 2));
     opti.subject_to(x + y <= 10);
-    opti.solver("sqpmethod", new Dictionary<string, object> {
+    opti.solver("sqpmethod", new Dict {
       ["qpsol"] = "qrqp", ["print_header"] = false, ["print_iteration"] = false, ["print_time"] = false,
-      ["qpsol_options"] = new Dictionary<string, object> { ["print_iter"] = false, ["print_header"] = false } });
+      ["qpsol_options"] = new Dict { ["print_iter"] = false, ["print_header"] = false } });
     OptiSol sol = opti.solve();
     Check.Near(1.0, (double)sol.value(x), 1e-5);
     Check.Near(1.0, (double)sol.value(y), 1e-5);
@@ -160,7 +160,7 @@ public class CoreCallbackTest {
   class Square : Callback {
     public int Calls;
     public Square() : base() {
-      construct("square", new Dictionary<string, object>());
+      construct("square", new Dict());
     }
     public override long get_n_in() => 1;
     public override long get_n_out() => 1;
@@ -179,12 +179,12 @@ public class CoreCallbackTest {
     // Inside a symbolic expression, called through C++
     MX x = MX.sym("x");
     var g = ca.Function("g", new[] { x }, new[] { cb.call(new[] { x })[0] * 2 });
-    Check.Near(32.0, (double)g.call(4.0)[0]);
+    Check.Near(32.0, (double)g.call([4.0])[0]);
     Check.Equal(2, cb.Calls);
   }
 
   class Thrower : Callback {
-    public Thrower() { construct("thrower", new Dictionary<string, object>()); }
+    public Thrower() { construct("thrower", new Dict()); }
     public override List<DM> eval_dm(IReadOnlyList<DM> arg) => throw new InvalidOperationException("boom");
   }
 

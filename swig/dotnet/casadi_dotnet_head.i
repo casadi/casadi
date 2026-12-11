@@ -6,5 +6,9 @@
 %typemap(csouttype) std::map<std::string, casadi::Matrix<double> > "DMDict"
 %typemap(csouttype) std::map<std::string, casadi::Matrix<casadi::SXElem> > "SXDict"
 %typemap(csouttype) std::map<std::string, casadi::MX> "MXDict"
+%typemap(csouttype) std::map<std::string, casadi::GenericType> "Dict"
+%typemap(csouttype) casadi::Dict "Dict"
+%typemap(csouttype) std::map<std::string, std::vector<std::string> > "AuxOut"
+%typemap(csouttype) casadi::Function::AuxOut "AuxOut"
 // Host values (DM.full(), DM.sparse()) as their natural C# value
 %typemap(cstype) SwigRV "object"

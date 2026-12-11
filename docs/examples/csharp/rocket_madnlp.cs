@@ -68,11 +68,11 @@ public static class rocket_madnlp {
 
     // Create an NLP
     Console.WriteLine("making NLP");
-    var nlp = new Dictionary<string, SX> { ["x"] = u, ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = u, ["f"] = f, ["g"] = g };
     Console.WriteLine("made NLP");
 
     // MadNLP Options
-    var solver_opts = new Dictionary<string, object>();
+    var solver_opts = new Dict();
     //solver_opts["madnlp.linear_solver"] = "Ma27Solver";
     solver_opts["madnlp.linear_solver"] = "MumpsSolver";
     //solver_opts["madnlp.tol"] = 1e-4;
@@ -84,7 +84,7 @@ public static class rocket_madnlp {
     Console.WriteLine("making solver");
     Function solver = ca.nlpsol("solver", "madnlp", nlp, solver_opts);
     Console.WriteLine("made solver");
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Bounds on u and initial condition
     arg["lbx"] = -10;

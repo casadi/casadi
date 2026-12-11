@@ -88,7 +88,7 @@ public static class biegler_10_1 {
       SX Z = SX.sym("Z", N, K + 1);
 
       // Construct the NLP
-      SX x = ca.vec(Z.T());
+      SX x = ca.vec(Z.T);
       var g = new List<SX>();
       for (int i = 0; i < N; i++) {
         for (int k = 1; k < K + 1; k++) {
@@ -114,23 +114,23 @@ public static class biegler_10_1 {
         }
       }
 
-      SX gg = ca.vertcat(g);
+      SX gg = ca.vcat(g);
 
       Console.WriteLine($"g =  {gg}");
 
       // NLP
-      var nlp = new Dictionary<string, SX> { ["x"] = x, ["f"] = ca.pow(x[0], 2), ["g"] = gg };
+      var nlp = new SXDict { ["x"] = x, ["f"] = ca.pow(x[0], 2), ["g"] = gg };
 
       //# ----
       //# SOLVE THE NLP
       //# ----
 
       // NLP solver options
-      var opts = new Dictionary<string, object> { ["ipopt.tol"] = 1e-10 };
+      var opts = new Dict { ["ipopt.tol"] = 1e-10 };
 
       // Allocate an NLP solver and buffer
       Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-      var arg = new Dictionary<string, DM>();
+      var arg = new DMDict();
 
       // Initial condition
       arg["x0"] = new double[x.nnz()];

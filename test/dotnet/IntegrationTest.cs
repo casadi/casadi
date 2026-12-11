@@ -14,9 +14,9 @@ public class IntegrationTest : CasadiTestCase {
   sealed class Intg {
     public readonly string name;
     public readonly List<string> features;
-    public readonly Dictionary<string, object> options;
+    public readonly Dict options;
 
-    public Intg(string name, string[] features, Dictionary<string, object> options) {
+    public Intg(string name, string[] features, Dict options) {
       this.name = name;
       this.features = features.ToList();
       this.options = options;
@@ -25,11 +25,11 @@ public class IntegrationTest : CasadiTestCase {
 
   sealed class EvIntg {
     public readonly string name;
-    public readonly Dictionary<string, object> options;
+    public readonly Dict options;
     public readonly bool events, eventsDae, eventsAdjoint, codegen;
     public readonly int digits;
 
-    public EvIntg(string name, Dictionary<string, object> options, bool events, bool eventsDae, bool eventsAdjoint,
+    public EvIntg(string name, Dict options, bool events, bool eventsDae, bool eventsAdjoint,
                   bool codegen, int digits) {
       this.name = name;
       this.options = options;
@@ -70,7 +70,7 @@ public class IntegrationTest : CasadiTestCase {
     }
     r.Add(new EvIntg("rk", opts("number_of_finite_elements", 100, "max_event_iter", 20), true, false, false, false, 7));
     r.Add(new EvIntg("collocation", opts("number_of_finite_elements", 20, "max_event_iter", 20), true, false, false, false, 7));
-    var rt = new (string, Dictionary<string, object>)[] {
+    var rt = new (string, Dict)[] {
       ("erk", opts()), ("erk", opts("method", "rk4", "step_size", 0.002)),
       ("rosenbrock", opts()), ("rosenbrock", opts("step_size", 0.002)) };
     foreach (var (plugin, o0) in rt) {
@@ -80,19 +80,19 @@ public class IntegrationTest : CasadiTestCase {
     return r;
   }
 
-  static Dictionary<string, object> opts(params object[] kv) {
-    var m = new Dictionary<string, object>();
+  static Dict opts(params object[] kv) {
+    var m = new Dict();
     for (int i = 0; i < kv.Length; i += 2) m[(string)kv[i]] = kv[i + 1];
     return m;
   }
 
-  static Dictionary<string, object> with(IDictionary<string, object> b, params object[] kv) {
-    var m = new Dictionary<string, object>(b);
+  static Dict with(Dict b, params object[] kv) {
+    var m = new Dict(b);
     foreach (var e in opts(kv)) m[e.Key] = e.Value;
     return m;
   }
 
-  static string str<V>(IDictionary<string, V> d) =>
+  static string str<V>(Dict<V> d) =>
     "{" + string.Join(", ", d.Select(e => e.Key + "=" + e.Value)) + "}";
 
   static double[] linspace(double a, double b, int n) {
@@ -143,7 +143,7 @@ public class IntegrationTest : CasadiTestCase {
   }
 
   /// <summary>Inputs by name, 0 for the others (as checkfunction with a dict in helpers.py)</summary>
-  static List<DM> inputsOf(Function f, IDictionary<string, DM> d) {
+  static List<DM> inputsOf(Function f, DMDict d) {
     var r = Enumerable.Range(0, (int)f.n_in()).Select(_ => ca.DM(0.0)).ToList();
     List<string> ns = f.name_in();
     foreach (var e in d) r[ns.IndexOf(e.Key)] = e.Value;
@@ -231,8 +231,8 @@ public class IntegrationTest : CasadiTestCase {
   }
 
   void checkEvals(Function trial, Function solution, List<DM> inputs, int evals, int digits, string fail) {
-    var storage = new Dictionary<string, List<List<DM>>>();
-    var storage2 = new Dictionary<string, List<List<DM>>>();
+    var storage = new Dict<List<List<DM>>>();
+    var storage2 = new Dict<List<List<DM>>>();
     Function vfRef = null;
     foreach (Function f in new[] { solution, trial }) {
       for (int m1 = 0; m1 < 3; m1++)
@@ -342,7 +342,7 @@ public class IntegrationTest : CasadiTestCase {
       DM a = G.call(new[] { v0 + e * h })[0], b = G.call(new[] { v0 - e * h })[0];
       cols.Add((a - b) / (2 * h));
     }
-    return ca.horzcat(cols);
+    return ca.hcat(cols);
   }
 
   // ---------------------------------------------------------------- tests
@@ -350,32 +350,32 @@ public class IntegrationTest : CasadiTestCase {
   Function integrator;
   Function qe;
   MX qend, q0, par;
-  Dictionary<string, SX> dae;
+  SXDict dae;
   const double tendN = 2.3, q0N = 7.1, pN = 2;
 
   public IntegrationTest() {
     SX t = SX.sym("t"), x = SX.sym("x"), p = SX.sym("p");
-    dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["ode"] = x / p * ca.pow(t, 2) };
+    dae = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["ode"] = x / p * ca.pow(t, 2) };
     integrator = ca.integrator("integrator", "cvodes", dae, 0, 2.3,
         opts("reltol", 1e-15, "abstol", 1e-15, "fsens_err_con", true));
     q0 = MX.sym("q0");
     par = MX.sym("p");
-    qend = integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par })["xf"];
+    qend = integrator.call(new MXDict { ["x0"] = q0, ["p"] = par })["xf"];
     qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
   }
 
   public void test_full() {
     Check.Assume(RunSlow, "slow");
     SX t = SX.sym("t"), q = SX.sym("q"), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
+    var dae = new SXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
     Function integrator = ca.integrator("integrator", "cvodes", dae, 0, 2.3,
         opts("reltol", 1e-15, "abstol", 1e-15, "fsens_err_con", true));
     assertInException("No stats available", () => integrator.stats());
     double tf = 2.3;
     var solution = ca.Function("solution",
-        new Dictionary<string, SX> { ["x0"] = q, ["p"] = p, ["xf"] = q * ca.exp(Math.Pow(tf, 3) / (p * 3)) },
+        new SXDict { ["x0"] = q, ["p"] = p, ["xf"] = q * ca.exp(Math.Pow(tf, 3) / (p * 3)) },
         ca.integrator_in(), ca.integrator_out());
-    checkfun(integrator, solution, inputsOf(integrator, new Dictionary<string, DM> { ["x0"] = 0.3, ["p"] = 0.7 }),
+    checkfun(integrator, solution, inputsOf(integrator, new DMDict { ["x0"] = 0.3, ["p"] = 0.7 }),
              digits: 6);
   }
 
@@ -385,7 +385,7 @@ public class IntegrationTest : CasadiTestCase {
     foreach (Function integrator in new[] { ca.simpleRK(f), ca.simpleIRK(f), ca.simpleIntegrator(f) }) {
       var solution = ca.Function("solution", new[] { x, p, tf }, new[] { x * ca.exp(tf) },
           new[] { "x0", "p", "h" }, new[] { "xf" });
-      checkfun(integrator, solution, inputsOf(integrator, new Dictionary<string, DM> { ["x0"] = 1, ["h"] = 1 }),
+      checkfun(integrator, solution, inputsOf(integrator, new DMDict { ["x0"] = 1, ["h"] = 1 }),
                digits: 3);
     }
   }
@@ -397,11 +397,11 @@ public class IntegrationTest : CasadiTestCase {
     foreach (Function integrator in new[] { ca.simpleRK(f, 500), ca.simpleIRK(f, 50), ca.simpleIntegrator(f) }) {
       SX e = (ca.pow(t0 + t, 3) - ca.pow(t0, 3)) / (p * 3);
       var solution = ca.Function("solver",
-          new Dictionary<string, SX> { ["x0"] = ca.vertcat(q0, t0), ["p"] = p, ["h"] = t,
+          new SXDict { ["x0"] = ca.vertcat(q0, t0), ["p"] = p, ["h"] = t,
                                        ["xf"] = ca.vertcat(q0 * ca.exp(e), t0 + t) },
           integrator.name_in(), integrator.name_out());
       checkfun(integrator, solution,
-               inputsOf(integrator, new Dictionary<string, DM> { ["x0"] = ca.vertcat(0.3, 0), ["p"] = 0.7, ["h"] = 1 }),
+               inputsOf(integrator, new DMDict { ["x0"] = ca.vertcat(0.3, 0), ["p"] = 0.7, ["h"] = 1 }),
                digits: 3);
     }
   }
@@ -409,12 +409,12 @@ public class IntegrationTest : CasadiTestCase {
   /// <summary>One row of the checks() generators</summary>
   sealed class Chk {
     public readonly string feature;
-    public readonly Dictionary<string, SX> din, dout, solutionin, solution;
-    public readonly Dictionary<string, DM> point;
+    public readonly SXDict din, dout, solutionin, solution;
+    public readonly DMDict point;
     public readonly double t0, tf;
 
-    public Chk(string feature, Dictionary<string, SX> din, Dictionary<string, SX> dout, Dictionary<string, SX> solutionin,
-               Dictionary<string, SX> solution, Dictionary<string, DM> point, double t0, double tf) {
+    public Chk(string feature, SXDict din, SXDict dout, SXDict solutionin,
+               SXDict solution, DMDict point, double t0, double tf) {
       this.feature = feature;
       this.din = din;
       this.dout = dout;
@@ -430,8 +430,8 @@ public class IntegrationTest : CasadiTestCase {
   static List<Chk> variations(Chk c, string zname) {
     var r = new List<Chk> { c };
     if (c.feature == "ode") {
-      var din = new Dictionary<string, SX>(c.din);
-      var dout = new Dictionary<string, SX>(c.dout);
+      var din = new SXDict(c.din);
+      var dout = new SXDict(c.dout);
       SX z = SX.sym(zname, c.din["x"].sparsity().size1(), c.din["x"].sparsity().size2());
       din["z"] = z;
       dout["ode"] = z;
@@ -444,13 +444,13 @@ public class IntegrationTest : CasadiTestCase {
   static Function solutionFunction(Chk c, SX tstart, SX tend) {
     foreach (string k in c.solution.Keys.ToList())
       c.solution[k] = ca.substitute(c.solution[k], ca.vertcat(tstart, tend), ca.vertcat(c.t0, c.tf));
-    var sol = new Dictionary<string, SX>(c.solutionin);
+    var sol = new SXDict(c.solutionin);
     foreach (var e in c.solution) sol[e.Key] = e.Value;
     return ca.Function("fs", sol, ca.integrator_in(), ca.integrator_out());
   }
 
-  static Dictionary<string, SX> merged(Dictionary<string, SX> a, Dictionary<string, SX> b) {
-    var r = new Dictionary<string, SX>(a);
+  static SXDict merged(SXDict a, SXDict b) {
+    var r = new SXDict(a);
     foreach (var e in b) r[e.Key] = e.Value;
     return r;
   }
@@ -466,14 +466,14 @@ public class IntegrationTest : CasadiTestCase {
         new Intg("cvodes", new[] { "ode" }, opts("abstol", 1e-5, "reltol", 1e-5, "fsens_err_con", false,
             "quad_err_con", false)) };
       SX x = SX.sym("x"), t = SX.sym("t");
-      var check = new Chk("ode", new Dictionary<string, SX> { ["x"] = x, ["t"] = t },
-          new Dictionary<string, SX> { ["ode"] = x }, new Dictionary<string, SX> { ["x0"] = x },
-          new Dictionary<string, SX> { ["xf"] = x * ca.exp(tend) }, new Dictionary<string, DM> { ["x0"] = 1 }, 0, 0.9995);
+      var check = new Chk("ode", new SXDict { ["x"] = x, ["t"] = t },
+          new SXDict { ["ode"] = x }, new SXDict { ["x0"] = x },
+          new SXDict { ["xf"] = x * ca.exp(tend) }, new DMDict { ["x0"] = 1 }, 0, 0.9995);
       foreach (Chk c in variations(check, "x")) {
         foreach (Intg I in integrators) {
           message(I.name);
           SX xx = SX.sym("x");
-          ca.integrator("dummyIntegrator", I.name, new Dictionary<string, SX> { ["x"] = xx, ["ode"] = xx });
+          ca.integrator("dummyIntegrator", I.name, new SXDict { ["x"] = xx, ["ode"] = xx });
           if (!I.features.Contains(c.feature)) continue;
           var dae = merged(c.din, c.dout);
           Function fs = solutionFunction(c, tstart, tend);
@@ -481,10 +481,10 @@ public class IntegrationTest : CasadiTestCase {
             message("f_options: newton_scheme " + scheme);
             Function integrator = ca.integrator("integrator", I.name, dae, c.t0, c.tf,
                 with(I.options, "newton_scheme", scheme));
-            var inp = c.point.Where(e => !fs.sparsity_in(e.Key).is_empty()).ToDictionary(e => e.Key, e => e.Value);
-            Dictionary<string, DM> io = integrator.call(inp), fo = fs.call(inp);
+            var inp = new DMDict(c.point.Where(e => !fs.sparsity_in(e.Key).is_empty()).ToDictionary(e => e.Key, e => e.Value));
+            DMDict io = integrator.call(inp), fo = fs.call(inp);
             message("res=" + (io["xf"] - fo["xf"]) + " " + fo["xf"]);
-            Dictionary<string, object> stats = integrator.stats();
+            Dict stats = integrator.stats();
             message(str(stats));
             assertTrue(num(stats["nstepsB"]) < 2500);
             assertTrue(num(stats["nsteps"]) < 1500);
@@ -506,10 +506,10 @@ public class IntegrationTest : CasadiTestCase {
     SX arg = ca.atan(yc0 / ca.sqrt(p)) + ca.sqrt(p) * (tend - tstart);
     SX s1 = (y0 * 2 - ca.log(ca.pow(yc0, 2) / p + 1)) / 2 - ca.log(ca.cos(arg));
     SX s2 = ca.sqrt(p) * ca.tan(arg);
-    return new Chk("ode", new Dictionary<string, SX> { ["x"] = q, ["p"] = p },
-        new Dictionary<string, SX> { ["ode"] = ca.vertcat(q[1], p[0] + ca.pow(q[1], 2)) },
-        new Dictionary<string, SX> { ["x0"] = q, ["p"] = p }, new Dictionary<string, SX> { ["xf"] = ca.vertcat(s1, s2) },
-        new Dictionary<string, DM> { ["x0"] = A, ["p"] = p0 }, 0, 0.4);
+    return new Chk("ode", new SXDict { ["x"] = q, ["p"] = p },
+        new SXDict { ["ode"] = ca.vertcat(q[1], p[0] + ca.pow(q[1], 2)) },
+        new SXDict { ["x0"] = q, ["p"] = p }, new SXDict { ["xf"] = ca.vertcat(s1, s2) },
+        new DMDict { ["x0"] = A, ["p"] = p0 }, 0, 0.4);
   }
 
   public void test_lsolvers() {
@@ -521,23 +521,23 @@ public class IntegrationTest : CasadiTestCase {
       new Intg("cvodes", new[] { "ode" }, opts("abstol", 1e-15, "reltol", 1e-15, "fsens_err_con", true,
           "quad_err_con", false)) };
     SX x = SX.sym("x"), p = SX.sym("p"), z = SX.sym("z");
-    Chk daeCheck() => new Chk("dae", new Dictionary<string, SX> { ["x"] = x, ["z"] = z },
-        new Dictionary<string, SX> { ["alg"] = x - z, ["ode"] = z }, new Dictionary<string, SX> { ["x0"] = x, ["p"] = p },
-        new Dictionary<string, SX> { ["xf"] = x * ca.exp(tend - tstart) },
-        new Dictionary<string, DM> { ["x0"] = 7.1, ["p"] = 2 }, 0.2, 2.3);
+    Chk daeCheck() => new Chk("dae", new SXDict { ["x"] = x, ["z"] = z },
+        new SXDict { ["alg"] = x - z, ["ode"] = z }, new SXDict { ["x0"] = x, ["p"] = p },
+        new SXDict { ["xf"] = x * ca.exp(tend - tstart) },
+        new DMDict { ["x0"] = 7.1, ["p"] = 2 }, 0.2, 2.3);
     var checks = new List<Chk> { daeCheck() };
     if (RunSlow) {
       checks.Add(daeCheck());
-      checks.Add(new Chk("ode", new Dictionary<string, SX> { ["x"] = x }, new Dictionary<string, SX> { ["ode"] = x },
-          new Dictionary<string, SX> { ["x0"] = x, ["p"] = p }, new Dictionary<string, SX> { ["xf"] = x * ca.exp(tend - tstart) },
-          new Dictionary<string, DM> { ["x0"] = 7.1, ["p"] = 2 }, 0.2, 2.3));
+      checks.Add(new Chk("ode", new SXDict { ["x"] = x }, new SXDict { ["ode"] = x },
+          new SXDict { ["x0"] = x, ["p"] = p }, new SXDict { ["xf"] = x * ca.exp(tend - tstart) },
+          new DMDict { ["x0"] = 7.1, ["p"] = 2 }, 0.2, 2.3));
       checks.Add(nonlinCheck(tstart, tend));
     }
     foreach (Chk c in checks) {
       foreach (Intg I in integrators) {
         message(I.name);
         SX xx = SX.sym("x");
-        ca.integrator("dummyIntegrator", I.name, new Dictionary<string, SX> { ["x"] = xx, ["ode"] = xx });
+        ca.integrator("dummyIntegrator", I.name, new SXDict { ["x"] = xx, ["ode"] = xx });
         if (!I.features.Contains(c.feature)) continue;
         var dae = merged(c.din, c.dout);
         Function fs = solutionFunction(c, tstart, tend);
@@ -546,7 +546,7 @@ public class IntegrationTest : CasadiTestCase {
           message(msg);
           Function integrator = ca.integrator("integrator", I.name, dae, c.t0, c.tf,
               with(I.options, "newton_scheme", scheme));
-          var inp = c.point.Where(e => !integrator.sparsity_in(e.Key).is_empty()).ToDictionary(e => e.Key, e => e.Value);
+          var inp = new DMDict(c.point.Where(e => !integrator.sparsity_in(e.Key).is_empty()).ToDictionary(e => e.Key, e => e.Value));
           List<DM> inputs = inputsOf(integrator, inp);
           checkfun(integrator, fs, inputs, hessian: false, evals: 0, digits: 4, digitsSens: 4, fail: msg);
           checkPure(integrator, inputs);
@@ -565,12 +565,12 @@ public class IntegrationTest : CasadiTestCase {
       SX t = SX.sym("t"), x = SX.sym("x"), p = SX.sym("p"), z = SX.sym("z");
       var checks = new List<Chk>();
       double tf = tendN;
-      Dictionary<string, SX> d(params object[] kv) {
-        var m = new Dictionary<string, SX>();
+      SXDict d(params object[] kv) {
+        var m = new SXDict();
         for (int i = 0; i < kv.Length; i += 2) m[(string)kv[i]] = kv[i + 1] is SX s ? s : (SX)Convert.ToDouble(kv[i + 1]);
         return m;
       }
-      var rows = new List<(string, Dictionary<string, SX>, Dictionary<string, SX>, Dictionary<string, SX>)> {
+      var rows = new List<(string, SXDict, SXDict, SXDict)> {
         ("ode", d("x", x), d("ode", 0), d("xf", x)),
         ("ode", d("x", x), d("ode", 1), d("xf", x + (tend - tstart))),
         ("ode", d("x", x), d("ode", x), d("xf", x * ca.exp(tend - tstart))),
@@ -592,7 +592,7 @@ public class IntegrationTest : CasadiTestCase {
         });
       foreach (var (feature, din, dout, sol) in rows)
         checks.Add(new Chk(feature, din, dout, d("x0", x, "p", p), sol,
-            new Dictionary<string, DM> { ["x0"] = x0, ["p"] = p_ }, 0.2, tf));
+            new DMDict { ["x0"] = x0, ["p"] = p_ }, 0.2, tf));
       if (RunSlow) checks.Add(nonlinCheck(tstart, tend));
       foreach (Chk tt in checks) {
         foreach (Chk c in variations(tt, "z")) {
@@ -601,7 +601,7 @@ public class IntegrationTest : CasadiTestCase {
           message(msg);
           var dae = merged(c.din, c.dout);
           Function fs = solutionFunction(c, tstart, tend);
-          var o = new Dictionary<string, object>(I.options);
+          var o = new Dict(I.options);
           if (I.name == "cvodes" || I.name == "idas") {
             o["abstol"] = 1e-9;
             o["reltol"] = 1e-9;
@@ -612,7 +612,7 @@ public class IntegrationTest : CasadiTestCase {
             o["augmented_options"] = opts("init_xdot", null, "abstol", 1e-9, "reltol", 1e-9);
           }
           Function integrator = ca.integrator("integrator", I.name, dae, c.t0, c.tf, o);
-          var inp = c.point.Where(e => !integrator.sparsity_in(e.Key).is_empty()).ToDictionary(e => e.Key, e => e.Value);
+          var inp = new DMDict(c.point.Where(e => !integrator.sparsity_in(e.Key).is_empty()).ToDictionary(e => e.Key, e => e.Value));
           List<DM> inputs = inputsOf(integrator, inp);
           checkfun(integrator, fs, inputs, hessian: false, evals: 0, digits: 4, digitsSens: 4, fail: msg);
           if (!str(o).Contains("kinsol")) {
@@ -630,20 +630,20 @@ public class IntegrationTest : CasadiTestCase {
       if (I.name == "cvodes" || I.name == "idas") continue;
       MX x = MX.sym("x"), p = MX.sym("p"), z = MX.sym("z"), u = MX.sym("u");
       var dae = I.features.Contains("dae")
-          ? new Dictionary<string, MX> { ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u, ["ode"] = z + p * u,
+          ? new MXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u, ["ode"] = z + p * u,
                                          ["alg"] = z * ca.cos(z) - x, ["quad"] = ca.pow(x, 2) }
-          : new Dictionary<string, MX> { ["x"] = x, ["p"] = p, ["u"] = u, ["ode"] = ca.cos(x + p * u), ["quad"] = ca.pow(x, 2) };
+          : new MXDict { ["x"] = x, ["p"] = p, ["u"] = u, ["ode"] = ca.cos(x + p * u), ["quad"] = ca.pow(x, 2) };
       Function integratorA = ca.integrator("integrator", I.name, dae, 0, 0.1, I.options);
       Function integratorB = ca.integrator("integrator", I.name, dae, 0.1, 0.2, I.options);
       Function integratorI = ca.integrator("integrator", I.name, dae, 0, new double[] { 0.1, 0.2 }, I.options);
-      var argTest = new Dictionary<string, DM> { ["x0"] = 0, ["p"] = 0.15, ["u"] = ca.vertcat(1, 1.1).T() };
-      Dictionary<string, MX> args = integratorI.convert_in(integratorI.mx_in());
+      var argTest = new DMDict { ["x0"] = 0, ["p"] = 0.15, ["u"] = ca.vertcat(1, 1.1).T };
+      MXDict args = integratorI.convert_in(integratorI.mx_in());
       List<MX> uSplit = ca.horzsplit_n(args["u"], 2);
-      var args1 = new Dictionary<string, MX>(args) { ["u"] = uSplit[0] };
-      var args2 = new Dictionary<string, MX>(args) { ["u"] = uSplit[1] };
-      Dictionary<string, MX> res1 = integratorA.call(args1);
+      var args1 = new MXDict(args) { ["u"] = uSplit[0] };
+      var args2 = new MXDict(args) { ["u"] = uSplit[1] };
+      MXDict res1 = integratorA.call(args1);
       args2["x0"] = res1["xf"];
-      Dictionary<string, MX> res2 = integratorB.call(args2);
+      MXDict res2 = integratorB.call(args2);
       res2["qf"] = ca.horzcat(res1["qf"], res1["qf"] + res2["qf"]);
       res2["xf"] = ca.horzcat(res1["xf"], res2["xf"]);
       res2["zf"] = ca.horzcat(res1["zf"], res2["zf"]);
@@ -652,14 +652,14 @@ public class IntegrationTest : CasadiTestCase {
       If.call(argTest);
       integratorI.call(argTest);
       checkfun(integratorI, If,
-               inputsOf(integratorI, new Dictionary<string, DM> { ["x0"] = 0, ["p"] = 0.15, ["u"] = ca.vertcat(1, 1.1).T() }));
+               inputsOf(integratorI, new DMDict { ["x0"] = 0, ["p"] = 0.15, ["u"] = ca.vertcat(1, 1.1).T }));
     }
   }
 
   public void test_eval2() {
     message("CVodes integration: evaluation with Function indirection");
     var qe = ca.Function("qe", new[] { q0, par }, new[] { qend[0] });
-    var f = ca.Function("f", new[] { q0 }, new[] { qe.call(q0, ca.MX(pN))[0] });
+    var f = ca.Function("f", new[] { q0 }, new[] { qe.call([q0, ca.MX(pN)])[0] });
     DM fOut = f.call(new[] { ca.DM(q0N) })[0];
     almost((double)fOut, q0N * Math.Exp(Math.Pow(tendN, 3) / (3 * pN)), 9, "Evaluation output mismatch");
   }
@@ -667,9 +667,9 @@ public class IntegrationTest : CasadiTestCase {
   public void test_issue92b() {
     message("regression check for issue 92");
     SX t = SX.sym("t"), x = SX.sym("x"), y = SX.sym("y");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = ca.vertcat(x, y), ["ode"] = ca.vertcat(x, x * (1 + 1e-9)) };
+    var dae = new SXDict { ["t"] = t, ["x"] = ca.vertcat(x, y), ["ode"] = ca.vertcat(x, x * (1 + 1e-9)) };
     Function integrator = ca.integrator("integrator", "cvodes", dae, opts("fsens_err_con", true));
-    Dictionary<string, DM> o = integrator.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0) });
+    DMDict o = integrator.call(new DMDict { ["x0"] = ca.vertcat(1, 0) });
     message(o["xf"].ToString());
   }
 
@@ -680,12 +680,12 @@ public class IntegrationTest : CasadiTestCase {
     SX q = ca.vertcat(x, SX.sym("problem"));
     SX dq = ca.vertcat(x, x);
     Function integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["t"] = t, ["x"] = q, ["ode"] = dq }, opts("fsens_err_con", true, "reltol", 1e-12));
-    MX qend = integrator.call(new Dictionary<string, MX> { ["x0"] = var })["xf"];
+        new SXDict { ["t"] = t, ["x"] = q, ["ode"] = dq }, opts("fsens_err_con", true, "reltol", 1e-12));
+    MX qend = integrator.call(new MXDict { ["x0"] = var })["xf"];
     var f = ca.Function("f", new[] { var }, new[] { qend[0] });
     Function J = jacobianOld(f, 0, 0);
     List<DM> Jout = J.call(new[] { ca.vertcat(1, 0) });
-    message("jac=" + (Jout[0].get_nz(false, ca.Slice(0)) - Math.Exp(1)));
+    message("jac=" + (Jout[0].get_nz(ca.Slice(0)) - Math.Exp(1)));
     almost((double)Jout[0][0, 0], Math.Exp(1), 5, "Evaluation output mismatch");
   }
 
@@ -719,17 +719,17 @@ public class IntegrationTest : CasadiTestCase {
     SX dh = p + ca.pow(q[0], 2);
     var o = opts("reltol", 1e-15, "abstol", 1e-15, "fsens_err_con", true, "steps_per_checkpoint", 10000);
     Function integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(dh, q[0], dh) }, 0, te, o);
+        new SXDict { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(dh, q[0], dh) }, 0, te, o);
     MX q0 = MX.sym("q0", 3, 1), par = MX.sym("p", 1, 1);
-    MX qend = integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par })["xf"];
+    MX qend = integrator.call(new MXDict { ["x0"] = q0, ["p"] = par })["xf"];
     var qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
     DM outA = jacobianOld(qe, 0, 0).call(new[] { A, ca.DM(p0) })[0];
     integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(dh, q[0], dh * (1 + 1e-9)) },
+        new SXDict { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(dh, q[0], dh * (1 + 1e-9)) },
         0, te, o);
     q0 = MX.sym("q0", 3, 1);
     par = MX.sym("p", 1, 1);
-    qend = integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par })["xf"];
+    qend = integrator.call(new MXDict { ["x0"] = q0, ["p"] = par })["xf"];
     qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
     DM outB = jacobianOld(qe, 0, 0).call(new[] { A, ca.DM(p0) })[0];
     message((outA - outB).ToString());
@@ -745,7 +745,7 @@ public class IntegrationTest : CasadiTestCase {
     message("CVodes integration: hessian to p: Jacobian of integrator.jacobian");
     Function J = jacobianOld(integrator, integrator.index_in("p"), integrator.index_out("xf"));
     Function H = jacobianOld(J, J.index_in("p"), 0);
-    Dictionary<string, DM> o = H.call(new Dictionary<string, DM> { ["x0"] = q0N, ["p"] = pN });
+    DMDict o = H.call(new DMDict { ["x0"] = q0N, ["p"] = pN });
     almost((double)o["jac_jac_xf_p_p"], hessRef(), 9, "Evaluation output mismatch");
   }
 
@@ -753,7 +753,7 @@ public class IntegrationTest : CasadiTestCase {
     message("CVodes integration: hessian to p: Jacobian of integrator.jacobian indirect");
     Function J = jacobianOld(integrator, integrator.index_in("p"), integrator.index_out("xf"));
     MX q0 = MX.sym("q0"), p = MX.sym("p");
-    Dictionary<string, MX> Ji = J.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = p });
+    MXDict Ji = J.call(new MXDict { ["x0"] = q0, ["p"] = p });
     Ji["q0"] = q0;
     Ji["p"] = p;
     var Jif = ca.Function("Ji", Ji, new[] { "q0", "p" }, J.name_out());
@@ -765,10 +765,10 @@ public class IntegrationTest : CasadiTestCase {
   public void test_hess5() {
     message("CVodes integration: hessian to p in an MX tree");
     MX q0 = MX.sym("q0"), p = MX.sym("p");
-    Dictionary<string, MX> sol = integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = p });
+    MXDict sol = integrator.call(new MXDict { ["x0"] = q0, ["p"] = p });
     sol["q0"] = q0;
     sol["p"] = p;
-    var JT = ca.Function("JT", new[] { q0, p }, new[] { ca.jacobian(sol["xf"], sol["p"]).T() });
+    var JT = ca.Function("JT", new[] { q0, p }, new[] { ca.jacobian(sol["xf"], sol["p"]).T });
     message(string.Join(", ", JT.call(new[] { ca.DM(q0N), ca.DM(pN) })));
     Function H = jacobianOld(JT, 1, 0);
     DM o = H.call(new[] { ca.DM(q0N), ca.DM(pN) })[0];
@@ -778,7 +778,7 @@ public class IntegrationTest : CasadiTestCase {
   public void test_hess6() {
     message("CVodes integration: hessian to p in an MX tree");
     MX q0 = MX.sym("q0"), p = MX.sym("p");
-    Dictionary<string, MX> sol = integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = p });
+    MXDict sol = integrator.call(new MXDict { ["x0"] = q0, ["p"] = p });
     sol["q0"] = q0;
     sol["p"] = p;
     var qe = ca.Function("qe", sol, new[] { "q0", "p" }, ca.integrator_out());
@@ -795,12 +795,12 @@ public class IntegrationTest : CasadiTestCase {
     double te = 0.7;
     SX t = SX.sym("t"), q = SX.sym("q", 3, 1), p = SX.sym("p", 9, 1);
     Function integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = ca.mtimes(ca.reshape(p, 3, 3), q) }, 0, te,
+        new SXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = ca.mtimes(ca.reshape(p, 3, 3), q) }, 0, te,
         opts("fsens_err_con", true, "steps_per_checkpoint", 1000));
     MX q0 = MX.sym("q0", 3, 1), par = MX.sym("p", 9, 1);
-    integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par });
+    integrator.call(new MXDict { ["x0"] = q0, ["p"] = par });
     Function qeJ = jacobianOld(integrator, integrator.index_in("p"), integrator.index_out("xf"));
-    MX qe = qeJ.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par })["jac_xf_p"];
+    MX qe = qeJ.call(new MXDict { ["x0"] = q0, ["p"] = par })["jac_xf_p"];
     var qef = ca.Function("qef", new[] { q0, par }, new[] { qe });
     // B.ravel(): row-major
     double[] Br = new double[9];
@@ -858,10 +858,10 @@ public class IntegrationTest : CasadiTestCase {
     DM Be = expm(Bte);
     SX t = SX.sym("t"), q = SX.sym("q", 3, 1), p = SX.sym("p", 9, 1);
     Function integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = ca.mtimes(ca.reshape(p, 3, 3), q) }, 0, te,
+        new SXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = ca.mtimes(ca.reshape(p, 3, 3), q) }, 0, te,
         opts("fsens_err_con", true, "reltol", 1e-15, "abstol", 1e-15, "steps_per_checkpoint", 10000));
     MX q0 = MX.sym("q0", 3, 1), par = MX.sym("p", 9, 1);
-    var mxin = new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par };
+    var mxin = new MXDict { ["x0"] = q0, ["p"] = par };
     MX qend = integrator.call(mxin)["xf"];
     var qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
     MX qendJ = jacobianOld(integrator, integrator.index_in("x0"), integrator.index_out("xf")).call(mxin)["jac_xf_x0"];
@@ -883,10 +883,10 @@ public class IntegrationTest : CasadiTestCase {
     SX t = SX.sym("t"), q = SX.sym("q", 2, 1), p = SX.sym("p", 3, 1);
     SX ode = ca.vertcat(q[1], (p[0] - p[1] * 2 * ca.cos(p[2] * 2)) * q[0]);
     Function integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ode }, 0, te,
+        new SXDict { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ode }, 0, te,
         opts("fsens_err_con", true, "reltol", 1e-15, "abstol", 1e-15, "steps_per_checkpoint", 10000));
     MX q0 = MX.sym("q0", 2, 1), par = MX.sym("p", 3, 1);
-    var mxin = new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par };
+    var mxin = new MXDict { ["x0"] = q0, ["p"] = par };
     MX qend = integrator.call(mxin)["xf"];
     var qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
     MX qendJ = jacobianOld(integrator, integrator.index_in("x0"), integrator.index_out("xf")).call(mxin)["jac_xf_x0"];
@@ -900,10 +900,10 @@ public class IntegrationTest : CasadiTestCase {
     double p0 = 1.13, y0 = 1, yc0 = 0.1, dy0 = 0.1, te = 0.4;
     SX t = SX.sym("t"), q = SX.sym("y", 2, 1), p = SX.sym("p", 1, 1);
     Function integrator = ca.integrator("integrator", "cvodes",
-        new Dictionary<string, SX> { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(q[1], p[0] + ca.pow(q[1], 2)) }, 0, te,
+        new SXDict { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(q[1], p[0] + ca.pow(q[1], 2)) }, 0, te,
         opts("reltol", 1e-15, "abstol", 1e-15, "steps_per_checkpoint", 10000, "fsens_err_con", true));
     MX q0 = MX.sym("q0", 2, 1), par = MX.sym("p", 1, 1);
-    var mxin = new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par };
+    var mxin = new MXDict { ["x0"] = q0, ["p"] = par };
     MX qend = integrator.call(mxin)["xf"];
     var qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
     MX qendJ = jacobianOld(integrator, integrator.index_in("x0"), integrator.index_out("xf")).call(mxin)["jac_xf_x0"];
@@ -934,14 +934,14 @@ public class IntegrationTest : CasadiTestCase {
     qeJ = ca.Function("qeJ", new[] { q0, par }, new[] { qendJ });
     chk(qeJ.call(new[] { A, ca.DM(p0) })[0], Jr, 10, "jacobian of Nonlin ODE");
     checkThreadSafety(qeJ, new List<DM> { A, ca.DM(p0) });
-    var qeJf = ca.Function("qeJf", new[] { q0, par }, new[] { ca.vec(qeJ.call(q0, par)[0]) });
+    var qeJf = ca.Function("qeJf", new[] { q0, par }, new[] { ca.vec(qeJ.call([q0, par])[0]) });
     Function H = jacobianOld(qeJf, 0, 0);
     message(H.call(new[] { A, ca.DM(p0) })[0].ToString());
   }
 
   public void test_missing_symbols() {
     SX x = SX.sym("x"), z = SX.sym("z"), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["ode"] = z + p, ["alg"] = z * ca.cos(z) - x };
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["ode"] = z + p, ["alg"] = z * ca.cos(z) - x };
     assertInException("[p] are free", () => ca.integrator("F", "idas", dae));
   }
 
@@ -951,15 +951,15 @@ public class IntegrationTest : CasadiTestCase {
     DM x0_ = ca.vertcat(1, 0.1), A_ = ca.DM(new double[,] { { 3, 1 }, { 0.74, 4 } });
     SX A = SX.sym("A", N, N), x = SX.sym("x", N);
     Function I = ca.integrator("I", "cvodes",
-        new Dictionary<string, SX> { ["x"] = x, ["p"] = ca.vec(A), ["ode"] = ca.mtimes(A, x) },
+        new SXDict { ["x"] = x, ["p"] = ca.vec(A), ["ode"] = ca.mtimes(A, x) },
         opts("fsens_err_con", true, "reltol", 1e-12));
-    I.call(new Dictionary<string, DM> { ["x0"] = x0_, ["p"] = ca.vec(A_) });
+    I.call(new DMDict { ["x0"] = x0_, ["p"] = ca.vec(A_) });
     MX q0 = MX.sym("q0", N), p = MX.sym("p", N * N);
-    Dictionary<string, MX> sol = I.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = p });
+    MXDict sol = I.call(new MXDict { ["x0"] = q0, ["p"] = p });
     sol["q0"] = q0;
     sol["p"] = p;
     ca.Function("qe", sol, new[] { "q0", "p" }, ca.integrator_out());
-    var JT = ca.Function("JT", new[] { q0, p }, new[] { ca.jacobian(sol["xf"], sol["p"]).T() });
+    var JT = ca.Function("JT", new[] { q0, p }, new[] { ca.jacobian(sol["xf"], sol["p"]).T });
     Function H = jacobianOld(JT, 1, 0);
     _ = H.call(new[] { x0_, ca.vec(A_) })[0];
   }
@@ -984,17 +984,17 @@ public class IntegrationTest : CasadiTestCase {
     DM lin = ca.vertcat(linspace(0, 10, 40));
     foreach (Intg I in integrators) {
       foreach (int threads in new[] { 4, 2 }) {
-        Function intg = ca.integrator("Integrator", I.name, new Dictionary<string, MX> { ["x"] = x, ["ode"] = -x }, I.options);
+        Function intg = ca.integrator("Integrator", I.name, new MXDict { ["x"] = x, ["ode"] = -x }, I.options);
         Function intgPar = intg.map(40, "thread", threads);
-        DM xf = intgPar.call(new Dictionary<string, DM> { ["x0"] = lin })["xf"];
-        chk(ca.norm_inf(xf.T() - lin * Math.Exp(-1)), 0, 5);
+        DM xf = intgPar.call(new DMDict { ["x0"] = lin })["xf"];
+        chk(ca.norm_inf(xf.T - lin * Math.Exp(-1)), 0, 5);
       }
     }
   }
 
   public void test_simplify_zdim() {
     MX x = MX.sym("x");
-    Function intg = ca.integrator("intg", "rk", new Dictionary<string, MX> { ["x"] = x, ["ode"] = ca.pow(x, 2) },
+    Function intg = ca.integrator("intg", "rk", new MXDict { ["x"] = x, ["ode"] = ca.pow(x, 2) },
         opts("simplify", true));
     assertEquals(0L, intg.nnz_out("zf"));
   }
@@ -1002,9 +1002,9 @@ public class IntegrationTest : CasadiTestCase {
   public void test_step_options_cvodes() {
     Check.Assume(hasIntegrator("cvodes"), "no integrator cvodes");
     SX x = SX.sym("x");
-    Function I = ca.integrator("I", "cvodes", new Dictionary<string, SX> { ["x"] = x, ["ode"] = ca.sin(ca.pow(x * 10, 2)) },
+    Function I = ca.integrator("I", "cvodes", new SXDict { ["x"] = x, ["ode"] = ca.sin(ca.pow(x * 10, 2)) },
         0.0, 0.5, opts("step0", 1e-4, "min_step_size", 1e-4, "max_step_size", 1.1e-4));
-    I.call(new Dictionary<string, DM> { ["x0"] = 0 });
+    I.call(new DMDict { ["x0"] = 0 });
     double n = num(I.stats()["nsteps"]);
     assertTrue((int)(0.5 / 1e-4) >= n && n >= (int)(0.5 / 1.1e-4));
   }
@@ -1012,9 +1012,9 @@ public class IntegrationTest : CasadiTestCase {
   public void test_step_options_idas() {
     Check.Assume(hasIntegrator("idas"), "no integrator idas");
     SX x = SX.sym("x");
-    Function I = ca.integrator("I", "cvodes", new Dictionary<string, SX> { ["x"] = x, ["ode"] = ca.sin(ca.pow(x * 10, 2)) },
+    Function I = ca.integrator("I", "cvodes", new SXDict { ["x"] = x, ["ode"] = ca.sin(ca.pow(x * 10, 2)) },
         0.0, 0.5, opts("step0", 1e-4, "max_step_size", 1.1e-4));
-    I.call(new Dictionary<string, DM> { ["x0"] = 0 });
+    I.call(new DMDict { ["x0"] = 0 });
     double n = num(I.stats()["nsteps"]);
     message("" + n);
     assertTrue(n >= (int)(0.5 / 1.1e-4));
@@ -1027,9 +1027,9 @@ public class IntegrationTest : CasadiTestCase {
     foreach (string backend in new[] { "cvodes", "idas" }) {
       if (!ca.has_integrator(backend)) continue;
       foreach (double[] grid in new[] { new double[] { 1 }, new double[] { 0.5, 1 } }) {
-        Function I = ca.integrator("I", backend, new Dictionary<string, MX> { ["x"] = x, ["ode"] = -rates * x }, 0, grid,
+        Function I = ca.integrator("I", backend, new MXDict { ["x"] = x, ["ode"] = -rates * x }, 0, grid,
             opts("enable_forward", false, "abstol", 1e-11, "reltol", 1e-11));
-        MX xf = I.call(new Dictionary<string, MX> { ["x0"] = x0 })["xf"];
+        MX xf = I.call(new MXDict { ["x0"] = x0 })["xf"];
         var J = ca.Function("J", new[] { x0 }, new[] { ca.jacobian(xf[0..2, -1], x0) });
         DM reference = ca.diag(ca.exp(-rates))[0..2, ..];
         foreach (double[] value in new[] { new double[] { 1, 2, 3 }, new double[] { 3, 2, 1 } })
@@ -1041,11 +1041,11 @@ public class IntegrationTest : CasadiTestCase {
   public void test_constraints_idas() {
     Check.Assume(hasIntegrator("idas"), "no integrator idas");
     SX x = SX.sym("x"), z = SX.sym("z"), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = z + p, ["alg"] = z * ca.cos(z) - x };
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = z + p, ["alg"] = z * ca.cos(z) - x };
     Function I = ca.integrator("I", "idas", dae, opts("constraints", new long[] { 1, 1 }));
-    I.call(new Dictionary<string, DM> { ["x0"] = 0, ["p"] = 0.15 });
+    I.call(new DMDict { ["x0"] = 0, ["p"] = 0.15 });
     Function I2 = ca.integrator("I", "idas", dae, opts("constraints", new long[] { -1, -1 }));
-    assertInException("IDA_CONSTR_FAIL", () => I2.call(new Dictionary<string, DM> { ["x0"] = 0, ["p"] = 0.15 }));
+    assertInException("IDA_CONSTR_FAIL", () => I2.call(new DMDict { ["x0"] = 0, ["p"] = 0.15 }));
   }
 
   public void test_constraints_idas_sensitivities() {
@@ -1053,9 +1053,9 @@ public class IntegrationTest : CasadiTestCase {
     message("IDAS constraints apply to primal states, not sensitivities");
     MX x = MX.sym("x", 2), z = MX.sym("z"), p = MX.sym("p", 2);
     Function I = ca.integrator("I", "idas",
-        new Dictionary<string, MX> { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = -p * x, ["alg"] = z + ca.sum1(x) }, 0, 1,
+        new MXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = -p * x, ["alg"] = z + ca.sum1(x) }, 0, 1,
         opts("constraints", new long[] { 2, 2, -2 }, "enable_reverse", false, "abstol", 1e-11, "reltol", 1e-11));
-    Dictionary<string, MX> result = I.call(new Dictionary<string, MX> { ["x0"] = ca.vertcat(1, 2), ["z0"] = -3, ["p"] = p });
+    MXDict result = I.call(new MXDict { ["x0"] = ca.vertcat(1, 2), ["z0"] = -3, ["p"] = p });
     MX y = ca.vertcat(result["xf"], result["zf"]);
     var J = ca.Function("J", new[] { p }, new[] { ca.jacobian(y, p) });
     double e1 = Math.Exp(-1), e2 = Math.Exp(-2);
@@ -1113,9 +1113,9 @@ public class IntegrationTest : CasadiTestCase {
   static long[] index(int[] perm) => perm.Select(e => (long)e).ToArray();
 
   sealed class IndexProblem {
-    public Dictionary<string, SX> dae;
+    public SXDict dae;
     public object index;  // expected index (long) or expected error message (string)
-    public Dictionary<string, DM> strength, init;
+    public DMDict strength, init;
     public double tol;
   }
 
@@ -1129,12 +1129,12 @@ public class IntegrationTest : CasadiTestCase {
       SX du = SX.sym("du"), dv = SX.sym("dv"), T = SX.sym("T");
       SX alg = ca.vertcat(dx - u, dy - v, du - T * x, dv - T * y + g, ca.pow(x, 2) + ca.pow(y, 2) - L * L);
       r.Add(new IndexProblem {
-        dae = new Dictionary<string, SX> { ["x_impl"] = ca.vertcat(x, y, u, v), ["dx_impl"] = ca.vertcat(dx, dy, du, dv),
+        dae = new SXDict { ["x_impl"] = ca.vertcat(x, y, u, v), ["dx_impl"] = ca.vertcat(dx, dy, du, dv),
                                            ["z"] = T, ["alg"] = alg },
         index = 3L,
-        strength = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(free, force, free, free),
+        strength = new DMDict { ["x_impl"] = ca.vertcat(free, force, free, free),
                                                 ["dx_impl"] = ca.vertcat(force, free, free, free), ["z"] = ca.DM(free) },
-        init = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(-1.0, -0.5, blank, blank),
+        init = new DMDict { ["x_impl"] = ca.vertcat(-1.0, -0.5, blank, blank),
                                             ["dx_impl"] = ca.vertcat(-0.1, blank, blank, blank), ["z"] = ca.DM(blank) },
         tol = 5e-6 });
     }
@@ -1146,12 +1146,12 @@ public class IntegrationTest : CasadiTestCase {
       SX alg = ca.vertcat(dx - vx, dy - vy, dz - vz, dvx - lambd * x, dvy - lambd * y + g, dvz - lambd * z,
           ca.pow(x, 2) + ca.pow(y, 2) + ca.pow(z, 2) - L * L);
       r.Add(new IndexProblem {
-        dae = new Dictionary<string, SX> { ["x_impl"] = ca.vertcat(x, y, z, vx, vy, vz),
+        dae = new SXDict { ["x_impl"] = ca.vertcat(x, y, z, vx, vy, vz),
                                            ["dx_impl"] = ca.vertcat(dx, dy, dz, dvx, dvy, dvz), ["z"] = lambd, ["alg"] = alg },
         index = 3L,
-        strength = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(free, force, force, free, free, free),
+        strength = new DMDict { ["x_impl"] = ca.vertcat(free, force, force, free, free, free),
                                                 ["dx_impl"] = ca.vertcat(force, force, free, free, free, free), ["z"] = ca.DM(free) },
-        init = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(-1.0, -0.5, -0.5, blank, blank, blank),
+        init = new DMDict { ["x_impl"] = ca.vertcat(-1.0, -0.5, -0.5, blank, blank, blank),
                                             ["dx_impl"] = ca.vertcat(-0.1, 0.2, blank, blank, blank, blank), ["z"] = ca.DM(blank) },
         tol = 1e-5 });
     }
@@ -1207,12 +1207,12 @@ public class IntegrationTest : CasadiTestCase {
       alg.Add(yEthanol - xEthanol * KEthanol);
       alg.Add(yWater + yEthanol - 1);
       r.Add(new IndexProblem {
-        dae = new Dictionary<string, SX> { ["x_impl"] = ca.veccat(nEthanol, nWater, T), ["dx_impl"] = ca.veccat(dnEthanol, dnWater, dT),
-                                           ["z"] = ca.vertcat(yWater, yEthanol, FV), ["alg"] = ca.veccat(alg) },
+        dae = new SXDict { ["x_impl"] = ca.veccat(nEthanol, nWater, T), ["dx_impl"] = ca.veccat(dnEthanol, dnWater, dT),
+                                           ["z"] = ca.vertcat(yWater, yEthanol, FV), ["alg"] = ca.vvcat(alg) },
         index = 2L,
-        strength = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(force, force, approx), ["dx_impl"] = ca.vertcat(free, free, free),
+        strength = new DMDict { ["x_impl"] = ca.vertcat(force, force, approx), ["dx_impl"] = ca.vertcat(free, free, free),
                                                 ["z"] = ca.vertcat(free, free, free) },
-        init = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(2.5, 6.4, 91), ["dx_impl"] = ca.vertcat(0.1, blank, blank),
+        init = new DMDict { ["x_impl"] = ca.vertcat(2.5, 6.4, 91), ["dx_impl"] = ca.vertcat(0.1, blank, blank),
                                             ["z"] = ca.vertcat(0.5, 0.5, 0.5) },
         tol = 1e-8 });
     }
@@ -1222,11 +1222,11 @@ public class IntegrationTest : CasadiTestCase {
       double C0 = 1, T0 = 1, K1 = 1, K2 = 1, K3 = 1, K4 = 1, Tc = 1;
       SX alg = ca.vertcat(K1 * (C0 - C) - R - dC, K1 * (T0 - T) + R * K2 - (T - Tc) * K3 - dT, R - K3 * ca.exp(-K4 / T) * C);
       r.Add(new IndexProblem {
-        dae = new Dictionary<string, SX> { ["x_impl"] = ca.veccat(C, T), ["dx_impl"] = ca.veccat(dC, dT), ["z"] = ca.vertcat(R),
+        dae = new SXDict { ["x_impl"] = ca.veccat(C, T), ["dx_impl"] = ca.veccat(dC, dT), ["z"] = ca.vertcat(R),
                                            ["alg"] = alg },
         index = 1L,
-        strength = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(free, force), ["dx_impl"] = ca.vertcat(free, free), ["z"] = ca.DM(free) },
-        init = new Dictionary<string, DM> { ["x_impl"] = ca.vertcat(blank, 2), ["dx_impl"] = ca.vertcat(blank, blank), ["z"] = ca.DM(blank) },
+        strength = new DMDict { ["x_impl"] = ca.vertcat(free, force), ["dx_impl"] = ca.vertcat(free, free), ["z"] = ca.DM(free) },
+        init = new DMDict { ["x_impl"] = ca.vertcat(blank, 2), ["dx_impl"] = ca.vertcat(blank, blank), ["z"] = ca.DM(blank) },
         tol = 1e-8 });
     }
     {
@@ -1240,7 +1240,7 @@ public class IntegrationTest : CasadiTestCase {
       SX eqs = ca.vertcat(xs[4] - dxs[0], xs[5] - dxs[1], xs[6] - dxs[2], xs[0] + xs[1] + u1, xs[0] + xs[1] + xs[2] + u2,
           dxs[2] + xs[0] + xs[3] + u3, dxs[4] * 2 + dxs[5] + dxs[6] + dxs[3] + u4);
       r.Add(new IndexProblem {
-        dae = new Dictionary<string, SX> { ["x_impl"] = ca.veccat(xs), ["dx_impl"] = ca.veccat(dxs), ["z"] = ca.SX(0, 1),
+        dae = new SXDict { ["x_impl"] = ca.veccat(xs), ["dx_impl"] = ca.veccat(dxs), ["z"] = ca.SX(0, 1),
                                            ["alg"] = eqs },
         index = 3L });
     }
@@ -1250,7 +1250,7 @@ public class IntegrationTest : CasadiTestCase {
       SX y1 = t, y2 = ca.sin(t);
       SX alg = ca.vertcat(x + u1 + u2, x + dx + y1, x + y2);
       r.Add(new IndexProblem {
-        dae = new Dictionary<string, SX> { ["x_impl"] = ca.vertcat(x), ["dx_impl"] = ca.vertcat(dx), ["z"] = ca.vertcat(u1, u2),
+        dae = new SXDict { ["x_impl"] = ca.vertcat(x), ["dx_impl"] = ca.vertcat(dx), ["z"] = ca.vertcat(u1, u2),
                                            ["alg"] = alg, ["t"] = t },
         index = "Structural detection failed" });
     }
@@ -1264,21 +1264,21 @@ public class IntegrationTest : CasadiTestCase {
     foreach (IndexProblem pr in reduceIndexProblems()) {
       message("dae " + str(pr.dae));
       for (int seed = 0; seed < 5; seed++) {
-        var dae = new Dictionary<string, SX>(pr.dae);
-        var strength = pr.strength == null ? null : new Dictionary<string, DM>(pr.strength);
-        var init = pr.init == null ? null : new Dictionary<string, DM>(pr.init);
+        var dae = new SXDict(pr.dae);
+        var strength = pr.strength == null ? null : new DMDict(pr.strength);
+        var init = pr.init == null ? null : new DMDict(pr.init);
         if (seed > 0) {
           var rng = new NumpyRandom(seed);
           foreach (string k in new[] { "x_impl", "z", "alg" }) {
             List<SX> s = ca.vertsplit(dae[k]);
             if (s.Count == 0) continue;
             int[] perm = rng.permutation(s.Count);
-            dae[k] = ca.vertcat(permuted(s, perm));
+            dae[k] = ca.vcat(permuted(s, perm));
             if (init != null && init.ContainsKey(k)) init[k] = init[k][index(perm)];
             if (strength != null && strength.ContainsKey(k)) strength[k] = strength[k][index(perm)];
             if (k == "x_impl") {
               s = ca.vertsplit(dae["dx_impl"]);
-              dae["dx_impl"] = ca.vertcat(permuted(s, perm));
+              dae["dx_impl"] = ca.vcat(permuted(s, perm));
               if (init != null) init["dx_impl"] = init["dx_impl"][index(perm)];
               if (strength != null) strength["dx_impl"] = strength["dx_impl"][index(perm)];
             }
@@ -1295,9 +1295,9 @@ public class IntegrationTest : CasadiTestCase {
           var (daeSe, _, phi) = ca.dae_map_semi_expl(dae, daeReduced);
           Function intg = ca.integrator("intg", "idas", daeSe, 0, linspace(0, 5, 1000));
           Function initGen = ca.dae_init_gen(dae, daeReduced, "ipopt", strength, opts("error_on_fail", true));
-          Dictionary<string, DM> xz0 = initGen.call(init);
-          Dictionary<string, DM> sol = intg.call(xz0);
-          DM error = phi.call(new Dictionary<string, DM> { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
+          DMDict xz0 = initGen.call(init);
+          DMDict sol = intg.call(xz0);
+          DM error = phi.call(new DMDict { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
           double[,] e = error.ToArray();
           for (int i = 0; i < e.GetLength(0); i++) {
             double s = 0;
@@ -1313,22 +1313,22 @@ public class IntegrationTest : CasadiTestCase {
 
   public void test_IDACalcIC_u() {
     MX x = MX.sym("x"), u = MX.sym("u"), z = MX.sym("z");
-    var ivp = new Dictionary<string, MX> { ["x"] = x, ["z"] = z, ["u"] = u, ["ode"] = z, ["alg"] = ca.sqrt(u) - z };
+    var ivp = new MXDict { ["x"] = x, ["z"] = z, ["u"] = u, ["ode"] = z, ["alg"] = ca.sqrt(u) - z };
     Function intg = ca.integrator("intg", "idas", ivp, 0, 1);
-    Dictionary<string, DM> res = intg.call(new Dictionary<string, DM> { ["x0"] = 0, ["u"] = 1 });
+    DMDict res = intg.call(new DMDict { ["x0"] = 0, ["u"] = 1 });
     almost((double)res["xf"], 1, 5, "test_IDACalcIC_u");
   }
 
   public void test_expand() {
     Check.Assume(hasIntegrator("cvodes"), "no integrator cvodes");
     MX t = MX.sym("t"), q = MX.sym("q"), p = MX.sym("p");
-    var dae = new Dictionary<string, MX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
+    var dae = new MXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
     Function integrator = ca.integrator("integrator", "cvodes", dae, 0, 2.3, opts("expand", true));
     assertTrue(integrator.get_function("jacF").is_a("SXFunction"));
     t = MX.sym("t");
     q = MX.sym("q");
     p = MX.sym("p");
-    dae = new Dictionary<string, MX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
+    dae = new MXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
     integrator = ca.integrator("integrator", "cvodes", dae, 0, 2.3, opts("expand", false));
     assertTrue(integrator.get_function("jacF").is_a("MXFunction"));
   }
@@ -1340,16 +1340,16 @@ public class IntegrationTest : CasadiTestCase {
         new[] { "jac_r_x" }, opts("always_inline", true));
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "r" },
         opts("custom_jacobian", J, "jac_penalty", 0));
-    var dae = new Dictionary<string, MX> { ["x"] = x, ["ode"] = f.call(x - 2)[0] };
-    var cases = new (Dictionary<string, object>, string, double)[] {
+    var dae = new MXDict { ["x"] = x, ["ode"] = f.call([x - 2])[0] };
+    var cases = new (Dict, string, double)[] {
       (opts("expand", false), "MXFunction", 1.0), (opts("expand", true), "SXFunction", -2.0),
       (opts("expand", false, "postpone_expand", true), "MXFunction", 1.0),
       (opts("expand", true, "postpone_expand", true), "SXFunction", 1.0) };
     foreach (var (o, cls, val) in cases) {
       Function integrator = ca.integrator("integrator", "cvodes", dae, 0, 0.1, o);
-      integrator.call(new Dictionary<string, DM> { ["x0"] = 1 });
+      integrator.call(new DMDict { ["x0"] = 1 });
       assertTrue(integrator.get_function("jacF").is_a(cls));
-      chk(integrator.get_function("jacF").call(new Dictionary<string, DM> { ["x"] = 1 })["jac_ode_x"], val, 10);
+      chk(integrator.get_function("jacF").call(new DMDict { ["x"] = 1 })["jac_ode_x"], val, 10);
     }
   }
 
@@ -1360,10 +1360,10 @@ public class IntegrationTest : CasadiTestCase {
       foreach (MX ode in new[] { -x, -x + u }) {
         double[] grid = { 1 };
         Function F = ca.integrator("F", "idas",
-            new Dictionary<string, MX> { ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u, ["ode"] = ode, ["alg"] = alg }, 0, grid,
+            new MXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u, ["ode"] = ode, ["alg"] = alg }, 0, grid,
             opts("abstol", 1e-12, "reltol", 1e-12));
         MX P = MX.sym("P"), U = MX.sym("U", 1, grid.Length);
-        Dictionary<string, MX> o = F.call(new Dictionary<string, MX> { ["x0"] = 2, ["z0"] = 0, ["p"] = P, ["u"] = U });
+        MXDict o = F.call(new MXDict { ["x0"] = 2, ["z0"] = 0, ["p"] = P, ["u"] = U });
         MX e = ca.vertcat(ca.vec(o["zf"]), ca.vec(o["xf"]));
         MX w = ca.vertcat(P, ca.vec(U));
         var Jfwd = ca.Function("J_fwd", new[] { w }, new[] { ca.jacobian(e, w, opts("helper_options", opts("ad_weight", 0))) });
@@ -1378,7 +1378,7 @@ public class IntegrationTest : CasadiTestCase {
     Check.Assume(hasIntegrator("cvodes"), "no integrator cvodes");
     Check.Assume(RunSlow, "slow");
     MX x = MX.sym("x");
-    Function F = ca.integrator("F", "cvodes", new Dictionary<string, MX> { ["x"] = x, ["ode"] = -x }, 0,
+    Function F = ca.integrator("F", "cvodes", new MXDict { ["x"] = x, ["ode"] = -x }, 0,
         new double[] { 0.5, 1 }, opts("abstol", 1e-10, "reltol", 1e-10, "jit", true, "compiler", "shell"));
     assertTrue(F.get_function("jacF").is_a("External"));
     Function Ifwd = F.factory("I_fwd", new[] { "x0", "fwd:x0" }, new[] { "xf", "fwd:xf" });
@@ -1388,76 +1388,76 @@ public class IntegrationTest : CasadiTestCase {
     chk(r[1], refv, 7);
   }
 
-  void crossCheck(Function I, Dictionary<string, DM> b, List<Dictionary<string, DM>> seeds, string msg) {
+  void crossCheck(Function I, DMDict b, List<Dict<DM>> seeds, string msg) {
     int N = seeds.Count;
     Function I1 = I.forward(1), IN = I.forward(N);
     var fwdNames = IN.name_in().Where(n => n.StartsWith("fwd_")).ToList();
-    var batchedCall = new Dictionary<string, DM>(b);
+    var batchedCall = new DMDict(b);
     foreach (string n in fwdNames)
-      batchedCall[n] = ca.horzcat(seeds.Select(s => s.TryGetValue(n, out DM v) ? v : DM.zeros(I1.sparsity_in(n))).ToList());
-    Dictionary<string, DM> batched = IN.call(batchedCall);
-    var perSeed = new Dictionary<string, List<DM>>();
+      batchedCall[n] = ca.hcat(seeds.Select(s => s.TryGetValue(n, out DM v) ? v : DM.zeros(I1.sparsity_in(n))).ToList());
+    DMDict batched = IN.call(batchedCall);
+    var perSeed = new Dict<List<DM>>();
     foreach (var s in seeds) {
-      var single = new Dictionary<string, DM>(b);
+      var single = new DMDict(b);
       foreach (string n in fwdNames) single[n] = s.TryGetValue(n, out DM v) ? v : DM.zeros(I1.sparsity_in(n));
       foreach (var e in I1.call(single)) {
         if (!perSeed.ContainsKey(e.Key)) perSeed[e.Key] = new List<DM>();
         perSeed[e.Key].Add(e.Value);
       }
     }
-    foreach (var e in batched) chk(e.Value, ca.horzcat(perSeed[e.Key]), 10, msg + " :: " + e.Key);
+    foreach (var e in batched) chk(e.Value, ca.hcat(perSeed[e.Key]), 10, msg + " :: " + e.Key);
   }
 
   public void test_issue3371() {
     MX X = MX.sym("x", 2), U = MX.sym("u"), Z = MX.sym("z");
-    var dae = new Dictionary<string, MX> { ["x"] = X, ["p"] = U, ["z"] = Z, ["ode"] = ca.vertcat(Z * X[0] - X[1] + U, X[0]),
+    var dae = new MXDict { ["x"] = X, ["p"] = U, ["z"] = Z, ["ode"] = ca.vertcat(Z * X[0] - X[1] + U, X[0]),
                                            ["alg"] = Z - (1 - ca.pow(X[1], 2)) };
     Function I = ca.integrator("I", "collocation", dae);
-    var b = new Dictionary<string, DM> { ["x0"] = ca.vertcat(0.5, 0.0), ["z0"] = ca.vertcat(1.0), ["p"] = ca.vertcat(0.1), ["u"] = ca.DM(0, 1) };
-    Dictionary<string, DM> r = I.call(new Dictionary<string, DM> { ["x0"] = b["x0"], ["z0"] = b["z0"], ["p"] = b["p"] });
+    var b = new DMDict { ["x0"] = ca.vertcat(0.5, 0.0), ["z0"] = ca.vertcat(1.0), ["p"] = ca.vertcat(0.1), ["u"] = ca.DM(0, 1) };
+    DMDict r = I.call(new DMDict { ["x0"] = b["x0"], ["z0"] = b["z0"], ["p"] = b["p"] });
     b["out_xf"] = r["xf"];
     b["out_zf"] = r["zf"];
     b["out_qf"] = r["qf"];
-    crossCheck(I, b, new List<Dictionary<string, DM>> {
-      new Dictionary<string, DM> { ["fwd_x0"] = ca.vertcat(1.0, 0.0) }, new Dictionary<string, DM> { ["fwd_x0"] = ca.vertcat(0.0, 1.0) },
-      new Dictionary<string, DM> { ["fwd_p"] = ca.vertcat(1.0) } }, "fwd-of-collocation");
+    crossCheck(I, b, new List<Dict<DM>> {
+      new DMDict { ["fwd_x0"] = ca.vertcat(1.0, 0.0) }, new DMDict { ["fwd_x0"] = ca.vertcat(0.0, 1.0) },
+      new DMDict { ["fwd_p"] = ca.vertcat(1.0) } }, "fwd-of-collocation");
 
     Function I2 = I.forward(2);
-    var base0 = new Dictionary<string, DM> {
+    var base0 = new DMDict {
       ["x0"] = DM.zeros(2), ["z0"] = ca.vertcat(1.0), ["p"] = ca.vertcat(0.0), ["u"] = ca.DM(0, 1),
       ["out_xf"] = DM.zeros(2, 1), ["out_zf"] = ca.vertcat(1.0), ["out_qf"] = ca.DM(0, 1),
       ["fwd_x0"] = ca.DM(new double[,] { { 0, 1 }, { 0, 0 } }), ["fwd_z0"] = DM.zeros(I2.sparsity_in("fwd_z0")),
-      ["fwd_p"] = ca.vertcat(1, 0).T(), ["fwd_u"] = DM.zeros(I2.sparsity_in("fwd_u")) };
+      ["fwd_p"] = ca.vertcat(1, 0).T, ["fwd_u"] = DM.zeros(I2.sparsity_in("fwd_u")) };
     chk(I2.call(base0)["fwd_zf"], DM.zeros(1, 2), 10, "issue3371 fwd_zf");
 
     Function Iadj = ca.integrator("I", "collocation", dae, opts("nadj", 1));
-    Dictionary<string, DM> refr = Iadj.call(new Dictionary<string, DM> {
+    DMDict refr = Iadj.call(new DMDict {
       ["x0"] = ca.vertcat(0.5, 0.0), ["z0"] = ca.vertcat(1.0), ["p"] = ca.vertcat(0.1), ["adj_xf"] = ca.vertcat(0.0, 0.0), ["adj_zf"] = ca.vertcat(1.0),
       ["adj_qf"] = ca.DM(0, 1) });
-    b = new Dictionary<string, DM> {
+    b = new DMDict {
       ["x0"] = ca.vertcat(0.5, 0.0), ["z0"] = ca.vertcat(1.0), ["p"] = ca.vertcat(0.1), ["u"] = ca.DM(0, 1), ["adj_xf"] = ca.vertcat(0.0, 0.0),
       ["adj_zf"] = ca.vertcat(1.0), ["adj_qf"] = ca.DM(0, 1), ["out_xf"] = refr["xf"], ["out_zf"] = refr["zf"],
       ["out_qf"] = refr["qf"], ["out_adj_x0"] = refr["adj_x0"], ["out_adj_z0"] = refr["adj_z0"],
       ["out_adj_p"] = refr["adj_p"], ["out_adj_u"] = refr["adj_u"] };
-    crossCheck(Iadj, b, new List<Dictionary<string, DM>> {
-      new Dictionary<string, DM> { ["fwd_adj_zf"] = ca.vertcat(1.0) }, new Dictionary<string, DM> { ["fwd_x0"] = ca.vertcat(1.0, 0.0) },
-      new Dictionary<string, DM> { ["fwd_p"] = ca.vertcat(1.0) } }, "fwd-of-reverse-of-collocation");
+    crossCheck(Iadj, b, new List<Dict<DM>> {
+      new DMDict { ["fwd_adj_zf"] = ca.vertcat(1.0) }, new DMDict { ["fwd_x0"] = ca.vertcat(1.0, 0.0) },
+      new DMDict { ["fwd_p"] = ca.vertcat(1.0) } }, "fwd-of-reverse-of-collocation");
   }
 
   /// <summary>Forward and adjoint Jacobians of out(v) at v0 agree</summary>
   void checkJacobian(MX o, MX v, DM v0, int digits) {
     DM Jfwd = ca.Function("J", new[] { v }, new[] { ca.jtimes(o, v, MX.eye(v.numel())) }).call(new[] { v0 })[0];
-    DM Jadj = ca.Function("J", new[] { v }, new[] { ca.jtimes(o, v, MX.eye(o.numel()), true).T() }).call(new[] { v0 })[0];
+    DM Jadj = ca.Function("J", new[] { v }, new[] { ca.jtimes(o, v, MX.eye(o.numel()), true).T }).call(new[] { v0 })[0];
     chk(Jfwd, Jadj, digits, "fwd vs adj");
   }
 
   /// <summary>Hessian of obj(v) at v0: forward and adjoint mode over the forward and adjoint gradients</summary>
   DM checkHessian(MX obj, MX v, DM v0, int digits) {
     long n = v.numel();
-    MX gFwd = ca.jtimes(obj, v, MX.eye(n)).T();
+    MX gFwd = ca.jtimes(obj, v, MX.eye(n)).T;
     MX gAdj = ca.jtimes(obj, v, MX.ones(1, 1), true);
     var H = new[] { ca.jtimes(gFwd, v, MX.eye(n)), ca.jtimes(gAdj, v, MX.eye(n)),
-                    ca.jtimes(gFwd, v, MX.eye(n), true).T(), ca.jtimes(gAdj, v, MX.eye(n), true).T() }
+                    ca.jtimes(gFwd, v, MX.eye(n), true).T, ca.jtimes(gAdj, v, MX.eye(n), true).T }
       .Select(h => ca.Function("H", new[] { v }, new[] { h }).call(new[] { v0 })[0]).ToList();
     foreach (DM h in H.Skip(1)) chk(H[0], h, digits, "Hessian");
     return H[0];
@@ -1474,9 +1474,9 @@ public class IntegrationTest : CasadiTestCase {
   public void test_reverse_grid_directions() {
     message("Several adjoint directions with several output times");
     SX x = SX.sym("x", 2), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -p * ca.pow(x[0], 3)),
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -p * ca.pow(x[0], 3)),
                                            ["quad"] = ca.pow(x[0], 2) };
-    var cases = new (string, Dictionary<string, object>)[] {
+    var cases = new (string, Dict)[] {
       ("cvodes", opts("reltol", 1e-10, "abstol", 1e-10)), ("idas", opts("reltol", 1e-10, "abstol", 1e-10)),
       ("rosenbrock", opts("step_size", 0.125)), ("erk", opts("method", "rk45", "reltol", 1e-8, "abstol", 1e-8)) };
     foreach (var (plugin, o) in cases) {
@@ -1504,16 +1504,16 @@ public class IntegrationTest : CasadiTestCase {
     message("zero-crossing events: dependencies through the transition");
     double g = 9.81;
     SX x = SX.sym("x", 2), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["zero"] = x[0] };
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["zero"] = x[0] };
     double[] grid = linspace(0.1, 4, 40);
-    var cases = new (string, Dictionary<string, object>)[] {
+    var cases = new (string, Dict)[] {
       ("rk", opts("number_of_finite_elements", 100)), ("cvodes", opts("abstol", 1e-12, "reltol", 1e-12)) };
     foreach (var (plugin, o) in cases) {
       if (!ca.has_integrator(plugin)) continue;
       Function F = ca.integrator("F", plugin, dae, 0, grid, with(o, "transition", bounceTransition(), "event_tol", 1e-12,
           "max_event_iter", 20));
       MX v = MX.sym("v", 3);
-      MX xf = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2] })["xf"][.., -1];
+      MX xf = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2] })["xf"][.., -1];
       var G = ca.Function("G", new[] { v }, new[] { xf, ca.jacobian(xf, v) });
       assertTrue(G.sparsity_out(1).is_dense());
       DM v0 = ca.vertcat(2, 0.3, 0.8);
@@ -1534,13 +1534,13 @@ public class IntegrationTest : CasadiTestCase {
       hv[0, i] = tt < tb ? 2 - g * tt * tt / 2 : ub * (tt - tb) - g * Math.Pow(tt - tb, 2) / 2;
       hv[1, i] = tt < tb ? -g * tt : ub - g * (tt - tb);
     }
-    var ode = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["zero"] = x[0] };
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(z, -g), ["alg"] = z - x[1],
+    var ode = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["zero"] = x[0] };
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(z, -g), ["alg"] = z - x[1],
                                            ["zero"] = x[0] };
     foreach (var (sys, transition) in new[] { (ode, bounceTransition()), (dae, bounceTransition(1)) }) {
       Function F = ca.integrator("F", "idas", sys, 0, grid, opts("transition", transition,
           "abstol", 1e-12, "reltol", 1e-12, "event_tol", 1e-12, "max_event_iter", 20));
-      Dictionary<string, DM> r = F.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(2, 0), ["z0"] = 0, ["p"] = 0.8 });
+      DMDict r = F.call(new DMDict { ["x0"] = ca.vertcat(2, 0), ["z0"] = 0, ["p"] = 0.8 });
       chk(r["xf"], hv, 7, "xf");
     }
   }
@@ -1548,10 +1548,10 @@ public class IntegrationTest : CasadiTestCase {
   public void test_reverse_over_adjoint_directions() {
     message("Derivatives of adjoint sensitivities with several directions (#3293)");
     SX x = SX.sym("x", 3), p = SX.sym("p", 2);
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p,
+    var dae = new SXDict { ["x"] = x, ["p"] = p,
       ["ode"] = ca.vertcat(-p[0] * x[0], -p[1] * x[1] * x[0], -p[1] * ca.pow(x[2], 2)), ["quad"] = x[0] * x[2] };
     var rng = new Random(1);
-    var cases = new (string, Dictionary<string, object>, int)[] {
+    var cases = new (string, Dict, int)[] {
       ("cvodes", opts("reltol", 1e-12, "abstol", 1e-12), 7), ("idas", opts("reltol", 1e-12, "abstol", 1e-12), 7),
       ("rosenbrock", opts("step_size", 1.0 / 6), 12), ("rosenbrock", opts("reltol", 1e-6, "abstol", 1e-6), 11),
       ("erk", opts("step_size", 0.2), 12), ("erk", opts("method", "rk45", "reltol", 1e-6, "abstol", 1e-6), 11) };
@@ -1589,7 +1589,7 @@ public class IntegrationTest : CasadiTestCase {
         MX vin = MX.sym("v", total);
         List<MX> args = ca.vertsplit(vin, offsets);
         var resIn = Enumerable.Range(0, (int)B.n_in()).Select(i => ca.MX(B.sparsity_in(i), args[i])).ToList();
-        MX vout = ca.vertcat(B.call(resIn).Select(e => ca.vec(e.get_nz(false, ca.Slice()))).ToList());
+        MX vout = ca.vcat(B.call(resIn).Select(e => ca.vec(e.get_nz(ca.Slice()))).ToList());
         var J = ca.Function("J", new[] { vin }, new[] { ca.jacobian(vout, vin), ca.jtimes(vout, vin, MX.eye(vin.numel())) });
         List<DM> Jo = J.call(new[] { ca.vertcat(inputs.SelectMany(e => e.nonzeros()).ToArray()) });
         chk(Jo[1], Jo[0], digits, plugin + " sparsity");
@@ -1599,7 +1599,7 @@ public class IntegrationTest : CasadiTestCase {
 
   public void test_runtime_integrator_quadrature_error_control() {
     SX t = SX.sym("t"), x = SX.sym("x");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["ode"] = 0 * x, ["quad"] = ca.exp(t * 10) };
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["ode"] = 0 * x, ["quad"] = ca.exp(t * 10) };
     double exact = (Math.Exp(10) - 1) / 10;
     var o = opts("abstol", 1e-9, "reltol", 1e-9, "step0", 1.0);
     foreach (string plugin in new[] { "erk", "rosenbrock" }) {
@@ -1607,7 +1607,7 @@ public class IntegrationTest : CasadiTestCase {
       Function def = ca.integrator("default", plugin, dae, 0, 1, o);
       Function enabled = ca.integrator("enabled", plugin, dae, 0, 1, with(o, "quad_err_con", true));
       Function disabled = ca.integrator("disabled", plugin, dae, 0, 1, with(o, "quad_err_con", false));
-      var x00 = new Dictionary<string, DM> { ["x0"] = 0 };
+      var x00 = new DMDict { ["x0"] = 0 };
       double qd = (double)def.call(x00)["qf"];
       double qe = (double)enabled.call(x00)["qf"];
       double qn = (double)disabled.call(x00)["qf"];
@@ -1621,15 +1621,15 @@ public class IntegrationTest : CasadiTestCase {
   public void test_rosenbrock_order() {
     message("rosenbrock: order 5 on fixed meshes, ODE and index-1 DAE");
     SX t = SX.sym("t"), x = SX.sym("x", 2), z = SX.sym("z");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["z"] = z,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["z"] = z,
       ["ode"] = ca.vertcat(-z + x[1] * 0.5, -x[0] * z + ca.sin(t)),
       ["alg"] = ca.pow(z, 3) + z - ca.pow(x[0], 2) * (1 + ca.cos(t) * 0.5), ["quad"] = z * x[1] };
-    var a = new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0.5), ["z0"] = 0.6 };
-    Dictionary<string, DM> refr = ca.integrator("ref", "idas", dae, 0, 2, opts("reltol", 1e-14, "abstol", 1e-14)).call(a);
+    var a = new DMDict { ["x0"] = ca.vertcat(1, 0.5), ["z0"] = 0.6 };
+    DMDict refr = ca.integrator("ref", "idas", dae, 0, 2, opts("reltol", 1e-14, "abstol", 1e-14)).call(a);
     var err = new List<double>();
     foreach (int N in new[] { 8, 16, 32 }) {
       Function F = ca.integrator("F", "rosenbrock", dae, 0, 2, opts("step_size", 2.0 / N));
-      Dictionary<string, DM> r = F.call(a);
+      DMDict r = F.call(a);
       double e = 0;
       foreach (string k in new[] { "xf", "zf", "qf" }) e = Math.Max(e, (double)ca.norm_inf(r[k] - refr[k]));
       err.Add(e);
@@ -1640,7 +1640,7 @@ public class IntegrationTest : CasadiTestCase {
   public void test_rosenbrock_ind() {
     message("rosenbrock: derivatives are exact derivatives of the scheme");
     SX t = SX.sym("t"), x = SX.sym("x", 2), z = SX.sym("z"), p = SX.sym("p", 2), u = SX.sym("u");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(-z + p[0] * x[1] + u, -x[0] * z + p[1] * ca.sin(t)),
       ["alg"] = ca.pow(z, 3) + z - ca.pow(x[0], 2) * (1 + ca.cos(t) * 0.5),
       ["quad"] = z * x[1] + p[1] * ca.pow(x[0], 2) };
@@ -1648,29 +1648,29 @@ public class IntegrationTest : CasadiTestCase {
       foreach (double[] grid in new[] { new double[] { 0.5, 1, 2 }, new double[] { 0, 1, 2 } }) {
         Function F = ca.integrator("F", "rosenbrock", dae, 0, grid, o);
         MX v = MX.sym("v", 7);
-        Dictionary<string, MX> r = F.call(new Dictionary<string, MX> {
-          ["x0"] = v[0..2], ["z0"] = 0.5, ["p"] = v[2..4], ["u"] = v[4..7].T() });
+        MXDict r = F.call(new MXDict {
+          ["x0"] = v[0..2], ["z0"] = 0.5, ["p"] = v[2..4], ["u"] = v[4..7].T });
         MX o2 = ca.vertcat(ca.vec(r["xf"]), ca.vec(r["zf"]), ca.vec(r["qf"]));
         MX obj = ca.sumsqr(o2);
         DM v0 = ca.vertcat(1, 0.5, 0.5, 0.3, 0.1, -0.2, 0.3);
         checkJacobian(o2, v, v0, 12);
         DM H = checkHessian(obj, v, v0, 12);
-        chk(H, H.T(), 12, "Hessian symmetry");
+        chk(H, H.T, 12, "Hessian symmetry");
       }
   }
 
   public void test_rosenbrock_dense_output() {
     message("rosenbrock: outputs inside steps");
     SX t = SX.sym("t"), x = SX.sym("x", 2), z = SX.sym("z"), p = SX.sym("p", 2), u = SX.sym("u");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(-z + p[0] * x[1] + u, -x[0] * z + p[1] * ca.sin(t)),
       ["alg"] = ca.pow(z, 3) + z - ca.pow(x[0], 2) * (1 + ca.cos(t) * 0.5) - u,
       ["quad"] = z * x[1] + p[1] * ca.pow(x[0], 2) };
-    var ode = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
+    var ode = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(x[1] + p[0] * u, -p[1] * x[0] + ca.sin(t)), ["quad"] = x[0] * ca.pow(x[1], 2) };
     foreach (var (sys, refPlugin) in new[] { (ode, "cvodes"), (dae, "idas") }) {
       if (!ca.has_integrator(refPlugin)) continue;
-      var args = new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0.5), ["p"] = ca.vertcat(0.5, 0.3) };
+      var args = new DMDict { ["x0"] = ca.vertcat(1, 0.5), ["p"] = ca.vertcat(0.5, 0.3) };
       if (sys.ContainsKey("z")) {
         // Consistent z0 for the reference: the real root of z^3 + z - 1.3 (numpy.roots in python)
         double zr = 1;
@@ -1682,10 +1682,10 @@ public class IntegrationTest : CasadiTestCase {
         foreach (double[] grid0 in new[] { new[] { 2.0 }, linspace(0.002, 2, 1000) }) {
           Function F = ca.integrator("F", "rosenbrock", sys, 0, grid0,
               with(o, "control_group_size", new long[] { grid0.Length }));
-          var a = new Dictionary<string, DM>(args) { ["u"] = ca.vertcat(0.2) };
-          Dictionary<string, DM> r = F.call(a);
+          var a = new DMDict(args) { ["u"] = ca.vertcat(0.2) };
+          DMDict r = F.call(a);
           nSteps.Add(num(F.stats()["n_steps"]));
-          Dictionary<string, DM> refr = ca.integrator("ref", refPlugin, sys, 0, grid0,
+          DMDict refr = ca.integrator("ref", refPlugin, sys, 0, grid0,
               opts("reltol", 1e-10, "abstol", 1e-10)).call(a);
           foreach (string k in new[] { "xf", "zf", "qf" }) chk(refr[k], r[k], 5, k);
         }
@@ -1695,9 +1695,9 @@ public class IntegrationTest : CasadiTestCase {
                                         new[] { 0.1, 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 0.3, 0.3 } }) {
           Function F = ca.integrator("F", "rosenbrock", sys, 0, grid, o);
           MX v = MX.sym("v", 13);
-          Dictionary<string, MX> r = sys.ContainsKey("z")
-              ? F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["z0"] = 0.5, ["p"] = v[2..4], ["u"] = v[4..13].T() })
-              : F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2..4], ["u"] = v[4..13].T() });
+          MXDict r = sys.ContainsKey("z")
+              ? F.call(new MXDict { ["x0"] = v[0..2], ["z0"] = 0.5, ["p"] = v[2..4], ["u"] = v[4..13].T })
+              : F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2..4], ["u"] = v[4..13].T });
           MX o2 = ca.vertcat(ca.vec(r["xf"]), ca.vec(r["zf"]), ca.vec(r["qf"]));
           double[] v0 = new double[] { 1, 0.5, 0.5, 0.3 }.Concat(u0).ToArray();
           checkJacobian(o2, v, ca.DM(v0), 12);
@@ -1710,19 +1710,19 @@ public class IntegrationTest : CasadiTestCase {
   public void test_rosenbrock_codegen() {
     message("rosenbrock: code generation, including derivatives");
     SX x = SX.sym("x", 2), z = SX.sym("z"), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(x[1], -p * z),
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(x[1], -p * z),
       ["alg"] = ca.pow(z, 3) + z - x[0], ["quad"] = ca.pow(x[0], 2) };
-    var cases = new (Dictionary<string, object>, double[])[] {
+    var cases = new (Dict, double[])[] {
       (opts("reltol", 1e-8, "abstol", 1e-8, "max_tape_steps", 1000), new double[] { 0.5, 1 }),
       (opts("step_size", 0.05), new double[] { 0.5, 1 }), (opts("step_size", 0.03), linspace(0.07, 1, 15)),
       (opts("reltol", 1e-6, "abstol", 1e-6, "max_tape_steps", 1000), linspace(0.07, 1, 15)) };
     foreach (var (o, grid) in cases) {
       Function F = ca.integrator("F", "rosenbrock", dae, 0, grid, o);
       MX v = MX.sym("v", 3);
-      Dictionary<string, MX> r = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2] });
+      MXDict r = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2] });
       MX obj = ca.sumsqr(r["xf"]) + ca.sumsqr(r["qf"]);
       var outs = new List<MX> { r["xf"], r["zf"], r["qf"], ca.gradient(obj, v) };
-      if (grid.Length > 2) outs.Add(ca.jtimes(ca.jtimes(obj, v, MX.eye(3)).T(), v, MX.eye(3)));
+      if (grid.Length > 2) outs.Add(ca.jtimes(ca.jtimes(obj, v, MX.eye(3)).T, v, MX.eye(3)));
       var G = ca.Function("G", new[] { v }, outs);
       checkCodegen(G, new List<DM> { ca.vertcat(0.4, -0.3, 2) }, 12);
     }
@@ -1731,30 +1731,30 @@ public class IntegrationTest : CasadiTestCase {
   public void test_erk() {
     message("erk: order 4, dense output, steps independent of the outputs");
     SX t = SX.sym("t"), x = SX.sym("x", 2), p = SX.sym("p"), u = SX.sym("u");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(x[1], -p * x[0] + u * ca.cos(t)), ["quad"] = ca.pow(x[0], 2) };
     double w = 1.3;
     DM exact(double tt) => ca.vertcat(Math.Cos(w * tt), -w * Math.Sin(w * tt));
     var err = new List<double[]>();
     foreach (double h in new[] { 0.1, 0.05, 0.025 }) {
-      Dictionary<string, DM> r0 = ca.integrator("F", "erk", dae, 0, new[] { 0.37, 2.0 }, opts("method", "rk4", "step_size", h))
-          .call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w });
+      DMDict r0 = ca.integrator("F", "erk", dae, 0, new[] { 0.37, 2.0 }, opts("method", "rk4", "step_size", h))
+          .call(new DMDict { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w });
       err.Add(new[] { (double)ca.norm_inf(r0["xf"][.., 1] - exact(2.0)), (double)ca.norm_inf(r0["xf"][.., 0] - exact(0.37)) });
     }
     for (int i = 0; i + 1 < err.Count; i++) {
       assertTrue(Math.Log(err[i][0] / err[i + 1][0]) / Math.Log(2) > 3.8);
       assertTrue(Math.Log(err[i][1] / err[i + 1][1]) / Math.Log(2) > 3.4);
     }
-    var args = new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0.2), ["p"] = 2, ["u"] = ca.DM(new double[,] { { 0.3, -0.1 } }) };
-    Dictionary<string, DM> r = ca.integrator("F", "erk", dae, 0, new[] { 0.5, 1.0 }, opts("method", "rk4", "step_size", 0.1))
+    var args = new DMDict { ["x0"] = ca.vertcat(1, 0.2), ["p"] = 2, ["u"] = ca.DM(new double[,] { { 0.3, -0.1 } }) };
+    DMDict r = ca.integrator("F", "erk", dae, 0, new[] { 0.5, 1.0 }, opts("method", "rk4", "step_size", 0.1))
         .call(args);
-    Dictionary<string, DM> refr = ca.integrator("F", "rk", dae, 0, new[] { 0.5, 1.0 }, opts("number_of_finite_elements", 10))
+    DMDict refr = ca.integrator("F", "rk", dae, 0, new[] { 0.5, 1.0 }, opts("number_of_finite_elements", 10))
         .call(args);
     foreach (string k in new[] { "xf", "qf" }) chk(refr[k], r[k], 14, k);
     foreach (int n in new[] { 10, 1000 }) {
       Function F = ca.integrator("F", "erk", dae, 0, linspace(0, 10, n),
           opts("step_size", 0.05, "control_group_size", new long[] { n }));
-      F.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w });
+      F.call(new DMDict { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w });
       assertEquals(200L, Convert.ToInt64(F.stats()["n_steps"]));
     }
   }
@@ -1762,30 +1762,30 @@ public class IntegrationTest : CasadiTestCase {
   public void test_erk_derivatives() {
     message("erk: derivatives are exact derivatives of the scheme");
     SX t = SX.sym("t"), x = SX.sym("x", 2), p = SX.sym("p"), u = SX.sym("u");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(x[1], -p * ca.pow(x[0], 3) + u * ca.cos(t)), ["quad"] = ca.pow(x[0], 2) + u * x[1] };
     double[] grid = { 0, 0.13, 0.31, 0.37, 1.0, 1.15, 2.0 };
     foreach (double[] u0 in new[] { new[] { 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1 }, new[] { 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 0.3 },
                                     linspace(0.1, 0.4, 7) }) {
       Function F = ca.integrator("F", "erk", dae, 0, grid, opts("step_size", 0.1));
       MX v = MX.sym("v", 10);
-      Dictionary<string, MX> r = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..10].T() });
+      MXDict r = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..10].T });
       MX o = ca.vertcat(ca.vec(r["xf"]), ca.vec(r["qf"]));
       DM v0 = ca.vertcat(new[] { 1, 0.5, 1.7 }.Concat(u0).ToArray());
       checkJacobian(o, v, v0, 13);
       MX obj = ca.sumsqr(o);
       checkHessian(obj, v, v0, 12);
       DM g = ca.Function("g", new[] { v }, new[] { ca.gradient(obj, v) }).call(new[] { v0 })[0];
-      chk(g, fdJacobian(ca.Function("f", new[] { v }, new[] { obj }), v0).T(), 7, "FD");
+      chk(g, fdJacobian(ca.Function("f", new[] { v }, new[] { obj }), v0).T, 7, "FD");
     }
   }
 
   public void test_erk_codegen() {
     message("erk: code generation, including derivatives");
     SX x = SX.sym("x", 2), p = SX.sym("p"), u = SX.sym("u");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["u"] = u, ["ode"] = ca.vertcat(x[1], -p * ca.sin(x[0]) + u),
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["u"] = u, ["ode"] = ca.vertcat(x[1], -p * ca.sin(x[0]) + u),
       ["quad"] = ca.pow(x[0], 2) };
-    var cases = new (double[], Dictionary<string, object>)[] {
+    var cases = new (double[], Dict)[] {
       (new double[] { 0.5, 1 }, opts("step_size", 0.04)), (linspace(0.07, 1, 15), opts("step_size", 0.04)),
       (linspace(0.07, 1, 15), opts("method", "rk4", "step_size", 0.1)),
       (linspace(0.07, 1, 15), opts("method", "rk45", "reltol", 1e-6, "abstol", 1e-6, "max_tape_steps", 200)) };
@@ -1793,10 +1793,10 @@ public class IntegrationTest : CasadiTestCase {
       Function F = ca.integrator("F", "erk", dae, 0, grid, o);
       int n = 3 + grid.Length;
       MX v = MX.sym("v", n);
-      Dictionary<string, MX> r = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..n].T() });
+      MXDict r = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..n].T });
       MX obj = ca.sumsqr(r["xf"]) + ca.sumsqr(r["qf"]);
-      MX S = ca.MX(DM.eye(n).get(false, ca.Slice(), ca.vertcat(0, 2, 3)));
-      var outs = new[] { r["xf"], r["qf"], ca.gradient(obj, v), ca.jtimes(ca.jtimes(obj, v, S).T(), v, S) };
+      MX S = ca.MX(DM.eye(n).get(ca.Slice(), ca.vertcat(0, 2, 3)));
+      var outs = new[] { r["xf"], r["qf"], ca.gradient(obj, v), ca.jtimes(ca.jtimes(obj, v, S).T, v, S) };
       var G = ca.Function("G", new[] { v }, outs);
       double[] v0 = new double[n];
       v0[0] = 0.4;
@@ -1810,21 +1810,21 @@ public class IntegrationTest : CasadiTestCase {
   public void test_control_groups() {
     message("erk, rosenbrock: one control per control group, derivatives for each control");
     SX t = SX.sym("t"), x = SX.sym("x", 2), z = SX.sym("z"), p = SX.sym("p"), u = SX.sym("u");
-    var ode = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
+    var ode = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(x[1], -p * ca.pow(x[0], 3) + u * ca.cos(t)), ["quad"] = ca.pow(x[0], 2) + u * x[1] };
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["z"] = z, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(x[1], -p * x[0] + u * z), ["alg"] = ca.pow(z, 3) + z - u - x[0] * 0.5, ["quad"] = ca.pow(x[0], 2) + u * z };
     double[] grid = { 0.2, 0.3, 0.5, 1.0, 1.2, 2.0 };
-    var cases = new (string, Dictionary<string, object>)[] {
+    var cases = new (string, Dict)[] {
       ("erk", opts("method", "rk4", "step_size", 0.1)), ("rosenbrock", opts("step_size", 0.1)),
       ("erk", opts("reltol", 1e-10, "abstol", 1e-10, "max_tape_steps", 500)),
       ("rosenbrock", opts("reltol", 1e-10, "abstol", 1e-10, "max_tape_steps", 500)) };
     foreach (var (plugin, o) in cases) {
       var d = plugin == "rosenbrock" ? dae : ode;
-      Dictionary<string, DM> r = ca.integrator("F", plugin, d, 0, grid, o).call(new Dictionary<string, DM> {
+      DMDict r = ca.integrator("F", plugin, d, 0, grid, o).call(new DMDict {
         ["u"] = ca.DM(new double[,] { { 0.1, 0.1, 0.3, 0.2, 0.2, 0.2 } }), ["x0"] = ca.vertcat(1, 0.5), ["p"] = 1.7 });
       Function F = ca.integrator("F", plugin, d, 0, grid, with(o, "control_group_size", new long[] { 2, 1, 3 }));
-      Dictionary<string, DM> rGroup = F.call(new Dictionary<string, DM> {
+      DMDict rGroup = F.call(new DMDict {
         ["u"] = ca.DM(new double[,] { { 0.1, 0.3, 0.2 } }), ["x0"] = ca.vertcat(1, 0.5), ["p"] = 1.7 });
       foreach (string k in new[] { "xf", "zf", "qf" }) chk(r[k], rGroup[k], 6, k);
       foreach (long[] cgs in new[] { null, new long[] { 2, 1, 3 } }) {
@@ -1832,10 +1832,10 @@ public class IntegrationTest : CasadiTestCase {
         F = ca.integrator("F", plugin, d, 0, grid, with(o, "control_group_size", groups));
         int n = 3 + (int)F.size2_in(3);
         MX v = MX.sym("v", n);
-        Dictionary<string, MX> rv = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..n].T() });
+        MXDict rv = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..n].T });
         MX outv = ca.vertcat(ca.vec(rv["xf"]), ca.vec(rv["zf"]), ca.vec(rv["qf"]));
         var G = ca.Function("G", new[] { v }, new[] { outv, ca.jtimes(outv, v, MX.eye(n)),
-            ca.jtimes(outv, v, MX.eye(outv.numel()), true).T() });
+            ca.jtimes(outv, v, MX.eye(outv.numel()), true).T });
         double[] v0a = new double[n];
         v0a[0] = 1;
         v0a[1] = 0.5;
@@ -1867,14 +1867,14 @@ public class IntegrationTest : CasadiTestCase {
   public void test_erk_rk45() {
     message("erk: pair of order 5(4), fixed and adaptive steps");
     SX t = SX.sym("t"), x = SX.sym("x", 2), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -p * x[0]),
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -p * x[0]),
       ["quad"] = ca.pow(x[0], 2) };
     double w = 1.3;
     double[] exact(double tt) => new[] { Math.Cos(w * tt), -w * Math.Sin(w * tt) };
     var err = new List<double>();
     foreach (double h in new[] { 0.1, 0.05, 0.025 }) {
       List<double> xf = ca.integrator("F", "erk", dae, 0, 2, opts("method", "rk45", "step_size", h))
-          .call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w })["xf"].nonzeros();
+          .call(new DMDict { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w })["xf"].nonzeros();
       double[] ex = exact(2.0);
       err.Add(Math.Max(Math.Abs(xf[0] - ex[0]), Math.Abs(xf[1] - ex[1])));
     }
@@ -1882,7 +1882,7 @@ public class IntegrationTest : CasadiTestCase {
     double[] grid = linspace(0.1, 10, 50);
     foreach (double tol in new[] { 1e-6, 1e-9 }) {
       Function F = ca.integrator("F", "erk", dae, 0, grid, opts("method", "rk45", "reltol", tol, "abstol", tol));
-      double[,] xf = F.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w })["xf"].ToArray();
+      double[,] xf = F.call(new DMDict { ["x0"] = ca.vertcat(1, 0), ["p"] = w * w })["xf"].ToArray();
       double e = 0;
       for (int j = 0; j < grid.Length; j++) {
         double[] ex = exact(grid[j]);
@@ -1890,14 +1890,14 @@ public class IntegrationTest : CasadiTestCase {
       }
       assertTrue(e < 10 * tol);
       assertTrue(e > 0.01 * tol);
-      Dictionary<string, object> st = F.stats();
+      Dict st = F.stats();
       assertEquals(1 + 6 * (num(st["n_steps"]) + num(st["n_reject"])), num(st["n_rhs"]));
     }
-    var dae2 = new Dictionary<string, SX> { ["x"] = x, ["ode"] = ca.vertcat(-50 * (x[0] - ca.cos(x[1])), 1) };
+    var dae2 = new SXDict { ["x"] = x, ["ode"] = ca.vertcat(-50 * (x[0] - ca.cos(x[1])), 1) };
     Function F2 = ca.integrator("F", "erk", dae2, 0, 1, opts("method", "rk45", "step0", 0.5));
-    Dictionary<string, DM> r = F2.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(0, 0) });
-    Dictionary<string, DM> refr = ca.integrator("F", "cvodes", dae2, 0, 1, opts("reltol", 1e-12, "abstol", 1e-12))
-        .call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(0, 0) });
+    DMDict r = F2.call(new DMDict { ["x0"] = ca.vertcat(0, 0) });
+    DMDict refr = ca.integrator("F", "cvodes", dae2, 0, 1, opts("reltol", 1e-12, "abstol", 1e-12))
+        .call(new DMDict { ["x0"] = ca.vertcat(0, 0) });
     chk(refr["xf"], r["xf"], 5, "rejections");
     assertTrue(num(F2.stats()["n_reject"]) > 0);
     assertInException("unknown method", () => ca.integrator("F", "erk", dae, 0, 1, opts("method", "rk5")));
@@ -1906,13 +1906,13 @@ public class IntegrationTest : CasadiTestCase {
   public void test_erk_rk45_derivatives() {
     message("erk: adaptive steps, derivatives of the scheme on the nominal mesh");
     SX t = SX.sym("t"), x = SX.sym("x", 2), p = SX.sym("p"), u = SX.sym("u");
-    var dae = new Dictionary<string, SX> { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["t"] = t, ["x"] = x, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat(x[1], -p * ca.pow(x[0], 3) + u * ca.cos(t)), ["quad"] = ca.pow(x[0], 2) + u * x[1] };
     double[] grid = { 0, 0.13, 0.31, 0.37, 1.0, 1.15, 2.0 };
     foreach (double[] u0 in new[] { new[] { 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1 }, new[] { 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 0.3 } }) {
       Function F = ca.integrator("F", "erk", dae, 0, grid, opts("method", "rk45", "reltol", 1e-5, "abstol", 1e-5));
       MX v = MX.sym("v", 10);
-      Dictionary<string, MX> r = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..10].T() });
+      MXDict r = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2], ["u"] = v[3..10].T });
       MX o = ca.vertcat(ca.vec(r["xf"]), ca.vec(r["qf"]));
       double[] v0a = new[] { 1, 0.5, 1.7 }.Concat(u0).ToArray();
       checkJacobian(o, v, ca.DM(v0a), 13);
@@ -1943,7 +1943,7 @@ public class IntegrationTest : CasadiTestCase {
   public void test_events_bouncing_ball() {
     message("zero-crossing events: values, forward sensitivities, code generation");
     SX x = SX.sym("x", 2), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -G_), ["quad"] = x[0],
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -G_), ["quad"] = x[0],
                                            ["zero"] = x[0] };
     Function transition = bounceTransition();
     double[] grid = linspace(0.1, 4, 40);
@@ -1959,12 +1959,12 @@ public class IntegrationTest : CasadiTestCase {
     foreach (EvIntg E in eventIntegrators) {
       if (!E.events) continue;
       Function F = ca.integrator("F", E.name, dae, 0, grid, with(E.options, "transition", transition, "event_tol", 1e-12));
-      Dictionary<string, DM> r = F.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(h0, 0), ["p"] = p0 });
+      DMDict r = F.call(new DMDict { ["x0"] = ca.vertcat(h0, 0), ["p"] = p0 });
       chk(r["xf"], xfRef, E.digits, E.name);
-      chk(r["qf"], ca.DM(qfRef).T(), E.digits, E.name);
+      chk(r["qf"], ca.DM(qfRef).T, E.digits, E.name);
       if (F.stats().ContainsKey("n_events")) assertEquals(5L, Convert.ToInt64(F.stats()["n_events"]));
       MX v = MX.sym("v", 3);
-      Dictionary<string, MX> rv = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2] });
+      MXDict rv = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2] });
       MX o = ca.vertcat(rv["xf"][.., -1], rv["qf"][-1]);
       var G = ca.Function("G", new[] { v }, new[] { o, ca.jacobian(o, v) });
       DM v0 = ca.vertcat(h0, 0.3, p0);
@@ -1977,7 +1977,7 @@ public class IntegrationTest : CasadiTestCase {
     message("zero-crossing events: several functions, transition by event index");
     double g = G_, ceiling = 1.5;
     SX x = SX.sym("x", 2), p = SX.sym("p"), index = SX.sym("index"), t = SX.sym("t");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g),
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g),
                                            ["zero"] = ca.vertcat(x[0], ceiling - x[0]) };
     var transition = ca.Function("transition", new[] { index, t, x, ca.SX(0, 1), p, ca.SX(0, 1) },
         new[] { ca.vertcat(x[0], ca.if_else(ca.eq(index, 0), -p, -1) * x[1]), ca.SX(0, 1) }, transitionIn, transitionOut);
@@ -2012,7 +2012,7 @@ public class IntegrationTest : CasadiTestCase {
       if (!E.events) continue;
       Function F = ca.integrator("F", E.name, dae, 0, grid, with(E.options, "transition", transition, "event_tol", 1e-12));
       MX v = MX.sym("v", 3);
-      MX xf = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["p"] = v[2] })["xf"];
+      MX xf = F.call(new MXDict { ["x0"] = v[0..2], ["p"] = v[2] })["xf"];
       var G = ca.Function("G", new[] { v }, new[] { ca.vec(xf), ca.jacobian(ca.vec(xf), v) });
       chk(G.call(new[] { v0 })[0], ca.vec(xfRef), E.digits, E.name);
       chk(G.call(new[] { v0 })[1], fdJacobian(G, v0), Math.Min(6, E.digits), E.name);
@@ -2024,23 +2024,23 @@ public class IntegrationTest : CasadiTestCase {
     message("zero-crossing events of a DAE, algebraic states consistent after the transition");
     double g = G_;
     SX x = SX.sym("x", 2), z = SX.sym("z"), p = SX.sym("p");
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(z, -g), ["alg"] = z - x[1],
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(z, -g), ["alg"] = z - x[1],
                                            ["zero"] = x[0] };
     Function transition = bounceTransition(1);
     double[] grid = linspace(0.1, 3, 30);
     Function refF = ca.integrator("ref", "erk",
-        new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["zero"] = x[0] }, 0, grid,
+        new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["zero"] = x[0] }, 0, grid,
         opts("transition", bounceTransition(), "event_tol", 1e-12, "abstol", 1e-11, "reltol", 1e-11));
     DM v0 = ca.vertcat(2, 0.3, 0.8);
-    DM xfRef = refF.call(new Dictionary<string, DM> { ["x0"] = v0[0..2], ["p"] = v0[2] })["xf"];
+    DM xfRef = refF.call(new DMDict { ["x0"] = v0[0..2], ["p"] = v0[2] })["xf"];
     foreach (EvIntg E in eventIntegrators) {
       if (!E.eventsDae) continue;
       Function F = ca.integrator("F", E.name, dae, 0, grid, with(E.options, "transition", transition, "event_tol", 1e-12));
       MX v = MX.sym("v", 3);
-      Dictionary<string, MX> r = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["z0"] = v[1], ["p"] = v[2] });
+      MXDict r = F.call(new MXDict { ["x0"] = v[0..2], ["z0"] = v[1], ["p"] = v[2] });
       MX o = ca.vertcat(ca.vec(r["xf"]), ca.vec(r["zf"]));
       var G = ca.Function("G", new[] { v }, new[] { o, ca.jacobian(o, v) });
-      chk(G.call(new[] { v0 })[0], ca.vertcat(ca.vec(xfRef), xfRef[1, ..].T()), E.digits, E.name);
+      chk(G.call(new[] { v0 })[0], ca.vertcat(ca.vec(xfRef), xfRef[1, ..].T), E.digits, E.name);
       chk(G.call(new[] { v0 })[1], fdJacobian(G, v0), Math.Min(6, E.digits), E.name);
       if (E.codegen) checkCodegen(G, new List<DM> { v0 }, 10);
     }
@@ -2050,7 +2050,7 @@ public class IntegrationTest : CasadiTestCase {
     message("zero-crossing events with controls and parameters");
     SX x = SX.sym("x", 3), p = SX.sym("p", 3), u = SX.sym("u"), index = SX.sym("index"), t = SX.sym("t");
     SX f = ca.if_else(x[2] < 0.5, -p[1] * x[1] + u, 0);
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["u"] = u,
+    var dae = new SXDict { ["x"] = x, ["p"] = p, ["u"] = u,
       ["ode"] = ca.vertcat((f - p[2] * x[0]) / p[0], x[0], 0), ["zero"] = 2 - x[1] };
     var transition = ca.Function("transition", new[] { index, t, x, ca.SX(0, 1), p, u },
         new[] { ca.vertcat(x[0], x[1], 1), ca.SX(0, 1) }, transitionIn, transitionOut);
@@ -2061,12 +2061,12 @@ public class IntegrationTest : CasadiTestCase {
     DM x0 = ca.vertcat(-5, -1, 0), p0 = ca.vertcat(1, 2, 0.1), dd = ca.DM(d);
     MX v = MX.sym("v", 3);
     Function outputs(Function F) {
-      MX xf = F.call(new Dictionary<string, MX> { ["x0"] = x0, ["p"] = v, ["u"] = dd })["xf"];
+      MX xf = F.call(new MXDict { ["x0"] = x0, ["p"] = v, ["u"] = dd })["xf"];
       return ca.Function("G", new[] { v }, new[] { xf, ca.jacobian(xf, v) });
     }
     List<DM> refr = outputs(ca.integrator("ref", "erk", dae, 0, grid, opts("transition", transition,
         "event_tol", 1e-12, "abstol", 1e-12, "reltol", 1e-12))).call(new[] { p0 });
-    var call0 = new Dictionary<string, DM> { ["x0"] = x0, ["p"] = p0, ["u"] = dd };
+    var call0 = new DMDict { ["x0"] = x0, ["p"] = p0, ["u"] = dd };
     foreach (EvIntg E in eventIntegrators) {
       if (!E.events) continue;
       Function F = ca.integrator("F", E.name, dae, 0, grid, with(E.options, "transition", transition, "event_tol", 1e-12));
@@ -2086,9 +2086,9 @@ public class IntegrationTest : CasadiTestCase {
     message("zero-crossing events: adjoint and forward-over-adjoint sensitivities");
     double g = G_;
     SX x = SX.sym("x", 2), z = SX.sym("z"), p = SX.sym("p");
-    var ode = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["quad"] = x[0],
+    var ode = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = ca.vertcat(x[1], -g), ["quad"] = x[0],
                                            ["zero"] = x[0] };
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(z, -g), ["alg"] = z - x[1],
+    var dae = new SXDict { ["x"] = x, ["z"] = z, ["p"] = p, ["ode"] = ca.vertcat(z, -g), ["alg"] = z - x[1],
                                            ["quad"] = x[0], ["zero"] = x[0] };
     double[] grid = linspace(0.1, 3, 30);
     // numpy.random.default_rng(0).uniform(0.5, 1.5, (2, 30)) in python: System.Random here
@@ -2099,15 +2099,15 @@ public class IntegrationTest : CasadiTestCase {
     DM wts = wa;
     foreach (EvIntg E in eventIntegrators) {
       if (!E.eventsAdjoint) continue;
-      var problems = new List<(Dictionary<string, SX>, Function)> { (ode, bounceTransition()) };
+      var problems = new List<(SXDict, Function)> { (ode, bounceTransition()) };
       if (E.eventsDae) problems.Add((dae, bounceTransition(1)));
       foreach (var (sys, transition) in problems) {
         Function F = ca.integrator("F", E.name, sys, 0, grid, with(E.options, "transition", transition, "event_tol", 1e-12));
         MX v = MX.sym("v", 3);
-        Dictionary<string, MX> r = F.call(new Dictionary<string, MX> { ["x0"] = v[0..2], ["z0"] = v[1], ["p"] = v[2] });
+        MXDict r = F.call(new MXDict { ["x0"] = v[0..2], ["z0"] = v[1], ["p"] = v[2] });
         MX obj = ca.sum1(ca.sum2(wts * r["xf"])) + ca.sumsqr(r["qf"]);
         var G = ca.Function("G", new[] { v }, new[] { ca.jtimes(obj, v, MX.ones(1, 1), true),
-            ca.jtimes(obj, v, MX.eye(3)).T(), ca.hessian(obj, v).Item1 });
+            ca.jtimes(obj, v, MX.eye(3)).T, ca.hessian(obj, v).Item1 });
         DM v0 = ca.vertcat(2, 0.3, 0.8);
         List<DM> Go = G.call(new[] { v0 });
         chk(Go[0], Go[1], 9, E.name);
@@ -2121,11 +2121,11 @@ public class IntegrationTest : CasadiTestCase {
   public void test_erk_tape() {
     message("erk: adaptive steps and adjoints, bounded tape");
     SX x = SX.sym("x", 2);
-    var dae = new Dictionary<string, SX> { ["x"] = x, ["ode"] = ca.vertcat(x[1], -x[0]) };
+    var dae = new SXDict { ["x"] = x, ["ode"] = ca.vertcat(x[1], -x[0]) };
     foreach (int nTape in new[] { 0, 3, 1000 }) {
       Function F = ca.integrator("F", "erk", dae, 0, 10, opts("method", "rk45", "max_tape_steps", nTape));
       MX x0 = MX.sym("x0", 2);
-      var G = ca.Function("G", new[] { x0 }, new[] { ca.jtimes(ca.sumsqr(F.call(new Dictionary<string, MX> { ["x0"] = x0 })["xf"]),
+      var G = ca.Function("G", new[] { x0 }, new[] { ca.jtimes(ca.sumsqr(F.call(new MXDict { ["x0"] = x0 })["xf"]),
           x0, MX.ones(1, 1), true) });
       if (nTape == 3) {
         assertInException("increase max_tape_steps", () => G.call(new[] { ca.vertcat(1, 0.5) }));

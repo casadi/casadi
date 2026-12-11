@@ -41,7 +41,7 @@ public static class multipoint_simulation {
     double[] tgrid = linspace(0, T, N + 1);
 
     // We will integrate the problem using CVODES, while also calculating the integral of y
-    var dae = new Dictionary<string, MX> { ["x"] = x, ["u"] = u, ["ode"] = xdot, ["quad"] = y };
+    var dae = new MXDict { ["x"] = x, ["u"] = u, ["ode"] = xdot, ["quad"] = y };
     Function F = ca.integrator("F", "cvodes", dae, tgrid[0], tgrid[1..]);
 
     // We are also interested in the pointwise values of y, so let's create a function for that too
@@ -52,7 +52,7 @@ public static class multipoint_simulation {
     double[] x0 = { 0, 0 };
 
     // We can simulate the system as follows:
-    var Fk = F.call(new Dictionary<string, DM> { ["x0"] = x0, ["u"] = u_val });
+    var Fk = F.call(new DMDict { ["x0"] = x0, ["u"] = u_val });
     DM xf = Fk["xf"];
     DM qf = Fk["qf"];
 

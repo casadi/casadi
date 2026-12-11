@@ -27,7 +27,7 @@ public class SparsityTest : CasadiTestCase {
   /// <summary>Python helper randDM(n, m, sparsity, symm=True)</summary>
   DM randDMSymm(long n, long m, double density) {
     DM d = density < 1 ? randDM(n, m, density) : randDM(n, m);
-    return (d + d.T()) / 2.0;
+    return (d + d.T) / 2.0;
   }
 
   public void test_union() {
@@ -71,7 +71,7 @@ public class SparsityTest : CasadiTestCase {
     Sparsity a = fromNz(4, 5, new long[,] { { 0, 0 }, { 0, 1 }, { 2, 0 }, { 3, 1 } });
     DM A = DM.ones(a);
     DM Ad = A.ToArray();
-    foreach (long i in a.find()) assertEquals(1.0, (double)Ad.get_nz(false, ca.DM((double)i)));
+    foreach (long i in a.find()) assertEquals(1.0, (double)Ad.get_nz(ca.DM((double)i)));
   }
 
   public void test_find_nonzero() {
@@ -93,7 +93,7 @@ public class SparsityTest : CasadiTestCase {
       foreach (long j in row) z[i, j] = 1;
     checkarray(DM.ones(sp), z);
     message(":sparse");
-    sp = ca.Sparsity(4, 3, new long[] { 0, 2, 2, 3 }, new long[] { 1, 2, 1 }).T();
+    sp = ca.Sparsity(4, 3, new long[] { 0, 2, 2, 3 }, new long[] { 1, 2, 1 }).T;
     DM n = DM.ones(sp);
     z = new double[7, 8];
     for (int i = 0; i < 3; i++)
@@ -104,7 +104,7 @@ public class SparsityTest : CasadiTestCase {
 
   static DM tomatrix(Sparsity s) {
     DM d = DM.ones(s);
-    for (long k = 0; k < d.nnz(); k++) d.set_nz(k + 1, false, ca.DM((double)k));
+    for (long k = 0; k < d.nnz(); k++) d.set_nz(ca.DM((double)k), k + 1);
     return d;
   }
 
@@ -208,7 +208,7 @@ public class SparsityTest : CasadiTestCase {
     message("CCS format");
     Sparsity a = fromNz(4, 5, new long[,] { { 0, 0 }, { 0, 1 }, { 2, 0 }, { 2, 3 }, { 3, 3 }, { 2, 4 }, { 3, 1 } });
     var (c1, r1) = a.get_ccs();
-    var (c2, r2) = a.T().get_crs();
+    var (c2, r2) = a.T.get_crs();
     Console.WriteLine("[" + string.Join(", ", c1) + "] [" + string.Join(", ", r1) + "]");
     Console.WriteLine("[" + string.Join(", ", c2) + "] [" + string.Join(", ", r2) + "]");
   }
@@ -246,7 +246,7 @@ public class SparsityTest : CasadiTestCase {
         long d = 1 + random.Next(10);
         Ai.Add(randDM(d, d));
       }
-      DM A = ca.diagcat(Ai);
+      DM A = ca.dcat(Ai);
       DM perm = idx(randomPermutation(A.size1()));
       DM AP = A.get(perm, perm);
       var r = AP.sparsity().btf();
@@ -265,7 +265,7 @@ public class SparsityTest : CasadiTestCase {
         long d = 1 + random.Next(10);
         Ai.Add(randDMSymm(d, d, 0.6));
       }
-      DM A = ca.diagcat(Ai);
+      DM A = ca.dcat(Ai);
       DM perm = idx(randomPermutation(A.size1()));
       DM AP = A.get(perm, perm);
       var (n, pv, _) = AP.sparsity().scc();
@@ -333,7 +333,7 @@ public class SparsityTest : CasadiTestCase {
     SX P = SX.sym("P", 1000);
     SX optvar = ca.vertcat(X, P);
     SX p = SX.sym("p");
-    var verbose = new Dictionary<string, object> { ["verbose"] = true };
+    var verbose = new Dict { ["verbose"] = true };
     var g = ca.Function("g", new[] { optvar, p }, new[] { X * p }, verbose);
     Function J = jacobian_old(g, 0, 0);
     assertTrue(ca.DM(J.sparsity_out(0))[.., 0..(int)X.nnz()].sparsity().is_equal(Sparsity.diag(100)));
@@ -369,7 +369,7 @@ public class SparsityTest : CasadiTestCase {
   public void test_inverse() {
     DM d0 = randDMSymm(20, 20, 0.6);
     foreach (Sparsity sp in new[] { d0.sparsity(), Sparsity.dense(4, 4), ca.Sparsity(4, 4), Sparsity.lower(4),
-                                    Sparsity.lower(4).T() }) {
+                                    Sparsity.lower(4).T }) {
       DM d = DM.ones(sp);
       DM dt = ca.sparsify(1 - d);
       dt = DM.ones(dt.sparsity());
@@ -478,7 +478,7 @@ public class SparsityTest : CasadiTestCase {
       assertEquals(4L, sp.star_coloring(ordering, 4).size2());
     }
     foreach (bool new_algo in new[] { false, true }) {
-      var r = sp.star_coloring_new(new Dictionary<string, object> { ["cutoff"] = 2L, ["new_algo"] = new_algo });
+      var r = sp.star_coloring_new(new Dict { ["cutoff"] = 2L, ["new_algo"] = new_algo });
       assertTrue(r.Item1.is_null());
     }
   }
@@ -537,6 +537,30 @@ public class SparsityTest : CasadiTestCase {
     // Python data-model parts (== against int/str, TypeError on sp + 3) have no C# counterpart
     Sparsity sp = Sparsity.diag(3);
     assertTrue(sp.is_equal(Sparsity.diag(3)));
+  }
+
+  public void test_operators() {
+    message("Sparsity + * == as in Python");
+    Sparsity a = Sparsity.diag(3), b = Sparsity.lower(3);
+    assertTrue((a + b).is_equal(a.unite(b)));
+    assertTrue((a * b).is_equal(a.intersect(b)));
+    assertTrue(Sparsity.diag(3) == a);
+    assertTrue(a != b);
+    assertTrue(DM.eye(3).sparsity() == a);
+    assertTrue(a.Equals(Sparsity.diag(3)));
+    assertEquals(a.GetHashCode(), Sparsity.diag(3).GetHashCode());
+    Sparsity n = null;
+    assertTrue(n == null);
+    assertFalse(a == null);
+  }
+
+  public void test_concat_params() {
+    message("Sparsity concatenations with any number of arguments");
+    Sparsity a = Sparsity.diag(2);
+    assertTrue(ca.horzcat(a, a).is_equal(ca.horzcat(new[] { a, a })));
+    assertTrue(ca.vertcat(a, a, a).is_equal(ca.vertcat(new[] { a, a, a })));
+    assertTrue(ca.diagcat(a, a).is_equal(Sparsity.diag(4)));
+    assertEquals(4L, ca.veccat(a, a).nnz());
   }
 }
 

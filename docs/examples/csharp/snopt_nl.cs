@@ -43,13 +43,13 @@ public static class snopt_nl {
     nl.import_nl(problem);
 
     // Set options
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     opts["expand"] = true;
     // opts["detect_linear"] = true;
 
     // Allocate NLP solver and buffers
     Function solver = ca.nlpsol("nlpsol", "snopt", nl, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Solve NLP
     arg["lbx"] = nl.x_lb.ToArray();

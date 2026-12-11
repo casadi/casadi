@@ -90,14 +90,14 @@ public static class rocket_mx_and_sx {
     MX G = ca.vertcat(X[0], X[1]);
 
     // Create the NLP
-    var nlp = new Dictionary<string, MX> { ["x"] = U, ["f"] = F, ["g"] = G };
+    var nlp = new MXDict { ["x"] = U, ["f"] = F, ["g"] = G };
 
     // Allocate an NLP solver and buffers
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["ipopt.tol"] = 1e-10,
       ["ipopt.hessian_approximation"] = "limited-memory" };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Bounds on u and initial condition
     arg["lbx"] = -10;

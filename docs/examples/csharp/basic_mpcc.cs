@@ -38,10 +38,10 @@ public static class basic_mpcc {
 
     // Formulate the NLP
     SX f = ca.pow(x - 2, 2) + ca.pow(y - 2, 2);
-    var nlp = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, y),
+    var nlp = new SXDict { ["x"] = ca.vertcat(x, y),
                                            ["f"] = f };
 
-    var solver_opts = new Dictionary<string, object> {
+    var solver_opts = new Dict {
       //["madnlp.print_level"] = 1L,
       ["cc_pairs"] = new List<List<long>> { new List<long> { 0, 1 } },
       ["madnlp.bound_relax_factor"] = 0.0 };
@@ -49,7 +49,7 @@ public static class basic_mpcc {
     Function solver = ca.nlpsol("solver", "ccopt", nlp, solver_opts);
 
     // Solve the Rosenbrock problem
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["x0"] = new double[] { 2.5, 3.0 },
       ["lbx"] = new double[] { 0.0, 0.0 } });
 

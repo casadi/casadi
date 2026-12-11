@@ -41,9 +41,9 @@ public static class rosenbrock_madnlp {
     // Formulate the NLP
     SX f = ca.pow(x, 2) + 100 * ca.pow(z, 2);
     SX g = z + ca.pow(1 - x, 2) - y;
-    var nlp = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, y, z), ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = ca.vertcat(x, y, z), ["f"] = f, ["g"] = g };
 
-    var solver_opts = new Dictionary<string, object>();
+    var solver_opts = new Dict();
     //solver_opts["madnlp.print_level"] = 1L;
     solver_opts["madnlp.linear_solver"] = "MumpsSolver";
     solver_opts["madnlp.tol"] = 1e-4;
@@ -51,7 +51,7 @@ public static class rosenbrock_madnlp {
     Function solver = ca.nlpsol("solver", "madnlp", nlp, solver_opts);
 
     // Solve the Rosenbrock problem
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["x0"] = new double[] { 2.5, 3.0, 0.75 },
       ["lbg"] = 0,
       ["ubg"] = 0 });

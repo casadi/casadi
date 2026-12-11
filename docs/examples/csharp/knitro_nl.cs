@@ -43,15 +43,15 @@ public static class knitro_nl {
     nl.import_nl(problem);
 
     // Set options
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["expand"] = true,
       // ["verbose"] = true,
     };
 
     // Allocate NLP solver and buffers
     Function solver = ca.nlpsol("nlpsol", "knitro", nl, opts);
-    var arg = new Dictionary<string, DM>();
-    Dictionary<string, DM> res;
+    var arg = new DMDict();
+    DMDict res;
 
     // Structure with bounds and initial guess
     arg["lbx"] = nl.x_lb.ToArray();

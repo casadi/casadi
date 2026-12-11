@@ -18,11 +18,11 @@ public class NlpTest : CasadiTestCase {
   /// <summary>One row of the module-level solvers table: (Solver, solver_options, aux_options)</summary>
   sealed class S {
     public readonly string name;
-    public readonly Dictionary<string, object> opts;
-    public readonly Dictionary<string, object> codegen;
+    public readonly Dict opts;
+    public readonly Dict codegen;
     public readonly bool discrete;
 
-    public S(string name, Dictionary<string, object> opts, Dictionary<string, object> codegen, bool discrete) {
+    public S(string name, Dict opts, Dict codegen, bool discrete) {
       this.name = name;
       this.opts = opts;
       this.codegen = codegen;
@@ -127,7 +127,7 @@ public class NlpTest : CasadiTestCase {
     return solvers;
   }
 
-  static Dictionary<string, object> libmadCodegen() {
+  static Dict libmadCodegen() {
     string libmad_dir = Environment.GetEnvironmentVariable("LIBMADDIR") ?? "/missing";
     return d("extralibs", new[] { "Mad" }, "std", "c99", "extralibdirs", new[] { libmad_dir + "/lib" },
         "extra_include", new[] { libmad_dir + "/include" });
@@ -138,15 +138,15 @@ public class NlpTest : CasadiTestCase {
   // ---------------------------------------------------------------- helpers
 
   /// <summary>Dict literal</summary>
-  static Dictionary<string, object> d(params object[] kv) {
-    var r = new Dictionary<string, object>();
+  static Dict d(params object[] kv) {
+    var r = new Dict();
     for (int i = 0; i < kv.Length; i += 2) r[(string)kv[i]] = kv[i + 1];
     return r;
   }
 
   /// <summary>dict(base, **kv)</summary>
-  static Dictionary<string, object> with(IDictionary<string, object> b, params object[] kv) {
-    var r = new Dictionary<string, object>(b);
+  static Dict with(Dict b, params object[] kv) {
+    var r = new Dict(b);
     foreach (var e in d(kv)) r[e.Key] = e.Value;
     return r;
   }
@@ -165,25 +165,25 @@ public class NlpTest : CasadiTestCase {
   static MX toMX(object v) => v is MX m ? m : (MX)toDM(v);
   static SX toSX(object v) => v is SX s ? s : (SX)toDM(v);
 
-  static Dictionary<string, DM> @in(params object[] kv) {
-    var r = new Dictionary<string, DM>();
+  static DMDict @in(params object[] kv) {
+    var r = new DMDict();
     for (int i = 0; i < kv.Length; i += 2) r[(string)kv[i]] = toDM(kv[i + 1]);
     return r;
   }
 
-  static Dictionary<string, MX> min(params object[] kv) {
-    var r = new Dictionary<string, MX>();
+  static MXDict min(params object[] kv) {
+    var r = new MXDict();
     for (int i = 0; i < kv.Length; i += 2) r[(string)kv[i]] = toMX(kv[i + 1]);
     return r;
   }
 
-  static Dictionary<string, SX> sxnlp(params object[] kv) {
-    var r = new Dictionary<string, SX>();
+  static SXDict sxnlp(params object[] kv) {
+    var r = new SXDict();
     for (int i = 0; i < kv.Length; i += 2) r[(string)kv[i]] = toSX(kv[i + 1]);
     return r;
   }
 
-  static Dictionary<string, MX> mxnlp(params object[] kv) => min(kv);
+  static MXDict mxnlp(params object[] kv) => min(kv);
 
   static double[] rep(double v, int n) => Enumerable.Repeat(v, n).ToArray();
 
@@ -233,7 +233,7 @@ public class NlpTest : CasadiTestCase {
   }
 
   /// <summary>Positional inputs from a dict, missing ones 0, as helpers.py checkfunction</summary>
-  static List<DM> positional(Function f, IDictionary<string, DM> dd) =>
+  static List<DM> positional(Function f, DMDict dd) =>
     f.name_in().Select(n => dd.TryGetValue(n, out DM v) ? v : ca.DM(0.0)).ToList();
 
   /// <summary>helpers.py checkfunction_light: repeated evaluation agrees</summary>
@@ -250,10 +250,10 @@ public class NlpTest : CasadiTestCase {
   }
 
   /// <summary>helpers.py check_serialize (without the python serialization_scheme validation)</summary>
-  static void checkSerialize(Function f, Dictionary<string, DM> inputs) {
+  static void checkSerialize(Function f, DMDict inputs) {
     string s = f.serialize(d("debug", true));
     Function f2 = Function.deserialize(s);
-    Dictionary<string, DM> a = f.call(inputs), b = f2.call(inputs);
+    DMDict a = f.call(inputs), b = f2.call(inputs);
     Check.True(f.name_out().SequenceEqual(f2.name_out()), "name_out");
     foreach (string k in f.name_out()) chk(a[k], b[k], 16, k);
   }
@@ -269,11 +269,11 @@ public class NlpTest : CasadiTestCase {
     return p.ExitCode;
   }
 
-  static List<string> strs(IDictionary<string, object> cg, string key) =>
+  static List<string> strs(Dict cg, string key) =>
     cg.TryGetValue(key, out object v) ? ((IEnumerable)v).Cast<string>().ToList() : new List<string>();
 
   /// <summary>helpers.py check_codegen (gcc, linux): generate, compile, load as external and compare; run_slow only</summary>
-  Function checkCodegen(Function f, Dictionary<string, DM> inputs, Dictionary<string, object> cg, int digits = 15,
+  Function checkCodegen(Function f, DMDict inputs, Dict cg, int digits = 15,
       bool debug = false, bool main = false, long[] main_return_code = null) {
     if (!RunSlow) return null;
     string name = "codegen_" + Guid.NewGuid().ToString("N");
@@ -322,7 +322,7 @@ public class NlpTest : CasadiTestCase {
           File.Delete(fout);
         }
       }
-      Dictionary<string, DM> a = f.call(inputs), b = f2.call(inputs);
+      DMDict a = f.call(inputs), b = f2.call(inputs);
       Check.True(f.name_out().SequenceEqual(f2.name_out()), "name_out");
       foreach (string k in f.name_out()) chk(a[k], b[k], digits, k);
       return f2;
@@ -548,7 +548,7 @@ public class NlpTest : CasadiTestCase {
   public void test_iteration_interrupt() {
     var interrupt = new Interrupt("interrupt");
     MX x = MX.sym("x");
-    var nlp = mxnlp("x", x, "f", interrupt.call(x)[0], "g", x);
+    var nlp = mxnlp("x", x, "f", interrupt.call([x])[0], "g", x);
     foreach (S s in solvers) {
       if (s.name == "madnlp") continue;
       var solver_options = with(s.opts, "error_on_fail", true);
@@ -564,7 +564,7 @@ public class NlpTest : CasadiTestCase {
       MX xo = opti.variable();
       opti.minimize(ca.pow(xo - 1, 4));
       opti.subject_to(-5.0 <= (xo <= 5));
-      var opts = new Dictionary<string, object>(s.opts);
+      var opts = new Dict(s.opts);
       if (s.name == "bonmin") opts["discrete"] = new[] { true };
       opti.solver(s.name, opts);
       opti.solve();
@@ -602,7 +602,7 @@ public class NlpTest : CasadiTestCase {
     Check.Assume(hasNlpsol("ipopt"), "no nlpsol ipopt");
     var f = new Counter();
     MX x = MX.sym("x");
-    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x)[0]),
+    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call([x])[0]),
       d("print_time", false, "ipopt.print_level", 0, "ipopt.sb", "yes", "ipopt.hessian_approximation", "limited-memory"));
     solver.call(@in("x0", 5));
     Check.Equal("NonIpopt_Exception_Thrown", (string)stat(solver, "return_status"));
@@ -657,7 +657,7 @@ public class NlpTest : CasadiTestCase {
     SX x = SX.sym("x", 2);
     var nlp = sxnlp("x", x, "f", -x[0], "g", ca.diag(x));
     foreach (S s in solvers) assertInException("dense vector", () => ca.nlpsol("mysolver", s.name, nlp, s.opts));
-    nlp = sxnlp("x", x, "f", -x[0], "g", ca.mtimes(x, x.T()));
+    nlp = sxnlp("x", x, "f", -x[0], "g", ca.mtimes(x, x.T));
     foreach (S s in solvers) assertInException("dense vector", () => ca.nlpsol("mysolver", s.name, nlp, s.opts));
     nlp = sxnlp("x", x, "f", ca.SX(1, 1), "g", x);
     foreach (S s in solvers) assertInException("dense", () => ca.nlpsol("mysolver", s.name, nlp, s.opts));
@@ -666,7 +666,7 @@ public class NlpTest : CasadiTestCase {
     nlp = sxnlp("x", x, "g", x);
     foreach (S s in solvers) ca.nlpsol("mysolver", s.name, nlp, s.opts);
     SX xv = ca.vec(ca.diag(SX.sym("x", 2)));
-    nlp = sxnlp("x", xv, "f", ca.mtimes(xv.T(), xv), "g", xv[0]);
+    nlp = sxnlp("x", xv, "f", ca.mtimes(xv.T, xv), "g", xv[0]);
     foreach (S s in solvers) assertInException("dense vector", () => ca.nlpsol("mysolver", s.name, nlp, s.opts));
   }
 
@@ -1272,7 +1272,7 @@ public class NlpTest : CasadiTestCase {
     DM x0 = range(N);
     DM H = ca.diag((DM)Enumerable.Range(1, N).Select(i => (double)i).ToArray());
     SX e = x - x0;
-    SX obj = 0.5 * ca.mtimes(ca.mtimes(e.T(), H), e);
+    SX obj = 0.5 * ca.mtimes(ca.mtimes(e.T, H), e);
     var nlp = sxnlp("x", x, "f", obj);
     foreach (S s in solvers) {
       if (s.name == "snopt" || s.name == "fatrop") continue;
@@ -1292,9 +1292,9 @@ public class NlpTest : CasadiTestCase {
     DM LBA = vc(rep(-inf, 3)), UBA = vc(2, 2, 3);
     DM LBX = vc(0.5, 0), UBX = vc(0.5, inf);
     SX x = SX.sym("x", 2);
-    var nlp = sxnlp("x", x, "f", 0.5 * ca.mtimes(ca.mtimes(x.T(), H), x) + ca.mtimes(G.T(), x), "g", ca.mtimes(A, x));
+    var nlp = sxnlp("x", x, "f", 0.5 * ca.mtimes(ca.mtimes(x.T, H), x) + ca.mtimes(G.T, x), "g", ca.mtimes(A, x));
     foreach (S s in solvers) {
-      var options = new Dictionary<string, object>(s.opts);
+      var options = new Dict(s.opts);
       if (s.name.Contains("madnlp")) continue;
       if (s.name.Contains("ipopt")) options["ipopt.fixed_variable_treatment"] = "make_constraint";
       for (int rep = 0; rep < 2; rep++) {
@@ -1320,9 +1320,9 @@ public class NlpTest : CasadiTestCase {
     DM LBA = vc(rep(-inf, 3)), UBA = vc(2, 2, 3);
     DM LBX = vc(0, 0), UBX = vc(inf, inf);
     SX x = SX.sym("x", 2);
-    var nlp = sxnlp("x", x, "f", 0.5 * ca.mtimes(ca.mtimes(x.T(), H), x) + ca.mtimes(G.T(), x), "g", ca.mtimes(A, x));
+    var nlp = sxnlp("x", x, "f", 0.5 * ca.mtimes(ca.mtimes(x.T, H), x) + ca.mtimes(G.T, x), "g", ca.mtimes(A, x));
     foreach (S s in solvers) {
-      var options = new Dictionary<string, object>(s.opts);
+      var options = new Dict(s.opts);
       if (s.name.Contains("ipopt")) options["ipopt.fixed_variable_treatment"] = "make_constraint";
       var solver_in = @in("lbx", LBX, "ubx", UBX, "lbg", LBA, "ubg", UBA);
       if (s.@in("qrqp")) {
@@ -1388,25 +1388,25 @@ public class NlpTest : CasadiTestCase {
     Check.Assume(hasNlpsol("ipopt"), "no nlpsol ipopt");
     MX x = MX.sym("x");
     Function f = customJacF(x);
-    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]), d("ipopt.max_iter", 5));
+    Function solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call([x - 3])[0]), d("ipopt.max_iter", 5));
     solver.call(@in());
     Check.Equal("SOLVER_RET_LIMITED", (string)stat(solver, "unified_return_status"));
     Check.True(solver.get_function("nlp_jac_g").is_a("MXFunction"));
 
     f = customJacF(x);
-    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]), d("ipopt.max_iter", 5, "expand", true));
+    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call([x - 3])[0]), d("ipopt.max_iter", 5, "expand", true));
     solver.call(@in());
     Check.Equal("Solve_Succeeded", (string)stat(solver, "return_status"));
     Check.True(solver.get_function("nlp_jac_g").is_a("SXFunction"));
 
     f = customJacF(x);
-    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]), d("ipopt.max_iter", 5, "postpone_expand", true));
+    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call([x - 3])[0]), d("ipopt.max_iter", 5, "postpone_expand", true));
     solver.call(@in());
     Check.Equal("SOLVER_RET_LIMITED", (string)stat(solver, "unified_return_status"));
     Check.True(solver.get_function("nlp_jac_g").is_a("MXFunction"));
 
     f = customJacF(x);
-    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call(x - 3)[0]),
+    solver = ca.nlpsol("solver", "ipopt", mxnlp("x", x, "f", f.call([x - 3])[0]),
         d("ipopt.max_iter", 5, "expand", true, "postpone_expand", true));
     solver.call(@in());
     Check.Equal("SOLVER_RET_LIMITED", (string)stat(solver, "unified_return_status"));
@@ -1532,8 +1532,8 @@ public class NlpTest : CasadiTestCase {
       if (s.name == "alpaqa") continue;
       var solver_options = s.opts;
       if (s.name.Contains("knitro")) {
-        solver_options = new Dictionary<string, object>(s.opts);
-        solver_options["knitro"] = with((Dictionary<string, object>)s.opts["knitro"], "algorithm", 4);
+        solver_options = new Dict(s.opts);
+        solver_options["knitro"] = with((Dict)s.opts["knitro"], "algorithm", 4);
       }
       Function solver = ca.nlpsol("mysolver", s.name, nlp, solver_options);
       solver.call(@in("lbg", 0, "x0", 0, "p", 0.5));
@@ -1569,7 +1569,7 @@ public class NlpTest : CasadiTestCase {
     var nlp = mxnlp("x", x, "f", f, "g", x[1]);
 
     Function solver = ca.nlpsol("mysolver", "sqpmethod", nlp, d("qpsol", "qrqp", "qpsol_options", d("print_problem", true)));
-    Dictionary<string, DM> res = null;
+    DMDict res = null;
     string result = captureStdout(() => res = solver.call(@in("lbg", 2, "ubg", 2)));
     Check.Equal(1L, iterCount(solver));
     Check.True(result.Contains("H:\n[[1, 0], \n [0, -2]]"), result);
@@ -1650,7 +1650,7 @@ public class NlpTest : CasadiTestCase {
     SX J = ca.jacobian(F, x);
     SX f = 0.5 * ca.dot(F, F);
     SX p = SX.sym("x", 0, 1), lam_f = SX.sym("x"), lam_g = SX.sym("x", 0, 1);
-    var GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.triu(ca.mtimes(J.T(), J)) });
+    var GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.triu(ca.mtimes(J.T, J)) });
     var nlp = sxnlp("x", x, "f", f);
     var options = d("hess_lag", GN);
     assertInException("Hessian must be symmetric", () => ca.nlpsol("solver", "sqpmethod", nlp, options));
@@ -1663,7 +1663,7 @@ public class NlpTest : CasadiTestCase {
     var (eig, _) = eigh(H.ToArray());
     Check.True(eig.Any(e => e < 0));
 
-    GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.mtimes(J.T(), J) });
+    GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.mtimes(J.T, J) });
     Function solver = ca.nlpsol("solver", "sqpmethod", sxnlp("x", x, "f", f), d("convexify_strategy", "regularize", "qpsol", "qrqp", "hess_lag", GN));
     solver.call(@in());
     Check.Equal(6L, iterCount(solver));
@@ -1680,7 +1680,7 @@ public class NlpTest : CasadiTestCase {
     SX J = ca.jacobian(F, x);
     SX f = 0.5 * ca.dot(F, F);
     SX p = SX.sym("x", 0, 1), lam_f = SX.sym("x"), lam_g = SX.sym("x", 0, 1);
-    var GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.mtimes(J.T(), J) });
+    var GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.mtimes(J.T, J) });
     var nlp = sxnlp("x", x, "f", f);
     var options = d("hess_lag", GN);
     assertInException("Hessian must be upper triangular", () => ca.nlpsol("solver", "ipopt", nlp, options));
@@ -1693,7 +1693,7 @@ public class NlpTest : CasadiTestCase {
     var (eig, _) = eigh(H.ToArray());
     Check.True(eig.Any(e => e < 0));
 
-    GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.triu(ca.mtimes(J.T(), J)) });
+    GN = ca.Function("GN", new[] { x, p, lam_f, lam_g }, new[] { lam_f * ca.triu(ca.mtimes(J.T, J)) });
     Function solver = ca.nlpsol("solver", "ipopt", sxnlp("x", x, "f", f), d("hess_lag", GN));
     solver.call(@in());
     Check.Equal(6L, iterCount(solver));
@@ -1720,7 +1720,7 @@ public class NlpTest : CasadiTestCase {
     var refl = d("convexify_strategy", "eigen-reflect", "convexify_margin", eps);
     var cl = d("convexify_strategy", "eigen-clip", "convexify_margin", eps);
     var none = new string[0];
-    var cases = new (DM, DM, Dictionary<string, object>, string[], string[])[] {
+    var cases = new (DM, DM, Dict, string[], string[])[] {
       (ca.sparsify(new double[,] { { 0, 0 }, { 0, 2 } }), new double[,] { { eps, 0 }, { 0, 2 + eps } }, reg, none, none),
       (blk(d3, b53), blk(d3r, b53), refl, new[] { "Identified 2 blocks with maximum size 3" }, none),
       (blk(d3, b53), blk(d3c, b53), cl, none, none),
@@ -1764,11 +1764,11 @@ public class NlpTest : CasadiTestCase {
       (-4.0, x[0], 4.0),
       (-4.0, x[1], 9.0) };
     double[] lbg0 = gl.Select(t => t.Item1).ToArray(), ubg0 = gl.Select(t => t.Item3).ToArray();
-    SX g = ca.vertcat(gl.Select(t => t.Item2));
+    SX g = ca.vcat(gl.Select(t => t.Item2));
     var (_, lbxs, ubxs, lam_f, lam_b) = ca.detect_simple_bounds(x, p, g, (DM)lbg0, (DM)ubg0);
     DM lbx = ca.DM(lbxs), ubx = ca.DM(ubxs);
-    chk(lbx.T(), row(-4, 9, 7, -inf, 0));
-    chk(ubx.T(), row(2, 9, 7, inf, 2));
+    chk(lbx.T, row(-4, 9, 7, -inf, 0));
+    chk(ubx.T, row(2, 9, 7, inf, 2));
 
     Func<DM, DM> round_trip_f = a => {
       List<DM> o = lam_f.call(dms(a, 0.0));
@@ -1829,7 +1829,7 @@ public class NlpTest : CasadiTestCase {
         a[i] = sgn;
         List<DM> b = round_trip_b(dms(vc(3, 7), a));
         List<DM> c = round_trip_b(round_trip_b(dms(vc(3, 7), a)));
-        chk(b[0].T(), row(3, 7));
+        chk(b[0].T, row(3, 7));
         chk(b[1], vc(rowOf(G5, i)));
         chk(b[1], c[1]);
       }
@@ -1859,7 +1859,7 @@ public class NlpTest : CasadiTestCase {
       MX x = MX.sym("x", 5);
       var gl = glMX(x);
       DM lbg = vc(gl.Select(t => t.Item1).ToArray()), ubg = vc(gl.Select(t => t.Item3).ToArray());
-      MX g = ca.vertcat(gl.Select(t => t.Item2));
+      MX g = ca.vcat(gl.Select(t => t.Item2));
       DM I = ca.densify(DM.eye(5));
       DM lbx = -DM.inf(5), ubx = DM.inf(5);
       for (int i = 0; i < 3; i++) {
@@ -1877,7 +1877,7 @@ public class NlpTest : CasadiTestCase {
           if (s.@in("worhp")) digits = 4;
           solver_ref.call(solver_in);
           if (s.name == "bonmin") {
-            Dictionary<string, DM> solver_ref_out = solver_ref.call(solver_in), solver_out = solver.call(solver_in);
+            DMDict solver_ref_out = solver_ref.call(solver_in), solver_out = solver.call(solver_in);
             foreach (string output in new[] { "x", "f" })
               chk(solver_out[output], solver_ref_out[output], digits, s.ToString());
           } else {
@@ -1964,7 +1964,7 @@ public class NlpTest : CasadiTestCase {
     MX x = MX.sym("x", 5), p = MX.sym("p", 5);
     var gl = glMX(x);
     DM lbg = vc(gl.Select(t => t.Item1).ToArray()), ubg = vc(gl.Select(t => t.Item3).ToArray());
-    MX g = ca.vertcat(gl.Select(t => t.Item2));
+    MX g = ca.vcat(gl.Select(t => t.Item2));
     var nlp = mxnlp("x", x, "p", p, "g", g, "f", ca.sumsqr(x - p));
     int print_level = 0;
 
@@ -2189,7 +2189,7 @@ public class NlpTest : CasadiTestCase {
   }
 
   public void test_thread_map_reuses_solver_memory() {
-    var cases = new (string, Dictionary<string, object>)[] {
+    var cases = new (string, Dict)[] {
       ("ipopt", d()),
       ("ipopt", d("ipopt.print_level", 0, "ipopt.sb", "yes", "print_time", false)),
       ("bonmin", d()) };
@@ -2201,8 +2201,8 @@ public class NlpTest : CasadiTestCase {
       MX P = MX.sym("P");
       var par = ca.Function("par", new[] { P }, new[] { solver.call(min("x0", 0, "p", P))["x"][0] });
       Function m = par.map(8, "thread", 4);
-      DM ps = ((DM)range(8)).T();
-      for (int k = 0; k < 5; k++) chk(m.call(ps)[0], ps, 6);
+      DM ps = ((DM)range(8)).T;
+      for (int k = 0; k < 5; k++) chk(m.call([ps])[0], ps, 6);
     }
   }
 }

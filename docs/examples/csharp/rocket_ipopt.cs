@@ -57,7 +57,7 @@ public static class rocket_ipopt {
       v_k.Add(v);
       m_k.Add(m);
     }
-    SX s_all = ca.vertcat(s_k), v_all = ca.vertcat(v_k), m_all = ca.vertcat(m_k);
+    SX s_all = ca.vcat(s_k), v_all = ca.vcat(v_k), m_all = ca.vcat(m_k);
 
     // Objective function
     SX f = ca.dot(u, u);
@@ -66,7 +66,7 @@ public static class rocket_ipopt {
     SX g = ca.vertcat(s, v, v_all);
 
     // Create the NLP
-    var nlp = new Dictionary<string, SX> { ["x"] = u, ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = u, ["f"] = f, ["g"] = g };
 
     // Allocate an NLP solver and buffers
     Function solver = ca.nlpsol("solver", "ipopt", nlp);
@@ -79,7 +79,7 @@ public static class rocket_ipopt {
     Array.Fill(gmax, 1.1, 2, nu);
 
     // Solve the problem
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["lbx"] = -10,
       ["ubx"] = 10,
       ["x0"] = 0.4,

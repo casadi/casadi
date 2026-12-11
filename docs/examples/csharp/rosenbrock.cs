@@ -41,13 +41,13 @@ public static class rosenbrock {
     // Formulate the NLP
     SX f = ca.pow(x, 2) + 100 * ca.pow(z, 2);
     SX g = z + ca.pow(1 - x, 2) - y;
-    var nlp = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, y, z), ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = ca.vertcat(x, y, z), ["f"] = f, ["g"] = g };
 
     // Create an NLP solver
     Function solver = ca.nlpsol("solver", "ipopt", nlp);
 
     // Solve the Rosenbrock problem
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["x0"] = new double[] { 2.5, 3.0, 0.75 },
       ["ubg"] = 0,
       ["lbg"] = 0 });

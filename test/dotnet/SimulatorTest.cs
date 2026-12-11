@@ -6,7 +6,7 @@ namespace CasADi.Tests {
 
 /// <summary>Port of test/java SimulatorTest (test/python/simulator.py)</summary>
 public class SimulatorTest : CasadiTestCase {
-  Dictionary<string, SX> dae;
+  SXDict dae;
   Function integrator, qe;
   MX qend, q0, par;
   const double numTend = 2.3, numQ0 = 7.1, numP = 2;
@@ -17,7 +17,7 @@ public class SimulatorTest : CasadiTestCase {
     return r;
   }
 
-  static Dictionary<string, object> opts() => new Dictionary<string, object> {
+  static Dict opts() => new Dict {
     ["reltol"] = 1e-15, ["abstol"] = 1e-15, ["fsens_err_con"] = true,
   };
 
@@ -41,11 +41,11 @@ public class SimulatorTest : CasadiTestCase {
   void setUp() {
     Check.Assume(hasIntegrator("cvodes"), "no integrator cvodes");
     SX t = SX.sym("t"), q = SX.sym("q"), p = SX.sym("p");
-    var f = new Dictionary<string, SX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
+    var f = new SXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
     integrator = ca.integrator("integrator", "cvodes", f, 0, 2.3, opts());
     q0 = MX.sym("q0");
     par = MX.sym("p");
-    qend = integrator.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par })["xf"];
+    qend = integrator.call(new MXDict { ["x0"] = q0, ["p"] = par })["xf"];
     qe = ca.Function("qe", new[] { q0, par }, new[] { qend });
     dae = f;
   }
@@ -56,12 +56,12 @@ public class SimulatorTest : CasadiTestCase {
     int N = 4;
     double[] tc = linspace(0, numTend, N);
     SX t = SX.sym("t"), q = SX.sym("q"), p = SX.sym("p");
-    var f = new Dictionary<string, SX> { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
+    var f = new SXDict { ["t"] = t, ["x"] = q, ["p"] = p, ["ode"] = q / p * ca.pow(t, 2) };
     Function integrator = ca.integrator("integrator", "cvodes", f, tc[0], tc, opts());
     var cols = tc.Select(ti => q * ca.exp(Math.Pow(ti, 3) / (p * 3))).ToList();
-    var sol = new Dictionary<string, SX> { ["x0"] = q, ["p"] = p, ["xf"] = ca.horzcat(cols) };
+    var sol = new SXDict { ["x0"] = q, ["p"] = p, ["xf"] = ca.hcat(cols) };
     var solution = ca.Function("solution", sol, ca.integrator_in(), ca.integrator_out());
-    var fin = new Dictionary<string, DM> { ["x0"] = 0.3, ["p"] = 0.7 };
+    var fin = new DMDict { ["x0"] = 0.3, ["p"] = 0.7 };
     var inputs = integrator.name_in()
       .Select(n => fin.TryGetValue(n, out DM v) ? v : DM.zeros(integrator.sparsity_in(n))).ToList();
     checkOutputsForward(integrator, solution, inputs, 1e-6);

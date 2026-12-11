@@ -16,7 +16,7 @@ public static class callback_lazyconstraint_gurobi {
   record Pair(string i, string j);
 
   static List<string> capitals = new List<string>();
-  static Dictionary<string, double[]> coordinates = new Dictionary<string, double[]>();
+  static Dict<double[]> coordinates = new Dict<double[]>();
 
   public static void Main() {
     if (Environment.GetEnvironmentVariable("SKIP_GUROBI_TESTS") != null || !ca.has_conic("gurobi")) {
@@ -99,15 +99,15 @@ public static class callback_lazyconstraint_gurobi {
     Function solver = ca.qpsol(
         "myqp",
         "gurobi",
-        new Dictionary<string, SX> { ["f"] = objective, ["x"] = ca.vertcat(x), ["g"] = ca.vertcat(g) },
-        new Dictionary<string, object> {
+        new SXDict { ["f"] = objective, ["x"] = ca.vcat(x), ["g"] = ca.vcat(g) },
+        new Dict {
           ["discrete"] = discrete,
           ["lazy_constraints_callback"] = callback });
 
     // Solve
-    Dictionary<string, DM> sol;
+    DMDict sol;
     try {
-      sol = solver.call(new Dictionary<string, DM> { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
+      sol = solver.call(new DMDict { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
       Console.WriteLine("Optimization successful!");
       Console.WriteLine($"Objective value: {(double)sol["f"]}");
     } catch (SwigException e) {
@@ -149,7 +149,7 @@ public static class callback_lazyconstraint_gurobi {
     readonly List<Pair> var_names;
     readonly int n_vars;
 
-    public SubtourEliminationCallback(string name, List<string> capitals_list, List<Pair> distances, IDictionary<string, object> opts) {
+    public SubtourEliminationCallback(string name, List<string> capitals_list, List<Pair> distances, Dict opts) {
       capitals = capitals_list;
       var_names = new List<Pair>(distances);
       n_vars = distances.Count;
@@ -157,7 +157,7 @@ public static class callback_lazyconstraint_gurobi {
     }
 
     public SubtourEliminationCallback(string name, List<string> capitals_list, List<Pair> distances)
-      : this(name, capitals_list, distances, new Dictionary<string, object>()) { }
+      : this(name, capitals_list, distances, new Dict()) { }
 
     public override long get_n_in() {
       return 5;  // x_solution, obj_val, obj_best, obj_bound, sol_count
@@ -233,7 +233,7 @@ public static class callback_lazyconstraint_gurobi {
         // Constraint: sum of edges in subtour <= len(tour) - 1
         double add_lazy_flag = 1.0;
         // Create coefficient matrix A and right-hand side b
-        DM A_lazy = resultDM.T();
+        DM A_lazy = resultDM.T;
         DM b_lazy = new double[] { tour.Count - 1 };
         return new List<DM> { add_lazy_flag, A_lazy, b_lazy };
       } else {

@@ -74,10 +74,10 @@ public static class vdp_indirect_single_shooting {
     var u_fcn = ca.Function("ufcn", [ca.vertcat(x, lam)], [u_opt]);
 
     // Formulate the DAE
-    var dae = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, lam), ["ode"] = f };
+    var dae = new SXDict { ["x"] = ca.vertcat(x, lam), ["ode"] = f };
 
     // Create an integrator (CVodes)
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     opts["abstol"] = 1e-8; // abs. tolerance
     opts["reltol"] = 1e-8; // rel. tolerance
     Function I = ca.integrator("I", "cvodes", dae, 0, 10, opts);
@@ -92,7 +92,7 @@ public static class vdp_indirect_single_shooting {
     MX X = ca.vertcat(x_init, l_init);
 
     // Call the integrator
-    X = I.call(new Dictionary<string, MX> { ["x0"] = X })["xf"];
+    X = I.call(new MXDict { ["x0"] = X })["xf"];
 
     // Costate at the final time should be zero (cf. Bryson and Ho)
     MX lam_f = X[2..4];
@@ -107,10 +107,10 @@ public static class vdp_indirect_single_shooting {
     //string Solver = "kinsol";
 
     // Allocate an implict solver
-    opts = new Dictionary<string, object>();
+    opts = new Dict();
     if (Solver == "nlpsol") {
       opts["nlpsol"] = "ipopt";
-      opts["nlpsol_options"] = new Dictionary<string, object> { ["ipopt.hessian_approximation"] = "limited-memory" };
+      opts["nlpsol_options"] = new Dict { ["ipopt.hessian_approximation"] = "limited-memory" };
     } else if (Solver == "kinsol") {
       opts["linear_solver_type"] = "user_defined";
       opts["max_iter"] = 1000L;
@@ -127,7 +127,7 @@ public static class vdp_indirect_single_shooting {
     Function simulator = ca.integrator("simulator", "cvodes", dae, 0, tgrid);
 
     // Simulate to get the state trajectory
-    DM sol = simulator.call(new Dictionary<string, DM> { ["x0"] = ca.vertcat(x_init, l_init_opt) })["xf"];
+    DM sol = simulator.call(new DMDict { ["x0"] = ca.vertcat(x_init, l_init_opt) })["xf"];
 
     // Calculate the optimal control
     Function ufcn_all = u_fcn.map(tgrid.Length);

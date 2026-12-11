@@ -16,14 +16,14 @@ public class OcpTest : CasadiTestCase {
 
   static bool[] rep(bool v, long n) => Enumerable.Repeat(v, (int)n).ToArray();
 
-  static DM proj(DM a, IDictionary<string, Sparsity> sp, string k) => sp.ContainsKey(k) ? ca.project(a, sp[k]) : a;
+  static DM proj(DM a, Dict<Sparsity> sp, string k) => sp.ContainsKey(k) ? ca.project(a, sp[k]) : a;
 
-  static string str(IDictionary<string, object> d) => "{" + string.Join(", ", d.Select(kv => kv.Key + "=" + kv.Value)) + "}";
+  static string str(Dict d) => "{" + string.Join(", ", d.Select(kv => kv.Key + "=" + kv.Value)) + "}";
 
   void fatrop_case(long N = 2, long nx0 = 2, long nu0 = 2, long nx1 = 2, long nu1 = 2, long nx2 = 2, long nu2 = 2,
-                   long ng1 = 2, long ng2 = 2, long ng3 = 2, IDictionary<string, Sparsity> sp = null,
+                   long ng1 = 2, long ng2 = 2, long ng3 = 2, Dict<Sparsity> sp = null,
                    ICollection<string> eq = null) {
-    sp ??= new Dictionary<string, Sparsity>();
+    sp ??= new Dict<Sparsity>();
     eq ??= new HashSet<string>();
     Console.WriteLine($"fatrop_case N={N} nx0={nx0} nu0={nu0} nx1={nx1} nu1={nu1} nx2={nx2} nu2={nu2} ng1={ng1} ng2={ng2} ng3={ng3}");
     long[] nx = { nx0, nx1, nx2 }, nu = { nu0, nu1, nu2 }, ng = { ng1, ng2, ng3 };
@@ -60,7 +60,7 @@ public class OcpTest : CasadiTestCase {
 
     MX x = ca.vertcat(MX.sym("x0", nx0), MX.sym("u0", nu0), MX.sym("x1", nx1), MX.sym("u1", nu1),
         MX.sym("x2", nx2), MX.sym("u2", nu2));
-    var nlp = new Dictionary<string, MX> {
+    var nlp = new MXDict {
       ["x"] = x,
       ["g"] = DM.zeros(A.size1(), 1) + ca.mtimes((MX)A, x),
       ["f"] = ca.sumsqr(x - DM.rand(x.numel(), 1)) };
@@ -70,30 +70,30 @@ public class OcpTest : CasadiTestCase {
     DM ubg = ca.vertcat(DM.zeros(nx1, 1), DM.ones(ng1, 1) * a, DM.zeros(nx2, 1), DM.ones(ng2, 1) * a, DM.ones(ng3, 1) * a);
     Console.WriteLine(lbg);
 
-    var options = new Dictionary<string, object> {
+    var options = new Dict {
       ["structure_detection"] = "manual",
       ["N"] = N,
       ["nx"] = nx,
       ["nu"] = nu,
       ["ng"] = ng,
       ["equality"] = equality,
-      ["fatrop"] = new Dictionary<string, object> { ["tol"] = 1e-7 } };
+      ["fatrop"] = new Dict { ["tol"] = 1e-7 } };
     Function solver = ca.nlpsol("solver", "fatrop", nlp, options);
-    var sol = solver.call(new Dictionary<string, DM> { ["lbg"] = lbg, ["ubg"] = ubg });
+    var sol = solver.call(new DMDict { ["lbg"] = lbg, ["ubg"] = ubg });
 
-    solver = ca.nlpsol("solver", "fatrop", nlp, new Dictionary<string, object> {
+    solver = ca.nlpsol("solver", "fatrop", nlp, new Dict {
       ["structure_detection"] = "none", ["error_on_fail"] = true, ["equality"] = equality,
-      ["fatrop"] = new Dictionary<string, object> { ["tol"] = 1e-7 } });
-    var @ref = solver.call(new Dictionary<string, DM> { ["lbg"] = lbg, ["ubg"] = ubg });
+      ["fatrop"] = new Dict { ["tol"] = 1e-7 } });
+    var @ref = solver.call(new DMDict { ["lbg"] = lbg, ["ubg"] = ubg });
 
     foreach (string k in sol.Keys) checkarray(sol[k], @ref[k], 1e-6, k + str(options));
 
-    options = new Dictionary<string, object> {
+    options = new Dict {
       ["structure_detection"] = "auto", ["debug"] = true, ["equality"] = equality,
-      ["fatrop"] = new Dictionary<string, object> { ["tol"] = 1e-7 } };
+      ["fatrop"] = new Dict { ["tol"] = 1e-7 } };
     Console.WriteLine(str(options));
     solver = ca.nlpsol("solver", "fatrop", nlp, options);
-    sol = solver.call(new Dictionary<string, DM> { ["lbg"] = lbg, ["ubg"] = ubg });
+    sol = solver.call(new DMDict { ["lbg"] = lbg, ["ubg"] = ubg });
 
     var stats = solver.stats();
     Console.WriteLine(str(stats));
@@ -119,14 +119,14 @@ public class OcpTest : CasadiTestCase {
     for (int i = 0; i < N; i++) cost = cost + ca.pow(X[i], 2) * s + ca.pow(U[i], 2) * r;
     cost = cost + ca.pow(X[N], 2) * q;
 
-    var nlp = new Dictionary<string, SX> {
+    var nlp = new SXDict {
       ["x"] = V, ["f"] = cost, ["g"] = ca.vertcat(X[0] - x0, X[1..(N + 1), 0..1] - (X[0..N, 0..1] * a + U * b)) };
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["ipopt.tol"] = 1e-5, ["ipopt.hessian_approximation"] = "limited-memory", ["ipopt.max_iter"] = 100,
       ["ipopt.print_level"] = 0 };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
     double[] lbx = Enumerable.Repeat(-1000.0, (int)V.nnz()).ToArray(), ubx = Enumerable.Repeat(1000.0, (int)V.nnz()).ToArray();
-    var solver_out = solver.call(new Dictionary<string, DM> {
+    var solver_out = solver.call(new DMDict {
       ["lbx"] = lbx, ["ubx"] = ubx, ["lbg"] = new double[N + 1], ["ubg"] = new double[N + 1] });
     double ocp_sol = (double)solver_out["f"][0];
     double K = q + 0.0;
@@ -146,8 +146,8 @@ public class OcpTest : CasadiTestCase {
     SX t = SX.sym("t");
     SX q = SX.sym("y", 2, 1);
     SX p = SX.sym("p", 1, 1);
-    var dae = new Dictionary<string, SX> { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(q[1], p[0] + ca.pow(q[1], 2)) };
-    var opts = new Dictionary<string, object> {
+    var dae = new SXDict { ["x"] = q, ["p"] = p, ["t"] = t, ["ode"] = ca.vertcat(q[1], p[0] + ca.pow(q[1], 2)) };
+    var opts = new Dict {
       ["reltol"] = 1e-15, ["abstol"] = 1e-15, ["verbose"] = false, ["steps_per_checkpoint"] = 10000 };
     return ca.integrator("integrator", "cvodes", dae, 0, te, opts);
   }
@@ -165,17 +165,17 @@ public class OcpTest : CasadiTestCase {
 
     MX q0 = ca.vertcat(var[0], par);
     par = var[1];
-    MX qend = integr.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = par })["xf"];
+    MX qend = integr.call(new MXDict { ["x0"] = q0, ["p"] = par })["xf"];
 
     MX parc = 0.0;
 
     var f = ca.Function("f", new[] { var, parMX }, new[] { qend[0] });
-    var nlp = new Dictionary<string, MX> { ["x"] = var, ["f"] = -f.call(new[] { var, parc })[0] };
-    var opts = new Dictionary<string, object> {
+    var nlp = new MXDict { ["x"] = var, ["f"] = -f.call(new[] { var, parc })[0] };
+    var opts = new Dict {
       ["ipopt.tol"] = 1e-12, ["ipopt.hessian_approximation"] = "limited-memory", ["ipopt.max_iter"] = 10,
       ["ipopt.derivative_test"] = "first-order", ["ipopt.print_level"] = 0 };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-    var solver_out = solver.call(new Dictionary<string, DM> { ["lbx"] = new double[] { -1, -1 }, ["ubx"] = new double[] { 1, 0.2 } });
+    var solver_out = solver.call(new DMDict { ["lbx"] = new double[] { -1, -1 }, ["ubx"] = new double[] { 1, 0.2 } });
     DM x = solver_out["x"], lam_x = solver_out["lam_x"];
     Console.WriteLine(x);
     assertAlmostEqual((double)x[0], 1, 7, "X_opt");
@@ -199,17 +199,17 @@ public class OcpTest : CasadiTestCase {
 
     MX q0 = ca.vertcat(var[0], par);
     MX parl = var[1];
-    MX qend = integr.call(new Dictionary<string, MX> { ["x0"] = q0, ["p"] = parl })["xf"];
+    MX qend = integr.call(new MXDict { ["x0"] = q0, ["p"] = parl })["xf"];
 
     MX parc = dy0;
 
     var f = ca.Function("f", new[] { var, par }, new[] { qend[0] });
-    var nlp = new Dictionary<string, MX> { ["x"] = var, ["f"] = -f.call(new[] { var, parc })[0], ["g"] = var[0] - var[1] };
-    var opts = new Dictionary<string, object> {
+    var nlp = new MXDict { ["x"] = var, ["f"] = -f.call(new[] { var, parc })[0], ["g"] = var[0] - var[1] };
+    var opts = new Dict {
       ["ipopt.tol"] = 1e-12, ["ipopt.hessian_approximation"] = "limited-memory", ["ipopt.max_iter"] = 10,
       ["ipopt.derivative_test"] = "first-order" };
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
-    var solver_out = solver.call(new Dictionary<string, DM> {
+    var solver_out = solver.call(new DMDict {
       ["lbx"] = new double[] { -1, -1 }, ["ubx"] = new double[] { 1, 0.2 }, ["lbg"] = new double[] { -1 }, ["ubg"] = new double[] { 0 } });
     DM x = solver_out["x"], lam_x = solver_out["lam_x"];
 
@@ -227,8 +227,8 @@ public class OcpTest : CasadiTestCase {
 
   /// <summary>A multiple-shooting test problem: NLP, solver arguments, equality flags</summary>
   sealed class Problem {
-    public Dictionary<string, MX> prob;
-    public Dictionary<string, DM> args;
+    public MXDict prob;
+    public DMDict args;
     public bool[] equality;
   }
 
@@ -255,8 +255,8 @@ public class OcpTest : CasadiTestCase {
     }
 
     public Problem yield(MX p) => new Problem {
-      prob = new Dictionary<string, MX> { ["f"] = J, ["x"] = ca.vertcat(w_), ["g"] = ca.vertcat(g_), ["p"] = p },
-      args = new Dictionary<string, DM> {
+      prob = new MXDict { ["f"] = J, ["x"] = ca.vcat(w_), ["g"] = ca.vcat(g_), ["p"] = p },
+      args = new DMDict {
         ["x0"] = w0.ToArray(), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(), ["lbg"] = lbg.ToArray(),
         ["ubg"] = ubg.ToArray(), ["p"] = 0 },
       equality = equality.ToArray() };
@@ -267,11 +267,11 @@ public class OcpTest : CasadiTestCase {
   static MX vdp(MX x1, MX x2, MX u, MX p) => ca.vertcat((1 - ca.pow(x2, 2)) * x1 - x2 + u + p, x1);
 
   static Function rkF(MX x, MX p, MX u, MX xdot) =>
-    ca.integrator("F", "rk", new Dictionary<string, MX> { ["x"] = x, ["p"] = p, ["u"] = u, ["ode"] = xdot }, 0, 1,
-        new Dictionary<string, object> { ["simplify"] = true, ["number_of_finite_elements"] = 1 });
+    ca.integrator("F", "rk", new MXDict { ["x"] = x, ["p"] = p, ["u"] = u, ["ode"] = xdot }, 0, 1,
+        new Dict { ["simplify"] = true, ["number_of_finite_elements"] = 1 });
 
   static MX xf(Function F, MX Xk, MX Uk, MX p) =>
-    F.call(new Dictionary<string, MX> { ["x0"] = Xk, ["u"] = Uk, ["p"] = p })["xf"];
+    F.call(new MXDict { ["x0"] = Xk, ["u"] = Uk, ["p"] = p })["xf"];
 
   static List<Problem> fatrop_test_problems() {
     var r = new List<Problem>();
@@ -376,7 +376,7 @@ public class OcpTest : CasadiTestCase {
       for (int k = 0; k < N; k++) {
         Uk = MX.sym("U2_" + k);
         n.w(Uk, d(-inf), d(inf), d(0.3));
-        Xk_end = F.call(Xk, Uk)[0];
+        Xk_end = F.call([Xk, Uk])[0];
         n.J = n.J + ca.sumsqr(Xk) * 3 + ca.sumsqr(Uk);
         MX Xk_next = MX.sym("X2_" + (k + 1), 2);
         n.w(Xk_next, d(-inf, -inf), d(inf, inf), d(0.1, 0.2));
@@ -468,18 +468,18 @@ public class OcpTest : CasadiTestCase {
   }
 
   /// <summary>As helpers.py check_serialize: a deserialized copy gives the same outputs</summary>
-  static void check_serialize(Function f, IDictionary<string, DM> args) {
+  static void check_serialize(Function f, DMDict args) {
     Function f2 = Function.deserialize(f.serialize());
-    Dictionary<string, DM> a = f.call(args), b = f2.call(args);
+    DMDict a = f.call(args), b = f2.call(args);
     foreach (string k in a.Keys) checkarray(b[k], a[k], 1e-15, "serialize " + k);
   }
 
   /// <summary>As helpers.py check_codegen: compile generated C into a shared library and compare outputs</summary>
-  void check_codegen(Function f, IDictionary<string, DM> args, string std, IEnumerable<string> extralibs,
+  void check_codegen(Function f, DMDict args, string std, IEnumerable<string> extralibs,
                      IEnumerable<string> extra_options, int digits) {
     if (!RunSlow) return;
     string name = "codegen_" + random.Next().ToString("x");
-    var cg = ca.CodeGenerator(name, new Dictionary<string, object>());
+    var cg = ca.CodeGenerator(name, new Dict());
     cg.add(f);
     cg.generate();
     string libdir = GlobalOptions.getCasadiPath(), incdir = GlobalOptions.getCasadiIncludePath();
@@ -495,7 +495,7 @@ public class OcpTest : CasadiTestCase {
       assertEquals(0, pr.ExitCode, "compile " + name);
     }
     Function f2 = ca.external(f.name(), "./" + name + ".so");
-    Dictionary<string, DM> ra = f.call(args), rb = f2.call(args);
+    DMDict ra = f.call(args), rb = f2.call(args);
     foreach (string k in ra.Keys) checkarray(rb[k], ra[k], Math.Pow(10, -digits), "codegen " + k);
     File.Delete(name + ".c");
     File.Delete(name + ".so");
@@ -513,13 +513,13 @@ public class OcpTest : CasadiTestCase {
 
       ca.jacobian_sparsity(prob["g"], prob["x"]).spy();
 
-      var solutions = new Dictionary<string, Dictionary<string, DM>>();
-      var stats = new Dictionary<string, Dictionary<string, object>>();
-      var solvers = new (string, Dictionary<string, object>)[] {
-        ("ipopt", new Dictionary<string, object>()),
-        ("fatrop", new Dictionary<string, object> {
+      var solutions = new Dict<Dictionary<string, DM>>();
+      var stats = new Dict<Dictionary<string, object>>();
+      var solvers = new (string, Dict)[] {
+        ("ipopt", new Dict()),
+        ("fatrop", new Dict {
           ["structure_detection"] = "auto",
-          ["fatrop"] = new Dictionary<string, object> { ["tol"] = 1e-8, ["max_iter"] = 100 },
+          ["fatrop"] = new Dict { ["tol"] = 1e-8, ["max_iter"] = 100 },
           ["equality"] = equality }) };
       foreach (var (solver, sopts) in solvers) {
         Function f = ca.nlpsol("solver", solver, prob, sopts);
@@ -569,7 +569,7 @@ public class OcpTest : CasadiTestCase {
 
     ca.jacobian_sparsity(t.prob["g"], t.prob["x"]).spy();
     Function f = ca.nlpsol("solver", "fatrop", t.prob,
-        new Dictionary<string, object> { ["structure_detection"] = "auto", ["verbose"] = true, ["equality"] = t.equality });
+        new Dict { ["structure_detection"] = "auto", ["verbose"] = true, ["equality"] = t.equality });
     assertInAnyOutput("gap-closing", () => f.call(t.args));
   }
 
@@ -590,20 +590,20 @@ public class OcpTest : CasadiTestCase {
   public void test_detect_adversarial() {
     Check.Assume(hasNlpsol("fatrop"), "nlpsol fatrop not available");
     Sparsity D2 = ca.sparsify((DM)new double[,] { { 1, 0, 0 }, { 1, 1, 1 } }).sparsity();
-    fatrop_case(nu2: 3, sp: new Dictionary<string, Sparsity> { ["D2"] = D2 });
+    fatrop_case(nu2: 3, sp: new Dict<Sparsity> { ["D2"] = D2 });
 
     D2 = ca.sparsify((DM)new double[,] { { 1, 0, 0 }, { 1, 1, 1 } }).sparsity();
     Sparsity C2 = ca.sparsify((DM)new double[,] { { 0, 1 }, { 0, 0 } }).sparsity();
-    fatrop_case(nu2: 3, sp: new Dictionary<string, Sparsity> { ["D2"] = D2, ["C2"] = C2 });
+    fatrop_case(nu2: 3, sp: new Dict<Sparsity> { ["D2"] = D2, ["C2"] = C2 });
     assertInAnyOutput("gap-closing constraints must be like",
-      () => fatrop_case(nu2: 3, sp: new Dictionary<string, Sparsity> { ["D2"] = D2, ["C2"] = C2 }, eq: new[] { "ng3" }));
+      () => fatrop_case(nu2: 3, sp: new Dict<Sparsity> { ["D2"] = D2, ["C2"] = C2 }, eq: new[] { "ng3" }));
 
     fatrop_case(nu0: 0, nx0: 1);
 
     fatrop_case(nx2: 0);
 
-    fatrop_case(nu2: 3, sp: new Dictionary<string, Sparsity> { ["A1"] = ca.Sparsity(2, 2), ["B1"] = ca.Sparsity(2, 2) });
-    fatrop_case(nu2: 3, sp: new Dictionary<string, Sparsity> { ["A1"] = ca.Sparsity(2, 2) });
+    fatrop_case(nu2: 3, sp: new Dict<Sparsity> { ["A1"] = ca.Sparsity(2, 2), ["B1"] = ca.Sparsity(2, 2) });
+    fatrop_case(nu2: 3, sp: new Dict<Sparsity> { ["A1"] = ca.Sparsity(2, 2) });
 
     fatrop_case(nx2: 1, ng1: 0, nu1: 0);
   }
@@ -613,17 +613,17 @@ public class OcpTest : CasadiTestCase {
     MX x = MX.sym("x");
 
     foreach (string structure_detection in new[] { "none", "auto" }) {
-      var opts = new Dictionary<string, object> {
+      var opts = new Dict {
         ["expand"] = true, ["structure_detection"] = structure_detection, ["equality"] = new[] { true } };
 
-      Function solver = ca.nlpsol("solver", "fatrop", new Dictionary<string, MX> { ["x"] = x, ["g"] = x - 1 }, opts);
-      assertAlmostEqual((double)solver.call(new Dictionary<string, DM> { ["lbg"] = 0, ["ubg"] = 0 })["x"], 1, 5);
+      Function solver = ca.nlpsol("solver", "fatrop", new MXDict { ["x"] = x, ["g"] = x - 1 }, opts);
+      assertAlmostEqual((double)solver.call(new DMDict { ["lbg"] = 0, ["ubg"] = 0 })["x"], 1, 5);
 
-      solver = ca.nlpsol("solver", "fatrop", new Dictionary<string, MX> { ["x"] = x, ["g"] = x }, opts);
-      assertAlmostEqual((double)solver.call(new Dictionary<string, DM> { ["lbg"] = 1, ["ubg"] = 1 })["x"], 1, 5);
+      solver = ca.nlpsol("solver", "fatrop", new MXDict { ["x"] = x, ["g"] = x }, opts);
+      assertAlmostEqual((double)solver.call(new DMDict { ["lbg"] = 1, ["ubg"] = 1 })["x"], 1, 5);
 
-      solver = ca.nlpsol("solver", "fatrop", new Dictionary<string, MX> { ["x"] = x, ["g"] = x - 2 }, opts);
-      assertAlmostEqual((double)solver.call(new Dictionary<string, DM> { ["lbg"] = 3, ["ubg"] = 3 })["x"], 5, 5);
+      solver = ca.nlpsol("solver", "fatrop", new MXDict { ["x"] = x, ["g"] = x - 2 }, opts);
+      assertAlmostEqual((double)solver.call(new DMDict { ["lbg"] = 3, ["ubg"] = 3 })["x"], 5, 5);
     }
   }
 }

@@ -16,7 +16,7 @@ public class UsingStaticTest {
     DM z = DM.zeros(2, 1);
     Sparsity sp = Sparsity.dense(2, 2);
     Function f = new Function("f", new[] { x }, new[] { sin(x) * pi + pow(x, 2) });
-    Check.Near(System.Math.Sin(3) * System.Math.PI + 9, (double)f.call(3.0)[0], 1e-9);
+    Check.Near(System.Math.Sin(3) * System.Math.PI + 9, (double)f.call([3.0])[0], 1e-9);
     Check.Equal(2L, sp.size1());
     Check.Equal(2L, m.numel());
     Check.Near(new double[] { 0, 0 }, z);

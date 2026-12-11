@@ -18,7 +18,7 @@ public static class mixed_integer_daqp {
     SX x = SX.sym("x", n);
     // --- Hessian: dense symmetric matrix ---
     DM M = standard_normal(rng, n, n);
-    DM H = 0.5 * ca.mtimes(M, M.T());  // symmetrize
+    DM H = 0.5 * ca.mtimes(M, M.T);  // symmetrize
 
     // --- Linear term ---
     DM f = 100 * standard_normal(rng, n, 1);
@@ -35,9 +35,9 @@ public static class mixed_integer_daqp {
 
     // Using casadi qpsol
     Function solver = ca.qpsol("solver", "daqp",
-        new Dictionary<string, SX> { ["f"] = 0.5 * ca.mtimes(ca.mtimes(x.T(), H), x) + ca.mtimes(f.T(), x), ["x"] = x, ["g"] = ca.mtimes(A, x) },
-        new Dictionary<string, object> { ["discrete"] = discrete });
-    var daqp_sol = solver.call(new Dictionary<string, DM> { ["lbx"] = lbx, ["ubx"] = ubx,
+        new SXDict { ["f"] = 0.5 * ca.mtimes(ca.mtimes(x.T, H), x) + ca.mtimes(f.T, x), ["x"] = x, ["g"] = ca.mtimes(A, x) },
+        new Dict { ["discrete"] = discrete });
+    var daqp_sol = solver.call(new DMDict { ["lbx"] = lbx, ["ubx"] = ubx,
                                                             ["lbg"] = blower, ["ubg"] = bupper });
     Console.WriteLine($"Optimal solution: [{string.Join(", ", daqp_sol["x"].nonzeros())}]");
     Console.WriteLine($"Optimal objective: {(double)daqp_sol["f"]}");
@@ -58,9 +58,9 @@ public static class mixed_integer_daqp {
     }
 
     solver = ca.qpsol("solver", "gurobi",
-        new Dictionary<string, SX> { ["f"] = 0.5 * ca.mtimes(ca.mtimes(x.T(), H), x) + ca.mtimes(f.T(), x), ["x"] = x, ["g"] = ca.mtimes(A, x) },
-        new Dictionary<string, object> { ["discrete"] = discrete });
-    var gu_sol = solver.call(new Dictionary<string, DM> { ["lbx"] = lbx, ["ubx"] = ubx,
+        new SXDict { ["f"] = 0.5 * ca.mtimes(ca.mtimes(x.T, H), x) + ca.mtimes(f.T, x), ["x"] = x, ["g"] = ca.mtimes(A, x) },
+        new Dict { ["discrete"] = discrete });
+    var gu_sol = solver.call(new DMDict { ["lbx"] = lbx, ["ubx"] = ubx,
                                                           ["lbg"] = blower, ["ubg"] = bupper });
     Console.WriteLine($"Optimal solution: [{string.Join(", ", gu_sol["x"].nonzeros())}]");
     Console.WriteLine($"Optimal objective: {(double)gu_sol["f"]}");

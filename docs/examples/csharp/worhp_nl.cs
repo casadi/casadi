@@ -43,13 +43,13 @@ public static class worhp_nl {
     nl.import_nl(problem);
 
     // Set options
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     opts["expand"] = true;
     //  opts["verbose"] = true;
 
     // Allocate NLP solver and buffers
     Function solver = ca.nlpsol("nlpsol", "worhp", nl, opts);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Solve NLP
     arg["lbx"] = nl.x_lb.ToArray();

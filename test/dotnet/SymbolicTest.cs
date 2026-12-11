@@ -88,7 +88,7 @@ public class SymbolicTest : CasadiTestCase {
             i += 1;
             Function f = t == 0 ? ca.Function("f", new[] { as_, bs }, new[] { op3.sx(as_, bs) })
                 : ca.Function("f", new[] { am, bm }, new[] { op3.mx(am, bm) });
-            double r = (double)f.call(numbers[0], numbers[1])[0];
+            double r = (double)f.call([numbers[0], numbers[1]])[0];
             double? num;
             try {
               num = op3.num(numbers[0], numbers[1]);

@@ -85,7 +85,7 @@ public static class accessing_sx_algorithm {
 
     print("------");
     print($"Evaluated {f}");
-    print("Expected: ", $"[{string.Join(", ", f.call(input_val[0], input_val[1]))}]");
+    print("Expected: ", $"[{string.Join(", ", f.call([input_val[0], input_val[1]]))}]");
     print("Got:      ", $"[{string.Join(", ", output_val.Select(r => $"[{string.Join(", ", r)}]"))}]");
   }
 }

@@ -46,7 +46,7 @@ public static class direct_multiple_shooting {
     Function F;
     if (false) {
       // CVODES from the SUNDIALS suite
-      var dae = new Dictionary<string, MX> { ["x"] = x, ["p"] = u, ["ode"] = xdot, ["quad"] = L };
+      var dae = new MXDict { ["x"] = x, ["p"] = u, ["ode"] = xdot, ["quad"] = L };
       F = ca.integrator("F", "cvodes", dae, 0, T / N);
     } else {
       // Fixed step Runge-Kutta 4 integrator
@@ -58,10 +58,10 @@ public static class direct_multiple_shooting {
       MX X = X0;
       MX Q = 0;
       for (int j = 0; j < M; j++) {
-        var (k1, k1_q) = f.call(X, U);
-        var (k2, k2_q) = f.call(X + DT / 2 * k1, U);
-        var (k3, k3_q) = f.call(X + DT / 2 * k2, U);
-        var (k4, k4_q) = f.call(X + DT * k3, U);
+        var (k1, k1_q) = f.call([X, U]);
+        var (k2, k2_q) = f.call([X + DT / 2 * k1, U]);
+        var (k3, k3_q) = f.call([X + DT / 2 * k2, U]);
+        var (k4, k4_q) = f.call([X + DT * k3, U]);
         X += DT / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
         Q += DT / 6 * (k1_q + 2 * k2_q + 2 * k3_q + k4_q);
       }
@@ -69,7 +69,7 @@ public static class direct_multiple_shooting {
     }
 
     // Evaluate at a test point
-    var Fk = F.call(new Dictionary<string, DM> { ["x0"] = new double[] { 0.2, 0.3 }, ["p"] = 0.4 });
+    var Fk = F.call(new DMDict { ["x0"] = new double[] { 0.2, 0.3 }, ["p"] = 0.4 });
     Console.WriteLine(Fk["xf"]);
     Console.WriteLine(Fk["qf"]);
 
@@ -100,7 +100,7 @@ public static class direct_multiple_shooting {
       w0.Add(0.0);
 
       // Integrate till the end of the interval
-      var Fk_sym = F.call(new Dictionary<string, MX> { ["x0"] = Xk, ["p"] = Uk });
+      var Fk_sym = F.call(new MXDict { ["x0"] = Xk, ["p"] = Uk });
       MX Xk_end = Fk_sym["xf"];
       J += Fk_sym["qf"];
 
@@ -118,11 +118,11 @@ public static class direct_multiple_shooting {
     }
 
     // Create an NLP solver
-    var prob = new Dictionary<string, MX> { ["f"] = J, ["x"] = ca.vertcat(w), ["g"] = ca.vertcat(g) };
+    var prob = new MXDict { ["f"] = J, ["x"] = ca.vcat(w), ["g"] = ca.vcat(g) };
     Function solver = ca.nlpsol("solver", "ipopt", prob);
 
     // Solve the NLP
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["x0"] = w0.ToArray(), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(),
       ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
     double[] w_opt = sol["x"].nonzeros().ToArray();

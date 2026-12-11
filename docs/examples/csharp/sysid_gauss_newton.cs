@@ -21,19 +21,19 @@ using System.Collections.Generic;
 using CasADi;
 
 public static class sysid_gauss_newton {
-  static Function sysid_gauss_newton_(MX e, IDictionary<string, MX> nlp, MX V) {
+  static Function sysid_gauss_newton_(MX e, MXDict nlp, MX V) {
     // Helper funciton for sysid.m
     MX J = ca.jacobian(e, V);
-    MX H = ca.triu(ca.mtimes(J.T(), J));
+    MX H = ca.triu(ca.mtimes(J.T, J));
     MX sigma = MX.sym("sigma");
 
-    var io = new Dictionary<string, MX> { ["x"] = V, ["lam_f"] = sigma, ["hess_gamma_x_x"] = sigma * H };
+    var io = new MXDict { ["x"] = V, ["lam_f"] = sigma, ["hess_gamma_x_x"] = sigma * H };
 
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     Console.WriteLine("WARNING: on Windows, JIT may require a special environment cfr https://github.com/casadi/casadi/wiki/FAQ:-how-to-perform-jit-for-function-evaluations-of-my-optimization-problem%3F");
     opts["jit"] = true;
     opts["compiler"] = "shell";
-    opts["jit_options"] = new Dictionary<string, object> { ["verbose"] = true };
+    opts["jit_options"] = new Dict { ["verbose"] = true };
     var hessLag = ca.Function("nlp_hess_l", io, ["x", "p", "lam_f", "lam_g"], ["hess_gamma_x_x"], opts);
     opts["hess_lag"] = hessLag;
     Function solver = ca.nlpsol("solver", "ipopt", nlp, opts);
@@ -49,10 +49,10 @@ public static class sysid_gauss_newton {
     DM y_data = new double[] { 1, 3, 5, 7 };
     MX V = MX.sym("V", 2);
     MX e = y_data - (V[0] + V[1] * t);
-    var nlp = new Dictionary<string, MX> { ["x"] = V, ["f"] = 0.5 * ca.dot(e, e) };
+    var nlp = new MXDict { ["x"] = V, ["f"] = 0.5 * ca.dot(e, e) };
 
     Function solver = sysid_gauss_newton_(e, nlp, V);
-    var sol = solver.call(new Dictionary<string, DM> { ["x0"] = new double[] { 0, 0 } });
+    var sol = solver.call(new DMDict { ["x0"] = new double[] { 0, 0 } });
     Console.WriteLine(sol["x"]);
   }
 }

@@ -71,7 +71,7 @@ public static class dae_reduced_index {
 
     SX z = T;
 
-    var dae = new Dictionary<string, SX> { ["x_impl"] = x_impl, ["dx_impl"] = dx_impl, ["z"] = z, ["alg"] = alg };
+    var dae = new SXDict { ["x_impl"] = x_impl, ["dx_impl"] = dx_impl, ["z"] = z, ["alg"] = alg };
 
     // Perform index reduction
     var (dae_reduced, stats) = ca.dae_reduce_index(dae);
@@ -88,7 +88,7 @@ public static class dae_reduced_index {
     var (dae_se, state_to_orig, phi) = ca.dae_map_semi_expl(dae, dae_reduced);
 
     List<double> grid = ca.linspace(0.0, 5.0, 1000).nonzeros();
-    DM tf = ((DM)grid.ToArray()).T();
+    DM tf = ((DM)grid.ToArray()).T;
     Function intg = ca.integrator("intg", "idas", dae_se, 0, grid);
 
     // Before we can integrate, we need a consistant initial guess
@@ -98,7 +98,7 @@ public static class dae_reduced_index {
     // Encode the desire to only enforce y and dx
     double free = 0; // default
     double force = -1;
-    var init_strength = new Dictionary<string, DM> {
+    var init_strength = new DMDict {
       ["x_impl"] = new double[] { free, force, free, free },
       ["dx_impl"] = new double[] { force, free, free, free },
       ["z"] = new double[] { free } };
@@ -108,7 +108,7 @@ public static class dae_reduced_index {
 
     double blank = 0.0; // Will not be enforced but still used as initial guess
     // suggest to initialize with the left-hanging solution by having x=-1 as initial guess
-    var init = new Dictionary<string, DM> {
+    var init = new DMDict {
       ["x_impl"] = new double[] { -1.0, -0.5, blank, blank },
       ["dx_impl"] = new double[] { -0.1, blank, blank, blank },
       ["z"] = blank };
@@ -118,10 +118,10 @@ public static class dae_reduced_index {
     Console.WriteLine(str(xz0));
 
     Console.WriteLine("Look, we found that force in the pendulum at t=0 equals:");
-    Console.WriteLine(state_to_orig.call(new Dictionary<string, DM> { ["xf"] = xz0["x0"], ["zf"] = xz0["z0"] })["z"]);
+    Console.WriteLine(state_to_orig.call(new DMDict { ["xf"] = xz0["x0"], ["zf"] = xz0["z0"] })["z"]);
 
     Console.WriteLine("A consistent initial guess should make the invariants zero (up to solver precision):");
-    Console.WriteLine(str(phi.call(new Dictionary<string, DM> { ["x"] = xz0["x0"], ["z"] = xz0["z0"] })));
+    Console.WriteLine(str(phi.call(new DMDict { ["x"] = xz0["x0"], ["z"] = xz0["z0"] })));
 
     // Integrate and get resultant xf,zf on grid
     var sol = intg.call(xz0);
@@ -130,7 +130,7 @@ public static class dae_reduced_index {
     Console.WriteLine($"({xf.size1()}, {xf.size2()})");
 
     // Solution projected into original DAE space
-    var sol_orig = state_to_orig.call(new Dictionary<string, DM> { ["xf"] = sol["xf"], ["zf"] = sol["zf"] });
+    var sol_orig = state_to_orig.call(new DMDict { ["xf"] = sol["xf"], ["zf"] = sol["zf"] });
 
     // We can see the large-angle pendulum motion play out well in the u state
     // plot: sol_orig["x_impl"] versus tf, 'Boundary value problem solution trajectory'
@@ -138,7 +138,7 @@ public static class dae_reduced_index {
     // A perfect integrator will perfectly preserve the values of the invariants over time
     // Integrator errors make the invariants drift in practice
     // This is not a detail; the pendulum length is in fact growing!
-    DM error = phi.call(new Dictionary<string, DM> { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
+    DM error = phi.call(new DMDict { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
 
     // plot: error versus tf, 'Evolution trajectory of invariants'
 
@@ -152,13 +152,13 @@ public static class dae_reduced_index {
 
     // Demonstrate Baumgarte stabilization with a pole of -1.
     // Drift is absent now.
-    (dae_reduced, stats) = ca.dae_reduce_index(dae, new Dictionary<string, object> { ["baumgarte_pole"] = -1.0 });
+    (dae_reduced, stats) = ca.dae_reduce_index(dae, new Dict { ["baumgarte_pole"] = -1.0 });
     (dae_se, state_to_orig, phi) = ca.dae_map_semi_expl(dae, dae_reduced);
     intg = ca.integrator("intg", "idas", dae_se, 0, grid);
     init_gen = ca.dae_init_gen(dae, dae_reduced, "ipopt", init_strength);
     xz0 = init_gen.call(init);
     sol = intg.call(xz0);
-    error = phi.call(new Dictionary<string, DM> { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
+    error = phi.call(new DMDict { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
     // plot: error versus tf, 'Boundary value problem solution trajectory with Baumgarte pole=-1'
 
 
@@ -174,16 +174,16 @@ public static class dae_reduced_index {
 
     foreach (double pole in poles) {
       foreach (double precision in precisions) {
-        (dae_reduced, stats) = ca.dae_reduce_index(dae, new Dictionary<string, object> { ["baumgarte_pole"] = pole });
+        (dae_reduced, stats) = ca.dae_reduce_index(dae, new Dict { ["baumgarte_pole"] = pole });
         (dae_se, state_to_orig, phi) = ca.dae_map_semi_expl(dae, dae_reduced);
         intg = ca.integrator("intg", "idas", dae_se, 0, grid,
-            new Dictionary<string, object> { ["abstol"] = abstol_default * precision, ["reltol"] = reltol_default * precision });
+            new Dict { ["abstol"] = abstol_default * precision, ["reltol"] = reltol_default * precision });
         init_gen = ca.dae_init_gen(dae, dae_reduced, "ipopt", init_strength,
-            new Dictionary<string, object> { ["ipopt.print_level"] = 0L, ["print_time"] = false });
+            new Dict { ["ipopt.print_level"] = 0L, ["print_time"] = false });
         xz0 = init_gen.call(init);
         sol = intg.call(xz0);
         long nfevals = Convert.ToInt64(intg.stats()["nfevals"]);
-        error = phi.call(new Dictionary<string, DM> { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
+        error = phi.call(new DMDict { ["x"] = sol["xf"], ["z"] = sol["zf"] })["I"];
         // plot: error versus tf, $"pole={pole:0.0}, abstol={abstol_default * precision:0e0} => nfevals={nfevals}"
       }
     }

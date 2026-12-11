@@ -37,20 +37,20 @@ public static class ipopt_nl {
     var nl = ca.NlpBuilder();
 
     // Parse an NL-file
-    nl.import_nl("../nl_files/hs107.nl", new Dictionary<string, object> { ["verbose"] = false });
+    nl.import_nl("../nl_files/hs107.nl", new Dict { ["verbose"] = false });
 
     // NLP solver options
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["expand"] = true,
       // ["verbose"] = true,
-      // ["ipopt"] = new Dictionary<string, object> { ["max_iter"] = 10L, ["linear_solver"] = "ma57", ["hessian_approximation"] = "limited-memory" },
+      // ["ipopt"] = new Dict { ["max_iter"] = 10L, ["linear_solver"] = "ma57", ["hessian_approximation"] = "limited-memory" },
     };
 
     // Create an NLP solver
     Function nlpsol = ca.nlpsol("nlpsol", "ipopt", nl, opts);
 
     // Solve NLP
-    var res = nlpsol.call(new Dictionary<string, DM> {
+    var res = nlpsol.call(new DMDict {
       ["lbx"] = nl.x_lb.ToArray(),
       ["ubx"] = nl.x_ub.ToArray(),
       ["lbg"] = nl.g_lb.ToArray(),

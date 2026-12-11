@@ -116,15 +116,15 @@ public static class chain_qp {
     }
 
     // Formulate QP
-    var qp = new Dictionary<string, SX> { ["x"] = ca.vertcat(x), ["f"] = Vchain, ["g"] = ca.vertcat(g) };
+    var qp = new SXDict { ["x"] = ca.vcat(x), ["f"] = Vchain, ["g"] = ca.vcat(g) };
 
     // Solve with IPOPT
-    Function solver = ca.qpsol("solver", "qpoases", qp, new Dictionary<string, object> { ["sparse"] = true });
+    Function solver = ca.qpsol("solver", "qpoases", qp, new Dict { ["sparse"] = true });
     //Function solver = qpsol("solver", "gurobi", qp);
     //Function solver = nlpsol("solver", "ipopt", qp);
 
     // Get the optimal solution
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["lbx"] = lbx.ToArray(), ["ubx"] = ubx.ToArray(),
       ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() });
     DM x_opt = sol["x"];

@@ -37,10 +37,10 @@ public static class test_blocksqp {
     // Formulate the NLP
     SX f = ca.pow(x, 2) - 0.5 * ca.pow(y, 2);
     SX g = x - y;
-    var nlp = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = g };
 
     // Create an NLP solver
-    var opts = new Dictionary<string, object> {
+    var opts = new Dict {
       ["opttol"] = 1.0e-12,
       ["nlinfeastol"] = 1.0e-12,
       ["globalization"] = 0L,
@@ -56,7 +56,7 @@ public static class test_blocksqp {
     Function solver = ca.nlpsol("solver", "blocksqp", nlp, opts);
 
     // Solve the Rosenbrock problem
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["x0"] = new double[] { 10, 10 },
       ["lbg"] = 0,
       ["ubg"] = 0 });

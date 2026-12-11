@@ -37,8 +37,8 @@ public static class bouncing_ball_daebuilder {
 
     // Model variables
     MX t = dae.add("t", "independent");
-    MX h = dae.add("h", "output", new Dictionary<string, object> { ["start"] = 5.0, ["initial"] = "exact" });
-    MX v = dae.add("v", "output", new Dictionary<string, object> { ["start"] = 0.0, ["initial"] = "exact" });
+    MX h = dae.add("h", "output", new Dict { ["start"] = 5.0, ["initial"] = "exact" });
+    MX v = dae.add("v", "output", new Dict { ["start"] = 0.0, ["initial"] = "exact" });
 
     // Dynamic equations
     dae.eq(dae.der(h), v);
@@ -57,11 +57,11 @@ public static class bouncing_ball_daebuilder {
     double[] tgrid = Enumerable.Range(0, 100)
         .Select(i => dae.start_time() + (dae.stop_time() - dae.start_time()) * i / 99).ToArray();
     Function sim = ca.integrator("sim", "cvodes", dae.create(), 0, tgrid,
-                              new Dictionary<string, object> { ["transition"] = dae.transition() });
-    var simres = sim.call(new Dictionary<string, DM> { ["x0"] = dae.start(dae.x()).ToArray() });
+                              new Dict { ["transition"] = dae.transition() });
+    var simres = sim.call(new DMDict { ["x0"] = dae.start(dae.x()).ToArray() });
 
     // Visualize the solution
-    DM h_traj = simres["xf"][0, ..].T();
+    DM h_traj = simres["xf"][0, ..].T;
     // plot: h_traj over tgrid
 
     // Export FMU

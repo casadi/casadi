@@ -29,14 +29,14 @@ public static class example_gurobi_suppress_output {
     // Objective: minimize -(x + y + 2 z)
     SX f = -(x + y + 2 * z);
 
-    var qp = new Dictionary<string, SX> { ["f"] = f, ["g"] = ca.vertcat(g), ["x"] = ca.vertcat(x, y, z) };
-    var bounds = new Dictionary<string, DM> { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() };
+    var qp = new SXDict { ["f"] = f, ["g"] = ca.vcat(g), ["x"] = ca.vertcat(x, y, z) };
+    var bounds = new DMDict { ["lbx"] = 0, ["ubx"] = 1, ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() };
 
     // Standard behavior of gurobi -- printing to console is allowed
     // The option suppress_all_output prevents gurobi to print to console.
     Console.WriteLine("\n\n#################### STANDARD GUROBI BEHAVIOR ####################");
     Function solver = ca.qpsol("solver", "gurobi", qp,
-        new Dictionary<string, object> { ["discrete"] = new[] { true, true, true } });
+        new Dict { ["discrete"] = new[] { true, true, true } });
 
     // Solve
     var sol = solver.call(bounds);
@@ -48,7 +48,7 @@ public static class example_gurobi_suppress_output {
     // Even if you set gurobi options OutputFlag or LogToConsole some information like the license banner will still be printed, making the log cluttered in case of repetitive optimization like in model predictive control
     Console.WriteLine("\n\n#################### GUROBI WITH OutputFlag=0 ####################");
     solver = ca.qpsol("solver", "gurobi", qp,
-        new Dictionary<string, object> { ["discrete"] = new[] { true, true, true },
+        new Dict { ["discrete"] = new[] { true, true, true },
                                          ["gurobi.OutputFlag"] = 0L });
 
     // Solve
@@ -63,7 +63,7 @@ public static class example_gurobi_suppress_output {
     // https://support.gurobi.com/hc/en-us/articles/360044784552-How-do-I-suppress-all-console-output-from-Gurobi
     Console.WriteLine("\n\n#################### GUROBI WITH both OutputFlag=0 and LogToConsole=0 ####################");
     solver = ca.qpsol("solver", "gurobi", qp,
-        new Dictionary<string, object> { ["discrete"] = new[] { true, true, true },
+        new Dict { ["discrete"] = new[] { true, true, true },
                                          ["gurobi.OutputFlag"] = 0L,
                                          ["gurobi.LogToConsole"] = 0L });
 

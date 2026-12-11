@@ -34,15 +34,15 @@ public static class simple_lp {
     Sparsity A = Sparsity.dense(3, 2);
 
     // Create solver
-    Function solver = ca.conic("solver", "qpoases", new Dictionary<string, Sparsity> { ["a"] = A });
-    //Function solver = conic("solver", "clp", new Dictionary<string, Sparsity> { ["a"] = A }); // Use clp
+    Function solver = ca.conic("solver", "qpoases", new Dict<Sparsity> { ["a"] = A });
+    //Function solver = conic("solver", "clp", new Dict<Sparsity> { ["a"] = A }); // Use clp
 
     DM g = new double[] { 3, 4 };
     DM a = new double[,] { { 1, 2 }, { 3, -1 }, { 1, -1 } };
     DM lba = new double[] { -ca.inf, 0, -ca.inf };
     DM uba = new double[] { 14, ca.inf, 2 };
 
-    var sol = solver.call(new Dictionary<string, DM> { ["g"] = g, ["a"] = a, ["lba"] = lba, ["uba"] = uba });
+    var sol = solver.call(new DMDict { ["g"] = g, ["a"] = a, ["lba"] = lba, ["uba"] = uba });
     Console.WriteLine("{" + string.Join(", ", sol.Select(kv => $"{kv.Key}={kv.Value}")) + "}");
   }
 }

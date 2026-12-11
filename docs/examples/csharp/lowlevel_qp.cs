@@ -413,15 +413,15 @@ public static class lowlevel_qp {
     var A = ca.DM(ca.Sparsity(A_nrow, A_ncol, A_colind, A_row), A_nz);
 
     // Create conic solver
-    var qp = new Dictionary<string, Sparsity> { ["h"] = H.sparsity(), ["a"] = A.sparsity() };
-    Function F = ca.conic("F", "qpoases", qp, new Dictionary<string, object> {
+    var qp = new Dict<Sparsity> { ["h"] = H.sparsity(), ["a"] = A.sparsity() };
+    Function F = ca.conic("F", "qpoases", qp, new Dict {
       ["sparse"] = true, ["schur"] = false, ["max_schur"] = 20L, ["hessian_type"] = "posdef" });
     //Function F = conic("F", "cplex", qp);
     //Function F = conic("F", "ooqp", qp);
     //Function F = conic("F", "gurobi", qp);
 
     // Get the optimal solution
-    var res = F.call(new Dictionary<string, DM> { ["h"] = H, ["a"] = A, ["g"] = g,
+    var res = F.call(new DMDict { ["h"] = H, ["a"] = A, ["g"] = g,
                                                   ["lbx"] = lbx, ["ubx"] = ubx,
                                                   ["lba"] = lba, ["uba"] = uba });
     Console.WriteLine($"res = {{{string.Join(", ", res.Select(e => $"{e.Key}={e.Value}"))}}}");

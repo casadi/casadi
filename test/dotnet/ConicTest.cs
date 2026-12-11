@@ -17,17 +17,17 @@ public class ConicTest : CasadiTestCase {
 
   sealed class Conic {
     public readonly string name;
-    public readonly Dictionary<string, object> options;
-    public readonly Dictionary<string, object> aux;
+    public readonly Dict options;
+    public readonly Dict aux;
 
-    public Conic(string name, Dictionary<string, object> options, Dictionary<string, object> aux) {
+    public Conic(string name, Dict options, Dict aux) {
       this.name = name;
       this.options = options;
       this.aux = aux;
     }
 
     /// <summary>Fresh mutable copy of the plugin options</summary>
-    public Dictionary<string, object> opts() => new Dictionary<string, object>(options);
+    public Dict opts() => new Dict(options);
 
     public bool has(string k) => aux.TryGetValue(k, out object v) && v is bool b && b;
 
@@ -37,14 +37,14 @@ public class ConicTest : CasadiTestCase {
       return Convert.ToInt32(v);
     }
 
-    public Dictionary<string, object> codegen() =>
-      aux.TryGetValue("codegen", out object v) ? v as Dictionary<string, object> : null;
+    public Dict codegen() =>
+      aux.TryGetValue("codegen", out object v) ? v as Dict : null;
 
     public override string ToString() => name + " " + str(options);
   }
 
-  static Dictionary<string, object> map(params object[] kv) {
-    var r = new Dictionary<string, object>();
+  static Dict map(params object[] kv) {
+    var r = new Dict();
     for (int i = 0; i < kv.Length; i += 2) r[(string)kv[i]] = kv[i + 1];
     return r;
   }
@@ -52,7 +52,7 @@ public class ConicTest : CasadiTestCase {
   static string str(object o) {
     switch (o) {
       case string s: return s;
-      case IDictionary<string, object> d: return "{" + string.Join(", ", d.Select(kv => kv.Key + "=" + str(kv.Value))) + "}";
+      case Dict d: return "{" + string.Join(", ", d.Select(kv => kv.Key + "=" + str(kv.Value))) + "}";
       case System.Collections.IEnumerable e: return "[" + string.Join(", ", e.Cast<object>().Select(str)) + "]";
       default: return o?.ToString() ?? "null";
     }
@@ -158,41 +158,41 @@ public class ConicTest : CasadiTestCase {
 
   static void checkarrayDigits(DM a, DM b, int digits, string msg) => checkarray(a, b, 0.5 * Math.Pow(10, -digits), msg);
 
-  static Dictionary<string, DM> solverIn(DM H, DM G, DM A, DM LBX, DM UBX, DM LBA, DM UBA) {
-    var r = new Dictionary<string, DM> { ["h"] = H, ["g"] = G, ["a"] = A, ["lbx"] = LBX, ["ubx"] = UBX };
+  static DMDict solverIn(DM H, DM G, DM A, DM LBX, DM UBX, DM LBA, DM UBA) {
+    var r = new DMDict { ["h"] = H, ["g"] = G, ["a"] = A, ["lbx"] = LBX, ["ubx"] = UBX };
     if (LBA is not null) r["lba"] = LBA;
     if (UBA is not null) r["uba"] = UBA;
     return r;
   }
 
-  static Dictionary<string, Sparsity> hA(DM H, DM A) =>
-    new Dictionary<string, Sparsity> { ["h"] = H.sparsity(), ["a"] = A.sparsity() };
+  static Dict<Sparsity> hA(DM H, DM A) =>
+    new Dict<Sparsity> { ["h"] = H.sparsity(), ["a"] = A.sparsity() };
 
   static DM fill(int n, double v) => Enumerable.Repeat(v, n).ToArray();
 
-  static void checkSerialize(Function F, IDictionary<string, DM> inputs) {
-    string serialized = F.serialize(new Dictionary<string, object> { ["debug"] = true });
+  static void checkSerialize(Function F, DMDict inputs) {
+    string serialized = F.serialize(new Dict { ["debug"] = true });
     // validate_serialization(serialized): python-only (serialization_scheme module)
     Function F2 = Function.deserialize(serialized);
-    Dictionary<string, DM> Fout = F.call(inputs), Fout2 = F2.call(inputs);
+    DMDict Fout = F.call(inputs), Fout2 = F2.call(inputs);
     assertTrue(F.name_out().SequenceEqual(F2.name_out()), "name_out");
     foreach (string k in F.name_out()) checkarray(Fout[k], Fout2[k], 1e-16, k);
   }
 
-  static List<string> strings(IDictionary<string, object> o, string k) =>
+  static List<string> strings(Dict o, string k) =>
     o.TryGetValue(k, out object v) ? ((IEnumerable<string>)v).ToList() : new List<string>();
 
   /// <summary>helpers.py check_codegen: only under RunSlow; returns the external Function</summary>
-  Function checkCodegen(Function F, IDictionary<string, DM> inputs, IDictionary<string, object> cg,
-                        IDictionary<string, object> opts = null) {
+  Function checkCodegen(Function F, DMDict inputs, Dict cg,
+                        Dict opts = null) {
     if (!RunSlow) return null;
-    IDictionary<string, object> o = cg ?? new Dictionary<string, object>();
+    Dict o = cg ?? new Dict();
     string std = o.TryGetValue("std", out object sv) ? (string)sv : "c89";
     int digits = o.TryGetValue("digits", out object dv) ? Convert.ToInt32(dv) : 15;
     string dir = Path.Combine(Path.GetTempPath(), "casadi_cg" + Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(dir);
     string name = "codegen_" + Guid.NewGuid().ToString("N");
-    var g = ca.CodeGenerator(name, opts ?? new Dictionary<string, object>());
+    var g = ca.CodeGenerator(name, opts ?? new Dict());
     g.add(F);
     g.generate(dir + Path.DirectorySeparatorChar);
     string libdir = GlobalOptions.getCasadiPath();
@@ -224,7 +224,7 @@ public class ConicTest : CasadiTestCase {
     }
     // check_symbols: omitted (nm-based symbol prefix check of helpers.py)
     Function F2 = ca.external(F.name(), Path.Combine(dir, name + ".so"));
-    Dictionary<string, DM> r = F.call(inputs), r2 = F2.call(inputs);
+    DMDict r = F.call(inputs), r2 = F2.call(inputs);
     foreach (string k in F.name_out()) checkarrayDigits(r2[k], r[k], digits, "codegen " + k);
     return F2;
   }
@@ -234,7 +234,7 @@ public class ConicTest : CasadiTestCase {
     int n = 10, m = 8, ms = 5;
     MX x = MX.sym("x", n);
     DM M = DM.rand(n, n);
-    DM H = ca.mtimes(M, M.T()) * 0.5;
+    DM H = ca.mtimes(M, M.T) * 0.5;
     DM f = DM.rand(n, 1) * 100;
     DM A = DM.rand(m, n);
     DM bupper = DM.rand(m, 1) * 20;
@@ -247,24 +247,24 @@ public class ConicTest : CasadiTestCase {
       ubx[i] = i < ms ? 1 : 10;
       discrete[i] = i < ms;
     }
-    var solver_in = new Dictionary<string, DM> { ["lbx"] = lbx, ["ubx"] = ubx, ["lbg"] = blower, ["ubg"] = bupper };
+    var solver_in = new DMDict { ["lbx"] = lbx, ["ubx"] = ubx, ["lbg"] = blower, ["ubg"] = bupper };
     foreach (Conic c in conics) {
       if (!c.has("binary")) continue;
       if (c.name != "daqp") {
-        Function solver = ca.qpsol("solver", c.name, new Dictionary<string, MX> { ["f"] = ca.mtimes((MX)f.T(), x), ["x"] = x, ["g"] = ca.mtimes((MX)A, x) },
+        Function solver = ca.qpsol("solver", c.name, new MXDict { ["f"] = ca.mtimes((MX)f.T, x), ["x"] = x, ["g"] = ca.mtimes((MX)A, x) },
           map("discrete", discrete));
         solver.call(solver_in);
         if (c.codegen() != null) checkCodegen(solver, solver_in, c.codegen());
       }
       if (!c.has("quadratic")) continue;
       if (c.name != "highs") {
-        MX obj = ca.mtimes(ca.mtimes(x.T(), (MX)H), x) * 0.5 + ca.mtimes((MX)f.T(), x);
-        Function solver = ca.qpsol("solver", c.name, new Dictionary<string, MX> { ["f"] = obj, ["x"] = x, ["g"] = ca.mtimes((MX)A, x) },
+        MX obj = ca.mtimes(ca.mtimes(x.T, (MX)H), x) * 0.5 + ca.mtimes((MX)f.T, x);
+        Function solver = ca.qpsol("solver", c.name, new MXDict { ["f"] = obj, ["x"] = x, ["g"] = ca.mtimes((MX)A, x) },
           map("discrete", discrete));
         solver.call(solver_in);
         int digits = c.name == "mosek" ? 4 : 15;
         if (c.codegen() != null) {
-          var cg = new Dictionary<string, object>(c.codegen()) { ["digits"] = digits };
+          var cg = new Dict(c.codegen()) { ["digits"] = digits };
           checkCodegen(solver, solver_in, cg);
         }
       }
@@ -274,10 +274,10 @@ public class ConicTest : CasadiTestCase {
   public void test_mosek_codegen_option_precision() {
     Check.Assume(hasConic("mosek"), "no conic mosek");
     var options = map("MSK_DPAR_MIO_TOL_ABS_RELAX_INT", 1.234567890123456e-7, "MSK_DPAR_OPTIMIZER_MAX_TIME", 1234567890.1234567);
-    Function solver = ca.conic("solver", "mosek", new Dictionary<string, Sparsity> { ["h"] = Sparsity.dense(1, 1) }, map("mosek", options));
+    Function solver = ca.conic("solver", "mosek", new Dict<Sparsity> { ["h"] = Sparsity.dense(1, 1) }, map("mosek", options));
     var cg = ca.CodeGenerator("mosek_precision.c");
     cg.add(solver);
-    var emitted = new Dictionary<string, string>();
+    var emitted = new Dict<string>();
     foreach (Match mt in Regex.Matches(cg.dump(), "MSK_putnadouparam\\(d->task, \"([^\"]+)\", ([^)]+)\\)"))
       emitted[mt.Groups[1].Value] = mt.Groups[2].Value;
     assertTrue(new HashSet<string>(options.Keys).SetEquals(emitted.Keys), "emitted keys");
@@ -532,7 +532,7 @@ public class ConicTest : CasadiTestCase {
       if (c.name.Contains("ooqp") || c.name.Contains("proxqp")) continue;
       Console.WriteLine("test_equality " + c);
       Function solver = ca.conic("mysolver", c.name,
-        new Dictionary<string, Sparsity> { ["h"] = H.sparsity(), ["a"] = Sparsity.dense(3, 2) }, c.opts());
+        new Dict<Sparsity> { ["h"] = H.sparsity(), ["a"] = Sparsity.dense(3, 2) }, c.opts());
       int ld = c.lessDigits();
       string s = c.name;
       DM A = ca.DM(new double[,] { { 1, 1 }, { -1, 2 }, { 2, 1 } });
@@ -657,7 +657,7 @@ public class ConicTest : CasadiTestCase {
   public void test_standard_form() {
     DM H = ca.DM(new double[,] { { 1, -1 }, { -1, 2 } });
     DM G = ca.vertcat(-2, -6);
-    DM A = ca.vertcat(1, 1).T();
+    DM A = ca.vertcat(1, 1).T;
     DM LBA = ca.vertcat(-inf);
     DM UBA = ca.vertcat(1);
     DM LBX = ca.vertcat(-10);
@@ -703,7 +703,7 @@ public class ConicTest : CasadiTestCase {
       int ld = c.lessDigits();
       var solver_out = solver.call(solverIn(H, G, A, LBX, UBX, null, null));
       checkarrayDigits(solver_out["x"], x0, Math.Max(1, 2 - ld), c.ToString());
-      assertAlmostEqual(at(solver_out["cost"], 0), -0.5 * (double)ca.mtimes(new[] { x0.T(), H, x0 }), Math.Max(1, 3 - ld), c.name);
+      assertAlmostEqual(at(solver_out["cost"], 0), -0.5 * (double)ca.mtimes(new[] { x0.T, H, x0 }), Math.Max(1, 3 - ld), c.name);
       if (c.has("dual")) checkarrayDigits(solver_out["lam_x"], DM.zeros(N, 1), Math.Max(1, 4 - ld), c.name);
     }
   }
@@ -717,7 +717,7 @@ public class ConicTest : CasadiTestCase {
 
     foreach (double[] w in new[] { new double[] { 0, 2 }, new double[] { 1, 1 }, new double[] { 0.1, 0.6 } }) {
       double w0 = w[0], w1 = w[1];
-      DM A = ca.vertcat(a.T(), a_.T(), (a * w0 + a_ * w1).T());
+      DM A = ca.vertcat(a.T, a_.T, (a * w0 + a_ * w1).T);
       DM LBA = ca.vertcat(0, 0, 0);
       DM UBA = ca.vertcat(0.5, 0.3, w0 * 0.5 + w1 * 0.3);
       DM LBX = ca.vertcat(-10);
@@ -735,7 +735,7 @@ public class ConicTest : CasadiTestCase {
         assertAlmostEqual(at(solver_out["cost"], 0), -5.850384678537, Math.Max(1, 5 - ld), c.name);
         if (c.has("dual")) checkarrayDigits(solver_out["lam_x"], ca.vertcat(0, 0, 0), Math.Max(1, 6 - ld), c.name);
         if (c.has("dual"))
-          checkarrayDigits(ca.mtimes(A.T(), solver_out["lam_a"]), ca.vertcat(3.876923073076, 2.4384615365384965, -1), Math.Max(1, 6 - ld), c.name);
+          checkarrayDigits(ca.mtimes(A.T, solver_out["lam_a"]), ca.vertcat(3.876923073076, 2.4384615365384965, -1), Math.Max(1, 6 - ld), c.name);
       }
     }
   }
@@ -792,13 +792,13 @@ public class ConicTest : CasadiTestCase {
 
   public void test_overconstrained() {
     SX x = SX.sym("x");
-    var qp = new Dictionary<string, SX> { ["x"] = x, ["f"] = ca.pow(x - 1, 2), ["g"] = ca.vertcat(x, x, x) };
+    var qp = new SXDict { ["x"] = x, ["f"] = ca.pow(x - 1, 2), ["g"] = ca.vertcat(x, x, x) };
 
     foreach (Conic c in conics) {
       if (!c.has("quadratic")) continue;
       Console.WriteLine("test_overconstrained " + c);
       Function solver = ca.qpsol("mysolver", c.name, qp, c.opts());
-      var solver_in = new Dictionary<string, DM> {
+      var solver_in = new DMDict {
         ["lbx"] = ca.vertcat(-10), ["ubx"] = ca.vertcat(10), ["lbg"] = ca.vertcat(-10, -10, -10), ["ubg"] = ca.vertcat(10, 10, 10), ["x0"] = ca.vertcat(0) };
       var solver_out = solver.call(solver_in);
       assertAlmostEqual(at(solver_out["f"], 0), 0, 9, c.name);
@@ -810,16 +810,16 @@ public class ConicTest : CasadiTestCase {
   public void test_qrqp_prints() {
     Check.Assume(hasConic("qrqp"), "no conic qrqp");
     MX x = MX.sym("x");
-    Function solver = ca.qpsol("solver", "qrqp", new Dictionary<string, MX> { ["x"] = x, ["f"] = ca.pow(x - 1, 2) });
-    string o = captureStdout(() => solver.call(new Dictionary<string, DM>()));
+    Function solver = ca.qpsol("solver", "qrqp", new MXDict { ["x"] = x, ["f"] = ca.pow(x - 1, 2) });
+    string o = captureStdout(() => solver.call(new DMDict()));
     assertTrue(o.Contains("last_tau"), o);
     assertTrue(o.Contains("Converged"), o);
     if (RunSlow) {
-      Function F = checkCodegen(solver, new Dictionary<string, DM>(), map("std", "c99"), map());
-      string out2 = captureStdout(() => F.call(new Dictionary<string, DM>()));
+      Function F = checkCodegen(solver, new DMDict(), map("std", "c99"), map());
+      string out2 = captureStdout(() => F.call(new DMDict()));
       assertFalse(out2.Contains("last_tau"), out2);
       assertFalse(out2.Contains("Converged"), out2);
-      checkCodegen(solver, new Dictionary<string, DM>(), map("std", "c99"), map("verbose_runtime", true));
+      checkCodegen(solver, new DMDict(), map("std", "c99"), map("verbose_runtime", true));
     }
   }
 
@@ -876,20 +876,20 @@ public class ConicTest : CasadiTestCase {
     g.Add(Xl[1] * 0.1);
     lbg.Add(0.1);
     ubg.Add(2.0);
-    J = J + ca.mtimes(Xl.T(), Xl);
+    J = J + ca.mtimes(Xl.T, Xl);
     w.Add(Xl);
     lbw.AddRange(new[] { -inf, -inf });
     ubw.AddRange(new[] { inf, inf });
     w0.AddRange(new[] { 0.0, 1.0 });
 
-    var prob = new Dictionary<string, SX> { ["f"] = J, ["x"] = ca.vertcat(w), ["g"] = ca.vertcat(g) };
+    var prob = new SXDict { ["f"] = J, ["x"] = ca.vcat(w), ["g"] = ca.vcat(g) };
     var Jf = ca.Function("J", new[] { prob["x"] }, new[] { ca.jacobian(prob["g"], prob["x"]) });
-    Jf.call(w0.ToArray())[0].print_dense();
+    Jf.call([w0.ToArray()])[0].print_dense();
 
     Function solver_ref = ca.qpsol("solver", "qpoases", prob);
     var options = map("hpipm", map("iter_max", 100, "res_g_max", 1e-10, "res_b_max", 1e-10, "res_d_max", 1e-10, "res_m_max", 1e-10), "dump_in", true);
     Function solver = ca.qpsol("solver", "hpipm", prob, options);
-    var args = new Dictionary<string, DM> {
+    var args = new DMDict {
       ["x0"] = w0.ToArray(), ["lbx"] = lbw.ToArray(), ["ubx"] = ubw.ToArray(), ["lbg"] = lbg.ToArray(), ["ubg"] = ubg.ToArray() };
     var sol_ref = solver_ref.call(args);
     var sol = solver.call(args);
@@ -961,7 +961,7 @@ public class ConicTest : CasadiTestCase {
     DM lbx = vec("0.5\n0.2\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1");
     DM ubx = vec("0.5\n0.2\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1");
 
-    var args = new Dictionary<string, DM> { ["a"] = A, ["h"] = H, ["lba"] = lbg, ["uba"] = ubg, ["g"] = g, ["lbx"] = lbx, ["ubx"] = ubx };
+    var args = new DMDict { ["a"] = A, ["h"] = H, ["lba"] = lbg, ["uba"] = ubg, ["g"] = g, ["lbx"] = lbx, ["ubx"] = ubx };
     var sol = solver.call(args);
     var sol_ref = solver_ref.call(args);
     checkarrayDigits(sol_ref["x"], sol["x"], 7, "");
@@ -970,13 +970,13 @@ public class ConicTest : CasadiTestCase {
     checkCodegen(solver, args, map("std", "c99", "extralibs", new List<string> { "hpipm", "blasfeo" }, "extra_options", fatrop_flags, "digits", 9));
 
     solver = ca.conic("solver", "hpipm", hA(H, A), options);
-    var args2 = new Dictionary<string, DM>(args) { ["x0"] = sol["x"], ["lam_a0"] = sol["lam_a"], ["lam_x0"] = sol["lam_x"] };
+    var args2 = new DMDict(args) { ["x0"] = sol["x"], ["lam_a0"] = sol["lam_a"], ["lam_x0"] = sol["lam_x"] };
     sol = solver.call(args2);
     checkarrayDigits(sol_ref["x"], sol["x"], 7, "");
     checkarrayDigits(sol_ref["lam_a"], sol["lam_a"], 8, "");
     checkarrayDigits(sol_ref["lam_x"], sol["lam_x"], 8, "");
 
-    var args3 = new Dictionary<string, DM>(args) { ["x0"] = sol["x"], ["lam_a0"] = sol["lam_a"], ["lam_x0"] = sol["lam_x"] };
+    var args3 = new DMDict(args) { ["x0"] = sol["x"], ["lam_a0"] = sol["lam_a"], ["lam_x0"] = sol["lam_x"] };
     var sol2 = solver.call(args3);
     checkarray(sol["x"], sol2["x"]);
     Console.WriteLine("codegen starts here");
@@ -996,35 +996,35 @@ public class ConicTest : CasadiTestCase {
       Console.WriteLine("test_SOCP " + c.name + " " + str(qp_options));
 
       MX h = ca.soc(ca.vertcat(x - 5, y - 7), 4);
-      Function solver = ca.qpsol("msyolver", c.name, new Dictionary<string, MX> { ["h"] = h, ["x"] = ca.vertcat(x, y), ["f"] = x * 2 + y }, qp_options);
-      var res = solver.call(new Dictionary<string, DM>());
+      Function solver = ca.qpsol("msyolver", c.name, new MXDict { ["h"] = h, ["x"] = ca.vertcat(x, y), ["f"] = x * 2 + y }, qp_options);
+      var res = solver.call(new DMDict());
       checkarrayDigits(res["x"], ca.vertcat(5 - 8 / Math.Sqrt(5), 7 - 4 / Math.Sqrt(5)), 7, c.name);
       checkarrayDigits(res["f"], 10 - 16 / Math.Sqrt(5) + 7 - 4 / Math.Sqrt(5), 7, c.name);
 
       double a = 1.3;
       h = ca.soc(ca.vertcat(x, y), x * a + 4);
       MX xy = ca.vertcat(x, y);
-      Function nsolver = ca.nlpsol("mysolver", "ipopt", new Dictionary<string, MX> {
+      Function nsolver = ca.nlpsol("mysolver", "ipopt", new MXDict {
         ["f"] = x * 2 + y, ["x"] = xy, ["g"] = ca.dot(xy, xy) - ca.pow(x * a + 4, 2) });
-      nsolver.call(new Dictionary<string, DM> { ["ubg"] = 0 });
-      solver = ca.qpsol("msyolver", c.name, new Dictionary<string, MX> { ["h"] = h, ["x"] = xy, ["f"] = x * 2 + y }, qp_options);
-      res = solver.call(new Dictionary<string, DM>());
+      nsolver.call(new DMDict { ["ubg"] = 0 });
+      solver = ca.qpsol("msyolver", c.name, new MXDict { ["h"] = h, ["x"] = xy, ["f"] = x * 2 + y }, qp_options);
+      res = solver.call(new DMDict());
       double xs = -(8 * Math.Sqrt(5 - a * a) + 4 * Math.Pow(a, 3) - 20 * a) / (Math.Pow(a, 4) - 6 * a * a + 5);
       double ys = 4 * Math.Sqrt(5 - a * a) / (a * a - 5);
       checkarrayDigits(res["f"], 2 * xs + ys, 5, c.name);
       checkarrayDigits(res["x"], ca.vertcat(xs, ys), new[] { "cplex", "gurobi", "xpress" }.Contains(c.name) ? 4 : 5, c.name);
 
       h = ca.diagcat(ca.soc(ca.vertcat(x - 5, y - 7), 4), ca.soc(ca.vertcat(x / 6, y / 5), 1));
-      solver = ca.qpsol("msyolver", c.name, new Dictionary<string, MX> { ["h"] = h, ["x"] = xy, ["f"] = x * 2 + y }, qp_options);
-      res = solver.call(new Dictionary<string, DM>());
+      solver = ca.qpsol("msyolver", c.name, new MXDict { ["h"] = h, ["x"] = xy, ["f"] = x * 2 + y }, qp_options);
+      res = solver.call(new DMDict());
       checkarrayDigits(res["x"], ca.vertcat(1.655450403084473, 4.805919456574478), 5, c.name);
 
       h = ca.diagcat(
           ca.soc(ca.vertcat(x * -13 + y * 3 + z * 5 - 3, x * -12 + y * 12 - z * 6 - 2), x * -12 - y * 6 + z * 5 - 12),
           ca.soc(ca.vertcat(x * -3 + y * 6 + z * 2, x + y * 9 + z * 2 + 3, -x - y * 19 + z * 3 - 42), x * -3 + y * 6 - z * 10 + 27));
-      solver = ca.qpsol("msyolver", c.name, new Dictionary<string, MX> { ["h"] = h, ["x"] = ca.vertcat(x, y, z), ["f"] = x * -2 + y + z * 5 }, qp_options);
+      solver = ca.qpsol("msyolver", c.name, new MXDict { ["h"] = h, ["x"] = ca.vertcat(x, y, z), ["f"] = x * -2 + y + z * 5 }, qp_options);
       try {
-        res = solver.call(new Dictionary<string, DM>());
+        res = solver.call(new DMDict());
       } catch (SwigException) {
         Console.WriteLine(str(solver.stats()));
       }
@@ -1038,12 +1038,12 @@ public class ConicTest : CasadiTestCase {
         { 0.396881849048015, 0.725076945381028, 2.838389028806589, 0.712607093594686 },
         { 0.506784822363357, 1.223678163433993, 0.712607093594686, 3.340935020356804 } });
       DM x0 = ca.vertcat(1, 2, 3, 4);
-      MX f = -ca.mtimes(ca.mtimes(x4.T(), (MX)H), (MX)x0);
+      MX f = -ca.mtimes(ca.mtimes(x4.T, (MX)H), (MX)x0);
       var (D, Lt, _) = ca.ldl(H);
       DM Fm = ca.mtimes(ca.sqrt(ca.diag(D)), DM.eye(4) + Lt);
       h = ca.soc(ca.vertcat(ca.mtimes((MX)Fm, x4) * Math.Sqrt(2), -y + 1), y + 1);
-      solver = ca.qpsol("msyolver", c.name, new Dictionary<string, MX> { ["x"] = ca.vertcat(x4, y), ["f"] = y + f, ["h"] = h }, qp_options);
-      res = solver.call(new Dictionary<string, DM> { ["lbx"] = ca.vertcat(-inf, -inf, -inf, -inf, 1) });
+      solver = ca.qpsol("msyolver", c.name, new MXDict { ["x"] = ca.vertcat(x4, y), ["f"] = y + f, ["h"] = h }, qp_options);
+      res = solver.call(new DMDict { ["lbx"] = ca.vertcat(-inf, -inf, -inf, -inf, 1) });
       checkarrayDigits(res["x"][0..^1], x0, 4, c.name);
     }
   }
@@ -1056,8 +1056,8 @@ public class ConicTest : CasadiTestCase {
       Console.WriteLine("test_no_success " + c);
       var opts = c.opts();
       opts["error_on_fail"] = false;
-      var qp = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = ca.vertcat(x + 1, x - 2) };
-      var args = new Dictionary<string, DM> { ["x0"] = 0, ["lbg"] = 0, ["ubg"] = 0, ["lbx"] = ca.vertcat(-10, -10), ["ubx"] = ca.vertcat(10, 10) };
+      var qp = new SXDict { ["x"] = ca.vertcat(x, y), ["f"] = f, ["g"] = ca.vertcat(x + 1, x - 2) };
+      var args = new DMDict { ["x0"] = 0, ["lbg"] = 0, ["ubg"] = 0, ["lbx"] = ca.vertcat(-10, -10), ["ubx"] = ca.vertcat(10, 10) };
       Function solver = ca.qpsol("solver", c.name, qp, opts);
       solver.call(args);
       assertFalse((bool)solver.stats()["success"], c.name);
@@ -1071,7 +1071,7 @@ public class ConicTest : CasadiTestCase {
   public void test_expand() {
     Check.Assume(hasConic("osqp"), "no conic osqp");
     MX x = MX.sym("x");
-    var qp = new Dictionary<string, MX> { ["x"] = x, ["f"] = x - 1 };
+    var qp = new MXDict { ["x"] = x, ["f"] = x - 1 };
     Function solver = ca.qpsol("solver", "osqp", qp);
     Function solver_qp = solver.find_function("solver_qp");
     assertTrue(solver_qp.is_a("MXFunction"));
@@ -1085,7 +1085,7 @@ public class ConicTest : CasadiTestCase {
     DM H = ca.DM(new double[,] { { 1, -1 }, { -1, 2 } });
     DM A = ca.DM(new double[,] { { 1, 1 }, { -1, 2 }, { 2, 1 } });
     Function solver = ca.conic("solver", "ipqp", hA(H, A), map("print_iter", false, "print_header", false, "print_info", false));
-    var res = solver.call(new Dictionary<string, DM> {
+    var res = solver.call(new DMDict {
       ["h"] = H, ["g"] = ca.vertcat(-2, -6), ["a"] = A, ["lbx"] = 0, ["ubx"] = inf, ["lba"] = -inf, ["uba"] = ca.vertcat(2, 2, 3) });
     assertTrue((bool)solver.stats()["success"]);
     checkarrayDigits(res["x"], ca.vertcat(2.0 / 3, 4.0 / 3), 6, "");
@@ -1096,7 +1096,7 @@ public class ConicTest : CasadiTestCase {
     DM H = ca.DM(new double[,] { { 1, -1 }, { -1, 2 } });
     DM A = ca.DM(new double[,] { { 1, 1 }, { -1, 2 }, { 2, 1 } });
     Function solver = ca.conic("solver", "qrqp", hA(H, A), map("print_iter", false, "print_header", false, "print_info", false));
-    solver.call(new Dictionary<string, DM> {
+    solver.call(new DMDict {
       ["h"] = H, ["g"] = ca.vertcat(-2, -6), ["a"] = A, ["lbx"] = 0, ["ubx"] = inf, ["lba"] = -inf, ["uba"] = ca.vertcat(2, 2, 3) });
     assertTrue((bool)solver.stats()["success"]);
     assertTrue((long)solver.stats()["iter_count"] > 0);
@@ -1108,7 +1108,7 @@ public class ConicTest : CasadiTestCase {
     DM A = ca.DM(new double[,] { { 1, 1, 0 }, { 0, 1, -1 }, { 1, 0, 1 } });
     foreach (string backend in new[] { "sparse", "dense" }) {
       Function solver = ca.conic("solver", "proxqp", hA(H, A), map("proxqp", map("eps_abs", 1e-11, "backend", backend)));
-      var res = solver.call(new Dictionary<string, DM> {
+      var res = solver.call(new DMDict {
         ["h"] = H, ["g"] = ca.vertcat(0, -2, 1), ["a"] = A, ["lba"] = ca.vertcat(-inf, -0.5, 1.8), ["uba"] = ca.vertcat(1.5, -0.5, inf) });
       checkarrayDigits(res["x"], ca.vertcat(0.7, 0.6, 1.1), 6, backend);
       checkarrayDigits(res["lam_a"], ca.vertcat(0, 1.4, -0.7), 6, backend);
@@ -1127,8 +1127,8 @@ public class ConicTest : CasadiTestCase {
         new MX[] { 0, 0, 0, 1 } });
     MX f = ca.bilin(H, x, x) * 0.5 + ca.dot(ca.vertcat(p0 * -5, 2, p1 - 5, 1), x);
     MX g = ca.vertcat(x[0] + p1 * x[1] + x[2], x[0] - x[2] + x[3], x[1] + p0 * x[2]);
-    var qp = new Dictionary<string, MX> { ["x"] = x, ["p"] = p, ["f"] = f, ["g"] = g };
-    var bounds = new Dictionary<string, MX> {
+    var qp = new MXDict { ["x"] = x, ["p"] = p, ["f"] = f, ["g"] = g };
+    var bounds = new MXDict {
       ["lbg"] = ca.vertcat(-inf, p1 - 0.2, p0 + 0.3),
       ["ubg"] = ca.vertcat(p0 + 1, p1 - 0.2, inf),
       ["lbx"] = ca.vertcat(-inf, p1 * 1.5, -inf, -inf),
@@ -1137,7 +1137,7 @@ public class ConicTest : CasadiTestCase {
 
     Function @ref = ca.nlpsol("ref", "sqpmethod", qp, map("qpsol", "qrqp", "qpsol_options", map("print_iter", false, "print_header", false),
         "print_iteration", false, "print_header", false, "print_status", false, "tol_pr", 1e-14, "tol_du", 1e-14));
-    var args = new Dictionary<string, MX>(bounds) { ["p"] = p };
+    var args = new MXDict(bounds) { ["p"] = p };
     var r = @ref.call(args);
     var R = ca.Function("R", new[] { p }, new[] { r["x"], r["f"], r["lam_g"], r["lam_x"] });
     DM lam_g = R.call(dms(pv))[2];
@@ -1162,7 +1162,7 @@ public class ConicTest : CasadiTestCase {
   public void test_sensitivity_equality_zero_multiplier() {
     MX x = MX.sym("x", 3);
     MX p = MX.sym("p");
-    var qp = new Dictionary<string, MX> { ["x"] = x, ["p"] = p, ["f"] = ca.sumsqr(x - p), ["g"] = x[1] - x[0] };
+    var qp = new MXDict { ["x"] = x, ["p"] = p, ["f"] = ca.sumsqr(x - p), ["g"] = x[1] - x[0] };
     var R = ca.Function("R", new[] { p }, new[] { ca.vertcat(p, p, p) });
     foreach (Conic c in conics) {
       if (!c.has("quadratic") || !c.has("dual")) continue;
@@ -1173,7 +1173,7 @@ public class ConicTest : CasadiTestCase {
       o["sens_min_lam"] = 1e-6;
       o["sens_force_equality"] = true;
       Function solver = ca.qpsol("solver", c.name, qp, o);
-      var args = new Dictionary<string, MX> {
+      var args = new MXDict {
         ["p"] = p, ["lbg"] = 0, ["ubg"] = 0, ["lbx"] = ca.vertcat(-inf, -inf, p), ["ubx"] = ca.vertcat(inf, inf, p) };
       var r = solver.call(args);
       var F = ca.Function("F", new[] { p }, new[] { r["x"] });
@@ -1187,9 +1187,9 @@ public class ConicTest : CasadiTestCase {
     var J = ca.Function("jac_f", new[] { x, ca.MX(1, 1) }, new[] { x * 0.5 }, new[] { "x", "out_r" }, new[] { "jac_r_x" },
       map("always_inline", true));
     var f = ca.Function("f", new[] { x }, new[] { ca.pow(x, 2) }, new[] { "x" }, new[] { "r" }, map("custom_jacobian", J, "jac_penalty", 0));
-    var qp = new Dictionary<string, MX> { ["x"] = x, ["f"] = f.call(x - 1)[0] };
+    var qp = new MXDict { ["x"] = x, ["f"] = f.call([x - 1])[0] };
 
-    var cases = new (Dictionary<string, object>, double, string)[] {
+    var cases = new (Dict, double, string)[] {
       (map("print_time", true), 0.5, "MXFunction"),
       (map("expand", true, "print_time", true), 2.0, "SXFunction"),
       (map("print_time", true, "postpone_expand", true), 0.5, "MXFunction"),
@@ -1197,9 +1197,9 @@ public class ConicTest : CasadiTestCase {
     };
     foreach (var (o, h, cls) in cases) {
       Function solver = ca.qpsol("solver", "osqp", qp, o);
-      solver.call(new Dictionary<string, DM> { ["x0"] = 2 });
+      solver.call(new DMDict { ["x0"] = 2 });
       Function solver_qp = solver.find_function("solver_qp");
-      checkarray(solver_qp.call(new Dictionary<string, DM> { ["x"] = 2 })["H"], h);
+      checkarray(solver_qp.call(new DMDict { ["x"] = 2 })["H"], h);
       assertTrue(solver_qp.is_a(cls));
     }
   }
@@ -1212,9 +1212,9 @@ public class ConicTest : CasadiTestCase {
     string logfile = Path.GetTempFileName();
     File.Delete(logfile);
     try {
-      Function solver = ca.qpsol("s", "xpress", new Dictionary<string, MX> { ["x"] = x, ["f"] = -ca.sum1(x), ["g"] = x[0] + x[1] + x[2] },
+      Function solver = ca.qpsol("s", "xpress", new MXDict { ["x"] = x, ["f"] = -ca.sum1(x), ["g"] = x[0] + x[1] + x[2] },
           map("discrete", new[] { true, true, true }, "mip_start", true, "log_file", logfile, "xpress", map("OUTPUTLOG", 1)));
-      var sol = solver.call(new Dictionary<string, DM> {
+      var sol = solver.call(new DMDict {
         ["x0"] = ca.vertcat(1, 1, 0), ["lbx"] = ca.vertcat(0, 0, 0), ["ubx"] = ca.vertcat(1, 1, 1), ["lbg"] = -inf, ["ubg"] = 2 });
       assertTrue((bool)solver.stats()["success"], "MIP with mip_start should succeed");
       assertAlmostEqual((double)sol["f"], -2.0, 6, "MILP optimal cost should be -2");
@@ -1230,9 +1230,9 @@ public class ConicTest : CasadiTestCase {
     Check.Assume(hasConic("xpress"), "no conic xpress");
     Check.Assume(!isDarwin, "Xpress XPRSiisfirst corrupts the heap on macOS");
     MX x = MX.sym("x");
-    Function solver = ca.qpsol("s", "xpress", new Dictionary<string, MX> { ["x"] = x, ["f"] = x, ["g"] = ca.vertcat(x, -x) },
+    Function solver = ca.qpsol("s", "xpress", new MXDict { ["x"] = x, ["f"] = x, ["g"] = ca.vertcat(x, -x) },
         map("error_on_fail", false, "compute_iis", true, "xpress", map("OUTPUTLOG", 0)));
-    var sol = solver.call(new Dictionary<string, DM> {
+    var sol = solver.call(new DMDict {
       ["x0"] = 0, ["lbx"] = -1e10, ["ubx"] = 1e10, ["lbg"] = ca.vertcat(5, 5), ["ubg"] = ca.vertcat(1e10, 1e10) });
     var stats = solver.stats();
     assertFalse((bool)stats["success"], "Solver should report failure for infeasible LP");
@@ -1246,9 +1246,9 @@ public class ConicTest : CasadiTestCase {
     Check.Assume(hasConic("xpress"), "no conic xpress");
     Check.Assume(!isDarwin, "Xpress XPRSiisfirst corrupts the heap on macOS");
     MX x = MX.sym("x");
-    Function solver = ca.qpsol("s", "xpress", new Dictionary<string, MX> { ["x"] = x, ["f"] = x, ["g"] = x },
+    Function solver = ca.qpsol("s", "xpress", new MXDict { ["x"] = x, ["f"] = x, ["g"] = x },
         map("discrete", new[] { true }, "error_on_fail", false, "compute_iis", true, "xpress", map("OUTPUTLOG", 0)));
-    solver.call(new Dictionary<string, DM> { ["x0"] = 0, ["lbx"] = ca.vertcat(0), ["ubx"] = ca.vertcat(1), ["lbg"] = 2, ["ubg"] = 1e10 });
+    solver.call(new DMDict { ["x0"] = 0, ["lbx"] = ca.vertcat(0), ["ubx"] = ca.vertcat(1), ["lbg"] = 2, ["ubg"] = 1e10 });
     var stats = solver.stats();
     assertFalse((bool)stats["success"]);
     assertTrue(stats.ContainsKey("iis_rows"));

@@ -13,10 +13,10 @@ public class ImplicitFunctionTest : CasadiTestCase {
 
   sealed class Solver {
     public readonly string name;
-    public readonly Dictionary<string, object> options;
+    public readonly Dict options;
     public readonly bool codegen;
 
-    public Solver(string name, Dictionary<string, object> options, bool codegen) {
+    public Solver(string name, Dict options, bool codegen) {
       this.name = name;
       this.options = options;
       this.codegen = codegen;
@@ -38,14 +38,14 @@ public class ImplicitFunctionTest : CasadiTestCase {
 
   // ---------------------------------------------------------------- helpers
 
-  static Dictionary<string, object> opts(params object[] kv) {
-    var m = new Dictionary<string, object>();
+  static Dict opts(params object[] kv) {
+    var m = new Dict();
     for (int i = 0; i < kv.Length; i += 2) m[(string)kv[i]] = kv[i + 1];
     return m;
   }
 
-  static Dictionary<string, object> with(IDictionary<string, object> b, params object[] kv) {
-    var m = new Dictionary<string, object>(b);
+  static Dict with(Dict b, params object[] kv) {
+    var m = new Dict(b);
     foreach (var e in opts(kv)) m[e.Key] = e.Value;
     return m;
   }
@@ -176,8 +176,8 @@ public class ImplicitFunctionTest : CasadiTestCase {
   }
 
   void checkEvals(Function trial, Function solution, List<DM> inputs, int evals, int digits, string fail) {
-    var storage = new Dictionary<string, List<List<DM>>>();
-    var storage2 = new Dictionary<string, List<List<DM>>>();
+    var storage = new Dict<List<List<DM>>>();
+    var storage2 = new Dict<List<List<DM>>>();
     Function vfRef = null;
     foreach (Function f in new[] { solution, trial }) {
       for (int m1 = 0; m1 < 3; m1++)
@@ -371,20 +371,20 @@ public class ImplicitFunctionTest : CasadiTestCase {
       Sparsity s = Sparsity.lower(N);
       SX x = SX.sym("x", s), y = SX.sym("y", s);
       DM y0 = ca.DM(Sparsity.diag(N), 0.1);
-      SX r = (ca.mtimes(x + y0, (x + y0).T()) - ca.mtimes(y + y0, (y + y0).T())).get(false, s);
-      var f = ca.Function("f", new[] { y.get_nz(false, ca.Slice()), x.get_nz(false, ca.Slice()) },
-          new[] { r.get_nz(false, ca.Slice()) });
+      SX r = (ca.mtimes(x + y0, (x + y0).T) - ca.mtimes(y + y0, (y + y0).T)).get(s);
+      var f = ca.Function("f", new[] { y.get_nz(ca.Slice()), x.get_nz(ca.Slice()) },
+          new[] { r.get_nz(ca.Slice()) });
       long[] cons = Enumerable.Repeat(1L, (int)s.nnz()).ToArray();
       Function solver = ca.rootfinder("options2", S.name, f, with(S.options, "constraints", cons));
       MX X = MX.sym("X", x.sparsity());
-      MX R = solver.call(new[] { ca.MX(), X.get_nz(false, ca.Slice()) })[0];
+      MX R = solver.call(new[] { ca.MX(), X.get_nz(ca.Slice()) })[0];
       var trial = ca.Function("trial", new[] { X }, new[] { R });
       double[] v = Enumerable.Range(0, (int)x.nnz()).Select(i => Math.Abs(Math.Cos(i))).ToArray();
       DM trialIn = ca.DM(trial.sparsity_in(0), v);
       DM trialOut = trial.call(new[] { trialIn })[0];
-      f.call(new[] { trialOut, trialIn.get_nz(false, ca.Slice()) });
-      f.call(new[] { trialIn.get_nz(false, ca.Slice()), trialIn.get_nz(false, ca.Slice()) });
-      var refsol = ca.Function("refsol", new[] { X }, new[] { X.get_nz(false, ca.Slice()) });
+      f.call(new[] { trialOut, trialIn.get_nz(ca.Slice()) });
+      f.call(new[] { trialIn.get_nz(ca.Slice()), trialIn.get_nz(ca.Slice()) });
+      var refsol = ca.Function("refsol", new[] { X }, new[] { X.get_nz(ca.Slice()) });
       checkfun(trial, refsol, new List<DM> { trialIn[0] }, 6, 1, S.name);
     }
   }
@@ -422,7 +422,7 @@ public class ImplicitFunctionTest : CasadiTestCase {
       Function solver = ca.rootfinder("solver", "kinsol", f,
           opts("linear_solver_type", "user_defined", "strategy", strategy, "abstol", 1e-10));
       foreach (double x0 in new double[] { 1, 2 }) {
-        chk(solver.call((DM)x0)[0], Math.Sqrt(2), 8);
+        chk(solver.call([(DM)x0])[0], Math.Sqrt(2), 8);
         assertTrue((bool)solver.stats()["success"]);
       }
     }
@@ -452,8 +452,8 @@ public class ImplicitFunctionTest : CasadiTestCase {
           DM parameters = ca.vertcat(c[0]);
           DM result = solver.eval<DM>(ca.vertcat(1, 1), parameters);
           chk(result, ca.vertcat(c[1]), 8);
-          chk(result, dense.call(ca.vertcat(1, 1), parameters)[0], 8);
-          chk(f.call(result, parameters)[0], DM.zeros(2), 8);
+          chk(result, dense.call([ca.vertcat(1, 1), parameters])[0], 8);
+          chk(f.call([result, parameters])[0], DM.zeros(2), 8);
           assertTrue((bool)solver.stats()["success"]);
         }
       }
@@ -466,7 +466,7 @@ public class ImplicitFunctionTest : CasadiTestCase {
       if (S.name.Contains("newton")) continue;
       message(S.name + " " + S.options);
       SX x = SX.sym("x", 2);
-      SX g = vs(ca.mtimes((x + 3).T(), x - 2), ca.mtimes((x - 4).T(), x + ca.vertcat(1, 2)));
+      SX g = vs(ca.mtimes((x + 3).T, x - 2), ca.mtimes((x - 4).T, x + ca.vertcat(1, 2)));
       var f = ca.Function("f", new[] { x }, new[] { g });
       Function solver = ca.rootfinder("solver", S.name, f, with(S.options, "constraints", new long[] { -1, 0 }));
       DM o = solver.call(ins(0))[0];
@@ -511,26 +511,26 @@ public class ImplicitFunctionTest : CasadiTestCase {
   public void test_no_success() {
     SX x = SX.sym("x"), y = SX.sym("y");
     foreach (Solver S in solvers) {
-      var rfp = new Dictionary<string, SX> { ["x"] = vs(x, y), ["g"] = vs(ca.sin(x) - 2, ca.sin(y) - 2) };
+      var rfp = new SXDict { ["x"] = vs(x, y), ["g"] = vs(ca.sin(x) - 2, ca.sin(y) - 2) };
       Function solver = ca.rootfinder("solver", S.name, rfp, with(S.options, "error_on_fail", false));
-      solver.call(new Dictionary<string, DM> { ["x0"] = 0.0 });
+      solver.call(new DMDict { ["x0"] = 0.0 });
       assertFalse((bool)solver.stats()["success"]);
       Function solver2 = ca.rootfinder("solver", S.name, rfp, S.options);
-      assertInException("process", () => solver2.call(new Dictionary<string, DM> { ["x0"] = 0.0 }));
+      assertInException("process", () => solver2.call(new DMDict { ["x0"] = 0.0 }));
     }
   }
 
   public void test_loop() {
     SX x = SX.sym("x");
     foreach (Solver S in solvers) {
-      var rfp = new Dictionary<string, SX> { ["x"] = x, ["g"] = ca.pow(x, 3) - x * 2 + 2 };
+      var rfp = new SXDict { ["x"] = x, ["g"] = ca.pow(x, 3) - x * 2 + 2 };
       Function solver = ca.rootfinder("solver", S.name, rfp, S.options);
       if (S.name == "kinsol") continue;
       if (S.name == "nlpsol") continue;
       if (S.name == "fast_newton") continue;
       message(S.name);
       message(solver.ToString());
-      DM res = solver.call(new Dictionary<string, DM> { ["x0"] = 0.0 })["x"];
+      DM res = solver.call(new DMDict { ["x0"] = 0.0 })["x"];
       chk(res, -1.7692923542386, 10);
     }
   }
@@ -542,34 +542,34 @@ public class ImplicitFunctionTest : CasadiTestCase {
     var refsol = ca.Function("refsol", new[] { x, p }, new[] { ca.sqrt(p) });
     checkfun(solver, refsol, ins(1, 2), 7);
     checkSerialize(solver, ins(1, 2));
-    Dictionary<string, object> stats = solver.stats();
+    Dict stats = solver.stats();
     assertTrue((bool)stats["success"]);
     assertEquals("converged_abstol", (string)stats["return_status"]);
     assertTrue(num(stats["search_iter"]) >= 1);
     assertTrue(num(stats["iter_count"]) >= 1);
 
-    chk(solver.call((DM)(-1), 2)[0], -Math.Sqrt(2), 7);
+    chk(solver.call([(DM)(-1), 2])[0], -Math.Sqrt(2), 7);
     refsol = ca.Function("refsol", new[] { x, p }, new[] { -ca.sqrt(p) });
     checkfun(solver, refsol, ins(-1, 2), 7);
 
     solver = ca.rootfinder("solver", "bisection", f, opts("lb", -10, "ub", 0));
-    chk(solver.call((DM)1, 2)[0], -Math.Sqrt(2), 7);
+    chk(solver.call([(DM)1, 2])[0], -Math.Sqrt(2), 7);
     solver = ca.rootfinder("solver", "bisection", f, opts("lb", 0, "ub", 10));
-    chk(solver.call((DM)(-1), 2)[0], Math.Sqrt(2), 7);
+    chk(solver.call([(DM)(-1), 2])[0], Math.Sqrt(2), 7);
 
     solver = ca.rootfinder("solver", "bisection", f, opts("abstol", 1e-12, "abstol_step", 1e-12));
-    chk(solver.call((DM)1, 2)[0], Math.Sqrt(2), 10);
+    chk(solver.call([(DM)1, 2])[0], Math.Sqrt(2), 10);
 
-    var rfp = new Dictionary<string, SX> { ["x"] = vs(x, p), ["g"] = vs(x, p) };
+    var rfp = new SXDict { ["x"] = vs(x, p), ["g"] = vs(x, p) };
     assertInException("scalar", () => ca.rootfinder("solver", "bisection", rfp));
 
     var f2 = ca.Function("f", new[] { x, p }, new[] { ca.pow(x, 2) + p });
     solver = ca.rootfinder("solver", "bisection", f2, opts("error_on_fail", false, "lb", -1, "ub", 1));
-    solver.call((DM)1, 1);
+    solver.call([(DM)1, 1]);
     assertFalse((bool)solver.stats()["success"]);
     assertEquals("failed_to_bracket_root", (string)solver.stats()["return_status"]);
     Function solver2 = ca.rootfinder("solver", "bisection", f2, opts("lb", -1, "ub", 1));
-    assertInException("process", () => solver2.call((DM)1, 1));
+    assertInException("process", () => solver2.call([(DM)1, 1]));
   }
 
   public void test_segfault_codegen() {
@@ -583,23 +583,23 @@ public class ImplicitFunctionTest : CasadiTestCase {
     MX fx = interp.eval<MX>(x);
     var f = ca.Function("f", new[] { x }, new[] { ca.if_else(x < u[0], ca.pow(x, 2),
         ca.if_else(x > u[9], ca.pow(x, 2), fx, false), false) });
-    var res = ca.Function("res", new[] { x, y }, new[] { y - f.call(x)[0] });
+    var res = ca.Function("res", new[] { x, y }, new[] { y - f.call([x])[0] });
     Function rf = ca.rootfinder("rf", "fast_newton", res);
-    var g = ca.Function("g", new[] { x }, new[] { x - rf.call(x, x)[0] });
+    var g = ca.Function("g", new[] { x }, new[] { x - rf.call([x, x])[0] });
     checkCodegen(g, ins(1.01));
   }
 
   public void test_kinsol_return_status() {
     Check.Assume(hasRootfinder("kinsol"), "no rootfinder kinsol");
     SX x = SX.sym("x");
-    var rfp = new Dictionary<string, SX> { ["x"] = x, ["g"] = ca.pow(x, 2) - 2 };
+    var rfp = new SXDict { ["x"] = x, ["g"] = ca.pow(x, 2) - 2 };
     Function G = ca.rootfinder("G", "kinsol", rfp);
-    chk(G.call(new Dictionary<string, DM> { ["x0"] = 1.0 })["x"], ca.DM(Math.Sqrt(2)), 6);
+    chk(G.call(new DMDict { ["x0"] = 1.0 })["x"], ca.DM(Math.Sqrt(2)), 6);
     assertEquals("KIN_SUCCESS", (string)G.stats()["return_status"]);
   }
 
-  static Dictionary<string, DM> args(params object[] kv) {
-    var m = new Dictionary<string, DM>();
+  static DMDict args(params object[] kv) {
+    var m = new DMDict();
     for (int i = 0; i < kv.Length; i += 2)
       m[(string)kv[i]] = kv[i + 1] is DM d ? d : ca.DM(Convert.ToDouble(kv[i + 1]));
     return m;
@@ -614,7 +614,7 @@ public class ImplicitFunctionTest : CasadiTestCase {
         new[] { "a", "b", "c" }, new[] { "f", "g", "h" });
     double a0 = 1, b0 = 2, c0 = 3;
     Function rf = ca.rootfinder("rf", "newton", f, opts("implicit_input", 0, "implicit_output", 0));
-    Dictionary<string, DM> res = rf.call(args("a0", a0, "b", b0, "c", c0));
+    DMDict res = rf.call(args("a0", a0, "b", b0, "c", c0));
     almost(Math.Pow((double)res["a"], 2) - b0, 0, 10, "");
     almost(b0 * b0 - c0 - (double)res["g"], 0, 10, "");
     almost((double)res["a"] * b0 * c0 + 1 - (double)res["h"], 0, 10, "");
@@ -641,7 +641,7 @@ public class ImplicitFunctionTest : CasadiTestCase {
     assertNames(new[] { "a", "b", "c" }, jac.name_in());
     assertNames(new[] { "jac_g_c", "f", "g", "h" }, jac.name_out());
 
-    var rfp = new Dictionary<string, SX> { ["x"] = a, ["p"] = vs(b, c), ["g"] = ca.pow(a, 2) - b };
+    var rfp = new SXDict { ["x"] = a, ["p"] = vs(b, c), ["g"] = ca.pow(a, 2) - b };
     rf = ca.rootfinder("rf", "newton", rfp);
     res = rf.call(args("x0", a0, "p", ca.vertcat(b0, c0)));
     almost(Math.Pow((double)res["x"], 2) - b0, 0, 10, "");

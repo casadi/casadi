@@ -66,11 +66,11 @@ public static class test_linsol {
         break;
       case SymType.SYM:
         Console.WriteLine("Symmetric linear system");
-        A_test = A + A.T();
+        A_test = A + A.T;
         break;
       case SymType.PD:
         Console.WriteLine("Positive definite linear system");
-        A_test = ca.mtimes(A.T(), A);
+        A_test = ca.mtimes(A.T, A);
         break;
       }
       foreach (Test t in tests) {
@@ -81,7 +81,7 @@ public static class test_linsol {
         }
 
         // Solver specific options
-        var opts = new Dictionary<string, object>();
+        var opts = new Dict();
         if (t.solver == "mumps") {
           opts["symmetric"] = s == SymType.SYM || s == SymType.PD;
           opts["posdef"] = s == SymType.PD;

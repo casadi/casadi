@@ -85,7 +85,7 @@ public static class direct_collocation_opti {
       opti.set_initial(Xc, ca.repmat(new double[] { 0, 0 }, 1, d));
 
       // Evaluate ODE right-hand-side at all helper states
-      var (ode, quad) = f.call(Xc, Uk);
+      var (ode, quad) = f.call([Xc, Uk]);
 
       // Add contribution to quadrature function
       J += ca.mtimes(quad, B) * h;
@@ -111,8 +111,8 @@ public static class direct_collocation_opti {
       opti.subject_to(ca.eq(Xk_end, Xk));
     }
 
-    MX Xs_ = ca.horzcat(Xs);
-    MX Us_ = ca.horzcat(Us);
+    MX Xs_ = ca.hcat(Xs);
+    MX Us_ = ca.hcat(Us);
 
     opti.minimize(J);
 

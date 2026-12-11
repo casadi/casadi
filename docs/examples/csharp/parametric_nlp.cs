@@ -70,11 +70,11 @@ public static class parametric_nlp {
     double[] p0  = { 5.00, 1.00 };
 
     // NLP
-    var nlp = new Dictionary<string, SX> { ["x"] = x, ["p"] = p, ["f"] = f, ["g"] = g };
+    var nlp = new SXDict { ["x"] = x, ["p"] = p, ["f"] = f, ["g"] = g };
 
     // Create NLP solver and buffers
     Function solver = ca.nlpsol("solver", "ipopt", nlp);
-    var arg = new Dictionary<string, DM>();
+    var arg = new DMDict();
 
     // Solve the NLP
     arg["lbx"] = lbx;

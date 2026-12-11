@@ -74,7 +74,7 @@ public static class vdp_indirect_multiple_shooting {
     var u_fcn = ca.Function("ufcn", [ca.vertcat(x, lam)], [u_opt]);
 
     // Formulate the DAE
-    var dae = new Dictionary<string, SX> { ["x"] = ca.vertcat(x, lam), ["ode"] = f };
+    var dae = new SXDict { ["x"] = ca.vertcat(x, lam), ["ode"] = f };
 
     // Augmented DAE state dimension
     int nX = 4;
@@ -86,7 +86,7 @@ public static class vdp_indirect_multiple_shooting {
     int num_nodes = 20;
 
     // Create an integrator (CVodes)
-    var iopts = new Dictionary<string, object>();
+    var iopts = new Dict();
     iopts["abstol"] = 1e-8; // abs. tolerance
     iopts["reltol"] = 1e-8; // rel. tolerance
     Function I = ca.integrator("I", "cvodes", dae, 0, tf / num_nodes, iopts);
@@ -98,13 +98,13 @@ public static class vdp_indirect_multiple_shooting {
     var G = new List<MX>();
     G.Add(X[0..2, 0] - new double[] { 0, 1 }); // states fixed, costates free at initial time
     for (int k = 0; k < num_nodes; k++) {
-      MX XF = I.call(new Dictionary<string, MX> { ["x0"] = X[.., k] })["xf"];
+      MX XF = I.call(new MXDict { ["x0"] = X[.., k] })["xf"];
       G.Add(XF - X[.., k + 1]);
     }
     G.Add(X[2..nX, num_nodes] - new double[] { 0, 0 }); // costates fixed, states free at final time
 
     // Terminal constraints: lam = 0
-    var rfp = new Dictionary<string, MX> { ["x"] = ca.vec(X), ["g"] = ca.vertcat(G) };
+    var rfp = new MXDict { ["x"] = ca.vec(X), ["g"] = ca.vcat(G) };
 
     // Select a solver for the root-finding problem
     string Solver = "nlpsol";
@@ -112,10 +112,10 @@ public static class vdp_indirect_multiple_shooting {
     //string Solver = "kinsol";
 
     // Solver options
-    var opts = new Dictionary<string, object>();
+    var opts = new Dict();
     if (Solver == "nlpsol") {
       opts["nlpsol"] = "ipopt";
-      opts["nlpsol_options"] = new Dictionary<string, object> { ["ipopt.hessian_approximation"] = "limited-memory" };
+      opts["nlpsol_options"] = new Dict { ["ipopt.hessian_approximation"] = "limited-memory" };
     } else if (Solver == "newton") {
       opts["linear_solver"] = "csparse";
     } else if (Solver == "kinsol") {
@@ -128,7 +128,7 @@ public static class vdp_indirect_multiple_shooting {
     Function solver = ca.rootfinder("solver", Solver, rfp, opts);
 
     // Solve the problem
-    DM X_sol = solver.call(new Dictionary<string, DM> { ["x0"] = 0 })["x"];
+    DM X_sol = solver.call(new DMDict { ["x0"] = 0 })["x"];
     Console.WriteLine(X_sol);
 
     // Time grid for visualization
@@ -138,7 +138,7 @@ public static class vdp_indirect_multiple_shooting {
     Function simulator = ca.integrator("simulator", "cvodes", dae, 0, tgrid);
 
     // Simulate to get the trajectories
-    DM sol = simulator.call(new Dictionary<string, DM> { ["x0"] = X_sol[0..4] })["xf"];
+    DM sol = simulator.call(new DMDict { ["x0"] = X_sol[0..4] })["xf"];
 
     // Calculate the optimal control
     DM u_opt_traj = u_fcn.eval<DM>(sol);
