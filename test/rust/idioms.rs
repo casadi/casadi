@@ -14,6 +14,19 @@ fn operators() {
     assert_eq!(format!("{}", y), "(1+sq(m))");
     let p = mtimes(&DM::new(vec![vec![1.0, 2.0]]), &DM::new(vec![3.0, 4.0]));
     assert_eq!(p.nonzeros(), vec![11.0]);
+    // integer literals, as 2*x in Python
+    assert_eq!((2 * &x - &x / 3 + 1).str(), (2.0 * &x - &x / 3.0 + 1.0).str());
+    let mut n = DM::new(1.0);
+    n *= 4;
+    assert_eq!((n % 3).nonzeros(), vec![1.0]);
+    // % as Rust's on f64: the sign of the dividend, as fmod
+    let r = DM::new(vec![5.0, -5.0, 5.0, -5.0]) % DM::new(vec![3.0, 3.0, -3.0, -3.0]);
+    assert_eq!(r.nonzeros(), vec![5.0 % 3.0, -5.0 % 3.0, 5.0 % -3.0, -5.0 % -3.0]);
+    assert_eq!((&x % 2.0).str(), fmod(&x, 2.0).str());
+    let mut m = MX::sym("m");
+    m %= 2.0;
+    assert_eq!(m.str(), fmod(&MX::sym("m"), 2.0).str());
+    assert!(Sparsity::lower(2) == Sparsity::lower(2).T().T() && Sparsity::lower(2) != Sparsity::upper(2));
 }
 
 #[test]
@@ -68,10 +81,10 @@ fn indexing() {
     assert_eq!(a.nz(1..=2).nonzeros(), vec![4.0, 2.0]);
     a.set_at((0, ..), 0.0);
     assert_eq!(a.nonzeros(), vec![0.0, 4.0, 0.0, 5.0, 0.0, 6.0]);
-    let mut x = MX::sym_with("x", 3, 1);
+    let mut x = MX::sym_vec("x", 3);
     assert_eq!(x.at(..2).str(), "x[:2]");
     x.set_nz_at(0, 1.0);
-    let s = SX::sym_with("s", 4, 1);
+    let s = SX::sym_vec("s", 4);
     assert_eq!(s.at(1).str(), "s_1");
 }
 
@@ -102,6 +115,9 @@ fn gap_fixes() {
     assert_eq!(DM::new(true).nonzeros(), vec![1.0]);
     assert_eq!(reshape(&v.at(..4), 2, 2).size2(), 2);
     assert_eq!(logic_not(&DM::new(0.0)).nonzeros(), vec![1.0]);
+    assert_eq!(fabs(&DM::new(vec![-1.0, 2.0])).nonzeros(), vec![1.0, 2.0]);
+    assert_eq!(fabs(&MX::sym("x")).str(), "fabs(x)");
+    assert!(DM::new(2.0).nonzero() && MX::new(2.0).nonzero() && !SX::new(0.0).nonzero());
     // Value prints like Python
     let s = Value::Dict([("a".to_string(), Value::Str("b".into())), ("n".to_string(), Value::Int(3))].into());
     assert_eq!(s.to_string(), r#"{"a": "b", "n": 3}"#);
@@ -111,7 +127,7 @@ fn gap_fixes() {
 
 #[test]
 fn defaults_with_none() {
-    let x = MX::sym_with("x", 3, None);
+    let x = MX::sym_vec("x", 3);
     assert_eq!((x.size1(), x.size2()), (3, 1));
     let opti = Opti::default();
     let v = opti.variable_with(2, 4, None);
@@ -121,8 +137,28 @@ fn defaults_with_none() {
     let f = Function::new("f", vec![&x], vec![&x * 2.0]);
     let g = f.map_with(4, "serial");
     assert_eq!(g.size2_in(0), 4);
-    let r = std::panic::catch_unwind(|| MX::sym_with("y", None, 2));
+    let r = std::panic::catch_unwind(|| Opti::default().variable_with(None, 2, None));
     assert!(r.is_err(), "a value after None must panic");
+}
+
+#[test]
+fn with_reaches_shorter_overloads() {
+    let x = SX::sym("x");
+    let a = SX::sym("a");
+    // mtaylor(ex, x, a, order): the four-argument overload, through _with
+    let t = mtaylor_with(&sin(&x), &x, &a, 2, None);
+    assert_eq!(t.size(), (1, 1));
+}
+
+#[test]
+fn jac_sparsity_forms() {
+    let x = MX::sym_vec("x", 2);
+    let f = Function::new("f", vec![&x], vec![&x * &x]);
+    let all: Vec<Sparsity> = f.jac_sparsity_with(true);
+    assert_eq!(all.len(), 1);
+    assert_eq!(f.jac_sparsity().len(), 1);
+    assert_eq!(f.jac_sparsity_block(0, 0).nnz(), 2);
+    assert_eq!(f.jac_sparsity_block_with(0, 0, true).nnz(), 2);
 }
 
 #[test]
@@ -149,7 +185,7 @@ fn conversions() {
     assert_eq!(c.nonzeros(), vec![1.0, 3.0, 2.0, 4.0]);
     // numbers in a symbolic concatenation
     let u = MX::sym("u");
-    let v: MX = vertcat(vec![u.clone(), 2.0.into(), b.into()]);
+    let v: MX = vcat(vec![u.clone(), 2.0.into(), b.into()]);
     assert_eq!(v.size1(), 4);
     let s: SX = (&a).into();
     assert_eq!(s.str(), "2");
@@ -168,7 +204,7 @@ fn names() {
 fn named_results_ordered() {
     let x = MX::sym("x");
     let f = Function::named("f", vec![&x], vec![&x * 2.0, &x + 1.0], vec!["x"], vec!["z", "a"]);
-    let r: std::collections::BTreeMap<String, DM> = f.eval(dict! {"x" => 1.0});
+    let r: DMDict = f.eval(dict! {"x" => 1.0});
     assert_eq!(r.keys().collect::<Vec<_>>(), vec!["a", "z"]);
 }
 
@@ -244,7 +280,7 @@ fn callbacks() {
     cb.construct("sq");
     let y: DM = cb.eval([3.0]);
     assert_eq!(y.nonzeros(), vec![9.0]);
-    assert_eq!(cb.name_in_with(0), "x");
+    assert_eq!(cb.name_in_at(0), "x");
     // a panic in Rust becomes a casadi error
     struct Bad;
     impl CallbackImpl for Bad {
@@ -268,4 +304,150 @@ fn callbacks() {
     assert!((sol.value(&x).to_double() - 3.0).abs() < 1e-8);
     assert!(!seen.borrow().is_empty());
     opti.clear_callback();
+}
+
+#[test]
+fn display_all_printable_classes() {
+    let opti = Opti::default();
+    let x = opti.variable();
+    opti.minimize(&x * &x);
+    assert_eq!(format!("{}", opti), opti.str());
+    assert_eq!(format!("{:?}", opti.debug()), opti.debug().str());
+    // unwrap_err needs Debug of the Ok type
+    let e = catch(|| Opti::new("lp")).unwrap_err();
+    assert!(!e.message.is_empty());
+    assert_eq!(Slice::default().to_string(), Slice::default().str());
+}
+
+#[test]
+fn opti_debug_casadi_solver() {
+    let opti = Opti::default();
+    let x = opti.variable();
+    opti.minimize((&x - 1.0) * (&x - 1.0));
+    opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+    opti.solve();
+    // Python's opti.debug.casadi_solver
+    assert_eq!(opti.debug().casadi_solver().n_in(), 8);
+}
+
+#[test]
+fn dict_clone_and_update() {
+    let x = MX::sym("x");
+    let opts = dict!{"allow_free" => false, "verbose" => false};
+    // Python's dict(opts, allow_free=True)
+    let mut more = opts.clone();
+    more.insert("allow_free", true);
+    let p = MX::sym("p");
+    assert!(catch(|| Function::new_with("f", vec![&x], vec![&x * &p], &opts)).is_err());
+    let f = Function::new_with("f", vec![&x], vec![&x * &p], &more);
+    assert_eq!(f.get_free().len(), 1);
+}
+
+#[test]
+fn value_compares_with_numbers() {
+    let s = Value::Dict([("iter_count".to_string(), Value::Int(7)), ("t".to_string(), Value::Float(0.5))].into());
+    let d = s.as_dict().unwrap();
+    // Python's stats["iter_count"] < 10
+    assert!(d["iter_count"] < 10 && d["iter_count"] == 7 && 3 < d["iter_count"]);
+    assert!(d["t"] > 0.25 && d["t"] < d["iter_count"]);
+    assert!(Value::Str("a".into()) < Value::Str("b".into()));
+    assert!(Value::Str("a".into()).partial_cmp(&Value::Int(1)).is_none());
+}
+
+#[test]
+fn vec_mat_forms() {
+    let x = MX::sym_vec("x", 3);
+    let a = SX::sym_mat("A", 2, 3);
+    assert_eq!(((x.size1(), x.size2())), (3, 1));
+    assert_eq!(((a.size1(), a.size2())), (2, 3));
+    let opti = Opti::default();
+    let v = opti.variable_vec(2);
+    let p = opti.parameter_mat(2, 2);
+    assert_eq!(((v.size1(), v.size2()), (p.size1(), p.size2())), ((2, 1), (2, 2)));
+    let l = MX::sym_vec_list("l", 2, 3);
+    assert_eq!(l.len(), 3);
+    let d: DMDict = Function::new("f", vec![&x], vec![&x * 2.0]).call(DMDict::from([("i0".to_string(), DM::new(vec![1.0, 2.0, 3.0]))])).unwrap();
+    assert_eq!(d["o0"].str(), "[2, 4, 6]");
+}
+
+#[test]
+fn opti_debug_res_and_set_res() {
+    let opti = Opti::default();
+    let x = opti.variable();
+    opti.minimize(&x * &x);
+    opti.solver_with("ipopt", dict!{"print_time" => false}, dict!{"print_level" => 0, "sb" => "yes"});
+    let sol = opti.solve();
+    let _ = sol;
+    let d = opti.debug();
+    let mut r: DMDict = d.res();
+    assert!(r.contains_key("x"));
+    r.insert("f".to_string(), DM::new(5.0));
+    d.set_res(r);
+    assert_eq!(d.res()["f"].str(), "5");
+}
+
+#[test]
+fn sym_by_shape() {
+    // sym(name) is a scalar; sym_vec / sym_mat give the shape (no sym_with)
+    assert_eq!(SX::sym("s").size(), (1, 1));
+    assert_eq!(MX::sym("s").size(), (1, 1));
+    assert_eq!(MX::sym_vec("v", 3).size(), (3, 1));
+    assert_eq!(SX::sym_mat("m", 2, 3).size(), (2, 3));
+    assert_eq!(MX::sym_sparsity("p", &Sparsity::diag(2)).nnz(), 2);
+}
+
+#[test]
+fn opti_enums() {
+    let opti = Opti::default();
+    let x = opti.variable();
+    let c = opti.debug().canon_expr(le(0.0, le(&x, 1.0)));
+    let t: ConstraintType = c.type_();
+    assert_eq!(t, ConstraintType::OPTI_DOUBLE_INEQUALITY);
+    assert_eq!(t, OPTI_DOUBLE_INEQUALITY);
+    assert_eq!(format!("{t:?}"), "OPTI_DOUBLE_INEQUALITY");
+    opti.minimize(power(&x, 2.0));
+    let d = opti.debug();
+    d.bake();
+    assert_eq!(d.active_symvar(VariableType::OPTI_VAR).len(), 1);
+    assert!(d.active_symvar(OPTI_PAR).is_empty());
+    assert_eq!(d.get_meta(&x).domain(), DomainType::OPTI_DOMAIN_REAL);
+    // enums the API does not use stay integer constants
+    assert_eq!(OP_ADD, x.op() * 0 + OP_ADD);
+}
+
+#[test]
+fn opti_records_call_site() {
+    let opti = Opti::default();
+    let (x, l) = (opti.variable_vec(2), line!());
+    let at = format!("called from {}:{}", file!(), l);
+    assert!(opti.debug().describe(&x).contains(&at), "{}", opti.debug().describe(&x));
+    let p = opti.parameter();
+    assert!(opti.debug().describe(&p).contains(&format!("{}:{}", file!(), line!() - 1)));
+    let g = le(&p, x.at(0));
+    let l = line!() + 1;
+    opti.subject_to(&g);
+    let d = opti.debug().describe(&g);
+    assert!(d.contains(&format!("called from {}:{}", file!(), l)), "{d}");
+}
+
+#[test]
+fn eval_into_arrays() {
+    let x = SX::sym("x");
+    let f = Function::new("f", vec![&x], vec![&x * 2.0, &x + 1.0, sin(&x)]);
+    // same-typed outputs: [DM; 3] instead of (DM, DM, DM)
+    let [a, b, _c]: [DM; 3] = f.eval([1.0]);
+    assert_eq!((a.to_double(), b.to_double()), (2.0, 2.0));
+    let y = MX::sym("y");
+    let [p, ..] = f.eval::<[MX; 3]>([&y]);
+    // a turbofish instead of a typed let: f(y) + 1
+    let q = f.eval::<[MX; 3]>([&y])[1].clone() + 1.0;
+    assert_eq!((p.size(), q.size()), ((1, 1), (1, 1)));
+}
+
+#[test]
+fn shf_spline_forms() {
+    let f = shf_spline("F", vec![vec![0.0, 1.0, 2.0, 3.0]], vec![0.0, 1.0, 0.0, 2.0], 2, 1);
+    let g = shf_spline_param_coeff("G", vec![vec![0.0, 1.0, 2.0, 3.0]], 2, 1);
+    // the parametric form takes the coefficients as one more input
+    assert_eq!(g.n_in(), f.n_in() + 1);
 }

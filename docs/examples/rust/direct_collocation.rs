@@ -99,11 +99,11 @@ fn main() {
     // Declare model variables
     let x1 = ca::SX::sym("x1");
     let x2 = ca::SX::sym("x2");
-    let x = ca::vertcat(vec![&x1, &x2]);
+    let x = ca::vcat(vec![&x1, &x2]);
     let u = ca::SX::sym("u");
 
     // Model equations
-    let xdot = ca::vertcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
+    let xdot = ca::vcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
 
     // Objective term
     let l = ca::power(&x1, 2.0) + ca::power(&x2, 2.0) + ca::power(&u, 2.0);
@@ -130,7 +130,7 @@ fn main() {
     let mut u_plot: Vec<ca::MX> = vec![];
 
     // "Lift" initial conditions
-    let mut xk = ca::MX::sym_with("X0", 2, None);
+    let mut xk = ca::MX::sym_vec("X0", 2);
     w.push(xk.clone());
     lbw.extend([0.0, 1.0]);
     ubw.extend([0.0, 1.0]);
@@ -150,7 +150,7 @@ fn main() {
         // State at collocation points
         let mut xc: Vec<ca::MX> = vec![];
         for j in 0..d {
-            let xkj = ca::MX::sym_with(&format!("X_{}_{}", k, j), 2, 1);
+            let xkj = ca::MX::sym_vec(&format!("X_{}_{}", k, j), 2);
             xc.push(xkj.clone());
             w.push(xkj);
             lbw.extend([-0.25, -INF]);
@@ -181,7 +181,7 @@ fn main() {
         }
 
         // New NLP variable for state at end of interval
-        xk = ca::MX::sym_with(&format!("X_{}", k + 1), 2, 1);
+        xk = ca::MX::sym_vec(&format!("X_{}", k + 1), 2);
         w.push(xk.clone());
         lbw.extend([-0.25, -INF]);
         ubw.extend([INF, INF]);
@@ -195,10 +195,10 @@ fn main() {
     }
 
     // Concatenate vectors
-    let w = ca::vertcat(&w);
-    let g = ca::vertcat(&g);
-    let x_plot = ca::horzcat(&x_plot);
-    let u_plot = ca::horzcat(&u_plot);
+    let w = ca::vcat(&w);
+    let g = ca::vcat(&g);
+    let x_plot = ca::hcat(&x_plot);
+    let u_plot = ca::hcat(&u_plot);
 
     // Create an NLP solver
     let prob = dict! {"f" => &jj, "x" => &w, "g" => &g};

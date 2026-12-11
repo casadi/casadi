@@ -26,16 +26,16 @@ use casadi as ca;
 fn main() {
     // System states
     let [x, y, dx, dy] = ["x", "y", "dx", "dy"].map(ca::SX::sym);
-    let states = ca::vertcat(vec![&x, &y, &dx, &dy]);
+    let states = ca::vcat(vec![&x, &y, &dx, &dy]);
     let state_keys = ["x", "y", "dx", "dy"];
 
     // System controls
     let [u, v] = ["u", "v"].map(ca::SX::sym);
-    let controls = ca::vertcat(vec![&u, &v]);
+    let controls = ca::vcat(vec![&u, &v]);
 
     // System parameters
     let [k, c, beta] = ["k", "c", "beta"].map(ca::SX::sym);
-    let parameters = ca::vertcat(vec![&k, &c, &beta]);
+    let parameters = ca::vcat(vec![&k, &c, &beta]);
 
     // Provide some numerical values
     let mut parameters_ = ca::DM::zeros_with(3, 1);
@@ -43,15 +43,15 @@ fn main() {
     parameters_.set_at(2, 1.0); // beta
     parameters_.set_at(1, 1.0); // c
 
-    let vel = ca::vertcat(vec![&dx, &dy]);
-    let p = ca::vertcat(vec![&x, &y]);
-    let q = ca::vertcat(vec![&u, &v]);
+    let vel = ca::vcat(vec![&dx, &dy]);
+    let p = ca::vcat(vec![&x, &y]);
+    let q = ca::vcat(vec![&u, &v]);
 
     // System dynamics
     let f: ca::SX = -&k * (&p - &q) - &beta * &v * ca::sqrt(&(ca::sumsqr(&vel) + ca::power(&c, 2.0)));
 
     // System right hand side
-    let rhs = ca::vertcat(vec![dx.clone(), dy.clone(), f.at(0), f.at(1)]);
+    let rhs = ca::vcat(vec![dx.clone(), dy.clone(), f.at(0), f.at(1)]);
 
     println!("states: {:?} = {}", state_keys, states);
     println!("controls: {}", controls);

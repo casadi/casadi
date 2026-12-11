@@ -8,7 +8,7 @@ fn one<T: rt::FromRV>(r: Result<Vec<RV>, rt::Error>) -> T {
 
 #[test]
 fn symbolic_and_numeric() {
-    let x: SX = one(raw::GenSX_sym(vec!["x".to_rv(), 2i64.to_rv()]));
+    let x: SX = one(raw::GenSX_sym_vec(vec!["x".to_rv(), 2i64.to_rv()]));
     let y: SX = one(raw::sin(vec![x.to_rv()]));
     let z: SX = one(raw::plus(vec![y.to_rv(), 1.5f64.to_rv()]));
     let s: String = one(raw::SX_str(vec![z.to_rv()]));
@@ -38,7 +38,7 @@ fn rosenbrock_ipopt() {
     let om: MX = one(raw::minus(vec![1.0f64.to_rv(), x.to_rv()]));
     let om2: MX = one(raw::times(vec![om.to_rv(), om.to_rv()]));
     let f: MX = one(raw::plus(vec![om2.to_rv(), t.to_rv()]));
-    let xy: MX = one(raw::vertcat(vec![RV::list(vec![x.to_rv(), y.to_rv()])]));
+    let xy: MX = one(raw::vcat(vec![RV::list(vec![x.to_rv(), y.to_rv()])]));
     let nlp = RV::dict([("x", xy.to_rv()), ("f", f.to_rv())]);
     let opts = RV::dict([("print_time", false.to_rv()), ("ipopt.print_level", 0i64.to_rv())]);
     let solver: Function = one(raw::nlpsol(vec!["S".to_rv(), "ipopt".to_rv(), nlp, opts]));

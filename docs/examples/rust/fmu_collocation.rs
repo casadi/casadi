@@ -135,8 +135,8 @@ fn main() {
             // In CasADi, the most efficient way to do index reduction it to use forward
             // mode AD, e.g. us using Jacobian-times-vector products (jtimes):
             // Using the chain rule we have: d(res)/dt = d(res)/dx * dx/dt
-            let x_in = ca::vertcat(dae.inputs("x"));
-            let ode = ca::vertcat(dae.outputs("ode"));
+            let x_in = ca::vcat(dae.inputs("x"));
+            let ode = ca::vcat(dae.outputs("ode"));
             let res1: ca::MX = ca::jtimes(&res, &x_in, &ode);
             let res2: ca::MX = ca::jtimes(&res1, &x_in, &ode);
             println!("Residual equation after index reduction: {}", res2);
@@ -236,7 +236,7 @@ fn main() {
     let mut tk = 0.0;
 
     // Add a variable for the initial state
-    let mut xk = ca::MX::sym_with("X0", x.len(), None);
+    let mut xk = ca::MX::sym_vec("X0", x.len());
     x_all.push(xk.clone());
     w.push(xk.clone());
     xgrid.push(tk);
@@ -252,7 +252,7 @@ fn main() {
             j += ca::dot(&dy, &(&y_weights * &dy));
         }
         // Symbolic expression for the control for the interval
-        let uk = ca::MX::sym_with(format!("u{}", k), u.len(), 1);
+        let uk = ca::MX::sym_vec(format!("u{}", k), u.len());
         u_all.push(uk.clone());
         w.push(uk.clone());
         ugrid.push(tk);
@@ -262,19 +262,19 @@ fn main() {
         let mut yc: Vec<ca::MX> = vec![];
         for jj in 1..=deg {
             // Differential state at collocation points
-            let xkj = ca::MX::sym_with(format!("X{}_{}", k, jj), x.len(), 1);
+            let xkj = ca::MX::sym_vec(format!("X{}_{}", k, jj), x.len());
             xc.push(xkj.clone());
             x_all.push(xkj.clone());
             w.push(xkj);
             xgrid.push(tk + tau_root[jj - 1] * h);
             // Algebraic variables at collocation points
-            let zkj = ca::MX::sym_with(format!("Z{}_{}", k, jj), z.len(), 1);
+            let zkj = ca::MX::sym_vec(format!("Z{}_{}", k, jj), z.len());
             zc.push(zkj.clone());
             z_all.push(zkj.clone());
             w.push(zkj);
             zgrid.push(tk + tau_root[jj - 1] * h);
             // Output variables at collocation points
-            let ykj = ca::MX::sym_with(format!("Y{}_{}", k, jj), y.len(), 1);
+            let ykj = ca::MX::sym_vec(format!("Y{}_{}", k, jj), y.len());
             yc.push(ykj.clone());
             y_all.push(ykj.clone());
             w.push(ykj);
@@ -303,7 +303,7 @@ fn main() {
         }
         // New variable for the state at the end of the interval
         tk += h;
-        xk = ca::MX::sym_with(format!("X{}", k + 1), x.len(), 1);
+        xk = ca::MX::sym_vec(format!("X{}", k + 1), x.len());
         x_all.push(xk.clone());
         w.push(xk.clone());
         xgrid.push(tk);
@@ -327,8 +327,8 @@ fn main() {
     }
 
     // Concatenate vectors
-    let w = ca::vertcat(w);
-    let g = ca::vertcat(g);
+    let w = ca::vcat(w);
+    let g = ca::vcat(g);
 
     // Allocate an NLP solver
     let nlp = dict! {"x" => &w, "f" => &j, "g" => &g};
@@ -336,10 +336,10 @@ fn main() {
     let solver = ca::nlpsol_with("solver", "ipopt", &nlp, opts);
 
     // Create mappings from (X, Z, U) -> (W) and back
-    let x_all = ca::horzcat(x_all);
-    let z_all = ca::horzcat(z_all);
-    let u_all = ca::horzcat(u_all);
-    let y_all = ca::horzcat(y_all);
+    let x_all = ca::hcat(x_all);
+    let z_all = ca::hcat(z_all);
+    let u_all = ca::hcat(u_all);
+    let y_all = ca::hcat(y_all);
     let to_w = ca::Function::named("to_W", vec![&x_all, &z_all, &y_all, &u_all], vec![&w],
                                    vec!["X", "Z", "Y", "U"], vec!["W"]);
     let from_w = ca::Function::named("from_W", vec![&w], vec![&x_all, &z_all, &y_all, &u_all],

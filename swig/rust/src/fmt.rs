@@ -1,5 +1,8 @@
 //! Display and Debug through casadi's printing
-use crate::{Callback, Function, Sparsity, DM, MX, SX};
+use crate::{
+    Callback, DaeBuilder, Function, GraphBuilder, Importer, Linsol, NlpBuilder, Opti, OptiAdvanced, OptiSol, Resource,
+    Slice, Sparsity, XmlFile, DM, MX, SX,
+};
 use std::fmt;
 
 macro_rules! display {
@@ -17,4 +20,7 @@ macro_rules! display {
     )*};
 }
 
-display!(DM, SX, MX, Sparsity, Function, Callback);
+display!(
+    DM, SX, MX, Sparsity, Function, Callback, DaeBuilder, GraphBuilder, Importer, Linsol, NlpBuilder, Opti, OptiAdvanced,
+    OptiSol, Resource, Slice, XmlFile
+);

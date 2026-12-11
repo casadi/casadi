@@ -39,9 +39,9 @@ fn main() {
     let f0 = ca::Function::new("f", vec![&x], vec![&y]);
 
     // evaluate it serially, the old-fasioned way
-    let xs = ca::MX::sym_with("x", n, None);
+    let xs = ca::MX::sym_vec("x", n);
     let ys: Vec<ca::MX> = (0..n).map(|k| f0.eval([xs.at(k)])).collect();
-    let f_naive_parallel = ca::Function::new("fParallel", vec![&xs], vec![ca::vertcat(&ys)]);
+    let f_naive_parallel = ca::Function::new("fParallel", vec![&xs], vec![ca::vcat(&ys)]);
 
     println!("evaluating naive parallel function...");
     let t0 = Instant::now();

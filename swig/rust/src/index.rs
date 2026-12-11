@@ -1,13 +1,15 @@
 //! Indexing: x.at(i), x.at((.., j)), x.at(1..3), x.set_at(i, v), x.nz(k)
-use crate::{ffi, rt, Slice, DM, MX, SX};
+use crate::{ffi, rt, Slice, Sparsity, DM, MX, SX};
 use rt::{ToRV, RV};
 use std::ops::{Range, RangeFrom, RangeFull, RangeInclusive, RangeTo, RangeToInclusive};
 
-/// One index: an integer (negative counts from the end), a range or a list
+/// One index: an integer (negative counts from the end), a range, a list, a pattern or a symbolic index
 pub enum Index {
     Int(i64),
     Slice(Slice),
     List(Vec<i64>),
+    Sparsity(Sparsity),
+    MX(MX),
 }
 
 impl ToRV for Index {
@@ -16,6 +18,8 @@ impl ToRV for Index {
             Index::Int(i) => i.to_rv(),
             Index::Slice(s) => s.to_rv(),
             Index::List(l) => l.to_rv(),
+            Index::Sparsity(s) => s.to_rv(),
+            Index::MX(m) => m.to_rv(),
         }
     }
 }
@@ -115,7 +119,25 @@ impl Idx for Slice {
     }
 }
 
-at_one!(RangeFull, Slice);
+impl Idx for Sparsity {
+    fn index(&self) -> Index {
+        Index::Sparsity(self.clone())
+    }
+}
+
+impl Idx for MX {
+    fn index(&self) -> Index {
+        Index::MX(self.clone())
+    }
+}
+
+impl<T: Idx> Idx for &T {
+    fn index(&self) -> Index {
+        (**self).index()
+    }
+}
+
+at_one!(RangeFull, Slice, Sparsity, &Sparsity, MX, &MX);
 int_idx!(i32, i64, usize);
 
 impl<A: Idx, B: Idx> At for (A, B) {

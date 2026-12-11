@@ -64,7 +64,7 @@ fn split4(x: &ca::DM) -> (ca::DM, ca::DM, ca::DM, ca::DM) {
 
 fn example_eval(arg: &[ca::DM]) -> Vec<ca::DM> {
     let (a, b, c, d) = split4(&arg[0]);
-    let ret = ca::vertcat(vec![ca::sin(&c) * &d + ca::power(&d, 2.0), 2.0 * &a + &c, ca::power(&b, 2.0) + 5.0 * &c]);
+    let ret = ca::vcat(vec![ca::sin(&c) * &d + ca::power(&d, 2.0), 2.0 * &a + &c, ca::power(&b, 2.0) + 5.0 * &c]);
     vec![ret]
 }
 
@@ -133,7 +133,7 @@ impl ca::CallbackImpl for ForwardFun {
         let w5_dot = 5.0 * &w0_dot;
         let _r2 = &w4 + &w5;
         let r2_dot = &w4_dot + &w5_dot;
-        vec![ca::vertcat(vec![r0_dot, r1_dot, r2_dot])]
+        vec![ca::vcat(vec![r0_dot, r1_dot, r2_dot])]
     }
 }
 
@@ -200,7 +200,7 @@ impl ca::CallbackImpl for ReverseFun {
         let d_bar = &d_bar + &w0 * w1_bar;
         let c_bar = &c_bar + ca::cos(&c) * &w0_bar;
         let _ = &a;
-        vec![ca::vertcat(vec![a_bar, b_bar, c_bar, d_bar])]
+        vec![ca::vcat(vec![a_bar, b_bar, c_bar, d_bar])]
     }
 }
 
@@ -273,7 +273,7 @@ impl ca::CallbackImpl for Example4To3Jac {
 }
 
 fn jacobian_at(f: &ca::Callback) -> ca::DM {
-    let x = ca::MX::sym_with("x", 4, None);
+    let x = ca::MX::sym_vec("x", 4);
     let fx: ca::MX = f.eval([&x]);
     let j = ca::Function::new("J", vec![&x], vec![ca::jacobian(&fx, &x)]);
     j.eval([ca::DM::new(vec![1.0, 2.0, 0.0, 3.0])])

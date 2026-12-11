@@ -61,7 +61,7 @@ fn main() {
         p = ca::mtimes_list(vec![a.clone(), p]);
     }
 
-    let r = ca::horzcat(r);
+    let r = ca::hcat(r);
 
     // R must be of full rank
     // (no numeric SVD in casadi: count the nonzero diagonal entries of the QR factor of R')
@@ -73,8 +73,8 @@ fn main() {
     // Simulation of the open-loop system
     // -----------------------------------
 
-    let _y = ca::SX::sym_with("y", ns, None);
-    let _u = ca::SX::sym_with("u", nu, None);
+    let _y = ca::SX::sym_vec("y", ns);
+    let _u = ca::SX::sym_vec("u", nu);
 
     let _x0 = ca::DM::new(vec![1.0, 0.0, 0.0]);
     // no control

@@ -30,11 +30,11 @@ fn main() {
     // Declare model variables
     let x1 = ca::MX::sym("x1");
     let x2 = ca::MX::sym("x2");
-    let x = ca::vertcat(vec![&x1, &x2]);
+    let x = ca::vcat(vec![&x1, &x2]);
     let u = ca::MX::sym("u");
 
     // Model equations
-    let xdot = ca::vertcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
+    let xdot = ca::vcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
 
     // Objective term
     let l = ca::power(&x1, 2.0) + ca::power(&x2, 2.0) + ca::power(&u, 2.0);
@@ -49,7 +49,7 @@ fn main() {
         let m = 4; // RK4 steps per interval
         let dt = t / n as f64 / m as f64;
         let f = ca::Function::new("f", vec![&x, &u], vec![&xdot, &l]);
-        let x0 = ca::MX::sym_with("X0", 2, None);
+        let x0 = ca::MX::sym_vec("X0", 2);
         let uu = ca::MX::sym("U");
         let mut xx = x0.clone();
         let mut q = ca::MX::new(0.0);
@@ -101,7 +101,7 @@ fn main() {
     }
 
     // Create an NLP solver
-    let prob = dict! {"f" => &j, "x" => ca::vertcat(&w), "g" => ca::vertcat(&g)};
+    let prob = dict! {"f" => &j, "x" => ca::vcat(&w), "g" => ca::vcat(&g)};
     let solver = ca::nlpsol("solver", "ipopt", &prob);
 
     // Solve the NLP
@@ -115,8 +115,8 @@ fn main() {
         let fk = big_f.call(&dict! {"x0" => x_opt.last().unwrap(), "p" => u_opt.at(k)}).unwrap();
         x_opt.push(fk["xf"].clone());
     }
-    let x1_opt = ca::vertcat(x_opt.iter().map(|r| r.at(0)).collect::<Vec<_>>());
-    let x2_opt = ca::vertcat(x_opt.iter().map(|r| r.at(1)).collect::<Vec<_>>());
+    let x1_opt = ca::vcat(x_opt.iter().map(|r| r.at(0)).collect::<Vec<_>>());
+    let x2_opt = ca::vcat(x_opt.iter().map(|r| r.at(1)).collect::<Vec<_>>());
 
     let tgrid: Vec<f64> = (0..=n).map(|k| t / n as f64 * k as f64).collect();
     println!("optimal cost: {}", sol["f"]);

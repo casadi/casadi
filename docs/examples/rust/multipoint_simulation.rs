@@ -24,9 +24,9 @@ fn main() {
     // Consider the following nonlinear system with two states and one control input:
     let x1 = ca::MX::sym("x1");
     let x2 = ca::MX::sym("x2");
-    let x = ca::vertcat(vec![&x1, &x2]);
+    let x = ca::vcat(vec![&x1, &x2]);
     let u = ca::MX::sym("u");
-    let xdot = ca::vertcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
+    let xdot = ca::vcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
 
     // In addition to the dynamics, we are also interested in the sum-of-squares distance from the origin:
     let y = ca::power(&x1, 2.0) + ca::power(&x2, 2.0);
@@ -56,8 +56,8 @@ fn main() {
     let qf = &fk["qf"];
 
     // Let's add the state at the initial time to xf and qf
-    let xf = ca::horzcat(vec![&ca::DM::new(x0), xf]);
-    let qf = ca::horzcat(vec![&ca::DM::new(0.0), qf]);
+    let xf = ca::hcat(vec![&ca::DM::new(x0), xf]);
+    let qf = ca::hcat(vec![&ca::DM::new(0.0), qf]);
 
     // Call yfun to get y at each grid point
     let yf: ca::DM = yfun.eval([&xf]);

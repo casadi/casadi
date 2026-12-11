@@ -46,12 +46,12 @@ fn main() {
     // Declare variables
     let x0 = ca::SX::sym("x0");
     let x1 = ca::SX::sym("x1");
-    let x = ca::vertcat(vec![&x0, &x1]); // Differential states
+    let x = ca::vcat(vec![&x0, &x1]); // Differential states
     let z = ca::SX::sym("z"); // Algebraic variable
     let u = ca::SX::sym("u"); // Control
 
     // Differential equation
-    let f_x = ca::vertcat(vec![&z * &x0 - &x1 + &u, x0.clone()]);
+    let f_x = ca::vcat(vec![&z * &x0 - &x1 + &u, x0.clone()]);
 
     // Algebraic equation
     let f_z = ca::power(&x1, 2.0) + &z - 1.0;
@@ -75,7 +75,7 @@ fn main() {
     let mut j = ca::MX::new(0.0); // Cost function
 
     // Initial conditions
-    let mut xk = ca::MX::sym_with("X0", 2, None);
+    let mut xk = ca::MX::sym_vec("X0", 2);
     w.push(xk.clone());
     lbw.extend([0.0, 1.0]);
     ubw.extend([0.0, 1.0]);
@@ -95,7 +95,7 @@ fn main() {
 
         // "Lift" the variable
         let x_prev = xk;
-        xk = ca::MX::sym_with(&format!("X{}", k + 1), 2, 1);
+        xk = ca::MX::sym_vec(&format!("X{}", k + 1), 2);
         w.push(xk.clone());
         lbw.extend([-INF, -INF]);
         ubw.extend([INF, INF]);
@@ -103,7 +103,7 @@ fn main() {
     }
 
     // Allocate an NLP solver
-    let nlp = dict! {"x" => ca::vertcat(&w), "f" => &j, "g" => ca::vertcat(&gg)};
+    let nlp = dict! {"x" => ca::vcat(&w), "f" => &j, "g" => ca::vcat(&gg)};
     let opts = dict! {"ipopt.linear_solver" => "ma27"};
     let solver = ca::nlpsol_with("solver", "ipopt", &nlp, &opts);
 

@@ -57,7 +57,7 @@ fn main() {
     let dy = ca::MX::sym("dy");
     let u = ca::MX::sym("u");
 
-    let states = ca::vertcat(vec![&y, &dy]);
+    let states = ca::vcat(vec![&y, &dy]);
     let controls = u.clone();
 
     let m = ca::MX::sym("M");
@@ -65,9 +65,9 @@ fn main() {
     let k = ca::MX::sym("k");
     let k_nl = ca::MX::sym("k_NL");
 
-    let params = ca::vertcat(vec![&m, &c, &k, &k_nl]);
+    let params = ca::vcat(vec![&m, &c, &k, &k_nl]);
 
-    let rhs = ca::vertcat(vec![dy.clone(), (&u - &k_nl * ca::power(&y, 3.0) - &k * &y - &c * &dy) / &m]);
+    let rhs = ca::vcat(vec![dy.clone(), (&u - &k_nl * ca::power(&y, 3.0) - &k * &y - &c * &dy) / &m]);
 
     // Form an ode function
     let ode = ca::Function::new("ode", vec![&states, &controls, &params], vec![&rhs]);
@@ -158,7 +158,7 @@ fn main() {
     // ############ Identifying the simulated system: multiple shooting strategy ##########
 
     // All states become decision variables
-    let xs = ca::MX::sym_with("X", 2, n);
+    let xs = ca::MX::sym_mat("X", 2, n);
 
     let xn: ca::MX = one_sample.map_with(n, "openmp").eval((&xs, u_data.T(), ca::repmat_with(&params * &scale, 1, n)));
 
@@ -166,15 +166,15 @@ fn main() {
 
     let e = &y_data - xn.at((0, ..)).T();
 
-    let v = ca::veccat(vec![&params, &xs]);
+    let v = ca::vvcat(vec![&params, &xs]);
 
     let nlp = dict! {"x" => &v, "f" => 0.5 * ca::dot(&e, &e), "g" => ca::vec(&gaps)};
 
     // Multipleshooting allows for careful initialization
     let yd = (y_data.at(1..) - y_data.at(..-1)) * fs;
-    let x_guess = ca::horzcat(vec![y_data.clone(), ca::vertcat(vec![yd.clone(), yd.at(-1)])]).T();
+    let x_guess = ca::hcat(vec![y_data.clone(), ca::vcat(vec![yd.clone(), yd.at(-1)])]).T();
 
-    let x0 = ca::veccat(vec![&param_guess, &x_guess]);
+    let x0 = ca::vvcat(vec![&param_guess, &x_guess]);
 
     let solver = gauss_newton(&e, &nlp, &v);
 

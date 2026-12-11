@@ -32,7 +32,7 @@ fn main() {
     // Formulate the NLP
     let f = ca::power(&x, 2.0) + 100.0 * ca::power(&z, 2.0);
     let g = &z + ca::power(1.0 - &x, 2.0) - &y;
-    let nlp = dict! {"x" => ca::vertcat(vec![&x, &y, &z]), "f" => &f, "g" => &g};
+    let nlp = dict! {"x" => ca::vcat(vec![&x, &y, &z]), "f" => &f, "g" => &g};
 
     // Create an NLP solver
     let solver = ca::nlpsol("solver", "ipopt", &nlp);

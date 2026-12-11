@@ -7,14 +7,14 @@ fn typed_rosenbrock() {
     let y = MX::sym("y");
     let d = minus(&y, &times(&x, &x));
     let f = plus(&times(&minus(1.0, &x), &minus(1.0, &x)), &times(100.0, &times(&d, &d)));
-    let xy: MX = vertcat(vec![&x, &y]);
+    let xy: MX = vcat(vec![&x, &y]);
     let solver: Function = nlpsol_with(
         "S",
         "ipopt",
         &dict! {"x" => &xy, "f" => &f},
         &dict! {"print_time" => false, "ipopt.print_level" => 0},
     );
-    let res: BTreeMap<String, DM> = solver.call(&dict! {"x0" => vec![-1.0, 1.0]}).unwrap();
+    let res: DMDict = solver.call(&dict! {"x0" => vec![-1.0, 1.0]}).unwrap();
     let xopt: Vec<f64> = res["x"].nonzeros();
     assert!((xopt[0] - 1.0).abs() < 1e-6 && (xopt[1] - 1.0).abs() < 1e-6, "{:?}", xopt);
 }
@@ -44,9 +44,9 @@ fn naming_rules() {
     let sp = Sparsity::dense_with(2, 3);
     let y = MX::sym_sparsity("y", &sp);
     assert_eq!((y.size1(), y.size2()), (2, 3));
-    let z = MX::sym_with("z", 3, 1);
+    let z = MX::sym_vec("z", 3);
     assert_eq!(z.numel(), 3);
-    let v: Vec<MX> = MX::sym_vec("v", &sp, 4);
+    let v: Vec<MX> = MX::sym_sparsity_list("v", &sp, 4);
     assert_eq!(v.len(), 4);
     assert_eq!(DM::zeros_sparsity(&sp).nnz(), 6);
     let f = Function::new("f", vec![&x], vec![&x]);

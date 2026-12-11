@@ -115,6 +115,15 @@ impl<T: Elem> EvalOut for Vec<T> {
     }
 }
 
+impl<T: Elem, const N: usize> EvalOut for [T; N] {
+    const TARGET: Target = T::TARGET;
+    fn from_outputs(o: rt::RVRef) -> Option<Self> {
+        assert_eq!(o.kind(), rt::LIST, "named arguments give a map");
+        assert_eq!(o.len(), N, "Function has {} outputs, not {}", o.len(), N);
+        <Vec<T> as rt::FromRV>::from_rv(o).and_then(|v| v.try_into().ok())
+    }
+}
+
 impl<T: Elem> EvalOut for HashMap<String, T> {
     const TARGET: Target = T::TARGET;
     fn from_outputs(o: rt::RVRef) -> Option<Self> {

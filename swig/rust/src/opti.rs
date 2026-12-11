@@ -1,5 +1,5 @@
 //! Opti iteration callbacks from closures, like Python's opti.callback(f)
-use crate::{Opti, OptiCallback, OptiCallbackImpl};
+use crate::{rt, Opti, OptiCallback, OptiCallbackImpl, Value};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -38,4 +38,12 @@ impl Opti {
         let old = CALLBACKS.with(|c| c.borrow_mut().remove(&self.__hash__()));
         drop(old);
     }
+}
+
+/// Records the call site in the user dict of x, so describe() ends with ", called from ..."
+pub(crate) fn record_caller(opti: &impl rt::ToRV, x: &impl rt::ToRV, at: &std::panic::Location) {
+    let frame = [("file", Value::Str(at.file().into())), ("line", Value::Int(at.line() as i64)), ("name", Value::Str("Unknown".into()))];
+    let frame = Value::Dict(frame.into_iter().map(|(k, v)| (k.to_string(), v)).collect());
+    let meta = Value::Dict([("stacktrace".to_string(), Value::List(vec![frame]))].into());
+    crate::raw::Opti_update_user_dict(vec![opti.to_rv(), x.to_rv(), rt::ToRV::to_rv(&meta)]).unwrap();
 }

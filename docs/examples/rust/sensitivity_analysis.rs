@@ -105,14 +105,14 @@ fn main() {
         let s = ca::SX::sym("s");
         let v = ca::SX::sym("v");
         let m = ca::SX::sym("m");
-        let x = ca::vertcat(vec![&s, &v, &m]);
+        let x = ca::vcat(vec![&s, &v, &m]);
 
         // Constants
         let alpha = 0.05; // friction
         let beta = 0.1; // fuel consumption rate
 
         // Differential equation
-        let ode = ca::vertcat(vec![v.clone(), (&u - alpha * &v * &v) / &m, -beta * &u * &u]);
+        let ode = ca::vcat(vec![v.clone(), (&u - alpha * &v * &v) / &m, -beta * &u * &u]);
 
         // Quadrature
         let quad = ca::power(&v, 3.0) + ca::power(&((3.0 - ca::sin(&t)) - &u), 2.0);

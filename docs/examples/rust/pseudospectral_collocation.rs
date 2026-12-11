@@ -161,9 +161,9 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     // initial and final time
     let nx = 2;
     let nu = 1;
-    let x = ca::MX::sym_with("x", nx, None);
-    let u = ca::MX::sym_with("u", nu, None);
-    let xd = ca::Function::new("xd", vec![&x, &u], vec![ca::vertcat(vec![ca::power(&x.at(1), 3.0), u.clone()])]);
+    let x = ca::MX::sym_vec("x", nx);
+    let u = ca::MX::sym_vec("u", nu);
+    let xd = ca::Function::new("xd", vec![&x, &u], vec![ca::vcat(vec![ca::power(&x.at(1), 3.0), u.clone()])]);
     let lag = ca::Function::new("lag", vec![&x, &u], vec![4.0 * ca::power(&u, 2.0)]);
     let x_t0 = ca::DM::new(vec![0.0, 1.0]);
     let t0 = 0.0;
@@ -174,8 +174,8 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     // t=0.5(tf-t0)tau+0.5(tf+t0)
     // state and control at these points decision variables
     let nlp = ca::Opti::default();
-    let xx = nlp.variable_with(nx, n + 1, "full");
-    let uu = nlp.variable_with(nu, n + 1, "full");
+    let xx = nlp.variable_mat(nx, n + 1);
+    let uu = nlp.variable_mat(nu, n + 1);
     let x0 = xx.at((.., 0));
     let xf = xx.at((.., -1));
 
@@ -202,7 +202,7 @@ fn solve_ocp(n: usize, c: usize) -> Data {
     // ipopt solver and initial guess from linear interpolation
     nlp.solver("ipopt");
     let lin: ca::DM = ca::linspace(0.0, 1.0, n + 1);
-    nlp.set_initial(&xx, &ca::vertcat(vec![lin.T(), lin.T()]));
+    nlp.set_initial(&xx, &ca::vcat(vec![lin.T(), lin.T()]));
     let (r, cc) = uu.size();
     nlp.set_initial(&uu, &ca::DM::ones_with(r, cc));
     let sol = nlp.solve();

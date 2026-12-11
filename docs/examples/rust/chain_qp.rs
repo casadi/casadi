@@ -109,7 +109,7 @@ fn main() {
     }
 
     // Formulate QP
-    let qp = dict! {"x" => ca::vertcat(&x), "f" => &vchain, "g" => ca::vertcat(&g)};
+    let qp = dict! {"x" => ca::vcat(&x), "f" => &vchain, "g" => ca::vcat(&g)};
 
     // Solve with IPOPT
     let solver = ca::qpsol_with("solver", "qpoases", &qp, &dict! {"sparse" => true});

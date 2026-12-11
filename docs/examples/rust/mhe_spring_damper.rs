@@ -21,7 +21,7 @@
 //
 // The Python original uses casadi.tools structures (struct_symSX) for the
 // horizon; here the decision variables and parameters are plain matrices,
-// concatenated with vertcat/vec and split again with reshape.
+// concatenated with vcat/vec and split again with reshape.
 
 use casadi as ca;
 use casadi::dict;
@@ -65,7 +65,7 @@ fn main() {
     // The state
     let x = ca::SX::sym("x");
     let dx = ca::SX::sym("dx");
-    let states = ca::vertcat(vec![&x, &dx]); // Full state vector of the system: position x and velocity dx
+    let states = ca::vcat(vec![&x, &dx]); // Full state vector of the system: position x and velocity dx
     let nstates = states.nnz(); // Number of states
 
     // The control input
@@ -83,24 +83,24 @@ fn main() {
     // Create Structure for the entire horizon
 
     // Degrees of freedom for the optimizer
-    let xs = ca::SX::sym_with("X", nstates, n);
-    let ws = ca::SX::sym_with("W", ndisturbances, n - 1);
-    let shooting = ca::vertcat(vec![ca::vec(&xs), ca::vec(&ws)]);
+    let xs = ca::SX::sym_mat("X", nstates, n);
+    let ws = ca::SX::sym_mat("W", ndisturbances, n - 1);
+    let shooting = ca::vcat(vec![ca::vec(&xs), ca::vec(&ws)]);
     // Fixed parameters for the optimizer
-    let us = ca::SX::sym_with("U", 1, n - 1);
-    let ys = ca::SX::sym_with("Y", nmeas, n);
-    let s = ca::SX::sym_with("S", nstates, nstates);
-    let x0s = ca::SX::sym_with("x0", nstates, None);
-    let parameters = ca::vertcat(vec![ca::vec(&us), ca::vec(&ys), ca::vec(&s), x0s.clone()]);
+    let us = ca::SX::sym_mat("U", 1, n - 1);
+    let ys = ca::SX::sym_mat("Y", nmeas, n);
+    let s = ca::SX::sym_mat("S", nstates, nstates);
+    let x0s = ca::SX::sym_vec("x0", nstates);
+    let parameters = ca::vcat(vec![ca::vec(&us), ca::vec(&ys), ca::vec(&s), x0s.clone()]);
     // Numeric counterparts
-    let params_num = |u: &ca::DM, y: &ca::DM, s: &ca::DM, x0: &ca::DM| ca::vertcat(vec![ca::vec(u), ca::vec(y), ca::vec(s), x0.clone()]);
+    let params_num = |u: &ca::DM, y: &ca::DM, s: &ca::DM, x0: &ca::DM| ca::vcat(vec![ca::vec(u), ca::vec(y), ca::vec(s), x0.clone()]);
     let split_shooting = |v: &ca::DM| {
         let nx = nstates * n;
         (ca::reshape(&v.at(..nx), nstates, n), ca::reshape(&v.at(nx..), ndisturbances, n - 1))
     };
 
     // Define the ODE right hand side
-    let rhs = ca::vertcat(vec![dx.clone(), (-k * &x - c * &dx + &f_in) / m + &w]);
+    let rhs = ca::vcat(vec![dx.clone(), (-k * &x - c * &dx + &f_in) / m + &w]);
 
     let f = ca::Function::new("f", vec![&states, &controls, &disturbances], vec![&rhs]);
 
@@ -140,7 +140,7 @@ fn main() {
     }
 
     // Formulate the NLP
-    let nlp = dict! {"x" => &shooting, "p" => &parameters, "f" => &obj, "g" => ca::vertcat(g)};
+    let nlp = dict! {"x" => &shooting, "p" => &parameters, "f" => &obj, "g" => ca::vcat(g)};
 
     // Make a simulation to create the data for the problem
     let mut simulated_x = ca::DM::zeros_with(nstates, nsimulation);
@@ -180,7 +180,7 @@ fn main() {
     let mut init_x = simulated_x.at((.., 0..n));
     let mut init_w = ca::DM::zeros_with(ndisturbances, n - 1);
     let res = nlpsol
-        .call(&dict! {"p" => params_num(&cur_u, &cur_y, &cur_s, &x0), "x0" => ca::vertcat(vec![ca::vec(&init_x), ca::vec(&init_w)]), "lbg" => 0.0, "ubg" => 0.0})
+        .call(&dict! {"p" => params_num(&cur_u, &cur_y, &cur_s, &x0), "x0" => ca::vcat(vec![ca::vec(&init_x), ca::vec(&init_w)]), "lbg" => 0.0, "ubg" => 0.0})
         .unwrap();
 
     // Get the solution
@@ -213,7 +213,7 @@ fn main() {
         init_x.set_at((.., n - 1), phi0);
         // And now initialize the solver and solve the problem
         let res = nlpsol
-            .call(&dict! {"p" => params_num(&cur_u, &cur_y, &cur_s, &x0), "x0" => ca::vertcat(vec![ca::vec(&init_x), ca::vec(&init_w)]), "lbg" => 0.0, "ubg" => 0.0})
+            .call(&dict! {"p" => params_num(&cur_u, &cur_y, &cur_s, &x0), "x0" => ca::vcat(vec![ca::vec(&init_x), ca::vec(&init_w)]), "lbg" => 0.0, "ubg" => 0.0})
             .unwrap();
         (sol_x, sol_w) = split_shooting(&res["x"]);
 

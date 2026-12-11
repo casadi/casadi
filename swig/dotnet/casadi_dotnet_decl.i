@@ -1,17 +1,6 @@
-// Python's names; and/or/not would read as C# keywords in docs
-%rename(logic_and) casadi_and;
-%rename(logic_or) casadi_or;
-%rename(logic_not) casadi_not;
-%rename(logic_all) casadi_all;
-%rename(logic_any) casadi_any;
-// vertcat(a, b) takes the parts (params, below), vcat(list) a list, as in Python
-%rename(vcat) casadi_vertcat;
-%rename(hcat) casadi_horzcat;
-%rename(dcat) casadi_diagcat;
-%rename(vvcat) casadi_veccat;
+%include "guest/casadi_guest_names.i"
 
 // C# operators are defined on the proxies below; the C++ ones stay unwrapped
-%rename(uminus) operator-() const;
 %rename(uplus) operator+() const;
 %rename(plus) casadi::Sparsity::operator+;
 %rename(times) casadi::Sparsity::operator*;
@@ -27,9 +16,8 @@
 // x.T as Python's
 %feature("dotnet:property") T;
 
-// Java's names for the Python dunders
+// Java's name for Python's __hash__
 %rename(hash) __hash__;
-%rename(nonzero) __nonzero__;
 
 // In C#, MX extends GenMX, not SharedObject: a WeakRef of an MX upcasts in C++
 %extend casadi::WeakRef {

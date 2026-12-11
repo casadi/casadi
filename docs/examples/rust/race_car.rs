@@ -32,17 +32,17 @@ fn main() {
     let opti = ca::Opti::default(); // Optimization problem
 
     // ---- decision variables ---------
-    let x = opti.variable_with(2, n + 1, "full"); // state trajectory
+    let x = opti.variable_mat(2, n + 1); // state trajectory
     let pos = x.at((0, ..));
     let speed = x.at((1, ..));
-    let u = opti.variable_with(1, n, "full"); // control trajectory (throttle)
+    let u = opti.variable_mat(1, n); // control trajectory (throttle)
     let t = opti.variable(); // final time
 
     // ---- objective          ---------
     opti.minimize(&t); // race in minimal time
 
     // ---- dynamic constraints --------
-    let f = |x: &ca::MX, u: &ca::MX| ca::vertcat(vec![x.at(1), u - x.at(1)]); // dx/dt = f(x,u)
+    let f = |x: &ca::MX, u: &ca::MX| ca::vcat(vec![x.at(1), u - x.at(1)]); // dx/dt = f(x,u)
 
     let dt = &t / n as f64; // length of a control interval
     for k in 0..n {

@@ -55,13 +55,13 @@ fn main() {
     let l = 1.0;
     let g = 9.81;
 
-    let alg = ca::vertcat(vec![&dx - &u, &dy - &v, &du - &t * &x, &dv - &t * &y + g,
+    let alg = ca::vcat(vec![&dx - &u, &dy - &v, &du - &t * &x, &dv - &t * &y + g,
                                ca::power(&x, 2.0) + ca::power(&y, 2.0) - l * l]);
 
     // Implicit differential states
-    let x_impl = ca::vertcat(vec![&x, &y, &u, &v]);
+    let x_impl = ca::vcat(vec![&x, &y, &u, &v]);
     // Derivatives of implict differential states
-    let dx_impl = ca::vertcat(vec![&dx, &dy, &du, &dv]);
+    let dx_impl = ca::vcat(vec![&dx, &dy, &du, &dv]);
 
     let z = t.clone();
 

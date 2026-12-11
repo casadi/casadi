@@ -5494,6 +5494,10 @@ Pass a memoryview of a numpy array: set_arg(0, memoryview(a)).
 \lang{java}
 Pass a direct java.nio.DoubleBuffer: set_arg(0, a).
 \endlang
+
+\lang{rust}
+Rust binds input slices per evaluation: fb.eval(&[&a, &b], &mut [&mut r]).
+\endlang
 //! [L_1yb]
 
 //! [L_1yc]
@@ -5503,5 +5507,9 @@ Pass a memoryview of a numpy array: set_res(0, memoryview(r)).
 
 \lang{java}
 Pass a direct java.nio.DoubleBuffer: set_res(0, r).
+\endlang
+
+\lang{rust}
+Rust binds output slices per evaluation: fb.eval(&[&a], &mut [&mut r]).
 \endlang
 //! [L_1yc]

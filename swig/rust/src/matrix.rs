@@ -28,8 +28,8 @@ pub trait Matrix:
 {
     fn zeros(nrow: i64, ncol: i64) -> Self;
     fn ones(nrow: i64, ncol: i64) -> Self;
-    fn vertcat(v: Vec<Self>) -> Self;
-    fn horzcat(v: Vec<Self>) -> Self;
+    fn vcat(v: Vec<Self>) -> Self;
+    fn hcat(v: Vec<Self>) -> Self;
     fn if_else(cond: &Self, if_true: &Self, if_false: &Self) -> Self;
 
     fn size1(&self) -> i64;
@@ -77,8 +77,8 @@ macro_rules! matrix {
         impl Matrix for $T {
             fn zeros(nrow: i64, ncol: i64) -> Self { $T::zeros_with(nrow, ncol) }
             fn ones(nrow: i64, ncol: i64) -> Self { $T::ones_with(nrow, ncol) }
-            fn vertcat(v: Vec<Self>) -> Self { crate::vertcat(v) }
-            fn horzcat(v: Vec<Self>) -> Self { crate::horzcat(v) }
+            fn vcat(v: Vec<Self>) -> Self { crate::vcat(v) }
+            fn hcat(v: Vec<Self>) -> Self { crate::hcat(v) }
             fn if_else(cond: &Self, if_true: &Self, if_false: &Self) -> Self { crate::if_else(cond, if_true, if_false) }
             fn size1(&self) -> i64 { $T::size1(self) }
             fn size2(&self) -> i64 { $T::size2(self) }

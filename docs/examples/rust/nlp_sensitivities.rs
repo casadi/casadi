@@ -91,11 +91,11 @@ fn main() {
     // Declare model variables
     let x1 = ca::SX::sym("x1");
     let x2 = ca::SX::sym("x2");
-    let x = ca::vertcat(vec![&x1, &x2]);
+    let x = ca::vcat(vec![&x1, &x2]);
     let u = ca::SX::sym("u");
 
     // Model equations
-    let xdot = ca::vertcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
+    let xdot = ca::vcat(vec![(1.0 - ca::power(&x2, 2.0)) * &x1 - &x2 + &u, x1.clone()]);
 
     // Objective term
     let l = ca::power(&x1, 2.0) + ca::power(&x2, 2.0) + ca::power(&u, 2.0);
@@ -122,7 +122,7 @@ fn main() {
     let mut u_plot: Vec<ca::MX> = vec![];
 
     // "Lift" initial conditions
-    let mut xk = ca::MX::sym_with("X0", 2, None);
+    let mut xk = ca::MX::sym_vec("X0", 2);
     w.push(xk.clone());
     lbw.extend([0.0, 1.0]);
     ubw.extend([0.0, 1.0]);
@@ -130,7 +130,7 @@ fn main() {
     x_plot.push(xk.clone());
 
     // Perturb with P
-    let p = ca::MX::sym_with("P", 2, None);
+    let p = ca::MX::sym_vec("P", 2);
     xk = &xk + &p;
 
     // Formulate the NLP
@@ -146,7 +146,7 @@ fn main() {
         // State at collocation points
         let mut xc: Vec<ca::MX> = vec![];
         for j in 0..d {
-            let xkj = ca::MX::sym_with(&format!("X_{}_{}", k, j), 2, 1);
+            let xkj = ca::MX::sym_vec(&format!("X_{}_{}", k, j), 2);
             xc.push(xkj.clone());
             w.push(xkj);
             lbw.extend([-0.25, -f64::INFINITY]);
@@ -177,7 +177,7 @@ fn main() {
         }
 
         // New NLP variable for state at end of interval
-        xk = ca::MX::sym_with(&format!("X_{}", k + 1), 2, 1);
+        xk = ca::MX::sym_vec(&format!("X_{}", k + 1), 2);
         w.push(xk.clone());
         lbw.extend([-0.25, -f64::INFINITY]);
         ubw.extend([f64::INFINITY, f64::INFINITY]);
@@ -191,10 +191,10 @@ fn main() {
     }
 
     // Concatenate vectors
-    let w = ca::vertcat(w);
-    let g = ca::vertcat(g);
-    let x_plot = ca::horzcat(x_plot);
-    let u_plot = ca::horzcat(u_plot);
+    let w = ca::vcat(w);
+    let g = ca::vcat(g);
+    let x_plot = ca::hcat(x_plot);
+    let u_plot = ca::hcat(u_plot);
     let (w0, lbw, ubw, lbg, ubg) = (ca::DM::new(w0), ca::DM::new(lbw), ca::DM::new(ubw), ca::DM::new(lbg), ca::DM::new(ubg));
 
     // Create an NLP solver
@@ -253,9 +253,9 @@ fn main() {
     let sol_fwd = fwd_solver
         .call(&dict! {"out_x" => &sol["x"], "out_lam_g" => &sol["lam_g"], "out_lam_x" => &sol["lam_x"],
         "out_f" => &sol["f"], "out_g" => &sol["g"], "lbx" => &lbw, "ubx" => &ubw, "lbg" => &lbg, "ubg" => &ubg,
-        "fwd_lbx" => ca::horzcat(fwd_lbx.clone()), "fwd_ubx" => ca::horzcat(fwd_ubx.clone()),
-        "fwd_lbg" => ca::horzcat(fwd_lbg.clone()), "fwd_ubg" => ca::horzcat(fwd_ubg.clone()),
-        "p" => 0.0, "fwd_p" => ca::horzcat(fwd_p.clone())})
+        "fwd_lbx" => ca::hcat(fwd_lbx.clone()), "fwd_ubx" => ca::hcat(fwd_ubx.clone()),
+        "fwd_lbg" => ca::hcat(fwd_lbg.clone()), "fwd_ubg" => ca::hcat(fwd_ubg.clone()),
+        "p" => 0.0, "fwd_p" => ca::hcat(fwd_p.clone())})
         .unwrap();
 
     // Calculate the same thing using finite differences
@@ -315,8 +315,8 @@ fn main() {
     let sol_adj = adj_solver
         .call(&dict! {"out_x" => &sol["x"], "out_lam_g" => &sol["lam_g"], "out_lam_x" => &sol["lam_x"],
         "out_f" => &sol["f"], "out_g" => &sol["g"], "lbx" => &lbw, "ubx" => &ubw, "lbg" => &lbg, "ubg" => &ubg,
-        "adj_f" => ca::horzcat(adj_f), "adj_g" => ca::horzcat(adj_g),
-        "p" => 0.0, "adj_x" => ca::horzcat(adj_x)})
+        "adj_f" => ca::hcat(adj_f), "adj_g" => ca::hcat(adj_g),
+        "p" => 0.0, "adj_x" => ca::hcat(adj_x)})
         .unwrap();
 
     // Print the result

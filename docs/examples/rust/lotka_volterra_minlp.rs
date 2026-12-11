@@ -43,11 +43,11 @@ fn main() {
     let ubu = 1.0;
 
     // Declare model variables
-    let x = ca::SX::sym_with("x", 2, None);
+    let x = ca::SX::sym_vec("x", 2);
     let u = ca::SX::sym("u");
 
     // Model equations
-    let xdot = ca::vertcat(vec![x.at(0) - x.at(0) * x.at(1) - c0 * x.at(0) * &u,
+    let xdot = ca::vcat(vec![x.at(0) - x.at(0) * x.at(1) - c0 * x.at(0) * &u,
                                 -x.at(1) + x.at(0) * x.at(1) - c1 * x.at(1) * &u]);
 
     // Objective term
@@ -63,7 +63,7 @@ fn main() {
         let m = 4; // RK4 steps per interval
         let dt = t / n as f64 / m as f64;
         let f = ca::Function::new("f", vec![&x, &u], vec![&xdot, &l]);
-        let x0_sym = ca::MX::sym_with("X0", 2, None);
+        let x0_sym = ca::MX::sym_vec("X0", 2);
         let u_sym = ca::MX::sym("U");
         let mut xs = x0_sym.clone();
         let mut q = ca::MX::new(0.0);
@@ -102,7 +102,7 @@ fn main() {
     let mut ubg: Vec<f64> = vec![];
 
     // "Lift" initial conditions
-    let x0_sym = ca::MX::sym_with("X0", 2, None);
+    let x0_sym = ca::MX::sym_vec("X0", 2);
     w.push(x0_sym.clone());
     lbw.extend(&x0);
     ubw.extend(&x0);
@@ -126,7 +126,7 @@ fn main() {
         j = &j + &fk["qf"];
 
         // New NLP variable for state at end of interval
-        xk = ca::MX::sym_with(format!("X_{}", k + 1), 2, 1);
+        xk = ca::MX::sym_vec(format!("X_{}", k + 1), 2);
         w.push(xk.clone());
         lbw.extend(&lbx);
         ubw.extend(&ubx);
@@ -140,8 +140,8 @@ fn main() {
     }
 
     // Concatenate decision variables and constraint terms
-    let w = ca::vertcat(w);
-    let g = ca::vertcat(g);
+    let w = ca::vcat(w);
+    let g = ca::vcat(g);
 
     // Create an NLP solver
     let nlp_prob = dict! {"f" => &j, "x" => &w, "g" => &g};
@@ -163,7 +163,7 @@ fn main() {
     };
 
     // Solve the NLP
-    let sol = nlp_solver.call(&dict! {"x0" => ca::vertcat(w0), "lbx" => &lbw, "ubx" => &ubw,
+    let sol = nlp_solver.call(&dict! {"x0" => ca::vcat(w0), "lbx" => &lbw, "ubx" => &ubw,
                                       "lbg" => &lbg, "ubg" => &ubg}).unwrap();
 
     println!("{:?}", nlp_solver.stats());

@@ -32,12 +32,12 @@ fn main() {
 
     // casadi.tools structures are not available: the state vector is laid out by hand
     // states = [x (2), L (1)]
-    let states = ca::SX::sym_with("states", 3, None);
+    let states = ca::SX::sym_vec("states", 3);
     let x = states.at(0..2); //  vdp oscillator states
     let l = states.at(2); //  helper state: Langrange integrand
 
     // Create the right hand side
-    let rhs = ca::vertcat(vec![
+    let rhs = ca::vcat(vec![
         (1.0 - x.at(1) * x.at(1)) * x.at(0) - x.at(1) + &u,
         x.at(0),
         x.at(0) * x.at(0) + x.at(1) * x.at(1) + &u * &u,
@@ -113,7 +113,7 @@ fn main() {
     //   struct_symMX([(entry("X",repeat=[nk+1,d+1],struct=states), entry("U",repeat=[nk],shape=nu))])
     // which interleaves X[k,:] and U[k]
     let nv = (nk + 1) * (d + 1) * nx + nk * nu;
-    let vv = ca::MX::sym_with("V", nv, None);
+    let vv = ca::MX::sym_vec("V", nv);
     let ix = |k: usize, j: usize| k * ((d + 1) * nx + nu) + j * nx;
     let iu = |k: usize| k * ((d + 1) * nx + nu) + (d + 1) * nx;
     let vx = |k: usize, j: usize| vv.at(ix(k, j)..ix(k, j) + nx);
@@ -182,7 +182,7 @@ fn main() {
     }
 
     // Concatenate constraints
-    let g = ca::vertcat(g);
+    let g = ca::vcat(g);
 
     // Objective function
     let obj: ca::MX = m.eval((t_grid[nk - 1][d], vx(nk, 0), vu(nk - 1)));

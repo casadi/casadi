@@ -24,19 +24,19 @@ fn main() {
     // Declare variables (use simple, efficient DAG)
     let x0 = ca::SX::sym("x0");
     let x1 = ca::SX::sym("x1");
-    let x = ca::vertcat(vec![&x0, &x1]);
+    let x = ca::vcat(vec![&x0, &x1]);
 
     // Control
     let u = ca::SX::sym("u");
 
     // ODE right hand side
-    let xdot = ca::vertcat(vec![(1.0 - &x1 * &x1) * &x0 - &x1 + &u, x0.clone()]);
+    let xdot = ca::vcat(vec![(1.0 - &x1 * &x1) * &x0 - &x1 + &u, x0.clone()]);
 
     // Lagrangian function
     let l = &x0 * &x0 + &x1 * &x1 + &u * &u;
 
     // Costate
-    let lam = ca::SX::sym_with("lam", 2, None);
+    let lam = ca::SX::sym_vec("lam", 2);
 
     // Hamiltonian function
     let h = ca::dot(&lam, &xdot) + &l;
@@ -60,14 +60,14 @@ fn main() {
     println!("optimal control:  {}", u_opt);
 
     // Augment f with lam_dot and substitute in the value for the optimal control
-    let f = ca::vertcat(vec![&xdot, &ldot]);
+    let f = ca::vcat(vec![&xdot, &ldot]);
     let f = ca::substitute(&f, &u, &u_opt);
 
     // Function for obtaining the optimal control from the augmented state
-    let u_fcn = ca::Function::new("ufcn", vec![ca::vertcat(vec![&x, &lam])], vec![&u_opt]);
+    let u_fcn = ca::Function::new("ufcn", vec![ca::vcat(vec![&x, &lam])], vec![&u_opt]);
 
     // Formulate the DAE
-    let dae = dict! {"x" => ca::vertcat(vec![&x, &lam]), "ode" => &f};
+    let dae = dict! {"x" => ca::vcat(vec![&x, &lam]), "ode" => &f};
 
     // Create an integrator (CVodes)
     let opts = dict! {
@@ -80,10 +80,10 @@ fn main() {
     let x_init = vec![0.0, 1.0];
 
     // The initial costate
-    let l_init = ca::MX::sym_with("l_init", 2, None);
+    let l_init = ca::MX::sym_vec("l_init", 2);
 
     // The initial condition for the shooting
-    let xx = ca::vertcat(vec![&ca::MX::new(&x_init), &l_init]);
+    let xx = ca::vcat(vec![&ca::MX::new(&x_init), &l_init]);
 
     // Call the integrator
     let xx = i.call_symbolic(&std::collections::HashMap::from([("x0", &xx)]))["xf"].clone();

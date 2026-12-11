@@ -2256,7 +2256,9 @@ namespace casadi {
 
 
 #if !defined(SWIGPYTHON) && !defined(SWIGJAVA)
+#if !defined(SWIGRUST)
 %ignore FunctionBuffer;
+#endif
 %ignore _function_buffer_eval;
 #endif
 

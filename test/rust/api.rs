@@ -10,7 +10,7 @@ fn quiet() -> Dict {
 
 #[test]
 fn output_arguments_are_tuples() {
-    let x = SX::sym_with("x", 2, None);
+    let x = SX::sym_vec("x", 2);
     let (h, g) = hessian(&(sumsqr(&x) * x.at(0)), &x);
     assert_eq!((h.size(), g.size()), ((2, 2), (2, 1)));
     let (q, r) = qr(&DM::new(vec![vec![3.0, 0.0], vec![4.0, 5.0]]));
@@ -118,10 +118,10 @@ impl CallbackImpl for Iterations {
         1
     }
     fn get_name_in(&self, i: i64) -> String {
-        nlpsol_out_with(i)
+        nlpsol_out_at(i)
     }
     fn get_sparsity_in(&self, i: i64) -> Sparsity {
-        match nlpsol_out_with(i).as_str() {
+        match nlpsol_out_at(i).as_str() {
             "f" | "x" | "lam_x" => Sparsity::dense(1),
             _ => Sparsity::new(0, 0),
         }
@@ -170,4 +170,113 @@ fn borrowed_maps_in_dicts() {
     let s = nlpsol_with("s", "ipopt", &dict! {"x" => &x, "f" => &x * &x}, dict! {"print_time" => false, "ipopt" => &ipopt});
     assert!(s.call(&dict! {"x0" => 1.0}).unwrap()["x"].to_double().abs() < 1e-6);
     assert_eq!(ipopt.len(), 2);
+}
+
+#[test]
+fn nested_number_lists_are_values() {
+    // Knots and matrix literals are values: the plain names take them, no _list twin
+    let x = MX::sym("x");
+    let c = MX::sym_vec("c", 4);
+    let knots = vec![vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0]];
+    assert_eq!(bspline(&x, &c, knots, vec![3], 1).size(), (1, 1));
+    assert_eq!(SX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]).size(), (2, 2));
+}
+
+#[test]
+fn ith_name_is_at() {
+    assert_eq!(conic_in_at(0), conic_in()[0]);
+    assert_eq!(nlpsol_out_at(5), nlpsol_out()[5]);
+    assert_eq!((integrator_in_at(0), integrator_out_at(0)), ("x0".to_string(), "xf".to_string()));
+    assert_eq!((dyn_in_at(1), dyn_out_at(0)), (dyn_in()[1].clone(), dyn_out()[0].clone()));
+    assert_eq!((rootfinder_in_at(1), rootfinder_out_at(0)), (rootfinder_in()[1].clone(), rootfinder_out()[0].clone()));
+    let x = SX::sym("x");
+    let f = Function::named("f", vec![&x], vec![&x * 2.0], vec!["a"], vec!["b"]);
+    assert_eq!((f.name_in_at(0), f.name_out_at(0)), ("a".to_string(), "b".to_string()));
+}
+
+#[test]
+fn interpolant_forms() {
+    let grid = vec![vec![0.0, 1.0, 2.0]];
+    let lut = interpolant("lut", "linear", grid.clone(), vec![0.0, 10.0, 20.0]);
+    let r: f64 = lut.eval([0.5]);
+    assert!((r - 5.0).abs() < 1e-12);
+    // parametric coefficients: numeric grid, output dimension given
+    let c = interpolant_param_coeff_with("c", "linear", grid, 2, None);
+    assert_eq!((c.n_in(), c.size1_out(0)), (2, 2));
+    // parametric grid: grid dimensions given, values numeric
+    let g = interpolant_param_grid("g", "linear", vec![3], vec![0.0, 10.0, 20.0]);
+    assert_eq!((g.n_in(), g.name_in()), (2, vec!["x".to_string(), "g".to_string()]));
+    let r: f64 = g.eval((0.5, vec![0.0, 1.0, 2.0]));
+    assert!((r - 5.0).abs() < 1e-12);
+    let p = interpolant_param("p", "linear", vec![3]);
+    assert_eq!(p.n_in(), 3);
+}
+
+#[test]
+fn transform_forms() {
+    let z = MX::sym("z");
+    let f = Function::new("f", vec![&z], vec![sin(&z) * cos(&z) + sin(&z) * cos(&z)]);
+    assert_eq!(f.transform_passes(vec![vec!["simplify", "cse"]]).n_instructions(), 6);
+    assert_eq!(f.transform_passes_with(vec![vec!["expand"]], Dict::new()).class_name(), "SXFunction");
+    let g = f.transform_passes_named("fe", vec![vec!["expand"]]);
+    assert_eq!((g.name(), g.class_name()), ("fe".to_string(), "SXFunction".to_string()));
+    assert_eq!(f.transform_with("g", None).name(), "g");
+    assert!(catch(|| f.transform_passes(vec![vec!["nope"]])).is_err());
+}
+
+// eval_buffer works on casadi's storage; base() reaches the Callback itself
+struct BufSquare(Arc<std::sync::Mutex<Vec<i64>>>);
+impl CallbackImpl for BufSquare {
+    fn get_n_in(&self) -> i64 {
+        1
+    }
+    fn get_sparsity_in(&self, _i: i64) -> Sparsity {
+        Sparsity::dense(2)
+    }
+    fn get_sparsity_out(&self, _i: i64) -> Sparsity {
+        Sparsity::dense(2)
+    }
+    fn init(&self) {
+        let b = self.base();
+        self.0.lock().unwrap().extend([b.n_in(), b.n_out(), b.sparsity_out(0).nnz()]);
+    }
+    fn has_eval_buffer(&self) -> bool {
+        true
+    }
+    fn eval_buffer(&self, arg: Vec<&[f64]>, mut res: Vec<&mut [f64]>) -> i64 {
+        for (r, a) in res[0].iter_mut().zip(arg[0]) {
+            *r = a * a;
+        }
+        0
+    }
+}
+
+#[test]
+fn callback_eval_buffer_and_base() {
+    let seen = Arc::new(std::sync::Mutex::new(vec![]));
+    let cb = Callback::from_impl(BufSquare(seen.clone()));
+    cb.construct("sq");
+    assert_eq!(*seen.lock().unwrap(), vec![1, 1, 2]);
+    let r: DM = Function::from(&cb).eval([vec![2.0, 3.0]]);
+    assert_eq!(r.nonzeros(), vec![4.0, 9.0]);
+    let x = MX::sym_vec("x", 2);
+    let f = Function::new("f", vec![&x], vec![Function::from(&cb).eval::<MX>([&x])]);
+    let r: DM = f.eval([vec![1.0, 4.0]]);
+    assert_eq!(r.nonzeros(), vec![1.0, 16.0]);
+}
+
+#[test]
+fn function_buffer() {
+    let x = SX::sym("x");
+    let y = SX::sym_vec("y", 2);
+    let f = Function::named("f", vec![&x, &y], vec![&x * &y], vec!["x", "y"], vec!["r"]);
+    let mut fb = f.buffer();
+    let (mut a, b, mut r) = (vec![2.0], vec![3.0, 4.0], vec![0.0; 2]);
+    assert_eq!(fb.eval(&[&a, &b], &mut [&mut r]), 0);
+    assert_eq!(r, vec![6.0, 8.0]);
+    a[0] = 5.0;
+    fb.eval(&[&a, &b], &mut [&mut r]);
+    assert_eq!(r, vec![15.0, 20.0]);
+    let e = catch(|| f.buffer().eval(&[&a, &a], &mut [&mut r])).unwrap_err();
+    assert!(e.message.contains("Buffer is not large enough"), "{e}");
 }

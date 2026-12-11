@@ -47,12 +47,12 @@ use std::collections::HashMap;
 
 fn main() {
     // Declare variables
-    let x = ca::SX::sym_with("x", 2, None); // Differential states
+    let x = ca::SX::sym_vec("x", 2); // Differential states
     let z = ca::SX::sym("z"); // Algebraic variable
     let u = ca::SX::sym("u"); // Control
 
     // Differential equation
-    let f_x = ca::vertcat(vec![&z * x.at(0) - x.at(1) + &u, x.at(0)]);
+    let f_x = ca::vcat(vec![&z * x.at(0) - x.at(1) + &u, x.at(0)]);
 
     // Algebraic equation
     let f_z = ca::power(&x.at(1), 2.0) + &z - 1.0;
@@ -66,7 +66,7 @@ fn main() {
     let i = ca::integrator_grid("I", "idas", &dae, 0.0, 0.5);
 
     // All controls
-    let uu = ca::MX::sym_with("U", 20, None);
+    let uu = ca::MX::sym_vec("U", 20);
 
     // Construct graph of integrator calls
     let mut xx = ca::MX::new(vec![0.0, 1.0]);

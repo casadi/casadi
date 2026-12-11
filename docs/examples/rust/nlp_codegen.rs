@@ -38,7 +38,7 @@ fn main() {
     let g = &x + &y - 10.0;
 
     // Create an NLP problem structure
-    let nlp = dict! {"x" => ca::vertcat(vec![&x, &y]), "f" => &f, "g" => &g};
+    let nlp = dict! {"x" => ca::vcat(vec![&x, &y]), "f" => &f, "g" => &g};
 
     // Pick a compiler
     let compiler = "gcc"; // Linux

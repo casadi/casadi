@@ -36,7 +36,7 @@ fn main() {
     }
 
     // Form an expression for the gradient of the determinant
-    let x = ca::SX::sym_with("x", 7, 7);
+    let x = ca::SX::sym_mat("x", 7, 7);
     let gd = ca::gradient(&ca::det(&x), &x);
 
     // Random point to evaluate it

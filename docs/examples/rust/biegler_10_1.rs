@@ -83,7 +83,7 @@ fn main() {
         println!("D =  {}", d);
 
         // Collocated states
-        let zz = ca::SX::sym_with("Z", n, kk + 1);
+        let zz = ca::SX::sym_mat("Z", n, kk + 1);
 
         // Construct the NLP
         let x = ca::vec(&zz.T());
@@ -110,7 +110,7 @@ fn main() {
             }
         }
 
-        let g = ca::vertcat(g);
+        let g = ca::vcat(g);
 
         println!("g =  {}", g);
 

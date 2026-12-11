@@ -25,7 +25,7 @@ fn main() {
     let u = ca::MX::sym("u");
 
     // State
-    let x = ca::MX::sym_with("x", 3, None);
+    let x = ca::MX::sym_vec("x", 3);
     let _s = x.at(0); // position
     let v = x.at(1); // speed
     let m = x.at(2); // mass
@@ -34,7 +34,7 @@ fn main() {
     let sdot = v.clone();
     let vdot = (&u - 0.05 * &v * &v) / &m;
     let mdot = -0.1 * &u * &u;
-    let xdot = ca::vertcat(vec![&sdot, &vdot, &mdot]);
+    let xdot = ca::vcat(vec![&sdot, &vdot, &mdot]);
 
     // ODE right hand side function
     let f = ca::Function::new("f", vec![&x, &u], vec![&xdot]);
@@ -54,7 +54,7 @@ fn main() {
     let nu = 50;
 
     // Control for all segments
-    let uu = ca::MX::sym_with("U", nu, None);
+    let uu = ca::MX::sym_vec("U", nu);
 
     // Initial conditions
     let x0 = ca::MX::new(vec![0.0, 0.0, 1.0]);

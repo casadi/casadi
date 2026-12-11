@@ -102,10 +102,10 @@ fn main() {
     // Declare variables (use scalar graph)
     let t = ca::SX::sym("t"); // time
     let u = ca::SX::sym("u"); // control
-    let x = ca::SX::sym_with("x", 2, None); // state
+    let x = ca::SX::sym_vec("x", 2); // state
 
     // ODE rhs function and quadratures
-    let xdot = ca::vertcat(vec![(1.0 - x.at(1) * x.at(1)) * x.at(0) - x.at(1) + &u, x.at(0)]);
+    let xdot = ca::vcat(vec![(1.0 - x.at(1) * x.at(1)) * x.at(0) - x.at(1) + &u, x.at(0)]);
     let qdot = x.at(0) * x.at(0) + x.at(1) * x.at(1) + &u * &u;
     let f = ca::Function::new("f", vec![&t, &x, &u], vec![&xdot, &qdot]);
 
@@ -134,7 +134,7 @@ fn main() {
     let nv = n_x + n_u + n_xf;
 
     // NLP variable vector
-    let v = ca::MX::sym_with("V", nv, None);
+    let v = ca::MX::sym_vec("V", nv);
 
     // All variables with bounds and initial guess
     let mut vars_lb = vec![0.0; nv];
@@ -222,7 +222,7 @@ fn main() {
     }
 
     // Concatenate constraints
-    let g = ca::vertcat(g);
+    let g = ca::vcat(g);
 
     // NLP
     let nlp = dict! {"x" => &v, "f" => &jj, "g" => &g};

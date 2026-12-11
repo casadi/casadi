@@ -25,19 +25,19 @@ fn main() {
     // Declare variables (use simple, efficient DAG)
     let x0 = ca::SX::sym("x0");
     let x1 = ca::SX::sym("x1");
-    let x = ca::vertcat(vec![&x0, &x1]);
+    let x = ca::vcat(vec![&x0, &x1]);
 
     // Control
     let u = ca::SX::sym("u");
 
     // ODE right hand side
-    let xdot = ca::vertcat(vec![(1.0 - &x1 * &x1) * &x0 - &x1 + &u, x0.clone()]);
+    let xdot = ca::vcat(vec![(1.0 - &x1 * &x1) * &x0 - &x1 + &u, x0.clone()]);
 
     // Lagrangian function
     let l = &x0 * &x0 + &x1 * &x1 + &u * &u;
 
     // Costate
-    let lam = ca::SX::sym_with("lam", 2, None);
+    let lam = ca::SX::sym_vec("lam", 2);
 
     // Hamiltonian function
     let h = ca::dot(&lam, &xdot) + &l;
@@ -61,14 +61,14 @@ fn main() {
     println!("optimal control:  {}", u_opt);
 
     // Augment f with lam_dot and subtitute in the value for the optimal control
-    let f = ca::vertcat(vec![&xdot, &ldot]);
+    let f = ca::vcat(vec![&xdot, &ldot]);
     let f = ca::substitute(&f, &u, &u_opt);
 
     // Function for obtaining the optimal control from the augmented state
-    let u_fcn = ca::Function::new("ufcn", vec![ca::vertcat(vec![&x, &lam])], vec![&u_opt]);
+    let u_fcn = ca::Function::new("ufcn", vec![ca::vcat(vec![&x, &lam])], vec![&u_opt]);
 
     // Formulate the DAE
-    let dae = dict! {"x" => ca::vertcat(vec![&x, &lam]), "ode" => &f};
+    let dae = dict! {"x" => ca::vcat(vec![&x, &lam]), "ode" => &f};
 
     // Augmented DAE state dimension
     let n_x = 4;
@@ -87,7 +87,7 @@ fn main() {
     let i = ca::integrator_grid_with("I", "cvodes", &dae, 0.0, tf / num_nodes as f64, &iopts);
 
     // Variables for the states at each shooting node
-    let xx = ca::MX::sym_with("X", n_x, num_nodes + 1);
+    let xx = ca::MX::sym_mat("X", n_x, num_nodes + 1);
 
     // Formulate the root finding problem
     let mut g = Vec::new();
@@ -99,7 +99,7 @@ fn main() {
     g.push(xx.at((2.., num_nodes)) - ca::DM::new(vec![0.0, 0.0])); // costates fixed, states free at final time
 
     // Terminal constraints: lam = 0
-    let rfp = dict! {"x" => ca::vec(&xx), "g" => ca::vertcat(g)};
+    let rfp = dict! {"x" => ca::vec(&xx), "g" => ca::vcat(g)};
 
     // Select a solver for the root-finding problem
     let solver_name = "nlpsol";

@@ -33,11 +33,11 @@ fn main() {
     let np = 1;
 
     // Declare variables
-    let x = ca::SX::sym_with("x", nx, None); // state
-    let p = ca::SX::sym_with("u", np, None); // control
+    let x = ca::SX::sym_vec("x", nx); // state
+    let p = ca::SX::sym_vec("u", np); // control
 
     // ODE right hand side function
-    let ode = ca::vertcat(vec![
+    let ode = ca::vcat(vec![
         (1.0 - x.at(1) * x.at(1)) * x.at(0) - x.at(1) + &p,
         x.at(0),
         x.at(0) * x.at(0) + x.at(1) * x.at(1) + &p * &p,
@@ -89,9 +89,9 @@ fn main() {
     }
 
     // Total number of variables for one finite element
-    let x0 = ca::MX::sym_with("X0", nx, None);
-    let pp = ca::MX::sym_with("P", np, None);
-    let v = ca::MX::sym_with("V", d as i64 * nx, None);
+    let x0 = ca::MX::sym_vec("X0", nx);
+    let pp = ca::MX::sym_vec("P", np);
+    let v = ca::MX::sym_vec("V", d as i64 * nx);
 
     // Get the state at each collocation point
     let mut xx = vec![x0.clone()];
@@ -112,7 +112,7 @@ fn main() {
     }
 
     // Concatenate constraints
-    let v_eq = ca::vertcat(&v_eq);
+    let v_eq = ca::vcat(&v_eq);
 
     // Root-finding function, implicitly defines V as a function of X0 and P
     let vfcn = ca::Function::new("vfcn", vec![&v, &x0, &pp], vec![&v_eq]);

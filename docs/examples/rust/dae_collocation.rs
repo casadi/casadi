@@ -95,10 +95,10 @@ fn main() {
     // Declare variables (use scalar graph)
     let tt = ca::SX::sym("t"); // time
     let u = ca::SX::sym("u"); // control
-    let mut xd = ca::SX::sym_with("xd", ndstate, None); // differential state
-    let xa = ca::SX::sym_with("xa", nastate, None); // algebraic state
-    let xddot = ca::SX::sym_with("xdot", ndstate, None); // differential state time derivative
-    let p = ca::SX::sym_with("p", 0, None); // parameters
+    let mut xd = ca::SX::sym_vec("xd", ndstate); // differential state
+    let xa = ca::SX::sym_vec("xa", nastate); // algebraic state
+    let xddot = ca::SX::sym_vec("xdot", ndstate); // differential state time derivative
+    let p = ca::SX::sym_vec("p", 0); // parameters
 
     let x = ca::SX::sym("x");
     let y = ca::SX::sym("y");
@@ -108,7 +108,7 @@ fn main() {
     let dy = ca::SX::sym("dy");
     let dw = ca::SX::sym("dw");
 
-    let res = ca::vertcat(vec![
+    let res = ca::vcat(vec![
         xddot.at(0) - &dx,
         xddot.at(1) - &dy,
         xddot.at(2) - &dw,
@@ -210,7 +210,7 @@ fn main() {
     let nv = nxd + nxa + nuu + nxf + np;
 
     // NLP variable vector
-    let v = ca::MX::sym_with("V", nv, None);
+    let v = ca::MX::sym_vec("V", nv);
 
     // All variables with bounds and initial guess
     let mut vars_lb = vec![0.0; nv];
@@ -367,7 +367,7 @@ fn main() {
         for i in 0..nicp {
             let terms: Vec<ca::MX> =
                 (1..=deg).map(|j| lagrange_term.eval((0.0, &xdv[k][i][j], &xav[k][i][j - 1], &uv[k], &pp))).collect();
-            let dqs = h * ca::veccat(&terms);
+            let dqs = h * ca::vvcat(&terms);
             let qs = ca::mtimes(&ld_inv, &dqs);
             let m = ca::mtimes(&qs.T(), &l_at_one.at(1..));
             lagrange += m;
@@ -377,7 +377,7 @@ fn main() {
     obj_total += lagrange;
 
     // NLP
-    let nlp = dict! {"x" => &v, "f" => &obj_total, "g" => ca::vertcat(&gv)};
+    let nlp = dict! {"x" => &v, "f" => &obj_total, "g" => ca::vcat(&gv)};
 
     // ----
     // SOLVE THE NLP

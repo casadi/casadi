@@ -24,12 +24,12 @@ fn main() {
     // Height and velocity of ball
     let h = ca::SX::sym("h");
     let v = ca::SX::sym("v");
-    let x = ca::vertcat(vec![&h, &v]);
+    let x = ca::vcat(vec![&h, &v]);
 
     // ODE right-hand-side
     let hdot = v.clone();
     let vdot = ca::SX::new(-9.81);
-    let xdot = ca::vertcat(vec![&hdot, &vdot]);
+    let xdot = ca::vcat(vec![&hdot, &vdot]);
 
     // Event indicator, trigger when it becomes negative
     let event_indicator = &h;
@@ -38,7 +38,7 @@ fn main() {
     let dae = dict! {"x" => &x, "ode" => &xdot, "zero" => event_indicator};
 
     // Event transition function
-    let post_x = ca::vertcat(vec![h.clone(), -0.8 * &v]);
+    let post_x = ca::vcat(vec![h.clone(), -0.8 * &v]);
     let transition = ca::Function::from_dict("transition", dict! {"x" => &x, "post_x" => &post_x},
                                              ca::event_in(), ca::event_out());
 
