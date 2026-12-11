@@ -1,3 +1,10 @@
+// Lets the tests tell the casadi SWIG fork from upstream SWIG
+#ifdef SWIG_STUBS_ENABLED
+%pythoncode %{
+_swig_fork = True
+%}
+#endif
+
 namespace casadi{
 %extend Sparsity {
   %pythoncode %{

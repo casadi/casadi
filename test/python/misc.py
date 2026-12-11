@@ -389,6 +389,7 @@ class Misctests(casadiTestCase):
       print(str(e))
       self.assertTrue("x must be larger than 3" in str(e))
 
+  @unittest.skipIf(systemswig, "docstrings come from the casadi SWIG fork")
   def test_doc(self):
     doc = ca.nlpsol.__doc__ or ""
     self.assertTrue("jac_penalty" in doc) # FunctionInternal

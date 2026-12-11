@@ -27,7 +27,7 @@ import numpy
 from numpy import random, array
 import unittest
 from types import *
-from helpers import casadiTestCase
+from helpers import casadiTestCase, systemswig
 import itertools
 
 
@@ -42,6 +42,7 @@ class DocStrings(casadiTestCase):
     doc = ca.cse.__doc__ or ""
     self.assertTrue("Common subexpression elimination" in doc)
 
+  @unittest.skipIf(systemswig, "docstrings come from the casadi SWIG fork")
   def test_3(self):
     doc = ca.nlpsol.__doc__ or ""
     self.assertTrue("Create an NLP solver" in doc)

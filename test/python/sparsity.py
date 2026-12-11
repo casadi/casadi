@@ -28,7 +28,7 @@ import numpy
 import unittest
 from types import *
 from numpy import array
-from helpers import casadiTestCase, jacobian_old, memory_heavy
+from helpers import casadiTestCase, jacobian_old, memory_heavy, systemswig
 import numpy
 import random
 
@@ -565,9 +565,9 @@ class Sparsitytests(casadiTestCase):
         x * null
       with self.assertRaises(TypeError):
         null * x
-    with self.assertRaises(NotImplementedError):
+    with self.assertRaises(TypeError if systemswig else NotImplementedError):
       ca.mtimes(ca.DM(1), null)
-    with self.assertRaises(NotImplementedError):
+    with self.assertRaises(TypeError if systemswig else NotImplementedError):
       ca.vertcat(ca.DM(1), null)
     # A non-null pattern still converts to a matrix of ones
     self.checkarray(ca.DM(2) * ca.Sparsity.dense(2, 2), 2 * ca.DM.ones(2, 2))

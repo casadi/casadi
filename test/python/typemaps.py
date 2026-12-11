@@ -1481,7 +1481,7 @@ class typemaptests(casadiTestCase):
   @requires_nlpsol("ipopt")
   def testGenericTypeBoolean(self):
     x=ca.SX.sym("x")
-    with self.assertRaises(RuntimeError):
+    with self.assertRaises(TypeError if systemswig else RuntimeError):
       solver = ca.nlpsol("mysolver", "ipopt", {"x":x,"f":x**2}, {"ipopt": {"acceptable_tol": ca.SX.sym("x")}})  # expect-error: reportArgumentType, reportCallIssue
 
     ca.nlpsol("mysolver", "ipopt", {"x":x,"f":x**2}, {"ipopt": {"acceptable_tol": 1}})

@@ -129,6 +129,7 @@ def DM_from_csc(m, check_only=True):
   $result = PyCapsule_New($1, NULL,NULL);
 }
 
+#ifdef SWIG_STUBS_ENABLED
 %stubcode %{class ArrayInterface(Generic[_T]):
     """numpy-semantics array view over a casadi DM/SX/MX.  Constructing one
     dispatches to the backing-typed subclass ArrayInterfaceDM/SX/MX."""
@@ -220,6 +221,7 @@ class ArrayInterfaceMX(ArrayInterface[MX]):
     def __MX__(self) -> MX: ...
 
 %}
+#endif
 
 %pythoncode %{
 if __name__ != "casadi.casadi":

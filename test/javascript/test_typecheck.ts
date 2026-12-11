@@ -1,7 +1,7 @@
 // test_typecheck.ts
 //
 // TYPE-ONLY smoke test for the auto-generated casadi.d.ts emitted by
-// `swig -wasm-js -stubs`.  We only exercise the type system: tsc
+// `swig -javascript -wasm -stubs`.  We only exercise the type system: tsc
 // --noEmit must accept this file without error, but nothing runs at
 // runtime.  The wasm module is loaded by `test_runtime.cjs`, not here.
 //

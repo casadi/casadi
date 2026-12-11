@@ -30,16 +30,16 @@ if(SWIG_IMPORT)
   set(_swig_exp  ${_wrap_dir}/casadi.cpp.exports)
   set_source_files_properties(${_swig_cpp} PROPERTIES GENERATED ON)
 else()
-  # Patched-SWIG -wasm-js capability check (only when we actually run SWIG).
+  # Patched-SWIG -javascript -wasm capability check (only when we actually run SWIG).
   execute_process(
-    COMMAND ${SWIG_EXECUTABLE} -help
+    COMMAND ${SWIG_EXECUTABLE} -javascript -help
     OUTPUT_VARIABLE _swig_help
     ERROR_VARIABLE  _swig_help_err
   )
-  string(FIND "${_swig_help}${_swig_help_err}" "-wasm-js" _has_wasmjs)
+  string(FIND "${_swig_help}${_swig_help_err}" "-wasm " _has_wasmjs)
   if(_has_wasmjs EQUAL -1)
     message(FATAL_ERROR
-      "SWIG at ${SWIG_EXECUTABLE} lacks -wasm-js. Use the casadi-patched "
+      "SWIG at ${SWIG_EXECUTABLE} lacks -javascript -wasm. Use the casadi-patched "
       "SWIG fork (see ~/programs/swig).")
   endif()
 
@@ -56,7 +56,7 @@ else()
 
   add_custom_command(
     OUTPUT  ${_swig_cpp} ${_swig_js} ${_swig_dts} ${_swig_exp}
-    COMMAND ${SWIG_EXECUTABLE} -wasm-js -stubs -c++
+    COMMAND ${SWIG_EXECUTABLE} -javascript -wasm -stubs -c++
             -I${PROJECT_SOURCE_DIR}
             -I${PROJECT_SOURCE_DIR}/swig
             -o ${_swig_cpp} ${_iface}
@@ -70,7 +70,7 @@ else()
             "s/(load_plugin\\(name: string\\)): void;/\\1: Promise<void>;/"
             ${_swig_dts}
     DEPENDS ${_iface} ${CASADI_SWIG_TARGET_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/load_plugins.js
-    COMMENT "swig -wasm-js -stubs -> casadi.cpp + casadi.js + casadi.d.ts + exports"
+    COMMENT "swig -javascript -wasm -stubs -> casadi.cpp + casadi.js + casadi.d.ts + exports"
     VERBATIM
   )
 

@@ -84,15 +84,8 @@ except TypeError:
 except RuntimeError:
   swig4 = False
 
-try:
-  ca.nlpsol(123)  # pyright: ignore[reportCallIssue]
-except Exception as e:
-  if "SXDict" in str(e):
-    systemswig = True
-  elif "dict:SX" in str(e):
-    systemswig = False
-  else:
-    systemswig = True
+# Built with upstream SWIG rather than the casadi fork (marker set when the wrapper is generated)
+systemswig = not getattr(ca.casadi, "_swig_fork", False)
 
 # Pending deprecation in numpy
 check_matrix = False

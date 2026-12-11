@@ -29,7 +29,7 @@ import numpy
 import unittest
 from types import *
 from numpy import random
-from helpers import args, casadiTestCase, hessian_old, jacobian_old, memory_heavy, requiresPlugin, requires_conic, requires_expm, requires_nlpsol, skip, toSX_fun
+from helpers import args, casadiTestCase, hessian_old, jacobian_old, memory_heavy, requiresPlugin, requires_conic, requires_expm, requires_nlpsol, skip, systemswig, toSX_fun
 import pickle
 import os
 import shutil
@@ -6184,7 +6184,7 @@ class Functiontests(casadiTestCase):
     self.assertFalse(g.has_function("h"))
 
   def test_string_ctor_hidden(self):
-    with self.assertRaises(NotImplementedError):
+    with self.assertRaises(TypeError if systemswig else NotImplementedError):
       ca.Function("f")  # expect-error: reportArgumentType
 
   def test_activity(self):

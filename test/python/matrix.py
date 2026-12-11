@@ -31,7 +31,7 @@ from numpy import eye, linalg, arange, matrix
 import unittest
 from types import *
 from numpy import array
-from helpers import casadiTestCase, check_matrix, jacobian_old, skip
+from helpers import casadiTestCase, check_matrix, jacobian_old, skip, systemswig
 import numpy
 from itertools import *
 
@@ -967,13 +967,14 @@ class Matrixtests(casadiTestCase):
     with self.assertInException("unsupported operand type(s) for @: 'SX' and 'NoneType'"):
       w2.T @ None # pyright: ignore[reportCallIssue,reportArgumentType, reportOperatorIssue]
     
-    with self.assertInException("mtimes(Sparsity,Sparsity,str)"):
+    proto = "casadi_mtimes(casadi::Sparsity const &" if systemswig else "mtimes(Sparsity,Sparsity,str)"
+    with self.assertInException(proto):
       mtimes(w2,None) # pyright: ignore[reportCallIssue,reportArgumentType]
   
-    with self.assertInException("mtimes(Sparsity,Sparsity,str)"):
+    with self.assertInException(proto):
       mtimes(w2.T,Q,None) # pyright: ignore[reportCallIssue,reportArgumentType]
 
-    with self.assertInException("mtimes(Sparsity,Sparsity,str)"):
+    with self.assertInException(proto):
       mtimes(w2.T,Q,w2) # pyright: ignore[reportCallIssue,reportArgumentType]
 
   def test_chol(self):

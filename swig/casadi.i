@@ -32,7 +32,7 @@
 %include "matlab/casadi_matlab_head.i"
 #elif defined(SWIGJULIA)
 %include "julia/casadi_julia_head.i"
-#elif defined(SWIGWASMJS)
+#elif defined(SWIG_JAVASCRIPT_WASM)
 %include "wasm-js/casadi_wasmjs_head.i"
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_head.i"
@@ -196,7 +196,7 @@ namespace std {
 %include "matlab/casadi_matlab_pre.i"
 #elif defined(SWIGJULIA)
 %include "julia/casadi_julia_pre.i"
-#elif defined(SWIGWASMJS)
+#elif defined(SWIG_JAVASCRIPT_WASM)
 %include "wasm-js/casadi_wasmjs_pre.i"
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_pre.i"
@@ -1161,7 +1161,7 @@ class _SupportsMX(Protocol):
 %include "matlab/casadi_matlab_decl.i"
 #elif defined(SWIGJULIA)
 %include "julia/casadi_julia_decl.i"
-#elif defined(SWIGWASMJS)
+#elif defined(SWIG_JAVASCRIPT_WASM)
 %include "wasm-js/casadi_wasmjs_decl.i"
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_decl.i"
@@ -2102,7 +2102,7 @@ MX_FUN(DECL, (FLAG | IS_MX), MX)
 
 namespace casadi{
   %extend Matrix<double> {
-#ifndef SWIGWASMJS
+#ifndef SWIG_JAVASCRIPT_WASM
     void assign(const casadi::Matrix<double>&rhs) { (*$self)=rhs; }
 #endif
     %matrix_helpers(casadi::Matrix<double>, _MIndex)
@@ -2114,7 +2114,7 @@ namespace casadi{
 
 
 // Extend DM with SWIG unique features
-#if !defined(SWIGWASMJS) && !defined(SWIGJAVA) && !defined(SWIGRUST) && !defined(SWIGDOTNET)
+#if !defined(SWIG_JAVASCRIPT_WASM) && !defined(SWIGJAVA) && !defined(SWIGRUST) && !defined(SWIGDOTNET)
 namespace casadi{
   %extend Matrix<double> {
     // Convert to a dense matrix
@@ -2313,7 +2313,7 @@ make_property_opti(f_linear_scale, float)
 %include "python/casadi_python_post.i"
 #elif defined(SWIGMATLAB)
 %include "matlab/casadi_matlab_post.i"
-#elif defined(SWIGWASMJS)
+#elif defined(SWIG_JAVASCRIPT_WASM)
 %include "wasm-js/casadi_wasmjs_post.i"
 #elif defined(SWIGJAVA)
 %include "java/casadi_java_post.i"
