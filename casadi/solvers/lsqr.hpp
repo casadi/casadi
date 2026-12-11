@@ -29,7 +29,7 @@
 #include "casadi/core/linsol_internal.hpp"
 #include <casadi/solvers/casadi_linsol_lsqr_export.h>
 
-/** \defgroup plugin_Linsol_symbolicqr Title
+/** \defgroup plugin_Linsol_lsqr Title
     \par
 
     Linear solver for sparse least-squares problems
@@ -37,7 +37,7 @@
 
     \identifier{230} */
 
-/** \pluginsection{Linsol,symbolicqr} */
+/** \pluginsection{Linsol,lsqr} */
 
 /// \cond INTERNAL
 
@@ -52,7 +52,7 @@ namespace casadi {
     std::vector<double> A;
   };
 
-  /** \brief \pluginbrief{Linsol,symbolicqr}
+  /** \brief \pluginbrief{Linsol,lsqr}
 
       @copydoc Linsol_doc
       @copydoc plugin_Linsol_symbolicqr

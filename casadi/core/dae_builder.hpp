@@ -76,88 +76,7 @@ class DaeBuilderInternal;
     (named `der(x)`, `__alg__0`, `__assign__..`, `__when__0`, ...) are created as equations
     are added; they show up in `all()`.
 
-    \lang{python}
-    \doctest
-    >>> dae = DaeBuilder("rocket")
-    >>> a = dae.add("a", "parameter", "tunable")
-    >>> u = dae.add("u", "input")
-    >>> h = dae.add("h", dict(start=0))
-    >>> v = dae.add("v", dict(start=0, unit="m/s"))
-    >>> m = dae.add("m", dict(start=1))
-    >>> dae.eq(dae.der(h), v)
-    >>> dae.eq(dae.der(v), (u - a*v**2)/m - 9.81)
-    >>> dae.eq(dae.der(m), -u**2)
-    >>> dae.x(), dae.u(), dae.p()
-    (['h', 'v', 'm'], ['u'], ['a'])
-    >>> f = dae.create("f", ["x", "u", "p"], ["ode"])
-    >>> f
-    Function(f:(x[3],u,p)->(ode[3]) MXFunction)
-    >>> f([0, 0, 1], 1, 0.5)
-    DM([0, -8.81, -1])
-    \enddoctest
-    \endlang
-
-    \lang{matlab}
-    \doctest
-    >> dae = DaeBuilder('rocket');
-    >> a = dae.add('a', 'parameter', 'tunable'); u = dae.add('u', 'input');
-    >> h = dae.add('h', struct('start', 0)); v = dae.add('v', struct('start', 0, 'unit', 'm/s'));
-    >> m = dae.add('m', struct('start', 1));
-    >> dae.eq(dae.der(h), v); dae.eq(dae.der(v), (u - a*v^2)/m - 9.81); dae.eq(dae.der(m), -u^2);
-    >> dae.x()
-    h
-    v
-    m
-    >> dae.u(), dae.p()
-    u
-    a
-    >> f = dae.create('f', {'x', 'u', 'p'}, {'ode'}); disp(f)
-    f:(x[3],u,p)->(ode[3]) MXFunction
-    >> f([0; 0; 1], 1, 0.5)
-    [0, -8.81, -1]
-    \enddoctest
-    \endlang
-
-    \lang{julia}
-    \doctest
-    julia> dae = ca.DaeBuilder("rocket");
-    julia> a = ca.add(dae, "a", "parameter", "tunable");
-    julia> u = ca.add(dae, "u", "input");
-    julia> h = ca.add(dae, "h", Dict("start" => 0));
-    julia> v = ca.add(dae, "v", Dict("start" => 0, "unit" => "m/s"));
-    julia> m = ca.add(dae, "m", Dict("start" => 1));
-    julia> ca.eq(dae, ca.der(dae, h), v)
-    julia> ca.eq(dae, ca.der(dae, v), (u - a*v^2)/m - 9.81)
-    julia> ca.eq(dae, ca.der(dae, m), -u^2)
-    julia> ca.x(dae), ca.u(dae), ca.p(dae)
-    (["h", "v", "m"], ["u"], ["a"])
-    julia> f = ca.create(dae, "f", ["x", "u", "p"], ["ode"])
-    Function(f:(x[3],u,p)->(ode[3]) MXFunction)
-    julia> f([0, 0, 1], 1, 0.5)
-    DM([0, -8.81, -1])
-    \enddoctest
-    \endlang
-
-    \lang{java}
-    \doctest
-    jshell> DaeBuilder dae = new DaeBuilder("rocket");
-    jshell> MX a = dae.add("a", "parameter", "tunable");
-    jshell> MX u = dae.add("u", "input");
-    jshell> MX h = dae.add("h", Map.of("start", 0));
-    jshell> MX v = dae.add("v", Map.of("start", 0, "unit", "m/s"));
-    jshell> MX m = dae.add("m", Map.of("start", 1));
-    jshell> dae.eq(dae.der(h), v);
-    jshell> dae.eq(dae.der(v), u.minus(a.times(v.power(2))).div(m).minus(9.81));
-    jshell> dae.eq(dae.der(m), u.power(2).unaryMinus());
-    jshell> List.of(dae.x(), dae.u(), dae.p())
-    [[h, v, m], [u], [a]]
-    jshell> Function f = dae.create("f", List.of("x", "u", "p"), List.of("ode"));
-    jshell> f
-    f:(x[3],u,p)->(ode[3]) MXFunction
-    jshell> f.invoke(new double[] {0, 0, 1}, 1, 0.5)
-    [0, -8.81, -1]
-    \enddoctest
-    \endlang
+    \snippetdoc dae_builder.dox L_5c
 
     \date 2012-2021
     \author Joel Andersson
@@ -278,45 +197,7 @@ class CASADI_EXPORT DaeBuilder
 
   /** \brief Name of instance
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("rocket")
-      >>> dae.name()
-      'rocket'
-      >>> dae.create()
-      Function(rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('rocket');
-      >> dae.name()
-      rocket
-      >> dae.create()
-      rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("rocket");
-      julia> ca.name(dae)
-      "rocket"
-      julia> ca.create(dae)
-      Function(rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("rocket");
-      jshell> dae.name()
-      "rocket"
-      jshell> dae.create()
-      rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_5d
 
       \identifier{5d} */
   const std::string& name() const;
@@ -330,78 +211,7 @@ class CASADI_EXPORT DaeBuilder
       is raised. Without an explicit declaration a hidden variable named `"time"` exists in
       `all()` but is not categorized as `t`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> t = dae.add("t", "independent")
-      >>> x = dae.add("x")
-      >>> dae.time(), dae.has_t(), dae.t_new()
-      (MX(t), True, ['t'])
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> dae.all(), dae.has_t(), dae.t_new()
-      (['time', 'x'], False, [])
-      >>> try:
-      ...   dae.time()
-      ... except Exception as e:
-      ...   print("No explicit time variable" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); t = dae.add('t', 'independent'); x = dae.add('x');
-      >> dae.time(), dae.has_t(), dae.t_new()
-      t
-      1
-      t
-      >> dae = DaeBuilder('m'); x = dae.add('x');
-      >> dae.all(), dae.has_t(), isempty(dae.t_new())
-      time
-      x
-      0
-      1
-      >> try, dae.time(); catch e, disp(contains(e.message, 'No explicit time variable')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> t = ca.add(dae, "t", "independent");
-      julia> x = ca.add(dae, "x");
-      julia> dae.time(), ca.has_t(dae), ca.t_new(dae)
-      (t, true, ["t"])
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> ca.all(dae), ca.has_t(dae), ca.t_new(dae)
-      (["time", "x"], false, String[])
-      julia> try
-                 dae.time()
-             catch e
-                 println(occursin("No explicit time variable", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX t = dae.add("t", "independent");
-      jshell> MX x = dae.add("x");
-      jshell> List.of(dae.time(), dae.has_t(), dae.t_new())
-      [t, true, [t]]
-      jshell> dae = new DaeBuilder("m");
-      jshell> x = dae.add("x");
-      jshell> List.of(dae.all(), dae.has_t(), dae.t_new())
-      [[time, x], false, []]
-      jshell> dae.time()
-      |  Exception org.casadi.CasadiException: ...No explicit time variable...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2by
 
       \sa has_t, t_new
 
@@ -424,59 +234,7 @@ class CASADI_EXPORT DaeBuilder
       A continuous variable becomes a differential state once its time derivative is given
       a defining equation with `eq`; it is an algebraic variable `z` before that.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> dae.x(), dae.z()
-      ([], ['x', 'y'])
-      >>> dae.eq(dae.der(x), -y)
-      >>> dae.x(), dae.z(), dae.nx()
-      (['x'], ['y'], 1)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> isempty(dae.x()), dae.z()
-      1
-      x
-      y
-      >> dae.eq(dae.der(x), -y);
-      >> dae.x(), dae.z(), dae.nx()
-      x
-      y
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> ca.x(dae), ca.z(dae)
-      (String[], ["x", "y"])
-      julia> ca.eq(dae, ca.der(dae, x), -y)
-      julia> ca.x(dae), ca.z(dae), ca.nx(dae)
-      (["x"], ["y"], 1)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> List.of(dae.x(), dae.z())
-      [[], [x, y]]
-      jshell> dae.eq(dae.der(x), y.unaryMinus());
-      jshell> List.of(dae.x(), dae.z(), dae.nx())
-      [[x], [y], 1]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_5f
 
       \sa z, q, nx, all, inputs
 
@@ -489,87 +247,7 @@ class CASADI_EXPORT DaeBuilder
       `all("y")`. Outputs are also members of another category (`x`, `w`, `z`, ...);
       `outputs("y")` gives their expressions.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", "output")
-      >>> y = dae.add("y", "output")
-      >>> w = dae.add("w")
-      >>> dae.eq(dae.der(x), -w)
-      >>> dae.eq(w, x**2)
-      >>> dae.eq(y, 2*x)
-      >>> dae.y(), dae.x(), dae.w()
-      (['x', 'y'], ['x'], ['der(x)', 'w', 'y'])
-      >>> dae.outputs("y")
-      [MX(x), MX(y)]
-      >>> dae.set_causality("y", "local")
-      >>> dae.y(), dae.ny()
-      (['x'], 1)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', 'output'); y = dae.add('y', 'output');
-      >> w = dae.add('w');
-      >> dae.eq(dae.der(x), -w); dae.eq(w, x^2); dae.eq(y, 2*x);
-      >> dae.y()
-      x
-      y
-      >> dae.x(), dae.w()
-      x
-      der(x)
-      w
-      y
-      >> cellfun(@disp, dae.outputs('y'))
-      x
-      y
-      >> dae.set_causality('y', 'local');
-      >> dae.y(), dae.ny()
-      x
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", "output");
-      julia> y = ca.add(dae, "y", "output");
-      julia> w = ca.add(dae, "w");
-      julia> ca.eq(dae, ca.der(dae, x), -w)
-      julia> ca.eq(dae, w, x^2)
-      julia> ca.eq(dae, y, 2*x)
-      julia> ca.y(dae), ca.x(dae), ca.w(dae)
-      (["x", "y"], ["x"], ["der(x)", "w", "y"])
-      julia> ca.outputs(dae, "y")
-      2-element Vector{MX}:
-       MX(x)
-       MX(y)
-      julia> ca.set_causality(dae, "y", "local")
-      julia> ca.y(dae), ca.ny(dae)
-      (["x"], 1)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", "output");
-      jshell> MX y = dae.add("y", "output");
-      jshell> MX w = dae.add("w");
-      jshell> dae.eq(dae.der(x), w.unaryMinus());
-      jshell> dae.eq(w, x.power(2));
-      jshell> dae.eq(y, ca.times(2, x));
-      jshell> List.of(dae.y(), dae.x(), dae.w())
-      [[x, y], [x], [der(x), w, y]]
-      jshell> dae.outputs("y")
-      [x, y]
-      jshell> dae.set_causality("y", "local");
-      jshell> List.of(dae.y(), dae.ny())
-      [[x], 1]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2fu
 
       \sa set_causality, set_all, ny, outputs
 
@@ -594,66 +272,7 @@ class CASADI_EXPORT DaeBuilder
       `set_category(name, "q")` or automatically with the constructor option
       `"detect_quad"`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> q = dae.add("q")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.eq(dae.der(q), x**2)
-      >>> dae.x(), dae.q()
-      (['x', 'q'], [])
-      >>> dae.set_category("q", "q")
-      >>> dae.x(), dae.q(), dae.outputs("quad")
-      (['x'], ['q'], [MX(sq(x))])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); q = dae.add('q');
-      >> dae.eq(dae.der(x), -x); dae.eq(dae.der(q), x^2);
-      >> dae.x(), isempty(dae.q())
-      x
-      q
-      1
-      >> dae.set_category('q', 'q');
-      >> disp(dae.x()), disp(dae.q()), cellfun(@disp, dae.outputs('quad'))
-      x
-      q
-      sq(x)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> q = ca.add(dae, "q");
-      julia> ca.eq(dae, ca.der(dae, x), -x)
-      julia> ca.eq(dae, ca.der(dae, q), x^2)
-      julia> ca.x(dae), ca.q(dae)
-      (["x", "q"], String[])
-      julia> ca.set_category(dae, "q", "q")
-      julia> ca.x(dae), ca.q(dae), ca.outputs(dae, "quad")
-      (["x"], ["q"], MX[sq(x)])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX q = dae.add("q");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> dae.eq(dae.der(q), x.power(2));
-      jshell> List.of(dae.x(), dae.q())
-      [[x, q], []]
-      jshell> dae.set_category("q", "q");
-      jshell> List.of(dae.x(), dae.q(), dae.outputs("quad"))
-      [[x], [q], [sq(x)]]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2fw
 
       \sa set_category, x, nq
 
@@ -752,71 +371,7 @@ class CASADI_EXPORT DaeBuilder
       \param cat One of the output categories above; an input category is an error
       \return List of expressions, empty when the category is empty
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> z = dae.add("z")
-      >>> u = dae.add("u", "input")
-      >>> dae.eq(dae.der(x), -x + z*u)
-      >>> dae.eq(0, x - 2*z)
-      >>> dae.outputs("ode"), dae.outputs("alg"), dae.outputs("y")
-      ([MX(((z*u)-x))], [MX((-(x-(2.*z))))], [])
-      >>> try:
-      ...   dae.outputs("x")
-      ... except Exception as e:
-      ...   print("No input category" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); z = dae.add('z'); u = dae.add('u', 'input');
-      >> dae.eq(dae.der(x), -x + z*u); dae.eq(0, x - 2*z);
-      >> cellfun(@disp, dae.outputs('ode')), cellfun(@disp, dae.outputs('alg'))
-      ((z*u)-x)
-      (-(x-(2.*z)))
-      >> numel(dae.outputs('y'))
-      0
-      >> try, dae.outputs('x'); catch e, disp(contains(e.message, 'No input category')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> z = ca.add(dae, "z");
-      julia> u = ca.add(dae, "u", "input");
-      julia> ca.eq(dae, ca.der(dae, x), -x + z*u)
-      julia> ca.eq(dae, 0, x - 2*z)
-      julia> ca.outputs(dae, "ode"), ca.outputs(dae, "alg"), ca.outputs(dae, "y")
-      (MX[((z*u)-x)], MX[(-(x-(2.*z)))], MX[])
-      julia> try
-                 ca.outputs(dae, "x")
-             catch e
-                 println(occursin("No input category", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX z = dae.add("z");
-      jshell> MX u = dae.add("u", "input");
-      jshell> dae.eq(dae.der(x), x.unaryMinus().plus(z.times(u)));
-      jshell> dae.eq(0, x.minus(ca.times(2, z)));
-      jshell> List.of(dae.outputs("ode"), dae.outputs("alg"), dae.outputs("y"))
-      [[((z*u)-x)], [(-(x-(2.*z)))], []]
-      jshell> dae.outputs("x")
-      |  Exception org.casadi.CasadiException: ...No input category...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2fy
 
       \sa inputs, wdef, ddef, create
 
@@ -858,49 +413,7 @@ class CASADI_EXPORT DaeBuilder
       Names of the variables of category `p` (causality `"parameter"`, variability
       `"tunable"`, floating-point type), in category order. Equivalent to `all("p")`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> c = dae.add("c", "parameter", "fixed")
-      >>> u = dae.add("u", "input")
-      >>> dae.p(), dae.c(), dae.u()
-      (['p'], ['c'], ['u'])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); p = dae.add('p', 'parameter', 'tunable');
-      >> c = dae.add('c', 'parameter', 'fixed'); u = dae.add('u', 'input');
-      >> dae.p(), dae.c(), dae.u()
-      p
-      c
-      u
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> c = ca.add(dae, "c", "parameter", "fixed");
-      julia> u = ca.add(dae, "u", "input");
-      julia> ca.p(dae), ca.c(dae), ca.u(dae)
-      (["p"], ["c"], ["u"])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> MX c = dae.add("c", "parameter", "fixed");
-      jshell> MX u = dae.add("u", "input");
-      jshell> List.of(dae.p(), dae.c(), dae.u())
-      [[p], [c], [u]]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_5o
 
       \sa c, u, np, set_variability
 
@@ -959,64 +472,7 @@ class CASADI_EXPORT DaeBuilder
       `eq(v, expr)`; the derivative variables `der(x)` of the states are dependent variables
       too.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> w = dae.add("w")
-      >>> dae.eq(w, sin(x))
-      >>> dae.eq(dae.der(x), -w)
-      >>> dae.w()
-      ['w', 'der(x)']
-      >>> dae.wdef()
-      [MX(sin(x)), MX((-w))]
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); w = dae.add('w');
-      >> dae.eq(w, sin(x)); dae.eq(dae.der(x), -w);
-      >> dae.w()
-      w
-      der(x)
-      >> cellfun(@disp, dae.wdef())
-      sin(x)
-      (-w)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> w = ca.add(dae, "w");
-      julia> ca.eq(dae, w, sin(x))
-      julia> ca.eq(dae, ca.der(dae, x), -w)
-      julia> ca.w(dae)
-      2-element Vector{String}:
-       "w"
-       "der(x)"
-      julia> ca.wdef(dae)
-      2-element Vector{MX}:
-       MX(sin(x))
-       MX((-w))
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX w = dae.add("w");
-      jshell> dae.eq(w, ca.sin(x));
-      jshell> dae.eq(dae.der(x), w.unaryMinus());
-      jshell> dae.w()
-      [w, der(x)]
-      jshell> dae.wdef()
-      [sin(x), (-w)]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_5t
 
       \sa wdef, dependent_fun, eliminate, nw
 
@@ -1039,50 +495,7 @@ class CASADI_EXPORT DaeBuilder
       The variable expressions that have an initial equation, in the order the equations
       were set with `set_init`; `init_rhs()` holds the matching right-hand sides.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.set_init("x", 2*p)
-      >>> dae.init_lhs(), dae.init_rhs()
-      ([MX(x)], [MX((2.*p))])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); p = dae.add('p', 'parameter', 'tunable');
-      >> dae.eq(dae.der(x), -x); dae.set_init('x', 2*p);
-      >> cellfun(@disp, dae.init_lhs()), cellfun(@disp, dae.init_rhs())
-      x
-      (2.*p)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> ca.set_init(dae, "x", 2*p)
-      julia> ca.init_lhs(dae), ca.init_rhs(dae)
-      (MX[x], MX[(2.*p)])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> dae.set_init("x", ca.times(2, p));
-      jshell> List.of(dae.init_lhs(), dae.init_rhs())
-      [[x], [(2.*p)]]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2b1
 
       \sa init_rhs, set_init
 
@@ -1134,45 +547,7 @@ class CASADI_EXPORT DaeBuilder
       Number of variables of category `x`, i.e. the length of `x()`. Vector-valued
       variables count once.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> pos = dae.add("pos", dict(dimension=[3]))
-      >>> dae.eq(dae.der(pos), -pos)
-      >>> dae.nx(), dae.create()
-      (1, Function(m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); pos = dae.add('pos', struct('dimension', 3));
-      >> dae.eq(dae.der(pos), -pos);
-      >> dae.nx(), dae.create()
-      1
-      m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> pos = ca.add(dae, "pos", Dict("dimension" => [3]));
-      julia> ca.eq(dae, ca.der(dae, pos), -pos)
-      julia> ca.nx(dae), ca.create(dae)
-      (1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX pos = dae.add("pos", Map.of("dimension", new long[] {3}));
-      jshell> dae.eq(dae.der(pos), pos.unaryMinus());
-      jshell> List.of(dae.nx(), dae.create())
-      [1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_65
 
       \sa x
 
@@ -1305,126 +680,7 @@ class CASADI_EXPORT DaeBuilder
         - `"description"`, `"unit"`, `"display_unit"` (string): meta data
       \return Symbolic expression of the new variable, named like the variable
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> x, x.shape, dae.category("x"), dae.causality("x"), dae.variability("x")
-      (MX(x), (1, 1), 'z', 'local', 'continuous')
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> dae.category("p"), dae.variability("p")
-      ('p', 'tunable')
-      >>> b = dae.add("b", "input", dict(type="Boolean", start=False))
-      >>> dae.category("b"), dae.variability("b"), dae.type("b")
-      ('u', 'discrete', 'Boolean')
-      >>> r = dae.add("r", dict(dimension=[3], start=[1, 2, 3], min=0, unit="m"))
-      >>> r.shape, dae.start("r"), dae.min("r"), dae.unit("r")
-      ((3, 1), [1.0, 2.0, 3.0], 0.0, 'm')
-      >>> try:
-      ...   dae.add("x")
-      ... except Exception as e:
-      ...   print("already exists" in str(e))
-      True
-      >>> try:
-      ...   dae.add("q", "parameter", "continuous")
-      ... except Exception as e:
-      ...   print("requires 'fixed' or 'tunable'" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x');
-      >> x, size(x), dae.category('x'), dae.causality('x')
-      x
-      1 1
-      z
-      local
-      >> dae.variability('x')
-      continuous
-      >> p = dae.add('p', 'parameter', 'tunable');
-      >> dae.category('p'), dae.variability('p')
-      p
-      tunable
-      >> b = dae.add('b', 'input', struct('type', 'Boolean', 'start', false));
-      >> dae.category('b'), dae.variability('b'), dae.type('b')
-      u
-      discrete
-      Boolean
-      >> r = dae.add('r', struct('dimension', 3, 'start', [1 2 3], 'min', 0, 'unit', 'm'));
-      >> size(r), dae.start('r'), dae.unit('r')
-      3 1
-      1 2 3
-      m
-      >> try, dae.add('x'); catch e, disp(contains(e.message, 'already exists')); end
-      1
-      >> try, dae.add('q', 'parameter', 'continuous'); catch e, msg = e.message; end
-      >> contains(msg, 'requires ''fixed'' or ''tunable''')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> x, size(x), ca.category(dae, "x"), ca.causality(dae, "x"), ca.variability(dae, "x")
-      (x, (1, 1), "z", "local", "continuous")
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> ca.category(dae, "p"), ca.variability(dae, "p")
-      ("p", "tunable")
-      julia> b = ca.add(dae, "b", "input", Dict("type" => "Boolean", "start" => false));
-      julia> ca.category(dae, "b"), ca.variability(dae, "b"), ca.type(dae, "b")
-      ("u", "discrete", "Boolean")
-      julia> opts = Dict("dimension" => [3], "start" => [1, 2, 3], "min" => 0, "unit" => "m");
-      julia> r = ca.add(dae, "r", opts);
-      julia> size(r), ca.start(dae, "r"), dae.min("r"), ca.unit(dae, "r")
-      ((3, 1), [1.0, 2.0, 3.0], 0.0, "m")
-      julia> try
-                 ca.add(dae, "x")
-             catch e
-                 println(occursin("already exists", sprint(showerror, e)))
-             end
-      true
-      julia> try
-                 ca.add(dae, "q", "parameter", "continuous")
-             catch e
-                 println(occursin("requires 'fixed' or 'tunable'", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> x
-      x
-      jshell> x.size()
-      long[2] { 1, 1 }
-      jshell> List.of(dae.category("x"), dae.causality("x"), dae.variability("x"))
-      [z, local, continuous]
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> List.of(dae.category("p"), dae.variability("p"))
-      [p, tunable]
-      jshell> MX b = dae.add("b", "input", Map.of("type", "Boolean", "start", false));
-      jshell> List.of(dae.category("b"), dae.variability("b"), dae.type("b"))
-      [u, discrete, Boolean]
-      jshell> MX r = dae.add("r", Map.of("dimension", new long[] {3}, "start", new double[] {1, 2, 3}, "min", 0, "unit", "m"));
-      jshell> r.size()
-      long[2] { 3, 1 }
-      jshell> dae.start("r")
-      double[3] { 1.0, 2.0, 3.0 }
-      jshell> List.of(dae.min("r"), dae.unit("r"))
-      [0.0, m]
-      jshell> dae.add("x")
-      |  Exception org.casadi.CasadiException: ...already exists...
-      jshell> dae.add("q", "parameter", "continuous")
-      |  Exception org.casadi.CasadiException: ...requires 'fixed' or 'tunable'...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2kp
 
       \sa eq, der, var, category, set_category
 
@@ -1492,149 +748,7 @@ class CASADI_EXPORT DaeBuilder
         after broadcasting
       \param opts Must be empty
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> z = dae.add("z")
-      >>> w = dae.add("w")
-      >>> dae.x(), dae.z(), dae.w()
-      ([], ['x', 'y', 'z', 'w'], [])
-      >>> dae.eq(dae.der(x), -x + z)
-      >>> dae.x(), dae.z(), dae.w()
-      (['x'], ['y', 'z', 'w'], ['der(x)'])
-      >>> dae.eq(0, x - 2*z)
-      >>> dae.z(), dae.outputs("alg")
-      (['y', 'z', 'w'], [MX((-(x-(2.*z))))])
-      >>> dae.eq(w, x*z)
-      >>> dae.w(), dae.wdef()
-      (['der(x)', 'w'], [MX((z-x)), MX((x*z))])
-      >>> dae.eq(vertcat(dae.der(y), w), vertcat(w, 1))
-      >>> dae.x(), dae.outputs("ode"), dae.outputs("alg")
-      (['x', 'y'], [MX((z-x)), MX(w)], [MX((-(x-(2.*z)))), MX((-(w-1)))])
-      >>> try:
-      ...   dae.eq(x, 1)
-      ... except Exception as e:
-      ...   print("Cannot handle left-hand-side" in str(e))
-      True
-      >>> try:
-      ...   dae.eq(vertcat(dae.der(x), dae.der(y)), vertcat(1, 2, 3))
-      ... except Exception as e:
-      ...   print("Mismatched dimensions" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> z = dae.add('z'); w = dae.add('w');
-      >> isempty(dae.x()), dae.z(), isempty(dae.w())
-      1
-      x
-      y
-      z
-      w
-      1
-      >> dae.eq(dae.der(x), -x + z);
-      >> dae.x(), dae.z(), dae.w()
-      x
-      y
-      z
-      w
-      der(x)
-      >> dae.eq(0, x - 2*z);
-      >> disp(dae.z()), cellfun(@disp, dae.outputs('alg'))
-      y
-      z
-      w
-      (-(x-(2.*z)))
-      >> dae.eq(w, x*z);
-      >> disp(dae.w()), cellfun(@disp, dae.wdef())
-      der(x)
-      w
-      (z-x)
-      (x*z)
-      >> dae.eq([dae.der(y); w], [w; 1]);
-      >> disp(dae.x()), cellfun(@disp, dae.outputs('ode')), cellfun(@disp, dae.outputs('alg'))
-      x
-      y
-      (z-x)
-      w
-      (-(x-(2.*z)))
-      (-(w-1))
-      >> try, dae.eq(x, 1); catch e, disp(contains(e.message, 'Cannot handle left-hand-side')); end
-      1
-      >> try, dae.eq([dae.der(x); dae.der(y)], [1; 2; 3]); catch e, msg = e.message; end
-      >> contains(msg, 'Mismatched dimensions')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> z = ca.add(dae, "z");
-      julia> w = ca.add(dae, "w");
-      julia> ca.x(dae), ca.z(dae), ca.w(dae)
-      (String[], ["x", "y", "z", "w"], String[])
-      julia> ca.eq(dae, ca.der(dae, x), -x + z)
-      julia> ca.x(dae), ca.z(dae), ca.w(dae)
-      (["x"], ["y", "z", "w"], ["der(x)"])
-      julia> ca.eq(dae, 0, x - 2*z)
-      julia> ca.z(dae), ca.outputs(dae, "alg")
-      (["y", "z", "w"], MX[(-(x-(2.*z)))])
-      julia> ca.eq(dae, w, x*z)
-      julia> ca.w(dae), ca.wdef(dae)
-      (["der(x)", "w"], MX[(z-x), (x*z)])
-      julia> ca.eq(dae, [ca.der(dae, y); w], [w; 1])
-      julia> ca.x(dae), ca.outputs(dae, "ode"), ca.outputs(dae, "alg")
-      (["x", "y"], MX[(z-x), w], MX[(-(x-(2.*z))), (-(w-1))])
-      julia> try
-                 ca.eq(dae, x, 1)
-             catch e
-                 println(occursin("Cannot handle left-hand-side", sprint(showerror, e)))
-             end
-      true
-      julia> try
-                 ca.eq(dae, [ca.der(dae, x); ca.der(dae, y)], [1, 2, 3])
-             catch e
-                 println(occursin("Mismatched dimensions", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> MX z = dae.add("z");
-      jshell> MX w = dae.add("w");
-      jshell> List.of(dae.x(), dae.z(), dae.w())
-      [[], [x, y, z, w], []]
-      jshell> dae.eq(dae.der(x), x.unaryMinus().plus(z));
-      jshell> List.of(dae.x(), dae.z(), dae.w())
-      [[x], [y, z, w], [der(x)]]
-      jshell> dae.eq(0, x.minus(ca.times(2, z)));
-      jshell> List.of(dae.z(), dae.outputs("alg"))
-      [[y, z, w], [(-(x-(2.*z)))]]
-      jshell> dae.eq(w, x.times(z));
-      jshell> List.of(dae.w(), dae.wdef())
-      [[der(x), w], [(z-x), (x*z)]]
-      jshell> dae.eq(ca.vertcat(dae.der(y), w), ca.vertcat(w, new MX(1)));
-      jshell> List.of(dae.x(), dae.outputs("ode"), dae.outputs("alg"))
-      [[x, y], [(z-x), w], [(-(x-(2.*z))), (-(w-1))]]
-      jshell> dae.eq(x, 1);
-      |  Exception org.casadi.CasadiException: ...Cannot handle left-hand-side...
-      jshell> dae.eq(ca.vertcat(dae.der(x), dae.der(y)), ca.vertcat(new MX(1), new MX(2), new MX(3)));
-      |  Exception org.casadi.CasadiException: ...Mismatched dimensions...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2kt
 
       \sa der, when, set_init, add
 
@@ -1653,91 +767,7 @@ class CASADI_EXPORT DaeBuilder
       \param eqs Names returned by `reinit` or `assign`; may be empty
       \param opts Must be empty
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("ball")
-      >>> h = dae.add("h", dict(start=5))
-      >>> v = dae.add("v", dict(start=0))
-      >>> dae.eq(dae.der(h), v)
-      >>> dae.eq(dae.der(v), -9.81)
-      >>> dae.when(h < 0, [dae.reinit("v", -0.8*v)])
-      >>> dae.nzero(), dae.outputs("zero")
-      (1, [MX(h)])
-      >>> T = dae.transition()
-      >>> T
-      Function(ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
-      >>> T(0, 0, [-0.1, -3], [], [], [])
-      (DM([-0.1, 2.4]), DM(0x1))
-      >>> try:
-      ...   dae.when(h <= 0, [])
-      ... except Exception as e:
-      ...   print("Only strict inequality" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('ball');
-      >> h = dae.add('h', struct('start', 5)); v = dae.add('v', struct('start', 0));
-      >> dae.eq(dae.der(h), v); dae.eq(dae.der(v), -9.81);
-      >> dae.when(h < 0, {dae.reinit('v', -0.8*v)});
-      >> disp(dae.nzero()), cellfun(@disp, dae.outputs('zero'))
-      1
-      h
-      >> T = dae.transition(); disp(T)
-      ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
-      >> [post_x, post_z] = T(0, 0, [-0.1; -3], [], [], []); disp(post_x), disp(post_z)
-      [-0.1, 2.4]
-      0x1
-      >> try, dae.when(h <= 0, {}); catch e, msg = e.message; end
-      >> contains(msg, 'Only strict inequality')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("ball");
-      julia> h = ca.add(dae, "h", Dict("start" => 5));
-      julia> v = ca.add(dae, "v", Dict("start" => 0));
-      julia> ca.eq(dae, ca.der(dae, h), v)
-      julia> ca.eq(dae, ca.der(dae, v), -9.81)
-      julia> ca.when(dae, h < 0, [ca.reinit(dae, "v", -0.8*v)])
-      julia> ca.nzero(dae), ca.outputs(dae, "zero")
-      (1, MX[h])
-      julia> T = ca.transition(dae)
-      Function(ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
-      julia> T(0, 0, [-0.1, -3], [], [], [])
-      ([-0.1, 2.4], 0x1)
-      julia> try
-                 ca.when(dae, h <= 0, String[])
-             catch e
-                 println(occursin("Only strict inequality", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("ball");
-      jshell> MX h = dae.add("h", Map.of("start", 5));
-      jshell> MX v = dae.add("v", Map.of("start", 0));
-      jshell> dae.eq(dae.der(h), v);
-      jshell> dae.eq(dae.der(v), -9.81);
-      jshell> dae.when(ca.lt(h, 0), List.of(dae.reinit("v", ca.times(-0.8, v))));
-      jshell> List.of(dae.nzero(), dae.outputs("zero"))
-      [1, [h]]
-      jshell> Function T = dae.transition();
-      jshell> T
-      ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
-      jshell> T.invoke(0, 0, new double[] {-0.1, -3}, new double[] {}, new double[] {}, new double[] {})
-      [[-0.1, 2.4], 0x1]
-      jshell> dae.when(ca.le(h, 0), List.of());
-      |  Exception org.casadi.CasadiException: ...Only strict inequality...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ku
 
       \sa reinit, assign, transition, nzero
 
@@ -1755,104 +785,7 @@ class CASADI_EXPORT DaeBuilder
       \param val Expression in model variables
       \return Name of the created assignment variable, e.g. `__assign__b__`
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(start=0))
-      >>> b = dae.add("b", dict(type="Boolean", start=False))
-      >>> dae.eq(dae.der(x), 1)
-      >>> dae.assign("b", True)
-      '__assign__b__'
-      >>> dae.when(x > 1, [dae.assign("b", True)])
-      >>> dae.disp(True)
-      nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
-      Model variables:
-        x = [x, b]
-        w = [der(x)]
-      List of dependent variables (w):
-        der(x) := 1
-      Time derivatives of differential states (x):
-        x: der(x)
-        b: 0
-      When equations:
-        when (1-x) < 0 :
-          b := 1
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('start', 0));
-      >> b = dae.add('b', struct('type', 'Boolean', 'start', false));
-      >> dae.eq(dae.der(x), 1);
-      >> dae.assign('b', true)
-      __assign__b__
-      >> dae.when(x > 1, {dae.assign('b', true)});
-      >> dae.disp(true)
-      nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
-      Model variables:
-        x = [x, b]
-        w = [der(x)]
-      List of dependent variables (w):
-        der(x) := 1
-      Time derivatives of differential states (x):
-        x: der(x)
-        b: 0
-      When equations:
-        when (1-x) < 0 :
-          b := 1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("start" => 0));
-      julia> b = ca.add(dae, "b", Dict("type" => "Boolean", "start" => false));
-      julia> ca.eq(dae, ca.der(dae, x), 1)
-      julia> ca.assign(dae, "b", true)
-      "__assign__b__"
-      julia> ca.when(dae, x > 1, [ca.assign(dae, "b", true)])
-      julia> ca.disp(dae, true)
-      nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
-      Model variables:
-        x = [x, b]
-        w = [der(x)]
-      List of dependent variables (w):
-        der(x) := 1
-      Time derivatives of differential states (x):
-        x: der(x)
-        b: 0
-      When equations:
-        when (1-x) < 0 :
-          b := 1
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("start", 0));
-      jshell> MX b = dae.add("b", Map.of("type", "Boolean", "start", false));
-      jshell> dae.eq(dae.der(x), 1);
-      jshell> dae.assign("b", 1)
-      "__assign__b__"
-      jshell> dae.when(ca.gt(x, 1), List.of(dae.assign("b", 1)));
-      jshell> dae.disp(true);
-      nt = 0, nx = 2, nz = 0, nq = 0, ny = 0, np = 0, nc = 0, nd = 0, nw = 1, nu = 0
-      Model variables:
-        x = [x, b]
-        w = [der(x)]
-      List of dependent variables (w):
-        der(x) := 1
-      Time derivatives of differential states (x):
-        x: der(x)
-        b: 0
-      When equations:
-        when (1-x) < 0 :
-          b := 1
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2kv
 
       \sa when, reinit
 
@@ -1869,66 +802,7 @@ class CASADI_EXPORT DaeBuilder
       \param val Expression in model variables
       \return Name of the created variable, e.g. `__reinit__v__0`
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("ball")
-      >>> h = dae.add("h", dict(start=5))
-      >>> v = dae.add("v", dict(start=0))
-      >>> dae.eq(dae.der(h), v)
-      >>> dae.eq(dae.der(v), -9.81)
-      >>> r = dae.reinit("v", -0.8*v)
-      >>> r, dae.category(r)
-      ('__reinit__v__0', 'calculated')
-      >>> dae.when(h < 0, [r])
-      >>> dae.nzero()
-      1
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('ball');
-      >> h = dae.add('h', struct('start', 5)); v = dae.add('v', struct('start', 0));
-      >> dae.eq(dae.der(h), v); dae.eq(dae.der(v), -9.81);
-      >> r = dae.reinit('v', -0.8*v); disp(r), disp(dae.category(r))
-      __reinit__v__0
-      calculated
-      >> dae.when(h < 0, {r}); disp(dae.nzero())
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("ball");
-      julia> h = ca.add(dae, "h", Dict("start" => 5));
-      julia> v = ca.add(dae, "v", Dict("start" => 0));
-      julia> ca.eq(dae, ca.der(dae, h), v)
-      julia> ca.eq(dae, ca.der(dae, v), -9.81)
-      julia> r = ca.reinit(dae, "v", -0.8*v);
-      julia> r, ca.category(dae, r)
-      ("__reinit__v__0", "calculated")
-      julia> ca.when(dae, h < 0, [r])
-      julia> ca.nzero(dae)
-      1
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("ball");
-      jshell> MX h = dae.add("h", Map.of("start", 5));
-      jshell> MX v = dae.add("v", Map.of("start", 0));
-      jshell> dae.eq(dae.der(h), v);
-      jshell> dae.eq(dae.der(v), -9.81);
-      jshell> String r = dae.reinit("v", ca.times(-0.8, v));
-      jshell> List.of(r, dae.category(r))
-      [__reinit__v__0, calculated]
-      jshell> dae.when(ca.lt(h, 0), List.of(r));
-      jshell> dae.nzero()
-      1
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2kw
 
       \sa when, assign, pre
 
@@ -1943,73 +817,7 @@ class CASADI_EXPORT DaeBuilder
       \param name Model variable
       \param init_rhs Expression in model variables, or an empty expression to remove
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.init_lhs(), dae.init_rhs()
-      ([], [])
-      >>> dae.set_init("x", 2*p)
-      >>> dae.init_lhs(), dae.init_rhs()
-      ([MX(x)], [MX((2.*p))])
-      >>> dae.set_init("x", MX())
-      >>> dae.init_lhs(), dae.init_rhs()
-      ([], [])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); p = dae.add('p', 'parameter', 'tunable');
-      >> dae.eq(dae.der(x), -x);
-      >> numel(dae.init_lhs()), numel(dae.init_rhs())
-      0
-      0
-      >> dae.set_init('x', 2*p);
-      >> cellfun(@disp, dae.init_lhs()), cellfun(@disp, dae.init_rhs())
-      x
-      (2.*p)
-      >> dae.set_init('x', MX());
-      >> numel(dae.init_lhs()), numel(dae.init_rhs())
-      0
-      0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> ca.init_lhs(dae), ca.init_rhs(dae)
-      (MX[], MX[])
-      julia> ca.set_init(dae, "x", 2*p)
-      julia> ca.init_lhs(dae), ca.init_rhs(dae)
-      (MX[x], MX[(2.*p)])
-      julia> ca.set_init(dae, "x", ca.MX())
-      julia> ca.init_lhs(dae), ca.init_rhs(dae)
-      (MX[], MX[])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> List.of(dae.init_lhs(), dae.init_rhs())
-      [[], []]
-      jshell> dae.set_init("x", ca.times(2, p));
-      jshell> List.of(dae.init_lhs(), dae.init_rhs())
-      [[x], [(2.*p)]]
-      jshell> dae.set_init("x", new MX());
-      jshell> List.of(dae.init_lhs(), dae.init_rhs())
-      [[], []]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2kx
 
       \sa init_lhs, init_rhs
 
@@ -2021,33 +829,7 @@ class CASADI_EXPORT DaeBuilder
       Raises an error if there is more than one independent variable or if it is not
       scalar. Called by `disp` with `more` set and by `add_lc`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> dae.sanity_check()
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m');
-      >> dae.sanity_check()
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> ca.sanity_check(dae)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> dae.sanity_check();
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ky
 
       \identifier{2ky} */
   void sanity_check() const;
@@ -2062,84 +844,7 @@ class CASADI_EXPORT DaeBuilder
       \param cat Category name, e.g. `"x"`
       \param v All current members of the category, in the new order
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> dae.eq(dae.der(x), -y)
-      >>> dae.eq(dae.der(y), x)
-      >>> dae.x(), dae.outputs("ode")
-      (['x', 'y'], [MX((-y)), MX(x)])
-      >>> dae.reorder("x", ["y", "x"])
-      >>> dae.x(), dae.outputs("ode")
-      (['y', 'x'], [MX(x), MX((-y))])
-      >>> try:
-      ...   dae.reorder("x", ["y"])
-      ... except Exception as e:
-      ...   print("1 elements provided for 2 components" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> dae.eq(dae.der(x), -y); dae.eq(dae.der(y), x);
-      >> disp(dae.x()), cellfun(@disp, dae.outputs('ode'))
-      x
-      y
-      (-y)
-      x
-      >> dae.reorder('x', {'y', 'x'});
-      >> disp(dae.x()), cellfun(@disp, dae.outputs('ode'))
-      y
-      x
-      x
-      (-y)
-      >> try, dae.reorder('x', {'y'}); catch e, msg = e.message; end
-      >> contains(msg, '1 elements provided for 2 components')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> ca.eq(dae, ca.der(dae, x), -y)
-      julia> ca.eq(dae, ca.der(dae, y), x)
-      julia> ca.x(dae), ca.outputs(dae, "ode")
-      (["x", "y"], MX[(-y), x])
-      julia> ca.reorder(dae, "x", ["y", "x"])
-      julia> ca.x(dae), ca.outputs(dae, "ode")
-      (["y", "x"], MX[x, (-y)])
-      julia> try
-                 ca.reorder(dae, "x", ["y"])
-             catch e
-                 println(occursin("1 elements provided for 2 components", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> dae.eq(dae.der(x), y.unaryMinus());
-      jshell> dae.eq(dae.der(y), x);
-      jshell> List.of(dae.x(), dae.outputs("ode"))
-      [[x, y], [(-y), x]]
-      jshell> dae.reorder("x", List.of("y", "x"));
-      jshell> List.of(dae.x(), dae.outputs("ode"))
-      [[y, x], [x, (-y)]]
-      jshell> dae.reorder("x", List.of("y"));
-      |  Exception org.casadi.CasadiException: ...1 elements provided for 2 components...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2kz
 
       \sa set_all, all
 
@@ -2164,99 +869,7 @@ class CASADI_EXPORT DaeBuilder
       \param v Category name
       \param name Variables that should form the category, in order
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> u1 = dae.add("u1", "input")
-      >>> p1 = dae.add("p1", "parameter", "tunable")
-      >>> dae.eq(dae.der(x), -x + u1*p1)
-      >>> dae.set_all("u", ["p1", "u1"])
-      >>> dae.u(), dae.p(), dae.c()
-      (['p1', 'u1'], [], [])
-      >>> dae.set_all("p", ["u1"])
-      >>> dae.u(), dae.p(), dae.c()
-      (['p1'], ['u1'], [])
-      >>> dae.set_all("y", ["x"])
-      >>> dae.y(), dae.causality("x")
-      (['x'], 'output')
-      >>> try:
-      ...   dae.set_all("x", ["x", "x"])
-      ... except Exception as e:
-      ...   print("Duplicate names" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); u1 = dae.add('u1', 'input');
-      >> p1 = dae.add('p1', 'parameter', 'tunable');
-      >> dae.eq(dae.der(x), -x + u1*p1);
-      >> dae.set_all('u', {'p1', 'u1'});
-      >> dae.u(), isempty(dae.p()), isempty(dae.c())
-      p1
-      u1
-      1
-      1
-      >> dae.set_all('p', {'u1'});
-      >> dae.u(), dae.p()
-      p1
-      u1
-      >> dae.set_all('y', {'x'});
-      >> dae.y(), dae.causality('x')
-      x
-      output
-      >> try, dae.set_all('x', {'x', 'x'}); catch e, msg = e.message; end
-      >> contains(msg, 'Duplicate names')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> u1 = ca.add(dae, "u1", "input");
-      julia> p1 = ca.add(dae, "p1", "parameter", "tunable");
-      julia> ca.set_all(dae, "u", ["p1", "u1"])
-      julia> ca.u(dae), ca.p(dae), ca.c(dae)
-      (["p1", "u1"], String[], String[])
-      julia> ca.set_all(dae, "p", ["u1"])
-      julia> ca.u(dae), ca.p(dae), ca.c(dae)
-      (["p1"], ["u1"], String[])
-      julia> ca.set_all(dae, "y", ["x"])
-      julia> ca.y(dae), ca.causality(dae, "x")
-      (["x"], "output")
-      julia> try
-                 ca.set_all(dae, "x", ["x", "x"])
-             catch e
-                 println(occursin("Duplicate names", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX u1 = dae.add("u1", "input");
-      jshell> MX p1 = dae.add("p1", "parameter", "tunable");
-      jshell> dae.eq(dae.der(x), x.unaryMinus().plus(u1.times(p1)));
-      jshell> dae.set_all("u", List.of("p1", "u1"));
-      jshell> List.of(dae.u(), dae.p(), dae.c())
-      [[p1, u1], [], []]
-      jshell> dae.set_all("p", List.of("u1"));
-      jshell> List.of(dae.u(), dae.p(), dae.c())
-      [[p1], [u1], []]
-      jshell> dae.set_all("y", List.of("x"));
-      jshell> List.of(dae.y(), dae.causality("x"))
-      [[x], output]
-      jshell> dae.set_all("x", List.of("x", "x"));
-      |  Exception org.casadi.CasadiException: ...Duplicate names...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2l0
 
       \sa reorder, set_category, set_causality
 
@@ -2278,78 +891,7 @@ class CASADI_EXPORT DaeBuilder
 
       \param cat `"c"`, `"d"`, `"w"` or `"q"`
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> w1 = dae.add("w1")
-      >>> w2 = dae.add("w2")
-      >>> dae.eq(w2, w1**2)
-      >>> dae.eq(w1, 2*x)
-      >>> dae.eq(dae.der(x), -w2)
-      >>> dae.eliminate("w")
-      >>> dae.w(), dae.outputs("ode"), dae.category("w1")
-      ([], [MX((-sq((2.*x))))], 'calculated')
-      >>> try:
-      ...   dae.eliminate("x")
-      ... except Exception as e:
-      ...   print("Elimination not supported" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); w1 = dae.add('w1'); w2 = dae.add('w2');
-      >> dae.eq(w2, w1^2); dae.eq(w1, 2*x); dae.eq(dae.der(x), -w2);
-      >> dae.eliminate('w');
-      >> disp(isempty(dae.w())), cellfun(@disp, dae.outputs('ode')), disp(dae.category('w1'))
-      1
-      (-sq((2.*x)))
-      calculated
-      >> try, dae.eliminate('x'); catch e, msg = e.message; end
-      >> contains(msg, 'Elimination not supported')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> w1 = ca.add(dae, "w1");
-      julia> w2 = ca.add(dae, "w2");
-      julia> ca.eq(dae, w2, w1^2)
-      julia> ca.eq(dae, w1, 2*x)
-      julia> ca.eq(dae, ca.der(dae, x), -w2)
-      julia> ca.eliminate(dae, "w")
-      julia> ca.w(dae), ca.outputs(dae, "ode"), ca.category(dae, "w1")
-      (String[], MX[(-sq((2.*x)))], "calculated")
-      julia> try
-                 ca.eliminate(dae, "x")
-             catch e
-                 println(occursin("Elimination not supported", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX w1 = dae.add("w1");
-      jshell> MX w2 = dae.add("w2");
-      jshell> dae.eq(w2, w1.power(2));
-      jshell> dae.eq(w1, ca.times(2, x));
-      jshell> dae.eq(dae.der(x), w2.unaryMinus());
-      jshell> dae.eliminate("w");
-      jshell> List.of(dae.w(), dae.outputs("ode"), dae.category("w1"))
-      [[], [(-sq((2.*x)))], calculated]
-      jshell> dae.eliminate("x");
-      |  Exception org.casadi.CasadiException: ...Elimination not supported...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2l1
 
       \sa sort, dependent_fun, lift
 
@@ -2365,78 +907,7 @@ class CASADI_EXPORT DaeBuilder
 
       \param cat `"c"`, `"d"` or `"w"`
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> w1 = dae.add("w1")
-      >>> w2 = dae.add("w2")
-      >>> dae.eq(w2, w1**2)
-      >>> dae.eq(w1, 2*x)
-      >>> dae.eq(dae.der(x), -w2)
-      >>> dae.w(), dae.wdef()
-      (['w2', 'w1', 'der(x)'], [MX(sq(w1)), MX((2.*x)), MX((-w2))])
-      >>> dae.sort("w")
-      >>> dae.w(), dae.wdef()
-      (['w1', 'w2', 'der(x)'], [MX((2.*x)), MX(sq(w1)), MX((-w2))])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); w1 = dae.add('w1'); w2 = dae.add('w2');
-      >> dae.eq(w2, w1^2); dae.eq(w1, 2*x); dae.eq(dae.der(x), -w2);
-      >> disp(dae.w()), cellfun(@disp, dae.wdef())
-      w2
-      w1
-      der(x)
-      sq(w1)
-      (2.*x)
-      (-w2)
-      >> dae.sort('w');
-      >> disp(dae.w()), cellfun(@disp, dae.wdef())
-      w1
-      w2
-      der(x)
-      (2.*x)
-      sq(w1)
-      (-w2)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> w1 = ca.add(dae, "w1");
-      julia> w2 = ca.add(dae, "w2");
-      julia> ca.eq(dae, w2, w1^2)
-      julia> ca.eq(dae, w1, 2*x)
-      julia> ca.eq(dae, ca.der(dae, x), -w2)
-      julia> ca.w(dae), ca.wdef(dae)
-      (["w2", "w1", "der(x)"], MX[sq(w1), (2.*x), (-w2)])
-      julia> ca.sort(dae, "w")
-      julia> ca.w(dae), ca.wdef(dae)
-      (["w1", "w2", "der(x)"], MX[(2.*x), sq(w1), (-w2)])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX w1 = dae.add("w1");
-      jshell> MX w2 = dae.add("w2");
-      jshell> dae.eq(w2, w1.power(2));
-      jshell> dae.eq(w1, ca.times(2, x));
-      jshell> dae.eq(dae.der(x), w2.unaryMinus());
-      jshell> List.of(dae.w(), dae.wdef())
-      [[w2, w1, der(x)], [sq(w1), (2.*x), (-w2)]]
-      jshell> dae.sort("w");
-      jshell> List.of(dae.w(), dae.wdef())
-      [[w1, w2, der(x)], [(2.*x), sq(w1), (-w2)]]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2l2
 
       \sa eliminate, reorder
 
@@ -2456,106 +927,7 @@ class CASADI_EXPORT DaeBuilder
       \param lift_shared Lift subexpressions that are used more than once
       \param lift_calls Lift calls to embedded Function objects, including their arguments
 
-      \lang{python}
-      \doctest
-      >>> a = MX.sym("a")
-      >>> F = Function("F", [a], [sin(a) + a**2])
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> dae.eq(0, x - F(y))
-      >>> dae.eq(0, y - F(x)**2 - F(y))
-      >>> dae.lift()
-      >>> dae.w()
-      ['w_0', 'w_1', 'w_2', 'w_3', 'w_4']
-      >>> dae.wdef()
-      [MX(x), MX(y), MX(F(w_1){0}), MX(F(w_0){0}), MX(F(w_1){0})]
-      >>> dae.outputs("alg")
-      [MX((-(w_0-w_2))), MX((-((w_1-sq(w_3))-w_4)))]
-      >>> dae.create("f", ["z", "w"], ["alg", "wdef"])
-      Function(f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> a = MX.sym('a'); F = Function('F', {a}, {sin(a) + a^2});
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> dae.eq(0, x - F(y)); dae.eq(0, y - F(x)^2 - F(y));
-      >> dae.lift();
-      >> dae.w()
-      w_0
-      w_1
-      w_2
-      w_3
-      w_4
-      >> cellfun(@disp, dae.wdef())
-      x
-      y
-      F(w_1){0}
-      F(w_0){0}
-      F(w_1){0}
-      >> cellfun(@disp, dae.outputs('alg'))
-      (-(w_0-w_2))
-      (-((w_1-sq(w_3))-w_4))
-      >> dae.create('f', {'z', 'w'}, {'alg', 'wdef'})
-      f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> a = ca.MX.sym("a");
-      julia> F = ca.Function("F", [a], [sin(a) + a^2]);
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> ca.eq(dae, 0, x - F(y))
-      julia> ca.eq(dae, 0, y - F(x)^2 - F(y))
-      julia> ca.lift(dae)
-      julia> ca.w(dae)
-      5-element Vector{String}:
-       "w_0"
-       "w_1"
-       "w_2"
-       "w_3"
-       "w_4"
-      julia> ca.wdef(dae)
-      5-element Vector{MX}:
-       MX(x)
-       MX(y)
-       MX(F(w_1){0})
-       MX(F(w_0){0})
-       MX(F(w_1){0})
-      julia> ca.outputs(dae, "alg")
-      2-element Vector{MX}:
-       MX((-(w_0-w_2)))
-       MX((-((w_1-sq(w_3))-w_4)))
-      julia> ca.create(dae, "f", ["z", "w"], ["alg", "wdef"])
-      Function(f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> MX a = MX.sym("a");
-      jshell> Function F = new Function("F", List.of(a), List.of(ca.sin(a).plus(a.power(2))));
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> dae.eq(0, x.minus((MX) F.invoke(y)));
-      jshell> dae.eq(0, y.minus(((MX) F.invoke(x)).power(2)).minus((MX) F.invoke(y)));
-      jshell> dae.lift();
-      jshell> dae.w()
-      [w_0, w_1, w_2, w_3, w_4]
-      jshell> dae.wdef()
-      [x, y, F(w_1){0}, F(w_0){0}, F(w_1){0}]
-      jshell> dae.outputs("alg")
-      [(-(w_0-w_2)), (-((w_1-sq(w_3))-w_4))]
-      jshell> dae.create("f", List.of("z", "w"), List.of("alg", "wdef"))
-      f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2l3
 
       \sa eliminate, w, wdef
 
@@ -2606,76 +978,7 @@ class CASADI_EXPORT DaeBuilder
       \param opts Function options
       \return The created function
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> w = dae.add("w")
-      >>> dae.eq(w, sin(x))
-      >>> dae.eq(dae.der(x), -w)
-      >>> f = dae.add_fun("wfun", ["x"], ["w"])
-      >>> f
-      Function(wfun:(x)->(w) MXFunction)
-      >>> dae.has_fun("wfun"), dae.has_fun("nope")
-      (True, False)
-      >>> try:
-      ...   dae.add_fun("bad", ["x"], ["x"])
-      ... except Exception as e:
-      ...   print("Cannot find dependent" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); w = dae.add('w');
-      >> dae.eq(w, sin(x)); dae.eq(dae.der(x), -w);
-      >> f = dae.add_fun('wfun', {'x'}, {'w'}); disp(f)
-      wfun:(x)->(w) MXFunction
-      >> dae.has_fun('wfun'), dae.has_fun('nope')
-      1
-      0
-      >> try, dae.add_fun('bad', {'x'}, {'x'}); catch e, msg = e.message; end
-      >> contains(msg, 'Cannot find dependent')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> w = ca.add(dae, "w");
-      julia> ca.eq(dae, w, sin(x))
-      julia> f = ca.add_fun(dae, "wfun", ["x"], ["w"])
-      Function(wfun:(x)->(w) MXFunction)
-      julia> ca.has_fun(dae, "wfun"), ca.has_fun(dae, "nope")
-      (true, false)
-      julia> try
-                 ca.add_fun(dae, "bad", ["x"], ["x"])
-             catch e
-                 println(occursin("Cannot find dependent", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX w = dae.add("w");
-      jshell> dae.eq(w, ca.sin(x));
-      jshell> dae.eq(dae.der(x), w.unaryMinus());
-      jshell> Function f = dae.add_fun("wfun", List.of("x"), List.of("w"));
-      jshell> f
-      wfun:(x)->(w) MXFunction
-      jshell> List.of(dae.has_fun("wfun"), dae.has_fun("nope"))
-      [true, false]
-      jshell> dae.add_fun("bad", List.of("x"), List.of("x"))
-      |  Exception org.casadi.CasadiException: ...Cannot find dependent...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2l6
 
       \sa fun, has_fun, gather_fun
 
@@ -2688,53 +991,7 @@ class CASADI_EXPORT DaeBuilder
 
       Stores \p f under its own name; a stored function with the same name is an error.
 
-      \lang{python}
-      \doctest
-      >>> a = MX.sym("a")
-      >>> F = Function("F", [a], [a**2])
-      >>> dae = DaeBuilder("m")
-      >>> dae.add_fun(F)
-      Function(F:(i0)->(o0) MXFunction)
-      >>> [g.name() for g in dae.fun()]
-      ['F']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> a = MX.sym('a'); F = Function('F', {a}, {a^2});
-      >> dae = DaeBuilder('m');
-      >> dae.add_fun(F)
-      F:(i0)->(o0) MXFunction
-      >> cellfun(@(g) disp(g.name()), dae.fun())
-      F
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> a = ca.MX.sym("a");
-      julia> F = ca.Function("F", [a], [a^2]);
-      julia> dae = ca.DaeBuilder("m");
-      julia> ca.add_fun(dae, F)
-      Function(F:(i0)->(o0) MXFunction)
-      julia> [ca.name(g) for g in ca.fun(dae)]
-      1-element Vector{String}:
-       "F"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> MX a = MX.sym("a");
-      jshell> Function F = new Function("F", List.of(a), List.of(a.power(2)));
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> dae.add_fun(F)
-      F:(i0)->(o0) MXFunction
-      jshell> dae.fun().stream().map(g -> g.name()).toList()
-      [F]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2l7
 
       \identifier{2l7} */
   Function add_fun(const Function& f);
@@ -2761,59 +1018,7 @@ class CASADI_EXPORT DaeBuilder
 
       Returns the stored function with this name; an unknown name is an error.
 
-      \lang{python}
-      \doctest
-      >>> a = MX.sym("a")
-      >>> dae = DaeBuilder("m")
-      >>> f = dae.add_fun(Function("F", [a], [a**2]))
-      >>> dae.fun("F")
-      Function(F:(i0)->(o0) MXFunction)
-      >>> try:
-      ...   dae.fun("nope")
-      ... except Exception as e:
-      ...   print("No such function" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> a = MX.sym('a'); dae = DaeBuilder('m');
-      >> f = dae.add_fun(Function('F', {a}, {a^2}));
-      >> dae.fun('F')
-      F:(i0)->(o0) MXFunction
-      >> try, dae.fun('nope'); catch e, disp(contains(e.message, 'No such function')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> a = ca.MX.sym("a");
-      julia> dae = ca.DaeBuilder("m");
-      julia> f = ca.add_fun(dae, ca.Function("F", [a], [a^2]));
-      julia> ca.fun(dae, "F")
-      Function(F:(i0)->(o0) MXFunction)
-      julia> try
-                 ca.fun(dae, "nope")
-             catch e
-                 println(occursin("No such function", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> MX a = MX.sym("a");
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> Function f = dae.add_fun(new Function("F", List.of(a), List.of(a.power(2))));
-      jshell> dae.fun("F")
-      F:(i0)->(o0) MXFunction
-      jshell> dae.fun("nope")
-      |  Exception org.casadi.CasadiException: ...No such function...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2la
 
       \sa has_fun, add_fun
 
@@ -2831,64 +1036,7 @@ class CASADI_EXPORT DaeBuilder
 
       \param max_depth How deep to look into nested function calls; `-1` for unlimited
 
-      \lang{python}
-      \doctest
-      >>> a = MX.sym("a")
-      >>> F = Function("F", [a], [a**2])
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> dae.eq(dae.der(x), F(x))
-      >>> [g.name() for g in dae.fun()]
-      []
-      >>> dae.gather_fun()
-      >>> [g.name() for g in dae.fun()]
-      ['F']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> a = MX.sym('a'); F = Function('F', {a}, {a^2});
-      >> dae = DaeBuilder('m'); x = dae.add('x');
-      >> dae.eq(dae.der(x), F(x));
-      >> numel(dae.fun())
-      0
-      >> dae.gather_fun();
-      >> cellfun(@(g) disp(g.name()), dae.fun())
-      F
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> a = ca.MX.sym("a");
-      julia> F = ca.Function("F", [a], [a^2]);
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> ca.eq(dae, ca.der(dae, x), F(x))
-      julia> [ca.name(g) for g in ca.fun(dae)]
-      String[]
-      julia> ca.gather_fun(dae)
-      julia> [ca.name(g) for g in ca.fun(dae)]
-      1-element Vector{String}:
-       "F"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> MX a = MX.sym("a");
-      jshell> Function F = new Function("F", List.of(a), List.of(a.power(2)));
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> dae.eq(dae.der(x), (MX) F.invoke(x));
-      jshell> dae.fun().stream().map(g -> g.name()).toList()
-      []
-      jshell> dae.gather_fun();
-      jshell> dae.fun().stream().map(g -> g.name()).toList()
-      [F]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lb
 
       \sa fun, add_fun
 
@@ -3255,64 +1403,7 @@ class CASADI_EXPORT DaeBuilder
       \param name    Name assigned to the resulting function object
       \param opts    Optional settings
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> u = dae.add("u", "input")
-      >>> dae.eq(dae.der(x), -x + u)
-      >>> f = dae.create("mydae")
-      >>> f
-      Function(mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction)
-      >>> f(0, 1, [], [], 3)
-      (DM(2), DM(0x1), DM(0x1), DM(0x1))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); u = dae.add('u', 'input');
-      >> dae.eq(dae.der(x), -x + u);
-      >> f = dae.create('mydae'); disp(f)
-      mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
-      >> [ode, alg, quad, zero] = f(0, 1, [], [], 3); disp(ode), disp(alg), disp(quad), disp(zero)
-      2
-      0x1
-      0x1
-      0x1
-      >> res = f('t', 0, 'x', 1, 'u', 3); disp(res.ode)
-      2
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> u = ca.add(dae, "u", "input");
-      julia> ca.eq(dae, ca.der(dae, x), -x + u)
-      julia> f = ca.create(dae, "mydae")
-      Function(mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction)
-      julia> f(0, 1, [], [], 3)
-      (2, 0x1, 0x1, 0x1)
-      julia> f(t=0, x=1, u=3)["ode"]
-      DM(2)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX u = dae.add("u", "input");
-      jshell> dae.eq(dae.der(x), x.unaryMinus().plus(u));
-      jshell> Function f = dae.create("mydae");
-      jshell> f
-      mydae:(t[0],x,z[0],p[0],u)->(ode,alg[0],quad[0],zero[0]) MXFunction
-      jshell> f.invoke(0, 1, new double[] {}, new double[] {}, 3)
-      [2, 0x1, 0x1, 0x1]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2c0
 
       \sa transition
 
@@ -3338,86 +1429,7 @@ class CASADI_EXPORT DaeBuilder
       \param s_out `"d"`, `"w"` or both; anything else is an error
       \return Function with one (concatenated) output per entry of \p s_out
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> w1 = dae.add("w1")
-      >>> w2 = dae.add("w2")
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> dae.eq(w1, 2*x)
-      >>> dae.eq(w2, w1**2 + p)
-      >>> dae.eq(dae.der(x), -w2)
-      >>> f = dae.dependent_fun("f", ["x", "p"], ["w"])
-      >>> f
-      Function(f:(x,p)->(w[3]) MXFunction)
-      >>> f(1, 3)
-      DM([2, 7, -7])
-      >>> try:
-      ...   dae.dependent_fun("f", ["x", "w"], ["w"])
-      ... except Exception as e:
-      ...   print("cannot be both input and output" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); w1 = dae.add('w1'); w2 = dae.add('w2');
-      >> p = dae.add('p', 'parameter', 'tunable');
-      >> dae.eq(w1, 2*x); dae.eq(w2, w1^2 + p); dae.eq(dae.der(x), -w2);
-      >> f = dae.dependent_fun('f', {'x', 'p'}, {'w'}); disp(f)
-      f:(x,p)->(w[3]) MXFunction
-      >> f(1, 3)
-      [2, 7, -7]
-      >> try, dae.dependent_fun('f', {'x', 'w'}, {'w'}); catch e, msg = e.message; end
-      >> contains(msg, 'cannot be both input and output')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> w1 = ca.add(dae, "w1");
-      julia> w2 = ca.add(dae, "w2");
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> ca.eq(dae, w1, 2*x)
-      julia> ca.eq(dae, w2, w1^2 + p)
-      julia> ca.eq(dae, ca.der(dae, x), -w2)
-      julia> f = ca.dependent_fun(dae, "f", ["x", "p"], ["w"])
-      Function(f:(x,p)->(w[3]) MXFunction)
-      julia> f(1, 3)
-      DM([2, 7, -7])
-      julia> try
-                 ca.dependent_fun(dae, "f", ["x", "w"], ["w"])
-             catch e
-                 println(occursin("cannot be both input and output", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX w1 = dae.add("w1");
-      jshell> MX w2 = dae.add("w2");
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> dae.eq(w1, ca.times(2, x));
-      jshell> dae.eq(w2, w1.power(2).plus(p));
-      jshell> dae.eq(dae.der(x), w2.unaryMinus());
-      jshell> Function f = dae.dependent_fun("f", List.of("x", "p"), List.of("w"));
-      jshell> f
-      f:(x,p)->(w[3]) MXFunction
-      jshell> f.invoke(1, 3)
-      [2, 7, -7]
-      jshell> dae.dependent_fun("f", List.of("x", "w"), List.of("w"))
-      |  Exception org.casadi.CasadiException: ...cannot be both input and output...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lh
 
       \sa w, d, create, eliminate
 
@@ -3435,82 +1447,7 @@ class CASADI_EXPORT DaeBuilder
       \param fname Function name
       \param index Event index; out of range is an error
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("ball")
-      >>> h = dae.add("h", dict(start=5))
-      >>> v = dae.add("v", dict(start=0))
-      >>> dae.eq(dae.der(h), v)
-      >>> dae.eq(dae.der(v), -9.81)
-      >>> dae.when(h < 0, [dae.reinit("v", -0.8*v)])
-      >>> T = dae.transition("tr", 0)
-      >>> T
-      Function(tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
-      >>> T(0, [-0.1, -3], [], [], [])
-      (DM([-0.1, 2.4]), DM(0x1))
-      >>> try:
-      ...   dae.transition("tr", 1)
-      ... except Exception as e:
-      ...   print("Illegal event index" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('ball');
-      >> h = dae.add('h', struct('start', 5)); v = dae.add('v', struct('start', 0));
-      >> dae.eq(dae.der(h), v); dae.eq(dae.der(v), -9.81);
-      >> dae.when(h < 0, {dae.reinit('v', -0.8*v)});
-      >> T = dae.transition('tr', 0); disp(T)
-      tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
-      >> [post_x, post_z] = T(0, [-0.1; -3], [], [], []); disp(post_x), disp(post_z)
-      [-0.1, 2.4]
-      0x1
-      >> try, dae.transition('tr', 1); catch e, msg = e.message; end
-      >> contains(msg, 'Illegal event index')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("ball");
-      julia> h = ca.add(dae, "h", Dict("start" => 5));
-      julia> v = ca.add(dae, "v", Dict("start" => 0));
-      julia> ca.eq(dae, ca.der(dae, h), v)
-      julia> ca.eq(dae, ca.der(dae, v), -9.81)
-      julia> ca.when(dae, h < 0, [ca.reinit(dae, "v", -0.8*v)])
-      julia> T = ca.transition(dae, "tr", 0)
-      Function(tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
-      julia> T(0, [-0.1, -3], [], [], [])
-      ([-0.1, 2.4], 0x1)
-      julia> try
-                 ca.transition(dae, "tr", 1)
-             catch e
-                 println(occursin("Illegal event index", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("ball");
-      jshell> MX h = dae.add("h", Map.of("start", 5));
-      jshell> MX v = dae.add("v", Map.of("start", 0));
-      jshell> dae.eq(dae.der(h), v);
-      jshell> dae.eq(dae.der(v), -9.81);
-      jshell> dae.when(ca.lt(h, 0), List.of(dae.reinit("v", ca.times(-0.8, v))));
-      jshell> Function T = dae.transition("tr", 0);
-      jshell> T
-      tr:(t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
-      jshell> T.invoke(0, new double[] {-0.1, -3}, new double[] {}, new double[] {}, new double[] {})
-      [[-0.1, 2.4], 0x1]
-      jshell> dae.transition("tr", 1)
-      |  Exception org.casadi.CasadiException: ...Illegal event index...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2li
 
       \sa when, create
 
@@ -3524,63 +1461,7 @@ class CASADI_EXPORT DaeBuilder
       `transition(fname, 0)` with a dummy index input, for several events a `switch` over
       the per-event functions. Without when equations a null Function is returned.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("ball")
-      >>> h = dae.add("h", dict(start=5))
-      >>> v = dae.add("v", dict(start=0))
-      >>> dae.eq(dae.der(h), v)
-      >>> dae.eq(dae.der(v), -9.81)
-      >>> dae.transition().is_null()
-      True
-      >>> dae.when(h < 0, [dae.reinit("v", -0.8*v)])
-      >>> dae.transition("tr")
-      Function(tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('ball');
-      >> h = dae.add('h', struct('start', 5)); v = dae.add('v', struct('start', 0));
-      >> dae.eq(dae.der(h), v); dae.eq(dae.der(v), -9.81);
-      >> dae.transition().is_null()
-      1
-      >> dae.when(h < 0, {dae.reinit('v', -0.8*v)});
-      >> dae.transition('tr')
-      tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("ball");
-      julia> h = ca.add(dae, "h", Dict("start" => 5));
-      julia> v = ca.add(dae, "v", Dict("start" => 0));
-      julia> ca.eq(dae, ca.der(dae, h), v)
-      julia> ca.eq(dae, ca.der(dae, v), -9.81)
-      julia> ca.is_null(ca.transition(dae))
-      true
-      julia> ca.when(dae, h < 0, [ca.reinit(dae, "v", -0.8*v)])
-      julia> ca.transition(dae, "tr")
-      Function(tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("ball");
-      jshell> MX h = dae.add("h", Map.of("start", 5));
-      jshell> MX v = dae.add("v", Map.of("start", 0));
-      jshell> dae.eq(dae.der(h), v);
-      jshell> dae.eq(dae.der(v), -9.81);
-      jshell> dae.transition().is_null()
-      true
-      jshell> dae.when(ca.lt(h, 0), List.of(dae.reinit("v", ca.times(-0.8, v))));
-      jshell> dae.transition("tr")
-      tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lj
 
       \sa when, create
 
@@ -3601,67 +1482,7 @@ class CASADI_EXPORT DaeBuilder
       entries, named after the variable. An unknown name is an error. Also available via
       the call operator.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(dimension=[2]))
-      >>> dae.var("x"), dae.var("x").shape
-      (MX(x), (2, 1))
-      >>> dae.has("x"), dae.has("y")
-      (True, False)
-      >>> try:
-      ...   dae.var("y")
-      ... except Exception as e:
-      ...   print("No such variable" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('dimension', 2));
-      >> dae.var('x'), size(dae.var('x'))
-      x
-      2 1
-      >> dae.has('x'), dae.has('y')
-      1
-      0
-      >> try, dae.var('y'); catch e, disp(contains(e.message, 'No such variable')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("dimension" => [2]));
-      julia> ca.var(dae, "x"), size(ca.var(dae, "x"))
-      (x, (2, 1))
-      julia> ca.has(dae, "x"), ca.has(dae, "y")
-      (true, false)
-      julia> try
-                 ca.var(dae, "y")
-             catch e
-                 println(occursin("No such variable", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("dimension", new long[] {2}));
-      jshell> dae.var("x")
-      x
-      jshell> dae.var("x").size()
-      long[2] { 2, 1 }
-      jshell> List.of(dae.has("x"), dae.has("y"))
-      [true, false]
-      jshell> dae.var("y")
-      |  Exception org.casadi.CasadiException: ...No such variable...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ll
 
       \sa has, all, inputs
 
@@ -3676,61 +1497,7 @@ class CASADI_EXPORT DaeBuilder
       by `der` for a symbolic model, or the variables marked as derivatives in an imported
       model structure.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> dae.der()
-      []
-      >>> dae.eq(dae.der(x), -y)
-      >>> dae.eq(dae.der(y), x)
-      >>> dae.der()
-      ['der(x)', 'der(y)']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> isempty(dae.der())
-      1
-      >> dae.eq(dae.der(x), -y); dae.eq(dae.der(y), x);
-      >> dae.der()
-      der(x)
-      der(y)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> ca.der(dae)
-      String[]
-      julia> ca.eq(dae, ca.der(dae, x), -y)
-      julia> ca.eq(dae, ca.der(dae, y), x)
-      julia> ca.der(dae)
-      2-element Vector{String}:
-       "der(x)"
-       "der(y)"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> dae.der()
-      []
-      jshell> dae.eq(dae.der(x), y.unaryMinus());
-      jshell> dae.eq(dae.der(y), x);
-      jshell> dae.der()
-      [der(x), der(y)]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2fz
 
       \identifier{2fz} */
   std::vector<std::string> der() const;
@@ -3740,71 +1507,7 @@ class CASADI_EXPORT DaeBuilder
       The names of the derivative variables of the given variables; a variable without a
       derivative variable is an error.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> dae.eq(dae.der(x), -y)
-      >>> dae.eq(dae.der(y), x)
-      >>> dae.der("x"), dae.der(["x", "y"])
-      ('der(x)', ['der(x)', 'der(y)'])
-      >>> try:
-      ...   dae.der("p")
-      ... except Exception as e:
-      ...   print("No derivative expression" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> p = dae.add('p', 'parameter', 'tunable');
-      >> dae.eq(dae.der(x), -y); dae.eq(dae.der(y), x);
-      >> dae.der('x'), dae.der({'x', 'y'})
-      der(x)
-      der(x)
-      der(y)
-      >> try, dae.der('p'); catch e, disp(contains(e.message, 'No derivative expression')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> ca.eq(dae, ca.der(dae, x), -y)
-      julia> ca.eq(dae, ca.der(dae, y), x)
-      julia> ca.der(dae, "x"), ca.der(dae, ["x", "y"])
-      ("der(x)", ["der(x)", "der(y)"])
-      julia> try
-                 ca.der(dae, "p")
-             catch e
-                 println(occursin("No derivative expression", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> dae.eq(dae.der(x), y.unaryMinus());
-      jshell> dae.eq(dae.der(y), x);
-      jshell> List.of(dae.der("x"), dae.der(List.of("x", "y")))
-      [der(x), [der(x), der(y)]]
-      jshell> dae.der("p")
-      |  Exception org.casadi.CasadiException: ...No derivative expression...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lm
 
       \identifier{2lm} */
   std::vector<std::string> der(const std::vector<std::string>& name) const;
@@ -3820,116 +1523,7 @@ class CASADI_EXPORT DaeBuilder
       inputs and discrete variables is 0. The expression must be a column vector in model
       variables.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> dae.der(x)
-      MX(der(x))
-      >>> dae.der(vertcat(x, y))
-      MX(vertcat(der(x), der(y)))
-      >>> dae.der(x*y + p)
-      MX(((y*der(x))+(x*der(y))))
-      >>> dae.der(p)
-      MX(0)
-      >>> dae.z()
-      ['x', 'y', 'der(x)', 'der(y)']
-      >>> try:
-      ...   dae.der(vertcat(x, y).T)
-      ... except Exception as e:
-      ...   print("must be a vector" in str(e))
-      True
-      >>> try:
-      ...   dae.der(MX.sym("foo"))
-      ... except Exception as e:
-      ...   print("No such variable" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> p = dae.add('p', 'parameter', 'tunable');
-      >> dae.der(x)
-      der(x)
-      >> dae.der([x; y])
-      vertcat(der(x), der(y))
-      >> dae.der(x*y + p)
-      ((y*der(x))+(x*der(y)))
-      >> dae.der(p)
-      0
-      >> dae.z()
-      x
-      y
-      der(x)
-      der(y)
-      >> try, dae.der([x; y]'); catch e, disp(contains(e.message, 'must be a vector')); end
-      1
-      >> try, dae.der(MX.sym('foo')); catch e, disp(contains(e.message, 'No such variable')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> ca.der(dae, x)
-      MX(der(x))
-      julia> ca.der(dae, [x; y])
-      MX(vertcat(der(x), der(y)))
-      julia> ca.der(dae, x*y + p)
-      MX(((y*der(x))+(x*der(y))))
-      julia> ca.der(dae, p)
-      MX(0)
-      julia> ca.z(dae)
-      4-element Vector{String}:
-       "x"
-       "y"
-       "der(x)"
-       "der(y)"
-      julia> try
-                 ca.der(dae, [x; y]')
-             catch e
-                 println(occursin("must be a vector", sprint(showerror, e)))
-             end
-      true
-      julia> try
-                 ca.der(dae, ca.MX.sym("foo"))
-             catch e
-                 println(occursin("No such variable", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> dae.der(x)
-      der(x)
-      jshell> dae.der(ca.vertcat(x, y))
-      vertcat(der(x), der(y))
-      jshell> dae.der(x.times(y).plus(p))
-      ((y*der(x))+(x*der(y)))
-      jshell> dae.der(p)
-      0
-      jshell> dae.z()
-      [x, y, der(x), der(y)]
-      jshell> dae.der(ca.vertcat(x, y).T())
-      |  Exception org.casadi.CasadiException: ...must be a vector...
-      jshell> dae.der(MX.sym("foo"))
-      |  Exception org.casadi.CasadiException: ...No such variable...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ln
 
       \sa eq, der, var
 
@@ -3974,50 +1568,7 @@ class CASADI_EXPORT DaeBuilder
       The right-hand side of the explicit equation defining the variable; a variable
       without binding equation is an error.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> w = dae.add("w")
-      >>> dae.eq(w, sin(x))
-      >>> dae.eq(dae.der(x), -w)
-      >>> dae.beq("w"), dae.beq("der(x)")
-      (MX(sin(x)), MX((-w)))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); w = dae.add('w');
-      >> dae.eq(w, sin(x)); dae.eq(dae.der(x), -w);
-      >> dae.beq('w'), dae.beq('der(x)')
-      sin(x)
-      (-w)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> w = ca.add(dae, "w");
-      julia> ca.eq(dae, w, sin(x))
-      julia> ca.beq(dae, "w")
-      MX(sin(x))
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX w = dae.add("w");
-      jshell> dae.eq(w, ca.sin(x));
-      jshell> dae.eq(dae.der(x), w.unaryMinus());
-      jshell> List.of(dae.beq("w"), dae.beq("der(x)"))
-      [sin(x), (-w)]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lr
 
       \sa has_beq, wdef
 
@@ -4030,56 +1581,7 @@ class CASADI_EXPORT DaeBuilder
       The FMI value reference of a variable: imported from the model description, or by
       default the index of the variable in the instance.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y")
-      >>> dae.value_reference("x"), dae.value_reference("y")
-      (1, 2)
-      >>> dae.set_value_reference("x", 100)
-      >>> dae.value_reference("x")
-      100
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y');
-      >> dae.value_reference('x'), dae.value_reference('y')
-      1
-      2
-      >> dae.set_value_reference('x', 100);
-      >> dae.value_reference('x')
-      100
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y");
-      julia> ca.value_reference(dae, "x"), ca.value_reference(dae, "y")
-      (1, 2)
-      julia> ca.set_value_reference(dae, "x", 100)
-      julia> ca.value_reference(dae, "x")
-      100
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y");
-      jshell> List.of(dae.value_reference("x"), dae.value_reference("y"))
-      [1, 2]
-      jshell> dae.set_value_reference("x", 100);
-      jshell> dae.value_reference("x")
-      100
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ls
 
       \identifier{2ls} */
   casadi_int value_reference(const std::string& name) const;
@@ -4092,52 +1594,7 @@ class CASADI_EXPORT DaeBuilder
       Free-text description of a variable, also settable with the `"description"` option
       of `add`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(description="position"))
-      >>> dae.description("x")
-      'position'
-      >>> dae.set_description("x", "height")
-      >>> dae.description("x")
-      'height'
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('description', 'position'));
-      >> dae.description('x')
-      position
-      >> dae.set_description('x', 'height');
-      >> dae.description('x')
-      height
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("description" => "position"));
-      julia> ca.description(dae, "x")
-      "position"
-      julia> ca.set_description(dae, "x", "height")
-      julia> ca.description(dae, "x")
-      "height"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("description", "position"));
-      jshell> dae.description("x")
-      "position"
-      jshell> dae.set_description("x", "height");
-      jshell> dae.description("x")
-      "height"
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lt
 
       \identifier{2lt} */
   std::string description(const std::string& name) const;
@@ -4163,73 +1620,7 @@ class CASADI_EXPORT DaeBuilder
       `"boolean"`, `"string"`, `"enum"`). Setting accepts FMI 3 names; other versions or
       names are an error.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> n = dae.add("n", dict(type="Int32"))
-      >>> dae.type("x"), dae.type("x", 2), dae.type("n"), dae.type("n", 2)
-      ('Float64', 'real', 'Int32', 'integer')
-      >>> dae.set_type("x", "Float32")
-      >>> dae.type("x")
-      'Float32'
-      >>> try:
-      ...   dae.set_type("x", "bogus")
-      ... except Exception as e:
-      ...   print("No such enum" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); n = dae.add('n', struct('type', 'Int32'));
-      >> dae.type('x'), dae.type('x', 2), dae.type('n'), dae.type('n', 2)
-      Float64
-      real
-      Int32
-      integer
-      >> dae.set_type('x', 'Float32');
-      >> dae.type('x')
-      Float32
-      >> try, dae.set_type('x', 'bogus'); catch e, disp(contains(e.message, 'No such enum')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> n = ca.add(dae, "n", Dict("type" => "Int32"));
-      julia> ca.type(dae, "x"), ca.type(dae, "x", 2), ca.type(dae, "n"), ca.type(dae, "n", 2)
-      ("Float64", "real", "Int32", "integer")
-      julia> ca.set_type(dae, "x", "Float32")
-      julia> ca.type(dae, "x")
-      "Float32"
-      julia> try
-                 ca.set_type(dae, "x", "bogus")
-             catch e
-                 println(occursin("No such enum", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX n = dae.add("n", Map.of("type", "Int32"));
-      jshell> List.of(dae.type("x"), dae.type("x", 2), dae.type("n"), dae.type("n", 2))
-      [Float64, real, Int32, integer]
-      jshell> dae.set_type("x", "Float32");
-      jshell> dae.type("x")
-      "Float32"
-      jshell> dae.set_type("x", "bogus");
-      |  Exception org.casadi.CasadiException: ...No such enum...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lu
 
       \identifier{2lu} */
   std::string type(const std::string& name, casadi_int fmi_version = 3) const;
@@ -4241,49 +1632,7 @@ class CASADI_EXPORT DaeBuilder
       One of `"parameter"`, `"calculatedParameter"`, `"input"`, `"output"`, `"local"`,
       `"independent"`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> t = dae.add("t", "independent")
-      >>> u = dae.add("u", "input")
-      >>> x = dae.add("x")
-      >>> dae.causality("t"), dae.causality("u"), dae.causality("x")
-      ('independent', 'input', 'local')
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); t = dae.add('t', 'independent'); u = dae.add('u', 'input');
-      >> x = dae.add('x');
-      >> dae.causality('t'), dae.causality('u'), dae.causality('x')
-      independent
-      input
-      local
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> t = ca.add(dae, "t", "independent");
-      julia> u = ca.add(dae, "u", "input");
-      julia> x = ca.add(dae, "x");
-      julia> ca.causality(dae, "t"), ca.causality(dae, "u"), ca.causality(dae, "x")
-      ("independent", "input", "local")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX t = dae.add("t", "independent");
-      jshell> MX u = dae.add("u", "input");
-      jshell> MX x = dae.add("x");
-      jshell> List.of(dae.causality("t"), dae.causality("u"), dae.causality("x"))
-      [independent, input, local]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lv
 
       \sa set_causality, variability, category
 
@@ -4297,58 +1646,7 @@ class CASADI_EXPORT DaeBuilder
       constants can be exchanged freely; states not used in any right-hand side can
       become quadrature states or lose their category.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> u = dae.add("u", "input")
-      >>> x = dae.add("x")
-      >>> q = dae.add("q")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.eq(dae.der(q), x**2)
-      >>> dae.categories("u"), dae.categories("x"), dae.categories("q")
-      (['p', 'u', 'c'], ['x'], ['x', 'q', ''])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); u = dae.add('u', 'input'); x = dae.add('x'); q = dae.add('q');
-      >> dae.eq(dae.der(x), -x); dae.eq(dae.der(q), x^2);
-      >> dae.categories('u'), dae.categories('x')
-      p
-      u
-      c
-      x
-      >> strjoin(cellstr(dae.categories('q')), ',')
-      x,q,
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> u = ca.add(dae, "u", "input");
-      julia> x = ca.add(dae, "x");
-      julia> q = ca.add(dae, "q");
-      julia> ca.eq(dae, ca.der(dae, x), -x)
-      julia> ca.eq(dae, ca.der(dae, q), x^2)
-      julia> ca.categories(dae, "u"), ca.categories(dae, "x"), ca.categories(dae, "q")
-      (["p", "u", "c"], ["x"], ["x", "q", ""])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX u = dae.add("u", "input");
-      jshell> MX x = dae.add("x");
-      jshell> MX q = dae.add("q");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> dae.eq(dae.der(q), x.power(2));
-      jshell> List.of(dae.categories("u"), dae.categories("x"), dae.categories("q"))
-      [[p, u, c], [x], [x, q, ]]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lw
 
       \sa category, set_category
 
@@ -4368,73 +1666,7 @@ class CASADI_EXPORT DaeBuilder
 
       No other changes are permitted.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> y = dae.add("y", "output")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.eq(y, 2*x)
-      >>> dae.set_causality("y", "local")
-      >>> dae.set_causality("x", "output")
-      >>> dae.y(), dae.causality("y")
-      (['x'], 'local')
-      >>> try:
-      ...   dae.set_causality("x", "input")
-      ... except Exception as e:
-      ...   print("Cannot change causality" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); y = dae.add('y', 'output');
-      >> dae.eq(dae.der(x), -x); dae.eq(y, 2*x);
-      >> dae.set_causality('y', 'local'); dae.set_causality('x', 'output');
-      >> dae.y(), dae.causality('y')
-      x
-      local
-      >> try, dae.set_causality('x', 'input'); catch e, msg = e.message; end
-      >> contains(msg, 'Cannot change causality')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> y = ca.add(dae, "y", "output");
-      julia> ca.eq(dae, y, 2*x)
-      julia> ca.set_causality(dae, "y", "local")
-      julia> ca.set_causality(dae, "x", "output")
-      julia> ca.y(dae), ca.causality(dae, "y")
-      (["x"], "local")
-      julia> try
-                 ca.set_causality(dae, "x", "input")
-             catch e
-                 println(occursin("Cannot change causality", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX y = dae.add("y", "output");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> dae.eq(y, ca.times(2, x));
-      jshell> dae.set_causality("y", "local");
-      jshell> dae.set_causality("x", "output");
-      jshell> List.of(dae.y(), dae.causality("y"))
-      [[x], local]
-      jshell> dae.set_causality("x", "input");
-      |  Exception org.casadi.CasadiException: ...Cannot change causality...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2c2
 
       \sa causality, set_variability, set_category, set_all
 
@@ -4459,94 +1691,7 @@ class CASADI_EXPORT DaeBuilder
 
       Other changes are not permitted.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> u = dae.add("u", "input")
-      >>> x = dae.add("x")
-      >>> dae.eq(dae.der(x), -u*x)
-      >>> dae.set_variability("u", "fixed")
-      >>> dae.u(), dae.c(), dae.causality("u")
-      ([], ['u'], 'parameter')
-      >>> dae.set_variability("u", "tunable")
-      >>> dae.p(), dae.causality("u")
-      (['u'], 'parameter')
-      >>> dae.set_variability("u", "continuous")
-      >>> dae.u(), dae.causality("u")
-      (['u'], 'input')
-      >>> try:
-      ...   dae.set_variability("x", "discrete")
-      ... except Exception as e:
-      ...   print("Cannot change variability" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); u = dae.add('u', 'input'); x = dae.add('x');
-      >> dae.eq(dae.der(x), -u*x);
-      >> dae.set_variability('u', 'fixed');
-      >> isempty(dae.u()), dae.c(), dae.causality('u')
-      1
-      u
-      parameter
-      >> dae.set_variability('u', 'tunable');
-      >> dae.p(), dae.causality('u')
-      u
-      parameter
-      >> dae.set_variability('u', 'continuous');
-      >> dae.u(), dae.causality('u')
-      u
-      input
-      >> try, dae.set_variability('x', 'discrete'); catch e, msg = e.message; end
-      >> contains(msg, 'Cannot change variability')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> u = ca.add(dae, "u", "input");
-      julia> x = ca.add(dae, "x");
-      julia> ca.set_variability(dae, "u", "fixed")
-      julia> ca.u(dae), ca.c(dae), ca.causality(dae, "u")
-      (String[], ["u"], "parameter")
-      julia> ca.set_variability(dae, "u", "tunable")
-      julia> ca.p(dae), ca.causality(dae, "u")
-      (["u"], "parameter")
-      julia> ca.set_variability(dae, "u", "continuous")
-      julia> ca.u(dae), ca.causality(dae, "u")
-      (["u"], "input")
-      julia> try
-                 ca.set_variability(dae, "x", "discrete")
-             catch e
-                 println(occursin("Cannot change variability", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX u = dae.add("u", "input");
-      jshell> MX x = dae.add("x");
-      jshell> dae.eq(dae.der(x), u.unaryMinus().times(x));
-      jshell> dae.set_variability("u", "fixed");
-      jshell> List.of(dae.u(), dae.c(), dae.causality("u"))
-      [[], [u], parameter]
-      jshell> dae.set_variability("u", "tunable");
-      jshell> List.of(dae.p(), dae.causality("u"))
-      [[u], parameter]
-      jshell> dae.set_variability("u", "continuous");
-      jshell> List.of(dae.u(), dae.causality("u"))
-      [[u], input]
-      jshell> dae.set_variability("x", "discrete");
-      |  Exception org.casadi.CasadiException: ...Cannot change variability...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2c3
 
       \sa variability, set_causality, set_category
 
@@ -4574,104 +1719,7 @@ class CASADI_EXPORT DaeBuilder
 
       Other changes are not permitted. Causality and variability is updated accordingly.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> u = dae.add("u", "input")
-      >>> x = dae.add("x")
-      >>> q = dae.add("q")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.eq(dae.der(q), x**2)
-      >>> dae.set_category("q", "q")
-      >>> dae.x(), dae.q()
-      (['x'], ['q'])
-      >>> dae.set_category("q", "")
-      >>> dae.x(), dae.q(), dae.category("q")
-      (['x'], [], '')
-      >>> dae.set_category("u", "p")
-      >>> dae.u(), dae.p(), dae.causality("u"), dae.variability("u")
-      ([], ['u'], 'parameter', 'tunable')
-      >>> try:
-      ...   dae.set_category("x", "q")
-      ... except Exception as e:
-      ...   print("Cannot change category of x from 'x' to 'q'" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); u = dae.add('u', 'input'); x = dae.add('x'); q = dae.add('q');
-      >> dae.eq(dae.der(x), -x); dae.eq(dae.der(q), x^2);
-      >> dae.set_category('q', 'q');
-      >> dae.x(), dae.q()
-      x
-      q
-      >> dae.set_category('q', '');
-      >> dae.x(), isempty(dae.q()), isempty(dae.category('q'))
-      x
-      1
-      1
-      >> dae.set_category('u', 'p');
-      >> isempty(dae.u()), dae.p()
-      1
-      u
-      >> dae.causality('u'), dae.variability('u')
-      parameter
-      tunable
-      >> try, dae.set_category('x', 'q'); catch e, msg = e.message; end
-      >> contains(msg, 'Cannot change category of x from ''x'' to ''q''')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> u = ca.add(dae, "u", "input");
-      julia> x = ca.add(dae, "x");
-      julia> q = ca.add(dae, "q");
-      julia> ca.eq(dae, ca.der(dae, x), -x)
-      julia> ca.eq(dae, ca.der(dae, q), x^2)
-      julia> ca.set_category(dae, "q", "q")
-      julia> ca.x(dae), ca.q(dae)
-      (["x"], ["q"])
-      julia> ca.set_category(dae, "q", "")
-      julia> ca.x(dae), ca.q(dae), ca.category(dae, "q")
-      (["x"], String[], "")
-      julia> ca.set_category(dae, "u", "p")
-      julia> ca.u(dae), ca.p(dae), ca.causality(dae, "u"), ca.variability(dae, "u")
-      (String[], ["u"], "parameter", "tunable")
-      julia> try
-                 ca.set_category(dae, "x", "q")
-             catch e
-                 println(occursin("Cannot change category of x from 'x' to 'q'", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX u = dae.add("u", "input");
-      jshell> MX x = dae.add("x");
-      jshell> MX q = dae.add("q");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> dae.eq(dae.der(q), x.power(2));
-      jshell> dae.set_category("q", "q");
-      jshell> List.of(dae.x(), dae.q())
-      [[x], [q]]
-      jshell> dae.set_category("q", "");
-      jshell> List.of(dae.x(), dae.q(), dae.category("q"))
-      [[x], [], ]
-      jshell> dae.set_category("u", "p");
-      jshell> List.of(dae.u(), dae.p(), dae.causality("u"), dae.variability("u"))
-      [[], [u], parameter, tunable]
-      jshell> dae.set_category("x", "q");
-      |  Exception org.casadi.CasadiException: ...Cannot change category of x from 'x' to 'q'...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2c4
 
       \sa category, categories, set_all
 
@@ -4685,61 +1733,7 @@ class CASADI_EXPORT DaeBuilder
       default follows from causality and variability per the FMI specification; it can be
       given with the `"initial"` option of `add`. Other values are an error.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(initial="approx"))
-      >>> p = dae.add("p", "parameter", "tunable")
-      >>> u = dae.add("u", "input")
-      >>> dae.initial("x"), dae.initial("p"), dae.initial("u")
-      ('approx', 'exact', 'na')
-      >>> dae.set_initial("x", "exact")
-      >>> dae.initial("x")
-      'exact'
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('initial', 'approx'));
-      >> p = dae.add('p', 'parameter', 'tunable'); u = dae.add('u', 'input');
-      >> dae.initial('x'), dae.initial('p'), dae.initial('u')
-      approx
-      exact
-      na
-      >> dae.set_initial('x', 'exact');
-      >> dae.initial('x')
-      exact
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("initial" => "approx"));
-      julia> p = ca.add(dae, "p", "parameter", "tunable");
-      julia> u = ca.add(dae, "u", "input");
-      julia> ca.initial(dae, "x"), ca.initial(dae, "p"), ca.initial(dae, "u")
-      ("approx", "exact", "na")
-      julia> dae.set_initial("x", "exact")
-      julia> ca.initial(dae, "x")
-      "exact"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("initial", "approx"));
-      jshell> MX p = dae.add("p", "parameter", "tunable");
-      jshell> MX u = dae.add("u", "input");
-      jshell> List.of(dae.initial("x"), dae.initial("p"), dae.initial("u"))
-      [approx, exact, na]
-      jshell> dae.set_initial("x", "exact");
-      jshell> dae.initial("x")
-      "exact"
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2lz
 
       \identifier{2lz} */
   std::string initial(const std::string& name) const;
@@ -4752,52 +1746,7 @@ class CASADI_EXPORT DaeBuilder
       Unit string of a variable, e.g. `"m/s"`; empty by default. Also settable with the
       `"unit"` option of `add`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> v = dae.add("v", dict(unit="m/s"))
-      >>> dae.unit("v")
-      'm/s'
-      >>> dae.set_unit("v", "km/h")
-      >>> dae.unit("v")
-      'km/h'
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); v = dae.add('v', struct('unit', 'm/s'));
-      >> dae.unit('v')
-      m/s
-      >> dae.set_unit('v', 'km/h');
-      >> dae.unit('v')
-      km/h
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> v = ca.add(dae, "v", Dict("unit" => "m/s"));
-      julia> ca.unit(dae, "v")
-      "m/s"
-      julia> ca.set_unit(dae, "v", "km/h")
-      julia> ca.unit(dae, "v")
-      "km/h"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX v = dae.add("v", Map.of("unit", "m/s"));
-      jshell> dae.unit("v")
-      "m/s"
-      jshell> dae.set_unit("v", "km/h");
-      jshell> dae.unit("v")
-      "km/h"
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2m0
 
       \identifier{2m0} */
   std::string unit(const std::string& name) const;
@@ -4820,51 +1769,7 @@ class CASADI_EXPORT DaeBuilder
       Product of the dimensions, i.e. the length of the variable's column vector
       expression.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> m = dae.add("m", dict(dimension=[2, 3]))
-      >>> dae.numel("x"), dae.numel("m"), dae.dimension("m"), dae.var("m").shape
-      (1, 6, [2, 3], (6, 1))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); m = dae.add('m', struct('dimension', [2 3]));
-      >> dae.numel('x'), dae.numel('m')
-      1
-      6
-      >> dae.dimension('m'), size(dae.var('m'))
-      2 3
-      6 1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> m = ca.add(dae, "m", Dict("dimension" => [2, 3]));
-      julia> ca.numel(dae, "x"), ca.numel(dae, "m"), ca.dimension(dae, "m"), size(ca.var(dae, "m"))
-      (1, 6, [2, 3], (6, 1))
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX m = dae.add("m", Map.of("dimension", new long[] {2, 3}));
-      jshell> List.of(dae.numel("x"), dae.numel("m"))
-      [1, 6]
-      jshell> dae.dimension("m")
-      long[2] { 2, 3 }
-      jshell> dae.var("m").size()
-      long[2] { 6, 1 }
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2m2
 
       \sa dimension, var
 
@@ -4886,59 +1791,7 @@ class CASADI_EXPORT DaeBuilder
       Start time of the default experiment: imported from the model description or set
       with `set_start_time`; nan when unknown.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size()
-      (nan, nan, nan, nan)
-      >>> dae.set_start_time(0)
-      >>> dae.set_stop_time(10)
-      >>> dae.set_tolerance(1e-6)
-      >>> dae.set_step_size(0.01)
-      >>> dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size()
-      (0.0, 10.0, 1e-06, 0.01)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m');
-      >> fprintf('%g %g %g %g\n', dae.start_time, dae.stop_time, dae.tolerance, dae.step_size)
-      NaN NaN NaN NaN
-      >> dae.set_start_time(0); dae.set_stop_time(10);
-      >> dae.set_tolerance(1e-6); dae.set_step_size(0.01);
-      >> fprintf('%g %g %g %g\n', dae.start_time, dae.stop_time, dae.tolerance, dae.step_size)
-      0 10 1e-06 0.01
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> ca.start_time(dae), ca.stop_time(dae), ca.tolerance(dae), ca.step_size(dae)
-      (NaN, NaN, NaN, NaN)
-      julia> ca.set_start_time(dae, 0)
-      julia> ca.set_stop_time(dae, 10)
-      julia> ca.set_tolerance(dae, 1e-6)
-      julia> ca.set_step_size(dae, 0.01)
-      julia> ca.start_time(dae), ca.stop_time(dae), ca.tolerance(dae), ca.step_size(dae)
-      (0.0, 10.0, 1.0e-6, 0.01)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> List.of(dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
-      [NaN, NaN, NaN, NaN]
-      jshell> dae.set_start_time(0);
-      jshell> dae.set_stop_time(10);
-      jshell> dae.set_tolerance(1e-6);
-      jshell> dae.set_step_size(0.01);
-      jshell> List.of(dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_size())
-      [0.0, 10.0, 1.0E-6, 0.01]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2m4
 
       \sa set_start_time, stop_time
 
@@ -4985,89 +1838,7 @@ class CASADI_EXPORT DaeBuilder
       `"nominal"`, `"start"` or `"value"` (the current value, see `get`). Any other
       attribute name, or a non-scalar variable, is an error.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(start=1, min=-2, nominal=10))
-      >>> v = dae.add("v", dict(dimension=[2], start=[1, 2]))
-      >>> dae.attribute("start", "x"), dae.attribute("min", "x")
-      (1.0, -2.0)
-      >>> dae.attribute("start", ["x", "v"]), dae.attribute("nominal", ["x"])
-      ([1.0, 1.0, 2.0], [10.0])
-      >>> dae.set_attribute("min", "x", -1)
-      >>> dae.set_attribute("start", ["x", "v"], [9, 8, 7])
-      >>> dae.min("x"), dae.start("v")
-      (-1.0, [8.0, 7.0])
-      >>> try:
-      ...   dae.attribute("unit", "x")
-      ... except Exception as e:
-      ...   print("No such enum" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('start', 1, 'min', -2, 'nominal', 10));
-      >> v = dae.add('v', struct('dimension', 2, 'start', [1 2]));
-      >> dae.attribute('start', 'x'), dae.attribute('min', 'x')
-      1
-      -2
-      >> dae.attribute('start', {'x', 'v'}), dae.attribute('nominal', {'x'})
-      1 1 2
-      10
-      >> dae.set_attribute('min', 'x', -1); dae.set_attribute('start', {'x', 'v'}, [9 8 7]);
-      >> dae.min('x'), dae.start('v')
-      -1
-      8 7
-      >> try, dae.attribute('unit', 'x'); catch e, disp(contains(e.message, 'No such enum')); end
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("start" => 1, "min" => -2, "nominal" => 10));
-      julia> v = ca.add(dae, "v", Dict("dimension" => [2], "start" => [1, 2]));
-      julia> ca.attribute(dae, "start", "x"), ca.attribute(dae, "min", "x")
-      (1.0, -2.0)
-      julia> ca.attribute(dae, "start", ["x", "v"]), ca.attribute(dae, "nominal", ["x"])
-      ([1.0, 1.0, 2.0], [10.0])
-      julia> ca.set_attribute(dae, "min", "x", -1)
-      julia> ca.set_attribute(dae, "start", ["x", "v"], [9, 8, 7])
-      julia> dae.min("x"), ca.start(dae, "v")
-      (-1.0, [8.0, 7.0])
-      julia> try
-                 ca.attribute(dae, "unit", "x")
-             catch e
-                 println(occursin("No such enum", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("start", 1, "min", -2, "nominal", 10));
-      jshell> MX v = dae.add("v", Map.of("dimension", new long[] {2}, "start", new double[] {1, 2}));
-      jshell> List.of(dae.attribute("start", "x"), dae.attribute("min", "x"))
-      [1.0, -2.0]
-      jshell> dae.attribute("start", List.of("x", "v"))
-      double[3] { 1.0, 1.0, 2.0 }
-      jshell> dae.attribute("nominal", List.of("x"))
-      double[1] { 10.0 }
-      jshell> dae.set_attribute("min", "x", -1);
-      jshell> dae.set_attribute("start", List.of("x", "v"), new double[] {9, 8, 7});
-      jshell> dae.min("x")
-      -1.0
-      jshell> dae.start("v")
-      double[2] { 8.0, 7.0 }
-      jshell> dae.attribute("unit", "x")
-      |  Exception org.casadi.CasadiException: ...No such enum...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2m6
 
       \sa min, max, nominal, start, get
 
@@ -5081,66 +1852,7 @@ class CASADI_EXPORT DaeBuilder
 
       The `"min"` attribute; `-inf` by default. Only scalar variables are supported.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(min=-2, max=2, nominal=10))
-      >>> dae.min("x"), dae.max("x"), dae.nominal("x")
-      (-2.0, 2.0, 10.0)
-      >>> dae.set_min("x", 0)
-      >>> dae.set_max(["x"], [5])
-      >>> dae.set_nominal("x", 2)
-      >>> dae.min(["x"]), dae.max("x"), dae.nominal(["x"])
-      ([0.0], 5.0, [2.0])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('min', -2, 'max', 2, 'nominal', 10));
-      >> dae.min('x'), dae.max('x'), dae.nominal('x')
-      -2
-      2
-      10
-      >> dae.set_min('x', 0); dae.set_max({'x'}, 5); dae.set_nominal('x', 2);
-      >> dae.min({'x'}), dae.max('x'), dae.nominal({'x'})
-      0
-      5
-      2
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("min" => -2, "max" => 2, "nominal" => 10));
-      julia> dae.min("x"), dae.max("x"), ca.nominal(dae, "x")
-      (-2.0, 2.0, 10.0)
-      julia> ca.set_min(dae, "x", 0)
-      julia> ca.set_max(dae, ["x"], [5])
-      julia> ca.set_nominal(dae, "x", 2)
-      julia> dae.min(["x"]), dae.max("x"), ca.nominal(dae, ["x"])
-      ([0.0], 5.0, [2.0])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("min", -2, "max", 2, "nominal", 10));
-      jshell> List.of(dae.min("x"), dae.max("x"), dae.nominal("x"))
-      [-2.0, 2.0, 10.0]
-      jshell> dae.set_min("x", 0);
-      jshell> dae.set_max(List.of("x"), new double[] {5});
-      jshell> dae.set_nominal("x", 2);
-      jshell> dae.min(List.of("x"))
-      double[1] { 0.0 }
-      jshell> dae.max("x")
-      5.0
-      jshell> dae.nominal(List.of("x"))
-      double[1] { 2.0 }
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2m7
 
       \sa set_min, max, nominal
 
@@ -5166,100 +1878,7 @@ class CASADI_EXPORT DaeBuilder
 
       The start values of a variable as a list with `numel` entries, also for scalars.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x", dict(start=1))
-      >>> v = dae.add("v", dict(dimension=[2]))
-      >>> dae.start("x"), dae.start("v"), dae.start(["x", "v"])
-      ([1.0], [0.0, 0.0], [1.0, 0.0, 0.0])
-      >>> dae.set_start("v", [3, 4])
-      >>> dae.set_start(["x", "v"], [0, 1])
-      >>> dae.start(["x", "v"])
-      [0.0, 1.0, 1.0]
-      >>> dae.set_start(["x", "v"], [1, 2, 3])
-      >>> dae.start(["x", "v"])
-      [1.0, 2.0, 3.0]
-      >>> try:
-      ...   dae.set_start("v", [1, 2, 3])
-      ... except Exception as e:
-      ...   print("expected number of elements (2) or number of variables (1)" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x', struct('start', 1));
-      >> v = dae.add('v', struct('dimension', 2));
-      >> dae.start('x'), dae.start('v'), dae.start({'x', 'v'})
-      1
-      0 0
-      1 0 0
-      >> dae.set_start('v', [3 4]); dae.set_start({'x', 'v'}, [0 1]);
-      >> dae.start({'x', 'v'})
-      0 1 1
-      >> dae.set_start({'x', 'v'}, [1 2 3]);
-      >> dae.start({'x', 'v'})
-      1 2 3
-      >> try, dae.set_start('v', [1 2 3]); catch e, msg = e.message; end
-      >> contains(msg, 'expected number of elements (2) or number of variables (1)')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x", Dict("start" => 1));
-      julia> v = ca.add(dae, "v", Dict("dimension" => [2]));
-      julia> ca.start(dae, "x"), ca.start(dae, "v"), ca.start(dae, ["x", "v"])
-      ([1.0], [0.0, 0.0], [1.0, 0.0, 0.0])
-      julia> ca.set_start(dae, "v", [3, 4])
-      julia> ca.set_start(dae, ["x", "v"], [0, 1])
-      julia> ca.start(dae, ["x", "v"])
-      3-element Vector{Float64}:
-       0.0
-       1.0
-       1.0
-      julia> ca.set_start(dae, ["x", "v"], [1, 2, 3])
-      julia> ca.start(dae, ["x", "v"])
-      3-element Vector{Float64}:
-       1.0
-       2.0
-       3.0
-      julia> try
-                 ca.set_start(dae, "v", [1, 2, 3])
-             catch e
-                 msg = "expected number of elements (2) or number of variables (1)"
-                 println(occursin(msg, sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x", Map.of("start", 1));
-      jshell> MX v = dae.add("v", Map.of("dimension", new long[] {2}));
-      jshell> dae.start("x")
-      double[1] { 1.0 }
-      jshell> dae.start("v")
-      double[2] { 0.0, 0.0 }
-      jshell> dae.start(List.of("x", "v"))
-      double[3] { 1.0, 0.0, 0.0 }
-      jshell> dae.set_start("v", new double[] {3, 4});
-      jshell> dae.set_start(List.of("x", "v"), new double[] {0, 1});
-      jshell> dae.start(List.of("x", "v"))
-      double[3] { 0.0, 1.0, 1.0 }
-      jshell> dae.set_start(List.of("x", "v"), new double[] {1, 2, 3});
-      jshell> dae.start(List.of("x", "v"))
-      double[3] { 1.0, 2.0, 3.0 }
-      jshell> dae.set_start("v", new double[] {1, 2, 3});
-      |  Exception org.casadi.CasadiException: ...expected number of elements (2) or number of variables (1)...
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2m8
 
       \sa set_start, get
 
@@ -5289,163 +1908,11 @@ class CASADI_EXPORT DaeBuilder
       initialized from its `"start"` option and is nan when unset. A vector-valued variable
       gets all elements set.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> c = dae.add("c", "parameter", "fixed")
-      >>> x = dae.add("x", dict(start=1))
-      >>> v = dae.add("v", dict(dimension=[2]))
-      >>> s = dae.add("s", dict(type="String"))
-      >>> dae.get("c"), dae.get("x"), dae.get("v"), repr(dae.get("s"))
-      (nan, 1.0, [nan, nan], "''")
-      >>> dae.set("c", 2.5)
-      >>> dae.set("v", 1)
-      >>> dae.set("s", "hello")
-      >>> dae.get(["c", "v", "s"])
-      [2.5, [1.0, 1.0], 'hello']
-      >>> dae.set(["c", "x"], [3, 4])
-      >>> dae.set(["v"], [5, 6])
-      >>> dae.get(["c", "x", "v"])
-      [3.0, 4.0, [5.0, 6.0]]
-      >>> dae.reset()
-      >>> dae.get(["c", "x"])
-      [nan, nan]
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); c = dae.add('c', 'parameter', 'fixed');
-      >> x = dae.add('x', struct('start', 1)); v = dae.add('v', struct('dimension', 2));
-      >> s = dae.add('s', struct('type', 'String'));
-      >> val = dae.get({'c', 'x', 'v', 's'});
-      >> val{1}, val{2}, val{3}, isempty(val{4})
-      NaN
-      1
-      NaN NaN
-      1
-      >> dae.set('c', 2.5); dae.set('v', 1); dae.set('s', 'hello');
-      >> val = dae.get({'c', 'v', 's'}); disp(val{1}), disp(val{2}), disp(val{3})
-      2.5000
-      1 1
-      hello
-      >> dae.set({'c', 'x'}, [3 4]); dae.set({'v'}, [5 6]);
-      >> val = dae.get({'c', 'x', 'v'}); disp(val{1}), disp(val{2}), disp(val{3})
-      3
-      4
-      5 6
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> c = ca.add(dae, "c", "parameter", "fixed");
-      julia> x = ca.add(dae, "x", Dict("start" => 1));
-      julia> v = ca.add(dae, "v", Dict("dimension" => [2]));
-      julia> s = ca.add(dae, "s", Dict("type" => "String"));
-      julia> ca.get(dae, "c"), ca.get(dae, "x"), ca.get(dae, "v"), ca.get(dae, "s")
-      (NaN, 1.0, [NaN, NaN], "")
-      julia> ca.set(dae, "c", 2.5)
-      julia> ca.set(dae, "v", 1)
-      julia> ca.set(dae, "s", "hello")
-      julia> ca.get(dae, ["c", "v", "s"])
-      3-element Vector{Any}:
-       2.5
-        [1.0, 1.0]
-        "hello"
-      julia> ca.set(dae, ["c", "x"], [3, 4])
-      julia> ca.set(dae, ["v"], [5, 6])
-      julia> ca.get(dae, ["c", "x", "v"])
-      3-element Vector{Any}:
-       3.0
-       4.0
-        [5.0, 6.0]
-      julia> ca.reset(dae)
-      julia> ca.get(dae, ["c", "x"])
-      2-element Vector{Any}:
-       NaN
-       NaN
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX c = dae.add("c", "parameter", "fixed");
-      jshell> MX x = dae.add("x", Map.of("start", 1));
-      jshell> MX v = dae.add("v", Map.of("dimension", new long[] {2}));
-      jshell> MX s = dae.add("s", Map.of("type", "String"));
-      jshell> dae.get("c")
-      NaN
-      jshell> dae.get("x")
-      1.0
-      jshell> dae.get("v")
-      double[2] { NaN, NaN }
-      jshell> dae.get("s")
-      ""
-      jshell> dae.set("c", 2.5);
-      jshell> dae.set("v", 1);
-      jshell> dae.set("s", "hello");
-      jshell> Arrays.deepToString(dae.get(List.of("c", "v", "s")).toArray())
-      "[2.5, [1.0, 1.0], hello]"
-      jshell> dae.set(List.of("c", "x"), new double[] {3, 4});
-      jshell> dae.set(List.of("v"), new double[] {5, 6});
-      jshell> Arrays.deepToString(dae.get(List.of("c", "x", "v")).toArray())
-      "[3.0, 4.0, [5.0, 6.0]]"
-      jshell> dae.reset();
-      jshell> dae.get(List.of("c", "x"))
-      [NaN, NaN]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ma
 
       The value of a constant is baked into the functions created afterwards:
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> c = dae.add("c", "parameter", "fixed")
-      >>> x = dae.add("x")
-      >>> dae.eq(dae.der(x), -c*x)
-      >>> dae.set("c", 3)
-      >>> dae.create("f", ["x"], ["ode"])(2)
-      DM(-6)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); c = dae.add('c', 'parameter', 'fixed'); x = dae.add('x');
-      >> dae.eq(dae.der(x), -c*x);
-      >> dae.set('c', 3);
-      >> f = dae.create('f', {'x'}, {'ode'}); disp(f(2))
-      -6
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> c = ca.add(dae, "c", "parameter", "fixed");
-      julia> x = ca.add(dae, "x");
-      julia> ca.eq(dae, ca.der(dae, x), -c*x)
-      julia> ca.set(dae, "c", 3)
-      julia> ca.create(dae, "f", ["x"], ["ode"])(2)
-      DM(-6)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX c = dae.add("c", "parameter", "fixed");
-      jshell> MX x = dae.add("x");
-      jshell> dae.eq(dae.der(x), c.unaryMinus().times(x));
-      jshell> dae.set("c", 3);
-      jshell> dae.create("f", List.of("x"), List.of("ode")).invoke(2)
-      -6
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2ma_2
 
       \sa get, reset, start, c
 
@@ -5471,26 +1938,7 @@ class CASADI_EXPORT DaeBuilder
       True for a symbolically constructed model (or a symbolic model description), false
       for an imported standard FMU whose equations live in a binary.
 
-      \lang{python}
-      \doctest
-      >>> DaeBuilder("m").symbolic()
-      True
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.symbolic(ca.DaeBuilder("m"))
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> new DaeBuilder("m").symbolic()
-      true
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2mc
 
       \sa load_fmi_description, oracle
 
@@ -5546,51 +1994,7 @@ class CASADI_EXPORT DaeBuilder
 
   /** \brief Check if a particular variable exists
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> dae.has("x"), dae.has("der(x)"), dae.has("time")
-      (True, False, True)
-      >>> dae.der(x), dae.has("der(x)")
-      (MX(der(x)), True)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x');
-      >> dae.has('x'), dae.has('der(x)'), dae.has('time')
-      1
-      0
-      1
-      >> dae.der(x), dae.has('der(x)')
-      der(x)
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> ca.has(dae, "x"), ca.has(dae, "der(x)"), ca.has(dae, "time")
-      (true, false, true)
-      julia> ca.der(dae, x), ca.has(dae, "der(x)")
-      (der(x), true)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> List.of(dae.has("x"), dae.has("der(x)"), dae.has("time"))
-      [true, false, true]
-      jshell> List.of(dae.der(x), dae.has("der(x)"))
-      [der(x), true]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2me
 
       \sa all, var
 
@@ -5602,60 +2006,7 @@ class CASADI_EXPORT DaeBuilder
       Names of all variables in creation order, including the hidden `"time"` variable
       and the internal helper variables created by `eq`, `when`, `assign` and `reinit`.
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> dae.eq(dae.der(x), -x)
-      >>> dae.all()
-      ['time', 'x', 'der(x)', '__assign__der(x)__']
-      >>> dae.all("x"), dae.all("w"), dae.all("calculated")
-      (['x'], ['der(x)'], ['__assign__der(x)__'])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); dae.eq(dae.der(x), -x);
-      >> dae.all()
-      time
-      x
-      der(x)
-      __assign__der(x)__
-      >> dae.all('x'), dae.all('w'), dae.all('calculated')
-      x
-      der(x)
-      __assign__der(x)__
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> ca.eq(dae, ca.der(dae, x), -x)
-      julia> ca.all(dae)
-      4-element Vector{String}:
-       "time"
-       "x"
-       "der(x)"
-       "__assign__der(x)__"
-      julia> ca.all(dae, "x"), ca.all(dae, "w"), ca.all(dae, "calculated")
-      (["x"], ["der(x)"], ["__assign__der(x)__"])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> dae.eq(dae.der(x), x.unaryMinus());
-      jshell> dae.all()
-      [time, x, der(x), __assign__der(x)__]
-      jshell> List.of(dae.all("x"), dae.all("w"), dae.all("calculated"))
-      [[x], [der(x)], [__assign__der(x)__]]
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_2mf
 
       \sa has, x, w
 
@@ -5784,47 +2135,7 @@ class CASADI_EXPORT DaeBuilder
       \param inames Names of variables to differentiate with respect to
       \return Sparsity pattern of size `len(onames)` by `len(inames)`
 
-      \lang{python}
-      \doctest
-      >>> dae = DaeBuilder("m")
-      >>> x = dae.add("x")
-      >>> u = dae.add("u", "input")
-      >>> dae.eq(dae.der(x), -x*u)
-      >>> dae.jac_sparsity(["der(x)"], ["x", "u"])
-      Sparsity(1x2,0nz)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dae = DaeBuilder('m'); x = dae.add('x'); u = dae.add('u', 'input');
-      >> dae.eq(dae.der(x), -x*u);
-      >> dae.jac_sparsity({'der(x)'}, {'x', 'u'})
-      1x2,0nz
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> dae = ca.DaeBuilder("m");
-      julia> x = ca.add(dae, "x");
-      julia> u = ca.add(dae, "u", "input");
-      julia> ca.eq(dae, ca.der(dae, x), -x*u)
-      julia> ca.jac_sparsity(dae, ["der(x)"], ["x", "u"])
-      Sparsity(1x2,0nz)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> DaeBuilder dae = new DaeBuilder("m");
-      jshell> MX x = dae.add("x");
-      jshell> MX u = dae.add("u", "input");
-      jshell> dae.eq(dae.der(x), x.unaryMinus().times(u));
-      jshell> dae.jac_sparsity(List.of("der(x)"), List.of("x", "u"))
-      1x2,0nz
-      \enddoctest
-      \endlang
+      \snippetdoc dae_builder.dox L_6g
 
       \sa load_fmi_description, export_fmu
 

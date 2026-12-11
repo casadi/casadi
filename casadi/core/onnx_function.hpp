@@ -38,12 +38,7 @@ namespace casadi {
       A model is evaluated by a runtime backend (e.g. ONNX Runtime) selected by name; the
       graph internals are opaque to CasADi. Construct one through the GraphBuilder facade.
 
-      \lang{cpp}
-      \verbatim
-      Function f = GraphBuilder("model.onnx").create("net");
-      std::vector<DM> res = f(DM(...));
-      \endverbatim
-      \endlang
+      \snippetdoc onnx_function.dox L_2j7
 
       Unless is_diff_in is supplied, forward seed inputs or adjoint outputs determine
       differentiability. Embedded signatures take precedence over sibling files.

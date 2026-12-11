@@ -1,0 +1,1032 @@
+//! [L_o3]
+\lang{python}
+\doctest
+>>> class Sq(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def eval(self, arg):
+...     return [arg[0]**2]
+>>> f = Sq("f")
+>>> try:
+...   Callback(f)
+... except Exception as e:
+...   print("Callback objects cannot be copied" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef SqCopy < casadi.Callback', 'methods'};
+>> c = [c, {'function self = SqCopy(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}^2};', 'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'SqCopy.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = SqCopy('f');
+>> try, Callback(f); catch e, disp(contains(e.message, 'cannot be copied')); end
+1
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Sq <: ca.Callback end
+julia> ca.eval_(::Sq, arg) = [arg[1]^2]
+julia> f = ca.callback(Sq(), "f");
+julia> try
+           ca.CallbackFunction(f)
+       catch e
+           println(e isa MethodError)
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Sq extends Callback {
+   ...>   Sq(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Sq(String name) { this(name, Map.of()); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2));
+   ...>   }
+   ...> }
+jshell> Sq f = new Sq("f");
+jshell> try {
+   ...>   new Callback(f);
+   ...> } catch (CasadiException e) {
+   ...>   System.out.println(e.getMessage().contains("Callback objects cannot be copied"));
+   ...> }
+true
+\enddoctest
+\endlang
+//! [L_o3]
+
+//! [L_o6]
+\lang{python}
+\doctest
+>>> class Sq(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     print("before construct")
+...     self.construct(name, opts)
+...     print("after construct")
+...   def init(self): print("init", self.n_in())
+...   def finalize(self): print("finalize")
+...   def eval(self, arg):
+...     return [arg[0]**2]
+>>> f = Sq("f")
+before construct
+init 1
+finalize
+after construct
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef SqInit < casadi.Callback', 'methods'};
+>> c = [c, {'function self = SqInit(name)'}];
+>> c = [c, {'self@casadi.Callback(); disp(''before construct'');'}];
+>> c = [c, {'construct(self, name); disp(''after construct'');', 'end'}];
+>> c = [c, {'function init(self)', 'fprintf(''init %d\n'', self.n_in());', 'end'}];
+>> c = [c, {'function finalize(self)', 'disp(''finalize'');', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}^2};', 'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'SqInit.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = SqInit('f');
+before construct
+init 1
+finalize
+after construct
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Sq <: ca.Callback end
+julia> ca.init(::Sq) = println("init")
+julia> ca.finalize(::Sq) = println("finalize")
+julia> ca.eval_(::Sq, arg) = [arg[1]^2]
+julia> begin
+           println("before construct")
+           f = ca.callback(Sq(), "f")
+           println("after construct")
+       end
+before construct
+init
+finalize
+after construct
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Sq extends Callback {
+   ...>   Sq(String name, Map<String, ?> opts) {
+   ...>     System.out.println("before construct");
+   ...>     construct(name, opts);
+   ...>     System.out.println("after construct");
+   ...>   }
+   ...>   Sq(String name) { this(name, Map.of()); }
+   ...>   public void init() { System.out.println("init " + n_in()); }
+   ...>   public void finalize_() { System.out.println("finalize"); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2));
+   ...>   }
+   ...> }
+jshell> Sq f = new Sq("f");
+before construct
+init 1
+finalize
+after construct
+\enddoctest
+\endlang
+//! [L_o6]
+
+//! [L_o8]
+\lang{python}
+\doctest
+>>> class Scale(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def get_n_in(self): return 2
+...   def get_sparsity_in(self, i):
+...     return Sparsity.dense(2, 1) if i == 0 else Sparsity.dense(1, 1)
+...   def get_sparsity_out(self, i): return Sparsity.dense(2, 1)
+...   def eval(self, arg):
+...     return [arg[0]*arg[1]]
+>>> f = Scale("f")
+>>> f([1, 2], 3)
+DM([3, 6])
+>>> class Bad(Scale):
+...   def eval(self, arg):
+...     return [arg[1]]
+>>> try:
+...   Bad("b")([1, 2], 3)
+... except Exception as e:
+...   print("Shape mismatch" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef Scale < casadi.Callback', 'methods'};
+>> c = [c, {'function self = Scale(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function n = get_n_in(self)', 'n = 2;', 'end'}];
+>> c = [c, {'function sp = get_sparsity_in(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.dense(1, 1);'}];
+>> c = [c, {'if i == 0, sp = casadi.Sparsity.dense(2, 1); end', 'end'}];
+>> c = [c, {'function sp = get_sparsity_out(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.dense(2, 1);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}*arg{2}};'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'Scale.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = Scale('f'); disp(f([1; 2], 3))
+[3, 6]
+>> c = {'classdef BadScale < Scale', 'methods', 'function self = BadScale(name)'};
+>> c = [c, {'self@Scale(name);', 'end', 'function r = eval(self, arg)', 'r = {arg{2}};'}];
+>> c = [c, {'end', 'end', 'end'}]; fid = fopen(fullfile(d, 'BadScale.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid); g = BadScale('b');
+>> try, g([1; 2], 3); catch e, disp(contains(e.message, 'Shape mismatch')); end
+1
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> abstract type AbstractScale <: ca.Callback end
+julia> struct Scale <: AbstractScale end
+julia> ca.get_n_in(::AbstractScale) = 2
+julia> ca.get_sparsity_in(::AbstractScale, i) = ca.Sparsity.dense(i == 0 ? 2 : 1, 1)
+julia> ca.get_sparsity_out(::AbstractScale, i) = ca.Sparsity.dense(2, 1)
+julia> ca.eval_(::Scale, arg) = [arg[1] * arg[2]]
+julia> f = ca.callback(Scale(), "f");
+julia> f([1, 2], 3)
+DM([3, 6])
+julia> struct Bad <: AbstractScale end
+julia> ca.eval_(::Bad, arg) = [arg[2]]
+julia> try
+           ca.callback(Bad(), "b")([1, 2], 3)
+       catch e
+           println(occursin("Shape mismatch", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Scale extends Callback {
+   ...>   Scale(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Scale(String name) { this(name, Map.of()); }
+   ...>   public long get_n_in() { return 2; }
+   ...>   public Sparsity get_sparsity_in(long i) {
+   ...>     return i == 0 ? Sparsity.dense(2, 1) : Sparsity.dense(1, 1);
+   ...>   }
+   ...>   public Sparsity get_sparsity_out(long i) { return Sparsity.dense(2, 1); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(arg.get(0).times(arg.get(1)));
+   ...>   }
+   ...> }
+jshell> Scale f = new Scale("f");
+jshell> f.invoke(new DM(new double[] {1, 2}), 3.0)
+[3, 6]
+jshell> class Bad extends Scale {
+   ...>   Bad(String name) { super(name); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(arg.get(1));
+   ...>   }
+   ...> }
+jshell> try {
+   ...>   new Bad("b").invoke(new DM(new double[] {1, 2}), 3.0);
+   ...> } catch (CasadiException e) {
+   ...>   System.out.println(e.getMessage().contains("Shape mismatch"));
+   ...> }
+true
+\enddoctest
+\endlang
+//! [L_o8]
+
+//! [L_o9]
+\lang{python}
+\doctest
+>>> class Sq(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def get_sparsity_in(self, i): return Sparsity.dense(3, 1)
+...   def get_sparsity_out(self, i): return Sparsity.dense(3, 1)
+...   def has_eval_buffer(self): return True
+...   def eval_buffer(self, arg, res):
+...     a = np.frombuffer(arg[0], dtype=np.float64)
+...     r = np.frombuffer(res[0], dtype=np.float64)
+...     r[:] = a**2
+...     return 0
+>>> f = Sq("f")
+>>> f([1, 2, 3])
+DM([1, 4, 9])
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Sq <: ca.Callback end
+julia> ca.get_sparsity_in(::Sq, i) = ca.Sparsity.dense(3, 1)
+julia> ca.get_sparsity_out(::Sq, i) = ca.Sparsity.dense(3, 1)
+julia> ca.has_eval_buffer(::Sq) = true
+julia> ca.eval_buffer(::Sq, arg, res) = (res[1] .= arg[1] .^ 2; 0)
+julia> f = ca.callback(Sq(), "f");
+julia> f([1, 2, 3])
+DM([1, 4, 9])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Sq extends Callback {
+   ...>   Sq(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Sq(String name) { this(name, Map.of()); }
+   ...>   public Sparsity get_sparsity_in(long i) { return Sparsity.dense(3, 1); }
+   ...>   public Sparsity get_sparsity_out(long i) { return Sparsity.dense(3, 1); }
+   ...>   public boolean has_eval_buffer() { return true; }
+   ...>   public int eval_buffer(List<java.nio.DoubleBuffer> arg, List<java.nio.DoubleBuffer> res) {
+   ...>     java.nio.DoubleBuffer a = arg.get(0), r = res.get(0);
+   ...>     for (int i = 0; i < a.capacity(); i++) r.put(i, a.get(i) * a.get(i));
+   ...>     return 0;
+   ...>   }
+   ...> }
+jshell> Sq f = new Sq("f");
+jshell> f.invoke(new DM(new double[] {1, 2, 3}))
+[1, 4, 9]
+\enddoctest
+\endlang
+//! [L_o9]
+
+//! [L_ob]
+\lang{python}
+\doctest
+>>> class Split(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def get_n_in(self): return 1
+...   def get_n_out(self): return 2
+...   def eval(self, arg):
+...     return [arg[0]**2, -arg[0]]
+>>> f = Split("f")
+>>> f(3)
+(DM(9), DM(-3))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef SplitCb < casadi.Callback', 'methods'};
+>> c = [c, {'function self = SplitCb(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function n = get_n_out(self)', 'n = 2;', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}^2, -arg{1}};'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'SplitCb.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = SplitCb('f'); [a, b] = f(3); disp(a), disp(b)
+9
+-3
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Split <: ca.Callback end
+julia> ca.get_n_in(::Split) = 1
+julia> ca.get_n_out(::Split) = 2
+julia> ca.eval_(::Split, arg) = [arg[1]^2, -arg[1]]
+julia> f = ca.callback(Split(), "f");
+julia> f(3)
+(9, -3)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Split extends Callback {
+   ...>   Split(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Split(String name) { this(name, Map.of()); }
+   ...>   public long get_n_in() { return 1; }
+   ...>   public long get_n_out() { return 2; }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2), arg.get(0).unaryMinus());
+   ...>   }
+   ...> }
+jshell> Split f = new Split("f");
+jshell> f.invoke(3.0)
+[9, -3]
+\enddoctest
+\endlang
+//! [L_ob]
+
+//! [L_oc]
+\lang{python}
+\doctest
+>>> class Trace(Callback):
+...   def __init__(self, name, n, opts={}):
+...     Callback.__init__(self)
+...     self.n = n
+...     self.construct(name, opts)
+...   def get_sparsity_in(self, i): return Sparsity.diag(self.n)
+...   def eval(self, arg):
+...     return [sum1(diag(arg[0]))]
+>>> f = Trace("f", 3)
+>>> f.sparsity_in(0), f(DM.ones(3, 3))
+(Sparsity(3x3,3nz), DM(3))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef TraceCb < casadi.Callback', 'properties', 'n', 'end', 'methods'};
+>> c = [c, {'function self = TraceCb(name, n)'}];
+>> c = [c, {'self@casadi.Callback(); self.n = n; construct(self, name);', 'end'}];
+>> c = [c, {'function sp = get_sparsity_in(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.diag(self.n);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {sum1(diag(arg{1}))};'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'TraceCb.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = TraceCb('f', 3); disp(f.sparsity_in(0)), disp(f(DM.ones(3, 3)))
+3x3,3nz
+3
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Trace <: ca.Callback
+           n::Int
+       end
+julia> ca.get_sparsity_in(cb::Trace, i) = ca.Sparsity.diag(cb.n)
+julia> ca.eval_(::Trace, arg) = [ca.sum1(ca.diag(arg[1]))]
+julia> f = ca.callback(Trace(3), "f");
+julia> ca.sparsity_in(f, 0), f(ca.DM.ones(3, 3))
+(3x3,3nz, 3)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Trace extends Callback {
+   ...>   long n;
+   ...>   Trace(String name, long n, Map<String, ?> opts) {
+   ...>     this.n = n;
+   ...>     construct(name, opts);
+   ...>   }
+   ...>   Trace(String name, long n) { this(name, n, Map.of()); }
+   ...>   public Sparsity get_sparsity_in(long i) { return Sparsity.diag(n); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.sum1(ca.diag(arg.get(0))));
+   ...>   }
+   ...> }
+jshell> Trace f = new Trace("f", 3);
+jshell> List.of(f.sparsity_in(0), f.invoke(DM.ones(3, 3)))
+[3x3,3nz, 3]
+\enddoctest
+\endlang
+//! [L_oc]
+
+//! [L_oe]
+\lang{python}
+\doctest
+>>> class Lin(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def get_n_in(self): return 2
+...   def get_name_in(self, i): return ["x", "a"][i]
+...   def get_name_out(self, i): return "y"
+...   def eval(self, arg):
+...     return [arg[1]*arg[0]]
+>>> f = Lin("f")
+>>> f
+Callback(f:(x,a)->(y) CallbackInternal)
+>>> f(x=2, a=3)
+{'y': DM(6)}
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef Lin < casadi.Callback', 'methods'};
+>> c = [c, {'function self = Lin(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function n = get_n_in(self)', 'n = 2;', 'end'}];
+>> c = [c, {'function s = get_name_in(self, i)'}];
+>> c = [c, {'names = {''x'', ''a''}; s = names{i+1};', 'end'}];
+>> c = [c, {'function s = get_name_out(self, i)', 's = ''y'';', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{2}*arg{1}};'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'Lin.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = Lin('f'); disp(f)
+f:(x,a)->(y) CallbackInternal
+>> r = f('x', 2, 'a', 3); disp(r.y)
+6
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Lin <: ca.Callback end
+julia> ca.get_n_in(::Lin) = 2
+julia> ca.get_name_in(::Lin, i) = ["x", "a"][i + 1]
+julia> ca.get_name_out(::Lin, i) = "y"
+julia> ca.eval_(::Lin, arg) = [arg[2] * arg[1]]
+julia> f = ca.callback(Lin(), "f");
+julia> ca.Function(f)
+Function(f:(x,a)->(y) CallbackInternal)
+julia> f(x=2, a=3)
+Dict{String, DM} with 1 entry:
+  "y" => 6
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Lin extends Callback {
+   ...>   Lin(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Lin(String name) { this(name, Map.of()); }
+   ...>   public long get_n_in() { return 2; }
+   ...>   public String get_name_in(long i) { return List.of("x", "a").get((int) i); }
+   ...>   public String get_name_out(long i) { return "y"; }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(arg.get(1).times(arg.get(0)));
+   ...>   }
+   ...> }
+jshell> Lin f = new Lin("f");
+jshell> f
+f:(x,a)->(y) CallbackInternal
+jshell> f.invoke(Map.of("x", 2.0, "a", 3.0))
+{y=6}
+\enddoctest
+\endlang
+//! [L_oe]
+
+//! [L_og]
+\lang{python}
+\doctest
+>>> class Sq(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def eval(self, arg):
+...     return [arg[0]**2]
+...   def has_jacobian(self): return True
+...   def get_jacobian(self, name, inames, onames, opts):
+...     x = SX.sym("x")
+...     y = SX.sym("y", self.sparsity_out(0) if self.uses_output() else Sparsity(1, 1))
+...     return Function(name, [x, y], [2*x], inames, onames, opts)
+>>> class SqU(Sq):
+...   def uses_output(self): return True
+>>> Sq("f").jacobian().sparsity_in(1), SqU("f").jacobian().sparsity_in(1)
+(Sparsity(1x1,0nz), Sparsity(1x1))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef SqJac < casadi.Callback', 'methods'};
+>> c = [c, {'function self = SqJac(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}^2};', 'end'}];
+>> c = [c, {'function b = has_jacobian(self)', 'b = true;', 'end'}];
+>> c = [c, {'function J = get_jacobian(self, name, inames, onames, opts)'}];
+>> c = [c, {'x = casadi.SX.sym(''x''); y = casadi.SX.sym(''y'', casadi.Sparsity(1, 1));'}];
+>> c = [c, {'if self.uses_output(), y = casadi.SX.sym(''y'', self.sparsity_out(0)); end'}];
+>> c = [c, {'J = casadi.Function(name, {x, y}, {2*x}, inames, onames, opts);'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'SqJac.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> c = {'classdef SqJacU < SqJac', 'methods', 'function self = SqJacU(name)'};
+>> c = [c, {'self@SqJac(name);', 'end', 'function b = uses_output(self)', 'b = true;'}];
+>> c = [c, {'end', 'end', 'end'}]; fid = fopen(fullfile(d, 'SqJacU.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = SqJac('f'); J = f.jacobian(); disp(J.sparsity_in(1))
+1x1,0nz
+>> g = SqJacU('g'); J = g.jacobian(); disp(J.sparsity_in(1))
+1x1
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Sq <: ca.Callback end
+julia> ca.eval_(::Sq, arg) = [arg[1]^2]
+julia> ca.has_jacobian(::Sq) = true
+julia> function ca.get_jacobian(::Sq, name, inames, onames, opts)
+           x = ca.SX.sym("x"); y = ca.SX.sym("y", ca.Sparsity(1, 1))
+           ca.Function(name, [x, y], [2x], inames, onames, opts)
+       end
+julia> ca.sparsity_in(ca.jacobian(ca.callback(Sq(), "f")), 1)
+Sparsity(1x1,0nz)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Sq extends Callback {
+   ...>   Sq(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Sq(String name) { this(name, Map.of()); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2));
+   ...>   }
+   ...>   public boolean has_jacobian() { return true; }
+   ...>   public Function get_jacobian(String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
+   ...>     SX x = SX.sym("x");
+   ...>     SX y = SX.sym("y", uses_output() ? sparsity_out(0) : new Sparsity(1, 1));
+   ...>     return new Function(name, List.of(x, y), List.of(ca.times(2, x)), inames, onames, opts);
+   ...>   }
+   ...> }
+jshell> class SqU extends Sq {
+   ...>   SqU(String name) { super(name); }
+   ...>   public boolean uses_output() { return true; }
+   ...> }
+jshell> List.of(new Sq("f").jacobian().sparsity_in(1), new SqU("f").jacobian().sparsity_in(1))
+[1x1,0nz, 1x1]
+\enddoctest
+\endlang
+//! [L_og]
+
+//! [L_oh]
+\lang{python}
+\doctest
+>>> class F43(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def get_sparsity_in(self, i): return Sparsity.dense(4, 1)
+...   def get_sparsity_out(self, i): return Sparsity.dense(3, 1)
+...   def eval(self, arg):
+...     a, b, c, d = vertsplit(arg[0])
+...     return [vertcat(sin(c)*d+d**2, 2*a+c, b**2+5*c)]
+...   def has_jacobian(self): return True
+...   def get_jacobian(self, name, inames, onames, opts):
+...     print(name, inames, onames)
+...     x = SX.sym("x", 4)
+...     y = SX.sym("y", Sparsity(3, 1))
+...     a, b, c, d = vertsplit(x)
+...     J = blockcat([[0, 0, d*cos(c), sin(c)+2*d], [2, 0, 1, 0], [0, 2*b, 5, 0]])
+...     return Function(name, [x, y], [J], inames, onames, opts)
+>>> f = F43("f")
+>>> x = MX.sym("x", 4)
+>>> J = Function("J", [x], [jacobian(f(x), x)])
+jac_f ['i0', 'out_o0'] ['jac_o0_i0']
+>>> J([1, 2, 0, 3])
+DM(
+[[0, 0, 3, 6],
+ [2, 0, 1, 0],
+ [0, 4, 5, 0]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef F43 < casadi.Callback', 'methods'};
+>> c = [c, {'function self = F43(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function sp = get_sparsity_in(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.dense(4, 1);', 'end'}];
+>> c = [c, {'function sp = get_sparsity_out(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.dense(3, 1);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)'}];
+>> c = [c, {'v = arg{1}; a = v(1); b = v(2); c = v(3); d = v(4);'}];
+>> c = [c, {'r = {[sin(c)*d+d^2; 2*a+c; b^2+5*c]};', 'end'}];
+>> c = [c, {'function b = has_jacobian(self)', 'b = true;', 'end'}];
+>> c = [c, {'function J = get_jacobian(self, name, inames, onames, opts)'}];
+>> c = [c, {'disp(name); disp(inames); disp(onames);'}];
+>> c = [c, {'x = casadi.SX.sym(''x'', 4); a = x(1); b = x(2); c = x(3); d = x(4);'}];
+>> c = [c, {'y = casadi.SX.sym(''y'', casadi.Sparsity(3, 1));'}];
+>> c = [c, {'Jm = [0, 0, d*cos(c), sin(c)+2*d; 2, 0, 1, 0; 0, 2*b, 5, 0];'}];
+>> c = [c, {'J = casadi.Function(name, {x, y}, {Jm}, inames, onames, opts);'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'F43.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = F43('f'); x = MX.sym('x', 4); J = Function('J', {x}, {jacobian(f(x), x)});
+jac_f
+i0
+out_o0
+jac_o0_i0
+>> J([1; 2; 0; 3])
+[[0, 0, 3, 6],
+ [2, 0, 1, 0],
+ [0, 4, 5, 0]]
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct F43 <: ca.Callback end
+julia> ca.get_sparsity_in(::F43, i) = ca.Sparsity.dense(4, 1)
+julia> ca.get_sparsity_out(::F43, i) = ca.Sparsity.dense(3, 1)
+julia> function ca.eval_(::F43, arg)
+           a, b, c, d = arg[1][1], arg[1][2], arg[1][3], arg[1][4]
+           [[sin(c)*d + d^2; 2a + c; b^2 + 5c]]
+       end
+julia> ca.has_jacobian(::F43) = true
+julia> function ca.get_jacobian(::F43, name, inames, onames, opts)
+           println(name, " ", inames, " ", onames)
+           x = ca.SX.sym("x", 4); y = ca.SX.sym("y", ca.Sparsity(3, 1))
+           a, b, c, d = x[1], x[2], x[3], x[4]
+           J = [0 0 d*cos(c) sin(c)+2d; 2 0 1 0; 0 2b 5 0]
+           ca.Function(name, [x, y], [J], inames, onames, opts)
+       end
+julia> f = ca.callback(F43(), "f");
+julia> x = ca.MX.sym("x", 4);
+julia> J = ca.Function("J", [x], [ca.jacobian(f(x), x)]);
+jac_f ["i0", "out_o0"] ["jac_o0_i0"]
+julia> J([1, 2, 0, 3])
+DM(
+[[0, 0, 3, 6],
+ [2, 0, 1, 0],
+ [0, 4, 5, 0]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class F43 extends Callback {
+   ...>   F43(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   F43(String name) { this(name, Map.of()); }
+   ...>   public Sparsity get_sparsity_in(long i) { return Sparsity.dense(4, 1); }
+   ...>   public Sparsity get_sparsity_out(long i) { return Sparsity.dense(3, 1); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     List<DM> v = ca.vertsplit(arg.get(0));
+   ...>     DM a = v.get(0), b = v.get(1), c = v.get(2), d = v.get(3);
+   ...>     return List.of(ca.vertcat(List.of(ca.sin(c).times(d).plus(ca.power(d, 2)), ca.times(2, a).plus(c), ca.power(b, 2).plus(ca.times(5, c)))));
+   ...>   }
+   ...>   public boolean has_jacobian() { return true; }
+   ...>   public Function get_jacobian(String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
+   ...>     System.out.println(name + " " + inames + " " + onames);
+   ...>     SX x = SX.sym("x", 4);
+   ...>     SX y = SX.sym("y", new Sparsity(3, 1));
+   ...>     List<SX> v = ca.vertsplit(x);
+   ...>     SX a = v.get(0), b = v.get(1), c = v.get(2), d = v.get(3);
+   ...>     SX J = ca.blockcat(List.of(List.of(new SX(0), new SX(0), d.times(ca.cos(c)), ca.sin(c).plus(ca.times(2, d))),
+   ...>                                List.of(new SX(2), new SX(0), new SX(1), new SX(0)),
+   ...>                                List.of(new SX(0), ca.times(2, b), new SX(5), new SX(0))));
+   ...>     return new Function(name, List.of(x, y), List.of(J), inames, onames, opts);
+   ...>   }
+   ...> }
+jshell> F43 f = new F43("f");
+jshell> MX x = MX.sym("x", 4);
+jshell> Function J = new Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
+jac_f [i0, out_o0] [jac_o0_i0]
+jshell> J.invoke(new DM(new double[] {1, 2, 0, 3}))
+[[0, 0, 3, 6],
+ [2, 0, 1, 0],
+ [0, 4, 5, 0]]
+\enddoctest
+\endlang
+//! [L_oh]
+
+//! [L_oi]
+\lang{python}
+\doctest
+>>> class Sq(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def eval(self, arg):
+...     return [arg[0]**2]
+...   def has_forward(self, nfwd): return nfwd == 1
+...   def get_forward(self, nfwd, name, inames, onames, opts):
+...     print(nfwd, name, inames, onames)
+...     x, y, xd = SX.sym("x"), SX.sym("y", Sparsity(1, 1)), SX.sym("xd")
+...     return Function(name, [x, y, xd], [2*x*xd], inames, onames, opts)
+>>> f = Sq("f")
+>>> x = MX.sym("x")
+>>> J = Function("J", [x], [jacobian(f(x), x)])
+1 fwd1_f ['i0', 'out_o0', 'fwd_i0'] ['fwd_o0']
+>>> J(3)
+DM(6)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef SqFwd < casadi.Callback', 'methods'};
+>> c = [c, {'function self = SqFwd(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}^2};', 'end'}];
+>> c = [c, {'function b = has_forward(self, nfwd)', 'b = nfwd == 1;', 'end'}];
+>> c = [c, {'function F = get_forward(self, nfwd, name, inames, onames, opts)'}];
+>> c = [c, {'disp(nfwd); disp(name); disp(inames); disp(onames);'}];
+>> c = [c, {'x = casadi.SX.sym(''x''); y = casadi.SX.sym(''y'', casadi.Sparsity(1, 1));'}];
+>> c = [c, {'xd = casadi.SX.sym(''xd'');'}];
+>> c = [c, {'F = casadi.Function(name, {x, y, xd}, {2*x*xd}, inames, onames, opts);'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'SqFwd.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = SqFwd('f'); x = MX.sym('x'); J = Function('J', {x}, {jacobian(f(x), x)});
+1
+fwd1_f
+i0
+out_o0
+fwd_i0
+fwd_o0
+>> J(3)
+6
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Sq <: ca.Callback end
+julia> ca.eval_(::Sq, arg) = [arg[1]^2]
+julia> ca.has_forward(::Sq, nfwd) = nfwd == 1
+julia> function ca.get_forward(::Sq, nfwd, name, inames, onames, opts)
+           println(nfwd, " ", name, " ", inames, " ", onames)
+           x = ca.SX.sym("x"); y = ca.SX.sym("y", ca.Sparsity(1, 1)); xd = ca.SX.sym("xd")
+           ca.Function(name, [x, y, xd], [2x*xd], inames, onames, opts)
+       end
+julia> f = ca.callback(Sq(), "f");
+julia> x = ca.MX.sym("x");
+julia> J = ca.Function("J", [x], [ca.jacobian(f(x), x)]);
+1 fwd1_f ["i0", "out_o0", "fwd_i0"] ["fwd_o0"]
+julia> J(3)
+DM(6)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Sq extends Callback {
+   ...>   Sq(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Sq(String name) { this(name, Map.of()); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2));
+   ...>   }
+   ...>   public boolean has_forward(long nfwd) { return nfwd == 1; }
+   ...>   public Function get_forward(long nfwd, String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
+   ...>     System.out.println(nfwd + " " + name + " " + inames + " " + onames);
+   ...>     SX x = SX.sym("x"), y = SX.sym("y", new Sparsity(1, 1)), xd = SX.sym("xd");
+   ...>     return new Function(name, List.of(x, y, xd), List.of(ca.times(2, x).times(xd)), inames, onames, opts);
+   ...>   }
+   ...> }
+jshell> Sq f = new Sq("f");
+jshell> MX x = MX.sym("x");
+jshell> Function J = new Function("J", List.of(x), List.of(ca.jacobian((MX) f.invoke(x), x)));
+1 fwd1_f [i0, out_o0, fwd_i0] [fwd_o0]
+jshell> J.invoke(3.0)
+6
+\enddoctest
+\endlang
+//! [L_oi]
+
+//! [L_oj]
+\lang{python}
+\doctest
+>>> class Sq(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def eval(self, arg):
+...     return [arg[0]**2]
+...   def has_reverse(self, nadj): return nadj == 1
+...   def get_reverse(self, nadj, name, inames, onames, opts):
+...     print(nadj, name, inames, onames)
+...     x, y, yb = SX.sym("x"), SX.sym("y", Sparsity(1, 1)), SX.sym("yb")
+...     return Function(name, [x, y, yb], [2*x*yb], inames, onames, opts)
+>>> f = Sq("f")
+>>> x = MX.sym("x")
+>>> G = Function("G", [x], [gradient(f(x), x)])
+1 adj1_f ['i0', 'out_o0', 'adj_o0'] ['adj_i0']
+>>> G(3)
+DM(6)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef SqAdj < casadi.Callback', 'methods'};
+>> c = [c, {'function self = SqAdj(name)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}^2};', 'end'}];
+>> c = [c, {'function b = has_reverse(self, nadj)', 'b = nadj == 1;', 'end'}];
+>> c = [c, {'function F = get_reverse(self, nadj, name, inames, onames, opts)'}];
+>> c = [c, {'disp(nadj); disp(name); disp(inames); disp(onames);'}];
+>> c = [c, {'x = casadi.SX.sym(''x''); y = casadi.SX.sym(''y'', casadi.Sparsity(1, 1));'}];
+>> c = [c, {'yb = casadi.SX.sym(''yb'');'}];
+>> c = [c, {'F = casadi.Function(name, {x, y, yb}, {2*x*yb}, inames, onames, opts);'}];
+>> c = [c, {'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'SqAdj.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = SqAdj('f'); x = MX.sym('x'); G = Function('G', {x}, {gradient(f(x), x)});
+1
+adj1_f
+i0
+out_o0
+adj_o0
+adj_i0
+>> G(3)
+6
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Sq <: ca.Callback end
+julia> ca.eval_(::Sq, arg) = [arg[1]^2]
+julia> ca.has_reverse(::Sq, nadj) = nadj == 1
+julia> function ca.get_reverse(::Sq, nadj, name, inames, onames, opts)
+           println(nadj, " ", name, " ", inames, " ", onames)
+           x = ca.SX.sym("x"); y = ca.SX.sym("y", ca.Sparsity(1, 1)); yb = ca.SX.sym("yb")
+           ca.Function(name, [x, y, yb], [2x*yb], inames, onames, opts)
+       end
+julia> f = ca.callback(Sq(), "f");
+julia> x = ca.MX.sym("x");
+julia> G = ca.Function("G", [x], [ca.gradient(f(x), x)]);
+1 adj1_f ["i0", "out_o0", "adj_o0"] ["adj_i0"]
+julia> G(3)
+DM(6)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Sq extends Callback {
+   ...>   Sq(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Sq(String name) { this(name, Map.of()); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2));
+   ...>   }
+   ...>   public boolean has_reverse(long nadj) { return nadj == 1; }
+   ...>   public Function get_reverse(long nadj, String name, List<String> inames, List<String> onames, Map<String, ?> opts) {
+   ...>     System.out.println(nadj + " " + name + " " + inames + " " + onames);
+   ...>     SX x = SX.sym("x"), y = SX.sym("y", new Sparsity(1, 1)), yb = SX.sym("yb");
+   ...>     return new Function(name, List.of(x, y, yb), List.of(ca.times(2, x).times(yb)), inames, onames, opts);
+   ...>   }
+   ...> }
+jshell> Sq f = new Sq("f");
+jshell> MX x = MX.sym("x");
+jshell> Function G = new Function("G", List.of(x), List.of(ca.gradient((MX) f.invoke(x), x)));
+1 adj1_f [i0, out_o0, adj_o0] [adj_i0]
+jshell> G.invoke(3.0)
+6
+\enddoctest
+\endlang
+//! [L_oj]
+
+//! [L_ok]
+\lang{python}
+\doctest
+>>> class Diag(Callback):
+...   def __init__(self, name, opts={}):
+...     Callback.__init__(self)
+...     self.construct(name, opts)
+...   def get_sparsity_in(self, i): return Sparsity.dense(3, 1)
+...   def get_sparsity_out(self, i): return Sparsity.dense(3, 1)
+...   def eval(self, arg):
+...     return [arg[0]**2]
+...   def has_jac_sparsity(self, oind, iind): return True
+...   def get_jac_sparsity(self, oind, iind, symmetric): return Sparsity.diag(3)
+>>> f = Diag("f", {"enable_fd": True})
+>>> x = MX.sym("x", 3)
+>>> J = jacobian(f(x), x)
+>>> J.sparsity()
+Sparsity(3x3,3nz)
+>>> Function("J", [x], [J])([1, 2, 3])
+DM(
+[[2, 00, 00],
+ [00, 4, 00],
+ [00, 00, 6]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> c = {'classdef DiagCb < casadi.Callback', 'methods'};
+>> c = [c, {'function self = DiagCb(name, opts)'}];
+>> c = [c, {'self@casadi.Callback(); construct(self, name, opts);', 'end'}];
+>> c = [c, {'function sp = get_sparsity_in(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.dense(3, 1);', 'end'}];
+>> c = [c, {'function sp = get_sparsity_out(self, i)'}];
+>> c = [c, {'sp = casadi.Sparsity.dense(3, 1);', 'end'}];
+>> c = [c, {'function r = eval(self, arg)', 'r = {arg{1}.^2};', 'end'}];
+>> c = [c, {'function b = has_jac_sparsity(self, oind, iind)', 'b = true;', 'end'}];
+>> c = [c, {'function sp = get_jac_sparsity(self, oind, iind, symmetric)'}];
+>> c = [c, {'sp = casadi.Sparsity.diag(3);', 'end', 'end', 'end'}];
+>> d = tempname; mkdir(d); addpath(d); fid = fopen(fullfile(d, 'DiagCb.m'), 'w');
+>> fprintf(fid, '%s\n', c{:}); fclose(fid);
+>> f = DiagCb('f', struct('enable_fd', true)); x = MX.sym('x', 3); J = jacobian(f(x), x);
+>> J.sparsity()
+3x3,3nz
+>> JF = Function('J', {x}, {J}); disp(JF([1; 2; 3]))
+[[2, 00, 00],
+ [00, 4, 00],
+ [00, 00, 6]]
+>> rmpath(d); rmdir(d, 's');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> struct Diag <: ca.Callback end
+julia> ca.get_sparsity_in(::Diag, i) = ca.Sparsity.dense(3, 1)
+julia> ca.get_sparsity_out(::Diag, i) = ca.Sparsity.dense(3, 1)
+julia> ca.eval_(::Diag, arg) = [arg[1] .^ 2]
+julia> ca.has_jac_sparsity(::Diag, oind, iind) = true
+julia> ca.get_jac_sparsity(::Diag, oind, iind, symmetric) = ca.Sparsity.diag(3)
+julia> f = ca.callback(Diag(), "f", Dict("enable_fd" => true));
+julia> x = ca.MX.sym("x", 3);
+julia> J = ca.jacobian(f(x), x);
+julia> ca.sparsity(J)
+Sparsity(3x3,3nz)
+julia> ca.Function("J", [x], [J])([1, 2, 3])
+DM(
+[[2, 00, 00],
+ [00, 4, 00],
+ [00, 00, 6]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> class Diag extends Callback {
+   ...>   Diag(String name, Map<String, ?> opts) { construct(name, opts); }
+   ...>   Diag(String name) { this(name, Map.of()); }
+   ...>   public Sparsity get_sparsity_in(long i) { return Sparsity.dense(3, 1); }
+   ...>   public Sparsity get_sparsity_out(long i) { return Sparsity.dense(3, 1); }
+   ...>   public List<DM> eval(List<DM> arg) {
+   ...>     return List.of(ca.power(arg.get(0), 2));
+   ...>   }
+   ...>   public boolean has_jac_sparsity(long oind, long iind) { return true; }
+   ...>   public Sparsity get_jac_sparsity(long oind, long iind, boolean symmetric) { return Sparsity.diag(3); }
+   ...> }
+jshell> Diag f = new Diag("f", Map.of("enable_fd", true));
+jshell> MX x = MX.sym("x", 3);
+jshell> MX J = ca.jacobian((MX) f.invoke(x), x);
+jshell> J.sparsity()
+3x3,3nz
+jshell> new Function("J", List.of(x), List.of(J)).invoke(new DM(new double[] {1, 2, 3}))
+[[2, 00, 00],
+ [00, 4, 00],
+ [00, 00, 6]]
+\enddoctest
+\endlang
+//! [L_ok]

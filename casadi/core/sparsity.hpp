@@ -242,53 +242,7 @@ namespace casadi {
 
         \param dummy Must be 0 (any other value raises an error)
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity()
-        >>> sp.is_null(), sp
-        (True, Sparsity(NULL))
-        >>> try: sp.nnz()
-        ... except Exception as e: print("error")
-        error
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity();
-        >> sp.is_null(), sp
-        1
-        NULL
-        >> try, sp.nnz(); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity();
-        julia> ca.is_null(sp), sp
-        (true, NULL)
-        julia> try
-                   ca.nnz(sp)
-               catch e
-                   println("error")
-               end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = new Sparsity();
-        jshell> sp.is_null()
-        true
-        jshell> sp
-        NULL
-        jshell> sp.nnz()
-        |  Exception org.casadi.CasadiException: ...Assertion "!is_null()" failed...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nj
 
         \identifier{2nj} */
     explicit Sparsity(casadi_int dummy=0);
@@ -298,69 +252,7 @@ namespace casadi {
         \param nrow Number of rows, nonnegative
         \param ncol Number of columns, nonnegative
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity(2, 3)
-        >>> sp, sp.nnz(), sp.is_dense()
-        (Sparsity(2x3,0nz), 0, False)
-        >>> Sparsity(0, 0), Sparsity(0, 0).is_dense()
-        (Sparsity(0x0), True)
-        >>> DM(Sparsity(2, 2), 1)
-        DM(
-        [[00, 00],
-         [00, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity(2, 3);
-        >> sp, sp.nnz(), sp.is_dense()
-        2x3,0nz
-        0
-        0
-        >> Sparsity(0, 0), Sparsity(0, 0).is_dense()
-        0x0
-        1
-        >> DM(Sparsity(2, 2), 1)
-        [[00, 00],
-         [00, 00]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity(2, 3)
-        Sparsity(2x3,0nz)
-        julia> ca.nnz(sp), ca.is_dense(sp)
-        (0, false)
-        julia> ca.Sparsity(0, 0), ca.is_dense(ca.Sparsity(0, 0))
-        (0x0, true)
-        julia> ca.DM(ca.Sparsity(2, 2), 1)
-        DM(
-        [[00, 00],
-         [00, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = new Sparsity(2, 3);
-        jshell> sp
-        2x3,0nz
-        jshell> sp.nnz()
-        0
-        jshell> sp.is_dense()
-        false
-        jshell> new Sparsity(0, 0)
-        0x0
-        jshell> new Sparsity(0, 0).is_dense()
-        true
-        jshell> new DM(new Sparsity(2, 2), 1)
-        [[00, 00],
-         [00, 00]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_ba
 
         \sa dense, is_empty
 
@@ -380,79 +272,7 @@ namespace casadi {
         An invalid colind or an out-of-range row index raises an error. A pattern
         with colind[ncol] == nrow*ncol is the dense pattern.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity(3, 2, [0, 2, 3], [0, 2, 1])
-        >>> DM(sp, 1)
-        DM(
-        [[1, 00],
-         [00, 1],
-         [1, 00]])
-        >>> Sparsity(2, 2, [0, 2, 4], [0, 1, 0, 1]).is_dense()
-        True
-        >>> try: Sparsity(3, 2, [0, 2, 3], [2, 0, 1])
-        ... except Exception as e: print("not sorted")
-        not sorted
-        >>> Sparsity(3, 2, [0, 2, 3], [2, 0, 1], True).row()
-        [0, 2, 1]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity(3, 2, [0, 2, 3], [0, 2, 1]);
-        >> DM(sp, 1)
-        [[1, 00],
-         [00, 1],
-         [1, 00]]
-        >> Sparsity(2, 2, [0, 2, 4], [0, 1, 0, 1]).is_dense()
-        1
-        >> try, Sparsity(3, 2, [0, 2, 3], [2, 0, 1]); catch e, disp('not sorted'); end
-        not sorted
-        >> Sparsity(3, 2, [0, 2, 3], [2, 0, 1], true).row()
-        0 2 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity(3, 2, [0, 2, 3], [0, 2, 1]);
-        julia> ca.DM(sp, 1)
-        DM(
-        [[1, 00],
-         [00, 1],
-         [1, 00]])
-        julia> ca.is_dense(ca.Sparsity(2, 2, [0, 2, 4], [0, 1, 0, 1]))
-        true
-        julia> try
-                   ca.Sparsity(3, 2, [0, 2, 3], [2, 0, 1])
-               catch e
-                   println("not sorted")
-               end
-        not sorted
-        julia> ca.row(ca.Sparsity(3, 2, [0, 2, 3], [2, 0, 1], true))
-        3-element Vector{Int64}:
-         0
-         2
-         1
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = new Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {0, 2, 1});
-        jshell> new DM(sp, 1)
-        [[1, 00],
-         [00, 1],
-         [1, 00]]
-        jshell> new Sparsity(2, 2, new long[] {0, 2, 4}, new long[] {0, 1, 0, 1}).is_dense()
-        true
-        jshell> new Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {2, 0, 1})
-        |  Exception org.casadi.CasadiException: ...not strictly monotonically increasing...
-        jshell> new Sparsity(3, 2, new long[] {0, 2, 3}, new long[] {2, 0, 1}, true).row()
-        long[3] { 0, 2, 1 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nk
 
         \sa compressed, triplet, get_ccs
 
@@ -561,77 +381,7 @@ namespace casadi {
 
         The shape can also be given as a single pair (nrow, ncol).
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(2, 3)
-        >>> sp, sp.nnz(), sp.is_dense()
-        (Sparsity(2x3), 6, True)
-        >>> sp.colind(), sp.row()
-        ([0, 2, 4, 6], [0, 1, 0, 1, 0, 1])
-        >>> Sparsity.dense(3), Sparsity.dense((2, 3))
-        (Sparsity(3x1), Sparsity(2x3))
-        >>> Sparsity.dense(0, 3).nnz(), Sparsity.dense(0, 3).is_dense()
-        (0, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(2, 3);
-        >> sp, sp.nnz(), sp.is_dense()
-        2x3
-        6
-        1
-        >> sp.colind(), sp.row()
-        0 2 4 6
-        0 1 0 1 0 1
-        >> Sparsity.dense(3), Sparsity.dense([2, 3])
-        3x1
-        2x3
-        >> Sparsity.dense(0, 3).nnz(), Sparsity.dense(0, 3).is_dense()
-        0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(2, 3)
-        Sparsity(2x3)
-        julia> ca.nnz(sp), ca.is_dense(sp)
-        (6, true)
-        julia> ca.colind(sp), ca.row(sp)
-        ([0, 2, 4, 6], [0, 1, 0, 1, 0, 1])
-        julia> ca.Sparsity.dense(3), ca.Sparsity.dense(2, 3)
-        (3x1, 2x3)
-        julia> ca.nnz(ca.Sparsity.dense(0, 3)), ca.is_dense(ca.Sparsity.dense(0, 3))
-        (0, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(2, 3);
-        jshell> sp
-        2x3
-        jshell> sp.nnz()
-        6
-        jshell> sp.is_dense()
-        true
-        jshell> sp.colind()
-        long[4] { 0, 2, 4, 6 }
-        jshell> sp.row()
-        long[6] { 0, 1, 0, 1, 0, 1 }
-        jshell> Sparsity.dense(3)
-        3x1
-        jshell> Sparsity.dense(new long[] {2, 3})
-        2x3
-        jshell> Sparsity.dense(0, 3).nnz()
-        0
-        jshell> Sparsity.dense(0, 3).is_dense()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_be
 
         \sa Sparsity(nrow, ncol), scalar, is_dense
 
@@ -648,42 +398,7 @@ namespace casadi {
         \param n Length of the column vector
         \param el Row of the nonzero, in [0, n); an index outside this range raises an error
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.unit(4, 1), 1)
-        DM([00, 1, 00, 00])
-        >>> Sparsity.unit(4, 1).row()
-        [1]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.unit(4, 1), 1)
-        [00, 1, 00, 00]
-        >> Sparsity.unit(4, 1).row()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.unit(4, 1), 1)
-        DM([00, 1, 00, 00])
-        julia> ca.row(ca.Sparsity.unit(4, 1))
-        1-element Vector{Int64}:
-         1
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.unit(4, 1), 1)
-        [00, 1, 00, 00]
-        jshell> Sparsity.unit(4, 1).row()
-        long[1] { 1 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bf
 
         \sa nonzeros, triplet
 
@@ -699,54 +414,7 @@ namespace casadi {
 
         \param n Size of the square pattern, nonnegative
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.upper(3), 1)
-        DM(
-        [[1, 1, 1],
-         [00, 1, 1],
-         [00, 00, 1]])
-        >>> Sparsity.upper(3).nnz(), Sparsity.upper(3).is_triu()
-        (6, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.upper(3), 1)
-        [[1, 1, 1],
-         [00, 1, 1],
-         [00, 00, 1]]
-        >> Sparsity.upper(3).nnz(), Sparsity.upper(3).is_triu()
-        6
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.upper(3), 1)
-        DM(
-        [[1, 1, 1],
-         [00, 1, 1],
-         [00, 00, 1]])
-        julia> ca.nnz(ca.Sparsity.upper(3)), ca.is_triu(ca.Sparsity.upper(3))
-        (6, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.upper(3), 1)
-        [[1, 1, 1],
-         [00, 1, 1],
-         [00, 00, 1]]
-        jshell> Sparsity.upper(3).nnz()
-        6
-        jshell> Sparsity.upper(3).is_triu()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bg
 
         \sa lower, triu, is_triu
 
@@ -760,57 +428,7 @@ namespace casadi {
 
         \param n Size of the square pattern, nonnegative
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.lower(3), 1)
-        DM(
-        [[1, 00, 00],
-         [1, 1, 00],
-         [1, 1, 1]])
-        >>> SX.sym("x", Sparsity.lower(2))
-        SX(
-        [[x_0, 00],
-         [x_1, x_2]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.lower(3), 1)
-        [[1, 00, 00],
-         [1, 1, 00],
-         [1, 1, 1]]
-        >> SX.sym('x', Sparsity.lower(2))
-        [[x_0, 00],
-         [x_1, x_2]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.lower(3), 1)
-        DM(
-        [[1, 00, 00],
-         [1, 1, 00],
-         [1, 1, 1]])
-        julia> ca.SX.sym("x", ca.Sparsity.lower(2))
-        SX(
-        [[x_0, 00],
-         [x_1, x_2]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.lower(3), 1)
-        [[1, 00, 00],
-         [1, 1, 00],
-         [1, 1, 1]]
-        jshell> SX.sym("x", Sparsity.lower(2))
-        [[x_0, 00],
-         [x_1, x_2]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bh
 
         \sa upper, tril, is_tril
 
@@ -823,68 +441,7 @@ namespace casadi {
         diagonal pattern is allowed. The shape can be given as one integer (square),
         as two integers or as a pair.
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.diag(3), 1)
-        DM(
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]])
-        >>> DM(Sparsity.diag(2, 4), 1)
-        DM(
-        [[1, 00, 00, 00],
-         [00, 1, 00, 00]])
-        >>> Sparsity.diag((4, 2)).nnz(), Sparsity.diag(0).nnz()
-        (2, 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.diag(3), 1)
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]]
-        >> DM(Sparsity.diag(2, 4), 1)
-        [[1, 00, 00, 00],
-         [00, 1, 00, 00]]
-        >> Sparsity.diag([4, 2]).nnz(), Sparsity.diag(0).nnz()
-        2
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.diag(3), 1)
-        DM(
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]])
-        julia> ca.DM(ca.Sparsity.diag(2, 4), 1)
-        DM(
-        [[1, 00, 00, 00],
-         [00, 1, 00, 00]])
-        julia> ca.nnz(ca.Sparsity.diag(4, 2)), ca.nnz(ca.Sparsity.diag(0))
-        (2, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.diag(3), 1)
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]]
-        jshell> new DM(Sparsity.diag(2, 4), 1)
-        [[1, 00, 00, 00],
-         [00, 1, 00, 00]]
-        jshell> Sparsity.diag(new long[] {4, 2}).nnz()
-        2
-        jshell> Sparsity.diag(0).nnz()
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bi
 
         \sa band, is_diag, get_diag
 
@@ -1059,51 +616,7 @@ namespace casadi {
         \param nrow Number of rows of the pattern
         \param ncol Number of columns of the pattern
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.rowcol([0, 2], [1, 2], 3, 4), 1)
-        DM(
-        [[00, 1, 1, 00],
-         [00, 00, 00, 00],
-         [00, 1, 1, 00]])
-        >>> Sparsity.rowcol([], [1], 3, 4).nnz()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.rowcol([0, 2], [1, 2], 3, 4), 1)
-        [[00, 1, 1, 00],
-         [00, 00, 00, 00],
-         [00, 1, 1, 00]]
-        >> Sparsity.rowcol([], [1], 3, 4).nnz()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.rowcol([0, 2], [1, 2], 3, 4), 1)
-        DM(
-        [[00, 1, 1, 00],
-         [00, 00, 00, 00],
-         [00, 1, 1, 00]])
-        julia> ca.nnz(ca.Sparsity.rowcol([], [1], 3, 4))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.rowcol(new long[] {0, 2}, new long[] {1, 2}, 3, 4), 1)
-        [[00, 1, 1, 00],
-         [00, 00, 00, 00],
-         [00, 1, 1, 00]]
-        jshell> Sparsity.rowcol(new long[] {}, new long[] {1}, 3, 4).nnz()
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bl
 
         \sa triplet
 
@@ -1130,92 +643,7 @@ namespace casadi {
         (length nnz(); for duplicates the first occurrence). With \p invert_mapping true,
         mapping[i] is the nonzero index of input entry i (length of the input).
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.triplet(3, 3, [0, 2, 1], [0, 0, 2]), 1)
-        DM(
-        [[1, 00, 00],
-         [00, 00, 1],
-         [1, 00, 00]])
-        >>> Sparsity.triplet(2, 2, [0, 0, 1], [0, 0, 1]).nnz()
-        2
-        >>> sp, mapping = Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], False)
-        >>> mapping
-        [1, 2, 0]
-        >>> sp, mapping = Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], True)
-        >>> mapping
-        [2, 0, 1]
-        >>> try: Sparsity.triplet(2, 2, [0, 2], [0, 0])
-        ... except Exception as e: print("out of bounds")
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.triplet(3, 3, [0, 2, 1], [0, 0, 2]), 1)
-        [[1, 00, 00],
-         [00, 00, 1],
-         [1, 00, 00]]
-        >> Sparsity.triplet(2, 2, [0, 0, 1], [0, 0, 1]).nnz()
-        2
-        >> [sp, mapping] = Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], false); disp(mapping)
-        1 2 0
-        >> [sp, mapping] = Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], true); disp(mapping)
-        2 0 1
-        >> try, Sparsity.triplet(2, 2, [0, 2], [0, 0]); catch e, disp('out of bounds'); end
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.triplet(3, 3, [0, 2, 1], [0, 0, 2]), 1)
-        DM(
-        [[1, 00, 00],
-         [00, 00, 1],
-         [1, 00, 00]])
-        julia> ca.nnz(ca.Sparsity.triplet(2, 2, [0, 0, 1], [0, 0, 1]))
-        2
-        julia> sp, mapping = ca.Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], false);
-        julia> mapping
-        3-element Vector{Int64}:
-         1
-         2
-         0
-        julia> sp, mapping = ca.Sparsity.triplet(3, 3, [2, 0, 1], [1, 0, 0], true);
-        julia> mapping
-        3-element Vector{Int64}:
-         2
-         0
-         1
-        julia> try
-                   ca.Sparsity.triplet(2, 2, [0, 2], [0, 0])
-               catch e
-                   println("out of bounds")
-               end
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.triplet(3, 3, new long[] {0, 2, 1}, new long[] {0, 0, 2}), 1)
-        [[1, 00, 00],
-         [00, 00, 1],
-         [1, 00, 00]]
-        jshell> Sparsity.triplet(2, 2, new long[] {0, 0, 1}, new long[] {0, 0, 1}).nnz()
-        2
-        jshell> List<Object> r = Sparsity.triplet(3, 3, new long[] {2, 0, 1}, new long[] {1, 0, 0}, false);
-        jshell> (long[]) r.get(1)
-        long[3] { 1, 2, 0 }
-        jshell> r = Sparsity.triplet(3, 3, new long[] {2, 0, 1}, new long[] {1, 0, 0}, true);
-        jshell> (long[]) r.get(1)
-        long[3] { 2, 0, 1 }
-        jshell> Sparsity.triplet(2, 2, new long[] {0, 2}, new long[] {0, 0})
-        |  Exception org.casadi.CasadiException: ...out of bounds...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bm
 
         \sa get_triplet, rowcol, nonzeros, Sparsity(nrow, ncol, colind, row)
 
@@ -1237,64 +665,7 @@ namespace casadi {
         \param nz Flat indices, each in [0, nrow*ncol); an index out of range raises an error
         \param ind1 If true, the indices are one-based
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.nonzeros(3, 2, [0, 4]), 1)
-        DM(
-        [[1, 00],
-         [00, 1],
-         [00, 00]])
-        >>> sp = Sparsity.banded(3, 1)
-        >>> Sparsity.nonzeros(3, 3, sp.find()) == sp
-        True
-        >>> Sparsity.nonzeros(3, 2, [1, 5], True) == Sparsity.nonzeros(3, 2, [0, 4])
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.nonzeros(3, 2, [1, 5]), 1)
-        [[1, 00],
-         [00, 1],
-         [00, 00]]
-        >> sp = Sparsity.banded(3, 1);
-        >> Sparsity.nonzeros(3, 3, sp.find()) == sp
-        1
-        >> Sparsity.nonzeros(3, 2, [0, 4], false) == Sparsity.nonzeros(3, 2, [1, 5])
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.nonzeros(3, 2, [0, 4]), 1)
-        DM(
-        [[1, 00],
-         [00, 1],
-         [00, 00]])
-        julia> sp = ca.Sparsity.banded(3, 1);
-        julia> ca.is_equal(ca.Sparsity.nonzeros(3, 3, ca.find(sp)), sp)
-        true
-        julia> sp1 = ca.Sparsity.nonzeros(3, 2, [1, 5], true);
-        julia> ca.is_equal(sp1, ca.Sparsity.nonzeros(3, 2, [0, 4]))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.nonzeros(3, 2, new long[] {0, 4}), 1)
-        [[1, 00],
-         [00, 1],
-         [00, 00]]
-        jshell> Sparsity sp = Sparsity.banded(3, 1);
-        jshell> Sparsity.nonzeros(3, 3, sp.find()).is_equal(sp)
-        true
-        jshell> Sparsity.nonzeros(3, 2, new long[] {1, 5}, true).is_equal(Sparsity.nonzeros(3, 2, new long[] {0, 4}))
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_23g
 
         \sa find, triplet
 
@@ -1392,84 +763,7 @@ namespace casadi {
                anything else raises an error
         \param invert If true, build the inverse (transposed) permutation
 
-        \lang{python}
-        \doctest
-        >>> P = Sparsity.permutation([2, 0, 1])
-        >>> DM(P, 1)
-        DM(
-        [[00, 00, 1],
-         [1, 00, 00],
-         [00, 1, 00]])
-        >>> DM(P, 1) @ DM([10, 20, 30])
-        DM([30, 10, 20])
-        >>> DM(Sparsity.permutation([2, 0, 1], True), 1) @ DM([10, 20, 30])
-        DM([20, 30, 10])
-        >>> Sparsity.permutation([2, 0, 1], True) == P.T
-        True
-        >>> try: Sparsity.permutation([0, 0, 1])
-        ... except Exception as e: print("not a permutation")
-        not a permutation
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> P = Sparsity.permutation([2, 0, 1]);
-        >> DM(P, 1)
-        [[00, 00, 1],
-         [1, 00, 00],
-         [00, 1, 00]]
-        >> DM(P, 1) * DM([10; 20; 30])
-        [30, 10, 20]
-        >> DM(Sparsity.permutation([2, 0, 1], true), 1) * DM([10; 20; 30])
-        [20, 30, 10]
-        >> Sparsity.permutation([2, 0, 1], true) == P.T
-        1
-        >> try, Sparsity.permutation([0, 0, 1]); catch e, disp('not a permutation'); end
-        not a permutation
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> P = ca.Sparsity.permutation([2, 0, 1]);
-        julia> ca.DM(P, 1)
-        DM(
-        [[00, 00, 1],
-         [1, 00, 00],
-         [00, 1, 00]])
-        julia> ca.DM(P, 1) * ca.DM([10, 20, 30])
-        DM([30, 10, 20])
-        julia> ca.DM(ca.Sparsity.permutation([2, 0, 1], true), 1) * ca.DM([10, 20, 30])
-        DM([20, 30, 10])
-        julia> ca.is_equal(ca.Sparsity.permutation([2, 0, 1], true), ca.T(P))
-        true
-        julia> try
-                   ca.Sparsity.permutation([0, 0, 1])
-               catch e
-                   println("not a permutation")
-               end
-        not a permutation
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity P = Sparsity.permutation(new long[] {2, 0, 1});
-        jshell> new DM(P, 1)
-        [[00, 00, 1],
-         [1, 00, 00],
-         [00, 1, 00]]
-        jshell> ca.mtimes(new DM(P, 1), new DM(new double[] {10, 20, 30}))
-        [30, 10, 20]
-        jshell> ca.mtimes(new DM(Sparsity.permutation(new long[] {2, 0, 1}, true), 1), new DM(new double[] {10, 20, 30}))
-        [20, 30, 10]
-        jshell> Sparsity.permutation(new long[] {2, 0, 1}, true).is_equal(P.T())
-        true
-        jshell> Sparsity.permutation(new long[] {0, 0, 1})
-        |  Exception org.casadi.CasadiException: ...not a permutation...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_244
 
         \sa permutation_vector, is_permutation, pmult
 
@@ -1483,60 +777,7 @@ namespace casadi {
 
         \param invert If true, return the inverse permutation instead
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.permutation([2, 0, 1]).permutation_vector()
-        [2, 0, 1]
-        >>> Sparsity.permutation([2, 0, 1]).permutation_vector(True)
-        [1, 2, 0]
-        >>> try: Sparsity.dense(2, 2).permutation_vector()
-        ... except Exception as e: print("not a permutation matrix")
-        not a permutation matrix
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.permutation([2, 0, 1]).permutation_vector()
-        2 0 1
-        >> Sparsity.permutation([2, 0, 1]).permutation_vector(true)
-        1 2 0
-        >> try, Sparsity.dense(2, 2).permutation_vector(); catch e, disp('not a permutation'); end
-        not a permutation
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.permutation_vector(ca.Sparsity.permutation([2, 0, 1]))
-        3-element Vector{Int64}:
-         2
-         0
-         1
-        julia> ca.permutation_vector(ca.Sparsity.permutation([2, 0, 1]), true)
-        3-element Vector{Int64}:
-         1
-         2
-         0
-        julia> try
-                   ca.permutation_vector(ca.Sparsity.dense(2, 2))
-               catch e
-                   println("not a permutation matrix")
-               end
-        not a permutation matrix
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.permutation(new long[] {2, 0, 1}).permutation_vector()
-        long[3] { 2, 0, 1 }
-        jshell> Sparsity.permutation(new long[] {2, 0, 1}).permutation_vector(true)
-        long[3] { 1, 2, 0 }
-        jshell> Sparsity.dense(2, 2).permutation_vector()
-        |  Exception org.casadi.CasadiException: ...non-permutation matrix...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_245
 
         \sa permutation, is_permutation
 
@@ -1631,57 +872,7 @@ namespace casadi {
         is abbreviated to [nrow, ncol, 1] (an abbreviation that compressed() given a
         vector does not accept).
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(2).compress()
-        [2, 2, 0, 1, 2, 0, 1]
-        >>> Sparsity.dense(2, 2).compress()
-        [2, 2, 0, 2, 4, 0, 1, 0, 1]
-        >>> Sparsity.dense(2, 2).compress(False)
-        [2, 2, 1]
-        >>> Sparsity(0, 2).compress()
-        [0, 2, 0, 0, 0]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.diag(2).compress()
-        2 2 0 1 2 0 1
-        >> Sparsity.dense(2, 2).compress()
-        2 2 0 2 4 0 1 0 1
-        >> Sparsity.dense(2, 2).compress(false)
-        2 2 1
-        >> Sparsity(0, 2).compress()
-        0 2 0 0 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> println(ca.compress(ca.Sparsity.diag(2)))
-        [2, 2, 0, 1, 2, 0, 1]
-        julia> println(ca.compress(ca.Sparsity.dense(2, 2)))
-        [2, 2, 0, 2, 4, 0, 1, 0, 1]
-        julia> println(ca.compress(ca.Sparsity.dense(2, 2), false))
-        [2, 2, 1]
-        julia> println(ca.compress(ca.Sparsity(0, 2)))
-        [0, 2, 0, 0, 0]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(2).compress()
-        long[7] { 2, 2, 0, 1, 2, 0, 1 }
-        jshell> Sparsity.dense(2, 2).compress()
-        long[9] { 2, 2, 0, 2, 4, 0, 1, 0, 1 }
-        jshell> Sparsity.dense(2, 2).compress(false)
-        long[3] { 2, 2, 1 }
-        jshell> new Sparsity(0, 2).compress()
-        long[5] { 0, 2, 0, 0, 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nn
 
         \sa compressed, get_ccs
 
@@ -1702,66 +893,7 @@ namespace casadi {
         otherwise colind and row are compared. The second overload compares against a
         pattern given in compressed column storage vectors.
 
-        \lang{python}
-        \doctest
-        >>> a = Sparsity.diag(2)
-        >>> a.is_equal(Sparsity.diag(2)), a == Sparsity.diag(2), a != Sparsity.dense(2, 2)
-        (True, True, True)
-        >>> a.is_equal(2, 2, [0, 1, 2], [0, 1])
-        True
-        >>> Sparsity.dense(2, 2) == Sparsity.dense(2, 3)
-        False
-        >>> Sparsity(2, 2) == Sparsity.dense(2, 2)
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = Sparsity.diag(2);
-        >> a.is_equal(Sparsity.diag(2)), a == Sparsity.diag(2)
-        1
-        1
-        >> a ~= Sparsity.dense(2, 2)
-        1
-        >> a.is_equal(2, 2, [0, 1, 2], [0, 1])
-        1
-        >> Sparsity.dense(2, 2) == Sparsity.dense(2, 3)
-        0
-        >> Sparsity(2, 2) == Sparsity.dense(2, 2)
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.Sparsity.diag(2);
-        julia> ca.is_equal(a, ca.Sparsity.diag(2)), !ca.is_equal(a, ca.Sparsity.dense(2, 2))
-        (true, true)
-        julia> ca.is_equal(a, 2, 2, [0, 1, 2], [0, 1])
-        true
-        julia> ca.is_equal(ca.Sparsity.dense(2, 2), ca.Sparsity.dense(2, 3))
-        false
-        julia> ca.is_equal(ca.Sparsity(2, 2), ca.Sparsity.dense(2, 2))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity a = Sparsity.diag(2);
-        jshell> a.is_equal(Sparsity.diag(2))
-        true
-        jshell> !a.is_equal(Sparsity.dense(2, 2))
-        true
-        jshell> a.is_equal(2, 2, new long[] {0, 1, 2}, new long[] {0, 1})
-        true
-        jshell> Sparsity.dense(2, 2).is_equal(Sparsity.dense(2, 3))
-        false
-        jshell> new Sparsity(2, 2).is_equal(Sparsity.dense(2, 2))
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2no
 
         \sa is_subset, is_transpose, is_reshape, hash
 
@@ -1787,49 +919,7 @@ namespace casadi {
         pattern of repmat(y, 1, n). The patterns are compared structurally, so a dense
         pattern of the right shape does not count as a stack of a sparse one.
 
-        \lang{python}
-        \doctest
-        >>> sp = horzcat(Sparsity.diag(2), Sparsity.diag(2), Sparsity.diag(2))
-        >>> sp.is_stacked(Sparsity.diag(2), 3), sp.is_stacked(Sparsity.diag(2), 2)
-        (True, False)
-        >>> Sparsity.dense(2, 6).is_stacked(Sparsity.diag(2), 3)
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = [Sparsity.diag(2), Sparsity.diag(2), Sparsity.diag(2)];
-        >> sp.is_stacked(Sparsity.diag(2), 3), sp.is_stacked(Sparsity.diag(2), 2)
-        1
-        0
-        >> Sparsity.dense(2, 6).is_stacked(Sparsity.diag(2), 3)
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.repmat(ca.Sparsity.diag(2), 1, 3)
-        Sparsity(2x6,6nz)
-        julia> ca.is_stacked(sp, ca.Sparsity.diag(2), 3), ca.is_stacked(sp, ca.Sparsity.diag(2), 2)
-        (true, false)
-        julia> ca.is_stacked(ca.Sparsity.dense(2, 6), ca.Sparsity.diag(2), 3)
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = ca.horzcat(Sparsity.diag(2), Sparsity.diag(2), Sparsity.diag(2));
-        jshell> sp.is_stacked(Sparsity.diag(2), 3)
-        true
-        jshell> sp.is_stacked(Sparsity.diag(2), 2)
-        false
-        jshell> Sparsity.dense(2, 6).is_stacked(Sparsity.diag(2), 3)
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2np
 
         \sa is_equal, horzcat
 
@@ -1861,43 +951,7 @@ namespace casadi {
 
     /** \brief Number of rows
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.diag(2, 3)
-        >>> sp.size1(), sp.rows(), sp.size2(), sp.columns()
-        (2, 2, 3, 3)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.diag(2, 3);
-        >> fprintf('%d %d %d %d\n', sp.size1(), sp.rows(), sp.size2(), sp.columns())
-        2 2 3 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.size1(sp), ca.rows(sp), ca.size2(sp), ca.columns(sp)
-        (2, 2, 3, 3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.diag(2, 3);
-        jshell> sp.size1()
-        2
-        jshell> sp.rows()
-        2
-        jshell> sp.size2()
-        3
-        jshell> sp.columns()
-        3
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nq
 
         \sa size2, size, numel
 
@@ -1917,41 +971,7 @@ namespace casadi {
 
         The product may overflow for very large shapes; nnz() never exceeds it.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.diag(2, 3)
-        >>> sp.numel(), sp.nnz(), Sparsity(0, 3).numel()
-        (6, 2, 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.diag(2, 3);
-        >> fprintf('%d %d %d\n', sp.numel(), sp.nnz(), Sparsity(0, 3).numel())
-        6 2 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.numel(sp), ca.nnz(sp), ca.numel(ca.Sparsity(0, 3))
-        (6, 2, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.diag(2, 3);
-        jshell> sp.numel()
-        6
-        jshell> sp.nnz()
-        2
-        jshell> new Sparsity(0, 3).numel()
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bq
 
         \sa nnz, size
 
@@ -1963,43 +983,7 @@ namespace casadi {
         Computed in floating point, so it does not overflow for large shapes.
         An empty pattern (numel() == 0) is dense and gives 100.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(4).density(), Sparsity.dense(2, 2).density()
-        (25.0, 100.0)
-        >>> Sparsity(0, 3).density()
-        100.0
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('%g %g\n', Sparsity.diag(4).density(), Sparsity.dense(2, 2).density())
-        25 100
-        >> Sparsity(0, 3).density()
-        100
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.density(ca.Sparsity.diag(4)), ca.density(ca.Sparsity.dense(2, 2))
-        (25.0, 100.0)
-        julia> ca.density(ca.Sparsity(0, 3))
-        100.0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(4).density()
-        25.0
-        jshell> Sparsity.dense(2, 2).density()
-        100.0
-        jshell> new Sparsity(0, 3).density()
-        100.0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_br
 
         \sa nnz, numel, is_dense
 
@@ -2013,55 +997,7 @@ namespace casadi {
 
         A pattern without nonzeros but with positive dimensions is not empty.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity(0, 3).is_empty(), Sparsity(0, 3).is_empty(True)
-        (True, False)
-        >>> Sparsity(0, 0).is_empty(True)
-        True
-        >>> Sparsity(3, 3).is_empty(), Sparsity(3, 3).nnz()
-        (False, 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity(0, 3).is_empty(), Sparsity(0, 3).is_empty(true)
-        1
-        0
-        >> Sparsity(0, 0).is_empty(true)
-        1
-        >> Sparsity(3, 3).is_empty(), Sparsity(3, 3).nnz()
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_empty(ca.Sparsity(0, 3)), ca.is_empty(ca.Sparsity(0, 3), true)
-        (true, false)
-        julia> ca.is_empty(ca.Sparsity(0, 0), true)
-        true
-        julia> ca.is_empty(ca.Sparsity(3, 3)), ca.nnz(ca.Sparsity(3, 3))
-        (false, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new Sparsity(0, 3).is_empty()
-        true
-        jshell> new Sparsity(0, 3).is_empty(true)
-        false
-        jshell> new Sparsity(0, 0).is_empty(true)
-        true
-        jshell> new Sparsity(3, 3).is_empty()
-        false
-        jshell> new Sparsity(3, 3).nnz()
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bs
 
         \sa numel, nnz
 
@@ -2084,77 +1020,7 @@ namespace casadi {
 
         Defined for any shape, not only square patterns.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(3, 3)
-        >>> sp.nnz_upper(), sp.nnz_upper(True), sp.nnz_lower(), sp.nnz_lower(True)
-        (6, 3, 6, 3)
-        >>> sp.nnz_diag()
-        3
-        >>> sp = Sparsity.dense(2, 4)
-        >>> sp.nnz_upper(), sp.nnz_lower(), sp.nnz_diag()
-        (7, 3, 2)
-        >>> Sparsity.lower(3).nnz_upper(), Sparsity.lower(3).nnz_upper(True)
-        (3, 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(3, 3);
-        >> [sp.nnz_upper(), sp.nnz_upper(true), sp.nnz_lower(), sp.nnz_lower(true)]
-        6 3 6 3
-        >> sp.nnz_diag()
-        3
-        >> sp = Sparsity.dense(2, 4);
-        >> [sp.nnz_upper(), sp.nnz_lower(), sp.nnz_diag()]
-        7 3 2
-        >> [Sparsity.lower(3).nnz_upper(), Sparsity.lower(3).nnz_upper(true)]
-        3 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(3, 3);
-        julia> ca.nnz_upper(sp), ca.nnz_upper(sp, true), ca.nnz_lower(sp), ca.nnz_lower(sp, true)
-        (6, 3, 6, 3)
-        julia> ca.nnz_diag(sp)
-        3
-        julia> sp = ca.Sparsity.dense(2, 4);
-        julia> ca.nnz_upper(sp), ca.nnz_lower(sp), ca.nnz_diag(sp)
-        (7, 3, 2)
-        julia> ca.nnz_upper(ca.Sparsity.lower(3)), ca.nnz_upper(ca.Sparsity.lower(3), true)
-        (3, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(3, 3);
-        jshell> sp.nnz_upper()
-        6
-        jshell> sp.nnz_upper(true)
-        3
-        jshell> sp.nnz_lower()
-        6
-        jshell> sp.nnz_lower(true)
-        3
-        jshell> sp.nnz_diag()
-        3
-        jshell> sp = Sparsity.dense(2, 4);
-        jshell> sp.nnz_upper()
-        7
-        jshell> sp.nnz_lower()
-        3
-        jshell> sp.nnz_diag()
-        2
-        jshell> Sparsity.lower(3).nnz_upper()
-        3
-        jshell> Sparsity.lower(3).nnz_upper(true)
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bu
 
         \sa nnz_lower, nnz_diag, get_upper, is_triu
 
@@ -2181,55 +1047,7 @@ namespace casadi {
 
         Zero for a diagonal, lower triangular or all-zero pattern.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(5, 2).bw_upper(), Sparsity.band(5, -2).bw_upper()
-        (2, 2)
-        >>> Sparsity.band(5, 2).bw_upper(), Sparsity.diag(3).bw_upper()
-        (0, 0)
-        >>> Sparsity(3, 3).bw_upper(), Sparsity.dense(2, 5).bw_upper()
-        (0, 4)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.banded(5, 2).bw_upper(), Sparsity.band(5, -2).bw_upper()]
-        2 2
-        >> [Sparsity.band(5, 2).bw_upper(), Sparsity.diag(3).bw_upper()]
-        0 0
-        >> [Sparsity(3, 3).bw_upper(), Sparsity.dense(2, 5).bw_upper()]
-        0 4
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.bw_upper(ca.Sparsity.banded(5, 2)), ca.bw_upper(ca.Sparsity.band(5, -2))
-        (2, 2)
-        julia> ca.bw_upper(ca.Sparsity.band(5, 2)), ca.bw_upper(ca.Sparsity.diag(3))
-        (0, 0)
-        julia> ca.bw_upper(ca.Sparsity(3, 3)), ca.bw_upper(ca.Sparsity.dense(2, 5))
-        (0, 4)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.banded(5, 2).bw_upper()
-        2
-        jshell> Sparsity.band(5, -2).bw_upper()
-        2
-        jshell> Sparsity.band(5, 2).bw_upper()
-        0
-        jshell> Sparsity.diag(3).bw_upper()
-        0
-        jshell> new Sparsity(3, 3).bw_upper()
-        0
-        jshell> Sparsity.dense(2, 5).bw_upper()
-        4
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bx
 
         \sa bw_lower, banded
 
@@ -2240,51 +1058,7 @@ namespace casadi {
 
         Zero for a diagonal, upper triangular or all-zero pattern.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(5, 2).bw_lower(), Sparsity.band(5, 2).bw_lower()
-        (2, 2)
-        >>> Sparsity.band(5, -2).bw_lower()
-        0
-        >>> Sparsity.dense(5, 2).bw_lower()
-        4
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.banded(5, 2).bw_lower(), Sparsity.band(5, 2).bw_lower()]
-        2 2
-        >> Sparsity.band(5, -2).bw_lower()
-        0
-        >> Sparsity.dense(5, 2).bw_lower()
-        4
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.bw_lower(ca.Sparsity.banded(5, 2)), ca.bw_lower(ca.Sparsity.band(5, 2))
-        (2, 2)
-        julia> ca.bw_lower(ca.Sparsity.band(5, -2))
-        0
-        julia> ca.bw_lower(ca.Sparsity.dense(5, 2))
-        4
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.banded(5, 2).bw_lower()
-        2
-        jshell> Sparsity.band(5, 2).bw_lower()
-        2
-        jshell> Sparsity.band(5, -2).bw_lower()
-        0
-        jshell> Sparsity.dense(5, 2).bw_lower()
-        4
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_by
 
         \sa bw_upper, banded
 
@@ -2293,45 +1067,7 @@ namespace casadi {
 
     /** \brief Shape as a pair (number of rows, number of columns)
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.diag(2, 3)
-        >>> sp.size(), sp.size(1), sp.size(2), sp.shape
-        ((2, 3), 2, 3, (2, 3))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.diag(2, 3);
-        >> size(sp), sp.size(1), sp.size(2)
-        2 3
-        2
-        3
-        >> [m, n] = size(sp); fprintf('%d %d\n', m, n)
-        2 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.size(sp), ca.size(sp, 1), ca.size(sp, 2)
-        ((2, 3), 2, 3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.diag(2, 3);
-        jshell> sp.size()
-        long[2] { 2, 3 }
-        jshell> sp.size(1)
-        2
-        jshell> sp.size(2)
-        3
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_bz
 
         \sa size1, size2, numel
 
@@ -2351,57 +1087,7 @@ namespace casadi {
 
         An empty dictionary for a null object.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(2, 3).info()
-        {'colind': [0, 1, 2, 2], 'ncol': 3, 'nrow': 2, 'row': [0, 1]}
-        >>> Sparsity().info()
-        {}
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> s = Sparsity.diag(2, 3).info(); disp(s)
-        colind: [0 1 2 2]
-        ncol: 3
-        nrow: 2
-        row: [0 1]
-        >> isempty(fieldnames(Sparsity().info()))
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.info(ca.Sparsity.diag(2, 3))
-        Dict{String, Any} with 4 entries:
-          "nrow" => 2
-          "colind" => [0, 1, 2, 2]
-          "ncol" => 3
-          "row" => [0, 1]
-        julia> ca.info(ca.Sparsity())
-        Dict{String, Any}()
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Map<String, Object> info = Sparsity.diag(2, 3).info();
-        jshell> info.keySet()
-        [colind, ncol, nrow, row]
-        jshell> info.get("colind")
-        long[4] { 0, 1, 2, 2 }
-        jshell> info.get("ncol")
-        3
-        jshell> info.get("nrow")
-        2
-        jshell> info.get("row")
-        long[2] { 0, 1 }
-        jshell> new Sparsity().info()
-        {}
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nr
 
         \sa get_ccs, compress
 
@@ -2417,91 +1103,7 @@ namespace casadi {
         \param filename Path of the file to write
         \param format_hint Format name, e.g. "mtx", when the extension does not tell
 
-        \lang{python}
-        \doctest
-        >>> import os, tempfile
-        >>> d = tempfile.mkdtemp()
-        >>> f = os.path.join(d, "pattern.mtx")
-        >>> sp = Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1])
-        >>> sp.to_file(f)
-        >>> print(open(f).read())
-        %%MatrixMarket matrix coordinate pattern general
-        3 2 3
-        1 1
-        3 1
-        2 2
-        >>> print(Sparsity.from_file(f) == sp)
-        True
-        >>> os.remove(f); os.rmdir(d)
-        >>> try: sp.to_file("pattern.txt")
-        ... except Exception as e: print("unknown extension")
-        unknown extension
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = [tempname '.mtx'];
-        >> sp = Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1]);
-        >> sp.to_file(f);
-        >> fileread(f)
-        %%MatrixMarket matrix coordinate pattern general
-        3 2 3
-        1 1
-        3 1
-        2 2
-        >> Sparsity.from_file(f) == sp
-        1
-        >> delete(f);
-        >> try, sp.to_file('pattern.txt'); catch e, disp('unknown extension'); end
-        unknown extension
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> d = mktempdir();
-        julia> f = joinpath(d, "pattern.mtx");
-        julia> sp = ca.Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1]);
-        julia> ca.to_file(sp, f)
-        julia> print(read(f, String))
-        %%MatrixMarket matrix coordinate pattern general
-        3 2 3
-        1 1
-        3 1
-        2 2
-        julia> ca.is_equal(ca.Sparsity.from_file(f), sp)
-        true
-        julia> rm(d, recursive=true)
-        julia> try
-                   ca.to_file(sp, "pattern.txt")
-               catch e
-                   println("unknown extension")
-               end
-        unknown extension
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> import java.nio.file.*;
-        jshell> Path d = Files.createTempDirectory(null);
-        jshell> String f = d.resolve("pattern.mtx").toString();
-        jshell> Sparsity sp = Sparsity.triplet(3, 2, new long[] {0, 2, 1}, new long[] {0, 0, 1});
-        jshell> sp.to_file(f);
-        jshell> System.out.println(Files.readString(Path.of(f)))
-        %%MatrixMarket matrix coordinate pattern general
-        3 2 3
-        1 1
-        3 1
-        2 2
-        jshell> Sparsity.from_file(f).is_equal(sp)
-        true
-        jshell> Files.delete(Path.of(f)); Files.delete(d);
-        jshell> sp.to_file("pattern.txt")
-        |  Exception org.casadi.CasadiException: ...Extension 'txt' not recognised...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2ns
 
         \sa from_file, DM::to_file
 
@@ -2531,49 +1133,7 @@ namespace casadi {
         A null object serializes and deserializes as a null object. Pickling in Python uses
         this mechanism.
 
-        \lang{python}
-        \doctest
-        >>> s = Sparsity.diag(2, 3).serialize()
-        >>> type(s).__name__, Sparsity.deserialize(s) == Sparsity.diag(2, 3)
-        ('str', True)
-        >>> Sparsity.deserialize(Sparsity().serialize()).is_null()
-        True
-        >>> import pickle
-        >>> pickle.loads(pickle.dumps(Sparsity.diag(2, 3)))
-        Sparsity(2x3,2nz)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> s = Sparsity.diag(2, 3).serialize();
-        >> class(s), Sparsity.deserialize(s) == Sparsity.diag(2, 3)
-        char
-        1
-        >> Sparsity.deserialize(Sparsity().serialize()).is_null()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> s = ca.serialize(ca.Sparsity.diag(2, 3));
-        julia> typeof(s), ca.is_equal(ca.Sparsity.deserialize(s), ca.Sparsity.diag(2, 3))
-        (String, true)
-        julia> ca.is_null(ca.Sparsity.deserialize(ca.serialize(ca.Sparsity())))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> String s = Sparsity.diag(2, 3).serialize();
-        jshell> Sparsity.deserialize(s).is_equal(Sparsity.diag(2, 3))
-        true
-        jshell> Sparsity.deserialize(new Sparsity().serialize()).is_null()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_c2
 
         \sa deserialize, compress
 
@@ -2622,78 +1182,7 @@ namespace casadi {
         the pattern; together with get_col() it is the triplet form. In the target languages
         this method is called row(), the same name as the single-element accessor.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> DM(sp, 1)
-        DM(
-        [[1, 00, 00, 1],
-         [00, 00, 1, 00],
-         [1, 00, 00, 00]])
-        >>> sp.row(), sp.colind(), sp.get_col()
-        ([0, 2, 1, 0], [0, 2, 2, 3, 4], [0, 0, 2, 3])
-        >>> Sparsity.dense(2, 2).row(), Sparsity(2, 2).colind()
-        ([0, 1, 0, 1], [0, 0, 0])
-        >>> Sparsity(0, 2).colind(), Sparsity(2, 0).colind()
-        ([0, 0, 0], [0])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> DM(sp, 1)
-        [[1, 00, 00, 1],
-         [00, 00, 1, 00],
-         [1, 00, 00, 00]]
-        >> sp.row(), sp.colind(), sp.get_col()
-        0 2 1 0
-        0 2 2 3 4
-        0 0 2 3
-        >> Sparsity.dense(2, 2).row(), Sparsity(2, 2).colind()
-        0 1 0 1
-        0 0 0
-        >> Sparsity(0, 2).colind(), Sparsity(2, 0).colind()
-        0 0 0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.row(sp), ca.colind(sp), ca.get_col(sp)
-        ([0, 2, 1, 0], [0, 2, 2, 3, 4], [0, 0, 2, 3])
-        julia> ca.row(ca.Sparsity.dense(2, 2)), ca.colind(ca.Sparsity(2, 2))
-        ([0, 1, 0, 1], [0, 0, 0])
-        julia> ca.colind(ca.Sparsity(0, 2)), ca.colind(ca.Sparsity(2, 0))
-        ([0, 0, 0], [0])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> new DM(sp, 1)
-        [[1, 00, 00, 1],
-         [00, 00, 1, 00],
-         [1, 00, 00, 00]]
-        jshell> sp.row()
-        long[4] { 0, 2, 1, 0 }
-        jshell> sp.colind()
-        long[5] { 0, 2, 2, 3, 4 }
-        jshell> sp.get_col()
-        long[4] { 0, 0, 2, 3 }
-        jshell> Sparsity.dense(2, 2).row()
-        long[4] { 0, 1, 0, 1 }
-        jshell> new Sparsity(2, 2).colind()
-        long[3] { 0, 0, 0 }
-        jshell> new Sparsity(0, 2).colind()
-        long[3] { 0, 0, 0 }
-        jshell> new Sparsity(2, 0).colind()
-        long[1] { 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_c9
 
         \sa get_colind, get_col, get_ccs, get_triplet
 
@@ -2799,62 +1288,7 @@ namespace casadi {
         \param nrow New number of rows, nonnegative
         \param ncol New number of columns, nonnegative
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(3, 3); sp.resize(2, 2); print(sp)
-        2x2
-        >>> sp.resize(4, 4); print(DM(sp, 1))
-        [[1, 1, 00, 00], 
-         [1, 1, 00, 00], 
-         [00, 00, 00, 00], 
-         [00, 00, 00, 00]]
-        >>> sp.resize(0, 2); print(sp)
-        0x2
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(3, 3); sp.resize(2, 2); disp(sp)
-        2x2
-        >> sp.resize(4, 4); disp(DM(sp, 1))
-        [[1, 1, 00, 00],
-         [1, 1, 00, 00],
-         [00, 00, 00, 00],
-         [00, 00, 00, 00]]
-        >> sp.resize(0, 2); disp(sp)
-        0x2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(3, 3); ca.resize(sp, 2, 2); sp
-        Sparsity(2x2)
-        julia> ca.resize(sp, 4, 4); ca.DM(sp, 1)
-        DM(
-        [[1, 1, 00, 00],
-         [1, 1, 00, 00],
-         [00, 00, 00, 00],
-         [00, 00, 00, 00]])
-        julia> ca.resize(sp, 0, 2); sp
-        Sparsity(0x2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(3, 3); sp.resize(2, 2); System.out.println(sp)
-        2x2
-        jshell> sp.resize(4, 4); System.out.println(new DM(sp, 1))
-        [[1, 1, 00, 00],
-         [1, 1, 00, 00],
-         [00, 00, 00, 00],
-         [00, 00, 00, 00]]
-        jshell> sp.resize(0, 2); System.out.println(sp)
-        0x2
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nu
 
         \sa enlarge, reshape
 
@@ -2868,75 +1302,7 @@ namespace casadi {
         shift by one). Negative indices count from the end. An index out of bounds raises
         an error.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity(3, 3)
-        >>> sp.add_nz(1, 1), sp.add_nz(0, 0), sp.add_nz(1, 1), sp
-        (0, 0, 1, Sparsity(3x3,2nz))
-        >>> DM(sp, 1)
-        DM(
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 00]])
-        >>> try: sp.add_nz(3, 0)
-        ... except Exception as e: print("out of bounds")
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity(3, 3);
-        >> [sp.add_nz(1, 1), sp.add_nz(0, 0), sp.add_nz(1, 1)], sp
-        0 0 1
-        3x3,2nz
-        >> DM(sp, 1)
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 00]]
-        >> try, sp.add_nz(3, 0); catch e, disp('out of bounds'); end
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity(3, 3);
-        julia> ca.add_nz(sp, 1, 1), ca.add_nz(sp, 0, 0), ca.add_nz(sp, 1, 1)
-        (0, 0, 1)
-        julia> ca.DM(sp, 1)
-        DM(
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 00]])
-        julia> try
-                   ca.add_nz(sp, 3, 0)
-               catch e
-                   println("out of bounds")
-               end
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = new Sparsity(3, 3);
-        jshell> sp.add_nz(1, 1)
-        0
-        jshell> sp.add_nz(0, 0)
-        0
-        jshell> sp.add_nz(1, 1)
-        1
-        jshell> sp
-        3x3,2nz
-        jshell> new DM(sp, 1)
-        [[1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 00]]
-        jshell> sp.add_nz(3, 0)
-        |  Exception org.casadi.CasadiException: ...out of bounds...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_ce
 
         \sa get_nz, has_nz
 
@@ -2949,56 +1315,7 @@ namespace casadi {
         For a dense pattern the result is rr + cc*size1(). The returned index addresses
         the nonzeros() vector of a matrix with this pattern.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.get_nz(0, 0), sp.get_nz(2, 0), sp.get_nz(1, 0), sp.get_nz(-1, 0)
-        (0, 1, -1, 1)
-        >>> try: sp.get_nz(3, 0)
-        ... except Exception as e: print("out of bounds")
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> [sp.get_nz(0, 0), sp.get_nz(2, 0), sp.get_nz(1, 0), sp.get_nz(-1, 0)]
-        0 1 -1 1
-        >> try, sp.get_nz(3, 0); catch e, disp('out of bounds'); end
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.get_nz(sp, 0, 0), ca.get_nz(sp, 2, 0), ca.get_nz(sp, 1, 0), ca.get_nz(sp, -1, 0)
-        (0, 1, -1, 1)
-        julia> try
-                   ca.get_nz(sp, 3, 0)
-               catch e
-                   println("out of bounds")
-               end
-        out of bounds
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.get_nz(0, 0)
-        0
-        jshell> sp.get_nz(2, 0)
-        1
-        jshell> sp.get_nz(1, 0)
-        -1
-        jshell> sp.get_nz(-1, 0)
-        1
-        jshell> sp.get_nz(3, 0)
-        |  Exception org.casadi.CasadiException: ...out of bounds...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cf
 
         \sa has_nz, add_nz, find
 
@@ -3009,39 +1326,7 @@ namespace casadi {
 
         Same index rules as get_nz.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.has_nz(2, 0), sp.has_nz(1, 0)
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> [sp.has_nz(2, 0), sp.has_nz(1, 0)]
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.has_nz(sp, 2, 0), ca.has_nz(sp, 1, 0)
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.has_nz(2, 0)
-        true
-        jshell> sp.has_nz(1, 0)
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nv
 
         \sa get_nz
 
@@ -3054,37 +1339,7 @@ namespace casadi {
         block (all rows of the first column first); -1 marks a structural zero. Indices must
         be in range (no negative indices); otherwise an error is raised.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.get_nz([0, 2], [0, 3])
-        [0, 1, 3, -1]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> sp.get_nz([0, 2], [0, 3])
-        0 1 3 -1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> println(ca.get_nz(sp, [0, 2], [0, 3]))
-        [0, 1, 3, -1]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.get_nz(new long[] {0, 2}, new long[] {0, 3})
-        long[4] { 0, 1, 3, -1 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cg
 
         \sa get_nz(rr, cc), sub
 
@@ -3098,52 +1353,7 @@ namespace casadi {
         if the element is a structural zero. Entries that are already negative are left
         alone. The indices need not be sorted. An index of numel() or more raises an error.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.get_nz([0, 2, 4, 9, 1])
-        [0, 1, -1, 3, -1]
-        >>> Sparsity.dense(2, 2).get_nz([3, 0])
-        [3, 0]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> sp.get_nz([0, 2, 4, 9, 1])
-        0 1 -1 3 -1
-        >> Sparsity.dense(2, 2).get_nz([3, 0])
-        3 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.get_nz(sp, [0, 2, 4, 9, 1])
-        5-element Vector{Int64}:
-          0
-          1
-         -1
-          3
-         -1
-        julia> ca.get_nz(ca.Sparsity.dense(2, 2), [3, 0])
-        2-element Vector{Int64}:
-         3
-         0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.get_nz(new long[] {0, 2, 4, 9, 1})
-        long[5] { 0, 1, -1, 3, -1 }
-        jshell> Sparsity.dense(2, 2).get_nz(new long[] {3, 0})
-        long[2] { 3, 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_ch
 
         \sa find, nonzeros
 
@@ -3152,51 +1362,7 @@ namespace casadi {
 
     /** \brief Nonzero indices of the entries in the lower triangular part (row >= col)
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.get_lower(), sp.get_upper()
-        ([0, 1], [0, 2, 3])
-        >>> Sparsity.dense(2, 2).get_lower(), Sparsity.dense(2, 2).get_upper()
-        ([0, 1, 3], [0, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> sp.get_lower(), sp.get_upper()
-        0 1
-        0 2 3
-        >> Sparsity.dense(2, 2).get_lower(), Sparsity.dense(2, 2).get_upper()
-        0 1 3
-        0 2 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.get_lower(sp), ca.get_upper(sp)
-        ([0, 1], [0, 2, 3])
-        julia> ca.get_lower(ca.Sparsity.dense(2, 2)), ca.get_upper(ca.Sparsity.dense(2, 2))
-        ([0, 1, 3], [0, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.get_lower()
-        long[2] { 0, 1 }
-        jshell> sp.get_upper()
-        long[3] { 0, 2, 3 }
-        jshell> Sparsity.dense(2, 2).get_lower()
-        long[3] { 0, 1, 3 }
-        jshell> Sparsity.dense(2, 2).get_upper()
-        long[3] { 0, 2, 3 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nw
 
         \sa get_upper, nnz_lower, tril
 
@@ -3212,43 +1378,7 @@ namespace casadi {
 
     /** \brief The pattern in compressed column storage: the colind and row vectors
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> colind, row = sp.get_ccs()
-        >>> colind, row
-        ([0, 2, 2, 3, 4], [0, 2, 1, 0])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> [colind, row] = sp.get_ccs(); disp(colind), disp(row)
-        0 2 2 3 4
-        0 2 1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> colind, row = ca.get_ccs(sp);
-        julia> colind, row
-        ([0, 2, 2, 3, 4], [0, 2, 1, 0])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> List<long[]> ccs = sp.get_ccs();
-        jshell> ccs.get(0)
-        long[5] { 0, 2, 2, 3, 4 }
-        jshell> ccs.get(1)
-        long[4] { 0, 2, 1, 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2ny
 
         \sa get_crs, get_triplet, get_colind, get_row
 
@@ -3262,43 +1392,7 @@ namespace casadi {
         resulting order of the nonzeros (row-major) differs from the storage order of the
         pattern.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> rowind, col = sp.get_crs()
-        >>> rowind, col
-        ([0, 2, 3, 4], [0, 3, 2, 0])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> [rowind, col] = sp.get_crs(); disp(rowind), disp(col)
-        0 2 3 4
-        0 3 2 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> rowind, col = ca.get_crs(sp);
-        julia> rowind, col
-        ([0, 2, 3, 4], [0, 3, 2, 0])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> List<long[]> crs = sp.get_crs();
-        jshell> crs.get(0)
-        long[4] { 0, 2, 3, 4 }
-        jshell> crs.get(1)
-        long[4] { 0, 3, 2, 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2nz
 
         \sa get_ccs, T
 
@@ -3310,43 +1404,7 @@ namespace casadi {
 
         Inverse of triplet(): Sparsity.triplet(nrow, ncol, row, col) rebuilds the pattern.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> row, col = sp.get_triplet()
-        >>> row, col
-        ([0, 2, 1, 0], [0, 0, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> [row, col] = sp.get_triplet(); disp(row), disp(col)
-        0 2 1 0
-        0 0 2 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> row, col = ca.get_triplet(sp);
-        julia> row, col
-        ([0, 2, 1, 0], [0, 0, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> List<long[]> triplet = sp.get_triplet();
-        jshell> triplet.get(0)
-        long[4] { 0, 2, 1, 0 }
-        jshell> triplet.get(1)
-        long[4] { 0, 0, 2, 3 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o0
 
         \sa triplet, get_row, get_col
 
@@ -3547,73 +1605,7 @@ namespace casadi {
         In Python, T is a property (sp.T); the method transpose() also returns the nonzero
         reordering.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> DM(sp.T, 1)
-        DM(
-        [[1, 00, 1],
-         [00, 00, 00],
-         [00, 1, 00],
-         [1, 00, 00]])
-        >>> sp.T.colind(), sp.T.row()
-        ([0, 2, 3, 4], [0, 3, 2, 0])
-        >>> Sparsity.dense(2, 3).T, Sparsity(0, 3).T
-        (Sparsity(3x2), Sparsity(3x0))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> DM(sp.T, 1)
-        [[1, 00, 1],
-         [00, 00, 00],
-         [00, 1, 00],
-         [1, 00, 00]]
-        >> sp.T.colind(), sp.T.row()
-        0 2 3 4
-        0 3 2 0
-        >> Sparsity.dense(2, 3).T, Sparsity(0, 3).T
-        3x2
-        3x0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.DM(ca.T(sp), 1)
-        DM(
-        [[1, 00, 1],
-         [00, 00, 00],
-         [00, 1, 00],
-         [1, 00, 00]])
-        julia> ca.colind(ca.T(sp)), ca.row(ca.T(sp))
-        ([0, 2, 3, 4], [0, 3, 2, 0])
-        julia> ca.T(ca.Sparsity.dense(2, 3)), ca.T(ca.Sparsity(0, 3))
-        (3x2, 3x0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> new DM(sp.T(), 1)
-        [[1, 00, 1],
-         [00, 00, 00],
-         [00, 1, 00],
-         [1, 00, 00]]
-        jshell> sp.T().colind()
-        long[4] { 0, 2, 3, 4 }
-        jshell> sp.T().row()
-        long[4] { 0, 3, 2, 0 }
-        jshell> Sparsity.dense(2, 3).T()
-        3x2
-        jshell> new Sparsity(0, 3).T()
-        3x0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o1
 
         \sa transpose, is_transpose, get_crs
 
@@ -3673,49 +1665,7 @@ namespace casadi {
 
     /** \brief Check whether \p y is the transpose of this pattern
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, -1))
-        True
-        >>> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, 1))
-        False
-        >>> Sparsity.dense(2, 3).is_transpose(Sparsity.dense(3, 2))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, -1))
-        1
-        >> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, 1))
-        0
-        >> Sparsity.dense(2, 3).is_transpose(Sparsity.dense(3, 2))
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_transpose(ca.Sparsity.band(3, 1), ca.Sparsity.band(3, -1))
-        true
-        julia> ca.is_transpose(ca.Sparsity.band(3, 1), ca.Sparsity.band(3, 1))
-        false
-        julia> ca.is_transpose(ca.Sparsity.dense(2, 3), ca.Sparsity.dense(3, 2))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, -1))
-        true
-        jshell> Sparsity.band(3, 1).is_transpose(Sparsity.band(3, 1))
-        false
-        jshell> Sparsity.dense(2, 3).is_transpose(Sparsity.dense(3, 2))
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o2
 
         \sa T, is_symmetric
 
@@ -3727,49 +1677,7 @@ namespace casadi {
         True when both have the same number of elements and the same flat (column-major)
         nonzero positions, i.e. reshape(A, y.size()) has pattern \p y.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.dense(2, 3).is_reshape(Sparsity.dense(6, 1))
-        True
-        >>> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, [0, 3]))
-        True
-        >>> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, [0, 2]))
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.dense(2, 3).is_reshape(Sparsity.dense(6, 1))
-        1
-        >> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, [1, 4]))
-        1
-        >> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, [1, 3]))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_reshape(ca.Sparsity.dense(2, 3), ca.Sparsity.dense(6, 1))
-        true
-        julia> ca.is_reshape(ca.Sparsity.diag(2), ca.Sparsity.nonzeros(4, 1, [0, 3]))
-        true
-        julia> ca.is_reshape(ca.Sparsity.diag(2), ca.Sparsity.nonzeros(4, 1, [0, 2]))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(2, 3).is_reshape(Sparsity.dense(6, 1))
-        true
-        jshell> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] {0, 3}))
-        true
-        jshell> Sparsity.diag(2).is_reshape(Sparsity.nonzeros(4, 1, new long[] {0, 2}))
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o3
 
         \sa reshape, find
 
@@ -3785,58 +1693,7 @@ namespace casadi {
         without gather/scatter. The index sets are returned in either case
         (the nonempty rows and columns); a pattern without nonzeros is compactible.
 
-        \lang{python}
-        \doctest
-        >>> ok, row, col = Sparsity.rowcol([0, 2], [0, 2], 3, 3).is_compactible()
-        >>> ok, row, col
-        (True, [0, 2], [0, 2])
-        >>> ok, row, col = Sparsity.diag(3).is_compactible()
-        >>> ok, row, col
-        (False, [0, 1, 2], [0, 1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [ok, row, col] = Sparsity.rowcol([0, 2], [0, 2], 3, 3).is_compactible();
-        >> ok, row, col
-        1
-        0 2
-        0 2
-        >> [ok, row, col] = Sparsity.diag(3).is_compactible(); disp(ok), disp(row), disp(col)
-        0
-        0 1 2
-        0 1 2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_compactible(ca.Sparsity.rowcol([0, 2], [0, 2], 3, 3))
-        (true, [0, 2], [0, 2])
-        julia> ca.is_compactible(ca.Sparsity.diag(3))
-        (false, [0, 1, 2], [0, 1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List<Object> r = Sparsity.rowcol(new long[] {0, 2}, new long[] {0, 2}, 3, 3).is_compactible();
-        jshell> r.get(0)
-        true
-        jshell> (long[]) r.get(1)
-        long[2] { 0, 2 }
-        jshell> (long[]) r.get(2)
-        long[2] { 0, 2 }
-        jshell> r = Sparsity.diag(3).is_compactible();
-        jshell> r.get(0)
-        false
-        jshell> (long[]) r.get(1)
-        long[3] { 0, 1, 2 }
-        jshell> (long[]) r.get(2)
-        long[3] { 0, 1, 2 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2gf
 
         \sa rowcol
 
@@ -3946,69 +1803,7 @@ namespace casadi {
         The pattern of x + y for matrices with these patterns. A shape mismatch raises an
         error.
 
-        \lang{python}
-        \doctest
-        >>> a = Sparsity.diag(2)
-        >>> b = Sparsity.triplet(2, 2, [0, 1], [1, 1])
-        >>> DM(a.unite(b), 1)
-        DM(
-        [[1, 1],
-         [00, 1]])
-        >>> a + b == a.unite(b), a * b == a.intersect(b)
-        (True, True)
-        >>> try: a + Sparsity.dense(3, 3)
-        ... except Exception as e: print("dimension mismatch")
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = Sparsity.diag(2);
-        >> b = Sparsity.triplet(2, 2, [0, 1], [1, 1]);
-        >> DM(a.unite(b), 1)
-        [[1, 1],
-         [00, 1]]
-        >> a + b == a.unite(b), a .* b == a.intersect(b)
-        1
-        1
-        >> try, a + Sparsity.dense(3, 3); catch e, disp('dimension mismatch'); end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.Sparsity.diag(2);
-        julia> b = ca.Sparsity.triplet(2, 2, [0, 1], [1, 1]);
-        julia> ca.DM(ca.unite(a, b), 1)
-        DM(
-        [[1, 1],
-         [00, 1]])
-        julia> try
-                   ca.unite(a, ca.Sparsity.dense(3, 3))
-               catch e
-                   println("dimension mismatch")
-               end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity a = Sparsity.diag(2);
-        jshell> Sparsity b = Sparsity.triplet(2, 2, new long[] {0, 1}, new long[] {1, 1});
-        jshell> new DM(a.unite(b), 1)
-        [[1, 1],
-         [00, 1]]
-        jshell> a.plus(b).is_equal(a.unite(b))
-        true
-        jshell> a.times(b).is_equal(a.intersect(b))
-        true
-        jshell> a.plus(Sparsity.dense(3, 3))
-        |  Exception org.casadi.CasadiException: ...Dimension mismatch...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cm
 
         \sa intersect, combine, is_subset
 
@@ -4027,47 +1822,7 @@ namespace casadi {
         A shape mismatch raises an error. In MATLAB this is the .* operator; * and mtimes
         give the pattern of the matrix product.
 
-        \lang{python}
-        \doctest
-        >>> a = Sparsity.diag(2)
-        >>> b = Sparsity.triplet(2, 2, [0, 1], [1, 1])
-        >>> DM(a.intersect(b), 1)
-        DM(
-        [[00, 00],
-         [00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = Sparsity.diag(2);
-        >> b = Sparsity.triplet(2, 2, [0, 1], [1, 1]);
-        >> DM(a.intersect(b), 1)
-        [[00, 00],
-         [00, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.Sparsity.diag(2);
-        julia> b = ca.Sparsity.triplet(2, 2, [0, 1], [1, 1]);
-        julia> ca.DM(ca.intersect(a, b), 1)
-        DM(
-        [[00, 00],
-         [00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity a = Sparsity.diag(2);
-        jshell> Sparsity b = Sparsity.triplet(2, 2, new long[] {0, 1}, new long[] {1, 1});
-        jshell> new DM(a.intersect(b), 1)
-        [[00, 00],
-         [00, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cn
 
         \sa unite, combine
 
@@ -4085,57 +1840,7 @@ namespace casadi {
         Both patterns must have the same shape, otherwise an error is raised. A pattern is
         a subset of itself and an all-zero pattern is a subset of any pattern of its shape.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(3).is_subset(Sparsity.dense(3, 3))
-        True
-        >>> Sparsity.dense(3, 3).is_subset(Sparsity.diag(3))
-        False
-        >>> Sparsity(3, 3).is_subset(Sparsity.diag(3))
-        True
-        >>> Sparsity.diag(3).is_subset(Sparsity.diag(3))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.diag(3).is_subset(Sparsity.dense(3, 3))
-        1
-        >> Sparsity.dense(3, 3).is_subset(Sparsity.diag(3))
-        0
-        >> Sparsity(3, 3).is_subset(Sparsity.diag(3))
-        1
-        >> Sparsity.diag(3).is_subset(Sparsity.diag(3))
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_subset(ca.Sparsity.diag(3), ca.Sparsity.dense(3, 3))
-        true
-        julia> ca.is_subset(ca.Sparsity.dense(3, 3), ca.Sparsity.diag(3))
-        false
-        julia> ca.is_subset(ca.Sparsity(3, 3), ca.Sparsity.diag(3))
-        true
-        julia> ca.is_subset(ca.Sparsity.diag(3), ca.Sparsity.diag(3))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(3).is_subset(Sparsity.dense(3, 3))
-        true
-        jshell> Sparsity.dense(3, 3).is_subset(Sparsity.diag(3))
-        false
-        jshell> new Sparsity(3, 3).is_subset(Sparsity.diag(3))
-        true
-        jshell> Sparsity.diag(3).is_subset(Sparsity.diag(3))
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o4
 
         \sa unite, intersect, is_equal
 
@@ -4149,51 +1854,7 @@ namespace casadi {
         the subset of \p Y made of the nonzeros of \p Y whose counterpart in \p X is in this
         pattern.
 
-        \lang{python}
-        \doctest
-        >>> X = Sparsity.diag(4)
-        >>> Y = Sparsity.dense(2, 2)
-        >>> x = Sparsity.nonzeros(4, 4, [0, 10, 15])
-        >>> DM(x.sparsity_cast_mod(X, Y), 1)
-        DM(
-        [[1, 1],
-         [00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> X = Sparsity.diag(4);
-        >> Y = Sparsity.dense(2, 2);
-        >> x = Sparsity.nonzeros(4, 4, [1, 11, 16]);
-        >> DM(x.sparsity_cast_mod(X, Y), 1)
-        [[1, 1],
-         [00, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> X = ca.Sparsity.diag(4);
-        julia> Y = ca.Sparsity.dense(2, 2);
-        julia> x = ca.Sparsity.nonzeros(4, 4, [0, 10, 15]);
-        julia> ca.DM(ca.sparsity_cast_mod(x, X, Y), 1)
-        DM(
-        [[1, 1],
-         [00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity X = Sparsity.diag(4);
-        jshell> Sparsity Y = Sparsity.dense(2, 2);
-        jshell> Sparsity x = Sparsity.nonzeros(4, 4, new long[] {0, 10, 15});
-        jshell> new DM(x.sparsity_cast_mod(X, Y), 1)
-        [[1, 1],
-         [00, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_246
 
         \sa sparsity_cast, is_subset
 
@@ -4205,50 +1866,7 @@ namespace casadi {
         The result has the same shape; a dense pattern becomes all-zero and an all-zero
         pattern becomes dense.
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.diag(2).pattern_inverse(), 1)
-        DM(
-        [[00, 1],
-         [1, 00]])
-        >>> Sparsity.dense(2, 2).pattern_inverse(), Sparsity(2, 2).pattern_inverse()
-        (Sparsity(2x2,0nz), Sparsity(2x2))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.diag(2).pattern_inverse(), 1)
-        [[00, 1],
-         [1, 00]]
-        >> Sparsity.dense(2, 2).pattern_inverse(), Sparsity(2, 2).pattern_inverse()
-        2x2,0nz
-        2x2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.pattern_inverse(ca.Sparsity.diag(2)), 1)
-        DM(
-        [[00, 1],
-         [1, 00]])
-        julia> ca.pattern_inverse(ca.Sparsity.dense(2, 2)), ca.pattern_inverse(ca.Sparsity(2, 2))
-        (2x2,0nz, 2x2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.diag(2).pattern_inverse(), 1)
-        [[00, 1],
-         [1, 00]]
-        jshell> Sparsity.dense(2, 2).pattern_inverse()
-        2x2,0nz
-        jshell> new Sparsity(2, 2).pattern_inverse()
-        2x2
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o5
 
         \sa unite, intersect
 
@@ -4360,68 +1978,7 @@ namespace casadi {
 
         A wrong length or an index out of range raises an error.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(2, 2)
-        >>> sp.enlarge(4, 3, [0, 3], [1, 2])
-        >>> DM(sp, 1)
-        DM(
-        [[00, 1, 1],
-         [00, 00, 00],
-         [00, 00, 00],
-         [00, 1, 1]])
-        >>> try: Sparsity.dense(2, 2).enlarge(4, 3, [0], [1, 2])
-        ... except Exception as e: print("wrong length")
-        wrong length
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(2, 2);
-        >> sp.enlarge(4, 3, [0, 3], [1, 2]);
-        >> DM(sp, 1)
-        [[00, 1, 1],
-         [00, 00, 00],
-         [00, 00, 00],
-         [00, 1, 1]]
-        >> try, Sparsity.dense(2, 2).enlarge(4, 3, 0, [1, 2]); catch e, disp('wrong length'); end
-        wrong length
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(2, 2);
-        julia> ca.enlarge(sp, 4, 3, [0, 3], [1, 2])
-        julia> ca.DM(sp, 1)
-        DM(
-        [[00, 1, 1],
-         [00, 00, 00],
-         [00, 00, 00],
-         [00, 1, 1]])
-        julia> try
-                   ca.enlarge(ca.Sparsity.dense(2, 2), 4, 3, [0], [1, 2])
-               catch e
-                   println("wrong length")
-               end
-        wrong length
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(2, 2);
-        jshell> sp.enlarge(4, 3, new long[] {0, 3}, new long[] {1, 2})
-        jshell> new DM(sp, 1)
-        [[00, 1, 1],
-         [00, 00, 00],
-         [00, 00, 00],
-         [00, 1, 1]]
-        jshell> Sparsity.dense(2, 2).enlarge(4, 3, new long[] {0}, new long[] {1, 2})
-        |  Exception org.casadi.CasadiException: ...Expected 2 row indices, but got 1...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cr
 
         \sa enlargeRows, enlargeColumns, resize, erase
 
@@ -4438,42 +1995,7 @@ namespace casadi {
         \param rr New row of every old row, length size1(), strictly increasing
         \param ind1 If true, indices are one-based
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(2, 2); sp.enlargeRows(3, [0, 2]); print(DM(sp, 1))
-        [[1, 1], 
-         [00, 00], 
-         [1, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(2, 2); sp.enlargeRows(3, [0, 2]); disp(DM(sp, 1))
-        [[1, 1],
-         [00, 00],
-         [1, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(2, 2); ca.enlargeRows(sp, 3, [0, 2]); ca.DM(sp, 1)
-        DM(
-        [[1, 1],
-         [00, 00],
-         [1, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeRows(3, new long[] {0, 2}); System.out.println(new DM(sp, 1))
-        [[1, 1],
-         [00, 00],
-         [1, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cs
 
         \sa enlarge, enlargeColumns
 
@@ -4488,38 +2010,7 @@ namespace casadi {
         \param cc New column of every old column, length size2(), strictly increasing
         \param ind1 If true, indices are one-based
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, [0, 2]); print(DM(sp, 1))
-        [[1, 00, 1], 
-         [1, 00, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, [0, 2]); disp(DM(sp, 1))
-        [[1, 00, 1],
-         [1, 00, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(2, 2); ca.enlargeColumns(sp, 3, [0, 2]); ca.DM(sp, 1)
-        DM(
-        [[1, 00, 1],
-         [1, 00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(2, 2); sp.enlargeColumns(3, new long[] {0, 2}); System.out.println(new DM(sp, 1))
-        [[1, 00, 1],
-         [1, 00, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_ct
 
         \sa enlarge, enlargeRows
 
@@ -4730,67 +2221,7 @@ namespace casadi {
         either side is ignored. Equivalent to rebinding to vertcat(self, sp); only cheap
         when both are column vectors.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(2, 2); sp.append(Sparsity.diag(2)); print(DM(sp, 1))
-        [[1, 1], 
-         [1, 1], 
-         [1, 00], 
-         [00, 1]]
-        >>> sp = Sparsity(0, 0); sp.append(Sparsity.diag(2)); print(sp)
-        2x2,2nz
-        >>> try: Sparsity.dense(2, 2).append(Sparsity.dense(2, 3))
-        ... except Exception as e: print("column mismatch")
-        column mismatch
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(2, 2); sp.append(Sparsity.diag(2)); disp(DM(sp, 1))
-        [[1, 1],
-         [1, 1],
-         [1, 00],
-         [00, 1]]
-        >> sp = Sparsity(0, 0); sp.append(Sparsity.diag(2)); disp(sp)
-        2x2,2nz
-        >> try, sp.append(Sparsity.dense(2, 3)); catch e, disp('column mismatch'); end
-        column mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(2, 2); ca.append(sp, ca.Sparsity.diag(2)); ca.DM(sp, 1)
-        DM(
-        [[1, 1],
-         [1, 1],
-         [1, 00],
-         [00, 1]])
-        julia> sp = ca.Sparsity(0, 0); ca.append(sp, ca.Sparsity.diag(2)); print(sp)
-        2x2,2nz
-        julia> try
-                   ca.append(ca.Sparsity.dense(2, 2), ca.Sparsity.dense(2, 3))
-               catch e
-                   println("column mismatch")
-               end
-        column mismatch
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(2, 2); sp.append(Sparsity.diag(2)); System.out.println(new DM(sp, 1))
-        [[1, 1],
-         [1, 1],
-         [1, 00],
-         [00, 1]]
-        jshell> sp = new Sparsity(0, 0); sp.append(Sparsity.diag(2)); System.out.println(sp)
-        2x2,2nz
-        jshell> Sparsity.dense(2, 2).append(Sparsity.dense(2, 3))
-        |  Exception org.casadi.CasadiException: ...The number of columns must match...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o6
 
         \sa appendColumns, vertcat
 
@@ -4802,51 +2233,7 @@ namespace casadi {
         The number of rows must match, otherwise an error is raised; a 0-by-0 pattern on
         either side is ignored. Equivalent to rebinding to horzcat(self, sp).
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.dense(2, 2); sp.appendColumns(Sparsity.diag(2)); print(DM(sp, 1))
-        [[1, 1, 1, 00], 
-         [1, 1, 00, 1]]
-        >>> try: Sparsity.dense(2, 2).appendColumns(Sparsity.dense(3, 2))
-        ... except Exception as e: print("row mismatch")
-        row mismatch
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.dense(2, 2); sp.appendColumns(Sparsity.diag(2)); disp(DM(sp, 1))
-        [[1, 1, 1, 00],
-         [1, 1, 00, 1]]
-        >> try, sp.appendColumns(Sparsity.dense(3, 2)); catch e, disp('row mismatch'); end
-        row mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.dense(2, 2); ca.appendColumns(sp, ca.Sparsity.diag(2)); ca.DM(sp, 1)
-        DM(
-        [[1, 1, 1, 00],
-         [1, 1, 00, 1]])
-        julia> try
-                   ca.appendColumns(ca.Sparsity.dense(2, 2), ca.Sparsity.dense(3, 2))
-               catch e
-                   println("row mismatch")
-               end
-        row mismatch
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.dense(2, 2); sp.appendColumns(Sparsity.diag(2)); System.out.println(new DM(sp, 1))
-        [[1, 1, 1, 00],
-         [1, 1, 00, 1]]
-        jshell> Sparsity.dense(2, 2).appendColumns(Sparsity.dense(3, 2))
-        |  Exception org.casadi.CasadiException: ...The number of rows must match...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o7
 
         \sa append, horzcat
 
@@ -4908,53 +2295,7 @@ namespace casadi {
         An empty pattern (a zero dimension) is dense. Note that a DM built from a nested
         list is dense even if it holds numerical zeros.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.dense(2, 3).is_dense(), Sparsity.diag(3).is_dense()
-        (True, False)
-        >>> Sparsity(0, 3).is_dense(), Sparsity(1, 1).is_dense()
-        (True, False)
-        >>> DM([[1, 0], [0, 1]]).sparsity().is_dense()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.dense(2, 3).is_dense(), Sparsity.diag(3).is_dense()]
-        1 0
-        >> [Sparsity(0, 3).is_dense(), Sparsity(1, 1).is_dense()]
-        1 0
-        >> sparsity(DM([1, 0; 0, 1])).is_dense()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_dense(ca.Sparsity.dense(2, 3)), ca.is_dense(ca.Sparsity.diag(3))
-        (true, false)
-        julia> ca.is_dense(ca.Sparsity(0, 3)), ca.is_dense(ca.Sparsity(1, 1))
-        (true, false)
-        julia> ca.is_dense(ca.sparsity(ca.DM([1 0; 0 1])))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(2, 3).is_dense()
-        true
-        jshell> Sparsity.diag(3).is_dense()
-        false
-        jshell> new Sparsity(0, 3).is_dense()
-        true
-        jshell> new Sparsity(1, 1).is_dense()
-        false
-        jshell> new DM(new double[][] {{1, 0}, {0, 1}}).sparsity().is_dense()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2o9
 
         \sa dense, density, makeDense
 
@@ -4965,43 +2306,7 @@ namespace casadi {
 
         The number of columns (including zero) and the nonzeros play no role.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.dense(1, 3).is_row(), Sparsity.dense(3, 1).is_row()
-        (True, False)
-        >>> Sparsity(1, 0).is_row()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.dense(1, 3).is_row(), Sparsity.dense(3, 1).is_row()]
-        1 0
-        >> Sparsity(1, 0).is_row()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_row(ca.Sparsity.dense(1, 3)), ca.is_row(ca.Sparsity.dense(3, 1))
-        (true, false)
-        julia> ca.is_row(ca.Sparsity(1, 0))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(1, 3).is_row()
-        true
-        jshell> Sparsity.dense(3, 1).is_row()
-        false
-        jshell> new Sparsity(1, 0).is_row()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cx
 
         \sa is_column, is_vector
 
@@ -5010,43 +2315,7 @@ namespace casadi {
 
     /** \brief Check whether the pattern is a column vector, i.e. size2() == 1
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.dense(3, 1).is_column(), Sparsity.dense(1, 3).is_column()
-        (True, False)
-        >>> Sparsity(1, 1).is_column()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.dense(3, 1).is_column(), Sparsity.dense(1, 3).is_column()]
-        1 0
-        >> Sparsity(1, 1).is_column()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_column(ca.Sparsity.dense(3, 1)), ca.is_column(ca.Sparsity.dense(1, 3))
-        (true, false)
-        julia> ca.is_column(ca.Sparsity(1, 1))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(3, 1).is_column()
-        true
-        jshell> Sparsity.dense(1, 3).is_column()
-        false
-        jshell> new Sparsity(1, 1).is_column()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cy
 
         \sa is_row, is_vector
 
@@ -5057,53 +2326,7 @@ namespace casadi {
 
         A 1-by-1 pattern is a vector; a 0-by-3 pattern is not.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.dense(3, 1).is_vector(), Sparsity.dense(1, 3).is_vector()
-        (True, True)
-        >>> Sparsity.dense(1, 1).is_vector(), Sparsity.dense(2, 2).is_vector()
-        (True, False)
-        >>> Sparsity(0, 3).is_vector()
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.dense(3, 1).is_vector(), Sparsity.dense(1, 3).is_vector()]
-        1 1
-        >> [Sparsity.dense(1, 1).is_vector(), Sparsity.dense(2, 2).is_vector()]
-        1 0
-        >> Sparsity(0, 3).is_vector()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_vector(ca.Sparsity.dense(3, 1)), ca.is_vector(ca.Sparsity.dense(1, 3))
-        (true, true)
-        julia> ca.is_vector(ca.Sparsity.dense(1, 1)), ca.is_vector(ca.Sparsity.dense(2, 2))
-        (true, false)
-        julia> ca.is_vector(ca.Sparsity(0, 3))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(3, 1).is_vector()
-        true
-        jshell> Sparsity.dense(1, 3).is_vector()
-        true
-        jshell> Sparsity.dense(1, 1).is_vector()
-        true
-        jshell> Sparsity.dense(2, 2).is_vector()
-        false
-        jshell> new Sparsity(0, 3).is_vector()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_cz
 
         \sa is_row, is_column
 
@@ -5115,55 +2338,7 @@ namespace casadi {
         True only for Sparsity.diag(n) (including n == 0); a rectangular diagonal pattern,
         an all-zero square pattern or a pattern with off-diagonal entries is not diagonal.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(3).is_diag(), Sparsity.diag(2, 3).is_diag()
-        (True, False)
-        >>> Sparsity.dense(1, 1).is_diag(), Sparsity(2, 2).is_diag()
-        (True, False)
-        >>> Sparsity(0, 0).is_diag(), Sparsity.dense(2, 2).is_diag()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.diag(3).is_diag(), Sparsity.diag(2, 3).is_diag()]
-        1 0
-        >> [Sparsity.dense(1, 1).is_diag(), Sparsity(2, 2).is_diag()]
-        1 0
-        >> [Sparsity(0, 0).is_diag(), Sparsity.dense(2, 2).is_diag()]
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_diag(ca.Sparsity.diag(3)), ca.is_diag(ca.Sparsity.diag(2, 3))
-        (true, false)
-        julia> ca.is_diag(ca.Sparsity.dense(1, 1)), ca.is_diag(ca.Sparsity(2, 2))
-        (true, false)
-        julia> ca.is_diag(ca.Sparsity(0, 0)), ca.is_diag(ca.Sparsity.dense(2, 2))
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(3).is_diag()
-        true
-        jshell> Sparsity.diag(2, 3).is_diag()
-        false
-        jshell> Sparsity.dense(1, 1).is_diag()
-        true
-        jshell> new Sparsity(2, 2).is_diag()
-        false
-        jshell> new Sparsity(0, 0).is_diag()
-        true
-        jshell> Sparsity.dense(2, 2).is_diag()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_247
 
         \sa diag, nnz_diag
 
@@ -5172,43 +2347,7 @@ namespace casadi {
 
     /** \brief Check whether the number of rows equals the number of columns
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.dense(2, 2).is_square(), Sparsity.dense(2, 3).is_square()
-        (True, False)
-        >>> Sparsity(0, 0).is_square()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.dense(2, 2).is_square(), Sparsity.dense(2, 3).is_square()]
-        1 0
-        >> Sparsity(0, 0).is_square()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_square(ca.Sparsity.dense(2, 2)), ca.is_square(ca.Sparsity.dense(2, 3))
-        (true, false)
-        julia> ca.is_square(ca.Sparsity(0, 0))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(2, 2).is_square()
-        true
-        jshell> Sparsity.dense(2, 3).is_square()
-        false
-        jshell> new Sparsity(0, 0).is_square()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_248
 
         \identifier{248} */
     bool is_square() const;
@@ -5218,45 +2357,7 @@ namespace casadi {
         Structural symmetry only: (i, j) is a nonzero if and only if (j, i) is. Required by
         amd, ldl and the star colorings. A rectangular pattern is never symmetric.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(3, 1).is_symmetric(), Sparsity.upper(3).is_symmetric()
-        (True, False)
-        >>> Sparsity(3, 3).is_symmetric(), Sparsity.dense(2, 3).is_symmetric()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.banded(3, 1).is_symmetric(), Sparsity.upper(3).is_symmetric()]
-        1 0
-        >> [Sparsity(3, 3).is_symmetric(), Sparsity.dense(2, 3).is_symmetric()]
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_symmetric(ca.Sparsity.banded(3, 1)), ca.is_symmetric(ca.Sparsity.upper(3))
-        (true, false)
-        julia> ca.is_symmetric(ca.Sparsity(3, 3)), ca.is_symmetric(ca.Sparsity.dense(2, 3))
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.banded(3, 1).is_symmetric()
-        true
-        jshell> Sparsity.upper(3).is_symmetric()
-        false
-        jshell> new Sparsity(3, 3).is_symmetric()
-        true
-        jshell> Sparsity.dense(2, 3).is_symmetric()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_249
 
         \sa is_transpose, T
 
@@ -5269,55 +2370,7 @@ namespace casadi {
 
         Defined for any shape; a pattern without nonzeros is upper triangular.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.upper(3).is_triu(), Sparsity.upper(3).is_triu(True)
-        (True, False)
-        >>> Sparsity.band(3, -1).is_triu(True), Sparsity(3, 3).is_triu()
-        (True, True)
-        >>> Sparsity.dense(1, 3).is_triu(), Sparsity.dense(3, 1).is_triu()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.upper(3).is_triu(), Sparsity.upper(3).is_triu(true)]
-        1 0
-        >> [Sparsity.band(3, -1).is_triu(true), Sparsity(3, 3).is_triu()]
-        1 1
-        >> [Sparsity.dense(1, 3).is_triu(), Sparsity.dense(3, 1).is_triu()]
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_triu(ca.Sparsity.upper(3)), ca.is_triu(ca.Sparsity.upper(3), true)
-        (true, false)
-        julia> ca.is_triu(ca.Sparsity.band(3, -1), true), ca.is_triu(ca.Sparsity(3, 3))
-        (true, true)
-        julia> ca.is_triu(ca.Sparsity.dense(1, 3)), ca.is_triu(ca.Sparsity.dense(3, 1))
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.upper(3).is_triu()
-        true
-        jshell> Sparsity.upper(3).is_triu(true)
-        false
-        jshell> Sparsity.band(3, -1).is_triu(true)
-        true
-        jshell> new Sparsity(3, 3).is_triu()
-        true
-        jshell> Sparsity.dense(1, 3).is_triu()
-        true
-        jshell> Sparsity.dense(3, 1).is_triu()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_24a
 
         \sa is_tril, upper, triu, nnz_upper
 
@@ -5328,55 +2381,7 @@ namespace casadi {
 
         \param strictly If true, require row > col (no diagonal entries)
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.lower(3).is_tril(), Sparsity.lower(3).is_tril(True)
-        (True, False)
-        >>> Sparsity.band(3, 1).is_tril(True), Sparsity.diag(3).is_tril()
-        (True, True)
-        >>> Sparsity.dense(3, 1).is_tril(), Sparsity.dense(1, 3).is_tril()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.lower(3).is_tril(), Sparsity.lower(3).is_tril(true)]
-        1 0
-        >> [Sparsity.band(3, 1).is_tril(true), Sparsity.diag(3).is_tril()]
-        1 1
-        >> [Sparsity.dense(3, 1).is_tril(), Sparsity.dense(1, 3).is_tril()]
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_tril(ca.Sparsity.lower(3)), ca.is_tril(ca.Sparsity.lower(3), true)
-        (true, false)
-        julia> ca.is_tril(ca.Sparsity.band(3, 1), true), ca.is_tril(ca.Sparsity.diag(3))
-        (true, true)
-        julia> ca.is_tril(ca.Sparsity.dense(3, 1)), ca.is_tril(ca.Sparsity.dense(1, 3))
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.lower(3).is_tril()
-        true
-        jshell> Sparsity.lower(3).is_tril(true)
-        false
-        jshell> Sparsity.band(3, 1).is_tril(true)
-        true
-        jshell> Sparsity.diag(3).is_tril()
-        true
-        jshell> Sparsity.dense(3, 1).is_tril()
-        true
-        jshell> Sparsity.dense(1, 3).is_tril()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_24b
 
         \sa is_triu, lower, tril, nnz_lower
 
@@ -5389,60 +2394,7 @@ namespace casadi {
         of nonzero values can make a matrix with this pattern invertible. A non-square
         pattern raises an error.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(3).is_singular(), Sparsity(3, 3).is_singular()
-        (False, True)
-        >>> Sparsity.nonzeros(3, 3, [0, 1, 2]).is_singular(), Sparsity(0, 0).is_singular()
-        (True, False)
-        >>> try: Sparsity.dense(2, 3).is_singular()
-        ... except Exception as e: print("not square")
-        not square
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Sparsity.diag(3).is_singular(), Sparsity(3, 3).is_singular()]
-        0 1
-        >> [Sparsity.nonzeros(3, 3, [1, 2, 3]).is_singular(), Sparsity(0, 0).is_singular()]
-        1 0
-        >> try, Sparsity.dense(2, 3).is_singular(); catch e, disp('not square'); end
-        not square
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_singular(ca.Sparsity.diag(3)), ca.is_singular(ca.Sparsity(3, 3))
-        (false, true)
-        julia> ca.is_singular(ca.Sparsity.nonzeros(3, 3, [0, 1, 2]))
-        true
-        julia> ca.is_singular(ca.Sparsity(0, 0))
-        false
-        julia> try
-                   ca.is_singular(ca.Sparsity.dense(2, 3))
-               catch e
-                   println("not square")
-               end
-        not square
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(3).is_singular()
-        false
-        jshell> new Sparsity(3, 3).is_singular()
-        true
-        jshell> Sparsity.nonzeros(3, 3, new long[] {0, 1, 2}).is_singular()
-        true
-        jshell> new Sparsity(0, 0).is_singular()
-        false
-        jshell> Sparsity.dense(2, 3).is_singular()
-        |  Exception org.casadi.CasadiException: ...only defined for square matrices...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_24c
 
         \sa sprank, btf
 
@@ -5454,51 +2406,7 @@ namespace casadi {
         A square pattern with exactly one nonzero in every row and every column, so that
         multiplying a dense vector permutes its entries. Equivalent to is_orthonormal().
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.permutation([1, 2, 0]).is_permutation()
-        True
-        >>> Sparsity.diag(3).is_permutation()
-        True
-        >>> Sparsity.dense(2, 2).is_permutation(), Sparsity.diag(2, 3).is_permutation()
-        (False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.permutation([1, 2, 0]).is_permutation()
-        1
-        >> Sparsity.diag(3).is_permutation()
-        1
-        >> [Sparsity.dense(2, 2).is_permutation(), Sparsity.diag(2, 3).is_permutation()]
-        0 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_permutation(ca.Sparsity.permutation([1, 2, 0]))
-        true
-        julia> ca.is_permutation(ca.Sparsity.diag(3))
-        true
-        julia> ca.is_permutation(ca.Sparsity.dense(2, 2)), ca.is_permutation(ca.Sparsity.diag(2, 3))
-        (false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.permutation(new long[] {1, 2, 0}).is_permutation()
-        true
-        jshell> Sparsity.diag(3).is_permutation()
-        true
-        jshell> Sparsity.dense(2, 2).is_permutation()
-        false
-        jshell> Sparsity.diag(2, 3).is_permutation()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_24d
 
         \sa permutation, permutation_vector, is_selection, is_orthonormal
 
@@ -5585,68 +2493,7 @@ namespace casadi {
 
         \param allow_empty Disregard empty rows and columns in the analysis
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(3).is_orthonormal()
-        True
-        >>> Sparsity.triplet(3, 3, [0, 1], [0, 1]).is_orthonormal()
-        False
-        >>> Sparsity.triplet(3, 3, [0, 1], [0, 1]).is_orthonormal(True)
-        True
-        >>> Sparsity.triplet(3, 3, [0, 0], [0, 1]).is_orthonormal(True)
-        False
-        >>> Sparsity.diag(2, 3).is_orthonormal(), Sparsity.diag(2, 3).is_orthonormal(True)
-        (False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.diag(3).is_orthonormal()
-        1
-        >> Sparsity.triplet(3, 3, [0, 1], [0, 1]).is_orthonormal()
-        0
-        >> Sparsity.triplet(3, 3, [0, 1], [0, 1]).is_orthonormal(true)
-        1
-        >> Sparsity.triplet(3, 3, [0, 0], [0, 1]).is_orthonormal(true)
-        0
-        >> [Sparsity.diag(2, 3).is_orthonormal(), Sparsity.diag(2, 3).is_orthonormal(true)]
-        0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_orthonormal(ca.Sparsity.diag(3))
-        true
-        julia> ca.is_orthonormal(ca.Sparsity.triplet(3, 3, [0, 1], [0, 1]))
-        false
-        julia> ca.is_orthonormal(ca.Sparsity.triplet(3, 3, [0, 1], [0, 1]), true)
-        true
-        julia> ca.is_orthonormal(ca.Sparsity.triplet(3, 3, [0, 0], [0, 1]), true)
-        false
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.is_orthonormal(sp), ca.is_orthonormal(sp, true)
-        (false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(3).is_orthonormal()
-        true
-        jshell> Sparsity.triplet(3, 3, new long[] {0, 1}, new long[] {0, 1}).is_orthonormal()
-        false
-        jshell> Sparsity.triplet(3, 3, new long[] {0, 1}, new long[] {0, 1}).is_orthonormal(true)
-        true
-        jshell> Sparsity.triplet(3, 3, new long[] {0, 0}, new long[] {0, 1}).is_orthonormal(true)
-        false
-        jshell> Sparsity.diag(2, 3).is_orthonormal()
-        false
-        jshell> Sparsity.diag(2, 3).is_orthonormal(true)
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_24f
 
         \sa is_orthonormal_rows, is_orthonormal_columns, is_permutation
 
@@ -5661,49 +2508,7 @@ namespace casadi {
 
         \param allow_empty Disregard empty rows in the analysis
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.diag(2, 3)
-        >>> sp.is_orthonormal_rows(), sp.is_orthonormal_columns()
-        (True, False)
-        >>> sp.T.is_orthonormal_rows(), sp.T.is_orthonormal_columns()
-        (False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.diag(2, 3);
-        >> [sp.is_orthonormal_rows(), sp.is_orthonormal_columns()]
-        1 0
-        >> [sp.T.is_orthonormal_rows(), sp.T.is_orthonormal_columns()]
-        0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.is_orthonormal_rows(sp), ca.is_orthonormal_columns(sp)
-        (true, false)
-        julia> ca.is_orthonormal_rows(ca.T(sp)), ca.is_orthonormal_columns(ca.T(sp))
-        (false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.diag(2, 3);
-        jshell> sp.is_orthonormal_rows()
-        true
-        jshell> sp.is_orthonormal_columns()
-        false
-        jshell> sp.T().is_orthonormal_rows()
-        false
-        jshell> sp.T().is_orthonormal_columns()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_24g
 
         \sa is_orthonormal_columns, is_selection
 
@@ -5730,41 +2535,7 @@ namespace casadi {
 
         \param strictly If true (default), duplicate rows within a column are not allowed
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(3, 1).rowsSequential()
-        True
-        >>> Sparsity.dense(2, 2).rowsSequential(False)
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.banded(3, 1).rowsSequential()
-        1
-        >> Sparsity.dense(2, 2).rowsSequential(false)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.rowsSequential(ca.Sparsity.banded(3, 1))
-        true
-        julia> ca.rowsSequential(ca.Sparsity.dense(2, 2), false)
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.banded(3, 1).rowsSequential()
-        true
-        jshell> Sparsity.dense(2, 2).rowsSequential(false)
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d0
 
         \sa removeDuplicates
 
@@ -5779,44 +2550,7 @@ namespace casadi {
 
         \param mapping Vector of length nnz(), filtered in the same way as the nonzeros
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.banded(3, 1)
-        >>> m = sp.removeDuplicates([0, 1, 2, 3, 4, 5, 6])
-        >>> m, sp
-        ([0, 1, 2, 3, 4, 5, 6], Sparsity(3x3,7nz))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.banded(3, 1);
-        >> m = sp.removeDuplicates([0, 1, 2, 3, 4, 5, 6]);
-        >> m, sp
-        0 1 2 3 4 5 6
-        3x3,7nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.banded(3, 1);
-        julia> m = ca.removeDuplicates(sp, [0, 1, 2, 3, 4, 5, 6]);
-        julia> m, sp
-        ([0, 1, 2, 3, 4, 5, 6], 3x3,7nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.banded(3, 1);
-        jshell> long[] m = sp.removeDuplicates(new long[] {0, 1, 2, 3, 4, 5, 6});
-        jshell> m
-        long[7] { 0, 1, 2, 3, 4, 5, 6 }
-        jshell> sp
-        3x3,7nz
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d1
 
         \sa rowsSequential, triplet
 
@@ -5857,44 +2591,7 @@ namespace casadi {
         Copyright(c) Timothy A. Davis, 2006-2009
         Licensed as a derivative work under the GNU LGPL
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(4, 1).etree(), Sparsity.diag(4).etree()
-        ([1, 2, 3, -1], [-1, -1, -1, -1])
-        >>> Sparsity.dense(2, 3).etree(True)
-        [1, 2, -1]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.banded(4, 1).etree(), Sparsity.diag(4).etree()
-        1 2 3 -1
-        -1 -1 -1 -1
-        >> Sparsity.dense(2, 3).etree(true)
-        1 2 -1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.etree(ca.Sparsity.banded(4, 1)), ca.etree(ca.Sparsity.diag(4))
-        ([1, 2, 3, -1], [-1, -1, -1, -1])
-        julia> println(ca.etree(ca.Sparsity.dense(2, 3), true))
-        [1, 2, -1]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.banded(4, 1).etree()
-        long[4] { 1, 2, 3, -1 }
-        jshell> Sparsity.diag(4).etree()
-        long[4] { -1, -1, -1, -1 }
-        jshell> Sparsity.dense(2, 3).etree(true)
-        long[3] { 1, 2, -1 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d2
 
         \sa ldl, qr_sparse, amd
 
@@ -5912,79 +2609,7 @@ namespace casadi {
                in p; if false, p is the identity
         \return Pattern of L^T and the permutation vector p
 
-        \lang{python}
-        \doctest
-        >>> Lt, p = Sparsity.banded(4, 1).ldl(False)
-        >>> DM(Lt, 1), p
-        (DM(
-        [[00, 1, 00, 00],
-         [00, 00, 1, 00],
-         [00, 00, 00, 1],
-         [00, 00, 00, 00]]), [0, 1, 2, 3])
-        >>> A = Sparsity.nonzeros(4, 4, [0, 3, 5, 10, 12, 15])
-        >>> Lt, p = A.ldl()
-        >>> Lt.nnz(), p
-        (1, [1, 2, 0, 3])
-        >>> try: Sparsity.upper(3).ldl()
-        ... except Exception as e: print("not symmetric")
-        not symmetric
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [Lt, p] = Sparsity.banded(4, 1).ldl(false);
-        >> DM(Lt, 1), p
-        [[00, 1, 00, 00],
-         [00, 00, 1, 00],
-         [00, 00, 00, 1],
-         [00, 00, 00, 00]]
-        0 1 2 3
-        >> A = Sparsity.nonzeros(4, 4, [1, 4, 6, 11, 13, 16]);
-        >> [Lt, p] = A.ldl(); disp(Lt.nnz()), disp(p)
-        1
-        1 2 0 3
-        >> try, Sparsity.upper(3).ldl(); catch e, disp('not symmetric'); end
-        not symmetric
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.ldl(ca.Sparsity.banded(4, 1), false)
-        (4x4,3nz, [0, 1, 2, 3])
-        julia> A = ca.Sparsity.nonzeros(4, 4, [0, 3, 5, 10, 12, 15]);
-        julia> ca.nnz(first(ca.ldl(A)))
-        1
-        julia> try
-                   ca.ldl(ca.Sparsity.upper(3))
-               catch e
-                   println("not symmetric")
-               end
-        not symmetric
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List<Object> r = Sparsity.banded(4, 1).ldl(false);
-        jshell> new DM((Sparsity) r.get(0), 1)
-        [[00, 1, 00, 00],
-         [00, 00, 1, 00],
-         [00, 00, 00, 1],
-         [00, 00, 00, 00]]
-        jshell> (long[]) r.get(1)
-        long[4] { 0, 1, 2, 3 }
-        jshell> Sparsity A = Sparsity.nonzeros(4, 4, new long[] {0, 3, 5, 10, 12, 15});
-        jshell> r = A.ldl();
-        jshell> ((Sparsity) r.get(0)).nnz()
-        1
-        jshell> (long[]) r.get(1)
-        long[4] { 1, 2, 0, 3 }
-        jshell> Sparsity.upper(3).ldl()
-        |  Exception org.casadi.CasadiException: ...requires a symmetric matrix...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d3
 
         The implementation is a modified version of LDL
         Copyright(c) Timothy A. Davis, 2005-2013
@@ -6007,67 +2632,7 @@ namespace casadi {
                A^T*A, returned in pc; if false, pc is the identity
         \return V, R, prinv, pc
 
-        \lang{python}
-        \doctest
-        >>> V, R, prinv, pc = Sparsity.dense(3, 2).qr_sparse()
-        >>> V, R, prinv, pc
-        (Sparsity(3x2,5nz), Sparsity(3x2,3nz), [0, 1, 2], [0, 1])
-        >>> V, R, prinv, pc = Sparsity.banded(4, 1).qr_sparse(False)
-        >>> V, R, prinv, pc
-        (Sparsity(4x4,7nz), Sparsity(4x4,9nz), [0, 1, 2, 3], [0, 1, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [V, R, prinv, pc] = Sparsity.dense(3, 2).qr_sparse();
-        >> V, R, prinv, pc
-        3x2,5nz
-        3x2,3nz
-        0 1 2
-        0 1
-        >> [V, R, prinv, pc] = Sparsity.banded(4, 1).qr_sparse(false);
-        >> V, R, prinv, pc
-        4x4,7nz
-        4x4,9nz
-        0 1 2 3
-        0 1 2 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> V, R, prinv, pc = ca.qr_sparse(ca.Sparsity.dense(3, 2));
-        julia> V, R, prinv, pc
-        (3x2,5nz, 3x2,3nz, [0, 1, 2], [0, 1])
-        julia> V, R, prinv, pc = ca.qr_sparse(ca.Sparsity.banded(4, 1), false);
-        julia> V, R, prinv, pc
-        (4x4,7nz, 4x4,9nz, [0, 1, 2, 3], [0, 1, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List<Object> r = Sparsity.dense(3, 2).qr_sparse();
-        jshell> r.get(0)
-        3x2,5nz
-        jshell> r.get(1)
-        3x2,3nz
-        jshell> (long[]) r.get(2)
-        long[3] { 0, 1, 2 }
-        jshell> (long[]) r.get(3)
-        long[2] { 0, 1 }
-        jshell> r = Sparsity.banded(4, 1).qr_sparse(false);
-        jshell> r.get(0)
-        4x4,7nz
-        jshell> r.get(1)
-        4x4,9nz
-        jshell> (long[]) r.get(2)
-        long[4] { 0, 1, 2, 3 }
-        jshell> (long[]) r.get(3)
-        long[4] { 0, 1, 2, 3 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d4
 
         The implementation is a modified version of CSparse
         Copyright(c) Timothy A. Davis, 2006-2009
@@ -6096,45 +2661,7 @@ namespace casadi {
         \param marked Visited flags per node, updated in place
         \return The new top of the stack, with the updated xi, pstack and marked vectors
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(3, 1).dfs(0, 3, [0, 0, 0], [0, 0, 0], [], [False] * 3)
-        (0, [0, 1, 2], [1, 4, 5], [True, True, True])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.banded(3, 1); xi = [0, 0, 0]; pstack = [0, 0, 0];
-        >> [top, xi, pstack, marked] = sp.dfs(0, 3, xi, pstack, [], [false, false, false]);
-        >> top, xi, pstack, marked
-        0
-        0 1 2
-        1 4 5
-        1 1 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.dfs(ca.Sparsity.banded(3, 1), 0, 3, [0, 0, 0], [0, 0, 0], [], [false, false, false])
-        (0, [0, 1, 2], [1, 4, 5], Bool[1, 1, 1])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List<Object> r = Sparsity.banded(3, 1).dfs(0, 3, new long[] {0, 0, 0}, new long[] {0, 0, 0}, new long[] {}, new boolean[3]);
-        jshell> r.get(0)
-        0
-        jshell> (long[]) r.get(1)
-        long[3] { 0, 1, 2 }
-        jshell> (long[]) r.get(2)
-        long[3] { 1, 4, 5 }
-        jshell> (boolean[]) r.get(3)
-        boolean[3] { true, true, true }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d5
 
         \sa scc
 
@@ -6160,124 +2687,7 @@ namespace casadi {
         Copyright(c) Timothy A. Davis, 2006-2009
         Licensed as a derivative work under the GNU LGPL
 
-        \lang{python}
-        \doctest
-        >>> A = Sparsity.nonzeros(4, 4, [0, 2, 5, 7, 10, 13, 15])
-        >>> DM(A, 1)
-        DM(
-        [[1, 00, 00, 00],
-         [00, 1, 00, 1],
-         [1, 00, 1, 00],
-         [00, 1, 00, 1]])
-        >>> n, index, offset = A.scc()
-        >>> n, index, offset
-        (3, [2, 0, 1, 3], [0, 1, 2, 4])
-        >>> DM(A, 1)[index, index]
-        DM(
-        [[1, 1, 00, 00],
-         [00, 1, 00, 00],
-         [00, 00, 1, 1],
-         [00, 00, 1, 1]])
-        >>> Sparsity.diag(3).scc(), Sparsity.dense(3, 3).scc(), Sparsity(0, 0).scc()
-        ((3, [0, 1, 2], [0, 1, 2, 3]), (1, [0, 1, 2], [0, 3]), (0, [], [0]))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = Sparsity.nonzeros(4, 4, [1, 3, 6, 8, 11, 14, 16]);
-        >> DM(A, 1)
-        [[1, 00, 00, 00],
-         [00, 1, 00, 1],
-         [1, 00, 1, 00],
-         [00, 1, 00, 1]]
-        >> [n, index, offset] = A.scc(); disp(n), disp(index), disp(offset)
-        3
-        2 0 1 3
-        0 1 2 4
-        >> Af = DM(A, 1); disp(Af(index + 1, index + 1))
-        [[1, 1, 00, 00],
-         [00, 1, 00, 00],
-         [00, 00, 1, 1],
-         [00, 00, 1, 1]]
-        >> [n, index, offset] = Sparsity.diag(3).scc(); disp(n), disp(index), disp(offset)
-        3
-        0 1 2
-        0 1 2 3
-        >> [n, index, offset] = Sparsity.dense(3, 3).scc(); disp(n), disp(index), disp(offset)
-        1
-        0 1 2
-        0 3
-        >> [n, index, offset] = Sparsity(0, 0).scc(); disp(n), disp(isempty(index)), disp(offset)
-        0
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.Sparsity.nonzeros(4, 4, [0, 2, 5, 7, 10, 13, 15]);
-        julia> ca.DM(A, 1)
-        DM(
-        [[1, 00, 00, 00],
-         [00, 1, 00, 1],
-         [1, 00, 1, 00],
-         [00, 1, 00, 1]])
-        julia> ca.scc(A)
-        (3, [2, 0, 1, 3], [0, 1, 2, 4])
-        julia> ca.scc(ca.Sparsity.diag(3)), ca.scc(ca.Sparsity.dense(3, 3))
-        ((3, [0, 1, 2], [0, 1, 2, 3]), (1, [0, 1, 2], [0, 3]))
-        julia> ca.scc(ca.Sparsity(0, 0))
-        (0, Int64[], [0])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity A = Sparsity.nonzeros(4, 4, new long[] {0, 2, 5, 7, 10, 13, 15});
-        jshell> new DM(A, 1)
-        [[1, 00, 00, 00],
-         [00, 1, 00, 1],
-         [1, 00, 1, 00],
-         [00, 1, 00, 1]]
-        jshell> List<Object> r = A.scc();
-        jshell> r.get(0)
-        3
-        jshell> long[] index = (long[]) r.get(1);
-        jshell> index
-        long[4] { 2, 0, 1, 3 }
-        jshell> (long[]) r.get(2)
-        long[4] { 0, 1, 2, 4 }
-        jshell> DM ind = new DM(Arrays.stream(index).asDoubleStream().toArray());
-        jshell> new DM(A, 1).get(ind, ind)
-        [[1, 1, 00, 00],
-         [00, 1, 00, 00],
-         [00, 00, 1, 1],
-         [00, 00, 1, 1]]
-        jshell> r = Sparsity.diag(3).scc();
-        jshell> r.get(0)
-        3
-        jshell> (long[]) r.get(1)
-        long[3] { 0, 1, 2 }
-        jshell> (long[]) r.get(2)
-        long[4] { 0, 1, 2, 3 }
-        jshell> r = Sparsity.dense(3, 3).scc();
-        jshell> r.get(0)
-        1
-        jshell> (long[]) r.get(1)
-        long[3] { 0, 1, 2 }
-        jshell> (long[]) r.get(2)
-        long[2] { 0, 3 }
-        jshell> r = new Sparsity(0, 0).scc();
-        jshell> r.get(0)
-        0
-        jshell> (long[]) r.get(1)
-        long[0] {  }
-        jshell> (long[]) r.get(2)
-        long[1] { 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d6
 
         \sa btf, dfs
 
@@ -6311,104 +2721,7 @@ namespace casadi {
         Copyright(c) Timothy A. Davis, 2006-2009
         Licensed as a derivative work under the GNU LGPL
 
-        \lang{python}
-        \doctest
-        >>> B = Sparsity.triplet(3, 3, [0, 0, 1, 2], [0, 2, 1, 2])
-        >>> DM(B, 1)
-        DM(
-        [[1, 00, 1],
-         [00, 1, 00],
-         [00, 00, 1]])
-        >>> nb, rowperm, colperm, rowblock, colblock, crb, ccb = B.btf()
-        >>> nb, rowperm, colperm, rowblock, colblock
-        (3, [2, 0, 1], [2, 0, 1], [0, 1, 2, 3], [0, 1, 2, 3])
-        >>> crb, ccb
-        ([0, 0, 0, 3, 3], [0, 0, 3, 3, 3])
-        >>> DM(B, 1)[rowperm, colperm]
-        DM(
-        [[1, 00, 00],
-         [1, 1, 00],
-         [00, 00, 1]])
-        >>> sprank(Sparsity.nonzeros(3, 3, [0, 1, 2])), sprank(Sparsity.diag(3))
-        (1, 3)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> B = Sparsity.triplet(3, 3, [0, 0, 1, 2], [0, 2, 1, 2]);
-        >> DM(B, 1)
-        [[1, 00, 1],
-         [00, 1, 00],
-         [00, 00, 1]]
-        >> [nb, rowperm, colperm, rowblock, colblock, crb, ccb] = B.btf();
-        >> nb, rowperm, colperm, rowblock, colblock
-        3
-        2 0 1
-        2 0 1
-        0 1 2 3
-        0 1 2 3
-        >> crb, ccb
-        0 0 0 3 3
-        0 0 3 3 3
-        >> Bf = DM(B, 1); disp(Bf(rowperm + 1, colperm + 1))
-        [[1, 00, 00],
-         [1, 1, 00],
-         [00, 00, 1]]
-        >> [sprank(Sparsity.nonzeros(3, 3, [1, 2, 3])), sprank(Sparsity.diag(3))]
-        1 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> B = ca.Sparsity.triplet(3, 3, [0, 0, 1, 2], [0, 2, 1, 2]);
-        julia> ca.DM(B, 1)
-        DM(
-        [[1, 00, 1],
-         [00, 1, 00],
-         [00, 00, 1]])
-        julia> ca.btf(B)
-        (3, [2, 0, 1], [2, 0, 1], [0, 1, 2, 3], [0, 1, 2, 3], [0, 0, 0, 3, 3], [0, 0, 3, 3, 3])
-        julia> ca.sprank(ca.Sparsity.nonzeros(3, 3, [0, 1, 2])), ca.sprank(ca.Sparsity.diag(3))
-        (1, 3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity B = Sparsity.triplet(3, 3, new long[] {0, 0, 1, 2}, new long[] {0, 2, 1, 2});
-        jshell> new DM(B, 1)
-        [[1, 00, 1],
-         [00, 1, 00],
-         [00, 00, 1]]
-        jshell> List<Object> r = B.btf();
-        jshell> r.get(0)
-        3
-        jshell> long[] rowperm = (long[]) r.get(1), colperm = (long[]) r.get(2);
-        jshell> rowperm
-        long[3] { 2, 0, 1 }
-        jshell> colperm
-        long[3] { 2, 0, 1 }
-        jshell> (long[]) r.get(3)
-        long[4] { 0, 1, 2, 3 }
-        jshell> (long[]) r.get(4)
-        long[4] { 0, 1, 2, 3 }
-        jshell> (long[]) r.get(5)
-        long[5] { 0, 0, 0, 3, 3 }
-        jshell> (long[]) r.get(6)
-        long[5] { 0, 0, 3, 3, 3 }
-        jshell> new DM(B, 1).get(new DM(Arrays.stream(rowperm).asDoubleStream().toArray()),
-           ...>                  new DM(Arrays.stream(colperm).asDoubleStream().toArray()))
-        [[1, 00, 00],
-         [1, 1, 00],
-         [00, 00, 1]]
-        jshell> ca.sprank(Sparsity.nonzeros(3, 3, new long[] {0, 1, 2}))
-        1
-        jshell> ca.sprank(Sparsity.diag(3))
-        3
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d7
 
         \sa scc, sprank, is_singular
 
@@ -6431,55 +2744,7 @@ namespace casadi {
         Copyright(c) Timothy A. Davis, 2006-2009
         Licensed as a derivative work under the GNU LGPL
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.banded(4, 1).amd(), Sparsity.dense(3, 3).amd(), Sparsity(0, 0).amd()
-        ([3, 2, 0, 1], [0, 1, 2], [])
-        >>> try: Sparsity.upper(3).amd()
-        ... except Exception as e: print("not symmetric")
-        not symmetric
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.banded(4, 1).amd(), Sparsity.dense(3, 3).amd()
-        3 2 0 1
-        0 1 2
-        >> isempty(Sparsity(0, 0).amd())
-        1
-        >> try, Sparsity.upper(3).amd(); catch e, disp('not symmetric'); end
-        not symmetric
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.amd(ca.Sparsity.banded(4, 1)), ca.amd(ca.Sparsity.dense(3, 3))
-        ([3, 2, 0, 1], [0, 1, 2])
-        julia> ca.amd(ca.Sparsity(0, 0))
-        Int64[]
-        julia> try
-                   ca.amd(ca.Sparsity.upper(3))
-               catch e
-                   println("not symmetric")
-               end
-        not symmetric
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.banded(4, 1).amd()
-        long[4] { 3, 2, 0, 1 }
-        jshell> Sparsity.dense(3, 3).amd()
-        long[3] { 0, 1, 2 }
-        jshell> new Sparsity(0, 0).amd()
-        long[0] {  }
-        jshell> Sparsity.upper(3).amd()
-        |  Exception org.casadi.CasadiException: ...requires a symmetric matrix...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_d8
 
         \sa ldl, qr_sparse, etree, is_symmetric
 
@@ -6502,56 +2767,7 @@ namespace casadi {
 
         \param ind1 If true, the indices are one-based
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.find(), sp.find(True)
-        ([0, 2, 7, 9], [1, 3, 8, 10])
-        >>> Sparsity.dense(2, 2).find(), Sparsity(2, 2).find(), Sparsity(0, 3).find()
-        ([0, 1, 2, 3], [], [])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> sp.find(), sp.find(false)
-        1 3 8 10
-        0 2 7 9
-        >> Sparsity.dense(2, 2).find()
-        1 2 3 4
-        >> [isempty(Sparsity(2, 2).find()), isempty(Sparsity(0, 3).find())]
-        1 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.find(sp), ca.find(sp, true)
-        ([0, 2, 7, 9], [1, 3, 8, 10])
-        julia> println(ca.find(ca.Sparsity.dense(2, 2)))
-        [0, 1, 2, 3]
-        julia> ca.find(ca.Sparsity(2, 2)), ca.find(ca.Sparsity(0, 3))
-        (Int64[], Int64[])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.find()
-        long[4] { 0, 2, 7, 9 }
-        jshell> sp.find(true)
-        long[4] { 1, 3, 8, 10 }
-        jshell> Sparsity.dense(2, 2).find()
-        long[4] { 0, 1, 2, 3 }
-        jshell> new Sparsity(2, 2).find()
-        long[0] {  }
-        jshell> new Sparsity(0, 3).find()
-        long[0] {  }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_da
 
         \sa nonzeros, get_nz, makeDense
 
@@ -6816,67 +3032,7 @@ namespace casadi {
                returned
         \return A size2()-by-ncolors pattern: column c lists the columns with color c
 
-        \lang{python}
-        \doctest
-        >>> H = Sparsity.banded(4, 1)
-        >>> DM(H.star_coloring(), 1)
-        DM(
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]])
-        >>> Sparsity.diag(5).star_coloring()
-        Sparsity(5x1)
-        >>> Sparsity.dense(4, 4).star_coloring(1, 2).is_null()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> H = Sparsity.banded(4, 1);
-        >> DM(H.star_coloring(), 1)
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]]
-        >> Sparsity.diag(5).star_coloring()
-        5x1
-        >> Sparsity.dense(4, 4).star_coloring(1, 2).is_null()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> H = ca.Sparsity.banded(4, 1);
-        julia> ca.DM(ca.star_coloring(H, 1, 1000), 1)
-        DM(
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]])
-        julia> ca.star_coloring(ca.Sparsity.diag(5), 1, 1000)
-        Sparsity(5x1)
-        julia> ca.is_null(ca.star_coloring(ca.Sparsity.dense(4, 4), 0, 2))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity H = Sparsity.banded(4, 1);
-        jshell> new DM(H.star_coloring(), 1)
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]]
-        jshell> Sparsity.diag(5).star_coloring()
-        5x1
-        jshell> Sparsity.dense(4, 4).star_coloring(1, 2).is_null()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_dc
 
         \sa star_coloring_new, star_coloring2, uni_coloring, largest_first
 
@@ -6890,51 +3046,7 @@ namespace casadi {
         Coloring Algorithms with Application to Computing Hessians, SIAM J. Sci. Comput.
         29(3), 2007. Same arguments and return value as star_coloring.
 
-        \lang{python}
-        \doctest
-        >>> H = Sparsity.banded(4, 1)
-        >>> DM(H.star_coloring2(), 1)
-        DM(
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> H = Sparsity.banded(4, 1);
-        >> DM(H.star_coloring2(), 1)
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> H = ca.Sparsity.banded(4, 1);
-        julia> ca.DM(ca.star_coloring2(H, 1, 1000), 1)
-        DM(
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity H = Sparsity.banded(4, 1);
-        jshell> new DM(H.star_coloring2(), 1)
-        [[00, 1, 00],
-         [1, 00, 00],
-         [00, 1, 00],
-         [00, 00, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_dd
 
         \sa star_coloring, star_coloring_new
 
@@ -6947,40 +3059,7 @@ namespace casadi {
         Columns with the same number of nonzeros keep their relative order. Used as the
         ordering of the star colorings.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.largest_first(), Sparsity.diag(3).largest_first()
-        ([0, 2, 3, 1], [0, 1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> sp.largest_first(), Sparsity.diag(3).largest_first()
-        0 2 3 1
-        0 1 2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.largest_first(sp), ca.largest_first(ca.Sparsity.diag(3))
-        ([0, 2, 3, 1], [0, 1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.largest_first()
-        long[4] { 0, 2, 3, 1 }
-        jshell> Sparsity.diag(3).largest_first()
-        long[3] { 0, 1, 2 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_de
 
         \sa star_coloring
 
@@ -7001,107 +3080,7 @@ namespace casadi {
         \param permute_columns Permute the columns
         \param invert_permutation Use the inverse permutation
 
-        \lang{python}
-        \doctest
-        >>> A = Sparsity.triplet(3, 3, [0, 1, 2, 0], [1, 2, 0, 0])
-        >>> DM(A, 1)
-        DM(
-        [[1, 1, 00],
-         [00, 00, 1],
-         [1, 00, 00]])
-        >>> p = [2, 0, 1]
-        >>> DM(A.pmult(p), 1)
-        DM(
-        [[00, 1, 00],
-         [00, 00, 1],
-         [1, 00, 1]])
-        >>> P = DM(Sparsity.permutation(p), 1)
-        >>> A.pmult(p) == (P.T @ DM(A, 1) @ P).sparsity()
-        True
-        >>> A.pmult(p, True, True, True) == A.sub(p, p)[0]
-        True
-        >>> DM(A.pmult(p, True, False), 1)
-        DM(
-        [[00, 00, 1],
-         [1, 00, 00],
-         [1, 1, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = Sparsity.triplet(3, 3, [0, 1, 2, 0], [1, 2, 0, 0]);
-        >> DM(A, 1)
-        [[1, 1, 00],
-         [00, 00, 1],
-         [1, 00, 00]]
-        >> p = [2, 0, 1];
-        >> DM(A.pmult(p), 1)
-        [[00, 1, 00],
-         [00, 00, 1],
-         [1, 00, 1]]
-        >> P = DM(Sparsity.permutation(p), 1);
-        >> A.pmult(p) == sparsity(P' * DM(A, 1) * P)
-        1
-        >> [sub, mapping] = A.sub(p, p); disp(A.pmult(p, true, true, true) == sub)
-        1
-        >> DM(A.pmult(p, true, false), 1)
-        [[00, 00, 1],
-         [1, 00, 00],
-         [1, 1, 00]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.Sparsity.triplet(3, 3, [0, 1, 2, 0], [1, 2, 0, 0]);
-        julia> ca.DM(A, 1)
-        DM(
-        [[1, 1, 00],
-         [00, 00, 1],
-         [1, 00, 00]])
-        julia> p = [2, 0, 1];
-        julia> ca.DM(ca.pmult(A, p), 1)
-        DM(
-        [[00, 1, 00],
-         [00, 00, 1],
-         [1, 00, 1]])
-        julia> P = ca.DM(ca.Sparsity.permutation(p), 1);
-        julia> ca.is_equal(ca.pmult(A, p), ca.sparsity(P' * ca.DM(A, 1) * P))
-        true
-        julia> ca.is_equal(ca.pmult(A, p, true, true, true), first(ca.sub(A, p, p)))
-        true
-        julia> ca.DM(ca.pmult(A, p, true, false), 1)
-        DM(
-        [[00, 00, 1],
-         [1, 00, 00],
-         [1, 1, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity A = Sparsity.triplet(3, 3, new long[] {0, 1, 2, 0}, new long[] {1, 2, 0, 0});
-        jshell> new DM(A, 1)
-        [[1, 1, 00],
-         [00, 00, 1],
-         [1, 00, 00]]
-        jshell> long[] p = {2, 0, 1};
-        jshell> new DM(A.pmult(p), 1)
-        [[00, 1, 00],
-         [00, 00, 1],
-         [1, 00, 1]]
-        jshell> DM P = new DM(Sparsity.permutation(p), 1);
-        jshell> A.pmult(p).is_equal(ca.mtimes(ca.mtimes(P.T(), new DM(A, 1)), P).sparsity())
-        true
-        jshell> A.pmult(p, true, true, true).is_equal((Sparsity) A.sub(p, p).get(0))
-        true
-        jshell> new DM(A.pmult(p, true, false), 1)
-        [[00, 00, 1],
-         [1, 00, 00],
-         [1, 1, 00]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_df
 
         \sa permutation, sub
 
@@ -7117,59 +3096,7 @@ namespace casadi {
         This is the string printed for a Sparsity: with the nonzero count when the pattern
         is not dense.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.diag(2, 3)
-        >>> sp.dim(), sp.dim(True)
-        ('2x3', '2x3,2nz')
-        >>> Sparsity.dense(2, 2).dim(), Sparsity.dense(2, 2).dim(True)
-        ('2x2', '2x2,4nz')
-        >>> sp
-        Sparsity(2x3,2nz)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.diag(2, 3);
-        >> sp.dim(), sp.dim(true)
-        2x3
-        2x3,2nz
-        >> Sparsity.dense(2, 2).dim(), Sparsity.dense(2, 2).dim(true)
-        2x2
-        2x2,4nz
-        >> sp
-        2x3,2nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.dim(sp), ca.dim(sp, true)
-        ("2x3", "2x3,2nz")
-        julia> ca.dim(ca.Sparsity.dense(2, 2)), ca.dim(ca.Sparsity.dense(2, 2), true)
-        ("2x2", "2x2,4nz")
-        julia> sp
-        Sparsity(2x3,2nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.diag(2, 3);
-        jshell> sp.dim()
-        "2x3"
-        jshell> sp.dim(true)
-        "2x3,2nz"
-        jshell> Sparsity.dense(2, 2).dim()
-        "2x2"
-        jshell> Sparsity.dense(2, 2).dim(true)
-        "2x2,4nz"
-        jshell> sp
-        2x3,2nz
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2oa
 
         \sa postfix_dim, repr_el
 
@@ -7185,68 +3112,7 @@ namespace casadi {
         4. Other dense pattern: "[5x10]"
         5. Otherwise: "[5x10,3nz]"
 
-        \lang{python}
-        \doctest
-        >>> repr(Sparsity.dense(1, 1).postfix_dim()), repr(Sparsity(0, 0).postfix_dim())
-        ("''", "'[]'")
-        >>> Sparsity.dense(5).postfix_dim(), Sparsity.dense(5, 10).postfix_dim()
-        ('[5]', '[5x10]')
-        >>> Sparsity.diag(5, 10).postfix_dim(), Sparsity(1, 1).postfix_dim()
-        ('[5x10,5nz]', '[1x1,0nz]')
-        >>> Sparsity.dense(1, 5).postfix_dim(), Sparsity(0, 3).postfix_dim()
-        ('[1x5]', '[0x3]')
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('"%s" "%s"\n', Sparsity.dense(1, 1).postfix_dim(), Sparsity(0, 0).postfix_dim())
-        "" "[]"
-        >> Sparsity.dense(5).postfix_dim(), Sparsity.dense(5, 10).postfix_dim()
-        [5]
-        [5x10]
-        >> Sparsity.diag(5, 10).postfix_dim(), Sparsity(1, 1).postfix_dim()
-        [5x10,5nz]
-        [1x1,0nz]
-        >> Sparsity.dense(1, 5).postfix_dim(), Sparsity(0, 3).postfix_dim()
-        [1x5]
-        [0x3]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.postfix_dim(ca.Sparsity.dense(1, 1)), ca.postfix_dim(ca.Sparsity(0, 0))
-        ("", "[]")
-        julia> ca.postfix_dim(ca.Sparsity.dense(5)), ca.postfix_dim(ca.Sparsity.dense(5, 10))
-        ("[5]", "[5x10]")
-        julia> ca.postfix_dim(ca.Sparsity.diag(5, 10)), ca.postfix_dim(ca.Sparsity(1, 1))
-        ("[5x10,5nz]", "[1x1,0nz]")
-        julia> ca.postfix_dim(ca.Sparsity.dense(1, 5)), ca.postfix_dim(ca.Sparsity(0, 3))
-        ("[1x5]", "[0x3]")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.dense(1, 1).postfix_dim()
-        ""
-        jshell> new Sparsity(0, 0).postfix_dim()
-        "[]"
-        jshell> Sparsity.dense(5).postfix_dim()
-        "[5]"
-        jshell> Sparsity.dense(5, 10).postfix_dim()
-        "[5x10]"
-        jshell> Sparsity.diag(5, 10).postfix_dim()
-        "[5x10,5nz]"
-        jshell> new Sparsity(1, 1).postfix_dim()
-        "[1x1,0nz]"
-        jshell> Sparsity.dense(1, 5).postfix_dim()
-        "[1x5]"
-        jshell> new Sparsity(0, 3).postfix_dim()
-        "[0x3]"
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_dg
 
         \sa dim
 
@@ -7259,45 +3125,7 @@ namespace casadi {
         dense. Indices follow the global start_index option (zero-based by default).
         \p k must be in [0, nnz()); it is not checked.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
-        >>> sp.repr_el(1)
-        'nonzero index 1 (row 2, col 0)'
-        >>> Sparsity.dense(2, 2).repr_el(3)
-        '(row 1, col 1)'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        >> sp.repr_el(1)
-        nonzero index 2 (row 3, col 1)
-        >> Sparsity.dense(2, 2).repr_el(3)
-        (row 2, col 2)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3]);
-        julia> ca.repr_el(sp, 1)
-        "nonzero index 1 (row 2, col 0)"
-        julia> ca.repr_el(ca.Sparsity.dense(2, 2), 3)
-        "(row 1, col 1)"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.triplet(3, 4, new long[] {0, 2, 1, 0}, new long[] {0, 0, 2, 3});
-        jshell> sp.repr_el(1)
-        "nonzero index 1 (row 2, col 0)"
-        jshell> Sparsity.dense(2, 2).repr_el(3)
-        "(row 1, col 1)"
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2ob
 
         \sa dim, get_nz
 
@@ -7322,78 +3150,7 @@ namespace casadi {
 
         \param mfile Path of the .m file to write
 
-        \lang{python}
-        \doctest
-        >>> import os, tempfile
-        >>> d = tempfile.mkdtemp()
-        >>> f = os.path.join(d, "show_pattern.m")
-        >>> Sparsity.diag(2, 3).spy_matlab(f)
-        >>> print(open(f).read())
-        % This function was automatically generated by CasADi
-        A_m = 2;
-        A_n = 3;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = ones(size(A_i));
-        A = sparse(A_i, A_j, A_v, A_m, A_n);
-        spy(A);
-        >>> os.remove(f); os.rmdir(d)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = [tempname '.m'];
-        >> Sparsity.diag(2, 3).spy_matlab(f);
-        >> fileread(f)
-        % This function was automatically generated by CasADi
-        A_m = 2;
-        A_n = 3;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = ones(size(A_i));
-        A = sparse(A_i, A_j, A_v, A_m, A_n);
-        spy(A);
-        >> delete(f);
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> d = mktempdir();
-        julia> f = joinpath(d, "show_pattern.m");
-        julia> ca.spy_matlab(ca.Sparsity.diag(2, 3), f)
-        julia> print(read(f, String))
-        % This function was automatically generated by CasADi
-        A_m = 2;
-        A_n = 3;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = ones(size(A_i));
-        A = sparse(A_i, A_j, A_v, A_m, A_n);
-        spy(A);
-        julia> rm(d, recursive=true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> import java.nio.file.*;
-        jshell> Path d = Files.createTempDirectory(null);
-        jshell> String f = d.resolve("show_pattern.m").toString();
-        jshell> Sparsity.diag(2, 3).spy_matlab(f);
-        jshell> System.out.println(Files.readString(Path.of(f)))
-        % This function was automatically generated by CasADi
-        A_m = 2;
-        A_n = 3;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = ones(size(A_i));
-        A = sparse(A_i, A_j, A_v, A_m, A_n);
-        spy(A);
-        jshell> Files.delete(Path.of(f)); Files.delete(d);
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_di
 
         \sa spy, export_code
 
@@ -7416,94 +3173,7 @@ namespace casadi {
 
         An unknown option raises an error.
 
-        \lang{python}
-        \doctest
-        >>> Sparsity.diag(2, 3).export_code("matlab")
-        sp_m = 2;
-        sp_n = 3;
-        sp_j = [1, 2];
-        sp_i = [1, 2];
-        sp_v = ones(size(sp_i));
-        sp = sparse(sp_i, sp_j, sp_v, sp_m, sp_n);
-        >>> opts = {"name": "A", "as_matrix": False, "nonzeros": ["1.5", "2"]}
-        >>> Sparsity.diag(2).export_code("matlab", opts)
-        A_m = 2;
-        A_n = 2;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = [1.5, 2];
-        >>> try: Sparsity.diag(2).export_code("python")
-        ... except Exception as e: print("unsupported language")
-        unsupported language
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Sparsity.diag(2, 3).export_code('matlab');
-        sp_m = 2;
-        sp_n = 3;
-        sp_j = [1, 2];
-        sp_i = [1, 2];
-        sp_v = ones(size(sp_i));
-        sp = sparse(sp_i, sp_j, sp_v, sp_m, sp_n);
-        >> opts = struct('name', 'A', 'as_matrix', false, 'nonzeros', {{'1.5', '2'}});
-        >> Sparsity.diag(2).export_code('matlab', opts);
-        A_m = 2;
-        A_n = 2;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = [1.5, 2];
-        >> try, Sparsity.diag(2).export_code('python'); catch e, disp('unsupported language'); end
-        unsupported language
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.export_code(ca.Sparsity.diag(2, 3), "matlab")
-        sp_m = 2;
-        sp_n = 3;
-        sp_j = [1, 2];
-        sp_i = [1, 2];
-        sp_v = ones(size(sp_i));
-        sp = sparse(sp_i, sp_j, sp_v, sp_m, sp_n);
-        julia> opts = Dict("name" => "A", "as_matrix" => false, "nonzeros" => ["1.5", "2"]);
-        julia> ca.export_code(ca.Sparsity.diag(2), "matlab", opts)
-        A_m = 2;
-        A_n = 2;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = [1.5, 2];
-        julia> try
-                   ca.export_code(ca.Sparsity.diag(2), "python")
-               catch e
-                   println("unsupported language")
-               end
-        unsupported language
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity.diag(2, 3).export_code("matlab")
-        sp_m = 2;
-        sp_n = 3;
-        sp_j = [1, 2];
-        sp_i = [1, 2];
-        sp_v = ones(size(sp_i));
-        sp = sparse(sp_i, sp_j, sp_v, sp_m, sp_n);
-        jshell> Map<String, Object> opts = Map.of("name", "A", "as_matrix", false, "nonzeros", List.of("1.5", "2"));
-        jshell> Sparsity.diag(2).export_code("matlab", opts)
-        A_m = 2;
-        A_n = 2;
-        A_j = [1, 2];
-        A_i = [1, 2];
-        A_v = [1.5, 2];
-        jshell> Sparsity.diag(2).export_code("python")
-        |  Exception org.casadi.CasadiException: ...Only matlab language supported...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_dj
 
         \sa spy_matlab, compress
 
@@ -7520,43 +3190,7 @@ namespace casadi {
         In Python, Sparsity objects are not hashable with the built-in hash(); use this
         method.
 
-        \lang{python}
-        \doctest
-        >>> sp = Sparsity.diag(2, 3)
-        >>> sp.hash() == Sparsity.diag(2, 3).hash(), sp.hash() == Sparsity.dense(2, 3).hash()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sp = Sparsity.diag(2, 3);
-        >> class(sp.hash())
-        uint64
-        >> [sp.hash() == Sparsity.diag(2, 3).hash(), sp.hash() == Sparsity.dense(2, 3).hash()]
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sp = ca.Sparsity.diag(2, 3);
-        julia> ca.hash(sp) == ca.hash(ca.Sparsity.diag(2, 3)), ca.hash(sp) == ca.hash(ca.Sparsity.dense(2, 3))
-        (true, false)
-        julia> sp == ca.Sparsity.diag(2, 3), hash(sp) == hash(ca.Sparsity.diag(2, 3))
-        (true, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Sparsity sp = Sparsity.diag(2, 3);
-        jshell> sp.hash() == Sparsity.diag(2, 3).hash()
-        true
-        jshell> sp.hash() == Sparsity.dense(2, 3).hash()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_2oc
 
         \sa is_equal
 
@@ -7577,75 +3211,7 @@ namespace casadi {
         \param with_x_diag Add the diagonal to the H block
         \param with_lam_g_diag Make the lower right block diagonal instead of all-zero
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 2)), 1)
-        DM(
-        [[1, 00, 1],
-         [00, 1, 1],
-         [1, 1, 1]])
-        >>> DM(Sparsity.kkt(Sparsity(2, 2), Sparsity.dense(1, 2), False, False), 1)
-        DM(
-        [[00, 00, 1],
-         [00, 00, 1],
-         [1, 1, 00]])
-        >>> try: Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 3))
-        ... except Exception as e: print("dimension mismatch")
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM(Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 2)), 1)
-        [[1, 00, 1],
-         [00, 1, 1],
-         [1, 1, 1]]
-        >> DM(Sparsity.kkt(Sparsity(2, 2), Sparsity.dense(1, 2), false, false), 1)
-        [[00, 00, 1],
-         [00, 00, 1],
-         [1, 1, 00]]
-        >> J = Sparsity.dense(1, 3);
-        >> try, Sparsity.kkt(Sparsity.diag(2), J); catch e, disp('dimension mismatch'); end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM(ca.Sparsity.kkt(ca.Sparsity.diag(2), ca.Sparsity.dense(1, 2)), 1)
-        DM(
-        [[1, 00, 1],
-         [00, 1, 1],
-         [1, 1, 1]])
-        julia> ca.DM(ca.Sparsity.kkt(ca.Sparsity(2, 2), ca.Sparsity.dense(1, 2), false, false), 1)
-        DM(
-        [[00, 00, 1],
-         [00, 00, 1],
-         [1, 1, 00]])
-        julia> try
-                   ca.Sparsity.kkt(ca.Sparsity.diag(2), ca.Sparsity.dense(1, 3))
-               catch e
-                   println("dimension mismatch")
-               end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new DM(Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 2)), 1)
-        [[1, 00, 1],
-         [00, 1, 1],
-         [1, 1, 1]]
-        jshell> new DM(Sparsity.kkt(new Sparsity(2, 2), Sparsity.dense(1, 2), false, false), 1)
-        [[00, 00, 1],
-         [00, 00, 1],
-         [1, 1, 00]]
-        jshell> Sparsity.kkt(Sparsity.diag(2), Sparsity.dense(1, 3))
-        |  Exception org.casadi.CasadiException: ...Dimension mismatch...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity.dox L_dk
 
         \sa blockcat
 

@@ -408,36 +408,7 @@ namespace casadi {
 
       Tries to load the plugin \p name if it is not loaded yet; false when it is not found.
 
-      \lang{python}
-      \doctest
-      >>> has_integrator("rk"), has_integrator("no_such_plugin")
-      (True, False)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> has_integrator('rk'), has_integrator('no_such_plugin')
-      1
-      0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.has_integrator("rk"), ca.has_integrator("no_such_plugin")
-      (true, false)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.has_integrator("rk")
-      true
-      jshell> ca.has_integrator("no_such_plugin")
-      false
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_2oi
 
       \identifier{2oi} */
   CASADI_EXPORT bool has_integrator(const std::string& name);
@@ -447,41 +418,7 @@ namespace casadi {
       Normally plugins are loaded on first use; this raises an error when the plugin cannot be
       found.
 
-      \lang{python}
-      \doctest
-      >>> try:
-      ...     load_integrator("no_such_plugin")
-      ... except RuntimeError as e:
-      ...     print("no_such_plugin" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> try, load_integrator('no_such_plugin'); catch e, msg = e.message; end
-      >> contains(msg, 'no_such_plugin')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> try
-                 ca.load_integrator("no_such_plugin")
-             catch e
-                 println(occursin("no_such_plugin", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.load_integrator("no_such_plugin")
-      |  Exception org.casadi.CasadiException: ...no_such_plugin...
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_2oj
 
       \identifier{2oj} */
   CASADI_EXPORT void load_integrator(const std::string& name);
@@ -490,33 +427,7 @@ namespace casadi {
 
       The text includes the plugin-specific option table.
 
-      \lang{python}
-      \doctest
-      >>> "Runge-Kutta" in doc_integrator("rk")
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> contains(doc_integrator('rk'), 'Runge-Kutta')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> occursin("Runge-Kutta", ca.doc_integrator("rk"))
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.doc_integrator("rk").contains("Runge-Kutta")
-      true
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_2ok
 
       \identifier{2ok} */
   CASADI_EXPORT std::string doc_integrator(const std::string& name);
@@ -526,46 +437,7 @@ namespace casadi {
       Returns the names of the 7 inputs of a Function created by integrator, in order:
       x0, z0, p, u, adj_xf, adj_zf, adj_qf.
 
-      \lang{python}
-      \doctest
-      >>> integrator_in()
-      ['x0', 'z0', 'p', 'u', 'adj_xf', 'adj_zf', 'adj_qf']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> integrator_in()
-      x0
-      z0
-      p
-      u
-      adj_xf
-      adj_zf
-      adj_qf
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.integrator_in()
-      7-element Vector{String}:
-       "x0"
-       "z0"
-       "p"
-       "u"
-       "adj_xf"
-       "adj_zf"
-       "adj_qf"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.integrator_in()
-      [x0, z0, p, u, adj_xf, adj_zf, adj_qf]
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_7b
 
       \sa integrator_out, integrator_n_in
 
@@ -577,46 +449,7 @@ namespace casadi {
       Returns the names of the 7 outputs of a Function created by integrator, in order:
       xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u.
 
-      \lang{python}
-      \doctest
-      >>> integrator_out()
-      ['xf', 'zf', 'qf', 'adj_x0', 'adj_z0', 'adj_p', 'adj_u']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> integrator_out()
-      xf
-      zf
-      qf
-      adj_x0
-      adj_z0
-      adj_p
-      adj_u
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.integrator_out()
-      7-element Vector{String}:
-       "xf"
-       "zf"
-       "qf"
-       "adj_x0"
-       "adj_z0"
-       "adj_p"
-       "adj_u"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.integrator_out()
-      [xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u]
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_7c
 
       \sa integrator_in, integrator_n_out
 
@@ -627,39 +460,7 @@ namespace casadi {
 
       \param ind Index in 0..integrator_n_in()-1; any other value gives an empty string
 
-      \lang{python}
-      \doctest
-      >>> integrator_in(0), integrator_in(6), repr(integrator_in(7))
-      ('x0', 'adj_qf', "''")
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> integrator_in(0), integrator_in(6), isempty(integrator_in(7))
-      x0
-      adj_qf
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.integrator_in(0), ca.integrator_in(6), ca.integrator_in(7)
-      ("x0", "adj_qf", "")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.integrator_in(0)
-      "x0"
-      jshell> ca.integrator_in(6)
-      "adj_qf"
-      jshell> ca.integrator_in(7)
-      ""
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_7d
 
       \identifier{7d} */
   CASADI_EXPORT std::string integrator_in(casadi_int ind);
@@ -668,105 +469,21 @@ namespace casadi {
 
       \param ind Index in 0..integrator_n_out()-1; any other value gives an empty string
 
-      \lang{python}
-      \doctest
-      >>> integrator_out(0), integrator_out(6), repr(integrator_out(7))
-      ('xf', 'adj_u', "''")
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> integrator_out(0), integrator_out(6), isempty(integrator_out(7))
-      xf
-      adj_u
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.integrator_out(0), ca.integrator_out(6), ca.integrator_out(7)
-      ("xf", "adj_u", "")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.integrator_out(0)
-      "xf"
-      jshell> ca.integrator_out(6)
-      "adj_u"
-      jshell> ca.integrator_out(7)
-      ""
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_7e
 
       \identifier{7e} */
   CASADI_EXPORT std::string integrator_out(casadi_int ind);
 
   /** \brief Get the number of integrator inputs
 
-      \lang{python}
-      \doctest
-      >>> integrator_n_in()
-      7
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> integrator_n_in()
-      7
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.integrator_n_in()
-      7
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.integrator_n_in()
-      7
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_7f
 
       \identifier{7f} */
   CASADI_EXPORT casadi_int integrator_n_in();
 
   /** \brief Get the number of integrator outputs
 
-      \lang{python}
-      \doctest
-      >>> integrator_n_out()
-      7
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> integrator_n_out()
-      7
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.integrator_n_out()
-      7
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.integrator_n_out()
-      7
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_7g
 
       \identifier{7g} */
   CASADI_EXPORT casadi_int integrator_n_out();
@@ -776,42 +493,7 @@ namespace casadi {
       Returns the names of the 5 inputs of a DAE Function as expected by integrator, in order:
       t, x, z, p, u. These are also the dictionary keys accepted by integrator.
 
-      \lang{python}
-      \doctest
-      >>> dyn_in()
-      ['t', 'x', 'z', 'p', 'u']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dyn_in()
-      t
-      x
-      z
-      p
-      u
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.dyn_in()
-      5-element Vector{String}:
-       "t"
-       "x"
-       "z"
-       "p"
-       "u"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.dyn_in()
-      [t, x, z, p, u]
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_25p
 
       \sa dyn_out, integrator
 
@@ -823,56 +505,7 @@ namespace casadi {
       Returns the names of the 4 outputs of a DAE Function as expected by integrator, in order:
       ode, alg, quad, zero.
 
-      \lang{python}
-      \doctest
-      >>> dyn_out()
-      ['ode', 'alg', 'quad', 'zero']
-      >>> x = SX.sym("x"); t = SX.sym("t"); e = SX(0, 1)
-      >>> dae = Function("dae", [t, x, e, e, e], [-x, e, x, e], dyn_in(), dyn_out())
-      >>> integrator("F", "rk", dae)(x0=1)["xf"]
-      DM(0.3679)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dyn_out()
-      ode
-      alg
-      quad
-      zero
-      >> x = SX.sym('x'); t = SX.sym('t'); e = SX(0, 1);
-      >> dae = Function('dae', {t, x, e, e, e}, {-x, e, x, e}, dyn_in(), dyn_out());
-      >> F = integrator('F', 'rk', dae); r = F('x0', 1); r.xf
-      0.3679
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.dyn_out()
-      4-element Vector{String}:
-       "ode"
-       "alg"
-       "quad"
-       "zero"
-      julia> x = ca.SX.sym("x"); t = ca.SX.sym("t"); e = ca.SX(0, 1);
-      julia> dae = ca.Function("dae", [t, x, e, e, e], [-x, e, x, e], ca.dyn_in(), ca.dyn_out());
-      julia> ca.integrator("F", "rk", dae)(x0=1)["xf"]
-      DM(0.3679)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.dyn_out()
-      [ode, alg, quad, zero]
-      jshell> SX x = SX.sym("x"); SX t = SX.sym("t"); SX e = new SX(0, 1);
-      jshell> Function dae = new Function("dae", List.of(t, x, e, e, e), List.of(x.unaryMinus(), e, x, e), ca.dyn_in(), ca.dyn_out());
-      jshell> ca.integrator("F", "rk", dae).invoke(Map.of("x0", 1)).get("xf")
-      0.3679
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_25q
 
       \sa dyn_in, integrator
 
@@ -883,36 +516,7 @@ namespace casadi {
 
       \param ind Index in 0..dyn_n_in()-1; any other value gives an empty string
 
-      \lang{python}
-      \doctest
-      >>> dyn_in(1), repr(dyn_in(5))
-      ('x', "''")
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dyn_in(1), isempty(dyn_in(5))
-      x
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.dyn_in(1), ca.dyn_in(5)
-      ("x", "")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.dyn_in(1)
-      "x"
-      jshell> ca.dyn_in(5)
-      ""
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_25r
 
       \identifier{25r} */
   CASADI_EXPORT std::string dyn_in(casadi_int ind);
@@ -921,102 +525,21 @@ namespace casadi {
 
       \param ind Index in 0..dyn_n_out()-1; any other value gives an empty string
 
-      \lang{python}
-      \doctest
-      >>> dyn_out(0), repr(dyn_out(4))
-      ('ode', "''")
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dyn_out(0), isempty(dyn_out(4))
-      ode
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.dyn_out(0), ca.dyn_out(4)
-      ("ode", "")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.dyn_out(0)
-      "ode"
-      jshell> ca.dyn_out(4)
-      ""
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_25s
 
       \identifier{25s} */
   CASADI_EXPORT std::string dyn_out(casadi_int ind);
 
   /** \brief Get the number of inputs of a DAE function
 
-      \lang{python}
-      \doctest
-      >>> dyn_n_in()
-      5
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dyn_n_in()
-      5
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.dyn_n_in()
-      5
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.dyn_n_in()
-      5
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_25t
 
       \identifier{25t} */
   CASADI_EXPORT casadi_int dyn_n_in();
 
   /** \brief Get the number of outputs of a DAE function
 
-      \lang{python}
-      \doctest
-      >>> dyn_n_out()
-      4
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> dyn_n_out()
-      4
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.dyn_n_out()
-      4
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.dyn_n_out()
-      4
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_25u
 
       \identifier{25u} */
   CASADI_EXPORT casadi_int dyn_n_out();
@@ -1026,44 +549,7 @@ namespace casadi {
       Returns the names of the inputs of the Function passed as option "transition" to
       integrator: index (of the triggered "zero" indicator), t, x, z, p, u.
 
-      \lang{python}
-      \doctest
-      >>> event_in()
-      ['index', 't', 'x', 'z', 'p', 'u']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> event_in()
-      index
-      t
-      x
-      z
-      p
-      u
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.event_in()
-      6-element Vector{String}:
-       "index"
-       "t"
-       "x"
-       "z"
-       "p"
-       "u"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.event_in()
-      [index, t, x, z, p, u]
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_2b4
 
       \sa event_out
 
@@ -1075,36 +561,7 @@ namespace casadi {
       Returns the names of the outputs of a transition Function: post_x, post_z, the values of
       x and z right after the event.
 
-      \lang{python}
-      \doctest
-      >>> event_out()
-      ['post_x', 'post_z']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> event_out()
-      post_x
-      post_z
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.event_out()
-      2-element Vector{String}:
-       "post_x"
-       "post_z"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.event_out()
-      [post_x, post_z]
-      \enddoctest
-      \endlang
+      \snippetdoc integrator.dox L_2b5
 
       \sa event_in
 

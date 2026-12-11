@@ -1,6 +1,31 @@
 // Docstrings keep the \lang groups of the target language
 %feature("docstring:lang", "javascript");
 
+// .d.ts stubs of the type names T_* in casadi.i
+%define S_STR_IN "string" %enddef
+%define S_STR_OUT "string" %enddef
+%define S_BOOL_IN "boolean" %enddef
+%define S_BOOL_OUT "boolean" %enddef
+%define S_INT_IN "bigint" %enddef
+%define S_INT_OUT "bigint" %enddef
+%define S_IDX "int64" %enddef
+%define S_DOUBLE_IN "number" %enddef
+%define S_DOUBLE_OUT "number" %enddef
+%define S_BOOLS_IN "boolean[]" %enddef
+%define S_BOOLS_OUT "boolean[]" %enddef
+%define S_BOOLSS_IN "boolean[][]" %enddef
+%define S_BOOLSS_OUT "boolean[][]" %enddef
+%define S_INTS_IN "int64[]" %enddef
+%define S_INTS_OUT "int64[]" %enddef
+%define S_DOUBLES_IN "number[]" %enddef
+%define S_DOUBLES_OUT "number[]" %enddef
+%define S_VEC_IN(x) x "[]" %enddef
+%define S_VEC_OUT(x) x "[]" %enddef
+%define S_DICT_IN(x) "Record<string, " x ">" %enddef
+%define S_DICT_OUT(x) "Record<string, " x ">" %enddef
+%define S_PAIR_IN(a, b) "[" a ", " b "]" %enddef
+%define S_PAIR_OUT(a, b) "[" a ", " b "]" %enddef
+
 // Indexing without casadi's ind1 flag (0-based), as Java and C#: get(rr[, cc]), set(rr[, cc], m)
 %define %wasmjs_index_pair(Type, R, C)
     Type get0(const R& rr, const C& cc) const {
@@ -306,13 +331,13 @@
 }
 
 // Target typemaps of each casadi-typemapped type
-%define CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType...)
+%define CASADI_TARGET_INPUT_TYPEMAPS(xName, xType...)
  // Wrapped types cross the wasm boundary as EM_VAL
 %typemap(ctype) xType, const xType&, xType& "EM_VAL"
  // Non-const reference: standard SWIG convention
-%typemap(in, doc=xName, pystub_in=xStubIn, tsstub_in=xTsStub, noblock=1) xType & {
+%typemap(in, doc=T_DOC(xName), pystub_in=T_IN(xName), tsstub_in=T_IN(xName), noblock=1) xType & {
   if (!SWIG_IsOK(SWIG_ConvertPtr($input, (void**)&$1, $1_descriptor, 0))) {
-    SWIG_exception_fail(SWIG_TypeError, "Failed to convert input $argnum to type '" xName "'.");
+    SWIG_exception_fail(SWIG_TypeError, "Failed to convert input $argnum to type '" T_DOC(xName) "'.");
   }
  }
 %typemap(freearg, noblock=1) xType & {}

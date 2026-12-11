@@ -772,10 +772,10 @@ namespace std {
 
 #endif // SWIGXML
 
- // Input typemaps; xStubIn/xTsStub are the .pyi/.d.ts annotations
-%define %casadi_input_typemaps(xName, xStubIn, xTsStub, xPrec, xType...)
+ // Input typemaps; xName is a type name T_* (doc name and .pyi/.d.ts stubs)
+%define %casadi_input_typemaps(xName, xPrec, xType...)
 #ifdef CASADI_TARGET_INPUT_TYPEMAPS
-CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType)
+CASADI_TARGET_INPUT_TYPEMAPS(xName, xType)
 #endif
  // Pass input by value, check if matches
 %typemap(typecheck, noblock=1, precedence=xPrec, fragment="casadi_all") xType {
@@ -790,8 +790,8 @@ CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType)
  }
 
  // Pass input by value, convert argument
-%typemap(in, doc=xName, pystub_in=xStubIn, tsstub_in=xTsStub, noblock=1, fragment="casadi_all") xType {
-  if (!swig::assign< xType >($input, &$1)) SWIG_exception_fail(SWIG_TypeError,"Failed to convert input $argnum to type '" xName "'.");
+%typemap(in, doc=T_DOC(xName), pystub_in=T_IN(xName), tsstub_in=T_IN(xName), noblock=1, fragment="casadi_all") xType {
+  if (!swig::assign< xType >($input, &$1)) SWIG_exception_fail(SWIG_TypeError,"Failed to convert input $argnum to type '" T_DOC(xName) "'.");
  }
 
  // Pass input by value, cleanup
@@ -803,9 +803,9 @@ CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType)
  }
 
  // Pass input by reference, convert argument
-%typemap(in, doc=xName, pystub_in=xStubIn, tsstub_in=xTsStub, noblock=1, fragment="casadi_all") const xType & (xType m) {
+%typemap(in, doc=T_DOC(xName), pystub_in=T_IN(xName), tsstub_in=T_IN(xName), noblock=1, fragment="casadi_all") const xType & (xType m) {
   $1 = &m;
-  if (!swig::asref< xType >($input, &$1)) SWIG_exception_fail(SWIG_TypeError,"Failed to convert input $argnum to type '" xName "'.");
+  if (!swig::asref< xType >($input, &$1)) SWIG_exception_fail(SWIG_TypeError,"Failed to convert input $argnum to type '" T_DOC(xName) "'.");
  }
 
  // Pass input by reference, cleanup
@@ -813,8 +813,8 @@ CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType)
 
 %enddef
 
- // Output typemaps; xStubOut/xTsStub are the .pyi/.d.ts annotations
-%define %casadi_output_typemaps(xName, xStubIn, xStubOut, xTsStub, xType...)
+ // Output typemaps; xName is a type name T_*
+%define %casadi_output_typemaps(xName, xType...)
 
 
 // Inputs marked OUTPUT are also returned by the function, ...
@@ -823,29 +823,29 @@ CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType)
  }
 
 // ... and the corresponding inputs are ignored.
-%typemap(in, doc=xName, pystub_out=xStubOut, tsstub_out=xTsStub, noblock=1, numinputs=0) xType &OUTPUT (xType m) {
+%typemap(in, doc=T_DOC(xName), pystub_out=T_OUT(xName), tsstub_out=T_OUT(xName), noblock=1, numinputs=0) xType &OUTPUT (xType m) {
  $1 = &m;
 }
 
  // Directorin typemap; as output
 %typemap(directorin, noblock=1, fragment="casadi_all") xType, const xType {
-    if(!($input = swig::from< xType >($1))) %dirout_fail(SWIG_TypeError,"For director inputs, failed to convert input to " xName ".");
+    if(!($input = swig::from< xType >($1))) %dirout_fail(SWIG_TypeError,"For director inputs, failed to convert input to " T_DOC(xName) ".");
  }
 
 %typemap(directorin, noblock=1, fragment="casadi_all") const xType& {
-    if(!($input = swig::from< xType >($1))) %dirout_fail(SWIG_TypeError,"For director inputs, failed to convert input to " xName ".");
+    if(!($input = swig::from< xType >($1))) %dirout_fail(SWIG_TypeError,"For director inputs, failed to convert input to " T_DOC(xName) ".");
  }
  // Return-by-value; a target may replace these
 #ifdef CASADI_TARGET_OUTPUT_TYPEMAPS
-CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xStubIn, xStubOut, xTsStub, xType)
+CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xType)
 #else
-%typemap(out, doc=xName, pystub_out=xStubOut, tsstub_out=xTsStub, noblock=1, fragment="casadi_all") xType, const xType {
-  if(!($result = swig::from< xType >($1))) SWIG_exception_fail(SWIG_TypeError,"Failed to convert output to type '" xName "'.");
+%typemap(out, doc=T_DOC(xName), pystub_out=T_OUT(xName), tsstub_out=T_OUT(xName), noblock=1, fragment="casadi_all") xType, const xType {
+  if(!($result = swig::from< xType >($1))) SWIG_exception_fail(SWIG_TypeError,"Failed to convert output to type '" T_DOC(xName) "'.");
 }
 
 // Return a const-ref behaves like return-by-value
-%typemap(out, doc=xName, pystub_out=xStubOut, tsstub_out=xTsStub, noblock=1, fragment="casadi_all") const xType& {
-  if(!($result = swig::from< xType >(*$1))) SWIG_exception_fail(SWIG_TypeError,"Failed to convert output to type '" xName "'.");
+%typemap(out, doc=T_DOC(xName), pystub_out=T_OUT(xName), tsstub_out=T_OUT(xName), noblock=1, fragment="casadi_all") const xType& {
+  if(!($result = swig::from< xType >(*$1))) SWIG_exception_fail(SWIG_TypeError,"Failed to convert output to type '" T_DOC(xName) "'.");
 }
 #endif
 
@@ -868,9 +868,9 @@ CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xStubIn, xStubOut, xTsStub, xType)
  }
 
 // ... but kept as inputs
-%typemap(in, doc=xName, pystub_in=xStubIn, pystub_out=xStubOut, tsstub_in=xTsStub, tsstub_out=xTsStub, noblock=1, fragment="casadi_all") xType &INOUT (xType m) {
+%typemap(in, doc=T_DOC(xName), pystub_in=T_IN(xName), pystub_out=T_OUT(xName), tsstub_in=T_IN(xName), tsstub_out=T_OUT(xName), noblock=1, fragment="casadi_all") xType &INOUT (xType m) {
   $1 = &m;
-  if (!swig::asref< xType >($input, &$1)) SWIG_exception_fail(SWIG_TypeError,"Failed to convert input to type '" xName "'.");
+  if (!swig::asref< xType >($input, &$1)) SWIG_exception_fail(SWIG_TypeError,"Failed to convert input to type '" T_DOC(xName) "'.");
  }
 
  // ... also for dynamic dispatch
@@ -891,24 +891,24 @@ CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xStubIn, xStubOut, xTsStub, xType)
 %enddef
 
  // All-in-one template instantiation + typemaps
-%define %casadi_template(xName, xStubIn, xStubOut, xTsStub, xPrec, xType...)
+%define %casadi_template(xName, xPrec, xType...)
 %template() xType;
-%casadi_input_typemaps(xName, xStubIn, xTsStub, xPrec, xType)
-%casadi_output_typemaps(xName, xStubIn, xStubOut, xTsStub, %arg(xType))
+%casadi_input_typemaps(xName, xPrec, xType)
+%casadi_output_typemaps(xName, %arg(xType))
 %enddef
 
 // std::vector<E> variant; xJSName names it where the target has vector classes
-%define %casadi_template_vec(xName, xStubIn, xStubOut, xTsStub, xPrec, xJSName, xElemType...)
-%casadi_template(xName, xStubIn, xStubOut, xTsStub, xPrec, std::vector< xElemType >)
+%define %casadi_template_vec(xName, xPrec, xJSName, xElemType...)
+%casadi_template(xName, xPrec, std::vector< xElemType >)
 #ifdef CASADI_TARGET_TEMPLATE_VEC
 CASADI_TARGET_TEMPLATE_VEC(xJSName, xElemType)
 #endif
 %enddef
 
  // Input + output typemaps for an existing type.
-%define %casadi_typemaps(xName, xStubIn, xStubOut, xTsStub, xPrec, xType...)
-%casadi_input_typemaps(xName, xStubIn, xTsStub, xPrec, xType)
-%casadi_output_typemaps(xName, xStubIn, xStubOut, xTsStub, xType)
+%define %casadi_typemaps(xName, xPrec, xType...)
+%casadi_input_typemaps(xName, xPrec, xType)
+%casadi_output_typemaps(xName, xType)
 %enddef
 
 
@@ -961,12 +961,67 @@ CASADI_TARGET_TEMPLATE_VEC(xJSName, xElemType)
   #define L_STR "str"
 #endif
 
+// Type names: (doc name, stub of an input, stub of an output). Doc names come from L_*, LL/LR,
+// LDICT and LPAIR; targets with stub files (.pyi, .d.ts) define the S_* in their own syntax
+#ifndef S_VEC_IN
+%define S_STR_IN "" %enddef
+%define S_STR_OUT "" %enddef
+%define S_BOOL_IN "" %enddef
+%define S_BOOL_OUT "" %enddef
+%define S_INT_IN "" %enddef
+%define S_INT_OUT "" %enddef
+%define S_IDX "" %enddef
+%define S_DOUBLE_IN "" %enddef
+%define S_DOUBLE_OUT "" %enddef
+%define S_BOOLS_IN "" %enddef
+%define S_BOOLS_OUT "" %enddef
+%define S_BOOLSS_IN "" %enddef
+%define S_BOOLSS_OUT "" %enddef
+%define S_INTS_IN "" %enddef
+%define S_INTS_OUT "" %enddef
+%define S_DOUBLES_IN "" %enddef
+%define S_DOUBLES_OUT "" %enddef
+%define S_VEC_IN(x) "" %enddef
+%define S_VEC_OUT(x) "" %enddef
+%define S_DICT_IN(x) "" %enddef
+%define S_DICT_OUT(x) "" %enddef
+%define S_PAIR_IN(a, b) "" %enddef
+%define S_PAIR_OUT(a, b) "" %enddef
+#endif
+%define T_DOC(t) T_DOC_ t %enddef
+%define T_DOC_(d, i, o) d %enddef
+%define T_IN(t) T_IN_ t %enddef
+%define T_IN_(d, i, o) i %enddef
+%define T_OUT(t) T_OUT_ t %enddef
+%define T_OUT_(d, i, o) o %enddef
+// A wrapped class: the same name everywhere
+%define T_NAME(c) (c, c, c) %enddef
+%define T_STR (L_STR, S_STR_IN, S_STR_OUT) %enddef
+%define T_BOOL (L_BOOL, S_BOOL_IN, S_BOOL_OUT) %enddef
+%define T_INT (L_INT, S_INT_IN, S_INT_OUT) %enddef
+%define T_DOUBLE (L_DOUBLE, S_DOUBLE_IN, S_DOUBLE_OUT) %enddef
+// Vectors of scalars, which also take arrays
+%define T_BOOLS ("[" L_BOOL "]", S_BOOLS_IN, S_BOOLS_OUT) %enddef
+%define T_BOOLSS ("[[" L_BOOL "]]", S_BOOLSS_IN, S_BOOLSS_OUT) %enddef
+%define T_INTS ("[" L_INT "]", S_INTS_IN, S_INTS_OUT) %enddef
+%define T_DOUBLES ("[" L_DOUBLE "]", S_DOUBLES_IN, S_DOUBLES_OUT) %enddef
+%define T_VEC(t) (LL T_DOC(t) LR, S_VEC_IN(T_IN(t)), S_VEC_OUT(T_OUT(t))) %enddef
+%define T_ARR(t) ("[" T_DOC(t) "]", S_VEC_IN(T_IN(t)), S_VEC_OUT(T_OUT(t))) %enddef
+%define T_DICT(t) (LDICT(T_DOC(t)), S_DICT_IN(T_IN(t)), S_DICT_OUT(T_OUT(t))) %enddef
+%define T_GDICT (L_DICT, S_DICT_IN("GenericType"), S_DICT_OUT("GenericType")) %enddef
+%define T_PAIR(a, b) (LPAIR(T_DOC(a), T_DOC(b)), S_PAIR_IN(T_IN(a), T_IN(b)), S_PAIR_OUT(T_OUT(a), T_OUT(b))) %enddef
+// Doc names of results that keep their target's own out typemaps
+%typemap(outdoc, doc=L_INT) std::size_t, size_t ""
+%typemap(outdoc, doc=LL "Linsol" LR) std::vector<casadi::Linsol> ""
+%typemap(outdoc, doc=LPAIR("Slice", "Slice")) std::pair<casadi::Slice, casadi::Slice> ""
+%define T_LABEL (LABEL, S_PAIR_IN(S_IDX, S_IDX), S_PAIR_OUT(S_IDX, S_IDX)) %enddef
+
 
 #ifndef CASADI_TARGET_SCALAR_TYPEMAPS
-%casadi_typemaps(L_STR, "builtins.str", "builtins.str", "string", PREC_STRING, std::string)
+%casadi_typemaps(T_STR, PREC_STRING, std::string)
 #endif
-%casadi_template_vec(LL L_STR LR, "Sequence[builtins.str]", "list[builtins.str]", "string[]", PREC_VECTOR, StringVector, std::string)
-%casadi_template(LL LL L_STR LR LR, "Sequence[Sequence[builtins.str]]", "list[list[builtins.str]]", "string[][]", PREC_VECTOR, std::vector<std::vector<std::string> >)
+%casadi_template_vec(T_VEC(T_STR), PREC_VECTOR, StringVector, std::string)
+%casadi_template(T_VEC(T_VEC(T_STR)), PREC_VECTOR, std::vector<std::vector<std::string> >)
 
 // PEP-484 stub aliases and preamble (-stubs)
 
@@ -1064,59 +1119,59 @@ class _SupportsMX(Protocol):
 
 #endif
 
-%casadi_typemaps("Sparsity", "Sparsity", "Sparsity", "Sparsity", PREC_SPARSITY, casadi::Sparsity)
-%casadi_template_vec(LL "Sparsity" LR, "Sequence[Sparsity]", "list[Sparsity]", "Sparsity[]", PREC_SPARSITY, SparsityVector, casadi::Sparsity)
-%casadi_template(LL LL "Sparsity"  LR  LR, "Sequence[Sequence[Sparsity]]", "list[list[Sparsity]]", "Sparsity[][]", PREC_SPARSITY, std::vector<std::vector< casadi::Sparsity> >)
-%casadi_template(LDICT("Sparsity"), "Mapping[builtins.str, Sparsity]", "dict[builtins.str, Sparsity]", "Record<string, Sparsity>", PREC_SPARSITY, std::map<std::string, casadi::Sparsity >)
-%casadi_template(LDICT(LL "Sparsity" LR), "Mapping[builtins.str, Sequence[Sparsity]]", "dict[builtins.str, list[Sparsity]]", "Record<string, Sparsity[]>", PREC_SPARSITY, std::map<std::string, std::vector<casadi::Sparsity > >)
-%casadi_template(LPAIR(LDICT("Sparsity"),"[" L_STR "]"), "tuple[Mapping[builtins.str, Sparsity], Sequence[builtins.str]]", "tuple[dict[builtins.str, Sparsity], list[builtins.str]]", "[Record<string, Sparsity>, string[]]", PREC_SPARSITY, std::pair<std::map<std::string, casadi::Sparsity >, std::vector<std::string> >)
+%casadi_typemaps(T_NAME("Sparsity"), PREC_SPARSITY, casadi::Sparsity)
+%casadi_template_vec(T_VEC(T_NAME("Sparsity")), PREC_SPARSITY, SparsityVector, casadi::Sparsity)
+%casadi_template(T_VEC(T_VEC(T_NAME("Sparsity"))), PREC_SPARSITY, std::vector<std::vector< casadi::Sparsity> >)
+%casadi_template(T_DICT(T_NAME("Sparsity")), PREC_SPARSITY, std::map<std::string, casadi::Sparsity >)
+%casadi_template(T_DICT(T_VEC(T_NAME("Sparsity"))), PREC_SPARSITY, std::map<std::string, std::vector<casadi::Sparsity > >)
+%casadi_template(T_PAIR(T_DICT(T_NAME("Sparsity")), T_ARR(T_STR)), PREC_SPARSITY, std::pair<std::map<std::string, casadi::Sparsity >, std::vector<std::string> >)
 #ifndef CASADI_TARGET_SCALAR_TYPEMAPS
-%casadi_typemaps(L_BOOL, "bool", "bool", "boolean", SWIG_TYPECHECK_BOOL, bool)
+%casadi_typemaps(T_BOOL, SWIG_TYPECHECK_BOOL, bool)
 #endif
-%casadi_template("[" L_BOOL "]", "Sequence[bool | int] | NDArray[Any]", "list[bool]", "boolean[]", SWIG_TYPECHECK_BOOL, std::vector<bool>)
-%casadi_template("[[" L_BOOL "]]", "Sequence[Sequence[bool | int]] | Sequence[NDArray[Any]]", "list[list[bool]]", "boolean[][]", SWIG_TYPECHECK_BOOL, std::vector<std::vector<bool> >)
+%casadi_template(T_BOOLS, SWIG_TYPECHECK_BOOL, std::vector<bool>)
+%casadi_template(T_BOOLSS, SWIG_TYPECHECK_BOOL, std::vector<std::vector<bool> >)
 #ifndef CASADI_TARGET_SCALAR_TYPEMAPS
-%casadi_typemaps( L_INT , "int", "int", "bigint", SWIG_TYPECHECK_INTEGER, casadi_int)
+%casadi_typemaps(T_INT, SWIG_TYPECHECK_INTEGER, casadi_int)
 #endif
 
 #ifndef LABEL
 #define LABEL LPAIR("int","int")
 #endif
-%casadi_template(LABEL, "tuple[int, int]", "tuple[int, int]", "[int64, int64]", SWIG_TYPECHECK_INTEGER, std::pair<casadi_int,casadi_int>)
+%casadi_template(T_LABEL, SWIG_TYPECHECK_INTEGER, std::pair<casadi_int,casadi_int>)
 #undef LABEL
-%casadi_template_vec("[" L_INT "]", "Sequence[bool | int] | NDArray[Any]", "list[int]", "int64[]", PREC_IVector, IntVector, casadi_int)
-%casadi_template(LL "[" L_INT "]" LR, "Sequence[Sequence[bool | int] | NDArray[Any]]", "list[list[int]]", "int64[][]", PREC_IVectorVector, std::vector<std::vector<casadi_int> >)
+%casadi_template_vec(T_INTS, PREC_IVector, IntVector, casadi_int)
+%casadi_template(T_VEC(T_INTS), PREC_IVectorVector, std::vector<std::vector<casadi_int> >)
 #ifndef CASADI_TARGET_SCALAR_TYPEMAPS
-%casadi_typemaps(L_DOUBLE, "float", "float", "number", SWIG_TYPECHECK_DOUBLE, double)
+%casadi_typemaps(T_DOUBLE, SWIG_TYPECHECK_DOUBLE, double)
 #endif
-%casadi_template_vec("[" L_DOUBLE "]", "Sequence[bool | int | float] | NDArray[Any]", "list[float]", "number[]", SWIG_TYPECHECK_DOUBLE, DoubleVector, double)
-%casadi_template(LL "[" L_DOUBLE "]" LR, "Sequence[Sequence[bool | int | float] | NDArray[Any]]", "list[list[float]]", "number[][]", SWIG_TYPECHECK_DOUBLE, std::vector<std::vector<double> >)
+%casadi_template_vec(T_DOUBLES, SWIG_TYPECHECK_DOUBLE, DoubleVector, double)
+%casadi_template(T_VEC(T_DOUBLES), SWIG_TYPECHECK_DOUBLE, std::vector<std::vector<double> >)
 // Most specific first: DM, SX, MX (d.ts overload order)
-%casadi_typemaps("DM", "DM", "DM", "DM", PREC_DM, casadi::Matrix<double>)
-%casadi_template_vec(LL "DM" LR, "Sequence[DM]", "list[DM]", "DM[]", PREC_DMVector, DMVector, casadi::Matrix<double>)
-%casadi_template(LL LL "DM" LR LR, "Sequence[Sequence[DM]]", "list[list[DM]]", "DM[][]", PREC_DMVectorVector, std::vector<std::vector< casadi::Matrix<double> > >)
-%casadi_template(LDICT("DM"), "Mapping[builtins.str, DM]", "dict[builtins.str, DM]", "Record<string, DM>", PREC_DM, std::map<std::string, casadi::Matrix<double> >)
-%casadi_typemaps("SXElem", "SXElem", "SXElem", "SXElem", PREC_SX, casadi::SXElem)
-%casadi_template(LL "SXElem" LR, "Sequence[SXElem]", "list[SXElem]", "SXElem[]", PREC_SXVector, std::vector<casadi::SXElem>)
-%casadi_typemaps("SX", "SX", "SX", "SX", PREC_SX, casadi::Matrix<casadi::SXElem>)
-%casadi_template_vec(LL "SX" LR, "Sequence[SX]", "list[SX]", "SX[]", PREC_SXVector, SXVector, casadi::Matrix<casadi::SXElem>)
-%casadi_template(LL LL "SX" LR LR, "Sequence[Sequence[SX]]", "list[list[SX]]", "SX[][]", PREC_SXVectorVector, std::vector<std::vector< casadi::Matrix<casadi::SXElem> > >)
-%casadi_template(LDICT("SX"), "Mapping[builtins.str, SX]", "dict[builtins.str, SX]", "Record<string, SX>", PREC_SX, std::map<std::string, casadi::Matrix<casadi::SXElem> >)
-%casadi_typemaps("MX", "MX", "MX", "MX", PREC_MX, casadi::MX)
-%casadi_template_vec(LL "MX" LR, "Sequence[MX]", "list[MX]", "MX[]", PREC_MXVector, MXVector, casadi::MX)
-%casadi_template(LL LL "MX" LR LR, "Sequence[Sequence[MX]]", "list[list[MX]]", "MX[][]", PREC_MXVectorVector, std::vector<std::vector<casadi::MX> >)
-%casadi_template(LDICT("MX"), "Mapping[builtins.str, MX]", "dict[builtins.str, MX]", "Record<string, MX>", PREC_MX, std::map<std::string, casadi::MX>)
-%casadi_template(LPAIR("MX","MX"), "tuple[MX, MX]", "tuple[MX, MX]", "[MX, MX]", PREC_MXVector, std::pair<casadi::MX, casadi::MX>)
-%casadi_typemaps("IM", "IM", "IM", "IM", PREC_IM, casadi::Matrix<casadi_int>)
-%casadi_typemaps("GenericType", "GenericType", "GenericType", "GenericType", PREC_GENERICTYPE, casadi::GenericType)
-%casadi_template(LL "GenericType" LR, "Sequence[GenericType]", "list[GenericType]", "GenericType[]", PREC_GENERICTYPE, std::vector<casadi::GenericType>)
-%casadi_template(LL LL "GenericType" LR LR, "Sequence[Sequence[GenericType]]", "list[list[GenericType]]", "GenericType[][]", PREC_GENERICTYPE, std::vector<std::vector<casadi::GenericType> >)
-%casadi_typemaps("Slice", "Slice", "Slice", "Slice", PREC_SLICE, casadi::Slice)
-%casadi_typemaps("Function", "Function", "Function", "Function", PREC_FUNCTION, casadi::Function)
-%casadi_template_vec(LL "Function" LR, "Sequence[Function]", "list[Function]", "Function[]", PREC_FUNCTION, FunctionVector, casadi::Function)
-%casadi_template(LPAIR("Function","Function"), "tuple[Function, Function]", "tuple[Function, Function]", "[Function, Function]", PREC_FUNCTION, std::pair<casadi::Function, casadi::Function>)
-%casadi_template(L_DICT, "Mapping[builtins.str, GenericType]", "dict[builtins.str, GenericType]", "Record<string, GenericType>", PREC_DICT, std::map<std::string, casadi::GenericType>)
-%casadi_template(LDICT(LL L_STR LR), "Mapping[builtins.str, Sequence[builtins.str]]", "dict[builtins.str, list[builtins.str]]", "Record<string, string[]>", PREC_DICT, std::map<std::string, std::vector<std::string> >)
+%casadi_typemaps(T_NAME("DM"), PREC_DM, casadi::Matrix<double>)
+%casadi_template_vec(T_VEC(T_NAME("DM")), PREC_DMVector, DMVector, casadi::Matrix<double>)
+%casadi_template(T_VEC(T_VEC(T_NAME("DM"))), PREC_DMVectorVector, std::vector<std::vector< casadi::Matrix<double> > >)
+%casadi_template(T_DICT(T_NAME("DM")), PREC_DM, std::map<std::string, casadi::Matrix<double> >)
+%casadi_typemaps(T_NAME("SXElem"), PREC_SX, casadi::SXElem)
+%casadi_template(T_VEC(T_NAME("SXElem")), PREC_SXVector, std::vector<casadi::SXElem>)
+%casadi_typemaps(T_NAME("SX"), PREC_SX, casadi::Matrix<casadi::SXElem>)
+%casadi_template_vec(T_VEC(T_NAME("SX")), PREC_SXVector, SXVector, casadi::Matrix<casadi::SXElem>)
+%casadi_template(T_VEC(T_VEC(T_NAME("SX"))), PREC_SXVectorVector, std::vector<std::vector< casadi::Matrix<casadi::SXElem> > >)
+%casadi_template(T_DICT(T_NAME("SX")), PREC_SX, std::map<std::string, casadi::Matrix<casadi::SXElem> >)
+%casadi_typemaps(T_NAME("MX"), PREC_MX, casadi::MX)
+%casadi_template_vec(T_VEC(T_NAME("MX")), PREC_MXVector, MXVector, casadi::MX)
+%casadi_template(T_VEC(T_VEC(T_NAME("MX"))), PREC_MXVectorVector, std::vector<std::vector<casadi::MX> >)
+%casadi_template(T_DICT(T_NAME("MX")), PREC_MX, std::map<std::string, casadi::MX>)
+%casadi_template(T_PAIR(T_NAME("MX"), T_NAME("MX")), PREC_MXVector, std::pair<casadi::MX, casadi::MX>)
+%casadi_typemaps(T_NAME("IM"), PREC_IM, casadi::Matrix<casadi_int>)
+%casadi_typemaps(T_NAME("GenericType"), PREC_GENERICTYPE, casadi::GenericType)
+%casadi_template(T_VEC(T_NAME("GenericType")), PREC_GENERICTYPE, std::vector<casadi::GenericType>)
+%casadi_template(T_VEC(T_VEC(T_NAME("GenericType"))), PREC_GENERICTYPE, std::vector<std::vector<casadi::GenericType> >)
+%casadi_typemaps(T_NAME("Slice"), PREC_SLICE, casadi::Slice)
+%casadi_typemaps(T_NAME("Function"), PREC_FUNCTION, casadi::Function)
+%casadi_template_vec(T_VEC(T_NAME("Function")), PREC_FUNCTION, FunctionVector, casadi::Function)
+%casadi_template(T_PAIR(T_NAME("Function"), T_NAME("Function")), PREC_FUNCTION, std::pair<casadi::Function, casadi::Function>)
+%casadi_template(T_GDICT, PREC_DICT, std::map<std::string, casadi::GenericType>)
+%casadi_template(T_DICT(T_VEC(T_STR)), PREC_DICT, std::map<std::string, std::vector<std::string> >)
 
 
 #undef L_INT

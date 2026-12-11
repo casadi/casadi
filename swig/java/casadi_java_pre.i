@@ -127,7 +127,7 @@
 }
 
 // Target typemaps of each casadi-typemapped type
-%define CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType...)
+%define CASADI_TARGET_INPUT_TYPEMAPS(xName, xType...)
  // Values cross as Object and convert in C++; %java_type sets the Java type
 %typemap(jni) xType, const xType, const xType&, xType &INOUT "jobject"
 %typemap(jtype) xType, const xType, const xType&, xType &INOUT "Object"
@@ -138,10 +138,10 @@
 %typemap(javadirectorout) xType, const xType "$javacall"
 %enddef
 
-%define CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xStubIn, xStubOut, xTsStub, xType...)
+%define CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xType...)
  // null is a Java value
-%typemap(out, noblock=1, fragment="casadi_all") xType, const xType { $result = swig::from< xType >($1); }
-%typemap(out, noblock=1, fragment="casadi_all") const xType& { $result = swig::from< xType >(*$1); }
+%typemap(out, doc=T_DOC(xName), noblock=1, fragment="casadi_all") xType, const xType { $result = swig::from< xType >($1); }
+%typemap(out, doc=T_DOC(xName), noblock=1, fragment="casadi_all") const xType& { $result = swig::from< xType >(*$1); }
 %java_type_director("Ljava/lang/Object;", xType)
 %enddef
 

@@ -1,0 +1,4127 @@
+//! [L_1an]
+\lang{python}
+\doctest
+>>> DM.eye(3).nnz(), DM.ones(3, 3).nnz(), DM(3, 3).nnz()
+(3, 9, 0)
+>>> DM([[1, 0], [0, 2]]).nnz()
+4
+>>> MX.sym("x", 2, 0).nnz()
+0
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> fprintf('%d %d %d\n', DM.eye(3).nnz(), DM.ones(3, 3).nnz(), DM(3, 3).nnz())
+3 9 0
+>> DM([1 0; 0 2]).nnz()
+4
+>> MX.sym('x', 2, 0).nnz()
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.nnz(ca.DM.eye(3)), ca.nnz(ca.DM.ones(3, 3)), ca.nnz(ca.DM(3, 3))
+(3, 9, 0)
+julia> ca.nnz(ca.DM([1 0; 0 2]))
+4
+julia> ca.nnz(ca.MX.sym("x", 2, 0))
+0
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.eye(3).nnz(), DM.ones(3, 3).nnz(), new DM(3, 3).nnz())
+[3, 9, 0]
+jshell> new DM(new double[][]{{1, 0}, {0, 2}}).nnz()
+4
+jshell> MX.sym("x", 2, 0).nnz()
+0
+\enddoctest
+\endlang
+//! [L_1an]
+
+//! [L_1ao]
+\lang{python}
+\doctest
+>>> DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).nnz_lower()
+(6, 3, 3)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM.ones(3, 3); I = DM.eye(3); B = DM.ones(2, 3);
+>> fprintf('%d %d %d\n', A.nnz_lower(), I.nnz_lower(), B.nnz_lower())
+6 3 3
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM.ones(3, 3); I = ca.DM.eye(3); B = ca.DM.ones(2, 3);
+julia> ca.nnz_lower(A), ca.nnz_lower(I), ca.nnz_lower(B)
+(6, 3, 3)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).nnz_lower())
+[6, 3, 3]
+\enddoctest
+\endlang
+//! [L_1ao]
+
+//! [L_1ap]
+\lang{python}
+\doctest
+>>> DM.ones(3, 3).nnz_upper(), DM.eye(3).nnz_upper(), DM.ones(2, 3).nnz_upper()
+(6, 3, 5)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM.ones(3, 3); I = DM.eye(3); B = DM.ones(2, 3);
+>> fprintf('%d %d %d\n', A.nnz_upper(), I.nnz_upper(), B.nnz_upper())
+6 3 5
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM.ones(3, 3); I = ca.DM.eye(3); B = ca.DM.ones(2, 3);
+julia> ca.nnz_upper(A), ca.nnz_upper(I), ca.nnz_upper(B)
+(6, 3, 5)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.ones(3, 3).nnz_upper(), DM.eye(3).nnz_upper(), DM.ones(2, 3).nnz_upper())
+[6, 3, 5]
+\enddoctest
+\endlang
+//! [L_1ap]
+
+//! [L_1aq]
+\lang{python}
+\doctest
+>>> DM.ones(3, 3).nnz_diag(), DM.eye(3).nnz_diag(), DM.ones(2, 3).nnz_diag()
+(3, 3, 2)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM.ones(3, 3); I = DM.eye(3); B = DM.ones(2, 3);
+>> fprintf('%d %d %d\n', A.nnz_diag(), I.nnz_diag(), B.nnz_diag())
+3 3 2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM.ones(3, 3); I = ca.DM.eye(3); B = ca.DM.ones(2, 3);
+julia> ca.nnz_diag(A), ca.nnz_diag(I), ca.nnz_diag(B)
+(3, 3, 2)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.ones(3, 3).nnz_diag(), DM.eye(3).nnz_diag(), DM.ones(2, 3).nnz_diag())
+[3, 3, 2]
+\enddoctest
+\endlang
+//! [L_1aq]
+
+//! [L_1ar]
+\lang{python}
+\doctest
+>>> DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel()
+(9, 0, 1)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> fprintf('%d %d %d\n', DM.eye(3).numel(), MX.sym('x', 2, 0).numel(), SX.sym('x').numel())
+9 0 1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.numel(ca.DM.eye(3)), ca.numel(ca.MX.sym("x", 2, 0)), ca.numel(ca.SX.sym("x"))
+(9, 0, 1)
+julia> length(ca.DM.eye(3))
+9
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel())
+[9, 0, 1]
+\enddoctest
+\endlang
+//! [L_1ar]
+
+//! [L_1as]
+\lang{python}
+\doctest
+>>> x = MX.sym("x", 2, 3)
+>>> x.size1(), x.size2()
+(2, 3)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = MX.sym('x', 2, 3);
+>> fprintf('%d %d\n', x.size1(), x.size2())
+2 3
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.MX.sym("x", 2, 3);
+julia> ca.size1(x), ca.size2(x)
+(2, 3)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX x = MX.sym("x", 2, 3);
+jshell> List.of(x.size1(), x.size2())
+[2, 3]
+\enddoctest
+\endlang
+//! [L_1as]
+
+//! [L_1aw]
+\lang{python}
+\doctest
+>>> DM.eye(3).dim(), DM.eye(3).dim(True), DM.ones(3, 3).dim(True)
+('3x3', '3x3,3nz', '3x3,9nz')
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> fprintf('%s %s %s\n', DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
+3x3 3x3,3nz 3x3,9nz
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.dim(ca.DM.eye(3)), ca.dim(ca.DM.eye(3), true), ca.dim(ca.DM.ones(3, 3), true)
+("3x3", "3x3,3nz", "3x3,9nz")
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
+[3x3, 3x3,3nz, 3x3,9nz]
+\enddoctest
+\endlang
+//! [L_1aw]
+
+//! [L_1ax]
+\lang{python}
+\doctest
+>>> x = MX.sym("x", 2, 3)
+>>> x.size(), x.size(1), x.size(2)
+((2, 3), 2, 3)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = MX.sym('x', 2, 3);
+>> size(x)
+2 3
+>> fprintf('%d %d\n', size(x, 1), size(x, 2))
+2 3
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.MX.sym("x", 2, 3);
+julia> size(x), size(x, 1), size(x, 2)
+((2, 3), 2, 3)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX x = MX.sym("x", 2, 3);
+jshell> x.size()
+long[2] { 2, 3 }
+jshell> List.of(x.size(1), x.size(2))
+[2, 3]
+\enddoctest
+\endlang
+//! [L_1ax]
+
+//! [L_1az]
+\lang{python}
+\doctest
+>>> DM(0, 3).is_empty(), DM(0, 3).is_empty(True), DM(0, 0).is_empty(True)
+(True, False, True)
+>>> DM(1, 1).is_empty()
+False
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> E = DM(0, 3);
+>> fprintf('%d %d %d\n', E.is_empty(), E.is_empty(true), DM(0, 0).is_empty(true))
+1 0 1
+>> DM(1, 1).is_empty()
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> E = ca.DM(0, 3);
+julia> ca.is_empty(E), ca.is_empty(E, true), ca.is_empty(ca.DM(0, 0), true)
+(true, false, true)
+julia> ca.is_empty(ca.DM(1, 1))
+false
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(new DM(0, 3).is_empty(), new DM(0, 3).is_empty(true), new DM(0, 0).is_empty(true))
+[true, false, true]
+jshell> new DM(1, 1).is_empty()
+false
+\enddoctest
+\endlang
+//! [L_1az]
+
+//! [L_1b0]
+\lang{python}
+\doctest
+>>> DM.zeros(2, 2).is_dense(), DM(2, 2).is_dense(), DM(0, 3).is_dense()
+(True, False, True)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> Z = DM.zeros(2, 2);
+>> fprintf('%d %d %d\n', Z.is_dense(), DM(2, 2).is_dense(), DM(0, 3).is_dense())
+1 0 1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.is_dense(ca.DM.zeros(2, 2)), ca.is_dense(ca.DM(2, 2)), ca.is_dense(ca.DM(0, 3))
+(true, false, true)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.zeros(2, 2).is_dense(), new DM(2, 2).is_dense(), new DM(0, 3).is_dense())
+[true, false, true]
+\enddoctest
+\endlang
+//! [L_1b0]
+
+//! [L_1b1]
+\lang{python}
+\doctest
+>>> x = SX.sym("x", Sparsity(1, 1))
+>>> x.is_scalar(), x.is_scalar(True), SX.sym("y").is_scalar(True)
+(True, False, True)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x', Sparsity(1, 1));
+>> fprintf('%d %d %d\n', x.is_scalar(), x.is_scalar(true), SX.sym('y').is_scalar(true))
+1 0 1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x", ca.Sparsity(1, 1));
+julia> ca.is_scalar(x), ca.is_scalar(x, true), ca.is_scalar(ca.SX.sym("y"), true)
+(true, false, true)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x", new Sparsity(1, 1));
+jshell> List.of(x.is_scalar(), x.is_scalar(true), SX.sym("y").is_scalar(true))
+[true, false, true]
+\enddoctest
+\endlang
+//! [L_1b1]
+
+//! [L_1b3]
+\lang{python}
+\doctest
+>>> DM(3, 1).is_vector(), DM(1, 3).is_vector(), DM(1, 1).is_vector()
+(True, True, True)
+>>> DM(3, 3).is_vector(), DM(0, 1).is_vector(), DM(0, 0).is_vector()
+(False, True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> fprintf('%d %d %d\n', DM(3, 1).is_vector(), DM(1, 3).is_vector(), DM(1, 1).is_vector())
+1 1 1
+>> fprintf('%d %d %d\n', DM(3, 3).is_vector(), DM(0, 1).is_vector(), DM(0, 0).is_vector())
+0 1 0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.is_vector(ca.DM(3, 1)), ca.is_vector(ca.DM(1, 3)), ca.is_vector(ca.DM(1, 1))
+(true, true, true)
+julia> ca.is_vector(ca.DM(3, 3)), ca.is_vector(ca.DM(0, 1)), ca.is_vector(ca.DM(0, 0))
+(false, true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(new DM(3, 1).is_vector(), new DM(1, 3).is_vector(), new DM(1, 1).is_vector())
+[true, true, true]
+jshell> List.of(new DM(3, 3).is_vector(), new DM(0, 1).is_vector(), new DM(0, 0).is_vector())
+[false, true, false]
+\enddoctest
+\endlang
+//! [L_1b3]
+
+//! [L_1b6]
+\lang{python}
+\doctest
+>>> DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), DM(2, 2).is_triu()
+(True, False, True)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> U = DM(Sparsity.upper(3), 1);
+>> fprintf('%d %d %d\n', U.is_triu(), DM.zeros(2, 2).is_triu(), DM(2, 2).is_triu())
+1 0 1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> U = ca.DM(ca.Sparsity.upper(3), 1);
+julia> ca.is_triu(U), ca.is_triu(ca.DM.zeros(2, 2)), ca.is_triu(ca.DM(2, 2))
+(true, false, true)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(new DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), new DM(2, 2).is_triu())
+[true, false, true]
+\enddoctest
+\endlang
+//! [L_1b6]
+
+//! [L_1b8]
+\lang{python}
+\doctest
+>>> x = DM(Sparsity.diag(2), [5, 6])
+>>> x.row(), x.colind()
+([0, 1], [0, 1, 2])
+>>> x.row(1), x.colind(2)
+(1, 2)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = DM(Sparsity.diag(2), [5; 6]);
+>> x.row(), x.colind()
+0 1
+0 1 2
+>> fprintf('%d %d\n', x.row(1), x.colind(2))
+1 2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.DM(ca.Sparsity.diag(2), [5, 6]);
+julia> ca.row(x), ca.colind(x)
+([0, 1], [0, 1, 2])
+julia> ca.row(x, 1), ca.colind(x, 2)
+(1, 2)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM x = new DM(Sparsity.diag(2), new DM(new double[]{5, 6}));
+jshell> x.row()
+long[2] { 0, 1 }
+jshell> x.colind()
+long[3] { 0, 1, 2 }
+jshell> List.of(x.row(1), x.colind(2))
+[1, 2]
+\enddoctest
+\endlang
+//! [L_1b8]
+
+//! [L_1b9]
+\lang{python}
+\doctest
+>>> DM.eye(2).sparsity()
+Sparsity(2x2,2nz)
+>>> DM.eye(2).sparsity() == Sparsity.diag(2)
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> DM.eye(2).sparsity()
+2x2,2nz
+>> DM.eye(2).sparsity() == Sparsity.diag(2)
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.sparsity(ca.DM.eye(2))
+Sparsity(2x2,2nz)
+julia> ca.is_equal(ca.sparsity(ca.DM.eye(2)), ca.Sparsity.diag(2))
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM.eye(2).sparsity()
+2x2,2nz
+jshell> DM.eye(2).sparsity().is_equal(Sparsity.diag(2))
+true
+\enddoctest
+\endlang
+//! [L_1b9]
+
+//! [L_1bh]
+\lang{python}
+\doctest
+>>> interp1d([0, 1, 2], DM([0, 10, 20]), [0.5, 1.5])
+DM([5, 15])
+>>> interp1d([0, 1, 2], DM([0, 10, 20]), [0.5, 1.5], "floor")
+DM([0, 10])
+>>> interp1d([0, 1, 2], DM([[0, 1], [10, 11], [20, 21]]), [0.5, 2])
+DM(
+[[5, 6],
+ [20, 21]])
+>>> interp1d([0, 1, 2], DM([0, 10, 20]), [-1, 3])
+DM([0, 20])
+>>> interp1d([0, 1, 2], SX.sym("v", 3), [0.5])
+SX(@1=0.5, ((@1*v_0)+(@1*v_1)))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> interp1d([0, 1, 2], DM([0; 10; 20]), [0.5, 1.5])
+[5, 15]
+>> interp1d([0, 1, 2], DM([0; 10; 20]), [0.5, 1.5], 'floor')
+[0, 10]
+>> interp1d([0, 1, 2], DM([0 1; 10 11; 20 21]), [0.5, 2])
+[[5, 6],
+ [20, 21]]
+>> interp1d([0, 1, 2], DM([0; 10; 20]), [-1, 3])
+[0, 20]
+>> interp1d([0, 1, 2], SX.sym('v', 3), 0.5)
+@1=0.5, ((@1*v_0)+(@1*v_1))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [0.5, 1.5])
+DM([5, 15])
+julia> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [0.5, 1.5], "floor")
+DM([0, 10])
+julia> ca.interp1d([0, 1, 2], ca.DM([0 1; 10 11; 20 21]), [0.5, 2])
+DM(
+[[5, 6],
+ [20, 21]])
+julia> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [-1, 3])
+DM([0, 20])
+julia> ca.interp1d([0, 1, 2], ca.SX.sym("v", 3), [0.5])
+SX(@1=0.5, ((@1*v_0)+(@1*v_1)))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{0.5, 1.5})
+[5, 15]
+jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{0.5, 1.5}, "floor")
+[0, 10]
+jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[][]{{0, 1}, {10, 11}, {20, 21}}), new double[]{0.5, 2})
+[[5, 6],
+ [20, 21]]
+jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{-1, 3})
+[0, 20]
+jshell> ca.interp1d(new double[]{0, 1, 2}, SX.sym("v", 3), new double[]{0.5})
+@1=0.5, ((@1*v_0)+(@1*v_1))
+\enddoctest
+\endlang
+//! [L_1bh]
+
+//! [L_1bi]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> mpower(A, 2)
+DM(
+[[7, 10],
+ [15, 22]])
+>>> mpower(A, 0)
+DM(
+[[1, 00],
+ [00, 1]])
+>>> mpower(A, -1)
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+>>> mpower(DM(2), 0.5)
+DM(1.41421)
+>>> try: mpower(A, 0.5)
+... except Exception as e: print("error")
+error
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> A^2
+[[7, 10],
+ [15, 22]]
+>> A^0
+[[1, 00],
+ [00, 1]]
+>> mpower(A, -1)
+[[-2, 1],
+ [1.5, -0.5]]
+>> DM(2)^0.5
+1.41421
+>> try, A^0.5; catch e, disp('error'); end
+error
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> A^2
+DM(
+[[7, 10],
+ [15, 22]])
+julia> A^0
+DM(
+[[1, 00],
+ [00, 1]])
+julia> A^-1
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+julia> ca.DM(2)^0.5
+DM(1.41421)
+julia> try A^0.5 catch e; println("error") end
+error
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.mpower(A, 2)
+[[7, 10],
+ [15, 22]]
+jshell> ca.mpower(A, 0)
+[[1, 00],
+ [00, 1]]
+jshell> ca.mpower(A, -1)
+[[-2, 1],
+ [1.5, -0.5]]
+jshell> ca.mpower(new DM(2), 0.5)
+1.41421
+jshell> try {
+   ...>   ca.mpower(A, 0.5);
+   ...> } catch (RuntimeException e) {
+   ...>   System.out.println("error");
+   ...> }
+error
+\enddoctest
+\endlang
+//! [L_1bi]
+
+//! [L_1bj]
+\lang{python}
+\doctest
+>>> soc(DM([1, 2]), 3)
+DM(
+[[3, 00, 1],
+ [00, 3, 2],
+ [1, 2, 3]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> soc(DM([1; 2]), 3)
+[[3, 00, 1],
+ [00, 3, 2],
+ [1, 2, 3]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.soc(ca.DM([1, 2]), 3)
+DM(
+[[3, 00, 1],
+ [00, 3, 2],
+ [1, 2, 3]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.soc(new DM(new double[]{1, 2}), 3)
+[[3, 00, 1],
+ [00, 3, 2],
+ [1, 2, 3]]
+\enddoctest
+\endlang
+//! [L_1bj]
+
+//! [L_1bk]
+\lang{python}
+\doctest
+>>> A = DM([1, 2, 3, 4])
+>>> einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
+DM([7, 10, 15, 22])
+>>> mtimes(DM([[1, 3], [2, 4]]), DM([[1, 3], [2, 4]]))
+DM(
+[[7, 15],
+ [10, 22]])
+>>> einstein(DM([1, 2, 3]), DM([4, 5, 6]), [3], [3], [], [-1], [-1], [])
+DM(32)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1; 2; 3; 4]);
+>> einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
+[7, 10, 15, 22]
+>> DM([1 3; 2 4])*DM([1 3; 2 4])
+[[7, 15],
+ [10, 22]]
+>> einstein(DM([1; 2; 3]), DM([4; 5; 6]), 3, 3, [], -1, -1, [])
+32
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1, 2, 3, 4]);
+julia> ca.einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
+DM([7, 10, 15, 22])
+julia> ca.DM([1 3; 2 4]) * ca.DM([1 3; 2 4])
+DM(
+[[7, 15],
+ [10, 22]])
+julia> ca.einstein(ca.DM([1, 2, 3]), ca.DM([4, 5, 6]), [3], [3], Int[], [-1], [-1], Int[])
+DM(32)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[]{1, 2, 3, 4});
+jshell> ca.einstein(A, A, new long[]{2, 2}, new long[]{2, 2}, new long[]{2, 2}, new long[]{-1, -2}, new long[]{-2, -3}, new long[]{-1, -3})
+[7, 10, 15, 22]
+jshell> ca.mtimes(new DM(new double[][]{{1, 3}, {2, 4}}), new DM(new double[][]{{1, 3}, {2, 4}}))
+[[7, 15],
+ [10, 22]]
+jshell> ca.einstein(new DM(new double[]{1, 2, 3}), new DM(new double[]{4, 5, 6}), new long[]{3}, new long[]{3}, new long[]{}, new long[]{-1}, new long[]{-1}, new long[]{})
+32
+\enddoctest
+\endlang
+//! [L_1bk]
+
+//! [L_1bl]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> mrdivide(DM([[1, 2]]), A)
+DM([[1, 0]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> DM([1 2])/A
+[[1, 0]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> ca.DM([1 2]) / A
+DM([[1, 0]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.mrdivide(new DM(new double[][]{{1, 2}}), A)
+[[1, 0]]
+\enddoctest
+\endlang
+//! [L_1bl]
+
+//! [L_1bm]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> mldivide(A, DM([1, 2]))
+DM([0, 0.5])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> A\DM([1; 2])
+[0, 0.5]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> A \ ca.DM([1, 2])
+DM([0, 0.5])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.mldivide(A, new DM(new double[]{1, 2}))
+[0, 0.5]
+\enddoctest
+\endlang
+//! [L_1bm]
+
+//! [L_1bn]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
+>>> symvar(vertcat(z*x, y))
+[SX(z), SX(x), SX(y)]
+>>> symvar(SX.sym("v", 2)*3)
+[SX(v_0), SX(v_1)]
+>>> v = MX.sym("v", 2)
+>>> symvar(v[0]*3)
+[MX(v)]
+>>> symvar(SX(3))
+[]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y'); z = SX.sym('z');
+>> v = symvar(vertcat(z*x, y));
+>> numel(v), vertcat(v{:})
+3
+[z, x, y]
+>> v = symvar(SX.sym('v', 2)*3); disp(vertcat(v{:}))
+[v_0, v_1]
+>> v = MX.sym('v', 2);
+>> s = symvar(v(1)*3); disp(numel(s)), disp(s{1})
+1
+v
+>> numel(symvar(SX(3)))
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
+julia> ca.symvar([z*x; y])
+3-element Vector{SX}:
+ SX(z)
+ SX(x)
+ SX(y)
+julia> ca.symvar(ca.SX.sym("v", 2) * 3)
+2-element Vector{SX}:
+ SX(v_0)
+ SX(v_1)
+julia> v = ca.MX.sym("v", 2);
+julia> ca.symvar(v[1] * 3)
+1-element Vector{MX}:
+ MX(v)
+julia> ca.symvar(ca.SX(3))
+SX[]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
+jshell> ca.symvar(ca.vertcat(List.of(z.times(x), y)))
+[z, x, y]
+jshell> ca.symvar(SX.sym("v", 2).times(3))
+[v_0, v_1]
+jshell> MX v = MX.sym("v", 2);
+jshell> ca.symvar(v.get(0).times(3))
+[v]
+jshell> ca.symvar(new SX(3))
+[]
+\enddoctest
+\endlang
+//! [L_1bn]
+
+//! [L_1bo]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> bilin(A, DM([1, 1]), DM([1, 2]))
+DM(16)
+>>> bilin(A, DM([1, 1]))
+DM(10)
+>>> bilin(MX.sym("A", 2, 2), MX.sym("x", 2), MX.sym("y", 2))
+MX(bilin(A, x, y))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> bilin(A, DM([1; 1]), DM([1; 2]))
+16
+>> bilin(A, DM([1; 1]))
+10
+>> bilin(MX.sym('A', 2, 2), MX.sym('x', 2), MX.sym('y', 2))
+bilin(A, x, y)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> ca.bilin(A, ca.DM([1, 1]), ca.DM([1, 2]))
+DM(16)
+julia> ca.bilin(A, ca.DM([1, 1]))
+DM(10)
+julia> ca.bilin(ca.MX.sym("A", 2, 2), ca.MX.sym("x", 2), ca.MX.sym("y", 2))
+MX(bilin(A, x, y))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.bilin(A, new DM(new double[]{1, 1}), new DM(new double[]{1, 2}))
+16
+jshell> ca.bilin(A, new DM(new double[]{1, 1}))
+10
+jshell> ca.bilin(MX.sym("A", 2, 2), MX.sym("x", 2), MX.sym("y", 2))
+bilin(A, x, y)
+\enddoctest
+\endlang
+//! [L_1bo]
+
+//! [L_1bp]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> rank1(A, 2, DM([1, 0]), DM([0, 1]))
+DM(
+[[1, 4],
+ [3, 4]])
+>>> rank1(MX.sym("A", 2, 2), MX.sym("a"), MX.sym("x", 2), MX.sym("y", 2))
+MX(rank1(A, a, x, y))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> rank1(A, 2, DM([1; 0]), DM([0; 1]))
+[[1, 4],
+ [3, 4]]
+>> rank1(MX.sym('A', 2, 2), MX.sym('a'), MX.sym('x', 2), MX.sym('y', 2))
+rank1(A, a, x, y)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> ca.rank1(A, 2, ca.DM([1, 0]), ca.DM([0, 1]))
+DM(
+[[1, 4],
+ [3, 4]])
+julia> ca.rank1(ca.MX.sym("A", 2, 2), ca.MX.sym("a"), ca.MX.sym("x", 2), ca.MX.sym("y", 2))
+MX(rank1(A, a, x, y))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.rank1(A, 2, new DM(new double[]{1, 0}), new DM(new double[]{0, 1}))
+[[1, 4],
+ [3, 4]]
+jshell> ca.rank1(MX.sym("A", 2, 2), MX.sym("a"), MX.sym("x", 2), MX.sym("y", 2))
+rank1(A, a, x, y)
+\enddoctest
+\endlang
+//! [L_1bp]
+
+//! [L_1bq]
+\lang{python}
+\doctest
+>>> sumsqr(DM([[1, 2], [3, 4]]))
+DM(30)
+>>> sumsqr(SX.sym("x", 2))
+SX((sq(x_0)+sq(x_1)))
+>>> sumsqr(MX.sym("x", 2))
+MX(dot(x, x))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> sumsqr(DM([1 2; 3 4]))
+30
+>> sumsqr(SX.sym('x', 2))
+(sq(x_0)+sq(x_1))
+>> sumsqr(MX.sym('x', 2))
+dot(x, x)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.sumsqr(ca.DM([1 2; 3 4]))
+DM(30)
+julia> ca.sumsqr(ca.SX.sym("x", 2))
+SX((sq(x_0)+sq(x_1)))
+julia> ca.sumsqr(ca.MX.sym("x", 2))
+MX(dot(x, x))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.sumsqr(new DM(new double[][]{{1, 2}, {3, 4}}))
+30
+jshell> ca.sumsqr(SX.sym("x", 2))
+(sq(x_0)+sq(x_1))
+jshell> ca.sumsqr(MX.sym("x", 2))
+dot(x, x)
+\enddoctest
+\endlang
+//! [L_1bq]
+
+//! [L_1br]
+\lang{python}
+\doctest
+>>> logsumexp(DM([1, 2, 3]))
+DM(3.40761)
+>>> logsumexp(DM([1000, 1000]))
+DM(1000.69)
+>>> logsumexp(MX.sym("x", 3))
+MX(logsumexp(x))
+>>> try: logsumexp(DM([1, 2, 3]).T)
+... except Exception as e: print("error")
+error
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> logsumexp(DM([1; 2; 3]))
+3.40761
+>> logsumexp(DM([1000; 1000]))
+1000.69
+>> logsumexp(MX.sym('x', 3))
+logsumexp(x)
+>> try, logsumexp(DM([1; 2; 3])'); catch e, disp('error'); end
+error
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.logsumexp(ca.DM([1, 2, 3]))
+DM(3.40761)
+julia> ca.logsumexp(ca.DM([1000, 1000]))
+DM(1000.69)
+julia> ca.logsumexp(ca.MX.sym("x", 3))
+MX(logsumexp(x))
+julia> try ca.logsumexp(ca.DM([1, 2, 3])') catch e; println("error") end
+error
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.logsumexp(new DM(new double[]{1, 2, 3}))
+3.40761
+jshell> ca.logsumexp(new DM(new double[]{1000, 1000}))
+1000.69
+jshell> ca.logsumexp(MX.sym("x", 3))
+logsumexp(x)
+jshell> try {
+   ...>   ca.logsumexp(new DM(new double[]{1, 2, 3}).T());
+   ...> } catch (RuntimeException e) {
+   ...>   System.out.println("error");
+   ...> }
+error
+\enddoctest
+\endlang
+//! [L_1br]
+
+//! [L_1bs]
+\lang{python}
+\doctest
+>>> logsumexp(DM([1, 2, 3]), 0.1)
+DM(3)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> logsumexp(DM([1; 2; 3]), 0.1)
+3
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.logsumexp(ca.DM([1, 2, 3]), 0.1)
+DM(3)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.logsumexp(new DM(new double[]{1, 2, 3}), 0.1)
+3
+\enddoctest
+\endlang
+//! [L_1bs]
+
+//! [L_1bt]
+\lang{python}
+\doctest
+>>> linspace(0, 1, 5)
+DM([0, 0.25, 0.5, 0.75, 1])
+>>> linspace(SX.sym("a"), SX.sym("b"), 3)
+SX([a, (a+((b-a)/2)), b])
+>>> linspace(DM([0, 0]), DM([1, 2]), 3)
+DM([0, 0, 0.5, 1, 1, 2])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> linspace(DM(0), DM(1), 5)
+[0, 0.25, 0.5, 0.75, 1]
+>> linspace(SX.sym('a'), SX.sym('b'), 3)
+[a, (a+((b-a)/2)), b]
+>> linspace(DM([0; 0]), DM([1; 2]), 3)
+[0, 0, 0.5, 1, 1, 2]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.linspace(0, 1, 5)
+DM([0, 0.25, 0.5, 0.75, 1])
+julia> ca.linspace(ca.SX.sym("a"), ca.SX.sym("b"), 3)
+SX([a, (a+((b-a)/2)), b])
+julia> ca.linspace(ca.DM([0, 0]), ca.DM([1, 2]), 3)
+DM([0, 0, 0.5, 1, 1, 2])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.linspace(0, 1, 5)
+[0, 0.25, 0.5, 0.75, 1]
+jshell> ca.linspace(SX.sym("a"), SX.sym("b"), 3)
+[a, (a+((b-a)/2)), b]
+jshell> ca.linspace(new DM(new double[]{0, 0}), new DM(new double[]{1, 2}), 3)
+[0, 0, 0.5, 1, 1, 2]
+\enddoctest
+\endlang
+//! [L_1bt]
+
+//! [L_1bu]
+\lang{python}
+\doctest
+>>> cross(DM([1, 0, 0]), DM([0, 1, 0]))
+DM([0, 0, 1])
+>>> cross(DM([[1, 0, 0], [0, 1, 0]]), DM([[0, 1, 0], [0, 0, 1]]))
+DM(
+[[0, 0, 1],
+ [1, 0, 0]])
+>>> cross(SX.sym("a", 3), SX.sym("b", 3))
+SX([((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> cross(DM([1; 0; 0]), DM([0; 1; 0]))
+[0, 0, 1]
+>> cross(DM([1 0 0; 0 1 0]), DM([0 1 0; 0 0 1]))
+[[0, 0, 1],
+ [1, 0, 0]]
+>> cross(SX.sym('a', 3), SX.sym('b', 3))
+[((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.cross(ca.DM([1, 0, 0]), ca.DM([0, 1, 0]))
+DM([0, 0, 1])
+julia> ca.cross(ca.DM([1 0 0; 0 1 0]), ca.DM([0 1 0; 0 0 1]))
+DM(
+[[0, 0, 1],
+ [1, 0, 0]])
+julia> ca.cross(ca.SX.sym("a", 3), ca.SX.sym("b", 3))
+SX([((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.cross(new DM(new double[]{1, 0, 0}), new DM(new double[]{0, 1, 0}))
+[0, 0, 1]
+jshell> ca.cross(new DM(new double[][]{{1, 0, 0}, {0, 1, 0}}), new DM(new double[][]{{0, 1, 0}, {0, 0, 1}}))
+[[0, 0, 1],
+ [1, 0, 0]]
+jshell> ca.cross(SX.sym("a", 3), SX.sym("b", 3))
+[((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
+\enddoctest
+\endlang
+//! [L_1bu]
+
+//! [L_1bv]
+\lang{python}
+\doctest
+>>> skew(DM([1, 2, 3]))
+DM(
+[[0, -3, 2],
+ [3, 0, -1],
+ [-2, 1, 0]])
+>>> inv_skew(skew(DM([1, 2, 3])))
+DM([1, 2, 3])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> skew(DM([1; 2; 3]))
+[[0, -3, 2],
+ [3, 0, -1],
+ [-2, 1, 0]]
+>> inv_skew(skew(DM([1; 2; 3])))
+[1, 2, 3]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.skew(ca.DM([1, 2, 3]))
+DM(
+[[0, -3, 2],
+ [3, 0, -1],
+ [-2, 1, 0]])
+julia> ca.inv_skew(ca.skew(ca.DM([1, 2, 3])))
+DM([1, 2, 3])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.skew(new DM(new double[]{1, 2, 3}))
+[[0, -3, 2],
+ [3, 0, -1],
+ [-2, 1, 0]]
+jshell> ca.inv_skew(ca.skew(new DM(new double[]{1, 2, 3})))
+[1, 2, 3]
+\enddoctest
+\endlang
+//! [L_1bv]
+
+//! [L_1bx]
+\lang{python}
+\doctest
+>>> det(DM([[1, 2], [3, 4]]))
+DM(-2)
+>>> det(SX.sym("A", 2, 2))
+SX(((A_0*A_3)-(A_2*A_1)))
+>>> det(MX.sym("A", 2, 2))
+MX(det(A))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> det(DM([1 2; 3 4]))
+-2
+>> det(SX.sym('A', 2, 2))
+((A_0*A_3)-(A_2*A_1))
+>> det(MX.sym('A', 2, 2))
+det(A)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.det(ca.DM([1 2; 3 4]))
+DM(-2)
+julia> ca.det(ca.SX.sym("A", 2, 2))
+SX(((A_0*A_3)-(A_2*A_1)))
+julia> ca.det(ca.MX.sym("A", 2, 2))
+MX(det(A))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.det(new DM(new double[][]{{1, 2}, {3, 4}}))
+-2
+jshell> ca.det(SX.sym("A", 2, 2))
+((A_0*A_3)-(A_2*A_1))
+jshell> ca.det(MX.sym("A", 2, 2))
+det(A)
+\enddoctest
+\endlang
+//! [L_1bx]
+
+//! [L_2hx]
+\lang{python}
+\doctest
+>>> det(DM([[1, 2], [3, 4]]), "qr")
+DM(-2)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> det(DM([1 2; 3 4]), 'qr')
+-2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.det(ca.DM([1 2; 3 4]), "qr")
+DM(-2)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.det(new DM(new double[][]{{1, 2}, {3, 4}}), "qr")
+-2
+\enddoctest
+\endlang
+//! [L_2hx]
+
+//! [L_1by]
+\lang{python}
+\doctest
+>>> inv_minor(DM([[1, 2], [3, 4]]))
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> inv_minor(DM([1 2; 3 4]))
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.inv_minor(ca.DM([1 2; 3 4]))
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.inv_minor(new DM(new double[][]{{1, 2}, {3, 4}}))
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+//! [L_1by]
+
+//! [L_1bz]
+\lang{python}
+\doctest
+>>> inv(DM([[1, 2], [3, 4]]))
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+>>> inv(SX.sym("A", 2, 2))
+SX(@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+ [(-(A_1/@1)), (A_0/@1)]])
+>>> inv(DM(Sparsity.diag(2), [2, 4]))
+DM(
+[[0.5, 00],
+ [00, 0.25]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> inv(DM([1 2; 3 4]))
+[[-2, 1],
+ [1.5, -0.5]]
+>> inv(SX.sym('A', 2, 2))
+@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+ [(-(A_1/@1)), (A_0/@1)]]
+>> inv(DM(Sparsity.diag(2), [2; 4]))
+[[0.5, 00],
+ [00, 0.25]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> print(inv(ca.DM([1 2; 3 4])))
+[[-2, 1],
+ [1.5, -0.5]]
+julia> inv(ca.SX.sym("A", 2, 2))
+SX(@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+ [(-(A_1/@1)), (A_0/@1)]])
+julia> inv(ca.DM(ca.Sparsity.diag(2), [2, 4]))
+DM(
+[[0.5, 00],
+ [00, 0.25]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.inv(new DM(new double[][]{{1, 2}, {3, 4}}))
+[[-2, 1],
+ [1.5, -0.5]]
+jshell> ca.inv(SX.sym("A", 2, 2))
+@1=((A_0*A_3)-(A_2*A_1)),
+[[(A_3/@1), (-(A_2/@1))],
+ [(-(A_1/@1)), (A_0/@1)]]
+jshell> ca.inv(new DM(Sparsity.diag(2), new DM(new double[]{2, 4})))
+[[0.5, 00],
+ [00, 0.25]]
+\enddoctest
+\endlang
+//! [L_1bz]
+
+//! [L_1c0]
+\lang{python}
+\doctest
+>>> inv(DM([[1, 2], [3, 4]]), "qr")
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> inv(DM([1 2; 3 4]), 'qr')
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> print(ca.inv(ca.DM([1 2; 3 4]), "qr"))
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.inv(new DM(new double[][]{{1, 2}, {3, 4}}), "qr")
+[[-2, 1],
+ [1.5, -0.5]]
+\enddoctest
+\endlang
+//! [L_1c0]
+
+//! [L_1c1]
+\lang{python}
+\doctest
+>>> trace(DM([[1, 2], [3, 4]]))
+DM(5)
+>>> trace(SX.sym("A", 2, 2))
+SX((A_0+A_3))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> trace(DM([1 2; 3 4]))
+5
+>> trace(SX.sym('A', 2, 2))
+(A_0+A_3)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.tr(ca.DM([1 2; 3 4]))
+DM(5)
+julia> ca.tr(ca.SX.sym("A", 2, 2))
+SX((A_0+A_3))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.trace(new DM(new double[][]{{1, 2}, {3, 4}}))
+5
+jshell> ca.trace(SX.sym("A", 2, 2))
+(A_0+A_3)
+\enddoctest
+\endlang
+//! [L_1c1]
+
+//! [L_1c2]
+\lang{python}
+\doctest
+>>> L = DM(Sparsity.lower(3), [1, 2, 3, 4, 5, 6])
+>>> tril2symm(L)
+DM(
+[[1, 2, 3],
+ [2, 4, 5],
+ [3, 5, 6]])
+>>> tril2symm(SX.sym("L", Sparsity.lower(2)))
+SX(
+[[L_0, L_1],
+ [L_1, L_2]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> L = DM(Sparsity.lower(3), [1; 2; 3; 4; 5; 6]);
+>> tril2symm(L)
+[[1, 2, 3],
+ [2, 4, 5],
+ [3, 5, 6]]
+>> tril2symm(SX.sym('L', Sparsity.lower(2)))
+[[L_0, L_1],
+ [L_1, L_2]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> L = ca.DM(ca.Sparsity.lower(3), [1, 2, 3, 4, 5, 6]);
+julia> ca.tril2symm(L)
+DM(
+[[1, 2, 3],
+ [2, 4, 5],
+ [3, 5, 6]])
+julia> ca.tril2symm(ca.SX.sym("L", ca.Sparsity.lower(2)))
+SX(
+[[L_0, L_1],
+ [L_1, L_2]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM L = new DM(Sparsity.lower(3), new DM(new double[]{1, 2, 3, 4, 5, 6}));
+jshell> ca.tril2symm(L)
+[[1, 2, 3],
+ [2, 4, 5],
+ [3, 5, 6]]
+jshell> ca.tril2symm(SX.sym("L", Sparsity.lower(2)))
+[[L_0, L_1],
+ [L_1, L_2]]
+\enddoctest
+\endlang
+//! [L_1c2]
+
+//! [L_1c3]
+\lang{python}
+\doctest
+>>> U = DM(Sparsity.upper(2), [1, 2, 3])
+>>> triu2symm(U)
+DM(
+[[1, 2],
+ [2, 3]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> U = DM(Sparsity.upper(2), [1; 2; 3]);
+>> triu2symm(U)
+[[1, 2],
+ [2, 3]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> U = ca.DM(ca.Sparsity.upper(2), [1, 2, 3]);
+julia> ca.triu2symm(U)
+DM(
+[[1, 2],
+ [2, 3]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM U = new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3}));
+jshell> ca.triu2symm(U)
+[[1, 2],
+ [2, 3]]
+\enddoctest
+\endlang
+//! [L_1c3]
+
+//! [L_1c4]
+\lang{python}
+\doctest
+>>> norm_fro(DM([[1, -2], [3, 4]]))
+DM(5.47723)
+>>> norm_fro(SX.sym("x", 2))
+SX(sqrt((sq(x_0)+sq(x_1))))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> norm_fro(DM([1 -2; 3 4]))
+5.47723
+>> norm_fro(SX.sym('x', 2))
+sqrt((sq(x_0)+sq(x_1)))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.norm_fro(ca.DM([1 -2; 3 4]))
+DM(5.47723)
+julia> ca.norm_fro(ca.SX.sym("x", 2))
+SX(sqrt((sq(x_0)+sq(x_1))))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.norm_fro(new DM(new double[][]{{1, -2}, {3, 4}}))
+5.47723
+jshell> ca.norm_fro(SX.sym("x", 2))
+sqrt((sq(x_0)+sq(x_1)))
+\enddoctest
+\endlang
+//! [L_1c4]
+
+//! [L_1c5]
+\lang{python}
+\doctest
+>>> norm_2(DM([3, 4]))
+DM(5)
+>>> norm_2(MX.sym("x", 2))
+MX(||x||_F)
+>>> try: norm_2(DM([[1, 2], [3, 4]]))
+... except Exception as e: print("error")
+error
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> norm_2(DM([3; 4]))
+5
+>> norm_2(MX.sym('x', 2))
+||x||_F
+>> try, norm_2(DM([1 2; 3 4])); catch e, disp('error'); end
+error
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.norm_2(ca.DM([3, 4]))
+DM(5)
+julia> ca.norm_2(ca.MX.sym("x", 2))
+MX(||x||_F)
+julia> try ca.norm_2(ca.DM([1 2; 3 4])) catch e; println("error") end
+error
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.norm_2(new DM(new double[]{3, 4}))
+5
+jshell> ca.norm_2(MX.sym("x", 2))
+||x||_F
+jshell> try {
+   ...>   ca.norm_2(new DM(new double[][]{{1, 2}, {3, 4}}));
+   ...> } catch (RuntimeException e) {
+   ...>   System.out.println("error");
+   ...> }
+error
+\enddoctest
+\endlang
+//! [L_1c5]
+
+//! [L_1c6]
+\lang{python}
+\doctest
+>>> norm_1(DM([[1, -2], [3, 4]]))
+DM(10)
+>>> norm_1(SX.sym("x", 2))
+SX((fabs(x_0)+fabs(x_1)))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> norm_1(DM([1 -2; 3 4]))
+10
+>> norm_1(SX.sym('x', 2))
+(fabs(x_0)+fabs(x_1))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.norm_1(ca.DM([1 -2; 3 4]))
+DM(10)
+julia> ca.norm_1(ca.SX.sym("x", 2))
+SX((fabs(x_0)+fabs(x_1)))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.norm_1(new DM(new double[][]{{1, -2}, {3, 4}}))
+10
+jshell> ca.norm_1(SX.sym("x", 2))
+(fabs(x_0)+fabs(x_1))
+\enddoctest
+\endlang
+//! [L_1c6]
+
+//! [L_1c7]
+\lang{python}
+\doctest
+>>> norm_inf(DM([[1, -2], [3, 4]]))
+DM(4)
+>>> norm_inf(SX.sym("x", 2))
+SX(fmax(fmax(0,fabs(x_0)),fabs(x_1)))
+>>> residual = DM([float("nan"), 0])
+>>> residual.is_regular() and float(norm_inf(residual)) <= 1e-6
+False
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> norm_inf(DM([1 -2; 3 4]))
+4
+>> norm_inf(SX.sym('x', 2))
+fmax(fmax(0,fabs(x_0)),fabs(x_1))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.norm_inf(ca.DM([1 -2; 3 4]))
+DM(4)
+julia> ca.norm_inf(ca.SX.sym("x", 2))
+SX(fmax(fmax(0,fabs(x_0)),fabs(x_1)))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.norm_inf(new DM(new double[][]{{1, -2}, {3, 4}}))
+4
+jshell> ca.norm_inf(SX.sym("x", 2))
+fmax(fmax(0,fabs(x_0)),fabs(x_1))
+\enddoctest
+\endlang
+//! [L_1c7]
+
+//! [L_1c8]
+\lang{python}
+\doctest
+>>> diff(DM([1, 4, 9, 16]))
+DM([3, 5, 7])
+>>> diff(DM([1, 4, 9, 16]), 2)
+DM([2, 2])
+>>> diff(DM([[1, 2], [4, 8], [9, 10]]), 1, 1)
+DM([1, 4, 1])
+>>> diff(SX.sym("x", 3))
+SX([(x_1-x_0), (x_2-x_1)])
+>>> diff(DM(3)).dim()
+'0x0'
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> diff(DM([1; 4; 9; 16]))
+[3, 5, 7]
+>> diff(DM([1; 4; 9; 16]), 2)
+[2, 2]
+>> diff(DM([1 2; 4 8; 9 10]), 1, 2)
+[1, 4, 1]
+>> diff(SX.sym('x', 3))
+[(x_1-x_0), (x_2-x_1)]
+>> d = diff(DM(3)); disp(d.dim())
+0x0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> diff(ca.DM([1, 4, 9, 16]))
+DM([3, 5, 7])
+julia> ca.diff(ca.DM([1, 4, 9, 16]), 2)
+DM([2, 2])
+julia> diff(ca.DM([1 2; 4 8; 9 10]); dims=2)
+DM([1, 4, 1])
+julia> diff(ca.SX.sym("x", 3))
+SX([(x_1-x_0), (x_2-x_1)])
+julia> ca.dim(diff(ca.DM(3)))
+"0x1"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.diff(new DM(new double[]{1, 4, 9, 16}))
+[3, 5, 7]
+jshell> ca.diff(new DM(new double[]{1, 4, 9, 16}), 2)
+[2, 2]
+jshell> ca.diff(new DM(new double[][]{{1, 2}, {4, 8}, {9, 10}}), 1, 1)
+[1, 4, 1]
+jshell> ca.diff(SX.sym("x", 3))
+[(x_1-x_0), (x_2-x_1)]
+jshell> ca.diff(new DM(3)).dim()
+"0x0"
+\enddoctest
+\endlang
+//! [L_1c8]
+
+//! [L_1c9]
+\lang{python}
+\doctest
+>>> cumsum(DM([1, 2, 3]))
+DM([1, 3, 6])
+>>> cumsum(DM([[1, 2], [3, 4]]))
+DM(
+[[1, 2],
+ [4, 6]])
+>>> cumsum(DM([[1, 2], [3, 4]]), 1)
+DM(
+[[1, 3],
+ [3, 7]])
+>>> cumsum(SX.sym("x", 3))
+SX(@1=(x_1+x_0), [x_0, @1, (x_2+@1)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> cumsum(DM([1; 2; 3]))
+[1, 3, 6]
+>> cumsum(DM([1 2; 3 4]))
+[[1, 2],
+ [4, 6]]
+>> cumsum(DM([1 2; 3 4]), 2)
+[[1, 3],
+ [3, 7]]
+>> cumsum(SX.sym('x', 3))
+@1=(x_1+x_0), [x_0, @1, (x_2+@1)]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> cumsum(ca.DM([1, 2, 3]))
+DM([1, 3, 6])
+julia> cumsum(ca.DM([1 2; 3 4]); dims=1)
+DM(
+[[1, 2],
+ [4, 6]])
+julia> cumsum(ca.DM([1 2; 3 4]); dims=2)
+DM(
+[[1, 3],
+ [3, 7]])
+julia> cumsum(ca.SX.sym("x", 3))
+SX(@1=(x_1+x_0), [x_0, @1, (x_2+@1)])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.cumsum(new DM(new double[]{1, 2, 3}))
+[1, 3, 6]
+jshell> ca.cumsum(new DM(new double[][]{{1, 2}, {3, 4}}))
+[[1, 2],
+ [4, 6]]
+jshell> ca.cumsum(new DM(new double[][]{{1, 2}, {3, 4}}), 1)
+[[1, 3],
+ [3, 7]]
+jshell> ca.cumsum(SX.sym("x", 3))
+@1=(x_1+x_0), [x_0, @1, (x_2+@1)]
+\enddoctest
+\endlang
+//! [L_1c9]
+
+//! [L_1ca]
+\lang{python}
+\doctest
+>>> dot(DM([1, 2]), DM([3, 4]))
+DM(11)
+>>> dot(DM([[1, 2], [3, 4]]), DM([[1, 1], [1, 1]]))
+DM(10)
+>>> dot(DM(Sparsity.diag(2), [1, 2]), DM([[1, 1], [1, 1]]))
+DM(3)
+>>> dot(SX.sym("x", 2), SX.sym("y", 2))
+SX(((x_0*y_0)+(x_1*y_1)))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> dot(DM([1; 2]), DM([3; 4]))
+11
+>> dot(DM([1 2; 3 4]), DM([1 1; 1 1]))
+10
+>> dot(DM(Sparsity.diag(2), [1; 2]), DM([1 1; 1 1]))
+3
+>> dot(SX.sym('x', 2), SX.sym('y', 2))
+((x_0*y_0)+(x_1*y_1))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.dot(ca.DM([1, 2]), ca.DM([3, 4]))
+DM(11)
+julia> ca.dot(ca.DM([1 2; 3 4]), ca.DM([1 1; 1 1]))
+DM(10)
+julia> ca.dot(ca.DM(ca.Sparsity.diag(2), [1, 2]), ca.DM([1 1; 1 1]))
+DM(3)
+julia> ca.dot(ca.SX.sym("x", 2), ca.SX.sym("y", 2))
+SX(((x_0*y_0)+(x_1*y_1)))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.dot(new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
+11
+jshell> ca.dot(new DM(new double[][]{{1, 2}, {3, 4}}), new DM(new double[][]{{1, 1}, {1, 1}}))
+10
+jshell> ca.dot(new DM(Sparsity.diag(2), new DM(new double[]{1, 2})), new DM(new double[][]{{1, 1}, {1, 1}}))
+3
+jshell> ca.dot(SX.sym("x", 2), SX.sym("y", 2))
+((x_0*y_0)+(x_1*y_1))
+\enddoctest
+\endlang
+//! [L_1ca]
+
+//! [L_1cb]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2, 3], [4, 5, 6]])
+>>> Z = nullspace(A)
+>>> Z.dim(), norm_1(mtimes(A, Z))
+('3x1', DM(0))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2 3; 4 5 6]);
+>> Z = nullspace(A);
+>> Z.dim(), norm_1(A*Z)
+3x1
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2 3; 4 5 6]);
+julia> Z = ca.nullspace(A);
+julia> ca.dim(Z), ca.norm_1(A * Z)
+("3x1", 0)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
+jshell> DM Z = ca.nullspace(A);
+jshell> List.of(Z.dim(), ca.norm_1(ca.mtimes(A, Z)))
+[3x1, 0]
+\enddoctest
+\endlang
+//! [L_1cb]
+
+//! [L_1cc]
+\lang{python}
+\doctest
+>>> polyval(DM([1, 2, 3]), 2)
+DM(11)
+>>> polyval(DM([1, 0, -1]), DM([0, 1, 2]))
+DM([-1, 0, 3])
+>>> polyval(SX.sym("p", 3), SX.sym("x"))
+SX(((((p_0*x)+p_1)*x)+p_2))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> polyval(DM([1; 2; 3]), 2)
+11
+>> polyval(DM([1; 0; -1]), DM([0; 1; 2]))
+[-1, 0, 3]
+>> polyval(SX.sym('p', 3), SX.sym('x'))
+((((p_0*x)+p_1)*x)+p_2)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.polyval(ca.DM([1, 2, 3]), 2)
+DM(11)
+julia> ca.polyval(ca.DM([1, 0, -1]), ca.DM([0, 1, 2]))
+DM([-1, 0, 3])
+julia> ca.polyval(ca.SX.sym("p", 3), ca.SX.sym("x"))
+SX(((((p_0*x)+p_1)*x)+p_2))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.polyval(new DM(new double[]{1, 2, 3}), 2)
+11
+jshell> ca.polyval(new DM(new double[]{1, 0, -1}), new DM(new double[]{0, 1, 2}))
+[-1, 0, 3]
+jshell> ca.polyval(SX.sym("p", 3), SX.sym("x"))
+((((p_0*x)+p_1)*x)+p_2)
+\enddoctest
+\endlang
+//! [L_1cc]
+
+//! [L_1cd]
+\lang{python}
+\doctest
+>>> diag(DM([1, 2]))
+DM(
+[[1, 00],
+ [00, 2]])
+>>> diag(DM([[1, 2], [3, 4]]))
+DM([1, 4])
+>>> diag(DM(Sparsity.upper(2), [1, 2, 3]))
+DM([1, 3])
+>>> diag(DM.ones(2, 3))
+DM([1, 1])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> diag(DM([1; 2]))
+[[1, 00],
+ [00, 2]]
+>> diag(DM([1 2; 3 4]))
+[1, 4]
+>> diag(DM(Sparsity.upper(2), [1; 2; 3]))
+[1, 3]
+>> diag(DM.ones(2, 3))
+[1, 1]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.diag(ca.DM([1, 2]))
+DM(
+[[1, 00],
+ [00, 2]])
+julia> ca.diag(ca.DM([1 2; 3 4]))
+DM([1, 4])
+julia> ca.diag(ca.DM(ca.Sparsity.upper(2), [1, 2, 3]))
+DM([1, 3])
+julia> ca.diag(ca.DM.ones(2, 3))
+DM([1, 1])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.diag(new DM(new double[]{1, 2}))
+[[1, 00],
+ [00, 2]]
+jshell> ca.diag(new DM(new double[][]{{1, 2}, {3, 4}}))
+[1, 4]
+jshell> ca.diag(new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3})))
+[1, 3]
+jshell> ca.diag(DM.ones(2, 3))
+[1, 1]
+\enddoctest
+\endlang
+//! [L_1cd]
+
+//! [L_1ce]
+\lang{python}
+\doctest
+>>> A = DM(Sparsity.upper(2), [1, 2, 3])
+>>> B = DM(Sparsity.triplet(2, 2, [1], [0]), [4])
+>>> unite(A, B)
+DM(
+[[1, 2],
+ [4, 3]])
+>>> try: unite(DM.eye(2), DM.eye(2))
+... except Exception as e: print("error")
+error
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM(Sparsity.upper(2), [1; 2; 3]);
+>> B = DM(Sparsity.triplet(2, 2, 1, 0), 4);
+>> unite(A, B)
+[[1, 2],
+ [4, 3]]
+>> try, unite(DM.eye(2), DM.eye(2)); catch e, disp('error'); end
+error
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM(ca.Sparsity.upper(2), [1, 2, 3]);
+julia> B = ca.DM(ca.Sparsity.triplet(2, 2, [1], [0]), [4]);
+julia> ca.unite(A, B)
+DM(
+[[1, 2],
+ [4, 3]])
+julia> try ca.unite(ca.DM.eye(2), ca.DM.eye(2)) catch e; println("error") end
+error
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3}));
+jshell> DM B = new DM(Sparsity.triplet(2, 2, new long[]{1}, new long[]{0}), new DM(new double[]{4}));
+jshell> ca.unite(A, B)
+[[1, 2],
+ [4, 3]]
+jshell> try {
+   ...>   ca.unite(DM.eye(2), DM.eye(2));
+   ...> } catch (RuntimeException e) {
+   ...>   System.out.println("error");
+   ...> }
+error
+\enddoctest
+\endlang
+//! [L_1ce]
+
+//! [L_1cf]
+\lang{python}
+\doctest
+>>> densify(DM.eye(2))
+DM(
+[[1, 0],
+ [0, 1]])
+>>> densify(SX.sym("x", Sparsity.diag(2)))
+SX(@1=0,
+[[x_0, @1],
+ [@1, x_1]])
+>>> densify(MX.sym("x", Sparsity.diag(2)))
+MX(dense(x))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> densify(DM.eye(2))
+[[1, 0],
+ [0, 1]]
+>> densify(SX.sym('x', Sparsity.diag(2)))
+@1=0,
+[[x_0, @1],
+ [@1, x_1]]
+>> densify(MX.sym('x', Sparsity.diag(2)))
+dense(x)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.densify(ca.DM.eye(2))
+DM(
+[[1, 0],
+ [0, 1]])
+julia> ca.densify(ca.SX.sym("x", ca.Sparsity.diag(2)))
+SX(@1=0,
+[[x_0, @1],
+ [@1, x_1]])
+julia> ca.densify(ca.MX.sym("x", ca.Sparsity.diag(2)))
+MX(dense(x))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.densify(DM.eye(2))
+[[1, 0],
+ [0, 1]]
+jshell> ca.densify(SX.sym("x", Sparsity.diag(2)))
+@1=0,
+[[x_0, @1],
+ [@1, x_1]]
+jshell> ca.densify(MX.sym("x", Sparsity.diag(2)))
+dense(x)
+\enddoctest
+\endlang
+//! [L_1cf]
+
+//! [L_1ch]
+\lang{python}
+\doctest
+>>> project(DM([[1, 2], [3, 4]]), Sparsity.diag(2))
+DM(
+[[1, 00],
+ [00, 4]])
+>>> project(DM.eye(2), Sparsity.dense(2, 2))
+DM(
+[[1, 0],
+ [0, 1]])
+>>> project(DM(Sparsity.diag(2), [1, 2]), Sparsity.upper(2), True)
+DM(
+[[1, 00],
+ [00, 2]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> project(DM([1 2; 3 4]), Sparsity.diag(2))
+[[1, 00],
+ [00, 4]]
+>> project(DM.eye(2), Sparsity.dense(2, 2))
+[[1, 0],
+ [0, 1]]
+>> project(DM(Sparsity.diag(2), [1; 2]), Sparsity.upper(2), true)
+[[1, 00],
+ [00, 2]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.project(ca.DM([1 2; 3 4]), ca.Sparsity.diag(2))
+DM(
+[[1, 00],
+ [00, 4]])
+julia> ca.project(ca.DM.eye(2), ca.Sparsity.dense(2, 2))
+DM(
+[[1, 0],
+ [0, 1]])
+julia> ca.project(ca.DM(ca.Sparsity.diag(2), [1, 2]), ca.Sparsity.upper(2), true)
+DM(
+[[1, 00],
+ [00, 2]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.project(new DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.diag(2))
+[[1, 00],
+ [00, 4]]
+jshell> ca.project(DM.eye(2), Sparsity.dense(2, 2))
+[[1, 0],
+ [0, 1]]
+jshell> ca.project(new DM(Sparsity.diag(2), new DM(new double[]{1, 2})), Sparsity.upper(2), true)
+[[1, 00],
+ [00, 2]]
+\enddoctest
+\endlang
+//! [L_1ch]
+
+//! [L_1ci]
+\lang{python}
+\doctest
+>>> if_else(DM(1), DM(10), DM(20)), if_else(DM(0), DM(10), DM(20))
+(DM(10), DM(20))
+>>> if_else(DM([1, 0]), DM([1, 2]), DM([3, 4]))
+DM([1, 4])
+>>> x = SX.sym("x")
+>>> if_else(x > 0, x, -x)
+SX(@1=(0<x), ((@1?x:0)+((!@1)?(-x):0)))
+>>> f = Function("f", [x], [if_else(x >= 0, sqrt(x), 0)])
+>>> f(-1)
+DM(0)
+>>> X = MX.sym("X")
+>>> if_else(X > 0, X, -X, True)
+MX(switch((0<X), X){0})
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> if_else(DM(1), DM(10), DM(20)), if_else(DM(0), DM(10), DM(20))
+10
+20
+>> if_else(DM([1; 0]), DM([1; 2]), DM([3; 4]))
+[1, 4]
+>> x = SX.sym('x');
+>> if_else(x > 0, x, -x)
+@1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
+>> f = Function('f', {x}, {if_else(x >= 0, sqrt(x), 0)});
+>> f(-1)
+0
+>> X = MX.sym('X');
+>> if_else(X > 0, X, -X, true)
+switch((0<X), X){0}
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> a = ca.DM(10); b = ca.DM(20);
+julia> ca.if_else(ca.DM(1), a, b), ca.if_else(ca.DM(0), a, b)
+(10, 20)
+julia> ca.if_else(ca.DM([1, 0]), ca.DM([1, 2]), ca.DM([3, 4]))
+DM([1, 4])
+julia> x = ca.SX.sym("x");
+julia> ca.if_else(x > 0, x, -x)
+SX(@1=(0<x), ((@1?x:0)+((!@1)?(-x):0)))
+julia> f = ca.Function("f", [x], [ca.if_else(x >= 0, sqrt(x), 0)]);
+julia> f(-1)
+DM(0)
+julia> X = ca.MX.sym("X");
+julia> ca.if_else(X > 0, X, -X, true)
+MX(switch((0<X), X){0})
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.if_else(new DM(1), new DM(10), new DM(20))
+10
+jshell> ca.if_else(new DM(0), new DM(10), new DM(20))
+20
+jshell> ca.if_else(new DM(new double[]{1, 0}), new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
+[1, 4]
+jshell> SX x = SX.sym("x");
+jshell> ca.if_else(ca.gt(x, 0), x, x.unaryMinus())
+@1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
+jshell> Function f = new Function("f", List.of(x), List.of(ca.if_else(ca.ge(x, 0), ca.sqrt(x), 0)));
+jshell> f.invoke(-1)
+0
+jshell> MX X = MX.sym("X");
+jshell> ca.if_else(ca.gt(X, 0), X, X.unaryMinus(), true)
+switch((0<X), X){0}
+\enddoctest
+\endlang
+//! [L_1ci]
+
+//! [L_1cj]
+\lang{python}
+\doctest
+>>> conditional(DM(1), [DM(10), DM(20)], DM(-1))
+DM(20)
+>>> conditional(DM(5), [DM(10), DM(20)], DM(-1))
+DM(-1)
+>>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
+>>> conditional(x, [y, z], 0)
+SX(@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0)))
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> conditional(X, [Y, 2*Y], 0, True)
+MX(switch(X, Y){0})
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> conditional(DM(1), {DM(10), DM(20)}, DM(-1))
+20
+>> conditional(DM(5), {DM(10), DM(20)}, DM(-1))
+-1
+>> x = SX.sym('x'); y = SX.sym('y'); z = SX.sym('z');
+>> conditional(x, {y, z}, 0)
+@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> conditional(X, {Y, 2*Y}, 0, true)
+switch(X, Y){0}
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.conditional(ca.DM(1), [ca.DM(10), ca.DM(20)], ca.DM(-1))
+DM(20)
+julia> ca.conditional(ca.DM(5), [ca.DM(10), ca.DM(20)], ca.DM(-1))
+DM(-1)
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
+julia> ca.conditional(x, [y, z], 0)
+SX(@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0)))
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> ca.conditional(X, [Y, 2 * Y], 0, true)
+MX(switch(X, Y){0})
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.conditional(new DM(1), List.of(new DM(10), new DM(20)), new DM(-1))
+20
+jshell> ca.conditional(new DM(5), List.of(new DM(10), new DM(20)), new DM(-1))
+-1
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
+jshell> ca.conditional(x, List.of(y, z), 0)
+@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> ca.conditional(X, List.of(Y, ca.times(2, Y)), 0, true)
+switch(X, Y){0}
+\enddoctest
+\endlang
+//! [L_1cj]
+
+//! [L_1ck]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> depends_on(x*y, x), depends_on(x*y, SX.sym("z"))
+(True, False)
+>>> depends_on(0*x, x), depends_on(x - x, x), depends_on(SX(3), x)
+(False, False, False)
+>>> depends_on(vertcat(x, 3), vertcat(x, y))
+True
+>>> v = MX.sym("v", 2)
+>>> depends_on(v[0], v)
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> fprintf('%d %d\n', depends_on(x*y, x), depends_on(x*y, SX.sym('z')))
+1 0
+>> fprintf('%d %d %d\n', depends_on(0*x, x), depends_on(x - x, x), depends_on(SX(3), x))
+0 0 0
+>> depends_on(vertcat(x, 3), vertcat(x, y))
+1
+>> v = MX.sym('v', 2);
+>> depends_on(v(1), v)
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.depends_on(x * y, x), ca.depends_on(x * y, ca.SX.sym("z"))
+(true, false)
+julia> ca.depends_on(0 * x, x), ca.depends_on(x - x, x), ca.depends_on(ca.SX(3), x)
+(false, false, false)
+julia> ca.depends_on([x; 3], [x; y])
+true
+julia> v = ca.MX.sym("v", 2);
+julia> ca.depends_on(v[1], v)
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List.of(ca.depends_on(x.times(y), x), ca.depends_on(x.times(y), SX.sym("z")))
+[true, false]
+jshell> List.of(ca.depends_on(ca.times(0, x), x), ca.depends_on(x.minus(x), x), ca.depends_on(new SX(3), x))
+[false, false, false]
+jshell> ca.depends_on(ca.vertcat(List.of(x, new SX(3))), ca.vertcat(List.of(x, y)))
+true
+jshell> MX v = MX.sym("v", 2);
+jshell> ca.depends_on(v.get(0), v)
+true
+\enddoctest
+\endlang
+//! [L_1ck]
+
+//! [L_1cl]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
+>>> substitute(x*y + x, x, 2)
+SX(((2.*y)+2))
+>>> substitute(x*y + x, x, z**2)
+SX(@1=sq(z), ((@1*y)+@1))
+>>> p = SX.sym("p", 2)
+>>> substitute(sumsqr(p), p, DM([1, 2]))
+SX(5)
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> substitute(X*Y + X, X, Y)
+MX((sq(Y)+Y))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y'); z = SX.sym('z');
+>> substitute(x*y + x, x, 2)
+((2.*y)+2)
+>> substitute(x*y + x, x, z^2)
+@1=sq(z), ((@1*y)+@1)
+>> p = SX.sym('p', 2);
+>> substitute(sumsqr(p), p, DM([1; 2]))
+5
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> substitute(X*Y + X, X, Y)
+(sq(Y)+Y)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
+julia> ca.substitute(x * y + x, x, 2)
+SX(((2.*y)+2))
+julia> ca.substitute(x * y + x, x, z^2)
+SX(@1=sq(z), ((@1*y)+@1))
+julia> p = ca.SX.sym("p", 2);
+julia> ca.substitute(ca.sumsqr(p), p, ca.DM([1, 2]))
+SX(5)
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> ca.substitute(X * Y + X, X, Y)
+MX((sq(Y)+Y))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
+jshell> ca.substitute(x.times(y).plus(x), x, 2)
+((2.*y)+2)
+jshell> ca.substitute(x.times(y).plus(x), x, z.power(2))
+@1=sq(z), ((@1*y)+@1)
+jshell> SX p = SX.sym("p", 2);
+jshell> ca.substitute(ca.sumsqr(p), p, new DM(new double[]{1, 2}))
+5
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> ca.substitute(X.times(Y).plus(X), X, Y)
+(sq(Y)+Y)
+\enddoctest
+\endlang
+//! [L_1cl]
+
+//! [L_1cm]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> substitute([x*y, x + y], [x, y], [1, 2])
+[SX(2), SX(3)]
+>>> substitute([x + y], [x, y], [y, x])
+[SX((x+y))]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> r = substitute({x*y, x + y}, {x, y}, {1, 2});
+>> r{1}, r{2}
+2
+3
+>> r = substitute({x + y}, {x, y}, {y, x});
+>> r{1}
+(x+y)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.substitute([x * y, x + y], [x, y], [1, 2])
+2-element Vector{SX}:
+ SX(2)
+ SX(3)
+julia> ca.substitute([x + y], [x, y], [y, x])
+1-element Vector{SX}:
+ SX((x+y))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.substitute(List.of(x.times(y), x.plus(y)), List.of(x, y), List.of(new SX(1), new SX(2)))
+[2, 3]
+jshell> ca.substitute(List.of(x.plus(y)), List.of(x, y), List.of(y, x))
+[(x+y)]
+\enddoctest
+\endlang
+//! [L_1cm]
+
+//! [L_1cn]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> substitute_inplace([x, y], [y + 1, 3], [x*y])
+([SX(4), SX(3)], [SX(12)])
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> substitute_inplace([X, Y], [Y + 1, 3], [X*Y])
+([MX(1), MX(3)], [MX(00)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> [vdef, ex] = substitute_inplace({x, y}, {y + 1, 3}, {x*y});
+>> vdef{1}, vdef{2}, ex{1}
+4
+3
+12
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> [vdef, ex] = substitute_inplace({X, Y}, {Y + 1, 3}, {X*Y});
+>> vdef{1}, vdef{2}, ex{1}
+1
+3
+00
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.substitute_inplace([x, y], [y + 1, ca.SX(3)], [x*y])
+(SX[4, 3], SX[12])
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> ca.substitute_inplace([X, Y], [Y + 1, ca.MX(3)], [X*Y])
+(MX[1, 3], MX[00])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.substitute_inplace(List.of(x, y), List.of(y.plus(1), new SX(3)), List.of(x.times(y)))
+[[4, 3], [12]]
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> ca.substitute_inplace(List.of(X, Y), List.of(Y.plus(1), new MX(3)), List.of(X.times(Y)))
+[[1, 3], [00]]
+\enddoctest
+\endlang
+//! [L_1cn]
+
+//! [L_1co]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> e = sin(x + y)*cos(x + y)
+>>> cse(e)
+SX(@1=(x+y), (sin(@1)*cos(@1)))
+>>> n_nodes(e), n_nodes(cse(e))
+(7, 6)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> e = sin(x + y)*cos(x + y);
+>> cse(e)
+@1=(x+y), (sin(@1)*cos(@1))
+>> fprintf('%d %d\n', n_nodes(e), n_nodes(cse(e)))
+7 6
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> e = sin(x + y) * cos(x + y);
+julia> ca.cse(e)
+SX(@1=(x+y), (sin(@1)*cos(@1)))
+julia> ca.n_nodes(e), ca.n_nodes(ca.cse(e))
+(7, 6)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> SX e = ca.sin(x.plus(y)).times(ca.cos(x.plus(y)));
+jshell> ca.cse(e)
+@1=(x+y), (sin(@1)*cos(@1))
+jshell> List.of(ca.n_nodes(e), ca.n_nodes(ca.cse(e)))
+[7, 6]
+\enddoctest
+\endlang
+//! [L_1co]
+
+//! [L_1cp]
+\lang{python}
+\doctest
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> vertcat(sin(X + Y), cos(X + Y))
+MX(vertcat(sin((X+Y)), cos((X+Y))))
+>>> vertcat(*cse([sin(X + Y), cos(X + Y)]))
+MX(@1=(X+Y), vertcat(sin(@1), cos(@1)))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> [sin(X + Y); cos(X + Y)]
+vertcat(sin((X+Y)), cos((X+Y)))
+>> r = cse({sin(X + Y), cos(X + Y)});
+>> vertcat(r{:})
+@1=(X+Y), vertcat(sin(@1), cos(@1))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> [sin(X + Y); cos(X + Y)]
+MX(vertcat(sin((X+Y)), cos((X+Y))))
+julia> vcat(ca.cse([sin(X + Y), cos(X + Y)])...)
+MX(@1=(X+Y), vertcat(sin(@1), cos(@1)))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> ca.vertcat(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y))))
+vertcat(sin((X+Y)), cos((X+Y)))
+jshell> ca.vertcat(ca.cse(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y)))))
+@1=(X+Y), vertcat(sin(@1), cos(@1))
+\enddoctest
+\endlang
+//! [L_1cp]
+
+//! [L_1cq]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> solve(A, DM([1, 2]))
+DM([0, 0.5])
+>>> solve(A, DM.eye(2))
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+>>> solve(SX.sym("A", 2, 2), SX.sym("b", 2))
+SX(@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)),
+(((A_0/@1)*b_1)-((A_1/@1)*b_0))])
+>>> solve(MX.sym("A", 2, 2), MX.sym("b", 2))
+MX((A\b))
+>>> solve(DM(2), DM([1, 2]))
+DM([0.5, 1])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> solve(A, DM([1; 2]))
+[0, 0.5]
+>> solve(A, DM.eye(2))
+[[-2, 1],
+ [1.5, -0.5]]
+>> solve(SX.sym('A', 2, 2), SX.sym('b', 2))
+@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
+>> solve(MX.sym('A', 2, 2), MX.sym('b', 2))
+(A\b)
+>> solve(DM(2), DM([1; 2]))
+[0.5, 1]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> ca.solve(A, ca.DM([1, 2]))
+DM([0, 0.5])
+julia> ca.solve(A, ca.DM.eye(2))
+DM(
+[[-2, 1],
+ [1.5, -0.5]])
+julia> ca.solve(ca.SX.sym("A", 2, 2), ca.SX.sym("b", 2))
+SX(@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))])
+julia> ca.solve(ca.MX.sym("A", 2, 2), ca.MX.sym("b", 2))
+MX((A\b))
+julia> ca.solve(ca.DM(2), ca.DM([1, 2]))
+DM([0.5, 1])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.solve(A, new DM(new double[]{1, 2}))
+[0, 0.5]
+jshell> ca.solve(A, DM.eye(2))
+[[-2, 1],
+ [1.5, -0.5]]
+jshell> ca.solve(SX.sym("A", 2, 2), SX.sym("b", 2))
+@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
+jshell> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2))
+(A\b)
+jshell> ca.solve(new DM(2), new DM(new double[]{1, 2}))
+[0.5, 1]
+\enddoctest
+\endlang
+//! [L_1cq]
+
+//! [L_1cr]
+\lang{python}
+\doctest
+>>> A = DM([[1, 2], [3, 4]])
+>>> solve(A, DM([1, 2]), "qr")
+DM([0, 0.5])
+>>> solve(MX.sym("A", 2, 2), MX.sym("b", 2), "qr")
+MX((A\b))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 2; 3 4]);
+>> solve(A, DM([1; 2]), 'qr')
+[0, 0.5]
+>> solve(MX.sym('A', 2, 2), MX.sym('b', 2), 'qr')
+(A\b)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 2; 3 4]);
+julia> ca.solve(A, ca.DM([1, 2]), "qr")
+DM([0, 0.5])
+julia> ca.solve(ca.MX.sym("A", 2, 2), ca.MX.sym("b", 2), "qr")
+MX((A\b))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
+jshell> ca.solve(A, new DM(new double[]{1, 2}), "qr")
+[0, 0.5]
+jshell> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2), "qr")
+(A\b)
+\enddoctest
+\endlang
+//! [L_1cr]
+
+//! [L_1ct]
+\lang{python}
+\doctest
+>>> A = DM([[1, 0, 0], [0, 2, 0]])
+>>> pinv(A)
+DM(
+[[1, 0],
+ [0, 0.5],
+ [0, 0]])
+>>> mtimes(A, pinv(A))
+DM(
+[[1, 0],
+ [0, 1]])
+>>> pinv(SX.sym("A", 1, 2))
+SX(@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([1 0 0; 0 2 0]);
+>> pinv(A)
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+>> A*pinv(A)
+[[1, 0],
+ [0, 1]]
+>> pinv(SX.sym('A', 1, 2))
+@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([1 0 0; 0 2 0]);
+julia> ca.pinv(A)
+DM(
+[[1, 0],
+ [0, 0.5],
+ [0, 0]])
+julia> A * ca.pinv(A)
+DM(
+[[1, 0],
+ [0, 1]])
+julia> ca.pinv(ca.SX.sym("A", 1, 2))
+SX(@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][]{{1, 0, 0}, {0, 2, 0}});
+jshell> ca.pinv(A)
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+jshell> ca.mtimes(A, ca.pinv(A))
+[[1, 0],
+ [0, 1]]
+jshell> ca.pinv(SX.sym("A", 1, 2))
+@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
+\enddoctest
+\endlang
+//! [L_1ct]
+
+//! [L_1cu]
+\lang{python}
+\doctest
+>>> pinv(DM([[1, 0, 0], [0, 2, 0]]), "qr")
+DM(
+[[1, 0],
+ [0, 0.5],
+ [0, 0]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> pinv(DM([1 0 0; 0 2 0]), 'qr')
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> print(ca.pinv(ca.DM([1 0 0; 0 2 0]), "qr"))
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.pinv(new DM(new double[][]{{1, 0, 0}, {0, 2, 0}}), "qr")
+[[1, 0],
+ [0, 0.5],
+ [0, 0]]
+\enddoctest
+\endlang
+//! [L_1cu]
+
+//! [L_1cv]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> J = jacobian(vertcat(x*y, x**2), vertcat(x, y))
+>>> J
+SX(
+[[y, x],
+ [(2.*x), 00]])
+>>> J.dim(True)
+'2x2,3nz'
+>>> A = SX.sym("A", 2, 2)
+>>> jacobian(2*A, A).dim()
+'4x4'
+>>> jacobian(SX(0, 1), vertcat(x, y)).dim()
+'0x2'
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> J = jacobian(vertcat(x*y, x^2), vertcat(x, y));
+>> J
+[[y, x],
+ [(2.*x), 00]]
+>> J.dim(true)
+2x2,3nz
+>> A = SX.sym('A', 2, 2);
+>> J = jacobian(2*A, A); disp(J.dim())
+4x4
+>> J = jacobian(SX(0, 1), vertcat(x, y)); disp(J.dim())
+0x2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> J = ca.jacobian([x * y; x^2], [x; y])
+SX(
+[[y, x],
+ [(2.*x), 00]])
+julia> ca.dim(J, true)
+"2x2,3nz"
+julia> A = ca.SX.sym("A", 2, 2);
+julia> ca.dim(ca.jacobian(2 * A, A))
+"4x4"
+julia> ca.dim(ca.jacobian(ca.SX(0, 1), [x; y]))
+"0x2"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> SX J = ca.jacobian(ca.vertcat(List.of(x.times(y), x.power(2))), ca.vertcat(List.of(x, y)));
+jshell> J
+[[y, x],
+ [(2.*x), 00]]
+jshell> J.dim(true)
+"2x2,3nz"
+jshell> SX A = SX.sym("A", 2, 2);
+jshell> ca.jacobian(ca.times(2, A), A).dim()
+"4x4"
+jshell> ca.jacobian(new SX(0, 1), ca.vertcat(List.of(x, y))).dim()
+"0x2"
+\enddoctest
+\endlang
+//! [L_1cv]
+
+//! [L_23x]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> gradient(x*y + x**2, vertcat(x, y))
+SX([((2.*x)+y), x])
+>>> gradient(x**2, vertcat(x, y))
+SX([(2.*x), 0])
+>>> A = SX.sym("A", 2, 2)
+>>> gradient(sumsqr(A), A)
+SX(
+[[(2.*A_0), (2.*A_2)],
+ [(2.*A_1), (2.*A_3)]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> gradient(x*y + x^2, vertcat(x, y))
+[((2.*x)+y), x]
+>> gradient(x^2, vertcat(x, y))
+[(2.*x), 0]
+>> A = SX.sym('A', 2, 2);
+>> gradient(sumsqr(A), A)
+[[(2.*A_0), (2.*A_2)],
+ [(2.*A_1), (2.*A_3)]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.gradient(x * y + x^2, [x; y])
+SX([((2.*x)+y), x])
+julia> ca.gradient(x^2, [x; y])
+SX([(2.*x), 0])
+julia> A = ca.SX.sym("A", 2, 2);
+julia> ca.gradient(ca.sumsqr(A), A)
+SX(
+[[(2.*A_0), (2.*A_2)],
+ [(2.*A_1), (2.*A_3)]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.gradient(x.times(y).plus(x.power(2)), ca.vertcat(List.of(x, y)))
+[((2.*x)+y), x]
+jshell> ca.gradient(x.power(2), ca.vertcat(List.of(x, y)))
+[(2.*x), 0]
+jshell> SX A = SX.sym("A", 2, 2);
+jshell> ca.gradient(ca.sumsqr(A), A)
+[[(2.*A_0), (2.*A_2)],
+ [(2.*A_1), (2.*A_3)]]
+\enddoctest
+\endlang
+//! [L_23x]
+
+//! [L_23y]
+\lang{python}
+\doctest
+>>> x = SX.sym("x")
+>>> tangent(vertcat(x**2, 3*x), x)
+SX([(2.*x), 3])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x');
+>> tangent(vertcat(x^2, 3*x), x)
+[(2.*x), 3]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x");
+julia> ca.tangent([x^2; 3 * x], x)
+SX([(2.*x), 3])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x");
+jshell> ca.tangent(ca.vertcat(List.of(x.power(2), ca.times(3, x))), x)
+[(2.*x), 3]
+\enddoctest
+\endlang
+//! [L_23y]
+
+//! [L_1cw]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> ex = vertcat(x*y, x**2); arg = vertcat(x, y)
+>>> jtimes(ex, arg, DM([1, 0]))
+SX([y, (2.*x)])
+>>> jtimes(ex, arg, DM([1, 0]), True)
+SX([y, x])
+>>> jtimes(ex, arg, DM.eye(2))
+SX(
+[[y, x],
+ [(2.*x), 0]])
+>>> jtimes(ex, arg, SX.sym("v", 2))
+SX([((y*v_0)+(x*v_1)), ((2.*x)*v_0)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> ex = vertcat(x*y, x^2); arg = vertcat(x, y);
+>> jtimes(ex, arg, DM([1; 0]))
+[y, (2.*x)]
+>> jtimes(ex, arg, DM([1; 0]), true)
+[y, x]
+>> jtimes(ex, arg, DM.eye(2))
+[[y, x],
+ [(2.*x), 0]]
+>> jtimes(ex, arg, SX.sym('v', 2))
+[((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ex = [x * y; x^2]; arg = [x; y];
+julia> ca.jtimes(ex, arg, ca.DM([1, 0]))
+SX([y, (2.*x)])
+julia> ca.jtimes(ex, arg, ca.DM([1, 0]), true)
+SX([y, x])
+julia> ca.jtimes(ex, arg, ca.DM.eye(2))
+SX(
+[[y, x],
+ [(2.*x), 0]])
+julia> ca.jtimes(ex, arg, ca.SX.sym("v", 2))
+SX([((y*v_0)+(x*v_1)), ((2.*x)*v_0)])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> SX ex = ca.vertcat(List.of(x.times(y), x.power(2))); SX arg = ca.vertcat(List.of(x, y));
+jshell> ca.jtimes(ex, arg, new DM(new double[]{1, 0}))
+[y, (2.*x)]
+jshell> ca.jtimes(ex, arg, new DM(new double[]{1, 0}), true)
+[y, x]
+jshell> ca.jtimes(ex, arg, DM.eye(2))
+[[y, x],
+ [(2.*x), 0]]
+jshell> ca.jtimes(ex, arg, SX.sym("v", 2))
+[((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
+\enddoctest
+\endlang
+//! [L_1cw]
+
+//! [L_1cx]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> forward([x*y, x**2], [x, y], [[1, 0]])
+[[SX(y), SX((2.*x))]]
+>>> forward([x*y, x**2], [x, y], [[1, 0], [0, 1]])
+[[SX(y), SX((2.*x))], [SX(x), SX(0)]]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> r = forward({x*y, x^2}, {x, y}, {{1, 0}});
+>> r{1}{1}, r{1}{2}
+y
+(2.*x)
+>> r = forward({x*y, x^2}, {x, y}, {{1, 0}, {0, 1}});
+>> r{2}{1}, r{2}{2}
+x
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.forward([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)]])
+1-element Vector{Vector{SX}}:
+ SX[y, (2.*x)]
+julia> ca.forward([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)], [ca.SX(0), ca.SX(1)]])
+2-element Vector{Vector{SX}}:
+ SX[y, (2.*x)]
+ SX[x, 0]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0))))
+[[y, (2.*x)]]
+jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0)), List.of(new SX(0), new SX(1))))
+[[y, (2.*x)], [x, 0]]
+\enddoctest
+\endlang
+//! [L_1cx]
+
+//! [L_1cy]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> reverse([x*y, x**2], [x, y], [[1, 0]])
+[[SX(y), SX(x)]]
+>>> reverse([x*y, x**2], [x, y], [[1, 1]])
+[[SX(((2.*x)+y)), SX(x)]]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> r = reverse({x*y, x^2}, {x, y}, {{1, 0}});
+>> r{1}{1}, r{1}{2}
+y
+x
+>> r = reverse({x*y, x^2}, {x, y}, {{1, 1}});
+>> r{1}{1}, r{1}{2}
+((2.*x)+y)
+x
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.reverse([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)]])
+1-element Vector{Vector{SX}}:
+ SX[y, x]
+julia> ca.reverse([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(1)]])
+1-element Vector{Vector{SX}}:
+ SX[((2.*x)+y), x]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0))))
+[[y, x]]
+jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(1))))
+[[((2.*x)+y), x]]
+\enddoctest
+\endlang
+//! [L_1cy]
+
+//! [L_23z]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> H, g = hessian(x**2*y, vertcat(x, y))
+>>> H
+SX(@1=(2.*x),
+[[(2.*y), @1],
+ [@1, 00]])
+>>> g
+SX([((2.*x)*y), sq(x)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> [H, g] = hessian(x^2*y, vertcat(x, y));
+>> H
+@1=(2.*x),
+[[(2.*y), @1],
+ [@1, 00]]
+>> g
+[((2.*x)*y), sq(x)]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> H, g = ca.hessian(x^2 * y, [x; y]);
+julia> H
+SX(@1=(2.*x),
+[[(2.*y), @1],
+ [@1, 00]])
+julia> g
+SX([((2.*x)*y), sq(x)])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List<SX> Hg = ca.hessian(x.power(2).times(y), ca.vertcat(List.of(x, y)));
+jshell> SX H = Hg.get(0); SX g = Hg.get(1);
+jshell> H
+@1=(2.*x),
+[[(2.*y), @1],
+ [@1, 00]]
+jshell> g
+[((2.*x)*y), sq(x)]
+\enddoctest
+\endlang
+//! [L_23z]
+
+//! [L_1cz]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> e = vertcat(x*y, x**2, 3*x)
+>>> which_depends(e, vertcat(x, y), 1, False)
+[True, True]
+>>> which_depends(e, vertcat(x, y), 1, True)
+[True, True, True]
+>>> which_depends(e, vertcat(x, y), 2, True)
+[True, True, False]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> e = vertcat(x*y, x^2, 3*x);
+>> which_depends(e, vertcat(x, y), 1, false)
+1 1
+>> which_depends(e, vertcat(x, y), 1, true)
+1 1 1
+>> which_depends(e, vertcat(x, y), 2, true)
+1 1 0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> e = [x * y; x^2; 3 * x];
+julia> ca.which_depends(e, [x; y], 1, false)
+2-element Vector{Bool}:
+ 1
+ 1
+julia> ca.which_depends(e, [x; y], 1, true)
+3-element Vector{Bool}:
+ 1
+ 1
+ 1
+julia> ca.which_depends(e, [x; y], 2, true)
+3-element Vector{Bool}:
+ 1
+ 1
+ 0
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> SX e = ca.vertcat(List.of(x.times(y), x.power(2), ca.times(3, x)));
+jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 1, false)
+boolean[2] { true, true }
+jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 1, true)
+boolean[3] { true, true, true }
+jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 2, true)
+boolean[3] { true, true, false }
+\enddoctest
+\endlang
+//! [L_1cz]
+
+//! [L_259]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> jacobian_sparsity(vertcat(x*y, x**2, 3), vertcat(x, y))
+Sparsity(3x2,3nz)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> jacobian_sparsity(vertcat(x*y, x^2, 3), vertcat(x, y))
+3x2,3nz
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.jacobian_sparsity([x * y; x^2; 3], [x; y])
+Sparsity(3x2,3nz)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.jacobian_sparsity(ca.vertcat(List.of(x.times(y), x.power(2), new SX(3))), ca.vertcat(List.of(x, y)))
+3x2,3nz
+\enddoctest
+\endlang
+//! [L_259]
+
+//! [L_2mp]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> n_nodes(x), n_nodes(x + y), n_nodes(vertcat(x + y, x + y))
+(1, 3, 4)
+>>> n_nodes(SX(0, 1))
+0
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> fprintf('%d %d %d\n', n_nodes(x), n_nodes(x + y), n_nodes(vertcat(x + y, x + y)))
+1 3 4
+>> n_nodes(SX(0, 1))
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.n_nodes(x), ca.n_nodes(x + y), ca.n_nodes([x + y; x + y])
+(1, 3, 4)
+julia> ca.n_nodes(ca.SX(0, 1))
+0
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List.of(ca.n_nodes(x), ca.n_nodes(x.plus(y)), ca.n_nodes(ca.vertcat(List.of(x.plus(y), x.plus(y)))))
+[1, 3, 4]
+jshell> ca.n_nodes(new SX(0, 1))
+0
+\enddoctest
+\endlang
+//! [L_2mp]
+
+//! [L_2mq]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> simplify(x*2*3), simplify(x*0 + y*1)
+(SX((6*x)), SX(y))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> simplify(x*2*3), simplify(x*0 + y*1)
+(6*x)
+y
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.simplify(x * 2 * 3), ca.simplify(x * 0 + y * 1)
+((6*x), y)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List.of(ca.simplify(x.times(2).times(3)), ca.simplify(x.times(0).plus(y.times(1))))
+[(6*x), y]
+\enddoctest
+\endlang
+//! [L_2mq]
+
+//! [L_2mr]
+\lang{python}
+\doctest
+>>> x = SX.sym("x")
+>>> transform(x*2*3)
+SX((6*x))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x');
+>> transform(x*2*3)
+(6*x)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x");
+julia> ca.transform(x * 2 * 3)
+SX((6*x))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x");
+jshell> ca.transform(x.times(2).times(3))
+(6*x)
+\enddoctest
+\endlang
+//! [L_2mr]
+
+//! [L_1d4]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> print_operator(x + y, ["a", "b"]), print_operator(sin(x), ["a"])
+('(a+b)', 'sin(a)')
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> print_operator(vertcat(X, Y), ["a", "b"])
+'vertcat(a, b)'
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> print_operator(x + y, {'a', 'b'}), print_operator(sin(x), {'a'})
+(a+b)
+sin(a)
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> print_operator(vertcat(X, Y), {'a', 'b'})
+vertcat(a, b)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.print_operator(x + y, ["a", "b"]), ca.print_operator(sin(x), ["a"])
+("(a+b)", "sin(a)")
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> ca.print_operator([X; Y], ["a", "b"])
+"vertcat(a, b)"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List.of(ca.print_operator(x.plus(y), List.of("a", "b")), ca.print_operator(ca.sin(x), List.of("a")))
+[(a+b), sin(a)]
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> ca.print_operator(ca.vertcat(List.of(X, Y)), List.of("a", "b"))
+"vertcat(a, b)"
+\enddoctest
+\endlang
+//! [L_1d4]
+
+//! [L_1d6]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> e = x + y
+>>> shared([sin(e)*cos(e) + e])
+([SX(((sin(v_0)*cos(v_0))+v_0))], [SX(v_0)], [SX((x+y))])
+>>> shared([sin(e), cos(e)], "w_", "_s")
+([SX(sin(w_0_s)), SX(cos(w_0_s))], [SX(w_0_s)], [SX((x+y))])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> e = x + y;
+>> [ex, v, vdef] = shared({sin(e)*cos(e) + e});
+>> ex{1}, v{1}, vdef{1}
+((sin(v_0)*cos(v_0))+v_0)
+v_0
+(x+y)
+>> [ex, v, vdef] = shared({sin(e), cos(e)}, 'w_', '_s');
+>> ex{1}, ex{2}, v{1}
+sin(w_0_s)
+cos(w_0_s)
+w_0_s
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> e = x + y;
+julia> ca.shared([sin(e) * cos(e) + e])
+(SX[((sin(v_0)*cos(v_0))+v_0)], SX[v_0], SX[(x+y)])
+julia> ca.shared([sin(e), cos(e)], "w_", "_s")
+(SX[sin(w_0_s), cos(w_0_s)], SX[w_0_s], SX[(x+y)])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> SX e = x.plus(y);
+jshell> ca.shared(List.of(ca.sin(e).times(ca.cos(e)).plus(e)))
+[[((sin(v_0)*cos(v_0))+v_0)], [v_0], [(x+y)]]
+jshell> ca.shared(List.of(ca.sin(e), ca.cos(e)), "w_", "_s")
+[[sin(w_0_s), cos(w_0_s)], [w_0_s], [(x+y)]]
+\enddoctest
+\endlang
+//! [L_1d6]
+
+//! [L_1d7]
+\lang{python}
+\doctest
+>>> repsum(DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 1, 2)
+DM(
+[[4, 6],
+ [12, 14]])
+>>> repsum(SX.sym("x", 4), 2)
+SX([(x_0+x_2), (x_1+x_3)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> repsum(DM([1 2 3 4; 5 6 7 8]), 1, 2)
+[[4, 6],
+ [12, 14]]
+>> repsum(SX.sym('x', 4), 2)
+[(x_0+x_2), (x_1+x_3)]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.repsum(ca.DM([1 2 3 4; 5 6 7 8]), 1, 2)
+DM(
+[[4, 6],
+ [12, 14]])
+julia> ca.repsum(ca.SX.sym("x", 4), 2)
+SX([(x_0+x_2), (x_1+x_3)])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.repsum(new DM(new double[][]{{1, 2, 3, 4}, {5, 6, 7, 8}}), 1, 2)
+[[4, 6],
+ [12, 14]]
+jshell> ca.repsum(SX.sym("x", 4), 2)
+[(x_0+x_2), (x_1+x_3)]
+\enddoctest
+\endlang
+//! [L_1d7]
+
+//! [L_1d8]
+\lang{python}
+\doctest
+>>> mmin(DM([[3, -1], [2, 5]])), mmax(DM([[3, -1], [2, 5]]))
+(DM(-1), DM(5))
+>>> mmin(DM(Sparsity.diag(2), [3, 4]))
+DM(0)
+>>> mmin(SX.sym("x", 3))
+SX(fmin(fmin(x_0,x_1),x_2))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> mmin(DM([3 -1; 2 5])), mmax(DM([3 -1; 2 5]))
+-1
+5
+>> mmin(DM(Sparsity.diag(2), [3; 4]))
+0
+>> mmin(SX.sym('x', 3))
+fmin(fmin(x_0,x_1),x_2)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.mmin(ca.DM([3 -1; 2 5])), ca.mmax(ca.DM([3 -1; 2 5]))
+(-1, 5)
+julia> minimum(ca.DM([3 -1; 2 5])), maximum(ca.DM([3 -1; 2 5]))
+(-1, 5)
+julia> ca.mmin(ca.DM(ca.Sparsity.diag(2), [3, 4]))
+DM(0)
+julia> ca.mmin(ca.SX.sym("x", 3))
+SX(fmin(fmin(x_0,x_1),x_2))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(ca.mmin(new DM(new double[][]{{3, -1}, {2, 5}})), ca.mmax(new DM(new double[][]{{3, -1}, {2, 5}})))
+[-1, 5]
+jshell> ca.mmin(new DM(Sparsity.diag(2), new DM(new double[]{3, 4})))
+0
+jshell> ca.mmin(SX.sym("x", 3))
+fmin(fmin(x_0,x_1),x_2)
+\enddoctest
+\endlang
+//! [L_1d8]
+
+//! [L_1d9]
+\lang{python}
+\doctest
+>>> mmax(DM(Sparsity.diag(2), [-3, -4]))
+DM(0)
+>>> mmax(MX.sym("x", 3))
+MX(max(x))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> mmax(DM(Sparsity.diag(2), [-3; -4]))
+0
+>> mmax(MX.sym('x', 3))
+max(x)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.mmax(ca.DM(ca.Sparsity.diag(2), [-3, -4]))
+DM(0)
+julia> ca.mmax(ca.MX.sym("x", 3))
+MX(max(x))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.mmax(new DM(Sparsity.diag(2), new DM(new double[]{-3, -4})))
+0
+jshell> ca.mmax(MX.sym("x", 3))
+max(x)
+\enddoctest
+\endlang
+//! [L_1d9]
+
+//! [L_1da]
+\lang{python}
+\doctest
+>>> SX.sym("x"), MX.sym("x", 2, 3).dim()
+(SX(x), '2x3')
+>>> SX.sym("x", 2, 2)
+SX(
+[[x_0, x_2],
+ [x_1, x_3]])
+>>> SX.sym("[a,b,c]", 3)
+SX([a, b, c])
+>>> is_equal(SX.sym("x"), SX.sym("x"))
+False
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> SX.sym('x'), MX.sym('x', 2, 3).dim()
+x
+2x3
+>> SX.sym('x', 2, 2)
+[[x_0, x_2],
+ [x_1, x_3]]
+>> SX.sym('[a,b,c]', 3)
+[a, b, c]
+>> is_equal(SX.sym('x'), SX.sym('x'))
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.SX.sym("x"), ca.dim(ca.MX.sym("x", 2, 3))
+(x, "2x3")
+julia> ca.SX.sym("x", 2, 2)
+SX(
+[[x_0, x_2],
+ [x_1, x_3]])
+julia> ca.SX.sym("[a,b,c]", 3)
+SX([a, b, c])
+julia> isequal(ca.SX.sym("x"), ca.SX.sym("x"))
+false
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(SX.sym("x"), MX.sym("x", 2, 3).dim())
+[x, 2x3]
+jshell> SX.sym("x", 2, 2)
+[[x_0, x_2],
+ [x_1, x_3]]
+jshell> SX.sym("[a,b,c]", 3)
+[a, b, c]
+jshell> ca.is_equal(SX.sym("x"), SX.sym("x"))
+false
+\enddoctest
+\endlang
+//! [L_1da]
+
+//! [L_1dc]
+\lang{python}
+\doctest
+>>> SX.sym("p", Sparsity.diag(2))
+SX(
+[[p_0, 00],
+ [00, p_1]])
+>>> MX.sym("p", Sparsity.diag(2)).dim(True)
+'2x2,2nz'
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> SX.sym('p', Sparsity.diag(2))
+[[p_0, 00],
+ [00, p_1]]
+>> MX.sym('p', Sparsity.diag(2)).dim(true)
+2x2,2nz
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.SX.sym("p", ca.Sparsity.diag(2))
+SX(
+[[p_0, 00],
+ [00, p_1]])
+julia> ca.dim(ca.MX.sym("p", ca.Sparsity.diag(2)), true)
+"2x2,2nz"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX.sym("p", Sparsity.diag(2))
+[[p_0, 00],
+ [00, p_1]]
+jshell> MX.sym("p", Sparsity.diag(2)).dim(true)
+"2x2,2nz"
+\enddoctest
+\endlang
+//! [L_1dc]
+
+//! [L_1dd]
+\lang{python}
+\doctest
+>>> MX.sym("x", Sparsity.dense(2, 1), 3)
+[MX(x0), MX(x1), MX(x2)]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> v = MX.sym('x', Sparsity.dense(2, 1), 3);
+>> numel(v), v{1}, v{3}
+3
+x0
+x2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.MX.sym("x", ca.Sparsity.dense(2, 1), 3)
+3-element Vector{MX}:
+ MX(x0)
+ MX(x1)
+ MX(x2)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX.sym("x", Sparsity.dense(2, 1), 3)
+[x0, x1, x2]
+\enddoctest
+\endlang
+//! [L_1dd]
+
+//! [L_1de]
+\lang{python}
+\doctest
+>>> SX.sym("x", 1, 1, 2)
+[SX(x0), SX(x1)]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> v = SX.sym('x', 1, 1, 2);
+>> v{1}, v{2}
+x0
+x1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.SX.sym("x", 1, 1, 2)
+2-element Vector{SX}:
+ SX(x0)
+ SX(x1)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX.sym("x", 1, 1, 2)
+[x0, x1]
+\enddoctest
+\endlang
+//! [L_1de]
+
+//! [L_1dg]
+\lang{python}
+\doctest
+>>> MX.sym("x", 1, 1, 2, 2)
+[[MX(x_00), MX(x_01)], [MX(x_10), MX(x_11)]]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> v = MX.sym('x', 1, 1, 2, 2);
+>> numel(v), v{1}{2}, v{2}{1}
+2
+x_01
+x_10
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.MX.sym("x", 1, 1, 2, 2)
+2-element Vector{Vector{MX}}:
+ MX[x_00, x_01]
+ MX[x_10, x_11]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX.sym("x", 1, 1, 2, 2)
+[[x_00, x_01], [x_10, x_11]]
+\enddoctest
+\endlang
+//! [L_1dg]
+
+//! [L_1dh]
+\lang{python}
+\doctest
+>>> DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), DM(2, 2).nnz()
+(4, 2, 0)
+>>> MX.zeros(2, 3)
+MX(zeros(2x3))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> Z = DM.zeros(Sparsity.diag(2));
+>> fprintf('%d %d %d\n', DM.zeros(2, 2).nnz(), Z.nnz(), DM(2, 2).nnz())
+4 2 0
+>> MX.zeros(2, 3)
+zeros(2x3)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> Z = ca.DM.zeros(ca.Sparsity.diag(2));
+julia> ca.nnz(ca.DM.zeros(2, 2)), ca.nnz(Z), ca.nnz(ca.DM(2, 2))
+(4, 2, 0)
+julia> ca.MX.zeros(2, 3)
+MX(zeros(2x3))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List.of(DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), new DM(2, 2).nnz())
+[4, 2, 0]
+jshell> MX.zeros(2, 3)
+zeros(2x3)
+\enddoctest
+\endlang
+//! [L_1dh]
+
+//! [L_1di]
+\lang{python}
+\doctest
+>>> DM.ones(2, 3)
+DM(
+[[1, 1, 1],
+ [1, 1, 1]])
+>>> DM.ones(Sparsity.diag(2))
+DM(
+[[1, 00],
+ [00, 1]])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> DM.ones(2, 3)
+[[1, 1, 1],
+ [1, 1, 1]]
+>> DM.ones(Sparsity.diag(2))
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.DM.ones(2, 3)
+DM(
+[[1, 1, 1],
+ [1, 1, 1]])
+julia> ca.DM.ones(ca.Sparsity.diag(2))
+DM(
+[[1, 00],
+ [00, 1]])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM.ones(2, 3)
+[[1, 1, 1],
+ [1, 1, 1]]
+jshell> DM.ones(Sparsity.diag(2))
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+//! [L_1di]

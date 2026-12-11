@@ -144,7 +144,9 @@ xmlNS = etree.parse(list(locate('namespacecasadi.xml',root=xml))[0])
 # construct a table with enum info
 enums = {}
 
-for enum in xmlNS.findall("//memberdef[@kind='enum']"):
+# doxygen >= 1.9.2 writes grouped enums only in their group
+grouped = [etree.parse(xml+m.get("refid").rsplit("_1",1)[0]+'.xml').find("//memberdef[@id='%s']" % m.get("refid")) for m in xmlNS.findall("//sectiondef/member[@kind='enum']")]
+for enum in xmlNS.findall("//memberdef[@kind='enum']") + grouped:
   name=enum.findtext("name")
   enums[name]=[]
   description = ""
@@ -158,10 +160,10 @@ for enum in xmlNS.findall("//memberdef[@kind='enum']"):
   for enumvalue in enum.findall("enumvalue"):
     name_=enumvalue.findtext("name")
     description = ""
-    if enumvalue.findtext("briefdescription/para"):
-      description += enumvalue.findtext("briefdescription/para").strip()
-    if enumvalue.findtext("detaileddescription/para"):
-      description += "\n" + enumvalue.findtext("detaileddescription/para").strip()
+    if enumvalue.find("briefdescription/para") is not None:
+      description += "".join(enumvalue.find("briefdescription/para").itertext()).strip()
+    if enumvalue.find("detaileddescription/para") is not None:
+      description += "\n" + "".join(enumvalue.find("detaileddescription/para").itertext()).strip()
     enums[name].append({'name': name_, 'description': description.strip()})
     
 from pyparsing import *

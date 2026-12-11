@@ -1,0 +1,8 @@
+//! [L_2j7]
+\lang{cpp}
+\verbatim
+Function f = GraphBuilder("model.onnx").create("net");
+std::vector<DM> res = f(DM(...));
+\endverbatim
+\endlang
+//! [L_2j7]

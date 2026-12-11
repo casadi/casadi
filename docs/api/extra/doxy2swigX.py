@@ -39,6 +39,9 @@ stem = str(pathlib.Path(cwd).parent.parent.parent)
 
 expression_tools = set()
 
+compound_docs = {}  # compound id -> parsed xml
+compound_refids = {}  # class name -> compound id
+
 
 renamed_tools = {}  # C++ friend name -> casadi_<swig name>, from %rename(friend) casadi_x;
 for r in open("../../../swig/casadi.i","r"):
@@ -75,11 +78,13 @@ def astext(node,whitespace=False,escape=True,strictspacing=False):
     if escape:
       d = d.replace('\\', r'\\\\')
       d = d.replace('"', r'\"')
-    if not(whitespace):
+    if not(whitespace or strictspacing):
       d = d.strip()
     r.append(d)
   elif hasattr(node,'tagName') and node.tagName=="sp":
     return " "
+  elif hasattr(node,'tagName') and node.tagName=="htmlonly":
+    return ""
   elif hasattr(node,'tagName') and node.tagName=="computeroutput" and not strictspacing:
     return "``%s``" % "".join(astext(c,whitespace=whitespace,escape=escape,strictspacing=True) for c in node.childNodes).strip()
   elif hasattr(node,'childNodes'):
@@ -96,6 +101,75 @@ def tidy_spacing(t):
   t = re.sub(r"\s+([,.;:!?)\]])", r"\1", t)
   return re.sub(r"([(\[])\s+", r"\1", t).strip()
 
+
+def scope_class(node):
+  """casadi::GenericMatrix for a memberdef with definition 'casadi_int casadi::GenericMatrix< MatType >::nnz'"""
+  d = node.getElementsByTagName("definition")
+  name = node.getElementsByTagName("name")[0].firstChild.data
+  if not d or not d[0].firstChild or "::" + name not in d[0].firstChild.data: return None
+  s = d[0].firstChild.data
+  s = s[:s.rindex("::" + name)].rstrip()
+  if s.endswith(">"):
+    depth = 0
+    for i in range(len(s) - 1, -1, -1):
+      depth += {">": 1, "<": -1}.get(s[i], 0)
+      if depth == 0:
+        s = s[:i].rstrip()
+        break
+  return s.split()[-1] if s.split() else None
+
+
+def with_defvals(node, args):
+  """Put the <param><defval>s back into an argsstring taken from a definition without them (doxygen >= 1.9.2)."""
+  defvals = [p.getElementsByTagName("defval") for p in node.childNodes if p.nodeName == "param"]
+  if "=" in args or not any(defvals) or not args.startswith("("): return args
+  pieces, depth, start = [], 0, 1
+  for i, c in enumerate(args):
+    if c in "(<[": depth += 1
+    if c in ")>]": depth -= 1
+    if (c == "," and depth == 1) or depth == 0:
+      pieces.append(args[start:i])
+      start = i + 1
+      if depth == 0: break
+  if len(pieces) != len(defvals): return args
+  for k, d in enumerate(defvals):
+    if d: pieces[k] += "=" + astext(d[0], escape=False)
+  return "(" + ",".join(pieces) + args[start-1:]
+
+
+_lines_cache = {}
+def file_lines(path):
+  if path not in _lines_cache:
+    try:
+      with open(path) as f:
+        _lines_cache[path] = f.read().split("\n")
+    except IOError:
+      _lines_cache[path] = []
+  return _lines_cache[path]
+
+def snippet_sources(header, line):
+  """(.dox path, line) of the \\snippetdoc blocks in the doc comment above a declaration"""
+  text = file_lines(header)
+  i = line - 2
+  if i >= len(text):
+    return []
+  while i >= 0 and line - 2 - i < 3 and "*/" not in text[i]:
+    i -= 1
+  if i < 0 or "*/" not in text[i]:
+    return []
+  j = i
+  while j >= 0 and "/**" not in text[j] and "/*!" not in text[j]:
+    j -= 1
+  out = []
+  for l in text[max(j, 0):i + 1]:
+    m = re.search(r"\\snippetdoc (\S+) (\S+)$", l)
+    if m:
+      dox = os.path.join(os.path.dirname(header), m.group(1))
+      marker = "//! [%s]" % m.group(2)
+      k = [n for n, d in enumerate(file_lines(dox), 1) if d.strip() == marker]
+      if k:
+        out.append((dox, k[0] + 1))
+  return out
 
 def tidy_lang(text):
   """One blank line before each <lang:x> or </lang> line, none after it."""
@@ -127,6 +201,29 @@ class Doxy2SWIG_X(Doxy2SWIG):
     # casadi_<name> wrappers already documented: the first (primary) overload wins
     self.routed = set()
 
+    # doxygen >= 1.9.2 writes a grouped member only in its group, its class/namespace gets a <member refid>
+    for m in self.xmldoc.getElementsByTagName("member"):
+      if m.parentNode.tagName == "sectiondef":
+        m.parentNode.replaceChild(self.xmldoc.ownerDocument.importNode(self.memberdef(m.attributes['refid'].value), True), m)
+
+    # doxygen >= 1.9.2 gives a member pulled in with 'using' the id and doc of the using line: restore 1.9.1's base member
+    for c in self.xmldoc.getElementsByTagName("compounddef"):
+      cid = c.attributes['id'].value
+      cname = c.getElementsByTagName("compoundname")[0].firstChild.data
+      bases = [e.attributes['refid'].value for e in c.getElementsByTagName("basecompoundref") if e.hasAttribute('refid')]
+      for m in c.getElementsByTagName("memberdef"):
+        if not m.attributes['id'].value.startswith(cid + "_1"): continue
+        scope = scope_class(m)
+        if scope is None and m.attributes['kind'].value == "friend":
+          if any(self.base_friend(e, m) for e in bases): m.parentNode.removeChild(m)  # 1.9.1 did not list it
+          continue
+        if scope is None or scope == cname or scope not in self.compound_refids(): continue
+        b = self.base_memberdef(self.compound_refids()[scope], m)
+        if b:
+          m.parentNode.replaceChild(self.xmldoc.ownerDocument.importNode(b, True), m)
+        else:
+          m.parentNode.removeChild(m)  # 1.9.1 did not list it
+
     # skip sharedobjectnode stuff
     for e in self.xmldoc.getElementsByTagName("compounddef"):
       for e2 in e.getElementsByTagName("inheritancegraph"):
@@ -145,6 +242,43 @@ class Doxy2SWIG_X(Doxy2SWIG):
     self.add_text_counter = 0
     self.src = args[0]
     del self.ignores[self.ignores.index("programlisting")]
+
+  def xml_path(self, name):
+    cid = self.xmldoc.getElementsByTagName("compounddef")[0].attributes['id'].value
+    return os.path.join(self.my_dir, os.path.relpath(name, os.path.dirname(cid) or ".") + ".xml")
+
+  def memberdefs(self, compound):
+    """The memberdefs of a compound, including its grouped ones"""
+    if compound not in compound_docs:
+      doc = minidom.parse(self.xml_path(compound))
+      compound_docs[compound] = list(doc.getElementsByTagName("memberdef"))
+      compound_docs[compound] += [self.memberdef(m.attributes['refid'].value) for m in doc.getElementsByTagName("member") if m.parentNode.tagName == "sectiondef"]
+    return compound_docs[compound]
+
+  def memberdef(self, refid):
+    for e in self.memberdefs(refid[:refid.rindex("_1")]):
+      if e.attributes['id'].value == refid: return e
+
+  def base_memberdef(self, compound, m):
+    """The memberdef of compound that m was pulled in from: same id hash, else same name and arguments"""
+    b = self.memberdef(compound + m.attributes['id'].value[m.attributes['id'].value.rindex("_1"):])
+    if b: return b
+    sig = lambda e: [astext(e.getElementsByTagName(t)[0], escape=False) for t in ("name", "argsstring")]
+    match = [e for e in self.memberdefs(compound) if sig(e) == sig(m)]
+    if len(match) == 1: return match[0]
+
+  def base_friend(self, compound, m):
+    body = lambda e: [e.getElementsByTagName("location")[0].getAttribute(a) for a in ("bodyfile", "bodystart")]
+    if not body(m)[0]: return None
+    match = [e for e in self.memberdefs(compound) if e.attributes['kind'].value == "friend" and body(e) == body(m)]
+    if len(match) == 1: return match[0]
+
+  def compound_refids(self):
+    if not compound_refids:
+      for c in minidom.parse(self.xml_path("index")).getElementsByTagName("compound"):
+        if c.attributes['kind'].value in ('class', 'struct'):
+          compound_refids[c.getElementsByTagName("name")[0].firstChild.data] = c.attributes['refid'].value
+    return compound_refids
 
 
   def generic_parse(self, node, pad=0):
@@ -286,8 +420,12 @@ class Doxy2SWIG_X(Doxy2SWIG):
   def do_verbatim(self, node):
     text = node.firstChild.data
     lines = text.split("\n")
-    if all(re.match(r"\s*\*( |$)", l) for l in lines if l.strip()):  # doxygen keeps '* ' comment prefixes
-      text = "\n".join(re.sub(r"^\s*\* ?", "", l) for l in lines)
+    # doxygen keeps '* ' comment prefixes, '*' plus the command's indentation on \snippet{doc} lines,
+    # and the comment's indentation in a comment holding a \snippet{doc}
+    if all(re.match(r"\s*\*( |$)", l) for l in lines if l.strip()):
+      lines = [re.sub(r"^\s*\*", "", l) for l in lines]
+    indent = min([len(l) - len(l.lstrip()) for l in lines if l.strip()] or [0])
+    text = "\n".join(l[indent:] for l in lines)
     text = "\n".join(["  " +i for i in text.split("\n")])
     text = text.replace("\n","%%newline%%").replace('\\', r'\\\\').replace('"', r'\"')
     self.add_text("\n\n::\n\n")
@@ -317,13 +455,28 @@ class Doxy2SWIG_X(Doxy2SWIG):
     else:
       Doxy2SWIG.do_simplesect(self, node)
 
+  def parse_Text(self, node):
+    # the blank between two inline elements, e.g. adjacent auto-links
+    if not node.data.strip() and all(getattr(n, "tagName", None) in ("ref", "computeroutput", "emphasis", "bold", "linebreak") for n in (node.previousSibling, node.nextSibling)):
+      self.add_text(" ")
+    else:
+      Doxy2SWIG.parse_Text(self, node)
+
   def do_ref(self, node):
     self.add_text(astext(node))  # auto-linked names: no padding, neighbours carry the spaces
 
   def _list(self, node, bullet):
-    items = [astext(li).replace("\n", " ") for li in node.childNodes
-             if getattr(li, "tagName", None) == "listitem"]
-    self.add_text(["\n\n", "%%newline%%".join(bullet(k) + " " + t for k, t in enumerate(items)), "\n\n"])
+    lis = [li for li in node.childNodes if getattr(li, "tagName", None) == "listitem"]
+    if any(li.getElementsByTagName("verbatim") for li in lis):
+      # first paragraph on the bullet, the rest (literal blocks) as paragraphs
+      for k, li in enumerate(lis):
+        paras = [p for p in li.childNodes if getattr(p, "tagName", None) == "para"]
+        self.add_text(["\n", "\n", bullet(k) + " " + astext(paras[0]).replace("\n", " "), "\n", "\n"])
+        for p in paras[1:]:
+          self.parse(p)
+      return
+    items = [astext(li).replace("\n", " ") for li in lis]
+    self.add_text(["\n", "\n", "%%newline%%".join(bullet(k) + " " + t for k, t in enumerate(items)), "\n", "\n"])
 
   def do_itemizedlist(self, node):
     self._list(node, lambda k: "-")
@@ -460,7 +613,7 @@ class Doxy2SWIG_X(Doxy2SWIG):
             print("repair", definition)
             definition = " ".join(definition.split(" ")[:-1]+[target])
           try:
-            defn = definition + first['argsstring'].firstChild.data
+            defn = definition + with_defvals(node, first['argsstring'].firstChild.data)
           except:
             return
             
@@ -551,6 +704,8 @@ class Doxy2SWIG_X(Doxy2SWIG):
           if meta is not None:
               if len("".join(pieces).strip())>0:
                   pieces = pieces+["Doc source: https://github.com/casadi/casadi/blob/main%s#L%d\n" % (meta["decl"]["file"].replace(stem,""),meta["decl"]["line"])]
+                  for dox, dline in snippet_sources(meta["decl"]["file"], meta["decl"]["line"]):
+                      pieces = pieces+["Examples source: https://github.com/casadi/casadi/blob/main%s#L%d\n" % (dox.replace(stem,""),dline)]
                   if "impl" in meta:
                       pieces = pieces+["Implementation: https://github.com/casadi/casadi/blob/main%s#L%d-L%d\n" % (meta["impl"]["file"].replace(stem,""),meta["impl"]["lines"][0],meta["impl"]["lines"][1])]
             
@@ -578,6 +733,8 @@ class Doxy2SWIG_X(Doxy2SWIG):
           if (aliases["noswig"] in totalnowrap) or (aliases["nopython"] in totalnowrap):
              print("skipping", origin)
              continue
+          if self.merge and not total.strip():
+             continue  # undocumented overload, e.g. an explicit specialization (doxygen >= 1.9.2)
           if total in grouped_dict:
              grouped_dict[total][0].append(origin)
           else:
@@ -586,13 +743,13 @@ class Doxy2SWIG_X(Doxy2SWIG):
           if not self.merge:
             # Doxygen copies a shared doc block onto every overload; SWIG would concatenate the
             # copies into one docstring, so emit the text only for the first overload
-            key = re.sub(r"(Doc source|Implementation):[^\n]*\n?", "", total)
+            key = re.sub(r"(Doc source|Examples source|Implementation):[^\n]*\n?", "", total)
             if key in emitted_once and len(key.strip()) > 0:
               continue
             emitted_once.add(key)
             target = fix_signature(swigname if len(swigname)>0 else k)
             self.doc_target(target, pieces)
-        if self.merge:
+        if self.merge and grouped_list:
           target = fix_signature(k)
           
           if len(grouped_list)==1:

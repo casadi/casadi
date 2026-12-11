@@ -1,0 +1,403 @@
+//! [L_1ty]
+\lang{python}
+\doctest
+>>> rootfinder_in()
+['x0', 'p']
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_in()
+x0
+p
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_in()
+2-element Vector{String}:
+ "x0"
+ "p"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_in()
+[x0, p]
+\enddoctest
+\endlang
+//! [L_1ty]
+
+//! [L_1tz]
+\lang{python}
+\doctest
+>>> rootfinder_out()
+['x']
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_out()
+x
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_out()
+1-element Vector{String}:
+ "x"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_out()
+[x]
+\enddoctest
+\endlang
+//! [L_1tz]
+
+//! [L_1u0]
+\lang{python}
+\doctest
+>>> rootfinder_in(0), rootfinder_in(1), repr(rootfinder_in(2))
+('x0', 'p', "''")
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_in(0), rootfinder_in(1), isempty(rootfinder_in(2))
+x0
+p
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_in(0), ca.rootfinder_in(1), ca.rootfinder_in(2)
+("x0", "p", "")
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_in(0)
+"x0"
+jshell> ca.rootfinder_in(1)
+"p"
+jshell> ca.rootfinder_in(2)
+""
+\enddoctest
+\endlang
+//! [L_1u0]
+
+//! [L_1u1]
+\lang{python}
+\doctest
+>>> rootfinder_out(0), repr(rootfinder_out(1))
+('x', "''")
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_out(0), isempty(rootfinder_out(1))
+x
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_out(0), ca.rootfinder_out(1)
+("x", "")
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_out(0)
+"x"
+jshell> ca.rootfinder_out(1)
+""
+\enddoctest
+\endlang
+//! [L_1u1]
+
+//! [L_1u2]
+\lang{python}
+\doctest
+>>> rootfinder_n_in()
+2
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_n_in()
+2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_n_in()
+2
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_n_in()
+2
+\enddoctest
+\endlang
+//! [L_1u2]
+
+//! [L_1u3]
+\lang{python}
+\doctest
+>>> rootfinder_n_out()
+1
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_n_out()
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_n_out()
+1
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_n_out()
+1
+\enddoctest
+\endlang
+//! [L_1u3]
+
+//! [L_1u4]
+\lang{python}
+\doctest
+>>> opts = rootfinder_options("newton")
+>>> "max_iter" in opts, "abstol" in opts, "linear_solver" in opts
+(True, True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> opts = cellstr(rootfinder_options('newton'));
+>> ismember({'max_iter', 'abstol', 'linear_solver'}, opts)
+1 1 0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> opts = ca.rootfinder_options("newton");
+julia> "max_iter" in opts, "abstol" in opts, "linear_solver" in opts
+(true, true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> List<String> opts = ca.rootfinder_options("newton");
+jshell> opts.contains("max_iter")
+true
+jshell> opts.contains("abstol")
+true
+jshell> opts.contains("linear_solver")
+false
+\enddoctest
+\endlang
+//! [L_1u4]
+
+//! [L_1u5]
+\lang{python}
+\doctest
+>>> rootfinder_option_type("newton", "max_iter")
+'OT_INT'
+>>> rootfinder_option_type("newton", "abstol")
+'OT_DOUBLE'
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_option_type('newton', 'max_iter')
+OT_INT
+>> rootfinder_option_type('newton', 'abstol')
+OT_DOUBLE
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_option_type("newton", "max_iter")
+"OT_INT"
+julia> ca.rootfinder_option_type("newton", "abstol")
+"OT_DOUBLE"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_option_type("newton", "max_iter")
+"OT_INT"
+jshell> ca.rootfinder_option_type("newton", "abstol")
+"OT_DOUBLE"
+\enddoctest
+\endlang
+//! [L_1u5]
+
+//! [L_1u6]
+\lang{python}
+\doctest
+>>> rootfinder_option_info("newton", "abstol")
+'Stopping criterion tolerance on max(|F|)'
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> rootfinder_option_info('newton', 'abstol')
+Stopping criterion tolerance on max(|F|)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.rootfinder_option_info("newton", "abstol")
+"Stopping criterion tolerance on max(|F|)"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.rootfinder_option_info("newton", "abstol")
+"Stopping criterion tolerance on max(|F|)"
+\enddoctest
+\endlang
+//! [L_1u6]
+
+//! [L_2ng]
+\lang{python}
+\doctest
+>>> has_rootfinder("newton"), has_rootfinder("no_such_plugin")
+(True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> has_rootfinder('newton'), has_rootfinder('no_such_plugin')
+1
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.has_rootfinder("newton"), ca.has_rootfinder("no_such_plugin")
+(true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.has_rootfinder("newton")
+true
+jshell> ca.has_rootfinder("no_such_plugin")
+false
+\enddoctest
+\endlang
+//! [L_2ng]
+
+//! [L_2nh]
+\lang{python}
+\doctest
+>>> try:
+...     load_rootfinder("no_such_plugin")
+... except RuntimeError as e:
+...     print("no_such_plugin" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> try, load_rootfinder('no_such_plugin'); catch e, msg = e.message; end
+>> contains(msg, 'no_such_plugin')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> try
+           ca.load_rootfinder("no_such_plugin")
+       catch e
+           println(occursin("no_such_plugin", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> try {
+   ...>   ca.load_rootfinder("no_such_plugin");
+   ...> } catch (CasadiException e) {
+   ...>   System.out.println(e.getMessage().contains("no_such_plugin"));
+   ...> }
+true
+\enddoctest
+\endlang
+//! [L_2nh]
+
+//! [L_2ni]
+\lang{python}
+\doctest
+>>> "newton iterations" in doc_rootfinder("newton")
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> contains(doc_rootfinder('newton'), 'newton iterations')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> occursin("newton iterations", ca.doc_rootfinder("newton"))
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.doc_rootfinder("newton").contains("newton iterations")
+true
+\enddoctest
+\endlang
+//! [L_2ni]

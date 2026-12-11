@@ -86,7 +86,7 @@ class Doxy2SWIG:
                         'references', 'referencedby', 'location',
                         'collaborationgraph', 'reimplements',
                         'reimplementedby', 'derivedcompoundref',
-                        'basecompoundref']
+                        'basecompoundref', 'qualifiedname']
         #self.generics = []
         self.include_function_definition = include_function_definition
         if not include_function_definition:
@@ -123,7 +123,7 @@ class Doxy2SWIG:
         if m and len(m.group()) == len(txt):
             pass
         else:
-            self.add_text(textwrap.fill(txt, break_long_words=False,drop_whitespace=False,replace_whitespace=False))
+            self.add_text(textwrap.fill(txt, break_long_words=False,break_on_hyphens=False,drop_whitespace=False,replace_whitespace=False))
 
     def parse_Element(self, node):
         """Parse an `ELEMENT_NODE`.  This calls specific

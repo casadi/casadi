@@ -328,36 +328,7 @@ namespace casadi {
       dictionary, in order: x0, p. A Function created from a general Function keeps that
       Function's input names, with "0" appended to the unknown.
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_in()
-      ['x0', 'p']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_in()
-      x0
-      p
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_in()
-      2-element Vector{String}:
-       "x0"
-       "p"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_in()
-      [x0, p]
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1ty
 
       \sa rootfinder_out, rootfinder_n_in
 
@@ -369,34 +340,7 @@ namespace casadi {
       Returns the name of the single output of a Function created by rootfinder from a
       dictionary: x.
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_out()
-      ['x']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_out()
-      x
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_out()
-      1-element Vector{String}:
-       "x"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_out()
-      [x]
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1tz
 
       \sa rootfinder_in, rootfinder_n_out
 
@@ -407,39 +351,7 @@ namespace casadi {
 
       \param ind Index in 0..rootfinder_n_in()-1; any other value gives an empty string
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_in(0), rootfinder_in(1), repr(rootfinder_in(2))
-      ('x0', 'p', "''")
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_in(0), rootfinder_in(1), isempty(rootfinder_in(2))
-      x0
-      p
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_in(0), ca.rootfinder_in(1), ca.rootfinder_in(2)
-      ("x0", "p", "")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_in(0)
-      "x0"
-      jshell> ca.rootfinder_in(1)
-      "p"
-      jshell> ca.rootfinder_in(2)
-      ""
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u0
 
       \identifier{1u0} */
   CASADI_EXPORT std::string rootfinder_in(casadi_int ind);
@@ -448,102 +360,21 @@ namespace casadi {
 
       \param ind Index in 0..rootfinder_n_out()-1; any other value gives an empty string
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_out(0), repr(rootfinder_out(1))
-      ('x', "''")
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_out(0), isempty(rootfinder_out(1))
-      x
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_out(0), ca.rootfinder_out(1)
-      ("x", "")
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_out(0)
-      "x"
-      jshell> ca.rootfinder_out(1)
-      ""
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u1
 
       \identifier{1u1} */
   CASADI_EXPORT std::string rootfinder_out(casadi_int ind);
 
   /** \brief Number of rootfinder inputs
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_n_in()
-      2
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_n_in()
-      2
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_n_in()
-      2
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_n_in()
-      2
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u2
 
       \identifier{1u2} */
   CASADI_EXPORT casadi_int rootfinder_n_in();
 
   /** \brief Number of rootfinder outputs
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_n_out()
-      1
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_n_out()
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_n_out()
-      1
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_n_out()
-      1
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u3
 
       \identifier{1u3} */
   CASADI_EXPORT casadi_int rootfinder_n_out();
@@ -554,41 +385,7 @@ namespace casadi {
       (e.g. "linear_solver", "error_on_fail") are not included. Raises an error for an unknown
       plugin.
 
-      \lang{python}
-      \doctest
-      >>> opts = rootfinder_options("newton")
-      >>> "max_iter" in opts, "abstol" in opts, "linear_solver" in opts
-      (True, True, False)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> opts = cellstr(rootfinder_options('newton'));
-      >> ismember({'max_iter', 'abstol', 'linear_solver'}, opts)
-      1 1 0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> opts = ca.rootfinder_options("newton");
-      julia> "max_iter" in opts, "abstol" in opts, "linear_solver" in opts
-      (true, true, false)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> List<String> opts = ca.rootfinder_options("newton");
-      jshell> opts.contains("max_iter")
-      true
-      jshell> opts.contains("abstol")
-      true
-      jshell> opts.contains("linear_solver")
-      false
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u4
 
       \sa rootfinder_option_type, rootfinder_option_info
 
@@ -601,41 +398,7 @@ namespace casadi {
       \param op Option name; an unknown option raises an error
       \return Type name such as "OT_INT", "OT_DOUBLE", "OT_BOOL"
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_option_type("newton", "max_iter")
-      'OT_INT'
-      >>> rootfinder_option_type("newton", "abstol")
-      'OT_DOUBLE'
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_option_type('newton', 'max_iter')
-      OT_INT
-      >> rootfinder_option_type('newton', 'abstol')
-      OT_DOUBLE
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_option_type("newton", "max_iter")
-      "OT_INT"
-      julia> ca.rootfinder_option_type("newton", "abstol")
-      "OT_DOUBLE"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_option_type("newton", "max_iter")
-      "OT_INT"
-      jshell> ca.rootfinder_option_type("newton", "abstol")
-      "OT_DOUBLE"
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u5
 
       \identifier{1u5} */
   CASADI_EXPORT std::string rootfinder_option_type(const std::string& name, const std::string& op);
@@ -645,33 +408,7 @@ namespace casadi {
       \param name Plugin name
       \param op Option name; an unknown option raises an error
 
-      \lang{python}
-      \doctest
-      >>> rootfinder_option_info("newton", "abstol")
-      'Stopping criterion tolerance on max(|F|)'
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rootfinder_option_info('newton', 'abstol')
-      Stopping criterion tolerance on max(|F|)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rootfinder_option_info("newton", "abstol")
-      "Stopping criterion tolerance on max(|F|)"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rootfinder_option_info("newton", "abstol")
-      "Stopping criterion tolerance on max(|F|)"
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_1u6
 
       \identifier{1u6} */
   CASADI_EXPORT std::string rootfinder_option_info(const std::string& name, const std::string& op);
@@ -680,36 +417,7 @@ namespace casadi {
 
       Tries to load the plugin \p name if it is not loaded yet; false when it is not found.
 
-      \lang{python}
-      \doctest
-      >>> has_rootfinder("newton"), has_rootfinder("no_such_plugin")
-      (True, False)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> has_rootfinder('newton'), has_rootfinder('no_such_plugin')
-      1
-      0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.has_rootfinder("newton"), ca.has_rootfinder("no_such_plugin")
-      (true, false)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.has_rootfinder("newton")
-      true
-      jshell> ca.has_rootfinder("no_such_plugin")
-      false
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_2ng
 
       \identifier{2ng} */
   CASADI_EXPORT bool has_rootfinder(const std::string& name);
@@ -719,45 +427,7 @@ namespace casadi {
       Normally plugins are loaded on first use; this raises an error when the plugin cannot be
       found.
 
-      \lang{python}
-      \doctest
-      >>> try:
-      ...     load_rootfinder("no_such_plugin")
-      ... except RuntimeError as e:
-      ...     print("no_such_plugin" in str(e))
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> try, load_rootfinder('no_such_plugin'); catch e, msg = e.message; end
-      >> contains(msg, 'no_such_plugin')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> try
-                 ca.load_rootfinder("no_such_plugin")
-             catch e
-                 println(occursin("no_such_plugin", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> try {
-         ...>   ca.load_rootfinder("no_such_plugin");
-         ...> } catch (CasadiException e) {
-         ...>   System.out.println(e.getMessage().contains("no_such_plugin"));
-         ...> }
-      true
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_2nh
 
       \identifier{2nh} */
   CASADI_EXPORT void load_rootfinder(const std::string& name);
@@ -766,33 +436,7 @@ namespace casadi {
 
       The text includes the plugin-specific option table.
 
-      \lang{python}
-      \doctest
-      >>> "newton iterations" in doc_rootfinder("newton")
-      True
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> contains(doc_rootfinder('newton'), 'newton iterations')
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> occursin("newton iterations", ca.doc_rootfinder("newton"))
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.doc_rootfinder("newton").contains("newton iterations")
-      true
-      \enddoctest
-      \endlang
+      \snippetdoc rootfinder.dox L_2ni
 
       \identifier{2ni} */
   CASADI_EXPORT std::string doc_rootfinder(const std::string& name);

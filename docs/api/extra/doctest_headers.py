@@ -16,6 +16,8 @@ Block syntax in a header comment:
                         imported; CASADI_JAVA_PATH is the directory of casadi.jar (default install/lib)
   \\enddoctest
   \\endlang
+A \\snippetdoc foo.dox xyz line stands for block xyz of the .dox next to the header, between two
+"//! [xyz]" lines, as Doxygen reads it (lang_snippets.py; move groups out with lang_externalize.py).
 Numbers: an expected number matches the actual one at the same place when they differ by at most
 half a unit in its last written digit (0 for an integer) or 1e-9 relative (absolute for 0),
 whichever is larger: 0.3679 matches 0.367879, 0 matches 1e-17. Applies when both outputs hold
@@ -31,28 +33,29 @@ import subprocess
 import sys
 import tempfile
 
+import lang_snippets
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 JULIA = os.environ.get("JULIA", "julia")
 
 
 def parse(path):
-    """Return the \\lang groups of a header: dicts with lang, line, comment and parts, a list of
-    ("text", lines), ("verbatim", text) and ("doctest", lineno, text) in source order."""
-    with open(path) as f:
-        lines = f.read().split("\n")
+    """Return the \\lang groups of a header, \\snippetdoc blocks put in place (lang_snippets): dicts with lang,
+    file, line, comment and parts, a list of ("text", lines), ("verbatim", text) and
+    ("doctest", lineno, text, file) in source order."""
     groups, group, block, comment = [], None, None, 0
-    for i, line in enumerate(lines, 1):
+    for src, i, line in lang_snippets.lines(path):
         if "/**" in line or "/*!" in line:
             comment += 1
         s = re.sub(r"^\s*\*?\s?", "", line)
         t = re.sub(r"\*/\s*$", "", s).strip()  # '\enddoctest */' closes the comment too
-        where = "%s:%d" % (path, i)
+        where = "%s:%d" % (src, i)
         m = re.match(r"\\lang\{(\w+)\}$", t)
         if m:
             if group is not None:
                 raise ValueError("%s: nested \\lang group" % where)
-            group = {"lang": m.group(1), "line": i, "comment": comment, "parts": []}
+            group = {"lang": m.group(1), "file": src, "line": i, "comment": comment, "parts": []}
         elif t == "\\endlang":
             if group is None or block is not None:
                 raise ValueError("%s: \\endlang without \\lang" % where)
@@ -63,11 +66,11 @@ def parse(path):
                 raise ValueError("%s: \\doctest outside a \\lang group" % where)
             if block is not None:
                 raise ValueError("%s: nested %s" % (where, t))
-            block = (t[1:], i, [])
+            block = (t[1:], i, [], src)
             indent = line[:line.index(t)]  # julia continuation lines keep their 7 spaces
         elif block is not None and t == "\\end" + block[0]:
             text = "\n".join(block[2]) + "\n"
-            group["parts"].append(("doctest", block[1], text) if block[0] == "doctest" else ("verbatim", text))
+            group["parts"].append(("doctest", block[1], text, block[3]) if block[0] == "doctest" else ("verbatim", text))
             block = None
         elif "\\lang" in s or "\\endlang" in s or "\\doctest" in s:
             raise ValueError("%s: malformed line: %r" % (where, line))
@@ -84,8 +87,8 @@ def parse(path):
 
 
 def collect(path):
-    """Return (lineno, lang, text) for every \\doctest ... \\enddoctest block in a header."""
-    return [(p[1], g["lang"], p[2]) for g in parse(path) for p in g["parts"] if p[0] == "doctest"]
+    """Return (file, lineno, lang, text) for every \\doctest ... \\enddoctest block of a header."""
+    return [(p[3], p[1], g["lang"], p[2]) for g in parse(path) for p in g["parts"] if p[0] == "doctest"]
 
 
 NUMBER = re.compile(r"(?<![\w.@])[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?(?![\w.])")
@@ -230,8 +233,8 @@ def run_java(blocks, verbose):
 def run(paths, langs, verbose=False):
     by_lang = {}
     for path in paths:
-        for lineno, lang, text in collect(path):
-            name = os.path.relpath(path, ROOT) if os.path.abspath(path).startswith(ROOT) else path
+        for src, lineno, lang, text in collect(path):
+            name = os.path.relpath(src, ROOT) if os.path.abspath(src).startswith(ROOT) else src
             by_lang.setdefault(lang, []).append(("%s:%d" % (name, lineno), text))
     ok = True
     for lang in sorted(by_lang):

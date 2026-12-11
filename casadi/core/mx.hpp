@@ -87,67 +87,7 @@ namespace casadi {
       every operation creates new nodes. Symbolic primitives are created with MX.sym;
       MX(...) creates constants.
 
-      \lang{python}
-      \doctest
-      >>> x = MX.sym("x", 2)
-      >>> A = MX.sym("A", 2, 2)
-      >>> e = A @ x + 1
-      >>> e
-      MX((ones(2x1)+mac(A,x,zeros(2x1))))
-      >>> e.shape, e.n_dep(), e.is_symbolic()
-      ((2, 1), 2, False)
-      >>> f = Function("f", [A, x], [e])
-      >>> f(DM([[1, 2], [3, 4]]), DM([1, 1]))
-      DM([4, 8])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> x = MX.sym('x', 2); A = MX.sym('A', 2, 2);
-      >> e = A*x + 1;
-      >> e
-      (ones(2x1)+mac(A,x,zeros(2x1)))
-      >> size(e), e.n_dep(), e.is_symbolic()
-      2 1
-      2
-      0
-      >> f = Function('f', {A, x}, {e});
-      >> f(DM([1 2; 3 4]), DM([1; 1]))
-      [4, 8]
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> x = ca.MX.sym("x", 2); A = ca.MX.sym("A", 2, 2);
-      julia> e = A * x + 1;
-      julia> e
-      MX((ones(2x1)+mac(A,x,zeros(2x1))))
-      julia> size(e), ca.n_dep(e), ca.is_symbolic(e)
-      ((2, 1), 2, false)
-      julia> f = ca.Function("f", [A, x], [e]);
-      julia> f([1 2; 3 4], [1, 1])
-      DM([4, 8])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> MX x = MX.sym("x", 2);
-      jshell> MX A = MX.sym("A", 2, 2);
-      jshell> MX e = ca.mtimes(A, x).plus(1);
-      jshell> e
-      (ones(2x1)+mac(A,x,zeros(2x1)))
-      jshell> e.size()
-      long[2] { 2, 1 }
-      jshell> List.of(e.n_dep(), e.is_symbolic())
-      [2, false]
-      jshell> Function f = new Function("f", List.of(A, x), List.of(e));
-      jshell> f.invoke(new DM(new double[][] {{1, 2}, {3, 4}}), new DM(new double[] {1, 1}))
-      [4, 8]
-      \enddoctest
-      \endlang
+      \snippetdoc mx.dox L_py
 
       \sa SX, DM, Function
 
@@ -170,39 +110,7 @@ namespace casadi {
 
         The result is an empty constant, not a symbolic primitive (use MX.sym for that).
 
-        \lang{python}
-        \doctest
-        >>> MX(), MX().shape, MX().is_constant()
-        (MX(0x0), (0, 0), True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(), size(MX()), MX().is_constant()
-        0x0
-        0 0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX(), size(ca.MX()), ca.is_constant(ca.MX())
-        (0x0, (0, 0), true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new MX()
-        0x0
-        jshell> new MX().size()
-        long[2] { 0, 0 }
-        jshell> new MX().is_constant()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q0
 
         \identifier{q0} */
     MX();
@@ -213,51 +121,7 @@ namespace casadi {
         It is the usual starting point for building a matrix by assignment: assigning to
         an element grows the sparsity pattern.
 
-        \lang{python}
-        \doctest
-        >>> Z = MX(2, 3)
-        >>> Z, Z.nnz(), Z.is_zero()
-        (MX(zeros(2x3,0nz)), 0, True)
-        >>> Z[1, 2] = MX.sym("x")
-        >>> Z.sparsity()
-        Sparsity(2x3,1nz)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Z = MX(2, 3);
-        >> Z, Z.nnz(), Z.is_zero()
-        zeros(2x3,0nz)
-        0
-        1
-        >> Z(2, 3) = MX.sym('x');
-        >> Z.sparsity()
-        2x3,1nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Z = ca.MX(2, 3);
-        julia> Z, ca.nnz(Z), ca.is_zero(Z)
-        (zeros(2x3,0nz), 0, true)
-        julia> Z[2, 3] = ca.MX.sym("x");
-        julia> ca.sparsity(Z)
-        Sparsity(2x3,1nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX Z = new MX(2, 3);
-        jshell> List.of(Z, Z.nnz(), Z.is_zero())
-        [zeros(2x3,0nz), 0, true]
-        jshell> Z.set(1, 2, MX.sym("x"));
-        jshell> Z.sparsity()
-        2x3,1nz
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q1
 
         \sa MX.zeros, MX.sym
 
@@ -275,47 +139,7 @@ namespace casadi {
 
         Same as MX::ones(sp).
 
-        \lang{python}
-        \doctest
-        >>> MX(Sparsity.lower(2))
-        MX(ones(2x2,3nz))
-        >>> evalf(MX(Sparsity.lower(2)))
-        DM(
-        [[1, 00],
-         [1, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(Sparsity.lower(2))
-        ones(2x2,3nz)
-        >> evalf(MX(Sparsity.lower(2)))
-        [[1, 00],
-         [1, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX(ca.Sparsity.lower(2))
-        MX(ones(2x2,3nz))
-        julia> ca.evalf(ca.MX(ca.Sparsity.lower(2)))
-        DM(
-        [[1, 00],
-         [1, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new MX(Sparsity.lower(2))
-        ones(2x2,3nz)
-        jshell> ca.evalf(new MX(Sparsity.lower(2)))
-        [[1, 00],
-         [1, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q3
 
         \sa MX.ones
 
@@ -332,71 +156,7 @@ namespace casadi {
 
         \p val may be symbolic; the result is then an expression, not a constant.
 
-        \lang{python}
-        \doctest
-        >>> v = MX.sym("v", 3)
-        >>> L = MX(Sparsity.lower(2), v)
-        >>> L.sparsity(), L.is_constant()
-        (Sparsity(2x2,3nz), False)
-        >>> Function("f", [v], [L])(DM([1, 2, 3]))
-        DM(
-        [[1, 00],
-         [2, 3]])
-        >>> evalf(MX(Sparsity.lower(2), MX(7)))
-        DM(
-        [[7, 00],
-         [7, 7]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = MX.sym('v', 3);
-        >> L = MX(Sparsity.lower(2), v);
-        >> L.sparsity(), L.is_constant()
-        2x2,3nz
-        0
-        >> f = Function('f', {v}, {L});
-        >> f(DM([1; 2; 3]))
-        [[1, 00],
-         [2, 3]]
-        >> evalf(MX(Sparsity.lower(2), MX(7)))
-        [[7, 00],
-         [7, 7]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> v = ca.MX.sym("v", 3);
-        julia> L = ca.MX(ca.Sparsity.lower(2), v);
-        julia> ca.sparsity(L), ca.is_constant(L)
-        (2x2,3nz, false)
-        julia> ca.Function("f", [v], [L])([1, 2, 3])
-        DM(
-        [[1, 00],
-         [2, 3]])
-        julia> ca.evalf(ca.MX(ca.Sparsity.lower(2), ca.MX(7)))
-        DM(
-        [[7, 00],
-         [7, 7]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX v = MX.sym("v", 3);
-        jshell> MX L = new MX(Sparsity.lower(2), v);
-        jshell> List.of(L.sparsity(), L.is_constant())
-        [2x2,3nz, false]
-        jshell> new Function("f", List.of(v), List.of(L)).invoke(new DM(new double[] {1, 2, 3}))
-        [[1, 00],
-         [2, 3]]
-        jshell> ca.evalf(new MX(Sparsity.lower(2), new MX(7)))
-        [[7, 00],
-         [7, 7]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q4
 
         \sa MX.sym, sparsity_cast
 
@@ -412,44 +172,7 @@ namespace casadi {
 
         \param fname Path of the file, read when the constructor runs
 
-        \lang{python}
-        \doctest
-        >>> try:
-        ...   MX(Sparsity.lower(2), "no_such_file.txt")
-        ... except Exception as e:
-        ...   print("Cannot open file" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> try, MX(Sparsity.lower(2), 'no_such_file.txt'); catch e, disp('cannot open file'); end
-        cannot open file
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> try
-                   ca.MX(ca.Sparsity.lower(2), "no_such_file.txt")
-               catch e
-                   println(occursin("Cannot open file", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> try {
-           ...>   new MX(Sparsity.lower(2), "no_such_file.txt");
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Cannot open file"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q5
 
         \identifier{q5} */
     MX(const Sparsity& sp, const std::string& fname);
@@ -461,46 +184,7 @@ namespace casadi {
         nonzeros are placed in a named double pool so that they can be changed after
         compilation. The node cannot be converted with to_DM.
 
-        \lang{python}
-        \doctest
-        >>> p = MX(DM([1, 2]), "p")
-        >>> p, p.is_constant()
-        (MX(constant_pool('p'): [1, 2]), True)
-        >>> evalf(2*p)
-        DM([2, 4])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> p = MX(DM([1; 2]), 'p');
-        >> p, p.is_constant()
-        constant_pool('p'): [1, 2]
-        1
-        >> evalf(2*p)
-        [2, 4]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> p = ca.MX(ca.DM([1, 2]), "p");
-        julia> p, ca.is_constant(p)
-        (constant_pool('p'): [1, 2], true)
-        julia> ca.evalf(2 * p)
-        DM([2, 4])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX p = new MX(new DM(new double[] {1, 2}), "p");
-        jshell> List.of(p, p.is_constant())
-        [constant_pool('p'): [1, 2], true]
-        jshell> ca.evalf(ca.times(2, p))
-        [2, 4]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2aa
 
         \sa CodeGenerator
 
@@ -509,44 +193,7 @@ namespace casadi {
 
     /** \brief  Create a 1-by-1 constant (also used for implicit conversion from a number)
 
-        \lang{python}
-        \doctest
-        >>> c = MX(3.5)
-        >>> c, c.is_constant(), c.shape, float(c)
-        (MX(3.5), True, (1, 1), 3.5)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> c = MX(3.5);
-        >> c, c.is_constant(), size(c), c.to_double()
-        3.5
-        1
-        1 1
-        3.5000
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> c = ca.MX(3.5);
-        julia> c, ca.is_constant(c), size(c), Float64(c)
-        (3.5, true, (1, 1), 3.5)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX c = new MX(3.5);
-        jshell> List.of(c, c.is_constant())
-        [3.5, true]
-        jshell> c.size()
-        long[2] { 1, 1 }
-        jshell> c.to_double()
-        3.5
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q6
 
         \identifier{q6} */
     MX(double x);
@@ -563,60 +210,7 @@ namespace casadi {
         The sparsity pattern of \p x is kept. Numbers and numeric arrays are accepted through
         the DM conversion. SX cannot be converted to MX this way.
 
-        \lang{python}
-        \doctest
-        >>> c = MX(DM(Sparsity.diag(2), [1, 2]))
-        >>> c.sparsity(), c.is_constant()
-        (Sparsity(2x2,2nz), True)
-        >>> MX([1, 2, 3]).shape
-        (3, 1)
-        >>> MX(np.array([[1, 2], [3, 4]]))
-        MX(
-        [[1, 2],
-         [3, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> c = MX(DM(Sparsity.diag(2), [1; 2]));
-        >> c.sparsity(), c.is_constant()
-        2x2,2nz
-        1
-        >> size(MX([1; 2; 3]))
-        3 1
-        >> MX([1 2; 3 4])
-        [[1, 2],
-         [3, 4]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> c = ca.MX(ca.DM(ca.Sparsity.diag(2), [1, 2]));
-        julia> ca.sparsity(c), ca.is_constant(c)
-        (2x2,2nz, true)
-        julia> size(ca.MX([1, 2, 3]))
-        (3, 1)
-        julia> ca.MX([1 2; 3 4])
-        MX(
-        [[1, 2],
-         [3, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX c = new MX(new DM(Sparsity.diag(2), new DM(new double[] {1, 2})));
-        jshell> List.of(c.sparsity(), c.is_constant())
-        [2x2,2nz, true]
-        jshell> new MX(new double[] {1, 2, 3}).size()
-        long[2] { 3, 1 }
-        jshell> new MX(new double[][] {{1, 2}, {3, 4}})
-        [[1, 2],
-         [3, 4]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_q8
 
         \sa to_DM, evalf
 
@@ -647,42 +241,7 @@ namespace casadi {
 
         Every node has a fixed sparsity pattern, known at construction time.
 
-        \lang{python}
-        \doctest
-        >>> MX.sym("S", Sparsity.lower(2)).sparsity()
-        Sparsity(2x2,3nz)
-        >>> (MX.sym("S", Sparsity.lower(2)) + 1).sparsity()
-        Sparsity(2x2)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX.sym('S', Sparsity.lower(2)).sparsity()
-        2x2,3nz
-        >> e = MX.sym('S', Sparsity.lower(2)) + 1;
-        >> e.sparsity()
-        2x2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sparsity(ca.MX.sym("S", ca.Sparsity.lower(2)))
-        Sparsity(2x2,3nz)
-        julia> ca.sparsity(ca.MX.sym("S", ca.Sparsity.lower(2)) + 1)
-        Sparsity(2x2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX.sym("S", Sparsity.lower(2)).sparsity()
-        2x2,3nz
-        jshell> MX.sym("S", Sparsity.lower(2)).plus(1).sparsity()
-        2x2
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qc
 
         \identifier{qc} */
     const Sparsity& sparsity() const;
@@ -708,43 +267,7 @@ namespace casadi {
         Nonzero constants are true, zero is false. Symbolic expressions and non-scalar
         constants raise an error: use a Function or evalf to evaluate first.
 
-        \lang{python}
-        \doctest
-        >>> bool(MX(2)), bool(MX(0))
-        (True, False)
-        >>> try:
-        ...   bool(MX.sym("x"))
-        ... except Exception as e:
-        ...   print("Can only determine truth value of a numeric MX" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Bool(ca.MX(1)), Bool(ca.MX(0))
-        (true, false)
-        julia> try
-                   Bool(ca.MX.sym("x"))
-               catch e
-                   println(occursin("constant scalar", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(2).nonzero(), new MX(0).nonzero())
-        [true, false]
-        jshell> try {
-           ...>   MX.sym("x").nonzero();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Can only determine truth value of a numeric MX"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pp
 
         \identifier{2pp} */
     bool __nonzero__() const;
@@ -776,44 +299,7 @@ namespace casadi {
         \param cc Column indices to erase
         \param ind1 True for 1-based indices (MATLAB), default 0-based
 
-        \lang{python}
-        \doctest
-        >>> B = MX.sym("B", 3, 3)
-        >>> B.erase([0], [1])
-        >>> B.sparsity(), B.shape
-        (Sparsity(3x3,8nz), (3, 3))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> B = MX.sym('B', 3, 3);
-        >> B.erase(1, 2, true);
-        >> B.sparsity(), size(B)
-        3x3,8nz
-        3 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> B = ca.MX.sym("B", 3, 3);
-        julia> ca.erase(B, [0], [1]);
-        julia> ca.sparsity(B), size(B)
-        (3x3,8nz, (3, 3))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX B = MX.sym("B", 3, 3);
-        jshell> B.erase(new long[] {0}, new long[] {1});
-        jshell> B.sparsity()
-        3x3,8nz
-        jshell> B.size()
-        long[2] { 3, 3 }
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qe
 
         \sa enlarge, Sparsity.erase
 
@@ -826,41 +312,7 @@ namespace casadi {
         Same as the two-index overload, but \p rr holds linear (column-major) element
         indices.
 
-        \lang{python}
-        \doctest
-        >>> B = MX.sym("B", 3, 3)
-        >>> B.erase([0, 4])
-        >>> B.sparsity()
-        Sparsity(3x3,7nz)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> B = MX.sym('B', 3, 3);
-        >> B.erase([1, 5], true);
-        >> B.sparsity()
-        3x3,7nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> B = ca.MX.sym("B", 3, 3);
-        julia> ca.erase(B, [0, 4]);
-        julia> ca.sparsity(B)
-        Sparsity(3x3,7nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX B = MX.sym("B", 3, 3);
-        jshell> B.erase(new long[] {0, 4});
-        jshell> B.sparsity()
-        3x3,7nz
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qf
 
         \identifier{qf} */
     void erase(const std::vector<casadi_int>& rr, bool ind1=false);
@@ -878,47 +330,7 @@ namespace casadi {
                per existing column
         \param ind1 True for 1-based indices (MATLAB), default 0-based
 
-        \lang{python}
-        \doctest
-        >>> B = MX.sym("B", 2, 2)
-        >>> B.enlarge(3, 3, [0, 2], [0, 2])
-        >>> B.shape, B.nnz(), B.sparsity().row()
-        ((3, 3), 4, [0, 2, 0, 2])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> B = MX.sym('B', 2, 2);
-        >> B.enlarge(3, 3, [1, 3], [1, 3], true);
-        >> size(B), B.nnz(), B.sparsity().row()
-        3 3
-        4
-        0 2 0 2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> B = ca.MX.sym("B", 2, 2);
-        julia> ca.enlarge(B, 3, 3, [0, 2], [0, 2]);
-        julia> size(B), ca.nnz(B), ca.row(ca.sparsity(B))
-        ((3, 3), 4, [0, 2, 0, 2])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX B = MX.sym("B", 2, 2);
-        jshell> B.enlarge(3, 3, new long[] {0, 2}, new long[] {0, 2});
-        jshell> B.size()
-        long[2] { 3, 3 }
-        jshell> B.nnz()
-        4
-        jshell> B.sparsity().row()
-        long[4] { 0, 2, 0, 2 }
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qg
 
         \sa erase, Sparsity.enlarge
 
@@ -931,38 +343,7 @@ namespace casadi {
 
         Negating a negation returns the original node.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> -x, -(-x)
-        (MX((-x)), MX(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> -x, -(-x)
-        (-x)
-        x
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> -x, -(-x)
-        ((-x), x)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> List.of(x.unaryMinus(), x.unaryMinus().unaryMinus())
-        [(-x), x]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pq
 
         \identifier{2pq} */
     MX operator-() const;
@@ -976,25 +357,7 @@ namespace casadi {
         the original node. Not available in MATLAB and Julia, where inv is the matrix
         inverse; use 1./x there.
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 2, 2)
-        >>> A.inv(), A.inv().inv()
-        (MX((1./A)), MX(A))
-        >>> evalf(MX(4).inv())
-        DM(0.25)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(A.inv(), A.inv().inv())
-        [(1./A), A]
-        jshell> ca.evalf(new MX(4).inv())
-        0.25
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2dz
 
         \sa inv, inv_node
 
@@ -1024,54 +387,7 @@ namespace casadi {
 
         \param ch Index in [0, n_dep()); out of range raises an error
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> e = x*y + 1
-        >>> e.n_dep(), e.dep(0), e.dep(1)
-        (2, MX(1), MX((x*y)))
-        >>> e.dep(1).dep(0), x.n_dep()
-        (MX(x), 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> e = x*y + 1;
-        >> e.n_dep(), e.dep(0), e.dep(1)
-        2
-        1
-        (x*y)
-        >> e.dep(1).dep(0), x.n_dep()
-        x
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> e = x * y + 1;
-        julia> ca.n_dep(e), ca.dep(e, 0), ca.dep(e, 1)
-        (2, 1, (x*y))
-        julia> ca.dep(ca.dep(e, 1), 0), ca.n_dep(x)
-        (x, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> MX e = x.times(y).plus(1);
-        jshell> List.of(e.n_dep(), e.dep(0), e.dep(1))
-        [2, 1, (x*y)]
-        jshell> List.of(e.dep(1).dep(0), x.n_dep())
-        [x, 0]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qj
 
         \sa n_dep, op, is_op
 
@@ -1084,56 +400,7 @@ namespace casadi {
         several outputs. Every other node, including the OutputNode that selects one
         output of such a call, reports 1.
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [a + 1, 2*a])
-        >>> x = MX.sym("x")
-        >>> r0, r1 = f(x, )
-        >>> call = r0.dep(0)
-        >>> call, call.n_out(), r0.n_out()
-        (MX(f(x)), 2, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {a + 1, 2*a});
-        >> x = MX.sym('x');
-        >> [r0, r1] = f(x);
-        >> call = r0.dep(0);
-        >> call, call.n_out(), r0.n_out()
-        f(x)
-        2
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [a + 1, 2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r0, r1 = f(x);
-        julia> call = ca.dep(r0, 0);
-        julia> call, ca.n_out(call), ca.n_out(r0)
-        (f(x), 2, 1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> List<MX> r = f.call(List.of(x));
-        jshell> MX r0 = r.get(0), r1 = r.get(1);
-        jshell> MX call = r0.dep(0);
-        jshell> List.of(call, call.n_out(), r0.n_out())
-        [f(x), 2, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qk
 
         \sa get_output, has_output, is_output
 
@@ -1146,63 +413,7 @@ namespace casadi {
         output \p oind. For any other node only \p oind == 0 is valid and the node itself is
         returned.
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [a + 1, 2*a])
-        >>> x = MX.sym("x")
-        >>> r0, r1 = f(x, )
-        >>> call = r0.dep(0)
-        >>> call.get_output(1), is_equal(call.get_output(0), r0)
-        (MX(f(x){1}), True)
-        >>> x.get_output(0)
-        MX(x)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {a + 1, 2*a});
-        >> x = MX.sym('x');
-        >> [r0, r1] = f(x);
-        >> call = r0.dep(0);
-        >> call.get_output(1), is_equal(call.get_output(0), r0)
-        f(x){1}
-        1
-        >> x.get_output(0)
-        x
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [a + 1, 2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r0, r1 = f(x);
-        julia> call = ca.dep(r0, 0);
-        julia> ca.get_output(call, 1), ca.is_equal(ca.get_output(call, 0), r0)
-        (f(x){1}, true)
-        julia> ca.get_output(x, 0)
-        MX(x)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> List<MX> r = f.call(List.of(x));
-        jshell> MX r0 = r.get(0), r1 = r.get(1);
-        jshell> MX call = r0.dep(0);
-        jshell> List.of(call.get_output(1), ca.is_equal(call.get_output(0), r0))
-        [f(x){1}, true]
-        jshell> x.get_output(0)
-        x
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_ql
 
         \sa n_out, which_output
 
@@ -1215,54 +426,7 @@ namespace casadi {
         projections, two for binary operations, the number of arguments for
         concatenations and Function calls.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> A = MX.sym("A", 2, 2)
-        >>> x.n_dep(), sin(x).n_dep(), (x + 1).n_dep(), vertcat(x, x, x).n_dep()
-        (0, 1, 2, 3)
-        >>> (A @ A).n_dep(), A[0, 0].n_dep(), MX(1).n_dep()
-        (3, 1, 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); A = MX.sym('A', 2, 2);
-        >> e = x + 1; v = vertcat(x, x, x);
-        >> x.n_dep(), sin(x).n_dep(), e.n_dep(), v.n_dep()
-        0
-        1
-        2
-        3
-        >> P = A*A; a = A(1, 1);
-        >> P.n_dep(), a.n_dep(), MX(1).n_dep()
-        3
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); A = ca.MX.sym("A", 2, 2);
-        julia> ca.n_dep(x), ca.n_dep(sin(x)), ca.n_dep(x + 1), ca.n_dep([x; x; x])
-        (0, 1, 2, 3)
-        julia> ca.n_dep(A * A), ca.n_dep(A[1, 1]), ca.n_dep(ca.MX(1))
-        (3, 1, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(x.n_dep(), ca.sin(x).n_dep(), x.plus(1).n_dep(), ca.vertcat(List.of(x, x, x)).n_dep())
-        [0, 1, 2, 3]
-        jshell> List.of(ca.mtimes(A, A).n_dep(), A.get(0, 0).n_dep(), new MX(1).n_dep())
-        [3, 1, 0]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qm
 
         \sa dep
 
@@ -1274,57 +438,7 @@ namespace casadi {
         Only defined for nodes created by MX.sym; any other node raises an error.
         Check with is_symbolic first.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> x.name()
-        'x'
-        >>> try:
-        ...   (x + 1).name()
-        ... except Exception as e:
-        ...   print("'name' not defined" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2);
-        >> x.name()
-        x
-        >> e = x + 1;
-        >> try, e.name(); catch err, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2);
-        julia> ca.name(x)
-        "x"
-        julia> try
-                   ca.name(x + 1)
-               catch e
-                   println(occursin("'name' not defined", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> x.name()
-        "x"
-        jshell> try {
-           ...>   x.plus(1).name();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("'name' not defined"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pr
 
         \sa is_symbolic, symvar
 
@@ -1335,52 +449,7 @@ namespace casadi {
 
         Raises an error for symbolic nodes and for constants that are not 1-by-1.
 
-        \lang{python}
-        \doctest
-        >>> float(MX(2))
-        2.0
-        >>> try:
-        ...   float(MX.sym("x"))
-        ... except Exception as e:
-        ...   print("'to_double' not defined" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(2).to_double()
-        2
-        >> try, MX.sym('x').to_double(); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Float64(ca.MX(2))
-        2.0
-        julia> try
-                   Float64(ca.MX.sym("x"))
-               catch e
-                   println(occursin("requires a constant scalar", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new MX(2).to_double()
-        2.0
-        jshell> try {
-           ...>   MX.sym("x").to_double();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("'to_double' not defined"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2ps
 
         \sa to_DM, evalf
 
@@ -1393,59 +462,7 @@ namespace casadi {
         free symbols use evalf instead. Not defined for constants created from a file or
         with a pool name.
 
-        \lang{python}
-        \doctest
-        >>> MX(DM([[1, 2], [3, 4]])).to_DM()
-        DM(
-        [[1, 2],
-         [3, 4]])
-        >>> try:
-        ...   (MX.sym("x") + 1).to_DM()
-        ... except Exception as e:
-        ...   print("'get_DM' not defined" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(DM([1 2; 3 4])).to_DM()
-        [[1, 2],
-         [3, 4]]
-        >> e = MX.sym('x') + 1;
-        >> try, e.to_DM(); catch err, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.to_DM(ca.MX(ca.DM([1 2; 3 4])))
-        DM(
-        [[1, 2],
-         [3, 4]])
-        julia> try
-                   ca.to_DM(ca.MX.sym("x") + 1)
-               catch e
-                   println(occursin("'get_DM' not defined", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new MX(new DM(new double[][] {{1, 2}, {3, 4}})).to_DM()
-        [[1, 2],
-         [3, 4]]
-        jshell> try {
-           ...>   MX.sym("x").plus(1).to_DM();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("'get_DM' not defined"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pt
 
         \sa evalf, is_constant
 
@@ -1458,47 +475,7 @@ namespace casadi {
         primitives (use is_valid_input for those). A symbol without nonzeros, e.g.
         MX.sym("x", 2, 0), is stored as an empty constant and is not symbolic.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> x.is_symbolic(), (x + 1).is_symbolic(), vertcat(x, x).is_symbolic()
-        (True, False, False)
-        >>> MX.sym("e", 2, 0).is_symbolic()
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); e = x + 1; v = vertcat(x, x);
-        >> x.is_symbolic(), e.is_symbolic(), v.is_symbolic()
-        1
-        0
-        0
-        >> MX.sym('e', 2, 0).is_symbolic()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> ca.is_symbolic(x), ca.is_symbolic(x + 1), ca.is_symbolic([x; x])
-        (true, false, false)
-        julia> ca.is_symbolic(ca.MX.sym("e", 2, 0))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> List.of(x.is_symbolic(), x.plus(1).is_symbolic(), ca.vertcat(List.of(x, x)).is_symbolic())
-        [true, false, false]
-        jshell> MX.sym("e", 2, 0).is_symbolic()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pu
 
         \sa is_constant, is_valid_input, name
 
@@ -1511,44 +488,7 @@ namespace casadi {
         constant where possible, but an expression without symbols is not constant in
         general (e.g. a Function call with constant arguments); use evalf to evaluate it.
 
-        \lang{python}
-        \doctest
-        >>> MX(1).is_constant(), MX(2, 2).is_constant(), MX.sym("x").is_constant()
-        (True, True, False)
-        >>> (MX(1) + MX(2)).is_constant()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(1).is_constant(), MX(2, 2).is_constant(), MX.sym('x').is_constant()
-        1
-        1
-        0
-        >> e = MX(1) + MX(2);
-        >> e.is_constant()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_constant(ca.MX(1)), ca.is_constant(ca.MX(2, 2)), ca.is_constant(ca.MX.sym("x"))
-        (true, true, false)
-        julia> ca.is_constant(ca.MX(1) + ca.MX(2))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(1).is_constant(), new MX(2, 2).is_constant(), MX.sym("x").is_constant())
-        [true, true, false]
-        jshell> new MX(1).plus(new MX(2)).is_constant()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pv
 
         \sa is_symbolic, to_DM, evalf
 
@@ -1559,35 +499,7 @@ namespace casadi {
 
         False for non-constant nodes.
 
-        \lang{python}
-        \doctest
-        >>> MX(3).is_integer(), MX(3.5).is_integer(), MX.sym("x").is_integer()
-        (True, False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(3).is_integer(), MX(3.5).is_integer(), MX.sym('x').is_integer()
-        1
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_integer(ca.MX(3)), ca.is_integer(ca.MX(3.5)), ca.is_integer(ca.MX.sym("x"))
-        (true, false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(3).is_integer(), new MX(3.5).is_integer(), MX.sym("x").is_integer())
-        [true, false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pw
 
         \identifier{2pw} */
     bool is_integer() const;
@@ -1597,42 +509,7 @@ namespace casadi {
         True for x + x (which is stored as a doubling node) and for 2*x, and for a sum
         whose two operands compare equal up to get_max_depth.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> (x + x).is_doubled(), (2*x).is_doubled(), (x + y).is_doubled()
-        (True, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> a = x + x; b = 2*x; c = x + y;
-        >> a.is_doubled(), b.is_doubled(), c.is_doubled()
-        1
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> ca.is_doubled(x + x), ca.is_doubled(2 * x), ca.is_doubled(x + y)
-        (true, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> List.of(x.plus(x).is_doubled(), ca.times(2, x).is_doubled(), x.plus(y).is_doubled())
-        [true, true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2e0
 
         \identifier{2e0} */
     bool is_doubled() const;
@@ -1644,61 +521,7 @@ namespace casadi {
         MX Functions are inlined when called with MX arguments unless never_inline is set,
         so no call node appears in that case.
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [a + 1, 2*a])
-        >>> x = MX.sym("x")
-        >>> r0, r1 = f(x, )
-        >>> r0.is_call(), r0.is_output(), r0.dep(0).is_call()
-        (False, True, True)
-        >>> r0.dep(0).which_function().name()
-        'f'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {a + 1, 2*a});
-        >> x = MX.sym('x');
-        >> [r0, r1] = f(x);
-        >> call = r0.dep(0);
-        >> r0.is_call(), r0.is_output(), call.is_call()
-        0
-        1
-        1
-        >> call.which_function().name()
-        f
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [a + 1, 2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r0, r1 = f(x);
-        julia> ca.is_call(r0), ca.is_output(r0), ca.is_call(ca.dep(r0, 0))
-        (false, true, true)
-        julia> ca.name(ca.which_function(ca.dep(r0, 0)))
-        "f"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> List<MX> r = f.call(List.of(x));
-        jshell> MX r0 = r.get(0), r1 = r.get(1);
-        jshell> List.of(r0.is_call(), r0.is_output(), r0.dep(0).is_call())
-        [false, true, true]
-        jshell> r0.dep(0).which_function().name()
-        "f"
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2px
 
         \sa which_function, is_output, which_output, n_out
 
@@ -1710,69 +533,7 @@ namespace casadi {
         Only valid when is_call() is true; raises an error otherwise, also for the
         OutputNode of a call (use dep(0) to reach the call node).
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [2*a])
-        >>> x = MX.sym("x")
-        >>> r = f(x)
-        >>> r.dep(0).which_function().name()
-        'f'
-        >>> try:
-        ...   r.which_function()
-        ... except Exception as e:
-        ...   print("'which_function' not defined" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {2*a});
-        >> x = MX.sym('x');
-        >> r = f(x);
-        >> call = r.dep(0);
-        >> call.which_function().name()
-        f
-        >> try, r.which_function(); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r = f(x);
-        julia> ca.name(ca.which_function(ca.dep(r, 0)))
-        "f"
-        julia> try
-                   ca.which_function(r)
-               catch e
-                   println(occursin("'which_function' not defined", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> MX r = (MX) f.invoke(x);
-        jshell> r.dep(0).which_function().name()
-        "f"
-        jshell> try {
-           ...>   r.which_function();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("'which_function' not defined"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2py
 
         \sa is_call
 
@@ -1784,63 +545,7 @@ namespace casadi {
         The expressions obtained by calling a Function with several outputs are OutputNodes:
         they have one dependency, the call node, and which_output gives the index.
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [a + 1, 2*a])
-        >>> x = MX.sym("x")
-        >>> r0, r1 = f(x, )
-        >>> r1, r1.is_output(), r1.which_output(), r1.dep(0)
-        (MX(f(x){1}), True, 1, MX(f(x)))
-        >>> x.is_output(), (x + 1).is_output()
-        (False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {a + 1, 2*a});
-        >> x = MX.sym('x');
-        >> [r0, r1] = f(x);
-        >> r1, r1.is_output(), r1.which_output(), r1.dep(0)
-        f(x){1}
-        1
-        1
-        f(x)
-        >> e = x + 1;
-        >> x.is_output(), e.is_output()
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [a + 1, 2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r0, r1 = f(x);
-        julia> r1, ca.is_output(r1), ca.which_output(r1), ca.dep(r1, 0)
-        (f(x){1}, true, 1, f(x))
-        julia> ca.is_output(x), ca.is_output(x + 1)
-        (false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> List<MX> r = f.call(List.of(x));
-        jshell> MX r0 = r.get(0), r1 = r.get(1);
-        jshell> List.of(r1, r1.is_output(), r1.which_output(), r1.dep(0))
-        [f(x){1}, true, 1, f(x)]
-        jshell> List.of(x.is_output(), x.plus(1).is_output())
-        [false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2pz
 
         \sa which_output, is_call, has_output
 
@@ -1852,53 +557,7 @@ namespace casadi {
         True for the call node of a Function with several outputs. Such a node cannot be
         used directly in expressions; select an output with get_output.
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [a + 1, 2*a])
-        >>> x = MX.sym("x")
-        >>> r0, r1 = f(x, )
-        >>> r0.dep(0).has_output(), r0.has_output(), x.has_output()
-        (True, False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {a + 1, 2*a});
-        >> x = MX.sym('x');
-        >> [r0, r1] = f(x);
-        >> call = r0.dep(0);
-        >> call.has_output(), r0.has_output(), x.has_output()
-        1
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [a + 1, 2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r0, r1 = f(x);
-        julia> ca.has_output(ca.dep(r0, 0)), ca.has_output(r0), ca.has_output(x)
-        (true, false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> List<MX> r = f.call(List.of(x));
-        jshell> MX r0 = r.get(0), r1 = r.get(1);
-        jshell> List.of(r0.dep(0).has_output(), r0.has_output(), x.has_output())
-        [true, false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_284
 
         \sa n_out, get_output, is_output
 
@@ -1909,51 +568,7 @@ namespace casadi {
 
         Only valid when is_output() is true; raises an error otherwise.
 
-        \lang{python}
-        \doctest
-        >>> a = SX.sym("a")
-        >>> f = Function("f", [a], [a + 1, 2*a])
-        >>> x = MX.sym("x")
-        >>> r0, r1 = f(x, )
-        >>> r0.which_output(), r1.which_output()
-        (0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a');
-        >> f = Function('f', {a}, {a + 1, 2*a});
-        >> x = MX.sym('x');
-        >> [r0, r1] = f(x);
-        >> r0.which_output(), r1.which_output()
-        0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a");
-        julia> f = ca.Function("f", [a], [a + 1, 2 * a]);
-        julia> x = ca.MX.sym("x");
-        julia> r0, r1 = f(x);
-        julia> ca.which_output(r0), ca.which_output(r1)
-        (0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX a = SX.sym("a");
-        jshell> Function f = new Function("f", List.of(a), List.of(a.plus(1), ca.times(2, a)));
-        jshell> MX x = MX.sym("x");
-        jshell> List<MX> r = f.call(List.of(x));
-        jshell> MX r0 = r.get(0), r1 = r.get(1);
-        jshell> List.of(r0.which_output(), r1.which_output())
-        [0, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q0
 
         \sa is_output
 
@@ -1964,51 +579,7 @@ namespace casadi {
 
         \param op One of the OP_* constants (OP_ADD, OP_SIN, OP_CALL, OP_GETNONZEROS, ...)
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> (x + 1).is_op(OP_ADD), sin(x).is_op(OP_SIN), x.is_op(OP_PARAMETER)
-        (True, True, True)
-        >>> x[0].is_op(OP_GETNONZEROS), MX(1).is_op(OP_CONST)
-        (True, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2);
-        >> a = x + 1; b = sin(x);
-        >> a.is_op(OP_ADD), b.is_op(OP_SIN), x.is_op(OP_PARAMETER)
-        1
-        1
-        1
-        >> c = x(1);
-        >> c.is_op(OP_GETNONZEROS), MX(1).is_op(OP_CONST)
-        1
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2);
-        julia> ca.is_op(x + 1, ca.OP_ADD), ca.is_op(sin.(x), ca.OP_SIN),
-               ca.is_op(x, ca.OP_PARAMETER)
-        (true, true, true)
-        julia> ca.is_op(x[1], ca.OP_GETNONZEROS), ca.is_op(ca.MX(1), ca.OP_CONST)
-        (true, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> List.of(x.plus(1).is_op(Operation.OP_ADD.swigValue()), ca.sin(x).is_op(Operation.OP_SIN.swigValue()), x.is_op(Operation.OP_PARAMETER.swigValue()))
-        [true, true, true]
-        jshell> List.of(x.get(0).is_op(Operation.OP_GETNONZEROS.swigValue()), new MX(1).is_op(Operation.OP_CONST.swigValue()))
-        [true, true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q1
 
         \sa op
 
@@ -2019,39 +590,7 @@ namespace casadi {
 
         Elementwise multiplication does not count.
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 2, 2)
-        >>> (A @ A).is_multiplication(), (A * A).is_multiplication()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = MX.sym('A', 2, 2);
-        >> a = A*A; b = A.*A;
-        >> a.is_multiplication(), b.is_multiplication()
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.MX.sym("A", 2, 2);
-        julia> ca.is_multiplication(A * A), ca.is_multiplication(A .* A)
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(ca.mtimes(A, A).is_multiplication(), A.times(A).is_multiplication())
-        [true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q2
 
         \identifier{2q2} */
     bool is_multiplication() const;
@@ -2060,41 +599,7 @@ namespace casadi {
 
         Unary operations count as commutative. Any other node raises an error.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> (x + y).is_commutative(), (x - y).is_commutative()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> a = x + y; b = x - y;
-        >> a.is_commutative(), b.is_commutative()
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> ca.is_commutative(x + y), ca.is_commutative(x - y)
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> List.of(x.plus(y).is_commutative(), x.minus(y).is_commutative())
-        [true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q3
 
         \sa is_binary, is_unary
 
@@ -2103,40 +608,7 @@ namespace casadi {
 
     /** \brief Check if the node is a norm (norm_1, norm_2, norm_inf or norm_fro)
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 2, 2)
-        >>> norm_2(A).is_norm(), norm_fro(A).is_norm(), sqrt(dot(A, A)).is_norm()
-        (True, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = MX.sym('A', 2, 2);
-        >> a = norm_2(A); b = norm_fro(A); c = sqrt(dot(A, A));
-        >> a.is_norm(), b.is_norm(), c.is_norm()
-        1
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.MX.sym("A", 2, 2);
-        julia> ca.is_norm(ca.norm_2(A)), ca.is_norm(ca.norm_fro(A)), ca.is_norm(sqrt(ca.dot(A, A)))
-        (true, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(ca.norm_2(A).is_norm(), ca.norm_fro(A).is_norm(), ca.sqrt(ca.dot(A, A)).is_norm())
-        [true, true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q4
 
         \identifier{2q4} */
     bool is_norm() const;
@@ -2148,52 +620,7 @@ namespace casadi {
         accepted. An expression that is not a valid input raises an error when passed as a
         Function input.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> y = MX.sym("y", 3)
-        >>> vertcat(x, y).is_valid_input(), vertcat(x, y).T.is_valid_input()
-        (True, True)
-        >>> (x + 1).is_valid_input(), MX(1).is_valid_input(), MX(2, 2).is_valid_input()
-        (False, False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2); y = MX.sym('y', 3);
-        >> v = [x; y]; vt = v';
-        >> v.is_valid_input(), vt.is_valid_input()
-        1
-        1
-        >> e = x + 1;
-        >> e.is_valid_input(), MX(1).is_valid_input(), MX(2, 2).is_valid_input()
-        0
-        0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2); y = ca.MX.sym("y", 3);
-        julia> ca.is_valid_input([x; y]), ca.is_valid_input([x; y]')
-        (true, true)
-        julia> ca.is_valid_input(x + 1), ca.is_valid_input(ca.MX(1)), ca.is_valid_input(ca.MX(2, 2))
-        (false, false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> MX y = MX.sym("y", 3);
-        jshell> List.of(ca.vertcat(List.of(x, y)).is_valid_input(), ca.vertcat(List.of(x, y)).T().is_valid_input())
-        [true, true]
-        jshell> List.of(x.plus(1).is_valid_input(), new MX(1).is_valid_input(), new MX(2, 2).is_valid_input())
-        [false, false, true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qn
 
         \sa primitives, n_primitives, is_symbolic
 
@@ -2205,41 +632,7 @@ namespace casadi {
         For an expression that is not a valid input the count is 1 (the expression
         itself); check is_valid_input first.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> y = MX.sym("y", 3)
-        >>> vertcat(x, y).n_primitives(), x.n_primitives()
-        (2, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2); y = MX.sym('y', 3);
-        >> v = [x; y];
-        >> v.n_primitives(), x.n_primitives()
-        2
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2); y = ca.MX.sym("y", 3);
-        julia> ca.n_primitives([x; y]), ca.n_primitives(x)
-        (2, 1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> MX y = MX.sym("y", 3);
-        jshell> List.of(ca.vertcat(List.of(x, y)).n_primitives(), x.n_primitives())
-        [2, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qo
 
         \sa primitives, is_valid_input
 
@@ -2252,56 +645,7 @@ namespace casadi {
         concatenation. For an expression that is not a valid input, the expression itself
         is returned.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> y = MX.sym("y", 3)
-        >>> vertcat(x, y).primitives()
-        [MX(x), MX(y)]
-        >>> reshape(x, 1, 2).primitives()
-        [MX(x)]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2); y = MX.sym('y', 3);
-        >> v = [x; y];
-        >> p = v.primitives();
-        >> numel(p), p{1}, p{2}
-        2
-        x
-        y
-        >> p = reshape(x, 1, 2).primitives();
-        >> numel(p), p{1}
-        1
-        x
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2); y = ca.MX.sym("y", 3);
-        julia> ca.primitives([x; y])
-        2-element Vector{MX}:
-         MX(x)
-         MX(y)
-        julia> ca.primitives(reshape(x, 1, 2))
-        1-element Vector{MX}:
-         MX(x)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> MX y = MX.sym("y", 3);
-        jshell> ca.vertcat(List.of(x, y)).primitives()
-        [x, y]
-        jshell> ca.reshape(x, 1, 2).primitives()
-        [x]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qp
 
         \sa n_primitives, split_primitives, join_primitives, is_valid_input
 
@@ -2317,59 +661,7 @@ namespace casadi {
         variables it was concatenated from. Works with numeric (DM), SX and MX values.
         A shape mismatch raises an error.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> y = MX.sym("y", 3)
-        >>> X = vertcat(x, y)
-        >>> X.split_primitives(DM([1, 2, 3, 4, 5]))
-        [DM([1, 2]), DM([3, 4, 5])]
-        >>> X.split_primitives(SX.sym("z", 5))
-        [SX([z_0, z_1]), SX([z_2, z_3, z_4])]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2); y = MX.sym('y', 3);
-        >> X = [x; y];
-        >> parts = X.split_primitives(DM([1; 2; 3; 4; 5]));
-        >> parts{1}, parts{2}
-        [1, 2]
-        [3, 4, 5]
-        >> parts = X.split_primitives(SX.sym('z', 5));
-        >> parts{1}, parts{2}
-        [z_0, z_1]
-        [z_2, z_3, z_4]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2); y = ca.MX.sym("y", 3);
-        julia> X = [x; y];
-        julia> ca.split_primitives(X, ca.DM([1, 2, 3, 4, 5]))
-        2-element Vector{DM}:
-         DM([1, 2])
-         DM([3, 4, 5])
-        julia> ca.split_primitives(X, ca.SX.sym("z", 5))
-        2-element Vector{SX}:
-         SX([z_0, z_1])
-         SX([z_2, z_3, z_4])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> MX y = MX.sym("y", 3);
-        jshell> MX X = ca.vertcat(List.of(x, y));
-        jshell> X.split_primitives(new DM(new double[] {1, 2, 3, 4, 5}))
-        [[1, 2], [3, 4, 5]]
-        jshell> X.split_primitives(SX.sym("z", 5))
-        [[z_0, z_1], [z_2, z_3, z_4]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qq
 
         \sa join_primitives, primitives
 
@@ -2386,62 +678,7 @@ namespace casadi {
         that primitive, and the result has the shape of this expression. A wrong number of
         pieces raises an error.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> y = MX.sym("y", 3)
-        >>> X = vertcat(x, y)
-        >>> X.join_primitives([DM([1, 2]), DM([3, 4, 5])])
-        DM([1, 2, 3, 4, 5])
-        >>> try:
-        ...   X.join_primitives([DM([1, 2])])
-        ... except Exception as e:
-        ...   print("Wrong number of primitives" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2); y = MX.sym('y', 3);
-        >> X = [x; y];
-        >> X.join_primitives({DM([1; 2]), DM([3; 4; 5])})
-        [1, 2, 3, 4, 5]
-        >> try, X.join_primitives({DM([1; 2])}); catch e, disp('wrong number of primitives'); end
-        wrong number of primitives
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2); y = ca.MX.sym("y", 3);
-        julia> X = [x; y];
-        julia> ca.join_primitives(X, [ca.DM([1, 2]), ca.DM([3, 4, 5])])
-        DM([1, 2, 3, 4, 5])
-        julia> try
-                   ca.join_primitives(X, [ca.DM([1, 2])])
-               catch e
-                   println(occursin("Wrong number of primitives", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> MX y = MX.sym("y", 3);
-        jshell> MX X = ca.vertcat(List.of(x, y));
-        jshell> X.join_primitives(List.of(new DM(new double[] {1, 2}), new DM(new double[] {3, 4, 5})))
-        [1, 2, 3, 4, 5]
-        jshell> try {
-           ...>   X.join_primitives(List.of(new DM(new double[] {1, 2})));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Wrong number of primitives"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qr
 
         \sa split_primitives, primitives
 
@@ -2460,50 +697,7 @@ namespace casadi {
         Note: marks the visited primitives using MX::set_temp; call reset_input()
         afterwards.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> vertcat(x, x).has_duplicates()
-        True
-        >>> vertcat(x, x).reset_input()
-        >>> vertcat(x, MX.sym("y")).has_duplicates()
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2);
-        >> vertcat(x, x).has_duplicates()
-        ...
-        1
-        >> vertcat(x, x).reset_input();
-        >> vertcat(x, MX.sym('y')).has_duplicates()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2);
-        julia> ca.has_duplicates([x; x])
-        true
-        julia> ca.reset_input([x; x])
-        julia> ca.has_duplicates([x; ca.MX.sym("y")])
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> ca.vertcat(List.of(x, x)).has_duplicates()
-        true
-        jshell> ca.vertcat(List.of(x, x)).reset_input();
-        jshell> ca.vertcat(List.of(x, MX.sym("y"))).has_duplicates()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qs
 
         \sa reset_input, is_valid_input
 
@@ -2522,35 +716,7 @@ namespace casadi {
         constant that happens to equal the identity is not detected. A 1-by-1 constant one
         counts.
 
-        \lang{python}
-        \doctest
-        >>> MX.eye(2).is_eye(), MX(DM([[1, 0], [0, 1]])).is_eye(), MX(1).is_eye()
-        (True, False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX.eye(2).is_eye(), MX(DM([1 0; 0 1])).is_eye(), MX(1).is_eye()
-        1
-        0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_eye(ca.MX.eye(2)), ca.is_eye(ca.MX([1 0; 0 1])), ca.is_eye(ca.MX(1))
-        (true, false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(MX.eye(2).is_eye(), new MX(new DM(new double[][] {{1, 0}, {0, 1}})).is_eye(), new MX(1).is_eye())
-        [true, false, true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qu
 
         \identifier{qu} */
     bool is_eye() const;
@@ -2561,48 +727,7 @@ namespace casadi {
         whether symbolic or not. Expressions that simplify to zero (x - x, 0*x) are folded
         to a constant at construction and therefore report true.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> MX(0).is_zero(), MX(2, 2).is_zero(), (x - x).is_zero(), x.is_zero()
-        (True, True, True, False)
-        >>> MX.sym("e", 2, 0).is_zero()
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); e = x - x;
-        >> MX(0).is_zero(), MX(2, 2).is_zero(), e.is_zero(), x.is_zero()
-        1
-        1
-        1
-        0
-        >> MX.sym('e', 2, 0).is_zero()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> ca.is_zero(ca.MX(0)), ca.is_zero(ca.MX(2, 2)), ca.is_zero(x - x), ca.is_zero(x)
-        (true, true, true, false)
-        julia> ca.is_zero(ca.MX.sym("e", 2, 0))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> List.of(new MX(0).is_zero(), new MX(2, 2).is_zero(), x.minus(x).is_zero(), x.is_zero())
-        [true, true, true, false]
-        jshell> MX.sym("e", 2, 0).is_zero()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qv
 
         \identifier{qv} */
     bool is_zero() const;
@@ -2612,72 +737,14 @@ namespace casadi {
         Structural zeros are ignored: MX(Sparsity.lower(2)) is not "one" because it has
         structural zeros that would be zero when densified.
 
-        \lang{python}
-        \doctest
-        >>> MX(1).is_one(), MX.ones(2, 2).is_one(), MX(Sparsity.lower(2)).is_one()
-        (True, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(1).is_one(), MX.ones(2, 2).is_one(), MX(Sparsity.lower(2)).is_one()
-        1
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_one(ca.MX(1)), ca.is_one(ca.MX.ones(2, 2)),
-               ca.is_one(ca.MX(ca.Sparsity.lower(2)))
-        (true, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(1).is_one(), MX.ones(2, 2).is_one(), new MX(Sparsity.lower(2)).is_one())
-        [true, true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qw
 
         \identifier{qw} */
     bool is_one() const;
 
     /** \brief  Check if the node is a constant with all nonzeros -1 (false negatives possible)
 
-        \lang{python}
-        \doctest
-        >>> MX(-1).is_minus_one(), (-MX(1)).is_minus_one(), MX(1).is_minus_one()
-        (True, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> m = -MX(1);
-        >> MX(-1).is_minus_one(), m.is_minus_one(), MX(1).is_minus_one()
-        1
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_minus_one(ca.MX(-1)), ca.is_minus_one(-ca.MX(1)), ca.is_minus_one(ca.MX(1))
-        (true, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(-1).is_minus_one(), new MX(1).unaryMinus().is_minus_one(), new MX(1).is_minus_one())
-        [true, true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qx
 
         \identifier{qx} */
     bool is_minus_one() const;
@@ -2692,80 +759,14 @@ namespace casadi {
         False negatives are possible: only constant nodes are inspected; symbolic
         expressions always give false.
 
-        \lang{python}
-        \doctest
-        >>> MX(3).is_value(3), MX(DM([3, 3])).is_value(3), MX(DM([3, 4])).is_value(3)
-        (True, True, False)
-        >>> MX.sym("x").is_value(3)
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(3).is_value(3), MX(DM([3; 3])).is_value(3)
-        1
-        1
-        >> MX(DM([3; 4])).is_value(3)
-        0
-        >> MX.sym('x').is_value(3)
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_value(ca.MX(3), 3), ca.is_value(ca.MX([3, 3]), 3),
-               ca.is_value(ca.MX([3, 4]), 3)
-        (true, true, false)
-        julia> ca.is_value(ca.MX.sym("x"), 3)
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(3).is_value(3), new MX(new DM(new double[] {3, 3})).is_value(3), new MX(new DM(new double[] {3, 4})).is_value(3))
-        [true, true, false]
-        jshell> MX.sym("x").is_value(3)
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2eq
 
         \identifier{2eq} */
     bool is_value(double val) const;
 
     /** \brief  Check if the node is a constant with all nonzeros +inf (false negatives possible)
 
-        \lang{python}
-        \doctest
-        >>> MX.inf().is_inf(), MX.inf(2, 2).is_inf(), MX(1).is_inf()
-        (True, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX.inf().is_inf(), MX.inf(2, 2).is_inf(), MX(1).is_inf()
-        1
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_inf(ca.MX.inf()), ca.is_inf(ca.MX.inf(2, 2)), ca.is_inf(ca.MX(1))
-        (true, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(MX.inf().is_inf(), MX.inf(2, 2).is_inf(), new MX(1).is_inf())
-        [true, true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2e1
 
         \sa is_minus_inf, MX.inf
 
@@ -2774,35 +775,7 @@ namespace casadi {
 
     /** \brief  Check if the node is a constant with all nonzeros -inf (false negatives possible)
 
-        \lang{python}
-        \doctest
-        >>> (-MX.inf()).is_minus_inf(), MX.inf().is_minus_inf()
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> m = -MX.inf();
-        >> m.is_minus_inf(), MX.inf().is_minus_inf()
-        1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_minus_inf(-ca.MX.inf()), ca.is_minus_inf(ca.MX.inf())
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(MX.inf().unaryMinus().is_minus_inf(), MX.inf().is_minus_inf())
-        [true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2e2
 
         \identifier{2e2} */
     bool is_minus_inf() const;
@@ -2812,39 +785,7 @@ namespace casadi {
         The transpose of a scalar is the scalar itself and that of a vector is a reshape,
         so only transposes of genuine matrices create a transpose node.
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 2, 2)
-        >>> A.T.is_transpose(), A.is_transpose(), MX.sym("v", 2).T.is_transpose()
-        (True, False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = MX.sym('A', 2, 2); At = A'; vt = MX.sym('v', 2)';
-        >> At.is_transpose(), A.is_transpose(), vt.is_transpose()
-        1
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.MX.sym("A", 2, 2);
-        julia> ca.is_transpose(A'), ca.is_transpose(A), ca.is_transpose(ca.MX.sym("v", 2)')
-        (true, false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(A.T().is_transpose(), A.is_transpose(), MX.sym("v", 2).T().is_transpose())
-        [true, false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qy
 
         \sa T
 
@@ -2855,55 +796,7 @@ namespace casadi {
 
         Only defined for constant nodes; a symbolic expression raises an error.
 
-        \lang{python}
-        \doctest
-        >>> MX(1).is_regular(), MX.inf().is_regular(), MX(DM([1, float("nan")])).is_regular()
-        (True, False, False)
-        >>> try:
-        ...   MX.sym("x").is_regular()
-        ... except Exception as e:
-        ...   print("Cannot check regularity for symbolic MX" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX(1).is_regular(), MX.inf().is_regular()
-        1
-        0
-        >> MX(DM([1; nan])).is_regular()
-        0
-        >> try, MX.sym('x').is_regular(); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_regular(ca.MX(1)), ca.is_regular(ca.MX.inf()), ca.is_regular(ca.MX([1, NaN]))
-        (true, false, false)
-        julia> try
-                   ca.is_regular(ca.MX.sym("x"))
-               catch e
-                   println(occursin("Cannot check regularity", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new MX(1).is_regular(), MX.inf().is_regular(), new MX(new DM(new double[] {1, Double.NaN})).is_regular())
-        [true, false, false]
-        jshell> try {
-           ...>   MX.sym("x").is_regular();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Cannot check regularity for symbolic MX"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q5
 
         \identifier{2q5} */
     bool is_regular() const;
@@ -2914,45 +807,7 @@ namespace casadi {
         Matrix products, concatenations and calls are not binary nodes. Note that x + x
         and x*x are stored as unary nodes (doubling, square).
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> A = MX.sym("A", 2, 2)
-        >>> (x + y).is_binary(), (x**y).is_binary(), (A @ A).is_binary(), (x + x).is_binary()
-        (True, True, False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y'); A = MX.sym('A', 2, 2);
-        >> a = x + y; b = x^y; c = A*A; d = x + x;
-        >> a.is_binary(), b.is_binary(), c.is_binary(), d.is_binary()
-        1
-        1
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y"); A = ca.MX.sym("A", 2, 2);
-        julia> ca.is_binary(x + y), ca.is_binary(x^y), ca.is_binary(A * A), ca.is_binary(x + x)
-        (true, true, false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(x.plus(y).is_binary(), ca.power(x, y).is_binary(), ca.mtimes(A, A).is_binary(), x.plus(x).is_binary())
-        [true, true, false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q6
 
         \sa is_unary, op
 
@@ -2964,50 +819,7 @@ namespace casadi {
         Recognizes nonnegative constants and operations with a nonnegative range such as
         squares, absolute values, exponentials and square roots.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> (x**2).is_nonnegative(), fabs(x).is_nonnegative(), exp(x).is_nonnegative()
-        (True, True, True)
-        >>> x.is_nonnegative(), MX(-3).is_nonnegative(), MX(0).is_nonnegative()
-        (False, False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> a = x^2; b = abs(x); c = exp(x);
-        >> a.is_nonnegative(), b.is_nonnegative(), c.is_nonnegative()
-        1
-        1
-        1
-        >> x.is_nonnegative(), MX(-3).is_nonnegative(), MX(0).is_nonnegative()
-        0
-        0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> ca.is_nonnegative(x^2), ca.is_nonnegative(abs(x)), ca.is_nonnegative(exp(x))
-        (true, true, true)
-        julia> ca.is_nonnegative(x), ca.is_nonnegative(ca.MX(-3)), ca.is_nonnegative(ca.MX(0))
-        (false, false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> List.of(ca.power(x, 2).is_nonnegative(), ca.abs(x).is_nonnegative(), ca.exp(x).is_nonnegative())
-        [true, true, true]
-        jshell> List.of(x.is_nonnegative(), new MX(-3).is_nonnegative(), new MX(0).is_nonnegative())
-        [false, false, true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2e3
 
         \identifier{2e3} */
     bool is_nonnegative() const;
@@ -3017,43 +829,7 @@ namespace casadi {
         OP_SIN, OP_NEG, OP_SQ, ... Transposes, reshapes and projections are not unary
         nodes even though they have one dependency.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> A = MX.sym("A", 2, 2)
-        >>> sin(x).is_unary(), (-x).is_unary(), x.is_unary(), A.T.is_unary()
-        (True, True, False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); A = MX.sym('A', 2, 2);
-        >> a = sin(x); b = -x; c = A';
-        >> a.is_unary(), b.is_unary(), x.is_unary(), c.is_unary()
-        1
-        1
-        0
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); A = ca.MX.sym("A", 2, 2);
-        julia> ca.is_unary(sin(x)), ca.is_unary(-x), ca.is_unary(x), ca.is_unary(A')
-        (true, true, false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(ca.sin(x).is_unary(), x.unaryMinus().is_unary(), x.is_unary(), A.T().is_unary())
-        [true, true, false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q7
 
         \sa is_binary, op
 
@@ -3066,48 +842,7 @@ namespace casadi {
         has an operation code (OP_PARAMETER, OP_CONST, OP_CALL, OP_MTIMES,
         OP_GETNONZEROS, ...). Function print_operator shows the symbol of an operation.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> x.op() == OP_PARAMETER, (x + 1).op() == OP_ADD, MX(1).op() == OP_CONST
-        (True, True, True)
-        >>> print_operator(x + 1, ["a", "b"])
-        '(a+b)'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); e = x + 1;
-        >> x.op() == OP_PARAMETER, e.op() == OP_ADD, MX(1).op() == OP_CONST
-        1
-        1
-        1
-        >> print_operator(x + 1, {'a', 'b'})
-        (a+b)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> ca.op(x) == ca.OP_PARAMETER, ca.op(x + 1) == ca.OP_ADD,
-               ca.op(ca.MX(1)) == ca.OP_CONST
-        (true, true, true)
-        julia> ca.print_operator(x + 1, ["a", "b"])
-        "(a+b)"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> List.of(x.op() == Operation.OP_PARAMETER.swigValue(), x.plus(1).op() == Operation.OP_ADD.swigValue(), new MX(1).op() == Operation.OP_CONST.swigValue())
-        [true, true, true]
-        jshell> ca.print_operator(x.plus(1), List.of("a", "b"))
-        "(a+b)"
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q8
 
         \sa is_op, print_operator
 
@@ -3119,49 +854,7 @@ namespace casadi {
         The contents depend on the node type; most nodes return an empty dictionary.
         For example, a slicing node reports the slice it takes.
 
-        \lang{python}
-        \doctest
-        >>> X = MX.sym("X", 2, 2)
-        >>> X[0, 1].info()
-        {'slice': {'start': 2, 'step': 1, 'stop': 3}}
-        >>> X.info()
-        {}
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> X = MX.sym('X', 2, 2);
-        >> e = X(1, 2); s = e.info();
-        >> s.slice
-        start: 2
-        step: 1
-        stop: 3
-        >> isempty(fieldnames(X.info()))
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> X = ca.MX.sym("X", 3, 3);
-        julia> ca.info(X[1, 2])
-        Dict{String, Any} with 1 entry:
-          "slice" => Dict{String, Any}("step"=>1, "stop"=>4, "start"=>3)
-        julia> ca.info(X)
-        Dict{String, Any}()
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX X = MX.sym("X", 2, 2);
-        jshell> X.get(0, 1).info()
-        {slice={start=2, step=1, stop=3}}
-        jshell> X.info()
-        {}
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2q9
 
         \identifier{2q9} */
     Dict info() const;
@@ -3171,49 +864,7 @@ namespace casadi {
         From Python, serialize through StringSerializer, FileSerializer or pickle
         within a pickle context; the stream object is not constructed directly.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> s = StringSerializer()
-        >>> s.pack(x + 1)
-        >>> d = StringDeserializer(s.encode())
-        >>> d.unpack()
-        MX((1+x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> s = StringSerializer();
-        >> s.pack(x + 1);
-        >> d = StringDeserializer(s.encode());
-        >> d.unpack()
-        (1+x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> s = ca.StringSerializer();
-        julia> ca.pack(s, x + 1)
-        julia> d = ca.StringDeserializer(ca.encode(s));
-        julia> ca.unpack(d)
-        MX((1+x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> StringSerializer s = new StringSerializer();
-        jshell> s.pack(x.plus(1));
-        jshell> StringDeserializer d = new StringDeserializer(s.encode());
-        jshell> d.unpack()
-        (1+x)
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_qz
 
         \sa deserialize, StringSerializer
 
@@ -3246,68 +897,7 @@ namespace casadi {
         \param op One of the OP_* constants
         \param unique_x,unique_y Internal hints for in-place simplification; leave false
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> MX.binary(OP_ADD, x, y), MX.unary(OP_SIN, x)
-        (MX((x+y)), MX(sin(x)))
-        >>> MX.binary(OP_ADD, MX.sym("V", 2, 4), MX.sym("W", 2, 2))
-        MX((V+repmat(W, 2)))
-        >>> try:
-        ...   MX.binary(OP_ADD, MX.sym("v", 2), MX.sym("w", 3))
-        ... except Exception as e:
-        ...   print("Dimension mismatch" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> MX.binary(OP_ADD, x, y), MX.unary(OP_SIN, x)
-        (x+y)
-        sin(x)
-        >> MX.binary(OP_ADD, MX.sym('V', 2, 4), MX.sym('W', 2, 2))
-        (V+repmat(W, 2))
-        >> v = MX.sym('v', 2); w = MX.sym('w', 3);
-        >> try, MX.binary(OP_ADD, v, w); catch e, disp('dimension mismatch'); end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> ca.MX.binary(ca.OP_ADD, x, y), ca.MX.unary(ca.OP_SIN, x)
-        ((x+y), sin(x))
-        julia> ca.MX.binary(ca.OP_ADD, ca.MX.sym("V", 2, 4), ca.MX.sym("W", 2, 2))
-        MX((V+repmat(W, 2)))
-        julia> try
-                   ca.MX.binary(ca.OP_ADD, ca.MX.sym("v", 2), ca.MX.sym("w", 3))
-               catch e
-                   println(occursin("Dimension mismatch", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> List.of(MX.binary(Operation.OP_ADD.swigValue(), x, y), MX.unary(Operation.OP_SIN.swigValue(), x))
-        [(x+y), sin(x)]
-        jshell> MX.binary(Operation.OP_ADD.swigValue(), MX.sym("V", 2, 4), MX.sym("W", 2, 2))
-        (V+repmat(W, 2))
-        jshell> try {
-           ...>   MX.binary(Operation.OP_ADD.swigValue(), MX.sym("v", 2), MX.sym("w", 3));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Dimension mismatch"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r1
 
         \sa op
 
@@ -3322,35 +912,7 @@ namespace casadi {
 
         Dense \p nrow-by-\p ncol (default 1-by-1), or with the given sparsity pattern.
 
-        \lang{python}
-        \doctest
-        >>> MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2))
-        (MX(inf), MX(inf(2x1)), MX(inf(2x2,3nz)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2))
-        inf
-        inf(2x1)
-        inf(2x2,3nz)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX.inf(), ca.MX.inf(2, 1), ca.MX.inf(ca.Sparsity.lower(2))
-        (inf, inf(2x1), inf(2x2,3nz))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(MX.inf(), MX.inf(2, 1), MX.inf(Sparsity.lower(2)))
-        [inf, inf(2x1), inf(2x2,3nz)]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r2
 
         \sa is_inf, nan
 
@@ -3365,34 +927,7 @@ namespace casadi {
 
         Dense \p nrow-by-\p ncol (default 1-by-1), or with the given sparsity pattern.
 
-        \lang{python}
-        \doctest
-        >>> MX.nan(), MX.nan(Sparsity.lower(2))
-        (MX(nan), MX(nan(2x2,3nz)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX.nan(), MX.nan(Sparsity.lower(2))
-        nan
-        nan(2x2,3nz)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX.nan(), ca.MX.nan(ca.Sparsity.lower(2))
-        (nan, nan(2x2,3nz))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(MX.nan(), MX.nan(Sparsity.lower(2)))
-        [nan, nan(2x2,3nz)]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r3
 
         \sa inf
 
@@ -3404,34 +939,7 @@ namespace casadi {
 
     /** \brief  Identity matrix constant of size \p n-by-\p n, with a diagonal sparsity pattern
 
-        \lang{python}
-        \doctest
-        >>> MX.eye(2), MX.eye(2).is_eye()
-        (MX(ones(2x2,2nz)), True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> MX.eye(2), MX.eye(2).is_eye()
-        ones(2x2,2nz)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX.eye(2), ca.is_eye(ca.MX.eye(2))
-        (ones(2x2,2nz), true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(MX.eye(2), MX.eye(2).is_eye())
-        [ones(2x2,2nz), true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r4
 
         \identifier{r4} */
     static MX eye(casadi_int n);
@@ -3466,102 +974,7 @@ namespace casadi {
         \param ind1 True for 1-based indices (MATLAB), false for 0-based
         \param rr Element indices
 
-        \lang{python}
-        \doctest
-        >>> X = MX.sym("X", 3, 3)
-        >>> X[4], X[-1], X[[0, 4]], X[1:3].shape
-        (MX(X[4]), MX(X[8]), MX(X[:8:4]), (2, 1))
-        >>> try:
-        ...   X[9]
-        ... except Exception as e:
-        ...   print("Out of bounds" in str(e))
-        True
-        >>> S = MX.sym("S", Sparsity.lower(2))
-        >>> S[2], S[2].nnz()
-        (MX(00), 0)
-        >>> X[Sparsity.lower(3)]
-        MX(project(X))
-        >>> k = MX.sym("k")
-        >>> v = MX.sym("v", 4)
-        >>> v[k], Function("f", [v, k], [v[k]])(DM([10, 20, 30, 40]), 1.7)
-        (MX(v[k]), DM(20))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> X = MX.sym('X', 3, 3);
-        >> a = X(5); b = X(end); c = X([1, 5]); d = X([2; 3]);
-        >> a, b, c, size(d)
-        X[4]
-        X[8]
-        X[:8:4]
-        2 1
-        >> try, X(10); catch e, disp('out of bounds'); end
-        out of bounds
-        >> S = MX.sym('S', Sparsity.lower(2));
-        >> e = S(3);
-        >> e, e.nnz()
-        00
-        0
-        >> X(Sparsity.lower(3))
-        project(X)
-        >> k = MX.sym('k'); v = MX.sym('v', 4);
-        >> f = Function('f', {v, k}, {v(k)});
-        >> v(k), f(DM([10; 20; 30; 40]), 2.7)
-        v[(k-1)]
-        20
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> X = ca.MX.sym("X", 3, 3);
-        julia> X[5], X[end], X[[1, 5]], size(X[2:3])
-        (X[4], X[8], X[[0, 4]], (2, 1))
-        julia> try
-                   X[10]
-               catch e
-                   println(e isa BoundsError)
-               end
-        true
-        julia> S = ca.MX.sym("S", ca.Sparsity.lower(2));
-        julia> S[3], ca.nnz(S[3])
-        (00, 0)
-        julia> X[ca.Sparsity.lower(3)]
-        MX(project(X))
-        julia> k = ca.MX.sym("k"); v = ca.MX.sym("v", 4);
-        julia> v[k]
-        MX(v[(k-1)])
-        julia> ca.Function("f", [v, k], [v[k]])([10, 20, 30, 40], 2.7)
-        DM(20)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX X = MX.sym("X", 3, 3);
-        jshell> List.of(X.get(4), X.get(-1), X.get(new DM(new double[] {0, 4})))
-        [X[4], X[8], X[:8:4]]
-        jshell> X.get(new Slice(1, 3)).size()
-        long[2] { 2, 1 }
-        jshell> try {
-           ...>   X.get(9);
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Out of bounds"));
-           ...> }
-        true
-        jshell> MX S = MX.sym("S", Sparsity.lower(2));
-        jshell> List.of(S.get(2), S.get(2).nnz())
-        [00, 0]
-        jshell> X.get(Sparsity.lower(3))
-        project(X)
-        jshell> MX k = MX.sym("k");
-        jshell> MX v = MX.sym("v", 4);
-        jshell> List.of(v.get(k), new Function("f", List.of(v, k), List.of(v.get(k))).invoke(new DM(new double[] {10, 20, 30, 40}), 1.7))
-        [v[k], 20]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qa
 
         \sa set, get_nz, nz
 
@@ -3583,67 +996,7 @@ namespace casadi {
         corresponding part of the sparsity pattern. Out-of-range indices raise an error.
         An MX index is only allowed for dense expressions and selects at run time.
 
-        \lang{python}
-        \doctest
-        >>> X = MX.sym("X", 3, 3)
-        >>> X[0, 1], X[1, :].shape, X[[0, 2], [0, 2]].shape
-        (MX(X[3]), (1, 3), (2, 2))
-        >>> S = MX.sym("S", Sparsity.lower(3))
-        >>> S[:, 0].sparsity(), S[0, 2].nnz()
-        (Sparsity(3x1), 0)
-        >>> k = MX.sym("k")
-        >>> X[k, 1]
-        MX(X[(k;3:6:3)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> X = MX.sym('X', 3, 3);
-        >> a = X(1, 2); b = X(2, :); c = X([1 3], [1 3]);
-        >> a, size(b), size(c)
-        X[3]
-        1 3
-        2 2
-        >> S = MX.sym('S', Sparsity.lower(3));
-        >> a = S(:, 1); b = S(1, 3);
-        >> a.sparsity(), b.nnz()
-        3x1
-        0
-        >> k = MX.sym('k');
-        >> X(k, 2)
-        X[((k-1);3)]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> X = ca.MX.sym("X", 3, 3);
-        julia> X[1, 2], size(X[2, :]), size(X[[1, 3], [1, 3]])
-        (X[3], (1, 3), (2, 2))
-        julia> S = ca.MX.sym("S", ca.Sparsity.lower(3));
-        julia> ca.sparsity(S[:, 1]), ca.nnz(S[1, 3])
-        (3x1, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX X = MX.sym("X", 3, 3);
-        jshell> X.get(0, 1)
-        X[3]
-        jshell> X.get(1, new Slice()).size()
-        long[2] { 1, 3 }
-        jshell> X.get(new DM(new double[] {0, 2}), new DM(new double[] {0, 2})).size()
-        long[2] { 2, 2 }
-        jshell> MX S = MX.sym("S", Sparsity.lower(3));
-        jshell> List.of(S.get(new Slice(), 0).sparsity(), S.get(0, 2).nnz())
-        [3x1, 0]
-        jshell> MX k = MX.sym("k");
-        jshell> X.get(k, 1)
-        X[(k;3:6:3)]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qb
 
         \sa set
 
@@ -3682,86 +1035,7 @@ namespace casadi {
         index assigns to the nonzero positions of that pattern. An MX index is only
         supported for the nonzero (x.nz[k]) form.
 
-        \lang{python}
-        \doctest
-        >>> Y = MX.sym("Y", 3, 3)
-        >>> alias, copy, twice = Y, MX(Y), 2*Y
-        >>> Y[[4]] = 5
-        >>> Y, Y.n_dep(), Y.dep(0), Y.dep(1)
-        (MX((Y[4] = 5)), 2, MX(Y), MX(5))
-        >>> alias, copy, twice
-        (MX((Y[4] = 5)), MX(Y), MX((2.*Y)))
-        >>> Z = MX(3, 3)
-        >>> Z[[0, 8]] = MX.sym("a", 2)
-        >>> Z.sparsity()
-        Sparsity(3x3,2nz)
-        >>> Y = MX.sym("Y", 3, 3)
-        >>> Y[Sparsity.lower(3)] = 1
-        >>> Y
-        MX((Y[0, 1, 2, 4, 5, 8] = ones(6x1)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Y = MX.sym('Y', 3, 3);
-        >> alias = Y; copy = MX(Y); twice = 2*Y;
-        >> Y(5) = 5;
-        >> Y, Y.n_dep(), Y.dep(0), Y.dep(1)
-        (Y[4] = 5)
-        2
-        Y
-        5
-        >> alias, copy, twice
-        (Y[4] = 5)
-        Y
-        (2.*Y)
-        >> Z = MX(3, 3);
-        >> Z([1, 9]) = MX.sym('a', 2);
-        >> Z.sparsity()
-        3x3,2nz
-        >> Y = MX.sym('Y', 3, 3);
-        >> Y(Sparsity.lower(3)) = 1;
-        >> Y
-        (Y[0, 1, 2, 4, 5, 8] = ones(6x1))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Y = ca.MX.sym("Y", 3, 3);
-        julia> alias, copy, twice = Y, ca.MX(Y), 2 * Y;
-        julia> Y[[5]] = 5;
-        julia> Y, ca.n_dep(Y), ca.dep(Y, 0), ca.dep(Y, 1)
-        ((Y[4] = 5), 2, Y, 5)
-        julia> alias, copy, twice
-        ((Y[4] = 5), Y, (2.*Y))
-        julia> Z = ca.MX(3, 3);
-        julia> Z[[1, 9]] = ca.MX.sym("a", 2);
-        julia> ca.sparsity(Z)
-        Sparsity(3x3,2nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX Y = MX.sym("Y", 3, 3);
-        jshell> MX alias = Y, copy = new MX(Y), twice = ca.times(2, Y);
-        jshell> Y.set(new DM(new double[] {4}), 5);
-        jshell> List.of(Y, Y.n_dep(), Y.dep(0), Y.dep(1))
-        [(Y[4] = 5), 2, Y, 5]
-        jshell> List.of(alias, copy, twice)
-        [(Y[4] = 5), Y, (2.*Y)]
-        jshell> MX Z = new MX(3, 3);
-        jshell> Z.set(new DM(new double[] {0, 8}), MX.sym("a", 2));
-        jshell> Z.sparsity()
-        3x3,2nz
-        jshell> Y = MX.sym("Y", 3, 3);
-        jshell> Y.set(Sparsity.lower(3), 1);
-        jshell> Y
-        (Y[0, 1, 2, 4, 5, 8] = ones(6x1))
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qc
 
         \sa get, set_nz
 
@@ -3777,72 +1051,7 @@ namespace casadi {
         Same semantics as the single-index form. \p m must be len(rr)-by-len(cc), a
         scalar, or the transpose of a vector block.
 
-        \lang{python}
-        \doctest
-        >>> Y = MX.sym("Y", 3, 3)
-        >>> Y[:, 0] = MX.sym("c", 1, 3)
-        >>> Y
-        MX((Y[:3] = c'))
-        >>> Y[0:2, 0:2] = 0
-        >>> Y.sparsity()
-        Sparsity(3x3)
-        >>> try:
-        ...   Y[:, 0] = MX.sym("d", 2)
-        ... except Exception as e:
-        ...   print("Dimension mismatch" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Y = MX.sym('Y', 3, 3);
-        >> Y(:, 1) = MX.sym('c', 1, 3);
-        >> Y
-        (Y[:3] = c')
-        >> Y(1:2, 1:2) = 0;
-        >> Y.sparsity()
-        3x3
-        >> try, Y(:, 1) = MX.sym('d', 2); catch e, disp('dimension mismatch'); end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Y = ca.MX.sym("Y", 3, 3);
-        julia> Y[:, 1] = ca.MX.sym("c", 1, 3);
-        julia> Y
-        MX((Y[:3] = c'))
-        julia> Y[1:2, 1:2] = 0;
-        julia> ca.sparsity(Y)
-        Sparsity(3x3)
-        julia> try
-                   Y[:, 1] = ca.MX.sym("d", 2)
-               catch e
-                   println(occursin("Dimension mismatch", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX Y = MX.sym("Y", 3, 3);
-        jshell> Y.set(new Slice(), 0, MX.sym("c", 1, 3));
-        jshell> Y
-        (Y[:3] = c')
-        jshell> Y.set(new Slice(0, 2), new Slice(0, 2), 0);
-        jshell> Y.sparsity()
-        3x3
-        jshell> try {
-           ...>   Y.set(new Slice(), 0, MX.sym("d", 2));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Dimension mismatch"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qd
 
         \sa get
 
@@ -3862,64 +1071,7 @@ namespace casadi {
         is resolved at evaluation time; such a node has no derivative with respect to the
         index. For dense expressions x[k] and x.nz[k] coincide.
 
-        \lang{python}
-        \doctest
-        >>> S = MX.sym("S", Sparsity.lower(3))
-        >>> S.nz[1], S.nz[:].shape, len(S.nz)
-        (MX(S[1]), (6, 1), 6)
-        >>> k = MX.sym("k")
-        >>> S.nz[k]
-        MX(S[k])
-        >>> MX.sym("x", 2, 2).nz[[]].shape
-        (0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> S = MX.sym('S', Sparsity.lower(3));
-        >> a = S.get_nz(true, 2); b = S.get_nz(true, Slice());
-        >> a, size(b), S.nnz()
-        S[1]
-        6 1
-        6
-        >> k = MX.sym('k');
-        >> S.get_nz(true, k)
-        S[(k-1)]
-        >> size(MX.sym('x', 2, 2).get_nz(true, []))
-        0 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> S = ca.MX.sym("S", ca.Sparsity.lower(3));
-        julia> S.nz[2], size(S.nz[:]), length(S.nz)
-        (S[1], (6, 1), 6)
-        julia> k = ca.MX.sym("k");
-        julia> S.nz[k]
-        MX(S[(k-1)])
-        julia> size(ca.MX.sym("x", 2, 2).nz[Int[]])
-        (0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX S = MX.sym("S", Sparsity.lower(3));
-        jshell> S.get_nz(false, 1)
-        S[1]
-        jshell> S.get_nz(false, new Slice()).size()
-        long[2] { 6, 1 }
-        jshell> S.nnz()
-        6
-        jshell> MX k = MX.sym("k");
-        jshell> S.get_nz(false, k)
-        S[k]
-        jshell> MX.sym("x", 2, 2).get_nz(false, new DM(new double[] {})).size()
-        long[2] { 0, 1 }
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qe
 
         \sa set_nz, get
 
@@ -3942,60 +1094,7 @@ namespace casadi {
         \p m must have as many nonzeros as the index set or be a scalar. With an MX index
         the assignment is parametric and resolved at evaluation time.
 
-        \lang{python}
-        \doctest
-        >>> Y = MX.sym("Y", 3, 3)
-        >>> Y.nz[0] = 7
-        >>> Y
-        MX((Y[0] = 7))
-        >>> k = MX.sym("k")
-        >>> Y.nz[k] = 8
-        >>> Y, Y.is_op(OP_SETNONZEROS_PARAM)
-        (MX(((Y[0] = 7)[k] = 8)), True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Y = MX.sym('Y', 3, 3);
-        >> Y.set_nz(7, true, 1);
-        >> Y
-        (Y[0] = 7)
-        >> k = MX.sym('k');
-        >> Y.set_nz(8, true, k);
-        >> Y, Y.is_op(OP_SETNONZEROS_PARAM)
-        ((Y[0] = 7)[(k-1)] = 8)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Y = ca.MX.sym("Y", 3, 3);
-        julia> Y.nz[1] = 7;
-        julia> Y
-        MX((Y[0] = 7))
-        julia> k = ca.MX.sym("k");
-        julia> Y.nz[k] = 8;
-        julia> Y
-        MX(((Y[0] = 7)[(k-1)] = 8))
-        julia> ca.is_op(Y, ca.OP_SETNONZEROS_PARAM)
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX Y = MX.sym("Y", 3, 3);
-        jshell> Y.set_nz(7, false, 0);
-        jshell> Y
-        (Y[0] = 7)
-        jshell> MX k = MX.sym("k");
-        jshell> Y.set_nz(8, false, k);
-        jshell> List.of(Y, Y.is_op(Operation.OP_SETNONZEROS_PARAM.swigValue()))
-        [((Y[0] = 7)[k] = 8), true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qf
 
         \sa get_nz, set
 
@@ -4026,70 +1125,7 @@ namespace casadi {
         Inconsistent dimensions or labels are not validated with a user-facing message.
         Also available for SX and DM.
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 6)
-        >>> B = MX.sym("B", 6)
-        >>> C = einstein(A, B, [2, 3], [3, 2], [2, 2], [-1, -3], [-3, -2], [-1, -2])
-        >>> C.shape
-        (4, 1)
-        >>> f = Function("f", [A, B], [C])
-        >>> f(DM(range(1, 7)), DM(range(1, 7)))
-        DM([22, 28, 49, 64])
-        >>> reshape(DM(range(1, 7)), 2, 3) @ reshape(DM(range(1, 7)), 3, 2)
-        DM(
-        [[22, 49],
-         [28, 64]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = MX.sym('A', 6); B = MX.sym('B', 6);
-        >> C = einstein(A, B, [2 3], [3 2], [2 2], [-1 -3], [-3 -2], [-1 -2]);
-        >> size(C)
-        4 1
-        >> f = Function('f', {A, B}, {C});
-        >> f(DM((1:6)'), DM((1:6)'))
-        [22, 28, 49, 64]
-        >> reshape(DM((1:6)'), 2, 3) * reshape(DM((1:6)'), 3, 2)
-        [[22, 49],
-         [28, 64]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.MX.sym("A", 6); B = ca.MX.sym("B", 6);
-        julia> C = ca.einstein(A, B, [2, 3], [3, 2], [2, 2], [-1, -3], [-3, -2], [-1, -2]);
-        julia> size(C)
-        (4, 1)
-        julia> f = ca.Function("f", [A, B], [C]);
-        julia> f(1:6, 1:6)
-        DM([22, 28, 49, 64])
-        julia> reshape(ca.DM(1:6), 2, 3) * reshape(ca.DM(1:6), 3, 2)
-        DM(
-        [[22, 49],
-         [28, 64]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 6);
-        jshell> MX B = MX.sym("B", 6);
-        jshell> MX C = ca.einstein(A, B, new long[] {2, 3}, new long[] {3, 2}, new long[] {2, 2}, new long[] {-1, -3}, new long[] {-3, -2}, new long[] {-1, -2});
-        jshell> C.size()
-        long[2] { 4, 1 }
-        jshell> Function f = new Function("f", List.of(A, B), List.of(C));
-        jshell> DM r = new DM(new double[] {1, 2, 3, 4, 5, 6});
-        jshell> f.invoke(r, r)
-        [22, 28, 49, 64]
-        jshell> ca.mtimes(ca.reshape(r, 2, 3), ca.reshape(r, 3, 2))
-        [[22, 49],
-         [28, 64]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r5
 
         \identifier{r5} */
     static MX einstein(const MX& A, const MX& B, const MX& C,
@@ -4300,52 +1336,7 @@ namespace casadi {
         \param opts "lookup_mode": list with one of "linear", "exact", "binary" per dimension
         \return n_points-by-n_coeffs DM
 
-        \lang{python}
-        \doctest
-        >>> knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]]
-        >>> B = MX.bspline_dual([0.5, 1.5], knots, [3])
-        >>> B.shape, sum2(B)
-        ((2, 6), DM([1, 1]))
-        >>> B @ DM(range(6))
-        DM([1.17708, 2.5])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> knots = {[0 0 0 0 1 2 3 3 3 3]};
-        >> B = MX.bspline_dual([0.5, 1.5], knots, 3);
-        >> size(B), sum2(B)
-        2 6
-        [1, 1]
-        >> B * DM((0:5)')
-        [1.17708, 2.5]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
-        julia> B = ca.MX.bspline_dual([0.5, 1.5], knots, [3]);
-        julia> size(B), sum(B, dims=2)
-        ((2, 6), [1, 1])
-        julia> B * ca.DM(0:5)
-        DM([1.17708, 2.5])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> double[][] knots = {{0, 0, 0, 0, 1, 2, 3, 3, 3, 3}};
-        jshell> DM B = MX.bspline_dual(new double[] {0.5, 1.5}, knots, new long[] {3});
-        jshell> B.size()
-        long[2] { 2, 6 }
-        jshell> ca.sum2(B)
-        [1, 1]
-        jshell> ca.mtimes(B, new DM(new double[] {0, 1, 2, 3, 4, 5}))
-        [1.17708, 2.5]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qg
 
         \sa bspline
 
@@ -4371,69 +1362,7 @@ namespace casadi {
                (default) per dimension, see low
         \return nq-by-m matrix
 
-        \lang{python}
-        \doctest
-        >>> g = MX.sym("g", 3)
-        >>> v = MX.sym("v", 3)
-        >>> xq = MX.sym("xq", 2)
-        >>> e = MX.interpn_linear([g], v, [xq])
-        >>> f = Function("f", [g, v, xq], [e])
-        >>> f(DM([0, 1, 2]), DM([0, 10, 40]), DM([0.5, 3]))
-        DM([5, 70])
-        >>> try:
-        ...   MX.interpn_linear([g], MX.sym("w", 4), [xq])
-        ... except Exception as e:
-        ...   print("Dimension mismatch" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> g = MX.sym('g', 3); v = MX.sym('v', 3); xq = MX.sym('xq', 2);
-        >> e = MX.interpn_linear({g}, v, {xq});
-        >> f = Function('f', {g, v, xq}, {e});
-        >> f(DM([0; 1; 2]), DM([0; 10; 40]), DM([0.5; 3]))
-        [5, 70]
-        >> w = MX.sym('w', 4);
-        >> try, MX.interpn_linear({g}, w, {xq}); catch e, disp('dimension mismatch'); end
-        dimension mismatch
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> g = ca.MX.sym("g", 3); v = ca.MX.sym("v", 3); xq = ca.MX.sym("xq", 2);
-        julia> ex = ca.MX.interpn_linear([g], v, [xq]);
-        julia> f = ca.Function("f", [g, v, xq], [ex]);
-        julia> f([0, 1, 2], [0, 10, 40], [0.5, 3])
-        DM([5, 70])
-        julia> try
-                   ca.MX.interpn_linear([g], ca.MX.sym("w", 4), [xq])
-               catch e
-                   println(occursin("Dimension mismatch", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX g = MX.sym("g", 3);
-        jshell> MX v = MX.sym("v", 3);
-        jshell> MX xq = MX.sym("xq", 2);
-        jshell> MX e = MX.interpn_linear(List.of(g), v, List.of(xq));
-        jshell> Function f = new Function("f", List.of(g, v, xq), List.of(e));
-        jshell> f.invoke(new DM(new double[] {0, 1, 2}), new DM(new double[] {0, 10, 40}), new DM(new double[] {0.5, 3}))
-        [5, 70]
-        jshell> try {
-           ...>   MX.interpn_linear(List.of(g), MX.sym("w", 4), List.of(xq));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Dimension mismatch"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r6
 
         \sa interpolant, low
 
@@ -4449,44 +1378,7 @@ namespace casadi {
         inside a Function. The printing is not part of the returned value and not seen by
         the doctest runner's output capture.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> e = x.printme(y)
-        >>> e, e.is_op(OP_PRINTME)
-        (MX(printme(x,y)), True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> e = x.printme(y);
-        >> e, e.is_op(OP_PRINTME)
-        printme(x,y)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> e = ca.printme(x, y);
-        julia> e, ca.is_op(e, ca.OP_PRINTME)
-        (printme(x,y), true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> MX e = x.printme(y);
-        jshell> List.of(e, e.is_op(Operation.OP_PRINTME.swigValue()))
-        [printme(x,y), true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qh
 
         \sa monitor, attachAssert
 
@@ -4505,72 +1397,7 @@ namespace casadi {
         Structural zeros are skipped. The result is piecewise constant, so its derivative
         is zero. \p x must be a column or row vector; matrices raise an error.
 
-        \lang{python}
-        \doctest
-        >>> v = MX.sym("v", 3)
-        >>> f = Function("f", [v], [find(v)])
-        >>> find(v).shape, f(DM([0, 3, 1])), f(DM([0, 0, 0]))
-        ((1, 1), DM(1), DM(3))
-        >>> evalf(find(MX(DM(Sparsity.unit(3, 2), [1]))))
-        DM(2)
-        >>> try:
-        ...   find(MX.sym("A", 2, 2))
-        ... except Exception as e:
-        ...   print("Argument must be vector" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = MX.sym('v', 3);
-        >> f = Function('f', {v}, {find(v)});
-        >> size(find(v)), f(DM([0; 3; 1])), f(DM([0; 0; 0]))
-        1 1
-        1
-        3
-        >> evalf(find(MX(DM(Sparsity.unit(3, 2), 1))))
-        2
-        >> try, find(MX.sym('A', 2, 2)); catch e, disp('argument must be vector'); end
-        argument must be vector
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> v = ca.MX.sym("v", 3);
-        julia> f = ca.Function("f", [v], [ca.find(v)]);
-        julia> size(ca.find(v)), f([0, 3, 1]), f([0, 0, 0])
-        ((1, 1), 1, 3)
-        julia> ca.evalf(ca.find(ca.MX(ca.DM(ca.Sparsity.unit(3, 2), [1]))))
-        DM(2)
-        julia> try
-                   ca.find(ca.MX.sym("A", 2, 2))
-               catch e
-                   println(occursin("Argument must be vector", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX v = MX.sym("v", 3);
-        jshell> Function f = new Function("f", List.of(v), List.of(ca.find(v)));
-        jshell> ca.find(v).size()
-        long[2] { 1, 1 }
-        jshell> List.of(f.invoke(new DM(new double[] {0, 3, 1})), f.invoke(new DM(new double[] {0, 0, 0})))
-        [1, 3]
-        jshell> ca.evalf(ca.find(new MX(new DM(Sparsity.unit(3, 2), new DM(new double[] {1})))))
-        2
-        jshell> try {
-           ...>   ca.find(MX.sym("A", 2, 2));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("Argument must be vector"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r7
 
         \sa low
 
@@ -4681,94 +1508,7 @@ namespace casadi {
         \param vdef Replacements, same length as \p v
         \param updated Set to true if any substitution took place (C++ only)
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> s = x + y
-        >>> e = sin(s) + s
-        >>> graph_substitute(e, [s], [MX(3)])
-        MX(3.14112)
-        >>> graph_substitute(e, [x + y], [MX(3)])
-        MX(@1=(x+y), (sin(@1)+@1))
-        >>> try:
-        ...   substitute(e, s, MX(3))
-        ... except Exception as err:
-        ...   print("not symbolic" in str(err))
-        True
-        >>> try:
-        ...   graph_substitute(e, [s], [MX.sym("z", 2)])
-        ... except Exception as err:
-        ...   print("Inconsistent shapes" in str(err))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> s = x + y;
-        >> e = sin(s) + s;
-        >> graph_substitute(e, {s}, {MX(3)})
-        3.14112
-        >> graph_substitute(e, {x + y}, {MX(3)})
-        @1=(x+y), (sin(@1)+@1)
-        >> try, substitute(e, s, MX(3)); catch err, disp('not symbolic'); end
-        not symbolic
-        >> z = MX.sym('z', 2);
-        >> try, graph_substitute(e, {s}, {z}); catch err, disp('inconsistent shapes'); end
-        inconsistent shapes
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> s = x + y;
-        julia> e = sin(s) + s;
-        julia> ca.graph_substitute(e, [s], [ca.MX(3)])
-        MX(3.14112)
-        julia> ca.graph_substitute(e, [x + y], [ca.MX(3)])
-        MX(@1=(x+y), (sin(@1)+@1))
-        julia> try
-                   ca.substitute(e, s, ca.MX(3))
-               catch err
-                   println(occursin("not symbolic", sprint(showerror, err)))
-               end
-        true
-        julia> try
-                   ca.graph_substitute(e, [s], [ca.MX.sym("z", 2)])
-               catch err
-                   println(occursin("Inconsistent shapes", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> MX s = x.plus(y);
-        jshell> MX e = ca.sin(s).plus(s);
-        jshell> ca.graph_substitute(e, List.of(s), List.of(new MX(3)))
-        3.14112
-        jshell> ca.graph_substitute(e, List.of(x.plus(y)), List.of(new MX(3)))
-        @1=(x+y), (sin(@1)+@1)
-        jshell> try {
-           ...>   ca.substitute(e, s, new MX(3));
-           ...> } catch (CasadiException err) {
-           ...>   System.out.println(err.getMessage().contains("not symbolic"));
-           ...> }
-        true
-        jshell> try {
-           ...>   ca.graph_substitute(e, List.of(s), List.of(MX.sym("z", 2)));
-           ...> } catch (CasadiException err) {
-           ...>   System.out.println(err.getMessage().contains("Inconsistent shapes"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_r9
 
         \sa substitute
 
@@ -4788,45 +1528,7 @@ namespace casadi {
         Same as the single-expression overload, applied to a list of expressions sharing
         one traversal.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> s = x + 1
-        >>> graph_substitute([sin(s), 2*s], [s], [MX(3)])
-        [MX(0.14112), MX(6)]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> s = x + 1;
-        >> r = graph_substitute({sin(s), 2*s}, {s}, {MX(3)});
-        >> r{1}, r{2}
-        0.14112
-        6
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> s = x + 1;
-        julia> ca.graph_substitute([sin(s), 2 * s], [s], [ca.MX(3)])
-        2-element Vector{MX}:
-         MX(0.14112)
-         MX(6)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX s = x.plus(1);
-        jshell> ca.graph_substitute(List.of(ca.sin(s), ca.times(2, s)), List.of(s), List.of(new MX(3)))
-        [0.14112, 6]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_ra
 
         \identifier{ra} */
     inline friend std::vector<MX>
@@ -4856,76 +1558,7 @@ namespace casadi {
         \param options Options for the SXFunction, forwarded to Function.expand
         \return An OutputNode of the SXFunction call
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> g = Function("g", [x], [x**2 + 1])
-        >>> sx = sin(x)
-        >>> e = g(x) + sx
-        >>> r = matrix_expand(e)
-        >>> r, r.is_output(), r.dep(0).which_function()
-        (MX(expand_tmp_matrix_expand(x){0}), True, Function(expand_tmp_matrix_expand:(i0)->(o0)
-        SXFunction))
-        >>> Function("f", [x], [r])(2)
-        DM(5.9093)
-        >>> matrix_expand(e, [sx]).dep(0).which_function()
-        Function(expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> g = Function('g', {x}, {x^2 + 1});
-        >> sx = sin(x);
-        >> e = g(x) + sx;
-        >> r = matrix_expand(e);
-        >> r, r.is_output(), r.dep(0).which_function()
-        expand_tmp_matrix_expand(x){0}
-        1
-        expand_tmp_matrix_expand:(i0)->(o0) SXFunction
-        >> f = Function('f', {x}, {r});
-        >> f(2)
-        5.9093
-        >> r = matrix_expand(e, {sx});
-        >> r.dep(0).which_function()
-        expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> g = ca.Function("g", [x], [x^2 + 1]);
-        julia> sx = sin(x);
-        julia> e = g(x) + sx;
-        julia> r = ca.matrix_expand(e);
-        julia> r, ca.is_output(r)
-        (expand_tmp_matrix_expand(x){0}, true)
-        julia> ca.which_function(ca.dep(r, 0))
-        Function(expand_tmp_matrix_expand:(i0)->(o0) SXFunction)
-        julia> ca.Function("f", [x], [r])(2)
-        DM(5.9093)
-        julia> ca.which_function(ca.dep(ca.matrix_expand(e, [sx]), 0))
-        Function(expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> Function g = new Function("g", List.of(x), List.of(ca.power(x, 2).plus(1)));
-        jshell> MX sx = ca.sin(x);
-        jshell> MX e = ((MX) g.invoke(x)).plus(sx);
-        jshell> MX r = ca.matrix_expand(e);
-        jshell> List.of(r, r.is_output(), r.dep(0).which_function())
-        [expand_tmp_matrix_expand(x){0}, true, expand_tmp_matrix_expand:(i0)->(o0) SXFunction]
-        jshell> new Function("f", List.of(x), List.of(r)).invoke(2.0)
-        5.9093
-        jshell> ca.matrix_expand(e, List.of(sx)).dep(0).which_function()
-        expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rb
 
         \sa Function.expand
 
@@ -5060,57 +1693,7 @@ namespace casadi {
         Same as the fixed-coefficient overload, but \p coeffs may be symbolic, so the
         spline is differentiable with respect to its coefficients as well.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> C = MX.sym("C", 6)
-        >>> knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]]
-        >>> y = bspline(x, C, knots, [3], 1)
-        >>> y
-        MX(BSplineParametric(x, C))
-        >>> Function("f", [x, C], [y])(1.5, DM(range(6)))
-        DM(2.5)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> C = MX.sym('C', 6);
-        >> knots = {[0 0 0 0 1 2 3 3 3 3]};
-        >> y = bspline(x, C, knots, 3, 1);
-        >> y
-        BSplineParametric(x, C)
-        >> f = Function('f', {x, C}, {y});
-        >> f(1.5, DM((0:5)'))
-        2.5
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); C = ca.MX.sym("C", 6);
-        julia> knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
-        julia> y = ca.bspline(x, C, knots, [3], 1);
-        julia> y
-        MX(BSplineParametric(x, C))
-        julia> ca.Function("f", [x, C], [y])(1.5, 0:5)
-        DM(2.5)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX C = MX.sym("C", 6);
-        jshell> double[][] knots = {{0, 0, 0, 0, 1, 2, 3, 3, 3, 3}};
-        jshell> MX y = ca.bspline(x, C, knots, new long[] {3}, 1);
-        jshell> y
-        BSplineParametric(x, C)
-        jshell> new Function("f", List.of(x, C), List.of(y)).invoke(1.5, new DM(new double[] {0, 1, 2, 3, 4, 5}))
-        2.5
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qj
 
         \identifier{2qj} */
     inline friend MX bspline(const MX& x, const MX& coeffs,
@@ -5125,51 +1708,7 @@ namespace casadi {
 
         With symbolic knots the evaluation is always inlined into explicit MX operations.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> C = MX.sym("C", 6)
-        >>> K = MX.sym("K", 10)
-        >>> y = bspline(x, C, [K], [3], 1)
-        >>> f = Function("f", [x, C, K], [y])
-        >>> f(1.5, DM(range(6)), DM([0, 0, 0, 0, 1, 2, 3, 3, 3, 3]))
-        DM(2.5)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> C = MX.sym('C', 6);
-        >> K = MX.sym('K', 10);
-        >> y = bspline(x, C, {K}, 3, 1);
-        >> f = Function('f', {x, C, K}, {y});
-        >> f(1.5, DM((0:5)'), DM([0; 0; 0; 0; 1; 2; 3; 3; 3; 3]))
-        2.5
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); C = ca.MX.sym("C", 6); K = ca.MX.sym("K", 10);
-        julia> y = ca.bspline(x, C, [K], [3], 1);
-        julia> f = ca.Function("f", [x, C, K], [y]);
-        julia> f(1.5, 0:5, [0, 0, 0, 0, 1, 2, 3, 3, 3, 3])
-        DM(2.5)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX C = MX.sym("C", 6);
-        jshell> MX K = MX.sym("K", 10);
-        jshell> MX y = ca.bspline(x, C, List.of(K), new long[] {3}, 1);
-        jshell> Function f = new Function("f", List.of(x, C, K), List.of(y));
-        jshell> f.invoke(1.5, new DM(new double[] {0, 1, 2, 3, 4, 5}), new DM(new double[] {0, 0, 0, 0, 1, 2, 3, 3, 3, 3}))
-        2.5
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qk
 
         \identifier{2qk} */
     inline friend MX bspline(const MX& x, const MX& coeffs,
@@ -5329,62 +1868,7 @@ namespace casadi {
         numerically or expanded to SX; it is meant as a placeholder in symbolic
         manipulations. For an inverse that can be evaluated use inv or solve.
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 2, 2)
-        >>> inv_node(A), inv_node(A).is_op(OP_INVERSE), jacobian(inv_node(A), A).shape
-        (MX(inv(A)), True, (4, 4))
-        >>> try:
-        ...   inv_node(MX.sym("B", 2, 3))
-        ... except Exception as e:
-        ...   print("must be square" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = MX.sym('A', 2, 2);
-        >> e = inv_node(A); J = jacobian(e, A);
-        >> e, e.is_op(OP_INVERSE), size(J)
-        inv(A)
-        1
-        4 4
-        >> try, inv_node(MX.sym('B', 2, 3)); catch e, disp('must be square'); end
-        must be square
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.MX.sym("A", 2, 2);
-        julia> B = ca.inv_node(A);
-        julia> B, ca.is_op(B, ca.OP_INVERSE), size(ca.jacobian(B, A))
-        (inv(A), true, (4, 4))
-        julia> try
-                   ca.inv_node(ca.MX.sym("B", 2, 3))
-               catch e
-                   println(occursin("must be square", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> List.of(ca.inv_node(A), ca.inv_node(A).is_op(Operation.OP_INVERSE.swigValue()))
-        [inv(A), true]
-        jshell> ca.jacobian(ca.inv_node(A), A).size()
-        long[2] { 4, 4 }
-        jshell> try {
-           ...>   ca.inv_node(MX.sym("B", 2, 3));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("must be square"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_re
 
         \sa inv, solve
 
@@ -5399,66 +1883,7 @@ namespace casadi {
         calls, solver calls and sparse constants are handled. An error is raised when the
         expression depends on a symbolic primitive.
 
-        \lang{python}
-        \doctest
-        >>> evalf(MX(DM([[1, 2], [3, 4]])) @ MX([1, 1]))
-        DM([3, 7])
-        >>> evalf(MX(Sparsity.lower(2)) * 2)
-        DM(
-        [[2, 00],
-         [2, 2]])
-        >>> try:
-        ...   evalf(MX.sym("x") + 1)
-        ... except Exception as e:
-        ...   print("are free" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> evalf(MX(DM([1 2; 3 4])) * MX([1; 1]))
-        [3, 7]
-        >> evalf(MX(Sparsity.lower(2)) * 2)
-        [[2, 00],
-         [2, 2]]
-        >> try, evalf(MX.sym('x') + 1); catch e, disp('free variables'); end
-        free variables
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.evalf(ca.MX([1 2; 3 4]) * ca.MX([1, 1]))
-        DM([3, 7])
-        julia> ca.evalf(ca.MX(ca.Sparsity.lower(2)) * 2)
-        DM(
-        [[2, 00],
-         [2, 2]])
-        julia> try
-                   ca.evalf(ca.MX.sym("x") + 1)
-               catch e
-                   println(occursin("are free", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.evalf(ca.mtimes(new MX(new DM(new double[][] {{1, 2}, {3, 4}})), new MX(new double[] {1, 1})))
-        [3, 7]
-        jshell> ca.evalf(new MX(Sparsity.lower(2)).times(2))
-        [[2, 00],
-         [2, 2]]
-        jshell> try {
-           ...>   ca.evalf(MX.sym("x").plus(1));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("are free"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rf
 
         \sa to_DM, Function
 
@@ -5475,44 +1900,7 @@ namespace casadi {
         are propagated normally but second derivatives are zero. Other orders raise an
         error.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> e = x * stop_diff(x**2, 1)
-        >>> Function("f", [x], [e, jacobian(e, x)])(3)
-        (DM(27), DM(9))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> e = x * stop_diff(x^2, 1);
-        >> f = Function('f', {x}, {e, jacobian(e, x)});
-        >> [v, J] = f(3);
-        >> v, J
-        27
-        9
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> e = x * ca.stop_diff(x^2, 1);
-        julia> ca.Function("f", [x], [e, ca.jacobian(e, x)])(3)
-        (27, 9)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX e = x.times(ca.stop_diff(ca.power(x, 2), 1));
-        jshell> new Function("f", List.of(x), List.of(e, ca.jacobian(e, x))).invoke(3.0)
-        [27, 9]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_25l
 
         \sa no_grad, no_hess
 
@@ -5526,52 +1914,7 @@ namespace casadi {
         Same as stop_diff(expr, 1): the value is unchanged but all derivatives with
         respect to the symbols in \p expr are zero.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = no_grad(x**2)
-        >>> Function("f", [x], [y])(3), jacobian(y, x).nnz()
-        (DM(9), 0)
-        >>> Function("f", [x], [jacobian(x * y, x)])(3)
-        DM(9)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> y = no_grad(x^2); J = jacobian(y, x);
-        >> f = Function('f', {x}, {y});
-        >> f(3), J.nnz()
-        9
-        0
-        >> f = Function('f', {x}, {jacobian(x * y, x)});
-        >> f(3)
-        9
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> y = ca.no_grad(x^2);
-        julia> ca.Function("f", [x], [y])(3), ca.nnz(ca.jacobian(y, x))
-        (9, 0)
-        julia> ca.Function("f", [x], [ca.jacobian(x * y, x)])(3)
-        DM(9)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = ca.no_grad(ca.power(x, 2));
-        jshell> List.of(new Function("f", List.of(x), List.of(y)).invoke(3.0), ca.jacobian(y, x).nnz())
-        [9, 0]
-        jshell> new Function("f", List.of(x), List.of(ca.jacobian(x.times(y), x))).invoke(3.0)
-        9
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_25m
 
         \sa stop_diff, no_hess
 
@@ -5585,44 +1928,7 @@ namespace casadi {
         Same as stop_diff(expr, 2): first derivatives are exact, the Hessian contribution
         is zero. Useful for Gauss-Newton-type Hessians.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = no_hess(x**3)
-        >>> Function("f", [x], [jacobian(y, x)])(2), hessian(y, x)[0].nnz()
-        (DM(12), 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> y = no_hess(x^3);
-        >> f = Function('f', {x}, {jacobian(y, x)});
-        >> [H, g] = hessian(y, x);
-        >> f(2), H.nnz()
-        12
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> y = ca.no_hess(x^3);
-        julia> ca.Function("f", [x], [ca.jacobian(y, x)])(2), ca.nnz(first(ca.hessian(y, x)))
-        (12, 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = ca.no_hess(ca.power(x, 3));
-        jshell> List.of(new Function("f", List.of(x), List.of(ca.jacobian(y, x))).invoke(2.0), ((MX) ca.hessian(y, x).get(0)).nnz())
-        [12, 0]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_25n
 
         \sa stop_diff, no_grad
 
@@ -5638,48 +1944,7 @@ namespace casadi {
         occurring in \p var are stopped; derivatives with respect to the other symbols are
         propagated. Emits a warning that this variant is not well tested.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> e = stop_diff(x * y, x, 1)
-        >>> jacobian(e, x).nnz(), Function("f", [x, y], [jacobian(e, y)])(2, 3)
-        (0, DM(2))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> e = stop_diff(x * y, x, 1);
-        ...
-        >> J = jacobian(e, x);
-        >> f = Function('f', {x, y}, {jacobian(e, y)});
-        >> J.nnz(), f(2, 3)
-        0
-        2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> e = ca.stop_diff(x * y, x, 1);
-        julia> ca.nnz(ca.jacobian(e, x)), ca.Function("f", [x, y], [ca.jacobian(e, y)])(2, 3)
-        (0, 2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> MX e = ca.stop_diff(x.times(y), x, 1);
-        ...
-        jshell> List.of(ca.jacobian(e, x).nnz(), new Function("f", List.of(x, y), List.of(ca.jacobian(e, y))).invoke(2.0, 3.0))
-        [0, 2]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_25o
 
         \identifier{25o} */
     inline friend MX stop_diff(const MX& expr, const MX& var, casadi_int order) {
@@ -5691,46 +1956,7 @@ namespace casadi {
         Comparison is by node identity, not by value: two separately built expressions
         with the same formula are different nodes. Duplicates in \p a are kept.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> difference([x, y, x], [y]), difference([x + 1], [x + 1])
-        ([MX(x), MX(x)], [MX((1+x))])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> d = difference({x, y, x}, {y});
-        >> numel(d), d{1}, d{2}
-        2
-        x
-        x
-        >> d = difference({x + 1}, {x + 1});
-        >> numel(d), d{1}
-        1
-        (1+x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> ca.difference([x, y, x], [y]), ca.difference([x + 1], [x + 1])
-        (MX[x, x], MX[(1+x)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> List.of(ca.difference(List.of(x, y, x), List.of(y)), ca.difference(List.of(x.plus(1)), List.of(x.plus(1))))
-        [[x, x], [(1+x)]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qm
 
         \sa symvar
 
@@ -5749,72 +1975,7 @@ namespace casadi {
         raised unless \p y equals 1. Useful to check preconditions inside a Function.
         A non-scalar \p y raises an error at construction.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> e = x.attachAssert(x > 0, "x must be positive")
-        >>> e
-        MX(assertion(x, (0<x)))
-        >>> f = Function("f", [x], [e])
-        >>> f(1)
-        DM(1)
-        >>> try:
-        ...   f(-1)
-        ... except Exception as e:
-        ...   print("Assertion error: x must be positive" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> e = x.attachAssert(x > 0, 'x must be positive');
-        >> e
-        assertion(x, (0<x))
-        >> f = Function('f', {x}, {e});
-        >> f(1)
-        1
-        >> try, f(-1); catch err, disp('assertion error'); end
-        assertion error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> e = ca.attachAssert(x, x > 0, "x must be positive");
-        julia> e
-        MX(assertion(x, (0<x)))
-        julia> f = ca.Function("f", [x], [e]);
-        julia> f(1)
-        DM(1)
-        julia> try
-                   f(-1)
-               catch err
-                   println(occursin("Assertion error: x must be positive", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX e = x.attachAssert(ca.gt(x, 0), "x must be positive");
-        jshell> e
-        assertion(x, (0<x))
-        jshell> Function f = new Function("f", List.of(x), List.of(e));
-        jshell> f.invoke(1.0)
-        1
-        jshell> try {
-           ...>   f.invoke(-1.0);
-           ...> } catch (CasadiException err) {
-           ...>   System.out.println(err.getMessage().contains("Assertion error: x must be positive"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rg
 
         \sa monitor, printme
 
@@ -5827,42 +1988,7 @@ namespace casadi {
         printed to standard output. The value is unchanged. A matrix without nonzeros is
         returned as is.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> e = x.monitor("value of x")
-        >>> e, e.is_op(OP_MONITOR)
-        (MX(monitor(x, value of x)), True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> e = x.monitor('value of x');
-        >> e, e.is_op(OP_MONITOR)
-        monitor(x, value of x)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> e = ca.monitor(x, "value of x");
-        julia> e, ca.is_op(e, ca.OP_MONITOR)
-        (monitor(x, value of x), true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX e = x.monitor("value of x");
-        jshell> List.of(e, e.is_op(Operation.OP_MONITOR.swigValue()))
-        [monitor(x, value of x), true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rh
 
         \sa printme, dump, attachAssert
 
@@ -5894,44 +2020,7 @@ namespace casadi {
         reshape node and matrices a transpose node. Transposing twice returns the
         original node.
 
-        \lang{python}
-        \doctest
-        >>> A = MX.sym("A", 2, 3)
-        >>> A.T, A.T.shape, A.T.T
-        (MX(A'), (3, 2), MX(A))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = MX.sym('A', 2, 3);
-        >> At = A';
-        >> At, size(At), At'
-        A'
-        3 2
-        A
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.MX.sym("A", 2, 3);
-        julia> A', size(A'), (A')'
-        (A', (3, 2), A)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX A = MX.sym("A", 2, 3);
-        jshell> A.T()
-        A'
-        jshell> A.T().size()
-        long[2] { 3, 2 }
-        jshell> A.T().T()
-        A
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_2qn
 
         \sa is_transpose, transpose
 
@@ -5944,58 +2033,7 @@ namespace casadi {
         dependency that make up the result; for an assignment node, the target indices.
         Any other node raises an error.
 
-        \lang{python}
-        \doctest
-        >>> X = MX.sym("X", 3, 3)
-        >>> X[0, 1].mapping(), X[:, 1].mapping()
-        (DM(3), DM([3, 4, 5]))
-        >>> try:
-        ...   X.mapping()
-        ... except Exception as e:
-        ...   print("'mapping' not defined" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> X = MX.sym('X', 3, 3);
-        >> a = X(1, 2); b = X(:, 2);
-        >> a.mapping(), b.mapping()
-        3
-        [3, 4, 5]
-        >> try, X.mapping(); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> X = ca.MX.sym("X", 3, 3);
-        julia> ca.mapping(X[1, 2]), ca.mapping(X[:, 2])
-        ([3;;], [3; 4; 5;;])
-        julia> try
-                   ca.mapping(X)
-               catch e
-                   println(occursin("'mapping' not defined", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX X = MX.sym("X", 3, 3);
-        jshell> List.of(X.get(0, 1).mapping(), X.get(new Slice(), 1).mapping())
-        [3, [3, 4, 5]]
-        jshell> try {
-           ...>   X.mapping();
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("'mapping' not defined"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_ri
 
         \sa info
 
@@ -6011,64 +2049,7 @@ namespace casadi {
         depths find more simplifications at a cost per created node. Calling without an
         argument restores the default.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> MX.get_max_depth(), (x + y) - (x + y)
-        (1, MX(0))
-        >>> MX.set_max_depth(0)
-        >>> (x + y) - (x + y)
-        MX(((x+y)-(x+y)))
-        >>> MX.set_max_depth()
-        >>> MX.get_max_depth()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> MX.get_max_depth(), (x + y) - (x + y)
-        1
-        0
-        >> MX.set_max_depth(0);
-        >> (x + y) - (x + y)
-        ((x+y)-(x+y))
-        >> MX.set_max_depth();
-        >> MX.get_max_depth()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> ca.MX.get_max_depth(), (x + y) - (x + y)
-        (1, 0)
-        julia> ca.MX.set_max_depth(0)
-        julia> (x + y) - (x + y)
-        MX(((x+y)-(x+y)))
-        julia> ca.MX.set_max_depth()
-        julia> ca.MX.get_max_depth()
-        1
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> List.of(MX.get_max_depth(), x.plus(y).minus(x.plus(y)))
-        [1, 0]
-        jshell> MX.set_max_depth(0);
-        jshell> x.plus(y).minus(x.plus(y))
-        ((x+y)-(x+y))
-        jshell> MX.set_max_depth();
-        jshell> MX.get_max_depth()
-        1
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rj
 
         \sa get_max_depth, is_equal
 
@@ -6090,44 +2071,7 @@ namespace casadi {
         Same as f.mx_in(). For an MX Function these are the original input expressions;
         for other Functions fresh symbols with the input names and sparsities.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> f = Function("f", [x], [2*x])
-        >>> MX.get_input(f), is_equal(MX.get_input(f)[0], x)
-        ([MX(x)], True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> f = Function('f', {x}, {2*x});
-        >> v = MX.get_input(f);
-        >> numel(v), v{1}, is_equal(v{1}, x)
-        1
-        x
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> f = ca.Function("f", [x], [2 * x]);
-        julia> ca.MX.get_input(f), ca.is_equal(ca.MX.get_input(f)[1], x)
-        (MX[x], true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.times(2, x)));
-        jshell> List.of(MX.get_input(f), ca.is_equal(MX.get_input(f).get(0), x))
-        [[x], true]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rl
 
         \sa Function.mx_in, get_free
 
@@ -6140,66 +2084,7 @@ namespace casadi {
         Function without being an input. Such a Function can only be created with the
         option "allow_free" and cannot be evaluated until the free variables are bound.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> f = Function("f", [x], [x + y], {"allow_free": True})
-        >>> MX.get_free(f), MX.get_free(Function("g", [x], [x]))
-        ([MX(y)], [])
-        >>> try:
-        ...   Function("f", [x], [x + y])
-        ... except Exception as e:
-        ...   print("variables [y] are free" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> f = Function('f', {x}, {x + y}, struct('allow_free', true));
-        >> v = MX.get_free(f);
-        >> numel(v), v{1}
-        1
-        y
-        >> numel(MX.get_free(Function('g', {x}, {x})))
-        0
-        >> try, Function('f', {x}, {x + y}); catch e, disp('free variables'); end
-        free variables
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> f = ca.Function("f", [x], [x + y], Dict("allow_free" => true));
-        julia> ca.MX.get_free(f), ca.MX.get_free(ca.Function("g", [x], [x]))
-        (MX[y], MX[])
-        julia> try
-                   ca.Function("f", [x], [x + y])
-               catch e
-                   println(occursin("variables [y] are free", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> Function f = new Function("f", List.of(x), List.of(x.plus(y)), Map.of("allow_free", true));
-        jshell> List.of(MX.get_free(f), MX.get_free(new Function("g", List.of(x), List.of(x))))
-        [[y], []]
-        jshell> try {
-           ...>   new Function("f", List.of(x), List.of(x.plus(y)));
-           ...> } catch (CasadiException e) {
-           ...>   System.out.println(e.getMessage().contains("variables [y] are free"));
-           ...> }
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rm
 
         \sa Function.free_mx, symvar
 
@@ -6223,54 +2108,7 @@ namespace casadi {
                leave empty
         \return List with n_out() results
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> y = MX.sym("y")
-        >>> (x * y).eval_mx([MX(2), MX(3)]), (x + y).eval_mx([y, x])
-        ([MX(6)], [MX((y+x))])
-        >>> MX.sym("v", 3)[1].eval_mx([MX([4, 5, 6])])
-        [MX([4, 5, 6][1])]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); y = MX.sym('y');
-        >> e = x * y; r = e.eval_mx({MX(2), MX(3)});
-        >> numel(r), r{1}
-        1
-        6
-        >> e = x + y; r = e.eval_mx({y, x});
-        >> r{1}
-        (y+x)
-        >> v = MX.sym('v', 3); e = v(2); r = e.eval_mx({MX([4; 5; 6])});
-        >> r{1}
-        [4, 5, 6][1]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
-        julia> ca.eval_mx(x * y, [ca.MX(2), ca.MX(3)]), ca.eval_mx(x + y, [y, x])
-        (MX[6], MX[(y+x)])
-        julia> ca.eval_mx(ca.MX.sym("v", 3)[2], [ca.MX([4, 5, 6])])
-        1-element Vector{MX}:
-         MX([4, 5, 6][1])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> MX y = MX.sym("y");
-        jshell> List.of(x.times(y).eval_mx(List.of(new MX(2), new MX(3))), x.plus(y).eval_mx(List.of(y, x)))
-        [[6], [(y+x)]]
-        jshell> MX.sym("v", 3).get(1).eval_mx(List.of(new MX(new double[] {4, 5, 6})))
-        [[4, 5, 6][1]]
-        \enddoctest
-        \endlang
+        \snippetdoc mx.dox L_rn
 
         \sa dep, n_dep, graph_substitute
 
@@ -6331,63 +2169,7 @@ namespace casadi {
       Closes the AD algebra of kron under arbitrary-order differentiation. A shape that
       is not a multiple raises an error.
 
-      \lang{python}
-      \doctest
-      >>> M = MX.sym("M", 4, 4)
-      >>> X = MX.sym("X", 2, 2)
-      >>> f = Function("f", [M, X], [kron_contract(M, X, True), kron_contract(M, X, False)])
-      >>> f(DM(np.arange(16).reshape(4, 4)), DM.eye(2))
-      (DM(
-      [[5, 9],
-       [21, 25]]), DM(
-      [[10, 12],
-       [18, 20]]))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> M = MX.sym('M', 4, 4); X = MX.sym('X', 2, 2);
-      >> f = Function('f', {M, X}, {kron_contract(M, X, true), kron_contract(M, X, false)});
-      >> [a, b] = f(DM(reshape(0:15, 4, 4)'), DM.eye(2));
-      >> a, b
-      [[5, 9],
-       [21, 25]]
-      [[10, 12],
-       [18, 20]]
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> M = ca.MX.sym("M", 4, 4); X = ca.MX.sym("X", 2, 2);
-      julia> f = ca.Function("f", [M, X], [ca.kron_contract(M, X, true),
-                                           ca.kron_contract(M, X, false)]);
-      julia> P, Q = f(reshape(0:15, 4, 4)', ca.DM.eye(2));
-      julia> P
-      DM(
-      [[5, 9],
-       [21, 25]])
-      julia> Q
-      DM(
-      [[10, 12],
-       [18, 20]])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> MX M = MX.sym("M", 4, 4);
-      jshell> MX X = MX.sym("X", 2, 2);
-      jshell> Function f = new Function("f", List.of(M, X), List.of(ca.kron_contract(M, X, true), ca.kron_contract(M, X, false)));
-      jshell> f.invoke(new DM(new double[][] {{0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10, 11}, {12, 13, 14, 15}}), DM.eye(2))
-      [
-      [[5, 9],
-       [21, 25]],
-      [[10, 12],
-       [18, 20]]]
-      \enddoctest
-      \endlang
+      \snippetdoc mx.dox L_2ho
 
       \sa kron
 

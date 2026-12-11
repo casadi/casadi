@@ -103,87 +103,7 @@ namespace casadi {
         \param v List of matrices with matching row count
         \return Matrix with the blocks of \p v side by side
 
-        \lang{python}
-        \doctest
-        >>> horzcat(DM([1, 2]), DM([3, 4]), DM([5, 6]))
-        DM(
-        [[1, 3, 5],
-         [2, 4, 6]])
-        >>> horzcat(SX.sym("x", 2), DM.ones(2, 1))
-        SX(@1=1,
-        [[x_0, @1],
-         [x_1, @1]])
-        >>> horzcat(MX.sym("x", 2, 2), MX.sym("y", 2, 0))
-        MX(x)
-        >>> horzcat().shape, horzcat(DM(2, 3), DM(0, 0)).shape
-        ((1, 0), (2, 3))
-        >>> horzcat(DM.ones(2, 2), DM.ones(3, 1))
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...Mismatching number of rows...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [DM([1; 2]), DM([3; 4]), DM([5; 6])]
-        [[1, 3, 5],
-         [2, 4, 6]]
-        >> horzcat(SX.sym('x', 2), DM.ones(2, 1))
-        @1=1,
-        [[x_0, @1],
-         [x_1, @1]]
-        >> [MX.sym('x', 2, 2), MX.sym('y', 2, 0)]
-        x
-        >> size([DM(2, 3), DM(0, 0)])
-        2 3
-        >> try, [DM.ones(2, 2), DM.ones(3, 1)]; catch e, disp(e.message); end
-        ...Mismatching number of rows
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> [ca.DM([1, 2]) ca.DM([3, 4]) ca.DM([5, 6])]
-        DM(
-        [[1, 3, 5],
-         [2, 4, 6]])
-        julia> [ca.SX.sym("x", 2) ca.DM.ones(2, 1)]
-        SX(@1=1,
-        [[x_0, @1],
-         [x_1, @1]])
-        julia> [ca.MX.sym("x", 2, 2) ca.MX.sym("y", 2, 0)]
-        MX(x)
-        julia> size([ca.DM(2, 3) ca.DM(0, 0)])
-        (2, 3)
-        julia> try
-                   [ca.DM.ones(2, 2) ca.DM.ones(3, 1)]
-               catch err
-                   println(occursin("dimension mismatch", sprint(showerror, err)))
-               end
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.horzcat(new DM(new double[]{1, 2}), new DM(new double[]{3, 4}), new DM(new double[]{5, 6}))
-        [[1, 3, 5],
-         [2, 4, 6]]
-        jshell> ca.horzcat(List.of(SX.sym("x", 2), DM.ones(2, 1)))
-        @1=1,
-        [[x_0, @1],
-         [x_1, @1]]
-        jshell> ca.horzcat(MX.sym("x", 2, 2), MX.sym("y", 2, 0))
-        x
-        jshell> ca.horzcat(List.<DM>of()).size()
-        long[2] { 1, 0 }
-        jshell> ca.horzcat(new DM(2, 3), new DM(0, 0)).size()
-        long[2] { 2, 3 }
-        jshell> ca.horzcat(DM.ones(2, 2), DM.ones(3, 1))
-        |  Exception org.casadi.CasadiException: ...Mismatching number of rows...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3e
 
         \sa vertcat, diagcat, veccat, horzsplit
 
@@ -208,77 +128,7 @@ namespace casadi {
         \param v List of matrices with matching column count
         \return Matrix with the blocks of \p v stacked vertically
 
-        \lang{python}
-        \doctest
-        >>> vertcat(SX.sym("x", 2), 3)
-        SX([x_0, x_1, 3])
-        >>> vertcat(DM([[1, 2]]), DM.eye(2))
-        DM(
-        [[1, 2],
-         [1, 00],
-         [00, 1]])
-        >>> vertcat(MX.sym("a", 2, 3), MX.sym("b", 1, 3))
-        MX(horzcat(a', b')')
-        >>> vertcat().shape
-        (0, 1)
-        >>> vertcat(MX.sym("a", 2, 2), MX.sym("b", 2, 3))
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...vertcat dimension mismatch...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [SX.sym('x', 2); 3]
-        [x_0, x_1, 3]
-        >> vertcat(DM([1 2]), DM.eye(2))
-        [[1, 2],
-         [1, 00],
-         [00, 1]]
-        >> [MX.sym('a', 2, 3); MX.sym('b', 1, 3)]
-        horzcat(a', b')'
-        >> try, [MX.sym('a', 2, 2); MX.sym('b', 2, 3)]; catch e, disp(e.message); end
-        ...vertcat dimension mismatch...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> [ca.SX.sym("x", 2); 3]
-        SX([x_0, x_1, 3])
-        julia> [ca.DM([1 2]); ca.DM.eye(2)]
-        DM(
-        [[1, 2],
-         [1, 00],
-         [00, 1]])
-        julia> print([ca.MX.sym("a", 2, 3); ca.MX.sym("b", 1, 3)])
-        horzcat(a', b')'
-        julia> try
-                   [ca.MX.sym("a", 2, 2); ca.MX.sym("b", 2, 3)]
-               catch err
-                   println(occursin("vertcat dimension mismatch", sprint(showerror, err)))
-               end
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.vertcat(List.of(SX.sym("x", 2), new SX(3)))
-        [x_0, x_1, 3]
-        jshell> ca.vertcat(new DM(new double[][]{{1, 2}}), DM.eye(2))
-        [[1, 2],
-         [1, 00],
-         [00, 1]]
-        jshell> ca.vertcat(MX.sym("a", 2, 3), MX.sym("b", 1, 3))
-        horzcat(a', b')'
-        jshell> ca.vertcat(List.<DM>of()).size()
-        long[2] { 0, 1 }
-        jshell> ca.vertcat(MX.sym("a", 2, 2), MX.sym("b", 2, 3))
-        |  Exception org.casadi.CasadiException: ...vertcat dimension mismatch...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3f
 
         \sa horzcat, diagcat, veccat, vertsplit
 
@@ -299,80 +149,7 @@ namespace casadi {
         \param offset Start column of every block followed by the column count of \p x
         \return List of matrices of the same type as \p x, one per block
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]])
-        >>> horzsplit(x, [0, 2, 5])
-        [DM(
-        [[1, 2],
-         [6, 7]]), DM(
-        [[3, 4, 5],
-         [8, 9, 10]])]
-        >>> horzsplit(x, [0, 0, 5])[0].shape
-        (2, 0)
-        >>> horzsplit(x, [0, 2])
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...must start at 0, be nondecreasing and end at 5...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 3 4 5; 6 7 8 9 10]);
-        >> v = horzsplit(x, [0, 2, 5]); disp(numel(v)), disp(v{1}), disp(v{2})
-        2
-        [[1, 2],
-         [6, 7]]
-        [[3, 4, 5],
-         [8, 9, 10]]
-        >> v = horzsplit(x, [0, 0, 5]); disp(size(v{1}))
-        2 0
-        >> try, horzsplit(x, [0, 2]); catch e, disp(e.message); end
-        ...must start at 0, be nondecreasing and end at 5...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 3 4 5; 6 7 8 9 10]);
-        julia> v = ca.horzsplit(x, [0, 2, 5]);
-        julia> length(v)
-        2
-        julia> v[1]
-        DM(
-        [[1, 2],
-         [6, 7]])
-        julia> v[2]
-        DM(
-        [[3, 4, 5],
-         [8, 9, 10]])
-        julia> size(ca.horzsplit(x, [0, 0, 5])[1])
-        (2, 0)
-        julia> try
-                   ca.horzsplit(x, [0, 2])
-               catch err
-                   println(occursin("end at 5", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}});
-        jshell> ca.horzsplit(x, new long[]{0, 2, 5})
-        [
-        [[1, 2],
-         [6, 7]],
-        [[3, 4, 5],
-         [8, 9, 10]]]
-        jshell> ca.horzsplit(x, new long[]{0, 0, 5}).get(0).size()
-        long[2] { 2, 0 }
-        jshell> ca.horzsplit(x, new long[]{0, 2})
-        |  Exception org.casadi.CasadiException: ...must start at 0, be nondecreasing and end at 5...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3g
 
         \sa horzsplit_n, vertsplit, offset
 
@@ -394,81 +171,7 @@ namespace casadi {
         \param incr Number of columns per block, must be positive
         \return List of matrices of the same type as \p x
 
-        \lang{python}
-        \doctest
-        >>> horzsplit(SX.sym("x", 1, 3))
-        [SX(x_0), SX(x_1), SX(x_2)]
-        >>> horzsplit(DM([[1, 2, 3, 4, 5]]), 2)
-        [DM([[1, 2]]), DM([[3, 4]]), DM(5)]
-        >>> horzsplit(MX.sym("x", 2, 4), 2)
-        [MX(horzsplit(x){0}), MX(horzsplit(x){1})]
-        >>> horzsplit(Sparsity.diag(3), 2)
-        [Sparsity(3x2,2nz), Sparsity(3x1,1nz)]
-        >>> horzsplit(MX.sym("x", 2, 0))
-        []
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = horzsplit(SX.sym('x', 1, 3)); disp(numel(v)), disp(v{1}), disp(v{3})
-        3
-        x_0
-        x_2
-        >> v = horzsplit(DM([1 2 3 4 5]), 2); disp(numel(v)), disp(v{1}), disp(v{3})
-        3
-        [[1, 2]]
-        5
-        >> v = horzsplit(MX.sym('x', 2, 4), 2); disp(v{1}), disp(v{2})
-        horzsplit(x){0}
-        horzsplit(x){1}
-        >> v = horzsplit(Sparsity.diag(3), 2); disp(v{1}), disp(v{2})
-        3x2,2nz
-        3x1,1nz
-        >> v = horzsplit(MX.sym('x', 2, 0)); disp(numel(v))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.horzsplit(ca.SX.sym("x", 1, 3))
-        3-element Vector{SX}:
-         SX(x_0)
-         SX(x_1)
-         SX(x_2)
-        julia> ca.horzsplit(ca.DM([1 2 3 4 5]), 2)
-        3-element Vector{DM}:
-         DM([[1, 2]])
-         DM([[3, 4]])
-         DM(5)
-        julia> ca.horzsplit(ca.MX.sym("x", 2, 4), 2)
-        2-element Vector{MX}:
-         MX(horzsplit(x){0})
-         MX(horzsplit(x){1})
-        julia> ca.horzsplit(ca.Sparsity.diag(3), 2)
-        2-element Vector{Sparsity}:
-         Sparsity(3x2,2nz)
-         Sparsity(3x1,1nz)
-        julia> ca.horzsplit(ca.MX.sym("x", 2, 0))
-        MX[]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.horzsplit(SX.sym("x", 1, 3))
-        [x_0, x_1, x_2]
-        jshell> ca.horzsplit(new DM(new double[][]{{1, 2, 3, 4, 5}}), 2)
-        [[[1, 2]], [[3, 4]], 5]
-        jshell> ca.horzsplit(MX.sym("x", 2, 4), 2)
-        [horzsplit(x){0}, horzsplit(x){1}]
-        jshell> ca.horzsplit(Sparsity.diag(3), 2)
-        [3x2,2nz, 3x1,1nz]
-        jshell> ca.horzsplit(MX.sym("x", 2, 0))
-        []
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3h
 
         \sa horzsplit_n, vertsplit
 
@@ -488,62 +191,7 @@ namespace casadi {
         \param n Number of blocks
         \return List of \p n matrices of the same type as \p x
 
-        \lang{python}
-        \doctest
-        >>> horzsplit_n(DM([[1, 2, 3, 4]]), 2)
-        [DM([[1, 2]]), DM([[3, 4]])]
-        >>> horzsplit_n(DM(2, 0), 3)
-        [DM(2x0), DM(2x0), DM(2x0)]
-        >>> horzsplit_n(DM([[1, 2, 3]]), 2)
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...must be a multiple of n...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = horzsplit_n(DM([1 2 3 4]), 2); disp(v{1}), disp(v{2})
-        [[1, 2]]
-        [[3, 4]]
-        >> v = horzsplit_n(DM(2, 0), 3); disp(numel(v)), disp(size(v{1}))
-        3
-        2 0
-        >> try, horzsplit_n(DM([1 2 3]), 2); catch e, disp(e.message); end
-        ...must be a multiple of n...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.horzsplit_n(ca.DM([1 2 3 4]), 2)
-        2-element Vector{DM}:
-         DM([[1, 2]])
-         DM([[3, 4]])
-        julia> ca.horzsplit_n(ca.DM(2, 0), 3)
-        3-element Vector{DM}:
-         DM(2x0)
-         DM(2x0)
-         DM(2x0)
-        julia> try
-                   ca.horzsplit_n(ca.DM([1 2 3]), 2)
-               catch err
-                   println(occursin("must be a multiple of n", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.horzsplit_n(new DM(new double[][]{{1, 2, 3, 4}}), 2)
-        [[[1, 2]], [[3, 4]]]
-        jshell> ca.horzsplit_n(new DM(2, 0), 3)
-        [2x0, 2x0, 2x0]
-        jshell> ca.horzsplit_n(new DM(new double[][]{{1, 2, 3}}), 2)
-        |  Exception org.casadi.CasadiException: ...must be a multiple of n...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_277
 
         \sa horzsplit, vertsplit_n
 
@@ -564,63 +212,7 @@ namespace casadi {
         \param offset Start row of every block followed by the row count of \p x
         \return List of matrices of the same type as \p x, one per block
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x", 5)
-        >>> vertsplit(x, [0, 2, 5])
-        [SX([x_0, x_1]), SX([x_2, x_3, x_4])]
-        >>> parts = [DM.ones(2, 1), DM.ones(3, 1)]
-        >>> vertsplit(x, offset(parts))
-        [SX([x_0, x_1]), SX([x_2, x_3, x_4])]
-        >>> vertsplit(DM([[1, 2], [3, 4]]), [0, 1, 2])
-        [DM([[1, 2]]), DM([[3, 4]])]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x', 5);
-        >> v = vertsplit(x, [0, 2, 5]); disp(numel(v)), disp(v{1}), disp(v{2})
-        2
-        [x_0, x_1]
-        [x_2, x_3, x_4]
-        >> v = vertsplit(DM([1 2; 3 4]), [0, 1, 2]); disp(v{1}), disp(v{2})
-        [[1, 2]]
-        [[3, 4]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", 5);
-        julia> ca.vertsplit(x, [0, 2, 5])
-        2-element Vector{SX}:
-         SX([x_0, x_1])
-         SX([x_2, x_3, x_4])
-        julia> parts = [ca.DM.ones(2, 1), ca.DM.ones(3, 1)];
-        julia> ca.vertsplit(x, ca.offset(parts))
-        2-element Vector{SX}:
-         SX([x_0, x_1])
-         SX([x_2, x_3, x_4])
-        julia> ca.vertsplit(ca.DM([1 2; 3 4]), [0, 1, 2])
-        2-element Vector{DM}:
-         DM([[1, 2]])
-         DM([[3, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x", 5);
-        jshell> ca.vertsplit(x, new long[]{0, 2, 5})
-        [[x_0, x_1], [x_2, x_3, x_4]]
-        jshell> List<DM> parts = List.of(DM.ones(2, 1), DM.ones(3, 1));
-        jshell> ca.vertsplit(x, ca.offset(parts))
-        [[x_0, x_1], [x_2, x_3, x_4]]
-        jshell> ca.vertsplit(new DM(new double[][]{{1, 2}, {3, 4}}), new long[]{0, 1, 2})
-        [[[1, 2]], [[3, 4]]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3i
 
         \sa vertsplit_n, horzsplit, offset
 
@@ -640,45 +232,7 @@ namespace casadi {
         \param vert True for row offsets, false for column offsets
         \return List of offsets of length len(v)+1
 
-        \lang{python}
-        \doctest
-        >>> offset([DM(2, 3), DM(4, 3)])
-        [0, 2, 6]
-        >>> offset([DM(2, 3), DM(2, 4)], False)
-        [0, 3, 7]
-        >>> offset([])
-        [0]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.offset([ca.DM(2, 3), ca.DM(4, 3)])
-        3-element Vector{Int64}:
-         0
-         2
-         6
-        julia> ca.offset([ca.DM(2, 3), ca.DM(2, 4)], false)
-        3-element Vector{Int64}:
-         0
-         3
-         7
-        julia> ca.offset(ca.DM[])
-        1-element Vector{Int64}:
-         0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.offset(List.of(new DM(2, 3), new DM(4, 3)))
-        long[3] { 0, 2, 6 }
-        jshell> ca.offset(List.of(new DM(2, 3), new DM(2, 4)), false)
-        long[3] { 0, 3, 7 }
-        jshell> ca.offset(List.of())
-        long[1] { 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3j
 
         \sa vertsplit, horzsplit
 
@@ -699,81 +253,7 @@ namespace casadi {
         \param incr Number of rows per block, must be positive
         \return List of matrices of the same type as \p x
 
-        \lang{python}
-        \doctest
-        >>> vertsplit(SX.sym("a", 4))
-        [SX(a_0), SX(a_1), SX(a_2), SX(a_3)]
-        >>> vertsplit(SX.sym("a", 4), 2)
-        [SX([a_0, a_1]), SX([a_2, a_3])]
-        >>> vertsplit(DM([0, 1, 2, 3, 4]), 2)
-        [DM([0, 1]), DM([2, 3]), DM(4)]
-        >>> vertsplit(MX.sym("x", 4), 2)
-        [MX(vertsplit(x){0}), MX(vertsplit(x){1})]
-        >>> vertsplit(MX.sym("x", 0, 2))
-        []
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = vertsplit(SX.sym('a', 4)); disp(numel(v)), disp(v{1}), disp(v{4})
-        4
-        a_0
-        a_3
-        >> v = vertsplit(SX.sym('a', 4), 2); disp(v{1}), disp(v{2})
-        [a_0, a_1]
-        [a_2, a_3]
-        >> v = vertsplit(DM([0; 1; 2; 3; 4]), 2); disp(numel(v)), disp(v{3})
-        3
-        4
-        >> v = vertsplit(MX.sym('x', 4), 2); disp(v{1}), disp(v{2})
-        vertsplit(x){0}
-        vertsplit(x){1}
-        >> v = vertsplit(MX.sym('x', 0, 2)); disp(numel(v))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.vertsplit(ca.SX.sym("a", 4))
-        4-element Vector{SX}:
-         SX(a_0)
-         SX(a_1)
-         SX(a_2)
-         SX(a_3)
-        julia> ca.vertsplit(ca.SX.sym("a", 4), 2)
-        2-element Vector{SX}:
-         SX([a_0, a_1])
-         SX([a_2, a_3])
-        julia> ca.vertsplit(ca.DM([0, 1, 2, 3, 4]), 2)
-        3-element Vector{DM}:
-         DM([0, 1])
-         DM([2, 3])
-         DM(4)
-        julia> ca.vertsplit(ca.MX.sym("x", 4), 2)
-        2-element Vector{MX}:
-         MX(vertsplit(x){0})
-         MX(vertsplit(x){1})
-        julia> ca.vertsplit(ca.MX.sym("x", 0, 2))
-        MX[]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.vertsplit(SX.sym("a", 4))
-        [a_0, a_1, a_2, a_3]
-        jshell> ca.vertsplit(SX.sym("a", 4), 2)
-        [[a_0, a_1], [a_2, a_3]]
-        jshell> ca.vertsplit(new DM(new double[]{0, 1, 2, 3, 4}), 2)
-        [[0, 1], [2, 3], 4]
-        jshell> ca.vertsplit(MX.sym("x", 4), 2)
-        [vertsplit(x){0}, vertsplit(x){1}]
-        jshell> ca.vertsplit(MX.sym("x", 0, 2))
-        []
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3k
 
         \sa vertsplit_n, horzsplit
 
@@ -793,50 +273,7 @@ namespace casadi {
         \param n Number of blocks
         \return List of \p n matrices of the same type as \p x
 
-        \lang{python}
-        \doctest
-        >>> vertsplit_n(DM([1, 2, 3, 4]), 2)
-        [DM([1, 2]), DM([3, 4])]
-        >>> vertsplit_n(DM([1, 2, 3]), 2)
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...must be a multiple of n...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = vertsplit_n(DM([1; 2; 3; 4]), 2); disp(v{1}), disp(v{2})
-        [1, 2]
-        [3, 4]
-        >> try, vertsplit_n(DM([1; 2; 3]), 2); catch e, disp(e.message); end
-        ...must be a multiple of n...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.vertsplit_n(ca.DM([1, 2, 3, 4]), 2)
-        2-element Vector{DM}:
-         DM([1, 2])
-         DM([3, 4])
-        julia> try
-                   ca.vertsplit_n(ca.DM([1, 2, 3]), 2)
-               catch err
-                   println(occursin("must be a multiple of n", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.vertsplit_n(new DM(new double[]{1, 2, 3, 4}), 2)
-        [[1, 2], [3, 4]]
-        jshell> ca.vertsplit_n(new DM(new double[]{1, 2, 3}), 2)
-        |  Exception org.casadi.CasadiException: ...must be a multiple of n...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_278
 
         \sa vertsplit, horzsplit_n
 
@@ -856,60 +293,7 @@ namespace casadi {
         \param v List of block rows, each a list of matrices
         \return Matrix of the same type as the blocks
 
-        \lang{python}
-        \doctest
-        >>> blockcat([[DM(1), DM([[2, 3]])], [DM([4, 5]), DM.eye(2)]])
-        DM(
-        [[1, 2, 3],
-         [4, 1, 00],
-         [5, 00, 1]])
-        >>> a, b, c, d = MX.sym("a", 2, 2), MX.sym("b", 2, 1), MX.sym("c", 1, 2), MX.sym("d")
-        >>> blockcat([[a, b], [c, d]])
-        MX(horzcat(horzcat(a, b)', horzcat(c, d)')')
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> blockcat({{DM(1), DM([2 3])}, {DM([4; 5]), DM.eye(2)}})
-        [[1, 2, 3],
-         [4, 1, 00],
-         [5, 00, 1]]
-        >> a = MX.sym('a', 2, 2); b = MX.sym('b', 2, 1); c = MX.sym('c', 1, 2); d = MX.sym('d');
-        >> blockcat({{a, b}, {c, d}})
-        horzcat(horzcat(a, b)', horzcat(c, d)')'
-        >> [a, b; c, d]
-        horzcat(horzcat(a, b)', horzcat(c, d)')'
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.blockcat([[ca.DM(1), ca.DM([2 3])], [ca.DM([4, 5]), ca.DM.eye(2)]])
-        DM(
-        [[1, 2, 3],
-         [4, 1, 00],
-         [5, 00, 1]])
-        julia> a, b = ca.MX.sym("a", 2, 2), ca.MX.sym("b", 2, 1);
-        julia> c, d = ca.MX.sym("c", 1, 2), ca.MX.sym("d");
-        julia> ca.blockcat([[a, b], [c, d]])
-        MX(horzcat(horzcat(a, b)', horzcat(c, d)')')
-        julia> print([a b; c d])
-        horzcat(horzcat(a, b)', horzcat(c, d)')'
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.blockcat(List.of(List.of(new DM(1), new DM(new double[][]{{2, 3}})), List.of(new DM(new double[]{4, 5}), DM.eye(2))))
-        [[1, 2, 3],
-         [4, 1, 00],
-         [5, 00, 1]]
-        jshell> MX a = MX.sym("a", 2, 2), b = MX.sym("b", 2, 1), c = MX.sym("c", 1, 2), d = MX.sym("d");
-        jshell> ca.blockcat(List.of(List.of(a, b), List.of(c, d)))
-        horzcat(horzcat(a, b)', horzcat(c, d)')'
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3l
 
         \sa horzcat, vertcat, blocksplit
 
@@ -922,39 +306,7 @@ namespace casadi {
 
         Shorthand for the two-by-two block layout [[A, B], [C, D]].
 
-        \lang{python}
-        \doctest
-        >>> blockcat(1, 2, 3, 4)
-        DM(
-        [[1, 2],
-         [3, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> [DM(1), 2; 3, 4]
-        [[1, 2],
-         [3, 4]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.blockcat(ca.DM(1), ca.DM(2), ca.DM(3), ca.DM(4))
-        DM(
-        [[1, 2],
-         [3, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.blockcat(1, 2, 3, 4)
-        [[1, 2],
-         [3, 4]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3m
 
         \identifier{3m} */
     inline friend MatType
@@ -974,51 +326,7 @@ namespace casadi {
         \param horz_offset Column boundaries of the block columns
         \return List of block rows, each a list of matrices of the same type as \p x
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
-        >>> blocksplit(x, [0, 1, 3], [0, 2, 3])
-        [[DM([[1, 2]]), DM(3)], [DM(
-        [[4, 5],
-         [7, 8]]), DM([6, 9])]]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 3; 4 5 6; 7 8 9]);
-        >> b = blocksplit(x, [0, 1, 3], [0, 2, 3]); disp(size(b)), disp(b{1}{1}), disp(b{2}{1})
-        1 2
-        [[1, 2]]
-        [[4, 5],
-         [7, 8]]
-        >> b{1}{2}, b{2}{2}
-        3
-        [6, 9]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 3; 4 5 6; 7 8 9]);
-        julia> ca.blocksplit(x, [0, 1, 3], [0, 2, 3])
-        2-element Vector{Vector{DM}}:
-         DM[[[1, 2]], 3]
-         DM[
-        [[4, 5],
-         [7, 8]], [6, 9]]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
-        jshell> ca.blocksplit(x, new long[]{0, 1, 3}, new long[]{0, 2, 3})
-        [[[[1, 2]], 3], [
-        [[4, 5],
-         [7, 8]], [6, 9]]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3n
 
         \sa blockcat, vertsplit, horzsplit
 
@@ -1041,67 +349,7 @@ namespace casadi {
         \param horz_incr Columns per block, must be positive
         \return List of block rows, each a list of matrices of the same type as \p x
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
-        >>> blocksplit(x, 2, 2)
-        [[DM(
-        [[1, 2],
-         [4, 5]]), DM([3, 6])], [DM([[7, 8]]), DM(9)]]
-        >>> blockcat(blocksplit(x, 2, 2))
-        DM(
-        [[1, 2, 3],
-         [4, 5, 6],
-         [7, 8, 9]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 3; 4 5 6; 7 8 9]);
-        >> b = blocksplit(x, 2, 2); disp(b{1}{1}), disp(b{1}{2}), disp(b{2}{1}), disp(b{2}{2})
-        [[1, 2],
-         [4, 5]]
-        [3, 6]
-        [[7, 8]]
-        9
-        >> blockcat(blocksplit(x, 2, 2))
-        [[1, 2, 3],
-         [4, 5, 6],
-         [7, 8, 9]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 3; 4 5 6; 7 8 9]);
-        julia> ca.blocksplit(x, 2, 2)
-        2-element Vector{Vector{DM}}:
-         DM[
-        [[1, 2],
-         [4, 5]], [3, 6]]
-         DM[[[7, 8]], 9]
-        julia> ca.blockcat(ca.blocksplit(x, 2, 2))
-        DM(
-        [[1, 2, 3],
-         [4, 5, 6],
-         [7, 8, 9]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
-        jshell> ca.blocksplit(x, 2, 2)
-        [[
-        [[1, 2],
-         [4, 5]], [3, 6]], [[[7, 8]], 9]]
-        jshell> ca.blockcat(ca.blocksplit(x, 2, 2))
-        [[1, 2, 3],
-         [4, 5, 6],
-         [7, 8, 9]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3o
 
         \sa blockcat
 
@@ -1122,69 +370,7 @@ namespace casadi {
         \param A List of matrices of any shape
         \return Block-diagonal matrix of the same type as the blocks
 
-        \lang{python}
-        \doctest
-        >>> diagcat(DM.ones(1, 2), 3)
-        DM(
-        [[1, 1, 00],
-         [00, 00, 3]])
-        >>> diagcat(SX.sym("x"), SX.sym("y", 2))
-        SX(
-        [[x, 00],
-         [00, y_0],
-         [00, y_1]])
-        >>> diagcat(MX.sym("x"), MX.sym("y", 2, 2))
-        MX(diagcat(x, y))
-        >>> diagcat().shape
-        (0, 0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> diagcat(DM.ones(1, 2), 3)
-        [[1, 1, 00],
-         [00, 00, 3]]
-        >> diagcat(SX.sym('x'), SX.sym('y', 2))
-        [[x, 00],
-         [00, y_0],
-         [00, y_1]]
-        >> diagcat(MX.sym('x'), MX.sym('y', 2, 2))
-        diagcat(x, y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.diagcat(ca.DM.ones(1, 2), 3)
-        DM(
-        [[1, 1, 00],
-         [00, 00, 3]])
-        julia> ca.diagcat(ca.SX.sym("x"), ca.SX.sym("y", 2))
-        SX(
-        [[x, 00],
-         [00, y_0],
-         [00, y_1]])
-        julia> ca.diagcat(ca.MX.sym("x"), ca.MX.sym("y", 2, 2))
-        MX(diagcat(x, y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.diagcat(DM.ones(1, 2), new DM(3))
-        [[1, 1, 00],
-         [00, 00, 3]]
-        jshell> ca.diagcat(SX.sym("x"), SX.sym("y", 2))
-        [[x, 00],
-         [00, y_0],
-         [00, y_1]]
-        jshell> ca.diagcat(MX.sym("x"), MX.sym("y", 2, 2))
-        diagcat(x, y)
-        jshell> ca.diagcat(List.<DM>of()).size()
-        long[2] { 0, 0 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3p
 
         \sa horzcat, vertcat, diagsplit
 
@@ -1207,40 +393,7 @@ namespace casadi {
         \param output_offset2 Column boundaries of the blocks
         \return List of matrices of the same type as \p x, one per block
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 0], [0, 0, 6]])
-        >>> diagsplit(x, [0, 1, 2], [0, 2, 3])
-        [DM([[1, 2]]), DM(6)]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 0; 0 0 6]);
-        >> v = diagsplit(x, [0, 1, 2], [0, 2, 3]); disp(v{1}), disp(v{2})
-        [[1, 2]]
-        6
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 0; 0 0 6]);
-        julia> ca.diagsplit(x, [0, 1, 2], [0, 2, 3])
-        2-element Vector{DM}:
-         DM([[1, 2]])
-         DM(6)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 0}, {0, 0, 6}});
-        jshell> ca.diagsplit(x, new long[]{0, 1, 2}, new long[]{0, 2, 3})
-        [[[1, 2]], 6]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3q
 
         \sa diagcat
 
@@ -1260,62 +413,7 @@ namespace casadi {
         \param x Square matrix (or Sparsity) to split
         \param output_offset Boundaries of the blocks
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 0], [3, 4, 0], [0, 0, 5]])
-        >>> diagsplit(x, [0, 2, 3])
-        [DM(
-        [[1, 2],
-         [3, 4]]), DM(5)]
-        >>> diagsplit(DM.ones(2, 3), [0, 2])
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...must be square...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 0; 3 4 0; 0 0 5]);
-        >> v = diagsplit(x, [0, 2, 3]); disp(v{1}), disp(v{2})
-        [[1, 2],
-         [3, 4]]
-        5
-        >> try, diagsplit(DM.ones(2, 3), [0, 2]); catch e, disp(e.message); end
-        ...must be square...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 0; 3 4 0; 0 0 5]);
-        julia> v = ca.diagsplit(x, [0, 2, 3]);
-        julia> v[1]
-        DM(
-        [[1, 2],
-         [3, 4]])
-        julia> v[2]
-        DM(5)
-        julia> try
-                   ca.diagsplit(ca.DM.ones(2, 3), [0, 2])
-               catch err
-                   println(occursin("must be square", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 0}, {3, 4, 0}, {0, 0, 5}});
-        jshell> ca.diagsplit(x, new long[]{0, 2, 3})
-        [
-        [[1, 2],
-         [3, 4]], 5]
-        jshell> ca.diagsplit(DM.ones(2, 3), new long[]{0, 2})
-        |  Exception org.casadi.CasadiException: ...must be square...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3r
 
         \sa diagcat
 
@@ -1336,87 +434,7 @@ namespace casadi {
         \param x Square matrix (or Sparsity) to split
         \param incr Size of each block, must be positive
 
-        \lang{python}
-        \doctest
-        >>> diagsplit(DM([[1, 0], [0, 4]]))
-        [DM(1), DM(4)]
-        >>> diagsplit(diagcat(SX.sym("a", 2, 2), SX.sym("b", 2, 2)), 2)
-        [SX(
-        [[a_0, a_2],
-         [a_1, a_3]]), SX(
-        [[b_0, b_2],
-         [b_1, b_3]])]
-        >>> diagsplit(MX.sym("x", Sparsity.diag(4)), 2)
-        [MX(diagsplit(x){0}), MX(diagsplit(x){1})]
-        >>> diagsplit(MX.sym("x", 4, 4), 2)
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...nonzeros outside the diagonal blocks...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = diagsplit(DM([1 0; 0 4])); disp(v{1}), disp(v{2})
-        1
-        4
-        >> v = diagsplit(diagcat(SX.sym('a', 2, 2), SX.sym('b', 2, 2)), 2); disp(v{1}), disp(v{2})
-        [[a_0, a_2],
-         [a_1, a_3]]
-        [[b_0, b_2],
-         [b_1, b_3]]
-        >> v = diagsplit(MX.sym('x', Sparsity.diag(4)), 2); disp(v{1}), disp(v{2})
-        diagsplit(x){0}
-        diagsplit(x){1}
-        >> try, diagsplit(MX.sym('x', 4, 4), 2); catch e, disp(e.message); end
-        ...nonzeros outside the diagonal blocks...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.diagsplit(ca.DM([1 0; 0 4]))
-        2-element Vector{DM}:
-         DM(1)
-         DM(4)
-        julia> v = ca.diagsplit(ca.diagcat(ca.SX.sym("a", 2, 2), ca.SX.sym("b", 2, 2)), 2);
-        julia> v[1]
-        SX(
-        [[a_0, a_2],
-         [a_1, a_3]])
-        julia> v[2]
-        SX(
-        [[b_0, b_2],
-         [b_1, b_3]])
-        julia> ca.diagsplit(ca.MX.sym("x", ca.Sparsity.diag(4)), 2)
-        2-element Vector{MX}:
-         MX(diagsplit(x){0})
-         MX(diagsplit(x){1})
-        julia> try
-                   ca.diagsplit(ca.MX.sym("x", 4, 4), 2)
-               catch err
-                   println(occursin("nonzeros outside the diagonal blocks", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.diagsplit(new DM(new double[][]{{1, 0}, {0, 4}}))
-        [1, 4]
-        jshell> ca.diagsplit(ca.diagcat(SX.sym("a", 2, 2), SX.sym("b", 2, 2)), 2)
-        [
-        [[a_0, a_2],
-         [a_1, a_3]],
-        [[b_0, b_2],
-         [b_1, b_3]]]
-        jshell> ca.diagsplit(MX.sym("x", Sparsity.diag(4)), 2)
-        [diagsplit(x){0}, diagsplit(x){1}]
-        jshell> ca.diagsplit(MX.sym("x", 4, 4), 2)
-        |  Exception org.casadi.CasadiException: ...nonzeros outside the diagonal blocks...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3s
 
         \sa diagcat
 
@@ -1435,36 +453,7 @@ namespace casadi {
         \param incr1 Rows per block, must be positive
         \param incr2 Columns per block, must be positive
 
-        \lang{python}
-        \doctest
-        >>> diagsplit(DM([[1, 2, 0, 0], [0, 0, 7, 8]]), 1, 2)
-        [DM([[1, 2]]), DM([[7, 8]])]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = diagsplit(DM([1 2 0 0; 0 0 7 8]), 1, 2); disp(v{1}), disp(v{2})
-        [[1, 2]]
-        [[7, 8]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.diagsplit(ca.DM([1 2 0 0; 0 0 7 8]), 1, 2)
-        2-element Vector{DM}:
-         DM([[1, 2]])
-         DM([[7, 8]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.diagsplit(new DM(new double[][]{{1, 2, 0, 0}, {0, 0, 7, 8}}), 1, 2)
-        [[[1, 2]], [[7, 8]]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3t
 
         \sa diagcat
 
@@ -1483,45 +472,7 @@ namespace casadi {
         \param x List of matrices of any shape
         \return Column vector of the same type as the arguments
 
-        \lang{python}
-        \doctest
-        >>> veccat(DM([[1, 2], [3, 4]]), 5)
-        DM([1, 3, 2, 4, 5])
-        >>> veccat(MX.sym("x", 2, 2), MX.sym("y", 1, 3))
-        MX(vertcat(vec(x), y'))
-        >>> veccat().shape
-        (0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> veccat(DM([1 2; 3 4]), 5)
-        [1, 3, 2, 4, 5]
-        >> veccat(MX.sym('x', 2, 2), MX.sym('y', 1, 3))
-        vertcat(vec(x), y')
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.veccat([ca.MX.sym("x", 2, 2), ca.MX.sym("y", 1, 3)])
-        MX(vertcat(vec(x), y'))
-        julia> [vec(ca.DM([1 2; 3 4])); 5]
-        DM([1, 3, 2, 4, 5])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.veccat(new DM(new double[][]{{1, 2}, {3, 4}}), new DM(5))
-        [1, 3, 2, 4, 5]
-        jshell> ca.veccat(MX.sym("x", 2, 2), MX.sym("y", 1, 3))
-        vertcat(vec(x), y')
-        jshell> ca.veccat(List.<DM>of()).size()
-        long[2] { 0, 1 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3u
 
         \sa vec, vertcat
 
@@ -1555,85 +506,7 @@ namespace casadi {
         \param blas Name of the BLAS plugin for dense numeric products
         \return Matrix of size x.size1() by y.size2()
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> mtimes(A, A)
-        DM(
-        [[7, 10],
-         [15, 22]])
-        >>> mtimes(A, 2)
-        DM(
-        [[2, 4],
-         [6, 8]])
-        >>> mtimes(Sparsity.diag(2), Sparsity.dense(2, 1))
-        Sparsity(2x1)
-        >>> mtimes(MX.sym("x", 2, 3), MX.sym("y", 3, 1))
-        MX(mac(x,y,zeros(2x1)))
-        >>> mtimes(A, DM.ones(3, 1))
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...incompatible dimensions...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> A * A
-        [[7, 10],
-         [15, 22]]
-        >> mtimes(A, 2)
-        [[2, 4],
-         [6, 8]]
-        >> MX.sym('x', 2, 3) * MX.sym('y', 3, 1)
-        mac(x,y,zeros(2x1))
-        >> try, A * DM.ones(3, 1); catch e, disp(e.message); end
-        ...incompatible dimensions...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> A * A
-        DM(
-        [[7, 10],
-         [15, 22]])
-        julia> A * 2
-        DM(
-        [[2, 4],
-         [6, 8]])
-        julia> ca.mtimes(ca.Sparsity.diag(2), ca.Sparsity.dense(2, 1))
-        Sparsity(2x1)
-        julia> ca.MX.sym("x", 2, 3) * ca.MX.sym("y", 3, 1)
-        MX(mac(x,y,zeros(2x1)))
-        julia> try
-                   A * ca.DM.ones(3, 1)
-               catch err
-                   println(occursin("incompatible dimensions", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.mtimes(A, A)
-        [[7, 10],
-         [15, 22]]
-        jshell> ca.mtimes(A, 2)
-        [[2, 4],
-         [6, 8]]
-        jshell> ca.mtimes(Sparsity.diag(2), Sparsity.dense(2, 1))
-        2x1
-        jshell> ca.mtimes(MX.sym("x", 2, 3), MX.sym("y", 3, 1))
-        mac(x,y,zeros(2x1))
-        jshell> ca.mtimes(A, DM.ones(3, 1))
-        |  Exception org.casadi.CasadiException: ...incompatible dimensions...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3v
 
         \sa mac, times, norm_0_mul
 
@@ -1649,38 +522,7 @@ namespace casadi {
         An empty list raises an error; a single matrix is returned as is.
         See the 2-arg `mtimes` for the meaning of `blas`.
 
-        \lang{python}
-        \doctest
-        >>> mtimes([DM([[1, 2]]), DM([[1, 0], [0, 2]]), DM([1, 1])])
-        DM(5)
-        >>> mtimes([])
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...must not be empty...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM([1 2]) * ca.DM([1 0; 0 2]) * ca.DM([1, 1])
-        DM(5)
-        julia> try
-                   ca.mtimes(ca.DM[])
-               catch err
-                   println(occursin("must not be empty", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.mtimes(List.of(new DM(new double[][]{{1, 2}}), new DM(new double[][]{{1, 0}, {0, 2}}), new DM(new double[]{1, 1})))
-        5
-        jshell> ca.mtimes(List.<DM>of())
-        |  Exception org.casadi.CasadiException: ...must not be empty...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3w
 
         \identifier{3w} */
     inline friend MatType mtimes(const std::vector<MatType> &args,
@@ -1704,66 +546,7 @@ namespace casadi {
         \param z Matrix to add to; its sparsity pattern selects the computed entries
         \return Matrix with the sparsity pattern of \p z
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> mac(A, A, DM.eye(2))
-        DM(
-        [[8, 00],
-         [00, 23]])
-        >>> mac(A, A, DM.ones(2, 2))
-        DM(
-        [[8, 11],
-         [16, 23]])
-        >>> mac(MX.sym("x", 2, 3), MX.sym("y", 3, 2), MX.sym("z", Sparsity.diag(2)))
-        MX(mac(x,y,z))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> mac(A, A, DM.eye(2))
-        [[8, 00],
-         [00, 23]]
-        >> mac(A, A, DM.ones(2, 2))
-        [[8, 11],
-         [16, 23]]
-        >> mac(MX.sym('x', 2, 3), MX.sym('y', 3, 2), MX.sym('z', Sparsity.diag(2)))
-        mac(x,y,z)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> ca.mac(A, A, ca.DM.eye(2))
-        DM(
-        [[8, 00],
-         [00, 23]])
-        julia> ca.mac(A, A, ca.DM.ones(2, 2))
-        DM(
-        [[8, 11],
-         [16, 23]])
-        julia> x, y = ca.MX.sym("x", 2, 3), ca.MX.sym("y", 3, 2);
-        julia> ca.mac(x, y, ca.MX.sym("z", ca.Sparsity.diag(2)))
-        MX(mac(x,y,z))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.mac(A, A, DM.eye(2))
-        [[8, 00],
-         [00, 23]]
-        jshell> ca.mac(A, A, DM.ones(2, 2))
-        [[8, 11],
-         [16, 23]]
-        jshell> ca.mac(MX.sym("x", 2, 3), MX.sym("y", 3, 2), MX.sym("z", Sparsity.diag(2)))
-        mac(x,y,z)
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3x
 
         \sa mtimes
 
@@ -1778,49 +561,7 @@ namespace casadi {
 
         Returns the transpose of \p X; the sparsity pattern is transposed along. Same as X.T().
 
-        \lang{python}
-        \doctest
-        >>> transpose(DM([[1, 2, 3]]))
-        DM([1, 2, 3])
-        >>> transpose(MX.sym("x", 2, 3))
-        MX(x')
-        >>> transpose(Sparsity.lower(2)) == Sparsity.upper(2)
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM([1 2 3])'
-        [1, 2, 3]
-        >> MX.sym('x', 2, 3)'
-        x'
-        >> transpose(Sparsity.lower(2)) == Sparsity.upper(2)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM([1 2 3])'
-        DM([1, 2, 3])
-        julia> ca.MX.sym("x", 2, 3)'
-        MX(x')
-        julia> ca.is_equal(ca.transpose(ca.Sparsity.lower(2)), ca.Sparsity.upper(2))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.transpose(new DM(new double[][]{{1, 2, 3}}))
-        [1, 2, 3]
-        jshell> ca.transpose(MX.sym("x", 2, 3))
-        x'
-        jshell> ca.transpose(Sparsity.lower(2)).is_equal(Sparsity.upper(2))
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3y
 
         \identifier{3y} */
     inline friend MatType transpose(const MatType& X) {
@@ -1843,49 +584,7 @@ namespace casadi {
         c \n
         d \n
 
-        \lang{python}
-        \doctest
-        >>> vec(DM([[1, 2], [3, 4]]))
-        DM([1, 3, 2, 4])
-        >>> vec(DM.eye(2))
-        DM([1, 00, 00, 1])
-        >>> vec(MX.sym("x", 1, 3))
-        MX(x')
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> vec(DM([1 2; 3 4]))
-        [1, 3, 2, 4]
-        >> vec(DM.eye(2))
-        [1, 00, 00, 1]
-        >> vec(MX.sym('x', 1, 3))
-        x'
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> vec(ca.DM([1 2; 3 4]))
-        DM([1, 3, 2, 4])
-        julia> vec(ca.DM.eye(2))
-        DM([1, 00, 00, 1])
-        julia> vec(ca.MX.sym("x", 1, 3))
-        MX(x')
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.vec(new DM(new double[][]{{1, 2}, {3, 4}}))
-        [1, 3, 2, 4]
-        jshell> ca.vec(DM.eye(2))
-        [1, 00, 00, 1]
-        jshell> ca.vec(MX.sym("x", 1, 3))
-        x'
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_3z
 
         \sa veccat, reshape
 
@@ -1906,85 +605,7 @@ namespace casadi {
         \param nrow Number of rows of the result, or -1
         \param ncol Number of columns of the result, or -1
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 3], [4, 5, 6]])
-        >>> reshape(x, 3, 2)
-        DM(
-        [[1, 5],
-         [4, 3],
-         [2, 6]])
-        >>> reshape(x, -1, 1)
-        DM([1, 4, 2, 5, 3, 6])
-        >>> reshape(DM.eye(2), 1, 4)
-        DM([[1, 00, 00, 1]])
-        >>> reshape(MX.sym("x", 2, 3), 3, 2)
-        MX(reshape(x))
-        >>> reshape(x, 4, 2)
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...number of elements must remain the same...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 3; 4 5 6]);
-        >> reshape(x, 3, 2)
-        [[1, 5],
-         [4, 3],
-         [2, 6]]
-        >> reshape(x, -1, 1)
-        [1, 4, 2, 5, 3, 6]
-        >> reshape(DM.eye(2), 1, 4)
-        [[1, 00, 00, 1]]
-        >> reshape(MX.sym('x', 2, 3), 3, 2)
-        reshape(x)
-        >> try, reshape(x, 4, 2); catch e, disp(e.message); end
-        ...number of elements must remain the same...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 3; 4 5 6]);
-        julia> reshape(x, 3, 2)
-        DM(
-        [[1, 5],
-         [4, 3],
-         [2, 6]])
-        julia> reshape(x, :, 1)
-        DM([1, 4, 2, 5, 3, 6])
-        julia> reshape(ca.DM.eye(2), 1, 4)
-        DM([[1, 00, 00, 1]])
-        julia> reshape(ca.MX.sym("x", 2, 3), 3, 2)
-        MX(reshape(x))
-        julia> try
-                   reshape(x, 4, 2)
-               catch err
-                   println(occursin("number of elements must remain", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
-        jshell> ca.reshape(x, 3, 2)
-        [[1, 5],
-         [4, 3],
-         [2, 6]]
-        jshell> ca.reshape(x, -1, 1)
-        [1, 4, 2, 5, 3, 6]
-        jshell> ca.reshape(DM.eye(2), 1, 4)
-        [[1, 00, 00, 1]]
-        jshell> ca.reshape(MX.sym("x", 2, 3), 3, 2)
-        reshape(x)
-        jshell> ca.reshape(x, 4, 2)
-        |  Exception org.casadi.CasadiException: ...number of elements must remain the same...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_40
 
         \sa vec, sparsity_cast, transpose
 
@@ -1997,39 +618,7 @@ namespace casadi {
 
         Same as reshape(x, rc[0], rc[1]).
 
-        \lang{python}
-        \doctest
-        >>> reshape(DM([1, 2, 3, 4]), (2, 2))
-        DM(
-        [[1, 3],
-         [2, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> reshape(DM([1; 2; 3; 4]), [2, 2])
-        [[1, 3],
-         [2, 4]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> reshape(ca.DM([1, 2, 3, 4]), (2, 2))
-        DM(
-        [[1, 3],
-         [2, 4]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.reshape(new DM(new double[]{1, 2, 3, 4}), new long[]{2, 2})
-        [[1, 3],
-         [2, 4]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_41
 
         \identifier{41} */
     inline friend MatType reshape(const MatType& x, std::pair<casadi_int, casadi_int> rc) {
@@ -2042,48 +631,7 @@ namespace casadi {
         nonzeros in column-major order), otherwise an error is raised. Useful when the target
         pattern is already available, e.g. to undo a vec.
 
-        \lang{python}
-        \doctest
-        >>> reshape(SX.sym("x", 2, 2), Sparsity.dense(4, 1))
-        SX([x_0, x_1, x_2, x_3])
-        >>> reshape(MX.sym("x", Sparsity.diag(2)), Sparsity.dense(4, 1))
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...Reshape mismatch...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> reshape(SX.sym('x', 2, 2), Sparsity.dense(4, 1))
-        [x_0, x_1, x_2, x_3]
-        >> x = MX.sym('x', Sparsity.diag(2));
-        >> try, reshape(x, Sparsity.dense(4, 1)); catch e, disp(e.message); end
-        ...Reshape mismatch...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.reshape(ca.SX.sym("x", 2, 2), ca.Sparsity.dense(4, 1))
-        SX([x_0, x_1, x_2, x_3])
-        julia> try
-                   ca.reshape(ca.MX.sym("x", ca.Sparsity.diag(2)), ca.Sparsity.dense(4, 1))
-               catch err
-                   println(occursin("Reshape mismatch", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.reshape(SX.sym("x", 2, 2), Sparsity.dense(4, 1))
-        [x_0, x_1, x_2, x_3]
-        jshell> ca.reshape(MX.sym("x", Sparsity.diag(2)), Sparsity.dense(4, 1))
-        |  Exception org.casadi.CasadiException: ...Reshape mismatch...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_42
 
         \sa sparsity_cast
 
@@ -2103,64 +651,7 @@ namespace casadi {
         \param sp Target pattern with x.nnz() nonzeros
         \return Matrix of the same type as \p x with pattern \p sp
 
-        \lang{python}
-        \doctest
-        >>> sparsity_cast(DM([[1, 2], [3, 4]]), Sparsity.dense(1, 4))
-        DM([[1, 3, 2, 4]])
-        >>> sparsity_cast(DM.eye(3), Sparsity.dense(3, 1))
-        DM([1, 1, 1])
-        >>> sparsity_cast(MX.sym("x", Sparsity.diag(3)), Sparsity.dense(3, 1))
-        MX(nonzeros(x))
-        >>> sparsity_cast(MX.sym("x", 2, 2), Sparsity.dense(3, 1))
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...Mismatching nonzero count...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sparsity_cast(DM([1 2; 3 4]), Sparsity.dense(1, 4))
-        [[1, 3, 2, 4]]
-        >> sparsity_cast(DM.eye(3), Sparsity.dense(3, 1))
-        [1, 1, 1]
-        >> sparsity_cast(MX.sym('x', Sparsity.diag(3)), Sparsity.dense(3, 1))
-        nonzeros(x)
-        >> x = MX.sym('x', 2, 2);
-        >> try, sparsity_cast(x, Sparsity.dense(3, 1)); catch e, disp(e.message); end
-        ...Mismatching nonzero count...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sparsity_cast(ca.DM([1 2; 3 4]), ca.Sparsity.dense(1, 4))
-        DM([[1, 3, 2, 4]])
-        julia> ca.sparsity_cast(ca.DM.eye(3), ca.Sparsity.dense(3, 1))
-        DM([1, 1, 1])
-        julia> ca.sparsity_cast(ca.MX.sym("x", ca.Sparsity.diag(3)), ca.Sparsity.dense(3, 1))
-        MX(nonzeros(x))
-        julia> try
-                   ca.sparsity_cast(ca.MX.sym("x", 2, 2), ca.Sparsity.dense(3, 1))
-               catch err
-                   println(occursin("Mismatching nonzero count", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sparsity_cast(new DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.dense(1, 4))
-        [[1, 3, 2, 4]]
-        jshell> ca.sparsity_cast(DM.eye(3), Sparsity.dense(3, 1))
-        [1, 1, 1]
-        jshell> ca.sparsity_cast(MX.sym("x", Sparsity.diag(3)), Sparsity.dense(3, 1))
-        nonzeros(x)
-        jshell> ca.sparsity_cast(MX.sym("x", 2, 2), Sparsity.dense(3, 1))
-        |  Exception org.casadi.CasadiException: ...Mismatching nonzero count...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_24z
 
         \sa reshape
 
@@ -2179,57 +670,7 @@ namespace casadi {
         \param x Matrix (or Sparsity); only x.sparsity() is used
         \return Structural rank, at most min(size1, size2)
 
-        \lang{python}
-        \doctest
-        >>> sprank(Sparsity.diag(3))
-        3
-        >>> sprank(Sparsity.triplet(3, 3, [0, 1, 2], [0, 0, 0]))
-        1
-        >>> sprank(DM([[1, 2], [2, 4]]))
-        2
-        >>> sprank(DM(2, 3))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sprank(Sparsity.diag(3))
-        3
-        >> sprank(Sparsity.triplet(3, 3, [0, 1, 2], [0, 0, 0]))
-        1
-        >> sprank(DM([1 2; 2 4]))
-        2
-        >> sprank(DM(2, 3))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sprank(ca.Sparsity.diag(3))
-        3
-        julia> ca.sprank(ca.Sparsity.triplet(3, 3, [0, 1, 2], [0, 0, 0]))
-        1
-        julia> ca.sprank(ca.DM([1 2; 2 4]))
-        2
-        julia> ca.sprank(ca.DM(2, 3))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sprank(Sparsity.diag(3))
-        3
-        jshell> ca.sprank(Sparsity.triplet(3, 3, new long[]{0, 1, 2}, new long[]{0, 0, 0}))
-        1
-        jshell> ca.sprank(new DM(new double[][]{{1, 2}, {2, 4}}))
-        2
-        jshell> ca.sprank(new DM(2, 3))
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_43
 
         \identifier{43} */
     inline friend casadi_int sprank(const MatType& x) {
@@ -2242,55 +683,7 @@ namespace casadi {
         patterns without forming the product. The inner dimensions must match, otherwise an
         error is raised.
 
-        \lang{python}
-        \doctest
-        >>> norm_0_mul(DM.eye(3), DM.ones(3, 2))
-        6
-        >>> norm_0_mul(Sparsity.diag(3), Sparsity.diag(3))
-        3
-        >>> norm_0_mul(DM.ones(2, 3), DM.ones(2, 3))
-        Traceback (most recent call last):
-          ...
-        RuntimeError: ...Dimension error...
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> norm_0_mul(DM.eye(3), DM.ones(3, 2))
-        6
-        >> norm_0_mul(Sparsity.diag(3), Sparsity.diag(3))
-        3
-        >> try, norm_0_mul(DM.ones(2, 3), DM.ones(2, 3)); catch e, disp(e.message); end
-        ...Dimension error...
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.norm_0_mul(ca.DM.eye(3), ca.DM.ones(3, 2))
-        6
-        julia> ca.norm_0_mul(ca.Sparsity.diag(3), ca.Sparsity.diag(3))
-        3
-        julia> try
-                   ca.norm_0_mul(ca.DM.ones(2, 3), ca.DM.ones(2, 3))
-               catch err
-                   println(occursin("Dimension error", sprint(showerror, err)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.norm_0_mul(DM.eye(3), DM.ones(3, 2))
-        6
-        jshell> ca.norm_0_mul(Sparsity.diag(3), Sparsity.diag(3))
-        3
-        jshell> ca.norm_0_mul(DM.ones(2, 3), DM.ones(2, 3))
-        |  Exception org.casadi.CasadiException: ...Dimension error...
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_44
 
         \sa mtimes
 
@@ -2307,65 +700,7 @@ namespace casadi {
         \param x Matrix (or Sparsity); any shape
         \param includeDiagonal False to drop the diagonal as well
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 3], [4, 5, 6]])
-        >>> triu(x)
-        DM(
-        [[1, 2, 3],
-         [00, 5, 6]])
-        >>> triu(x, False)
-        DM(
-        [[00, 2, 3],
-         [00, 00, 6]])
-        >>> triu(MX.sym("x", 2, 2))
-        MX(project(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 3; 4 5 6]);
-        >> triu(x)
-        [[1, 2, 3],
-         [00, 5, 6]]
-        >> triu(x, false)
-        [[00, 2, 3],
-         [00, 00, 6]]
-        >> triu(MX.sym('x', 2, 2))
-        project(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 3; 4 5 6]);
-        julia> ca.triu(x)
-        DM(
-        [[1, 2, 3],
-         [00, 5, 6]])
-        julia> ca.triu(x, false)
-        DM(
-        [[00, 2, 3],
-         [00, 00, 6]])
-        julia> ca.triu(ca.MX.sym("x", 2, 2))
-        MX(project(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
-        jshell> ca.triu(x)
-        [[1, 2, 3],
-         [00, 5, 6]]
-        jshell> ca.triu(x, false)
-        [[00, 2, 3],
-         [00, 00, 6]]
-        jshell> ca.triu(MX.sym("x", 2, 2))
-        project(x)
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_45
 
         \sa tril
 
@@ -2381,57 +716,7 @@ namespace casadi {
         \param x Matrix (or Sparsity); any shape
         \param includeDiagonal False to drop the diagonal as well
 
-        \lang{python}
-        \doctest
-        >>> x = DM([[1, 2, 3], [4, 5, 6]])
-        >>> tril(x)
-        DM(
-        [[1, 00, 00],
-         [4, 5, 00]])
-        >>> tril(x, False)
-        DM(
-        [[00, 00, 00],
-         [4, 00, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM([1 2 3; 4 5 6]);
-        >> tril(x)
-        [[1, 00, 00],
-         [4, 5, 00]]
-        >> tril(x, false)
-        [[00, 00, 00],
-         [4, 00, 00]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM([1 2 3; 4 5 6]);
-        julia> ca.tril(x)
-        DM(
-        [[1, 00, 00],
-         [4, 5, 00]])
-        julia> ca.tril(x, false)
-        DM(
-        [[00, 00, 00],
-         [4, 00, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
-        jshell> ca.tril(x)
-        [[1, 00, 00],
-         [4, 5, 00]]
-        jshell> ca.tril(x, false)
-        [[00, 00, 00],
-         [4, 00, 00]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_46
 
         \sa triu
 
@@ -2446,69 +731,7 @@ namespace casadi {
         The result is a.size1()*b.size1() by a.size2()*b.size2() with the Kronecker product of
         the sparsity patterns.
 
-        \lang{python}
-        \doctest
-        >>> kron(DM([[1, 2]]), DM([[1], [10]]))
-        DM(
-        [[1, 2],
-         [10, 20]])
-        >>> kron(DM.eye(2), DM([[1, 2], [3, 4]]))
-        DM(
-        [[1, 2, 00, 00],
-         [3, 4, 00, 00],
-         [00, 00, 1, 2],
-         [00, 00, 3, 4]])
-        >>> kron(MX.sym("a", 2, 2), MX.sym("b", 1, 2)).shape
-        (2, 4)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> kron(DM([1 2]), DM([1; 10]))
-        [[1, 2],
-         [10, 20]]
-        >> kron(DM.eye(2), DM([1 2; 3 4]))
-        [[1, 2, 00, 00],
-         [3, 4, 00, 00],
-         [00, 00, 1, 2],
-         [00, 00, 3, 4]]
-        >> size(kron(MX.sym('a', 2, 2), MX.sym('b', 1, 2)))
-        2 4
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> kron(ca.DM([1 2]), ca.DM([1; 10]))
-        DM(
-        [[1, 2],
-         [10, 20]])
-        julia> kron(ca.DM.eye(2), ca.DM([1 2; 3 4]))
-        DM(
-        [[1, 2, 00, 00],
-         [3, 4, 00, 00],
-         [00, 00, 1, 2],
-         [00, 00, 3, 4]])
-        julia> size(kron(ca.MX.sym("a", 2, 2), ca.MX.sym("b", 1, 2)))
-        (2, 4)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.kron(new DM(new double[][]{{1, 2}}), new DM(new double[][]{{1}, {10}}))
-        [[1, 2],
-         [10, 20]]
-        jshell> ca.kron(DM.eye(2), new DM(new double[][]{{1, 2}, {3, 4}}))
-        [[1, 2, 00, 00],
-         [3, 4, 00, 00],
-         [00, 00, 1, 2],
-         [00, 00, 3, 4]]
-        jshell> ca.kron(MX.sym("a", 2, 2), MX.sym("b", 1, 2)).size()
-        long[2] { 2, 4 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_47
 
         \identifier{47} */
     inline friend MatType kron(const MatType& a, const MatType& b) {
@@ -2525,77 +748,7 @@ namespace casadi {
         \param n Number of vertical repetitions, non-negative
         \param m Number of horizontal repetitions, non-negative
 
-        \lang{python}
-        \doctest
-        >>> repmat(DM([[1, 2]]), 2, 2)
-        DM(
-        [[1, 2, 1, 2],
-         [1, 2, 1, 2]])
-        >>> repmat(DM.eye(2), 1, 2)
-        DM(
-        [[1, 00, 1, 00],
-         [00, 1, 00, 1]])
-        >>> repmat(MX.sym("x", 2), 1, 3)
-        MX(repmat(x, 3))
-        >>> repmat(MX.sym("x", 2), 3, 1)
-        MX(vertcat(x, x, x))
-        >>> repmat(DM.ones(2, 3), 0, 2).shape
-        (0, 6)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> repmat(DM([1 2]), 2, 2)
-        [[1, 2, 1, 2],
-         [1, 2, 1, 2]]
-        >> repmat(DM.eye(2), 1, 2)
-        [[1, 00, 1, 00],
-         [00, 1, 00, 1]]
-        >> repmat(MX.sym('x', 2), 1, 3)
-        repmat(x, 3)
-        >> repmat(MX.sym('x', 2), 3, 1)
-        vertcat(x, x, x)
-        >> size(repmat(DM.ones(2, 3), 0, 2))
-        0 6
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> repeat(ca.DM([1 2]), 2, 2)
-        DM(
-        [[1, 2, 1, 2],
-         [1, 2, 1, 2]])
-        julia> repeat(ca.DM.eye(2), 1, 2)
-        DM(
-        [[1, 00, 1, 00],
-         [00, 1, 00, 1]])
-        julia> repeat(ca.MX.sym("x", 2), 1, 3)
-        MX(repmat(x, 3))
-        julia> repeat(ca.MX.sym("x", 2), 3, 1)
-        MX(vertcat(x, x, x))
-        julia> size(repeat(ca.DM.ones(2, 3), 0, 2))
-        (0, 6)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.repmat(new DM(new double[][]{{1, 2}}), 2, 2)
-        [[1, 2, 1, 2],
-         [1, 2, 1, 2]]
-        jshell> ca.repmat(DM.eye(2), 1, 2)
-        [[1, 00, 1, 00],
-         [00, 1, 00, 1]]
-        jshell> ca.repmat(MX.sym("x", 2), 1, 3)
-        repmat(x, 3)
-        jshell> ca.repmat(MX.sym("x", 2), 3, 1)
-        vertcat(x, x, x)
-        jshell> ca.repmat(DM.ones(2, 3), 0, 2).size()
-        long[2] { 0, 6 }
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_48
 
         \identifier{48} */
     inline friend MatType repmat(const MatType &A, casadi_int n, casadi_int m=1) {
@@ -2606,33 +759,7 @@ namespace casadi {
 
         Same as repmat(A, rc[0], rc[1]).
 
-        \lang{python}
-        \doctest
-        >>> repmat(DM(7), (1, 3))
-        DM([[7, 7, 7]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> repmat(DM(7), [1, 3])
-        [[7, 7, 7]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.repmat(ca.DM(7), 1, 3)
-        DM([[7, 7, 7]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.repmat(new DM(7), new long[]{1, 3})
-        [[7, 7, 7]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_49
 
         \identifier{49} */
     inline friend MatType repmat(const MatType &A, const std::pair<casadi_int, casadi_int>& rc) {
@@ -2789,59 +916,7 @@ namespace casadi {
         product ones(1, size1) * x, so it is a mtimes node for MX. A column of structural zeros
         sums to a structural zero. For Sparsity only the pattern is computed.
 
-        \lang{python}
-        \doctest
-        >>> sum1(DM([[1, 2, 3], [4, 5, 6]]))
-        DM([[5, 7, 9]])
-        >>> sum1(SX.sym("x", 2, 2))
-        SX([[(x_0+x_1), (x_2+x_3)]])
-        >>> sum1(MX.sym("x", 2, 3))
-        MX(mac(ones(1x2),x,zeros(1x3)))
-        >>> sum1(DM(0, 3))
-        DM([[00, 00, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sum1(DM([1 2 3; 4 5 6]))
-        [[5, 7, 9]]
-        >> sum(DM([1 2 3; 4 5 6]), 1)
-        [[5, 7, 9]]
-        >> sum1(SX.sym('x', 2, 2))
-        [[(x_0+x_1), (x_2+x_3)]]
-        >> sum1(MX.sym('x', 2, 3))
-        mac(ones(1x2),x,zeros(1x3))
-        >> sum1(DM(0, 3))
-        [[00, 00, 00]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sum1(ca.DM([1 2 3; 4 5 6]))
-        DM([[5, 7, 9]])
-        julia> ca.sum1(ca.SX.sym("x", 2, 2))
-        SX([[(x_0+x_1), (x_2+x_3)]])
-        julia> ca.sum1(ca.MX.sym("x", 2, 3))
-        MX(mac(ones(1x2),x,zeros(1x3)))
-        julia> ca.sum1(ca.DM(0, 3))
-        DM([[00, 00, 00]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sum1(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
-        [[5, 7, 9]]
-        jshell> ca.sum1(SX.sym("x", 2, 2))
-        [[(x_0+x_1), (x_2+x_3)]]
-        jshell> ca.sum1(MX.sym("x", 2, 3))
-        mac(ones(1x2),x,zeros(1x3))
-        jshell> ca.sum1(new DM(0, 3))
-        [[00, 00, 00]]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_4p
 
         \sa sum2, sum
 
@@ -2853,51 +928,7 @@ namespace casadi {
         Returns a column vector with the sum over the columns, as MATLAB sum(x, 2); implemented
         as the product x * ones(size2, 1). A row of structural zeros sums to a structural zero.
 
-        \lang{python}
-        \doctest
-        >>> sum2(DM([[1, 2, 3], [4, 5, 6]]))
-        DM([6, 15])
-        >>> sum2(SX.sym("x", 2, 2))
-        SX([(x_0+x_2), (x_1+x_3)])
-        >>> sum2(DM(3, 3))
-        DM([00, 00, 00])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sum2(DM([1 2 3; 4 5 6]))
-        [6, 15]
-        >> sum(DM([1 2 3; 4 5 6]), 2)
-        [6, 15]
-        >> sum2(SX.sym('x', 2, 2))
-        [(x_0+x_2), (x_1+x_3)]
-        >> sum2(DM(3, 3))
-        [00, 00, 00]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sum2(ca.DM([1 2 3; 4 5 6]))
-        DM([6, 15])
-        julia> ca.sum2(ca.SX.sym("x", 2, 2))
-        SX([(x_0+x_2), (x_1+x_3)])
-        julia> ca.sum2(ca.DM(3, 3))
-        DM([00, 00, 00])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sum2(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
-        [6, 15]
-        jshell> ca.sum2(SX.sym("x", 2, 2))
-        [(x_0+x_2), (x_1+x_3)]
-        jshell> ca.sum2(new DM(3, 3))
-        [00, 00, 00]
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_4q
 
         \sa sum1, sum
 
@@ -2909,61 +940,7 @@ namespace casadi {
         Returns a 1-by-1 matrix with the sum of all elements, combining sum1 and sum2. An empty
         matrix sums to a structural zero.
 
-        \lang{python}
-        sum also accepts an axis argument: sum(x, 0) is sum1(x) and sum(x, 1) is sum2(x).
-
-        \doctest
-        >>> sum(DM([[1, 2, 3], [4, 5, 6]]))
-        DM(21)
-        >>> sum(DM([[1, 2, 3], [4, 5, 6]]), 0)
-        DM([[5, 7, 9]])
-        >>> sum(SX.sym("x", 3))
-        SX(((x_0+x_1)+x_2))
-        >>> sum(DM(3, 0))
-        DM(00)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sum(DM([1 2 3; 4 5 6]), 'all')
-        21
-        >> sum(DM([1 2 3; 4 5 6]))
-        [[5, 7, 9]]
-        >> sum(SX.sym('x', 3))
-        ((x_0+x_1)+x_2)
-        >> sum(DM(3, 0), 'all')
-        00
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sum(ca.DM([1 2 3; 4 5 6]))
-        DM(21)
-        julia> sum(ca.DM([1 2 3; 4 5 6]), dims=1)
-        DM([[5, 7, 9]])
-        julia> sum(ca.SX.sym("x", 3))
-        SX(((x_0+x_1)+x_2))
-        julia> sum(ca.DM(3, 0))
-        DM(00)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        ca.sum also accepts an axis argument: ca.sum(x, 0) is ca.sum1(x) and ca.sum(x, 1) is ca.sum2(x).
-
-        \doctest
-        jshell> ca.sum(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
-        21
-        jshell> ca.sum(new DM(new double[][]{{1, 2, 3}, {4, 5, 6}}), 0)
-        [[5, 7, 9]]
-        jshell> ca.sum(SX.sym("x", 3))
-        ((x_0+x_1)+x_2)
-        jshell> ca.sum(new DM(3, 0))
-        00
-        \enddoctest
-        \endlang
+        \snippetdoc sparsity_interface.dox L_2d6
 
         \sa sum1, sum2
 

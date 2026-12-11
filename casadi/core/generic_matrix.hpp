@@ -84,49 +84,7 @@ namespace casadi {
         numerically zero still count; structural zeros (not stored) do not.
         For a dense matrix this equals numel().
 
-        \lang{python}
-        \doctest
-        >>> DM.eye(3).nnz(), DM.ones(3, 3).nnz(), DM(3, 3).nnz()
-        (3, 9, 0)
-        >>> DM([[1, 0], [0, 2]]).nnz()
-        4
-        >>> MX.sym("x", 2, 0).nnz()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('%d %d %d\n', DM.eye(3).nnz(), DM.ones(3, 3).nnz(), DM(3, 3).nnz())
-        3 9 0
-        >> DM([1 0; 0 2]).nnz()
-        4
-        >> MX.sym('x', 2, 0).nnz()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.nnz(ca.DM.eye(3)), ca.nnz(ca.DM.ones(3, 3)), ca.nnz(ca.DM(3, 3))
-        (3, 9, 0)
-        julia> ca.nnz(ca.DM([1 0; 0 2]))
-        4
-        julia> ca.nnz(ca.MX.sym("x", 2, 0))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.eye(3).nnz(), DM.ones(3, 3).nnz(), new DM(3, 3).nnz())
-        [3, 9, 0]
-        jshell> new DM(new double[][]{{1, 0}, {0, 2}}).nnz()
-        4
-        jshell> MX.sym("x", 2, 0).nnz()
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1an
 
         \sa numel, nnz_lower, nnz_upper, nnz_diag, sparsity
 
@@ -135,35 +93,7 @@ namespace casadi {
 
     /** \brief Get the number of structural nonzeros on or below the diagonal
 
-        \lang{python}
-        \doctest
-        >>> DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).nnz_lower()
-        (6, 3, 3)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM.ones(3, 3); I = DM.eye(3); B = DM.ones(2, 3);
-        >> fprintf('%d %d %d\n', A.nnz_lower(), I.nnz_lower(), B.nnz_lower())
-        6 3 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM.ones(3, 3); I = ca.DM.eye(3); B = ca.DM.ones(2, 3);
-        julia> ca.nnz_lower(A), ca.nnz_lower(I), ca.nnz_lower(B)
-        (6, 3, 3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.ones(3, 3).nnz_lower(), DM.eye(3).nnz_lower(), DM.ones(2, 3).nnz_lower())
-        [6, 3, 3]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ao
 
         \sa nnz, nnz_upper, nnz_diag
 
@@ -172,35 +102,7 @@ namespace casadi {
 
     /** \brief Get the number of structural nonzeros on or above the diagonal
 
-        \lang{python}
-        \doctest
-        >>> DM.ones(3, 3).nnz_upper(), DM.eye(3).nnz_upper(), DM.ones(2, 3).nnz_upper()
-        (6, 3, 5)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM.ones(3, 3); I = DM.eye(3); B = DM.ones(2, 3);
-        >> fprintf('%d %d %d\n', A.nnz_upper(), I.nnz_upper(), B.nnz_upper())
-        6 3 5
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM.ones(3, 3); I = ca.DM.eye(3); B = ca.DM.ones(2, 3);
-        julia> ca.nnz_upper(A), ca.nnz_upper(I), ca.nnz_upper(B)
-        (6, 3, 5)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.ones(3, 3).nnz_upper(), DM.eye(3).nnz_upper(), DM.ones(2, 3).nnz_upper())
-        [6, 3, 5]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ap
 
         \sa nnz, nnz_lower, nnz_diag
 
@@ -211,35 +113,7 @@ namespace casadi {
 
         Also defined for non-square matrices.
 
-        \lang{python}
-        \doctest
-        >>> DM.ones(3, 3).nnz_diag(), DM.eye(3).nnz_diag(), DM.ones(2, 3).nnz_diag()
-        (3, 3, 2)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM.ones(3, 3); I = DM.eye(3); B = DM.ones(2, 3);
-        >> fprintf('%d %d %d\n', A.nnz_diag(), I.nnz_diag(), B.nnz_diag())
-        3 3 2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM.ones(3, 3); I = ca.DM.eye(3); B = ca.DM.ones(2, 3);
-        julia> ca.nnz_diag(A), ca.nnz_diag(I), ca.nnz_diag(B)
-        (3, 3, 2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.ones(3, 3).nnz_diag(), DM.eye(3).nnz_diag(), DM.ones(2, 3).nnz_diag())
-        [3, 3, 2]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1aq
 
         \sa nnz, nnz_lower, nnz_upper
 
@@ -250,35 +124,7 @@ namespace casadi {
 
         Counts all entries, structural zeros included.
 
-        \lang{python}
-        \doctest
-        >>> DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel()
-        (9, 0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('%d %d %d\n', DM.eye(3).numel(), MX.sym('x', 2, 0).numel(), SX.sym('x').numel())
-        9 0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.numel(ca.DM.eye(3)), ca.numel(ca.MX.sym("x", 2, 0)), ca.numel(ca.SX.sym("x"))
-        (9, 0, 1)
-        julia> length(ca.DM.eye(3))
-        9
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.eye(3).numel(), MX.sym("x", 2, 0).numel(), SX.sym("x").numel())
-        [9, 0, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ar
 
         \sa nnz, size
 
@@ -287,37 +133,7 @@ namespace casadi {
 
     /** \brief Get the first dimension (i.e. number of rows)
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2, 3)
-        >>> x.size1(), x.size2()
-        (2, 3)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2, 3);
-        >> fprintf('%d %d\n', x.size1(), x.size2())
-        2 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2, 3);
-        julia> ca.size1(x), ca.size2(x)
-        (2, 3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2, 3);
-        jshell> List.of(x.size1(), x.size2())
-        [2, 3]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1as
 
         \sa size2, size, rows
 
@@ -345,33 +161,7 @@ namespace casadi {
 
         The representation is e.g. "4x5" or, with \p with_nz true, "4x5,10nz".
 
-        \lang{python}
-        \doctest
-        >>> DM.eye(3).dim(), DM.eye(3).dim(True), DM.ones(3, 3).dim(True)
-        ('3x3', '3x3,3nz', '3x3,9nz')
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('%s %s %s\n', DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
-        3x3 3x3,3nz 3x3,9nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.dim(ca.DM.eye(3)), ca.dim(ca.DM.eye(3), true), ca.dim(ca.DM.ones(3, 3), true)
-        ("3x3", "3x3,3nz", "3x3,9nz")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.eye(3).dim(), DM.eye(3).dim(true), DM.ones(3, 3).dim(true))
-        [3x3, 3x3,3nz, 3x3,9nz]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1aw
 
         \sa size, nnz
 
@@ -380,41 +170,7 @@ namespace casadi {
 
     /** \brief  Get the shape as a pair (number of rows, number of columns)
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2, 3)
-        >>> x.size(), x.size(1), x.size(2)
-        ((2, 3), 2, 3)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2, 3);
-        >> size(x)
-        2 3
-        >> fprintf('%d %d\n', size(x, 1), size(x, 2))
-        2 3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2, 3);
-        julia> size(x), size(x, 1), size(x, 2)
-        ((2, 3), 2, 3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2, 3);
-        jshell> x.size()
-        long[2] { 2, 3 }
-        jshell> List.of(x.size(1), x.size(2))
-        [2, 3]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ax
 
         \sa size1, size2, numel, dim
 
@@ -433,43 +189,7 @@ namespace casadi {
 
         With \p both true, only a 0-by-0 matrix counts as empty.
 
-        \lang{python}
-        \doctest
-        >>> DM(0, 3).is_empty(), DM(0, 3).is_empty(True), DM(0, 0).is_empty(True)
-        (True, False, True)
-        >>> DM(1, 1).is_empty()
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> E = DM(0, 3);
-        >> fprintf('%d %d %d\n', E.is_empty(), E.is_empty(true), DM(0, 0).is_empty(true))
-        1 0 1
-        >> DM(1, 1).is_empty()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> E = ca.DM(0, 3);
-        julia> ca.is_empty(E), ca.is_empty(E, true), ca.is_empty(ca.DM(0, 0), true)
-        (true, false, true)
-        julia> ca.is_empty(ca.DM(1, 1))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new DM(0, 3).is_empty(), new DM(0, 3).is_empty(true), new DM(0, 0).is_empty(true))
-        [true, false, true]
-        jshell> new DM(1, 1).is_empty()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1az
 
         \identifier{1az} */
     bool is_empty(bool both=false) const { return sparsity().is_empty(both);}
@@ -479,34 +199,7 @@ namespace casadi {
         Based on the sparsity pattern only: stored numerical zeros still count as nonzeros.
         Empty matrices are dense.
 
-        \lang{python}
-        \doctest
-        >>> DM.zeros(2, 2).is_dense(), DM(2, 2).is_dense(), DM(0, 3).is_dense()
-        (True, False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Z = DM.zeros(2, 2);
-        >> fprintf('%d %d %d\n', Z.is_dense(), DM(2, 2).is_dense(), DM(0, 3).is_dense())
-        1 0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_dense(ca.DM.zeros(2, 2)), ca.is_dense(ca.DM(2, 2)), ca.is_dense(ca.DM(0, 3))
-        (true, false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.zeros(2, 2).is_dense(), new DM(2, 2).is_dense(), new DM(0, 3).is_dense())
-        [true, false, true]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1b0
 
         \sa nnz, numel, densify
 
@@ -517,37 +210,7 @@ namespace casadi {
 
         \param scalar_and_dense When true, a 1-by-1 matrix with a structural zero does not count
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x", Sparsity(1, 1))
-        >>> x.is_scalar(), x.is_scalar(True), SX.sym("y").is_scalar(True)
-        (True, False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x', Sparsity(1, 1));
-        >> fprintf('%d %d %d\n', x.is_scalar(), x.is_scalar(true), SX.sym('y').is_scalar(true))
-        1 0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", ca.Sparsity(1, 1));
-        julia> ca.is_scalar(x), ca.is_scalar(x, true), ca.is_scalar(ca.SX.sym("y"), true)
-        (true, false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x", new Sparsity(1, 1));
-        jshell> List.of(x.is_scalar(), x.is_scalar(true), SX.sym("y").is_scalar(true))
-        [true, false, true]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1b1
 
         \identifier{1b1} */
     bool is_scalar(bool scalar_and_dense=false) const;
@@ -562,41 +225,7 @@ namespace casadi {
         True when size1() or size2() is one, so scalars and n-by-1 or 1-by-n empties count.
         A 0-by-0 matrix does not.
 
-        \lang{python}
-        \doctest
-        >>> DM(3, 1).is_vector(), DM(1, 3).is_vector(), DM(1, 1).is_vector()
-        (True, True, True)
-        >>> DM(3, 3).is_vector(), DM(0, 1).is_vector(), DM(0, 0).is_vector()
-        (False, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('%d %d %d\n', DM(3, 1).is_vector(), DM(1, 3).is_vector(), DM(1, 1).is_vector())
-        1 1 1
-        >> fprintf('%d %d %d\n', DM(3, 3).is_vector(), DM(0, 1).is_vector(), DM(0, 0).is_vector())
-        0 1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.is_vector(ca.DM(3, 1)), ca.is_vector(ca.DM(1, 3)), ca.is_vector(ca.DM(1, 1))
-        (true, true, true)
-        julia> ca.is_vector(ca.DM(3, 3)), ca.is_vector(ca.DM(0, 1)), ca.is_vector(ca.DM(0, 0))
-        (false, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new DM(3, 1).is_vector(), new DM(1, 3).is_vector(), new DM(1, 1).is_vector())
-        [true, true, true]
-        jshell> List.of(new DM(3, 3).is_vector(), new DM(0, 1).is_vector(), new DM(0, 0).is_vector())
-        [false, true, false]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1b3
 
         \sa is_row, is_column
 
@@ -619,35 +248,7 @@ namespace casadi {
         the diagonal. A dense matrix with numerical zeros below the diagonal is not upper
         triangular. Also defined for non-square matrices.
 
-        \lang{python}
-        \doctest
-        >>> DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), DM(2, 2).is_triu()
-        (True, False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> U = DM(Sparsity.upper(3), 1);
-        >> fprintf('%d %d %d\n', U.is_triu(), DM.zeros(2, 2).is_triu(), DM(2, 2).is_triu())
-        1 0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> U = ca.DM(ca.Sparsity.upper(3), 1);
-        julia> ca.is_triu(U), ca.is_triu(ca.DM.zeros(2, 2)), ca.is_triu(ca.DM(2, 2))
-        (true, false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(new DM(Sparsity.upper(3), 1).is_triu(), DM.zeros(2, 2).is_triu(), new DM(2, 2).is_triu())
-        [true, false, true]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1b6
 
         \sa is_tril, triu, triu2symm
 
@@ -671,48 +272,7 @@ namespace casadi {
         and row(el) is the row index of nonzero \p el. Without argument, the full vectors
         are returned. Out-of-range indices raise an error.
 
-        \lang{python}
-        \doctest
-        >>> x = DM(Sparsity.diag(2), [5, 6])
-        >>> x.row(), x.colind()
-        ([0, 1], [0, 1, 2])
-        >>> x.row(1), x.colind(2)
-        (1, 2)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = DM(Sparsity.diag(2), [5; 6]);
-        >> x.row(), x.colind()
-        0 1
-        0 1 2
-        >> fprintf('%d %d\n', x.row(1), x.colind(2))
-        1 2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.DM(ca.Sparsity.diag(2), [5, 6]);
-        julia> ca.row(x), ca.colind(x)
-        ([0, 1], [0, 1, 2])
-        julia> ca.row(x, 1), ca.colind(x, 2)
-        (1, 2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM x = new DM(Sparsity.diag(2), new DM(new double[]{5, 6}));
-        jshell> x.row()
-        long[2] { 0, 1 }
-        jshell> x.colind()
-        long[3] { 0, 1, 2 }
-        jshell> List.of(x.row(1), x.colind(2))
-        [1, 2]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1b8
 
         \identifier{1b8} */
     std::vector<casadi_int> get_row() const { return sparsity().get_row(); }
@@ -727,41 +287,7 @@ namespace casadi {
 
     /** \brief Get the sparsity pattern
 
-        \lang{python}
-        \doctest
-        >>> DM.eye(2).sparsity()
-        Sparsity(2x2,2nz)
-        >>> DM.eye(2).sparsity() == Sparsity.diag(2)
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM.eye(2).sparsity()
-        2x2,2nz
-        >> DM.eye(2).sparsity() == Sparsity.diag(2)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sparsity(ca.DM.eye(2))
-        Sparsity(2x2,2nz)
-        julia> ca.is_equal(ca.sparsity(ca.DM.eye(2)), ca.Sparsity.diag(2))
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM.eye(2).sparsity()
-        2x2,2nz
-        jshell> DM.eye(2).sparsity().is_equal(Sparsity.diag(2))
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1b9
 
         \identifier{1b9} */
     SWIG_CONSTREF(Sparsity) sparsity() const;
@@ -883,71 +409,7 @@ namespace casadi {
          located arithmetically from x[0] and x[1] instead of by search
          \return Matrix of size xq.size()-by-m
 
-         \lang{python}
-         \doctest
-         >>> interp1d([0, 1, 2], DM([0, 10, 20]), [0.5, 1.5])
-         DM([5, 15])
-         >>> interp1d([0, 1, 2], DM([0, 10, 20]), [0.5, 1.5], "floor")
-         DM([0, 10])
-         >>> interp1d([0, 1, 2], DM([[0, 1], [10, 11], [20, 21]]), [0.5, 2])
-         DM(
-         [[5, 6],
-          [20, 21]])
-         >>> interp1d([0, 1, 2], DM([0, 10, 20]), [-1, 3])
-         DM([0, 20])
-         >>> interp1d([0, 1, 2], SX.sym("v", 3), [0.5])
-         SX(@1=0.5, ((@1*v_0)+(@1*v_1)))
-         \enddoctest
-         \endlang
-
-         \lang{matlab}
-         \doctest
-         >> interp1d([0, 1, 2], DM([0; 10; 20]), [0.5, 1.5])
-         [5, 15]
-         >> interp1d([0, 1, 2], DM([0; 10; 20]), [0.5, 1.5], 'floor')
-         [0, 10]
-         >> interp1d([0, 1, 2], DM([0 1; 10 11; 20 21]), [0.5, 2])
-         [[5, 6],
-          [20, 21]]
-         >> interp1d([0, 1, 2], DM([0; 10; 20]), [-1, 3])
-         [0, 20]
-         >> interp1d([0, 1, 2], SX.sym('v', 3), 0.5)
-         @1=0.5, ((@1*v_0)+(@1*v_1))
-         \enddoctest
-         \endlang
-
-         \lang{julia}
-         \doctest
-         julia> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [0.5, 1.5])
-         DM([5, 15])
-         julia> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [0.5, 1.5], "floor")
-         DM([0, 10])
-         julia> ca.interp1d([0, 1, 2], ca.DM([0 1; 10 11; 20 21]), [0.5, 2])
-         DM(
-         [[5, 6],
-          [20, 21]])
-         julia> ca.interp1d([0, 1, 2], ca.DM([0, 10, 20]), [-1, 3])
-         DM([0, 20])
-         julia> ca.interp1d([0, 1, 2], ca.SX.sym("v", 3), [0.5])
-         SX(@1=0.5, ((@1*v_0)+(@1*v_1)))
-         \enddoctest
-         \endlang
-
-         \lang{java}
-         \doctest
-         jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{0.5, 1.5})
-         [5, 15]
-         jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{0.5, 1.5}, "floor")
-         [0, 10]
-         jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[][]{{0, 1}, {10, 11}, {20, 21}}), new double[]{0.5, 2})
-         [[5, 6],
-          [20, 21]]
-         jshell> ca.interp1d(new double[]{0, 1, 2}, new DM(new double[]{0, 10, 20}), new double[]{-1, 3})
-         [0, 20]
-         jshell> ca.interp1d(new double[]{0, 1, 2}, SX.sym("v", 3), new double[]{0.5})
-         @1=0.5, ((@1*v_0)+(@1*v_1))
-         \enddoctest
-         \endlang
+         \snippetdoc generic_matrix.dox L_1bh
 
          \sa interpolant
 
@@ -964,92 +426,7 @@ namespace casadi {
         the inverse of the positive power (via inv). If both arguments are scalar, this is
         the elementwise pow. A non-integer or symbolic \p n for a matrix raises an error.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> mpower(A, 2)
-        DM(
-        [[7, 10],
-         [15, 22]])
-        >>> mpower(A, 0)
-        DM(
-        [[1, 00],
-         [00, 1]])
-        >>> mpower(A, -1)
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        >>> mpower(DM(2), 0.5)
-        DM(1.41421)
-        >>> try: mpower(A, 0.5)
-        ... except Exception as e: print("error")
-        error
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> A^2
-        [[7, 10],
-         [15, 22]]
-        >> A^0
-        [[1, 00],
-         [00, 1]]
-        >> mpower(A, -1)
-        [[-2, 1],
-         [1.5, -0.5]]
-        >> DM(2)^0.5
-        1.41421
-        >> try, A^0.5; catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> A^2
-        DM(
-        [[7, 10],
-         [15, 22]])
-        julia> A^0
-        DM(
-        [[1, 00],
-         [00, 1]])
-        julia> A^-1
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        julia> ca.DM(2)^0.5
-        DM(1.41421)
-        julia> try A^0.5 catch e; println("error") end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.mpower(A, 2)
-        [[7, 10],
-         [15, 22]]
-        jshell> ca.mpower(A, 0)
-        [[1, 00],
-         [00, 1]]
-        jshell> ca.mpower(A, -1)
-        [[-2, 1],
-         [1.5, -0.5]]
-        jshell> ca.mpower(new DM(2), 0.5)
-        1.41421
-        jshell> try {
-           ...>   ca.mpower(A, 0.5);
-           ...> } catch (RuntimeException e) {
-           ...>   System.out.println("error");
-           ...> }
-        error
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bi
 
         \sa mtimes, inv, expm
 
@@ -1067,43 +444,7 @@ namespace casadi {
         \param x Vector expression of size n (row or column; sparse entries are densified)
         \param y Scalar expression
 
-        \lang{python}
-        \doctest
-        >>> soc(DM([1, 2]), 3)
-        DM(
-        [[3, 00, 1],
-         [00, 3, 2],
-         [1, 2, 3]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> soc(DM([1; 2]), 3)
-        [[3, 00, 1],
-         [00, 3, 2],
-         [1, 2, 3]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.soc(ca.DM([1, 2]), 3)
-        DM(
-        [[3, 00, 1],
-         [00, 3, 2],
-         [1, 2, 3]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.soc(new DM(new double[]{1, 2}), 3)
-        [[3, 00, 1],
-         [00, 3, 2],
-         [1, 2, 3]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bj
 
         \sa norm_2
 
@@ -1128,59 +469,7 @@ namespace casadi {
 
         In the overload with an explicit \p C argument, the contraction is added to \p C.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([1, 2, 3, 4])
-        >>> einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
-        DM([7, 10, 15, 22])
-        >>> mtimes(DM([[1, 3], [2, 4]]), DM([[1, 3], [2, 4]]))
-        DM(
-        [[7, 15],
-         [10, 22]])
-        >>> einstein(DM([1, 2, 3]), DM([4, 5, 6]), [3], [3], [], [-1], [-1], [])
-        DM(32)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1; 2; 3; 4]);
-        >> einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
-        [7, 10, 15, 22]
-        >> DM([1 3; 2 4])*DM([1 3; 2 4])
-        [[7, 15],
-         [10, 22]]
-        >> einstein(DM([1; 2; 3]), DM([4; 5; 6]), 3, 3, [], -1, -1, [])
-        32
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1, 2, 3, 4]);
-        julia> ca.einstein(A, A, [2, 2], [2, 2], [2, 2], [-1, -2], [-2, -3], [-1, -3])
-        DM([7, 10, 15, 22])
-        julia> ca.DM([1 3; 2 4]) * ca.DM([1 3; 2 4])
-        DM(
-        [[7, 15],
-         [10, 22]])
-        julia> ca.einstein(ca.DM([1, 2, 3]), ca.DM([4, 5, 6]), [3], [3], Int[], [-1], [-1], Int[])
-        DM(32)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[]{1, 2, 3, 4});
-        jshell> ca.einstein(A, A, new long[]{2, 2}, new long[]{2, 2}, new long[]{2, 2}, new long[]{-1, -2}, new long[]{-2, -3}, new long[]{-1, -3})
-        [7, 10, 15, 22]
-        jshell> ca.mtimes(new DM(new double[][]{{1, 3}, {2, 4}}), new DM(new double[][]{{1, 3}, {2, 4}}))
-        [[7, 15],
-         [10, 22]]
-        jshell> ca.einstein(new DM(new double[]{1, 2, 3}), new DM(new double[]{4, 5, 6}), new long[]{3}, new long[]{3}, new long[]{}, new long[]{-1}, new long[]{-1}, new long[]{})
-        32
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bk
 
         \sa mtimes, dot
 
@@ -1210,37 +499,7 @@ namespace casadi {
         Computes x*inv(A) as solve(A', x')'. If either argument is scalar, the
         elementwise division x/A is returned instead.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> mrdivide(DM([[1, 2]]), A)
-        DM([[1, 0]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> DM([1 2])/A
-        [[1, 0]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> ca.DM([1 2]) / A
-        DM([[1, 0]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.mrdivide(new DM(new double[][]{{1, 2}}), A)
-        [[1, 0]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bl
 
         \sa mldivide, solve, inv
 
@@ -1254,37 +513,7 @@ namespace casadi {
         Computes inv(A)*b as solve(A, b). If either argument is scalar, the
         elementwise division b/A is returned instead.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> mldivide(A, DM([1, 2]))
-        DM([0, 0.5])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> A\DM([1; 2])
-        [0, 0.5]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> A \ ca.DM([1, 2])
-        DM([0, 0.5])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.mldivide(A, new DM(new double[]{1, 2}))
-        [0, 0.5]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bm
 
         \sa mrdivide, solve, inv
 
@@ -1301,74 +530,7 @@ namespace casadi {
         is used. Presence in the graph is a structural notion; an expression like 0*x
         still lists x. Use depends_on for mathematical dependency. Not defined for DM.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
-        >>> symvar(vertcat(z*x, y))
-        [SX(z), SX(x), SX(y)]
-        >>> symvar(SX.sym("v", 2)*3)
-        [SX(v_0), SX(v_1)]
-        >>> v = MX.sym("v", 2)
-        >>> symvar(v[0]*3)
-        [MX(v)]
-        >>> symvar(SX(3))
-        []
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y'); z = SX.sym('z');
-        >> v = symvar(vertcat(z*x, y));
-        >> numel(v), vertcat(v{:})
-        3
-        [z, x, y]
-        >> v = symvar(SX.sym('v', 2)*3); disp(vertcat(v{:}))
-        [v_0, v_1]
-        >> v = MX.sym('v', 2);
-        >> s = symvar(v(1)*3); disp(numel(s)), disp(s{1})
-        1
-        v
-        >> numel(symvar(SX(3)))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
-        julia> ca.symvar([z*x; y])
-        3-element Vector{SX}:
-         SX(z)
-         SX(x)
-         SX(y)
-        julia> ca.symvar(ca.SX.sym("v", 2) * 3)
-        2-element Vector{SX}:
-         SX(v_0)
-         SX(v_1)
-        julia> v = ca.MX.sym("v", 2);
-        julia> ca.symvar(v[1] * 3)
-        1-element Vector{MX}:
-         MX(v)
-        julia> ca.symvar(ca.SX(3))
-        SX[]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
-        jshell> ca.symvar(ca.vertcat(List.of(z.times(x), y)))
-        [z, x, y]
-        jshell> ca.symvar(SX.sym("v", 2).times(3))
-        [v_0, v_1]
-        jshell> MX v = MX.sym("v", 2);
-        jshell> ca.symvar(v.get(0).times(3))
-        [v]
-        jshell> ca.symvar(new SX(3))
-        []
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bn
 
         \sa depends_on, contains
 
@@ -1384,53 +546,7 @@ namespace casadi {
         with x.numel() == A.size1() and y.numel() == A.size2(); otherwise an error is raised.
         The result is scalar. When \p y is omitted, the quadratic form x^T A x is calculated.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> bilin(A, DM([1, 1]), DM([1, 2]))
-        DM(16)
-        >>> bilin(A, DM([1, 1]))
-        DM(10)
-        >>> bilin(MX.sym("A", 2, 2), MX.sym("x", 2), MX.sym("y", 2))
-        MX(bilin(A, x, y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> bilin(A, DM([1; 1]), DM([1; 2]))
-        16
-        >> bilin(A, DM([1; 1]))
-        10
-        >> bilin(MX.sym('A', 2, 2), MX.sym('x', 2), MX.sym('y', 2))
-        bilin(A, x, y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> ca.bilin(A, ca.DM([1, 1]), ca.DM([1, 2]))
-        DM(16)
-        julia> ca.bilin(A, ca.DM([1, 1]))
-        DM(10)
-        julia> ca.bilin(ca.MX.sym("A", 2, 2), ca.MX.sym("x", 2), ca.MX.sym("y", 2))
-        MX(bilin(A, x, y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.bilin(A, new DM(new double[]{1, 1}), new DM(new double[]{1, 2}))
-        16
-        jshell> ca.bilin(A, new DM(new double[]{1, 1}))
-        10
-        jshell> ca.bilin(MX.sym("A", 2, 2), MX.sym("x", 2), MX.sym("y", 2))
-        bilin(A, x, y)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bo
 
         \sa rank1, dot, mtimes
 
@@ -1453,51 +569,7 @@ namespace casadi {
         \param x Vector with x.numel() == A.size1() (row vectors are transposed)
         \param y Vector with y.numel() == A.size2()
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> rank1(A, 2, DM([1, 0]), DM([0, 1]))
-        DM(
-        [[1, 4],
-         [3, 4]])
-        >>> rank1(MX.sym("A", 2, 2), MX.sym("a"), MX.sym("x", 2), MX.sym("y", 2))
-        MX(rank1(A, a, x, y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> rank1(A, 2, DM([1; 0]), DM([0; 1]))
-        [[1, 4],
-         [3, 4]]
-        >> rank1(MX.sym('A', 2, 2), MX.sym('a'), MX.sym('x', 2), MX.sym('y', 2))
-        rank1(A, a, x, y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> ca.rank1(A, 2, ca.DM([1, 0]), ca.DM([0, 1]))
-        DM(
-        [[1, 4],
-         [3, 4]])
-        julia> ca.rank1(ca.MX.sym("A", 2, 2), ca.MX.sym("a"), ca.MX.sym("x", 2), ca.MX.sym("y", 2))
-        MX(rank1(A, a, x, y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.rank1(A, 2, new DM(new double[]{1, 0}), new DM(new double[]{0, 1}))
-        [[1, 4],
-         [3, 4]]
-        jshell> ca.rank1(MX.sym("A", 2, 2), MX.sym("a"), MX.sym("x", 2), MX.sym("y", 2))
-        rank1(A, a, x, y)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bp
 
         \sa bilin, mtimes
 
@@ -1515,49 +587,7 @@ namespace casadi {
         Defined as dot(x, x) for a matrix of any shape; structural zeros contribute nothing.
         Prefer this over norm_2(x)**2 in objectives: it is smooth everywhere.
 
-        \lang{python}
-        \doctest
-        >>> sumsqr(DM([[1, 2], [3, 4]]))
-        DM(30)
-        >>> sumsqr(SX.sym("x", 2))
-        SX((sq(x_0)+sq(x_1)))
-        >>> sumsqr(MX.sym("x", 2))
-        MX(dot(x, x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sumsqr(DM([1 2; 3 4]))
-        30
-        >> sumsqr(SX.sym('x', 2))
-        (sq(x_0)+sq(x_1))
-        >> sumsqr(MX.sym('x', 2))
-        dot(x, x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.sumsqr(ca.DM([1 2; 3 4]))
-        DM(30)
-        julia> ca.sumsqr(ca.SX.sym("x", 2))
-        SX((sq(x_0)+sq(x_1)))
-        julia> ca.sumsqr(ca.MX.sym("x", 2))
-        MX(dot(x, x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sumsqr(new DM(new double[][]{{1, 2}, {3, 4}}))
-        30
-        jshell> ca.sumsqr(SX.sym("x", 2))
-        (sq(x_0)+sq(x_1))
-        jshell> ca.sumsqr(MX.sym("x", 2))
-        dot(x, x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bq
 
         \sa dot, norm_2, norm_fro
 
@@ -1576,62 +606,7 @@ namespace casadi {
 
         (*) https://nhigham.com/2021/01/05/what-is-the-log-sum-exp-function/
 
-        \lang{python}
-        \doctest
-        >>> logsumexp(DM([1, 2, 3]))
-        DM(3.40761)
-        >>> logsumexp(DM([1000, 1000]))
-        DM(1000.69)
-        >>> logsumexp(MX.sym("x", 3))
-        MX(logsumexp(x))
-        >>> try: logsumexp(DM([1, 2, 3]).T)
-        ... except Exception as e: print("error")
-        error
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> logsumexp(DM([1; 2; 3]))
-        3.40761
-        >> logsumexp(DM([1000; 1000]))
-        1000.69
-        >> logsumexp(MX.sym('x', 3))
-        logsumexp(x)
-        >> try, logsumexp(DM([1; 2; 3])'); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.logsumexp(ca.DM([1, 2, 3]))
-        DM(3.40761)
-        julia> ca.logsumexp(ca.DM([1000, 1000]))
-        DM(1000.69)
-        julia> ca.logsumexp(ca.MX.sym("x", 3))
-        MX(logsumexp(x))
-        julia> try ca.logsumexp(ca.DM([1, 2, 3])') catch e; println("error") end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.logsumexp(new DM(new double[]{1, 2, 3}))
-        3.40761
-        jshell> ca.logsumexp(new DM(new double[]{1000, 1000}))
-        1000.69
-        jshell> ca.logsumexp(MX.sym("x", 3))
-        logsumexp(x)
-        jshell> try {
-           ...>   ca.logsumexp(new DM(new double[]{1, 2, 3}).T());
-           ...> } catch (RuntimeException e) {
-           ...>   System.out.println("error");
-           ...> }
-        error
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1br
 
         \sa mmax
 
@@ -1645,33 +620,7 @@ namespace casadi {
         computed as logsumexp(alpha*x)/alpha with alpha = log(n)/margin for n = x.size1().
         \p margin must be of the same type as \p x (MX for MX).
 
-        \lang{python}
-        \doctest
-        >>> logsumexp(DM([1, 2, 3]), 0.1)
-        DM(3)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> logsumexp(DM([1; 2; 3]), 0.1)
-        3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.logsumexp(ca.DM([1, 2, 3]), 0.1)
-        DM(3)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.logsumexp(new DM(new double[]{1, 2, 3}), 0.1)
-        3
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bs
 
         \identifier{1bs} */
     inline friend MatType logsumexp(const MatType& x, const MatType& margin) {
@@ -1688,49 +637,7 @@ namespace casadi {
         matrices, the \p nsteps intermediate matrices are stacked vertically (vertcat).
         \p nsteps must be at least 1.
 
-        \lang{python}
-        \doctest
-        >>> linspace(0, 1, 5)
-        DM([0, 0.25, 0.5, 0.75, 1])
-        >>> linspace(SX.sym("a"), SX.sym("b"), 3)
-        SX([a, (a+((b-a)/2)), b])
-        >>> linspace(DM([0, 0]), DM([1, 2]), 3)
-        DM([0, 0, 0.5, 1, 1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> linspace(DM(0), DM(1), 5)
-        [0, 0.25, 0.5, 0.75, 1]
-        >> linspace(SX.sym('a'), SX.sym('b'), 3)
-        [a, (a+((b-a)/2)), b]
-        >> linspace(DM([0; 0]), DM([1; 2]), 3)
-        [0, 0, 0.5, 1, 1, 2]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.linspace(0, 1, 5)
-        DM([0, 0.25, 0.5, 0.75, 1])
-        julia> ca.linspace(ca.SX.sym("a"), ca.SX.sym("b"), 3)
-        SX([a, (a+((b-a)/2)), b])
-        julia> ca.linspace(ca.DM([0, 0]), ca.DM([1, 2]), 3)
-        DM([0, 0, 0.5, 1, 1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.linspace(0, 1, 5)
-        [0, 0.25, 0.5, 0.75, 1]
-        jshell> ca.linspace(SX.sym("a"), SX.sym("b"), 3)
-        [a, (a+((b-a)/2)), b]
-        jshell> ca.linspace(new DM(new double[]{0, 0}), new DM(new double[]{1, 2}), 3)
-        [0, 0, 0.5, 1, 1, 2]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bt
 
         \identifier{1bt} */
     inline friend MatType linspace(const MatType &a, const MatType &b, casadi_int nsteps) {
@@ -1746,55 +653,7 @@ namespace casadi {
         \param dim 1 to take the products along the rows (3-by-n input), 2 along the columns,
         -1 (default) to pick the dimension of length 3 (rows first)
 
-        \lang{python}
-        \doctest
-        >>> cross(DM([1, 0, 0]), DM([0, 1, 0]))
-        DM([0, 0, 1])
-        >>> cross(DM([[1, 0, 0], [0, 1, 0]]), DM([[0, 1, 0], [0, 0, 1]]))
-        DM(
-        [[0, 0, 1],
-         [1, 0, 0]])
-        >>> cross(SX.sym("a", 3), SX.sym("b", 3))
-        SX([((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> cross(DM([1; 0; 0]), DM([0; 1; 0]))
-        [0, 0, 1]
-        >> cross(DM([1 0 0; 0 1 0]), DM([0 1 0; 0 0 1]))
-        [[0, 0, 1],
-         [1, 0, 0]]
-        >> cross(SX.sym('a', 3), SX.sym('b', 3))
-        [((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.cross(ca.DM([1, 0, 0]), ca.DM([0, 1, 0]))
-        DM([0, 0, 1])
-        julia> ca.cross(ca.DM([1 0 0; 0 1 0]), ca.DM([0 1 0; 0 0 1]))
-        DM(
-        [[0, 0, 1],
-         [1, 0, 0]])
-        julia> ca.cross(ca.SX.sym("a", 3), ca.SX.sym("b", 3))
-        SX([((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.cross(new DM(new double[]{1, 0, 0}), new DM(new double[]{0, 1, 0}))
-        [0, 0, 1]
-        jshell> ca.cross(new DM(new double[][]{{1, 0, 0}, {0, 1, 0}}), new DM(new double[][]{{0, 1, 0}, {0, 0, 1}}))
-        [[0, 0, 1],
-         [1, 0, 0]]
-        jshell> ca.cross(SX.sym("a", 3), SX.sym("b", 3))
-        [((a_1*b_2)-(a_2*b_1)), ((a_2*b_0)-(a_0*b_2)), ((a_0*b_1)-(a_1*b_0))]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bu
 
         \sa skew, dot
 
@@ -1807,51 +666,7 @@ namespace casadi {
 
         skew(a) is the 3-by-3 matrix S with S*b == cross(a, b).
 
-        \lang{python}
-        \doctest
-        >>> skew(DM([1, 2, 3]))
-        DM(
-        [[0, -3, 2],
-         [3, 0, -1],
-         [-2, 1, 0]])
-        >>> inv_skew(skew(DM([1, 2, 3])))
-        DM([1, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> skew(DM([1; 2; 3]))
-        [[0, -3, 2],
-         [3, 0, -1],
-         [-2, 1, 0]]
-        >> inv_skew(skew(DM([1; 2; 3])))
-        [1, 2, 3]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.skew(ca.DM([1, 2, 3]))
-        DM(
-        [[0, -3, 2],
-         [3, 0, -1],
-         [-2, 1, 0]])
-        julia> ca.inv_skew(ca.skew(ca.DM([1, 2, 3])))
-        DM([1, 2, 3])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.skew(new DM(new double[]{1, 2, 3}))
-        [[0, -3, 2],
-         [3, 0, -1],
-         [-2, 1, 0]]
-        jshell> ca.inv_skew(ca.skew(new DM(new double[]{1, 2, 3})))
-        [1, 2, 3]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bv
 
         \sa inv_skew, cross
 
@@ -1880,49 +695,7 @@ namespace casadi {
         quickly with the matrix size. For MX a determinant node is created that is
         evaluated through the 'qr' linear solver. A non-square argument raises an error.
 
-        \lang{python}
-        \doctest
-        >>> det(DM([[1, 2], [3, 4]]))
-        DM(-2)
-        >>> det(SX.sym("A", 2, 2))
-        SX(((A_0*A_3)-(A_2*A_1)))
-        >>> det(MX.sym("A", 2, 2))
-        MX(det(A))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> det(DM([1 2; 3 4]))
-        -2
-        >> det(SX.sym('A', 2, 2))
-        ((A_0*A_3)-(A_2*A_1))
-        >> det(MX.sym('A', 2, 2))
-        det(A)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.det(ca.DM([1 2; 3 4]))
-        DM(-2)
-        julia> ca.det(ca.SX.sym("A", 2, 2))
-        SX(((A_0*A_3)-(A_2*A_1)))
-        julia> ca.det(ca.MX.sym("A", 2, 2))
-        MX(det(A))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.det(new DM(new double[][]{{1, 2}, {3, 4}}))
-        -2
-        jshell> ca.det(SX.sym("A", 2, 2))
-        ((A_0*A_3)-(A_2*A_1))
-        jshell> ca.det(MX.sym("A", 2, 2))
-        det(A)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bx
 
         \sa inv, inv_minor
 
@@ -1935,33 +708,7 @@ namespace casadi {
         with a symbolic determinant, such as "symbolicqr", are accepted)
         \param dict Options passed to the linear solver
 
-        \lang{python}
-        \doctest
-        >>> det(DM([[1, 2], [3, 4]]), "qr")
-        DM(-2)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> det(DM([1 2; 3 4]), 'qr')
-        -2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.det(ca.DM([1 2; 3 4]), "qr")
-        DM(-2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.det(new DM(new double[][]{{1, 2}, {3, 4}}), "qr")
-        -2
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_2hx
 
         \sa Linsol
 
@@ -1976,39 +723,7 @@ namespace casadi {
         Computes adj(A)/det(A) by minor expansion. Available for DM and SX; MX raises
         "Not implemented". Use inv for the general case.
 
-        \lang{python}
-        \doctest
-        >>> inv_minor(DM([[1, 2], [3, 4]]))
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> inv_minor(DM([1 2; 3 4]))
-        [[-2, 1],
-         [1.5, -0.5]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.inv_minor(ca.DM([1 2; 3 4]))
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.inv_minor(new DM(new double[][]{{1, 2}, {3, 4}}))
-        [[-2, 1],
-         [1.5, -0.5]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1by
 
         \sa inv, det
 
@@ -2021,68 +736,7 @@ namespace casadi {
         raises an error. A numerically singular DM does not raise; the result contains
         inf or nan. For MX the result is a solve node.
 
-        \lang{python}
-        \doctest
-        >>> inv(DM([[1, 2], [3, 4]]))
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        >>> inv(SX.sym("A", 2, 2))
-        SX(@1=((A_0*A_3)-(A_2*A_1)),
-        [[(A_3/@1), (-(A_2/@1))],
-         [(-(A_1/@1)), (A_0/@1)]])
-        >>> inv(DM(Sparsity.diag(2), [2, 4]))
-        DM(
-        [[0.5, 00],
-         [00, 0.25]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> inv(DM([1 2; 3 4]))
-        [[-2, 1],
-         [1.5, -0.5]]
-        >> inv(SX.sym('A', 2, 2))
-        @1=((A_0*A_3)-(A_2*A_1)),
-        [[(A_3/@1), (-(A_2/@1))],
-         [(-(A_1/@1)), (A_0/@1)]]
-        >> inv(DM(Sparsity.diag(2), [2; 4]))
-        [[0.5, 00],
-         [00, 0.25]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> print(inv(ca.DM([1 2; 3 4])))
-        [[-2, 1],
-         [1.5, -0.5]]
-        julia> inv(ca.SX.sym("A", 2, 2))
-        SX(@1=((A_0*A_3)-(A_2*A_1)),
-        [[(A_3/@1), (-(A_2/@1))],
-         [(-(A_1/@1)), (A_0/@1)]])
-        julia> inv(ca.DM(ca.Sparsity.diag(2), [2, 4]))
-        DM(
-        [[0.5, 00],
-         [00, 0.25]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.inv(new DM(new double[][]{{1, 2}, {3, 4}}))
-        [[-2, 1],
-         [1.5, -0.5]]
-        jshell> ca.inv(SX.sym("A", 2, 2))
-        @1=((A_0*A_3)-(A_2*A_1)),
-        [[(A_3/@1), (-(A_2/@1))],
-         [(-(A_1/@1)), (A_0/@1)]]
-        jshell> ca.inv(new DM(Sparsity.diag(2), new DM(new double[]{2, 4})))
-        [[0.5, 00],
-         [00, 0.25]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1bz
 
         \sa solve, pinv, det, mldivide
 
@@ -2098,38 +752,7 @@ namespace casadi {
         \param lsolver Name of a Linsol plugin, e.g. "qr", "csparse", "lapacklu"
         \param options Options passed to the linear solver
 
-        \lang{python}
-        \doctest
-        >>> inv(DM([[1, 2], [3, 4]]), "qr")
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> inv(DM([1 2; 3 4]), 'qr')
-        [[-2, 1],
-         [1.5, -0.5]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> print(ca.inv(ca.DM([1 2; 3 4]), "qr"))
-        [[-2, 1],
-         [1.5, -0.5]]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.inv(new DM(new double[][]{{1, 2}, {3, 4}}), "qr")
-        [[-2, 1],
-         [1.5, -0.5]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c0
 
         \sa solve, Linsol
 
@@ -2145,41 +768,7 @@ namespace casadi {
         Sum of the diagonal entries of a square matrix (structural zeros contribute nothing).
         A non-square argument raises an error.
 
-        \lang{python}
-        \doctest
-        >>> trace(DM([[1, 2], [3, 4]]))
-        DM(5)
-        >>> trace(SX.sym("A", 2, 2))
-        SX((A_0+A_3))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> trace(DM([1 2; 3 4]))
-        5
-        >> trace(SX.sym('A', 2, 2))
-        (A_0+A_3)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.tr(ca.DM([1 2; 3 4]))
-        DM(5)
-        julia> ca.tr(ca.SX.sym("A", 2, 2))
-        SX((A_0+A_3))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.trace(new DM(new double[][]{{1, 2}, {3, 4}}))
-        5
-        jshell> ca.trace(SX.sym("A", 2, 2))
-        (A_0+A_3)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c1
 
         \sa diag
 
@@ -2192,61 +781,7 @@ namespace casadi {
         part. The argument must be square and have no structural nonzeros above the diagonal
         (a dense matrix is rejected even if numerically lower triangular).
 
-        \lang{python}
-        \doctest
-        >>> L = DM(Sparsity.lower(3), [1, 2, 3, 4, 5, 6])
-        >>> tril2symm(L)
-        DM(
-        [[1, 2, 3],
-         [2, 4, 5],
-         [3, 5, 6]])
-        >>> tril2symm(SX.sym("L", Sparsity.lower(2)))
-        SX(
-        [[L_0, L_1],
-         [L_1, L_2]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> L = DM(Sparsity.lower(3), [1; 2; 3; 4; 5; 6]);
-        >> tril2symm(L)
-        [[1, 2, 3],
-         [2, 4, 5],
-         [3, 5, 6]]
-        >> tril2symm(SX.sym('L', Sparsity.lower(2)))
-        [[L_0, L_1],
-         [L_1, L_2]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> L = ca.DM(ca.Sparsity.lower(3), [1, 2, 3, 4, 5, 6]);
-        julia> ca.tril2symm(L)
-        DM(
-        [[1, 2, 3],
-         [2, 4, 5],
-         [3, 5, 6]])
-        julia> ca.tril2symm(ca.SX.sym("L", ca.Sparsity.lower(2)))
-        SX(
-        [[L_0, L_1],
-         [L_1, L_2]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM L = new DM(Sparsity.lower(3), new DM(new double[]{1, 2, 3, 4, 5, 6}));
-        jshell> ca.tril2symm(L)
-        [[1, 2, 3],
-         [2, 4, 5],
-         [3, 5, 6]]
-        jshell> ca.tril2symm(SX.sym("L", Sparsity.lower(2)))
-        [[L_0, L_1],
-         [L_1, L_2]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c2
 
         \sa triu2symm, tril, is_tril
 
@@ -2258,43 +793,7 @@ namespace casadi {
         Mirror image of tril2symm: the argument must be square without structural nonzeros
         below the diagonal.
 
-        \lang{python}
-        \doctest
-        >>> U = DM(Sparsity.upper(2), [1, 2, 3])
-        >>> triu2symm(U)
-        DM(
-        [[1, 2],
-         [2, 3]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> U = DM(Sparsity.upper(2), [1; 2; 3]);
-        >> triu2symm(U)
-        [[1, 2],
-         [2, 3]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> U = ca.DM(ca.Sparsity.upper(2), [1, 2, 3]);
-        julia> ca.triu2symm(U)
-        DM(
-        [[1, 2],
-         [2, 3]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM U = new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3}));
-        jshell> ca.triu2symm(U)
-        [[1, 2],
-         [2, 3]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c3
 
         \sa tril2symm, triu, is_triu
 
@@ -2307,41 +806,7 @@ namespace casadi {
         Not differentiable at x == 0 (the derivative evaluates to nan there); use sumsqr
         in objectives where possible.
 
-        \lang{python}
-        \doctest
-        >>> norm_fro(DM([[1, -2], [3, 4]]))
-        DM(5.47723)
-        >>> norm_fro(SX.sym("x", 2))
-        SX(sqrt((sq(x_0)+sq(x_1))))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> norm_fro(DM([1 -2; 3 4]))
-        5.47723
-        >> norm_fro(SX.sym('x', 2))
-        sqrt((sq(x_0)+sq(x_1)))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.norm_fro(ca.DM([1 -2; 3 4]))
-        DM(5.47723)
-        julia> ca.norm_fro(ca.SX.sym("x", 2))
-        SX(sqrt((sq(x_0)+sq(x_1))))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.norm_fro(new DM(new double[][]{{1, -2}, {3, 4}}))
-        5.47723
-        jshell> ca.norm_fro(SX.sym("x", 2))
-        sqrt((sq(x_0)+sq(x_1)))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c4
 
         \sa norm_2, norm_1, norm_inf, sumsqr
 
@@ -2355,54 +820,7 @@ namespace casadi {
         meant); MX creates a spectral-norm node that cannot be evaluated.
         Not differentiable at x == 0; use sumsqr in objectives where possible.
 
-        \lang{python}
-        \doctest
-        >>> norm_2(DM([3, 4]))
-        DM(5)
-        >>> norm_2(MX.sym("x", 2))
-        MX(||x||_F)
-        >>> try: norm_2(DM([[1, 2], [3, 4]]))
-        ... except Exception as e: print("error")
-        error
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> norm_2(DM([3; 4]))
-        5
-        >> norm_2(MX.sym('x', 2))
-        ||x||_F
-        >> try, norm_2(DM([1 2; 3 4])); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.norm_2(ca.DM([3, 4]))
-        DM(5)
-        julia> ca.norm_2(ca.MX.sym("x", 2))
-        MX(||x||_F)
-        julia> try ca.norm_2(ca.DM([1 2; 3 4])) catch e; println("error") end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.norm_2(new DM(new double[]{3, 4}))
-        5
-        jshell> ca.norm_2(MX.sym("x", 2))
-        ||x||_F
-        jshell> try {
-           ...>   ca.norm_2(new DM(new double[][]{{1, 2}, {3, 4}}));
-           ...> } catch (RuntimeException e) {
-           ...>   System.out.println("error");
-           ...> }
-        error
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c5
 
         \sa norm_fro, norm_1, norm_inf, sumsqr
 
@@ -2414,41 +832,7 @@ namespace casadi {
         Sum of the absolute values of all entries. For a matrix this is the entrywise norm,
         not the induced (maximum column sum) matrix norm. Nonsmooth at zero entries.
 
-        \lang{python}
-        \doctest
-        >>> norm_1(DM([[1, -2], [3, 4]]))
-        DM(10)
-        >>> norm_1(SX.sym("x", 2))
-        SX((fabs(x_0)+fabs(x_1)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> norm_1(DM([1 -2; 3 4]))
-        10
-        >> norm_1(SX.sym('x', 2))
-        (fabs(x_0)+fabs(x_1))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.norm_1(ca.DM([1 -2; 3 4]))
-        DM(10)
-        julia> ca.norm_1(ca.SX.sym("x", 2))
-        SX((fabs(x_0)+fabs(x_1)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.norm_1(new DM(new double[][]{{1, -2}, {3, 4}}))
-        10
-        jshell> ca.norm_1(SX.sym("x", 2))
-        (fabs(x_0)+fabs(x_1))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c6
 
         \sa norm_inf, norm_2, norm_fro
 
@@ -2463,44 +847,7 @@ namespace casadi {
         The reduction can ignore NaN entries in numerical inputs. Check a numerical
         residual with \c is_regular() before comparing its norm with a stopping tolerance.
 
-        \lang{python}
-        \doctest
-        >>> norm_inf(DM([[1, -2], [3, 4]]))
-        DM(4)
-        >>> norm_inf(SX.sym("x", 2))
-        SX(fmax(fmax(0,fabs(x_0)),fabs(x_1)))
-        >>> residual = DM([float("nan"), 0])
-        >>> residual.is_regular() and float(norm_inf(residual)) <= 1e-6
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> norm_inf(DM([1 -2; 3 4]))
-        4
-        >> norm_inf(SX.sym('x', 2))
-        fmax(fmax(0,fabs(x_0)),fabs(x_1))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.norm_inf(ca.DM([1 -2; 3 4]))
-        DM(4)
-        julia> ca.norm_inf(ca.SX.sym("x", 2))
-        SX(fmax(fmax(0,fabs(x_0)),fabs(x_1)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.norm_inf(new DM(new double[][]{{1, -2}, {3, 4}}))
-        4
-        jshell> ca.norm_inf(SX.sym("x", 2))
-        fmax(fmax(0,fabs(x_0)),fabs(x_1))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c7
 
         \sa norm_1, norm_2, norm_fro, mmax
 
@@ -2517,65 +864,7 @@ namespace casadi {
         \param n Order, at least 1
         \param axis 0 (rows), 1 (columns) or -1 (automatic); 1 and 2 in MATLAB
 
-        \lang{python}
-        \doctest
-        >>> diff(DM([1, 4, 9, 16]))
-        DM([3, 5, 7])
-        >>> diff(DM([1, 4, 9, 16]), 2)
-        DM([2, 2])
-        >>> diff(DM([[1, 2], [4, 8], [9, 10]]), 1, 1)
-        DM([1, 4, 1])
-        >>> diff(SX.sym("x", 3))
-        SX([(x_1-x_0), (x_2-x_1)])
-        >>> diff(DM(3)).dim()
-        '0x0'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> diff(DM([1; 4; 9; 16]))
-        [3, 5, 7]
-        >> diff(DM([1; 4; 9; 16]), 2)
-        [2, 2]
-        >> diff(DM([1 2; 4 8; 9 10]), 1, 2)
-        [1, 4, 1]
-        >> diff(SX.sym('x', 3))
-        [(x_1-x_0), (x_2-x_1)]
-        >> d = diff(DM(3)); disp(d.dim())
-        0x0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> diff(ca.DM([1, 4, 9, 16]))
-        DM([3, 5, 7])
-        julia> ca.diff(ca.DM([1, 4, 9, 16]), 2)
-        DM([2, 2])
-        julia> diff(ca.DM([1 2; 4 8; 9 10]); dims=2)
-        DM([1, 4, 1])
-        julia> diff(ca.SX.sym("x", 3))
-        SX([(x_1-x_0), (x_2-x_1)])
-        julia> ca.dim(diff(ca.DM(3)))
-        "0x1"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.diff(new DM(new double[]{1, 4, 9, 16}))
-        [3, 5, 7]
-        jshell> ca.diff(new DM(new double[]{1, 4, 9, 16}), 2)
-        [2, 2]
-        jshell> ca.diff(new DM(new double[][]{{1, 2}, {4, 8}, {9, 10}}), 1, 1)
-        [1, 4, 1]
-        jshell> ca.diff(SX.sym("x", 3))
-        [(x_1-x_0), (x_2-x_1)]
-        jshell> ca.diff(new DM(3)).dim()
-        "0x0"
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c8
 
         \sa cumsum
 
@@ -2590,69 +879,7 @@ namespace casadi {
         preserved. With axis -1, the columns are summed for a row vector and the rows
         otherwise. MATLAB numbers the axes 1 (rows) and 2 (columns).
 
-        \lang{python}
-        \doctest
-        >>> cumsum(DM([1, 2, 3]))
-        DM([1, 3, 6])
-        >>> cumsum(DM([[1, 2], [3, 4]]))
-        DM(
-        [[1, 2],
-         [4, 6]])
-        >>> cumsum(DM([[1, 2], [3, 4]]), 1)
-        DM(
-        [[1, 3],
-         [3, 7]])
-        >>> cumsum(SX.sym("x", 3))
-        SX(@1=(x_1+x_0), [x_0, @1, (x_2+@1)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> cumsum(DM([1; 2; 3]))
-        [1, 3, 6]
-        >> cumsum(DM([1 2; 3 4]))
-        [[1, 2],
-         [4, 6]]
-        >> cumsum(DM([1 2; 3 4]), 2)
-        [[1, 3],
-         [3, 7]]
-        >> cumsum(SX.sym('x', 3))
-        @1=(x_1+x_0), [x_0, @1, (x_2+@1)]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> cumsum(ca.DM([1, 2, 3]))
-        DM([1, 3, 6])
-        julia> cumsum(ca.DM([1 2; 3 4]); dims=1)
-        DM(
-        [[1, 2],
-         [4, 6]])
-        julia> cumsum(ca.DM([1 2; 3 4]); dims=2)
-        DM(
-        [[1, 3],
-         [3, 7]])
-        julia> cumsum(ca.SX.sym("x", 3))
-        SX(@1=(x_1+x_0), [x_0, @1, (x_2+@1)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.cumsum(new DM(new double[]{1, 2, 3}))
-        [1, 3, 6]
-        jshell> ca.cumsum(new DM(new double[][]{{1, 2}, {3, 4}}))
-        [[1, 2],
-         [4, 6]]
-        jshell> ca.cumsum(new DM(new double[][]{{1, 2}, {3, 4}}), 1)
-        [[1, 3],
-         [3, 7]]
-        jshell> ca.cumsum(SX.sym("x", 3))
-        @1=(x_1+x_0), [x_0, @1, (x_2+@1)]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1c9
 
         \sa diff, sum1, sum2
 
@@ -2667,57 +894,7 @@ namespace casadi {
         shape (a matrix is treated as the vector of its entries). Only entries that are
         structurally nonzero in both arguments contribute. A shape mismatch raises an error.
 
-        \lang{python}
-        \doctest
-        >>> dot(DM([1, 2]), DM([3, 4]))
-        DM(11)
-        >>> dot(DM([[1, 2], [3, 4]]), DM([[1, 1], [1, 1]]))
-        DM(10)
-        >>> dot(DM(Sparsity.diag(2), [1, 2]), DM([[1, 1], [1, 1]]))
-        DM(3)
-        >>> dot(SX.sym("x", 2), SX.sym("y", 2))
-        SX(((x_0*y_0)+(x_1*y_1)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> dot(DM([1; 2]), DM([3; 4]))
-        11
-        >> dot(DM([1 2; 3 4]), DM([1 1; 1 1]))
-        10
-        >> dot(DM(Sparsity.diag(2), [1; 2]), DM([1 1; 1 1]))
-        3
-        >> dot(SX.sym('x', 2), SX.sym('y', 2))
-        ((x_0*y_0)+(x_1*y_1))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.dot(ca.DM([1, 2]), ca.DM([3, 4]))
-        DM(11)
-        julia> ca.dot(ca.DM([1 2; 3 4]), ca.DM([1 1; 1 1]))
-        DM(10)
-        julia> ca.dot(ca.DM(ca.Sparsity.diag(2), [1, 2]), ca.DM([1 1; 1 1]))
-        DM(3)
-        julia> ca.dot(ca.SX.sym("x", 2), ca.SX.sym("y", 2))
-        SX(((x_0*y_0)+(x_1*y_1)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.dot(new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
-        11
-        jshell> ca.dot(new DM(new double[][]{{1, 2}, {3, 4}}), new DM(new double[][]{{1, 1}, {1, 1}}))
-        10
-        jshell> ca.dot(new DM(Sparsity.diag(2), new DM(new double[]{1, 2})), new DM(new double[][]{{1, 1}, {1, 1}}))
-        3
-        jshell> ca.dot(SX.sym("x", 2), SX.sym("y", 2))
-        ((x_0*y_0)+(x_1*y_1))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ca
 
         \sa mtimes, sumsqr, bilin
 
@@ -2736,42 +913,7 @@ namespace casadi {
 
         Inspired by Numerical Methods in Scientific Computing by Ake Bjorck
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2, 3], [4, 5, 6]])
-        >>> Z = nullspace(A)
-        >>> Z.dim(), norm_1(mtimes(A, Z))
-        ('3x1', DM(0))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2 3; 4 5 6]);
-        >> Z = nullspace(A);
-        >> Z.dim(), norm_1(A*Z)
-        3x1
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2 3; 4 5 6]);
-        julia> Z = ca.nullspace(A);
-        julia> ca.dim(Z), ca.norm_1(A * Z)
-        ("3x1", 0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2, 3}, {4, 5, 6}});
-        jshell> DM Z = ca.nullspace(A);
-        jshell> List.of(Z.dim(), ca.norm_1(ca.mtimes(A, Z)))
-        [3x1, 0]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cb
 
         \sa qr, pinv
 
@@ -2790,49 +932,7 @@ namespace casadi {
         \param p Dense column vector of coefficients, at least one entry
         \param x Point(s) of evaluation, any shape
 
-        \lang{python}
-        \doctest
-        >>> polyval(DM([1, 2, 3]), 2)
-        DM(11)
-        >>> polyval(DM([1, 0, -1]), DM([0, 1, 2]))
-        DM([-1, 0, 3])
-        >>> polyval(SX.sym("p", 3), SX.sym("x"))
-        SX(((((p_0*x)+p_1)*x)+p_2))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> polyval(DM([1; 2; 3]), 2)
-        11
-        >> polyval(DM([1; 0; -1]), DM([0; 1; 2]))
-        [-1, 0, 3]
-        >> polyval(SX.sym('p', 3), SX.sym('x'))
-        ((((p_0*x)+p_1)*x)+p_2)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.polyval(ca.DM([1, 2, 3]), 2)
-        DM(11)
-        julia> ca.polyval(ca.DM([1, 0, -1]), ca.DM([0, 1, 2]))
-        DM([-1, 0, 3])
-        julia> ca.polyval(ca.SX.sym("p", 3), ca.SX.sym("x"))
-        SX(((((p_0*x)+p_1)*x)+p_2))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.polyval(new DM(new double[]{1, 2, 3}), 2)
-        11
-        jshell> ca.polyval(new DM(new double[]{1, 0, -1}), new DM(new double[]{0, 1, 2}))
-        [-1, 0, 3]
-        jshell> ca.polyval(SX.sym("p", 3), SX.sym("x"))
-        ((((p_0*x)+p_1)*x)+p_2)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cc
 
         \identifier{1cc} */
     inline friend MatType polyval(const MatType& p, const MatType& x) {
@@ -2846,63 +946,7 @@ namespace casadi {
         entries are returned as a column vector of length min(size1(), size2()); only
         structurally nonzero entries are kept.
 
-        \lang{python}
-        \doctest
-        >>> diag(DM([1, 2]))
-        DM(
-        [[1, 00],
-         [00, 2]])
-        >>> diag(DM([[1, 2], [3, 4]]))
-        DM([1, 4])
-        >>> diag(DM(Sparsity.upper(2), [1, 2, 3]))
-        DM([1, 3])
-        >>> diag(DM.ones(2, 3))
-        DM([1, 1])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> diag(DM([1; 2]))
-        [[1, 00],
-         [00, 2]]
-        >> diag(DM([1 2; 3 4]))
-        [1, 4]
-        >> diag(DM(Sparsity.upper(2), [1; 2; 3]))
-        [1, 3]
-        >> diag(DM.ones(2, 3))
-        [1, 1]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.diag(ca.DM([1, 2]))
-        DM(
-        [[1, 00],
-         [00, 2]])
-        julia> ca.diag(ca.DM([1 2; 3 4]))
-        DM([1, 4])
-        julia> ca.diag(ca.DM(ca.Sparsity.upper(2), [1, 2, 3]))
-        DM([1, 3])
-        julia> ca.diag(ca.DM.ones(2, 3))
-        DM([1, 1])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.diag(new DM(new double[]{1, 2}))
-        [[1, 00],
-         [00, 2]]
-        jshell> ca.diag(new DM(new double[][]{{1, 2}, {3, 4}}))
-        [1, 4]
-        jshell> ca.diag(new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3})))
-        [1, 3]
-        jshell> ca.diag(DM.ones(2, 3))
-        [1, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cd
 
         \sa trace, diagcat, Sparsity::diag
 
@@ -2917,60 +961,7 @@ namespace casadi {
         positions. Both must have the same shape; a shared structural nonzero raises
         "Pattern intersection not empty".
 
-        \lang{python}
-        \doctest
-        >>> A = DM(Sparsity.upper(2), [1, 2, 3])
-        >>> B = DM(Sparsity.triplet(2, 2, [1], [0]), [4])
-        >>> unite(A, B)
-        DM(
-        [[1, 2],
-         [4, 3]])
-        >>> try: unite(DM.eye(2), DM.eye(2))
-        ... except Exception as e: print("error")
-        error
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM(Sparsity.upper(2), [1; 2; 3]);
-        >> B = DM(Sparsity.triplet(2, 2, 1, 0), 4);
-        >> unite(A, B)
-        [[1, 2],
-         [4, 3]]
-        >> try, unite(DM.eye(2), DM.eye(2)); catch e, disp('error'); end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM(ca.Sparsity.upper(2), [1, 2, 3]);
-        julia> B = ca.DM(ca.Sparsity.triplet(2, 2, [1], [0]), [4]);
-        julia> ca.unite(A, B)
-        DM(
-        [[1, 2],
-         [4, 3]])
-        julia> try ca.unite(ca.DM.eye(2), ca.DM.eye(2)) catch e; println("error") end
-        error
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(Sparsity.upper(2), new DM(new double[]{1, 2, 3}));
-        jshell> DM B = new DM(Sparsity.triplet(2, 2, new long[]{1}, new long[]{0}), new DM(new double[]{4}));
-        jshell> ca.unite(A, B)
-        [[1, 2],
-         [4, 3]]
-        jshell> try {
-           ...>   ca.unite(DM.eye(2), DM.eye(2));
-           ...> } catch (RuntimeException e) {
-           ...>   System.out.println("error");
-           ...> }
-        error
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ce
 
         \sa project, Sparsity::unite
 
@@ -2984,63 +975,7 @@ namespace casadi {
         Structural zeros become stored numerical zeros; the shape and the values of the
         existing nonzeros are unchanged. A dense input is returned as is.
 
-        \lang{python}
-        \doctest
-        >>> densify(DM.eye(2))
-        DM(
-        [[1, 0],
-         [0, 1]])
-        >>> densify(SX.sym("x", Sparsity.diag(2)))
-        SX(@1=0,
-        [[x_0, @1],
-         [@1, x_1]])
-        >>> densify(MX.sym("x", Sparsity.diag(2)))
-        MX(dense(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> densify(DM.eye(2))
-        [[1, 0],
-         [0, 1]]
-        >> densify(SX.sym('x', Sparsity.diag(2)))
-        @1=0,
-        [[x_0, @1],
-         [@1, x_1]]
-        >> densify(MX.sym('x', Sparsity.diag(2)))
-        dense(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.densify(ca.DM.eye(2))
-        DM(
-        [[1, 0],
-         [0, 1]])
-        julia> ca.densify(ca.SX.sym("x", ca.Sparsity.diag(2)))
-        SX(@1=0,
-        [[x_0, @1],
-         [@1, x_1]])
-        julia> ca.densify(ca.MX.sym("x", ca.Sparsity.diag(2)))
-        MX(dense(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.densify(DM.eye(2))
-        [[1, 0],
-         [0, 1]]
-        jshell> ca.densify(SX.sym("x", Sparsity.diag(2)))
-        @1=0,
-        [[x_0, @1],
-         [@1, x_1]]
-        jshell> ca.densify(MX.sym("x", Sparsity.diag(2)))
-        dense(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cf
 
         \sa project, sparsify, is_dense
 
@@ -3067,67 +1002,7 @@ namespace casadi {
         true, the target pattern is the intersection of \p sp and the pattern of \p A, so the
         result only ever loses entries.
 
-        \lang{python}
-        \doctest
-        >>> project(DM([[1, 2], [3, 4]]), Sparsity.diag(2))
-        DM(
-        [[1, 00],
-         [00, 4]])
-        >>> project(DM.eye(2), Sparsity.dense(2, 2))
-        DM(
-        [[1, 0],
-         [0, 1]])
-        >>> project(DM(Sparsity.diag(2), [1, 2]), Sparsity.upper(2), True)
-        DM(
-        [[1, 00],
-         [00, 2]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> project(DM([1 2; 3 4]), Sparsity.diag(2))
-        [[1, 00],
-         [00, 4]]
-        >> project(DM.eye(2), Sparsity.dense(2, 2))
-        [[1, 0],
-         [0, 1]]
-        >> project(DM(Sparsity.diag(2), [1; 2]), Sparsity.upper(2), true)
-        [[1, 00],
-         [00, 2]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.project(ca.DM([1 2; 3 4]), ca.Sparsity.diag(2))
-        DM(
-        [[1, 00],
-         [00, 4]])
-        julia> ca.project(ca.DM.eye(2), ca.Sparsity.dense(2, 2))
-        DM(
-        [[1, 0],
-         [0, 1]])
-        julia> ca.project(ca.DM(ca.Sparsity.diag(2), [1, 2]), ca.Sparsity.upper(2), true)
-        DM(
-        [[1, 00],
-         [00, 2]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.project(new DM(new double[][]{{1, 2}, {3, 4}}), Sparsity.diag(2))
-        [[1, 00],
-         [00, 4]]
-        jshell> ca.project(DM.eye(2), Sparsity.dense(2, 2))
-        [[1, 0],
-         [0, 1]]
-        jshell> ca.project(new DM(Sparsity.diag(2), new DM(new double[]{1, 2})), Sparsity.upper(2), true)
-        [[1, 00],
-         [00, 2]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ch
 
         \sa densify, sparsify, unite
 
@@ -3149,81 +1024,7 @@ namespace casadi {
         does not propagate. With \p short_circuit true (MX only; ignored for SX and DM) the
         branches are wrapped in functions and only the selected one is evaluated.
 
-        \lang{python}
-        \doctest
-        >>> if_else(DM(1), DM(10), DM(20)), if_else(DM(0), DM(10), DM(20))
-        (DM(10), DM(20))
-        >>> if_else(DM([1, 0]), DM([1, 2]), DM([3, 4]))
-        DM([1, 4])
-        >>> x = SX.sym("x")
-        >>> if_else(x > 0, x, -x)
-        SX(@1=(0<x), ((@1?x:0)+((!@1)?(-x):0)))
-        >>> f = Function("f", [x], [if_else(x >= 0, sqrt(x), 0)])
-        >>> f(-1)
-        DM(0)
-        >>> X = MX.sym("X")
-        >>> if_else(X > 0, X, -X, True)
-        MX(switch((0<X), X){0})
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> if_else(DM(1), DM(10), DM(20)), if_else(DM(0), DM(10), DM(20))
-        10
-        20
-        >> if_else(DM([1; 0]), DM([1; 2]), DM([3; 4]))
-        [1, 4]
-        >> x = SX.sym('x');
-        >> if_else(x > 0, x, -x)
-        @1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
-        >> f = Function('f', {x}, {if_else(x >= 0, sqrt(x), 0)});
-        >> f(-1)
-        0
-        >> X = MX.sym('X');
-        >> if_else(X > 0, X, -X, true)
-        switch((0<X), X){0}
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.DM(10); b = ca.DM(20);
-        julia> ca.if_else(ca.DM(1), a, b), ca.if_else(ca.DM(0), a, b)
-        (10, 20)
-        julia> ca.if_else(ca.DM([1, 0]), ca.DM([1, 2]), ca.DM([3, 4]))
-        DM([1, 4])
-        julia> x = ca.SX.sym("x");
-        julia> ca.if_else(x > 0, x, -x)
-        SX(@1=(0<x), ((@1?x:0)+((!@1)?(-x):0)))
-        julia> f = ca.Function("f", [x], [ca.if_else(x >= 0, sqrt(x), 0)]);
-        julia> f(-1)
-        DM(0)
-        julia> X = ca.MX.sym("X");
-        julia> ca.if_else(X > 0, X, -X, true)
-        MX(switch((0<X), X){0})
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.if_else(new DM(1), new DM(10), new DM(20))
-        10
-        jshell> ca.if_else(new DM(0), new DM(10), new DM(20))
-        20
-        jshell> ca.if_else(new DM(new double[]{1, 0}), new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
-        [1, 4]
-        jshell> SX x = SX.sym("x");
-        jshell> ca.if_else(ca.gt(x, 0), x, x.unaryMinus())
-        @1=(0<x), ((@1?x:0)+((!@1)?(-x):0))
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.if_else(ca.ge(x, 0), ca.sqrt(x), 0)));
-        jshell> f.invoke(-1)
-        0
-        jshell> MX X = MX.sym("X");
-        jshell> ca.if_else(ca.gt(X, 0), X, X.unaryMinus(), true)
-        switch((0<X), X){0}
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ci
 
         \sa conditional, if_else_zero, Function::if_else
 
@@ -3241,65 +1042,7 @@ namespace casadi {
         are evaluated. With \p short_circuit true (MX only; SX raises an error) a Switch
         function evaluates only the selected case.
 
-        \lang{python}
-        \doctest
-        >>> conditional(DM(1), [DM(10), DM(20)], DM(-1))
-        DM(20)
-        >>> conditional(DM(5), [DM(10), DM(20)], DM(-1))
-        DM(-1)
-        >>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
-        >>> conditional(x, [y, z], 0)
-        SX(@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0)))
-        >>> X = MX.sym("X"); Y = MX.sym("Y")
-        >>> conditional(X, [Y, 2*Y], 0, True)
-        MX(switch(X, Y){0})
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> conditional(DM(1), {DM(10), DM(20)}, DM(-1))
-        20
-        >> conditional(DM(5), {DM(10), DM(20)}, DM(-1))
-        -1
-        >> x = SX.sym('x'); y = SX.sym('y'); z = SX.sym('z');
-        >> conditional(x, {y, z}, 0)
-        @1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
-        >> X = MX.sym('X'); Y = MX.sym('Y');
-        >> conditional(X, {Y, 2*Y}, 0, true)
-        switch(X, Y){0}
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.conditional(ca.DM(1), [ca.DM(10), ca.DM(20)], ca.DM(-1))
-        DM(20)
-        julia> ca.conditional(ca.DM(5), [ca.DM(10), ca.DM(20)], ca.DM(-1))
-        DM(-1)
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
-        julia> ca.conditional(x, [y, z], 0)
-        SX(@1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0)))
-        julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
-        julia> ca.conditional(X, [Y, 2 * Y], 0, true)
-        MX(switch(X, Y){0})
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.conditional(new DM(1), List.of(new DM(10), new DM(20)), new DM(-1))
-        20
-        jshell> ca.conditional(new DM(5), List.of(new DM(10), new DM(20)), new DM(-1))
-        -1
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
-        jshell> ca.conditional(x, List.of(y, z), 0)
-        @1=(x==1), ((@1?z:0)+((!@1)?((x==0)?y:0):0))
-        jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-        jshell> ca.conditional(X, List.of(Y, ca.times(2, Y)), 0, true)
-        switch(X, Y){0}
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cj
 
         \sa if_else, Function::conditional
 
@@ -3324,65 +1067,7 @@ namespace casadi {
 
         To check that kind of dependency, use contains(symvar(f),arg)
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> depends_on(x*y, x), depends_on(x*y, SX.sym("z"))
-        (True, False)
-        >>> depends_on(0*x, x), depends_on(x - x, x), depends_on(SX(3), x)
-        (False, False, False)
-        >>> depends_on(vertcat(x, 3), vertcat(x, y))
-        True
-        >>> v = MX.sym("v", 2)
-        >>> depends_on(v[0], v)
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> fprintf('%d %d\n', depends_on(x*y, x), depends_on(x*y, SX.sym('z')))
-        1 0
-        >> fprintf('%d %d %d\n', depends_on(0*x, x), depends_on(x - x, x), depends_on(SX(3), x))
-        0 0 0
-        >> depends_on(vertcat(x, 3), vertcat(x, y))
-        1
-        >> v = MX.sym('v', 2);
-        >> depends_on(v(1), v)
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.depends_on(x * y, x), ca.depends_on(x * y, ca.SX.sym("z"))
-        (true, false)
-        julia> ca.depends_on(0 * x, x), ca.depends_on(x - x, x), ca.depends_on(ca.SX(3), x)
-        (false, false, false)
-        julia> ca.depends_on([x; 3], [x; y])
-        true
-        julia> v = ca.MX.sym("v", 2);
-        julia> ca.depends_on(v[1], v)
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> List.of(ca.depends_on(x.times(y), x), ca.depends_on(x.times(y), SX.sym("z")))
-        [true, false]
-        jshell> List.of(ca.depends_on(ca.times(0, x), x), ca.depends_on(x.minus(x), x), ca.depends_on(new SX(3), x))
-        [false, false, false]
-        jshell> ca.depends_on(ca.vertcat(List.of(x, new SX(3))), ca.vertcat(List.of(x, y)))
-        true
-        jshell> MX v = MX.sym("v", 2);
-        jshell> ca.depends_on(v.get(0), v)
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ck
 
         \sa which_depends, symvar, contains, jacobian_sparsity
 
@@ -3492,69 +1177,7 @@ namespace casadi {
         of such a primitive is rejected. Substituting a symbol that does not occur in \p ex
         is a no-op. Not defined for DM.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
-        >>> substitute(x*y + x, x, 2)
-        SX(((2.*y)+2))
-        >>> substitute(x*y + x, x, z**2)
-        SX(@1=sq(z), ((@1*y)+@1))
-        >>> p = SX.sym("p", 2)
-        >>> substitute(sumsqr(p), p, DM([1, 2]))
-        SX(5)
-        >>> X = MX.sym("X"); Y = MX.sym("Y")
-        >>> substitute(X*Y + X, X, Y)
-        MX((sq(Y)+Y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y'); z = SX.sym('z');
-        >> substitute(x*y + x, x, 2)
-        ((2.*y)+2)
-        >> substitute(x*y + x, x, z^2)
-        @1=sq(z), ((@1*y)+@1)
-        >> p = SX.sym('p', 2);
-        >> substitute(sumsqr(p), p, DM([1; 2]))
-        5
-        >> X = MX.sym('X'); Y = MX.sym('Y');
-        >> substitute(X*Y + X, X, Y)
-        (sq(Y)+Y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
-        julia> ca.substitute(x * y + x, x, 2)
-        SX(((2.*y)+2))
-        julia> ca.substitute(x * y + x, x, z^2)
-        SX(@1=sq(z), ((@1*y)+@1))
-        julia> p = ca.SX.sym("p", 2);
-        julia> ca.substitute(ca.sumsqr(p), p, ca.DM([1, 2]))
-        SX(5)
-        julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
-        julia> ca.substitute(X * Y + X, X, Y)
-        MX((sq(Y)+Y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
-        jshell> ca.substitute(x.times(y).plus(x), x, 2)
-        ((2.*y)+2)
-        jshell> ca.substitute(x.times(y).plus(x), x, z.power(2))
-        @1=sq(z), ((@1*y)+@1)
-        jshell> SX p = SX.sym("p", 2);
-        jshell> ca.substitute(ca.sumsqr(p), p, new DM(new double[]{1, 2}))
-        5
-        jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-        jshell> ca.substitute(X.times(Y).plus(X), X, Y)
-        (sq(Y)+Y)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cl
 
         \sa substitute_inplace, graph_substitute, Function
 
@@ -3569,51 +1192,7 @@ namespace casadi {
         All substitutions happen simultaneously: vdef[k] is not itself subject to the
         other substitutions, so swapping two variables works as expected.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> substitute([x*y, x + y], [x, y], [1, 2])
-        [SX(2), SX(3)]
-        >>> substitute([x + y], [x, y], [y, x])
-        [SX((x+y))]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> r = substitute({x*y, x + y}, {x, y}, {1, 2});
-        >> r{1}, r{2}
-        2
-        3
-        >> r = substitute({x + y}, {x, y}, {y, x});
-        >> r{1}
-        (x+y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.substitute([x * y, x + y], [x, y], [1, 2])
-        2-element Vector{SX}:
-         SX(2)
-         SX(3)
-        julia> ca.substitute([x + y], [x, y], [y, x])
-        1-element Vector{SX}:
-         SX((x+y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> ca.substitute(List.of(x.times(y), x.plus(y)), List.of(x, y), List.of(new SX(1), new SX(2)))
-        [2, 3]
-        jshell> ca.substitute(List.of(x.plus(y)), List.of(x, y), List.of(y, x))
-        [(x+y)]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cm
 
         \identifier{1cm} */
     friend inline std::vector<MatType>
@@ -3633,55 +1212,7 @@ namespace casadi {
         \p v must consist of symbolic primitives with the shapes of \p vdef.
         \p reverse is only accepted for SX; MX raises "Not implemented".
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> substitute_inplace([x, y], [y + 1, 3], [x*y])
-        ([SX(4), SX(3)], [SX(12)])
-        >>> X = MX.sym("X"); Y = MX.sym("Y")
-        >>> substitute_inplace([X, Y], [Y + 1, 3], [X*Y])
-        ([MX(1), MX(3)], [MX(00)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> [vdef, ex] = substitute_inplace({x, y}, {y + 1, 3}, {x*y});
-        >> vdef{1}, vdef{2}, ex{1}
-        4
-        3
-        12
-        >> X = MX.sym('X'); Y = MX.sym('Y');
-        >> [vdef, ex] = substitute_inplace({X, Y}, {Y + 1, 3}, {X*Y});
-        >> vdef{1}, vdef{2}, ex{1}
-        1
-        3
-        00
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.substitute_inplace([x, y], [y + 1, ca.SX(3)], [x*y])
-        (SX[4, 3], SX[12])
-        julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
-        julia> ca.substitute_inplace([X, Y], [Y + 1, ca.MX(3)], [X*Y])
-        (MX[1, 3], MX[00])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> ca.substitute_inplace(List.of(x, y), List.of(y.plus(1), new SX(3)), List.of(x.times(y)))
-        [[4, 3], [12]]
-        jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-        jshell> ca.substitute_inplace(List.of(X, Y), List.of(Y.plus(1), new MX(3)), List.of(X.times(Y)))
-        [[1, 3], [00]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cn
 
         \sa substitute
 
@@ -3699,49 +1230,7 @@ namespace casadi {
         separately share a single node, reducing the number of nodes and the evaluation
         cost. The shape is preserved. DM is returned unchanged.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> e = sin(x + y)*cos(x + y)
-        >>> cse(e)
-        SX(@1=(x+y), (sin(@1)*cos(@1)))
-        >>> n_nodes(e), n_nodes(cse(e))
-        (7, 6)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> e = sin(x + y)*cos(x + y);
-        >> cse(e)
-        @1=(x+y), (sin(@1)*cos(@1))
-        >> fprintf('%d %d\n', n_nodes(e), n_nodes(cse(e)))
-        7 6
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> e = sin(x + y) * cos(x + y);
-        julia> ca.cse(e)
-        SX(@1=(x+y), (sin(@1)*cos(@1)))
-        julia> ca.n_nodes(e), ca.n_nodes(ca.cse(e))
-        (7, 6)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> SX e = ca.sin(x.plus(y)).times(ca.cos(x.plus(y)));
-        jshell> ca.cse(e)
-        @1=(x+y), (sin(@1)*cos(@1))
-        jshell> List.of(ca.n_nodes(e), ca.n_nodes(ca.cse(e)))
-        [7, 6]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1co
 
         \sa n_nodes, shared, extract
 
@@ -3755,46 +1244,7 @@ namespace casadi {
 
         Subexpressions are shared across all entries of the list.
 
-        \lang{python}
-        \doctest
-        >>> X = MX.sym("X"); Y = MX.sym("Y")
-        >>> vertcat(sin(X + Y), cos(X + Y))
-        MX(vertcat(sin((X+Y)), cos((X+Y))))
-        >>> vertcat(*cse([sin(X + Y), cos(X + Y)]))
-        MX(@1=(X+Y), vertcat(sin(@1), cos(@1)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> X = MX.sym('X'); Y = MX.sym('Y');
-        >> [sin(X + Y); cos(X + Y)]
-        vertcat(sin((X+Y)), cos((X+Y)))
-        >> r = cse({sin(X + Y), cos(X + Y)});
-        >> vertcat(r{:})
-        @1=(X+Y), vertcat(sin(@1), cos(@1))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
-        julia> [sin(X + Y); cos(X + Y)]
-        MX(vertcat(sin((X+Y)), cos((X+Y))))
-        julia> vcat(ca.cse([sin(X + Y), cos(X + Y)])...)
-        MX(@1=(X+Y), vertcat(sin(@1), cos(@1)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-        jshell> ca.vertcat(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y))))
-        vertcat(sin((X+Y)), cos((X+Y)))
-        jshell> ca.vertcat(ca.cse(List.of(ca.sin(X.plus(Y)), ca.cos(X.plus(Y)))))
-        @1=(X+Y), vertcat(sin(@1), cos(@1))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cp
 
         \identifier{1cp} */
     inline friend std::vector<MatType> cse(const std::vector<MatType>& e) {
@@ -3824,76 +1274,7 @@ namespace casadi {
         \p b may have several columns (one right-hand side each). A non-square \p A or a row
         count mismatch raises an error; a numerically singular DM returns nan or inf.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> solve(A, DM([1, 2]))
-        DM([0, 0.5])
-        >>> solve(A, DM.eye(2))
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        >>> solve(SX.sym("A", 2, 2), SX.sym("b", 2))
-        SX(@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)),
-        (((A_0/@1)*b_1)-((A_1/@1)*b_0))])
-        >>> solve(MX.sym("A", 2, 2), MX.sym("b", 2))
-        MX((A\b))
-        >>> solve(DM(2), DM([1, 2]))
-        DM([0.5, 1])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> solve(A, DM([1; 2]))
-        [0, 0.5]
-        >> solve(A, DM.eye(2))
-        [[-2, 1],
-         [1.5, -0.5]]
-        >> solve(SX.sym('A', 2, 2), SX.sym('b', 2))
-        @1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
-        >> solve(MX.sym('A', 2, 2), MX.sym('b', 2))
-        (A\b)
-        >> solve(DM(2), DM([1; 2]))
-        [0.5, 1]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> ca.solve(A, ca.DM([1, 2]))
-        DM([0, 0.5])
-        julia> ca.solve(A, ca.DM.eye(2))
-        DM(
-        [[-2, 1],
-         [1.5, -0.5]])
-        julia> ca.solve(ca.SX.sym("A", 2, 2), ca.SX.sym("b", 2))
-        SX(@1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))])
-        julia> ca.solve(ca.MX.sym("A", 2, 2), ca.MX.sym("b", 2))
-        MX((A\b))
-        julia> ca.solve(ca.DM(2), ca.DM([1, 2]))
-        DM([0.5, 1])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.solve(A, new DM(new double[]{1, 2}))
-        [0, 0.5]
-        jshell> ca.solve(A, DM.eye(2))
-        [[-2, 1],
-         [1.5, -0.5]]
-        jshell> ca.solve(SX.sym("A", 2, 2), SX.sym("b", 2))
-        @1=((A_0*A_3)-(A_2*A_1)), [(((A_3/@1)*b_0)-((A_2/@1)*b_1)), (((A_0/@1)*b_1)-((A_1/@1)*b_0))]
-        jshell> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2))
-        (A\b)
-        jshell> ca.solve(new DM(2), new DM(new double[]{1, 2}))
-        [0.5, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cq
 
         \sa inv, mldivide, Linsol, qr
 
@@ -3913,45 +1294,7 @@ namespace casadi {
         "symbolicqr", "ldl", "ma27"; which ones are available depends on the build
         \param dict Options passed to the linear solver
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 2], [3, 4]])
-        >>> solve(A, DM([1, 2]), "qr")
-        DM([0, 0.5])
-        >>> solve(MX.sym("A", 2, 2), MX.sym("b", 2), "qr")
-        MX((A\b))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 2; 3 4]);
-        >> solve(A, DM([1; 2]), 'qr')
-        [0, 0.5]
-        >> solve(MX.sym('A', 2, 2), MX.sym('b', 2), 'qr')
-        (A\b)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 2; 3 4]);
-        julia> ca.solve(A, ca.DM([1, 2]), "qr")
-        DM([0, 0.5])
-        julia> ca.solve(ca.MX.sym("A", 2, 2), ca.MX.sym("b", 2), "qr")
-        MX((A\b))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 2}, {3, 4}});
-        jshell> ca.solve(A, new DM(new double[]{1, 2}), "qr")
-        [0, 0.5]
-        jshell> ca.solve(MX.sym("A", 2, 2), MX.sym("b", 2), "qr")
-        (A\b)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cr
 
         \sa Linsol, has_linsol
 
@@ -4031,69 +1374,7 @@ namespace casadi {
         The normal equations are solved with solve, so \p A is assumed to have full rank.
         For a square matrix this is the inverse.
 
-        \lang{python}
-        \doctest
-        >>> A = DM([[1, 0, 0], [0, 2, 0]])
-        >>> pinv(A)
-        DM(
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]])
-        >>> mtimes(A, pinv(A))
-        DM(
-        [[1, 0],
-         [0, 1]])
-        >>> pinv(SX.sym("A", 1, 2))
-        SX(@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> A = DM([1 0 0; 0 2 0]);
-        >> pinv(A)
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]]
-        >> A*pinv(A)
-        [[1, 0],
-         [0, 1]]
-        >> pinv(SX.sym('A', 1, 2))
-        @1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.DM([1 0 0; 0 2 0]);
-        julia> ca.pinv(A)
-        DM(
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]])
-        julia> A * ca.pinv(A)
-        DM(
-        [[1, 0],
-         [0, 1]])
-        julia> ca.pinv(ca.SX.sym("A", 1, 2))
-        SX(@1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM A = new DM(new double[][]{{1, 0, 0}, {0, 2, 0}});
-        jshell> ca.pinv(A)
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]]
-        jshell> ca.mtimes(A, ca.pinv(A))
-        [[1, 0],
-         [0, 1]]
-        jshell> ca.pinv(SX.sym("A", 1, 2))
-        @1=(sq(A_0)+sq(A_1)), [(A_0/@1), (A_1/@1)]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1ct
 
         \sa inv, solve, nullspace
 
@@ -4110,42 +1391,7 @@ namespace casadi {
         \param lsolver Name of a Linsol plugin, e.g. "qr"
         \param dict Options passed to the linear solver
 
-        \lang{python}
-        \doctest
-        >>> pinv(DM([[1, 0, 0], [0, 2, 0]]), "qr")
-        DM(
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> pinv(DM([1 0 0; 0 2 0]), 'qr')
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> print(ca.pinv(ca.DM([1 0 0; 0 2 0]), "qr"))
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.pinv(new DM(new double[][]{{1, 0, 0}, {0, 2, 0}}), "qr")
-        [[1, 0],
-         [0, 0.5],
-         [0, 0]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cu
 
         \identifier{1cu} */
     friend inline MatType pinv(const MatType& A, const std::string& lsolver,
@@ -4196,74 +1442,7 @@ namespace casadi {
         "verbose"
         \return Sparse matrix
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> J = jacobian(vertcat(x*y, x**2), vertcat(x, y))
-        >>> J
-        SX(
-        [[y, x],
-         [(2.*x), 00]])
-        >>> J.dim(True)
-        '2x2,3nz'
-        >>> A = SX.sym("A", 2, 2)
-        >>> jacobian(2*A, A).dim()
-        '4x4'
-        >>> jacobian(SX(0, 1), vertcat(x, y)).dim()
-        '0x2'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> J = jacobian(vertcat(x*y, x^2), vertcat(x, y));
-        >> J
-        [[y, x],
-         [(2.*x), 00]]
-        >> J.dim(true)
-        2x2,3nz
-        >> A = SX.sym('A', 2, 2);
-        >> J = jacobian(2*A, A); disp(J.dim())
-        4x4
-        >> J = jacobian(SX(0, 1), vertcat(x, y)); disp(J.dim())
-        0x2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> J = ca.jacobian([x * y; x^2], [x; y])
-        SX(
-        [[y, x],
-         [(2.*x), 00]])
-        julia> ca.dim(J, true)
-        "2x2,3nz"
-        julia> A = ca.SX.sym("A", 2, 2);
-        julia> ca.dim(ca.jacobian(2 * A, A))
-        "4x4"
-        julia> ca.dim(ca.jacobian(ca.SX(0, 1), [x; y]))
-        "0x2"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> SX J = ca.jacobian(ca.vertcat(List.of(x.times(y), x.power(2))), ca.vertcat(List.of(x, y)));
-        jshell> J
-        [[y, x],
-         [(2.*x), 00]]
-        jshell> J.dim(true)
-        "2x2,3nz"
-        jshell> SX A = SX.sym("A", 2, 2);
-        jshell> ca.jacobian(ca.times(2, A), A).dim()
-        "4x4"
-        jshell> ca.jacobian(new SX(0, 1), ca.vertcat(List.of(x, y))).dim()
-        "0x2"
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cv
 
         \sa gradient, hessian, jtimes, jacobian_sparsity, Function::jacobian
 
@@ -4283,63 +1462,7 @@ namespace casadi {
         \param opts Options, see jacobian
         \return Matrix with the sparsity of \p arg
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> gradient(x*y + x**2, vertcat(x, y))
-        SX([((2.*x)+y), x])
-        >>> gradient(x**2, vertcat(x, y))
-        SX([(2.*x), 0])
-        >>> A = SX.sym("A", 2, 2)
-        >>> gradient(sumsqr(A), A)
-        SX(
-        [[(2.*A_0), (2.*A_2)],
-         [(2.*A_1), (2.*A_3)]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> gradient(x*y + x^2, vertcat(x, y))
-        [((2.*x)+y), x]
-        >> gradient(x^2, vertcat(x, y))
-        [(2.*x), 0]
-        >> A = SX.sym('A', 2, 2);
-        >> gradient(sumsqr(A), A)
-        [[(2.*A_0), (2.*A_2)],
-         [(2.*A_1), (2.*A_3)]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.gradient(x * y + x^2, [x; y])
-        SX([((2.*x)+y), x])
-        julia> ca.gradient(x^2, [x; y])
-        SX([(2.*x), 0])
-        julia> A = ca.SX.sym("A", 2, 2);
-        julia> ca.gradient(ca.sumsqr(A), A)
-        SX(
-        [[(2.*A_0), (2.*A_2)],
-         [(2.*A_1), (2.*A_3)]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> ca.gradient(x.times(y).plus(x.power(2)), ca.vertcat(List.of(x, y)))
-        [((2.*x)+y), x]
-        jshell> ca.gradient(x.power(2), ca.vertcat(List.of(x, y)))
-        [(2.*x), 0]
-        jshell> SX A = SX.sym("A", 2, 2);
-        jshell> ca.gradient(ca.sumsqr(A), A)
-        [[(2.*A_0), (2.*A_2)],
-         [(2.*A_1), (2.*A_3)]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_23x
 
         \sa jacobian, hessian, jtimes
 
@@ -4353,37 +1476,7 @@ namespace casadi {
         sweep and projected onto the sparsity of \p ex: the result has the shape and pattern
         of \p ex. A non-scalar \p arg raises an error (use jacobian).
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> tangent(vertcat(x**2, 3*x), x)
-        SX([(2.*x), 3])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> tangent(vertcat(x^2, 3*x), x)
-        [(2.*x), 3]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> ca.tangent([x^2; 3 * x], x)
-        SX([(2.*x), 3])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> ca.tangent(ca.vertcat(List.of(x.power(2), ca.times(3, x))), x)
-        [(2.*x), 3]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_23y
 
         \sa gradient, jacobian, jtimes
 
@@ -4406,71 +1499,7 @@ namespace casadi {
         is ex.size1()-by-ex.size2()*n_dir (arg.size1()-by-arg.size2()*n_dir when \p tr is
         true). An inconsistent shape of \p v raises an error.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> ex = vertcat(x*y, x**2); arg = vertcat(x, y)
-        >>> jtimes(ex, arg, DM([1, 0]))
-        SX([y, (2.*x)])
-        >>> jtimes(ex, arg, DM([1, 0]), True)
-        SX([y, x])
-        >>> jtimes(ex, arg, DM.eye(2))
-        SX(
-        [[y, x],
-         [(2.*x), 0]])
-        >>> jtimes(ex, arg, SX.sym("v", 2))
-        SX([((y*v_0)+(x*v_1)), ((2.*x)*v_0)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> ex = vertcat(x*y, x^2); arg = vertcat(x, y);
-        >> jtimes(ex, arg, DM([1; 0]))
-        [y, (2.*x)]
-        >> jtimes(ex, arg, DM([1; 0]), true)
-        [y, x]
-        >> jtimes(ex, arg, DM.eye(2))
-        [[y, x],
-         [(2.*x), 0]]
-        >> jtimes(ex, arg, SX.sym('v', 2))
-        [((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ex = [x * y; x^2]; arg = [x; y];
-        julia> ca.jtimes(ex, arg, ca.DM([1, 0]))
-        SX([y, (2.*x)])
-        julia> ca.jtimes(ex, arg, ca.DM([1, 0]), true)
-        SX([y, x])
-        julia> ca.jtimes(ex, arg, ca.DM.eye(2))
-        SX(
-        [[y, x],
-         [(2.*x), 0]])
-        julia> ca.jtimes(ex, arg, ca.SX.sym("v", 2))
-        SX([((y*v_0)+(x*v_1)), ((2.*x)*v_0)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> SX ex = ca.vertcat(List.of(x.times(y), x.power(2))); SX arg = ca.vertcat(List.of(x, y));
-        jshell> ca.jtimes(ex, arg, new DM(new double[]{1, 0}))
-        [y, (2.*x)]
-        jshell> ca.jtimes(ex, arg, new DM(new double[]{1, 0}), true)
-        [y, x]
-        jshell> ca.jtimes(ex, arg, DM.eye(2))
-        [[y, x],
-         [(2.*x), 0]]
-        jshell> ca.jtimes(ex, arg, SX.sym("v", 2))
-        [((y*v_0)+(x*v_1)), ((2.*x)*v_0)]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cw
 
         \sa jacobian, forward, reverse
 
@@ -4492,52 +1521,7 @@ namespace casadi {
         \param v List of directions, each a list of seeds matching \p arg
         \param opts Options, see jacobian
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> forward([x*y, x**2], [x, y], [[1, 0]])
-        [[SX(y), SX((2.*x))]]
-        >>> forward([x*y, x**2], [x, y], [[1, 0], [0, 1]])
-        [[SX(y), SX((2.*x))], [SX(x), SX(0)]]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> r = forward({x*y, x^2}, {x, y}, {{1, 0}});
-        >> r{1}{1}, r{1}{2}
-        y
-        (2.*x)
-        >> r = forward({x*y, x^2}, {x, y}, {{1, 0}, {0, 1}});
-        >> r{2}{1}, r{2}{2}
-        x
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.forward([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)]])
-        1-element Vector{Vector{SX}}:
-         SX[y, (2.*x)]
-        julia> ca.forward([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)], [ca.SX(0), ca.SX(1)]])
-        2-element Vector{Vector{SX}}:
-         SX[y, (2.*x)]
-         SX[x, 0]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0))))
-        [[y, (2.*x)]]
-        jshell> ca.forward(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0)), List.of(new SX(0), new SX(1))))
-        [[y, (2.*x)], [x, 0]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cx
 
         \sa reverse, jtimes, Function::forward
 
@@ -4560,51 +1544,7 @@ namespace casadi {
         \param v List of directions, each a list of seeds matching \p ex
         \param opts Options, see jacobian
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> reverse([x*y, x**2], [x, y], [[1, 0]])
-        [[SX(y), SX(x)]]
-        >>> reverse([x*y, x**2], [x, y], [[1, 1]])
-        [[SX(((2.*x)+y)), SX(x)]]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> r = reverse({x*y, x^2}, {x, y}, {{1, 0}});
-        >> r{1}{1}, r{1}{2}
-        y
-        x
-        >> r = reverse({x*y, x^2}, {x, y}, {{1, 1}});
-        >> r{1}{1}, r{1}{2}
-        ((2.*x)+y)
-        x
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.reverse([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(0)]])
-        1-element Vector{Vector{SX}}:
-         SX[y, x]
-        julia> ca.reverse([x*y, x^2], [x, y], [[ca.SX(1), ca.SX(1)]])
-        1-element Vector{Vector{SX}}:
-         SX[((2.*x)+y), x]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(0))))
-        [[y, x]]
-        jshell> ca.reverse(List.of(x.times(y), x.power(2)), List.of(x, y), List.of(List.of(new SX(1), new SX(1))))
-        [[((2.*x)+y), x]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cy
 
         \sa forward, jtimes, gradient, Function::reverse
 
@@ -4627,58 +1567,7 @@ namespace casadi {
 
         \param opts Options, see jacobian
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> H, g = hessian(x**2*y, vertcat(x, y))
-        >>> H
-        SX(@1=(2.*x),
-        [[(2.*y), @1],
-         [@1, 00]])
-        >>> g
-        SX([((2.*x)*y), sq(x)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> [H, g] = hessian(x^2*y, vertcat(x, y));
-        >> H
-        @1=(2.*x),
-        [[(2.*y), @1],
-         [@1, 00]]
-        >> g
-        [((2.*x)*y), sq(x)]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> H, g = ca.hessian(x^2 * y, [x; y]);
-        julia> H
-        SX(@1=(2.*x),
-        [[(2.*y), @1],
-         [@1, 00]])
-        julia> g
-        SX([((2.*x)*y), sq(x)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> List<SX> Hg = ca.hessian(x.power(2).times(y), ca.vertcat(List.of(x, y)));
-        jshell> SX H = Hg.get(0); SX g = Hg.get(1);
-        jshell> H
-        @1=(2.*x),
-        [[(2.*y), @1],
-         [@1, 00]]
-        jshell> g
-        [((2.*x)*y), sq(x)]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_23z
 
         \sa gradient, jacobian, Function::hessian
 
@@ -4709,65 +1598,7 @@ namespace casadi {
         it depend on any element of \p var.
         \return List of booleans
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> e = vertcat(x*y, x**2, 3*x)
-        >>> which_depends(e, vertcat(x, y), 1, False)
-        [True, True]
-        >>> which_depends(e, vertcat(x, y), 1, True)
-        [True, True, True]
-        >>> which_depends(e, vertcat(x, y), 2, True)
-        [True, True, False]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> e = vertcat(x*y, x^2, 3*x);
-        >> which_depends(e, vertcat(x, y), 1, false)
-        1 1
-        >> which_depends(e, vertcat(x, y), 1, true)
-        1 1 1
-        >> which_depends(e, vertcat(x, y), 2, true)
-        1 1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> e = [x * y; x^2; 3 * x];
-        julia> ca.which_depends(e, [x; y], 1, false)
-        2-element Vector{Bool}:
-         1
-         1
-        julia> ca.which_depends(e, [x; y], 1, true)
-        3-element Vector{Bool}:
-         1
-         1
-         1
-        julia> ca.which_depends(e, [x; y], 2, true)
-        3-element Vector{Bool}:
-         1
-         1
-         0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> SX e = ca.vertcat(List.of(x.times(y), x.power(2), ca.times(3, x)));
-        jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 1, false)
-        boolean[2] { true, true }
-        jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 1, true)
-        boolean[3] { true, true, true }
-        jshell> ca.which_depends(e, ca.vertcat(List.of(x, y)), 2, true)
-        boolean[3] { true, true, false }
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1cz
 
         \sa depends_on, is_linear, jacobian_sparsity
 
@@ -4807,37 +1638,7 @@ namespace casadi {
 
         Equivalent to, but cheaper to compute than, jacobian(f,x).sparsity()
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> jacobian_sparsity(vertcat(x*y, x**2, 3), vertcat(x, y))
-        Sparsity(3x2,3nz)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> jacobian_sparsity(vertcat(x*y, x^2, 3), vertcat(x, y))
-        3x2,3nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.jacobian_sparsity([x * y; x^2; 3], [x; y])
-        Sparsity(3x2,3nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> ca.jacobian_sparsity(ca.vertcat(List.of(x.times(y), x.power(2), new SX(3))), ca.vertcat(List.of(x, y)))
-        3x2,3nz
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_259
 
         \sa jacobian, which_depends
 
@@ -5369,45 +2170,7 @@ namespace casadi {
         are counted once; identical subexpressions built separately are counted separately
         (use cse to merge them). Not defined for DM.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> n_nodes(x), n_nodes(x + y), n_nodes(vertcat(x + y, x + y))
-        (1, 3, 4)
-        >>> n_nodes(SX(0, 1))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> fprintf('%d %d %d\n', n_nodes(x), n_nodes(x + y), n_nodes(vertcat(x + y, x + y)))
-        1 3 4
-        >> n_nodes(SX(0, 1))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.n_nodes(x), ca.n_nodes(x + y), ca.n_nodes([x + y; x + y])
-        (1, 3, 4)
-        julia> ca.n_nodes(ca.SX(0, 1))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> List.of(ca.n_nodes(x), ca.n_nodes(x.plus(y)), ca.n_nodes(ca.vertcat(List.of(x.plus(y), x.plus(y)))))
-        [1, 3, 4]
-        jshell> ca.n_nodes(new SX(0, 1))
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_2mp
 
         \sa cse, Function::n_nodes
 
@@ -5421,38 +2184,7 @@ namespace casadi {
         For SX, applies simplification passes such as constant folding and removal of
         trivial operations. For MX and DM the expression is returned unchanged.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> simplify(x*2*3), simplify(x*0 + y*1)
-        (SX((6*x)), SX(y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> simplify(x*2*3), simplify(x*0 + y*1)
-        (6*x)
-        y
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.simplify(x * 2 * 3), ca.simplify(x * 0 + y * 1)
-        ((6*x), y)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> List.of(ca.simplify(x.times(2).times(3)), ca.simplify(x.times(0).plus(y.times(1))))
-        [(6*x), y]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_2mq
 
         \sa transform, cse
 
@@ -5468,37 +2200,7 @@ namespace casadi {
         verb: "simplify" (followed by task names), "expand" or "external"; an unknown verb
         raises an error. Without \p passes a default set of simplification passes is applied.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> transform(x*2*3)
-        SX((6*x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> transform(x*2*3)
-        (6*x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> ca.transform(x * 2 * 3)
-        SX((6*x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> ca.transform(x.times(2).times(3))
-        (6*x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_2mr
 
         \sa simplify, Function::transform
 
@@ -5527,50 +2229,7 @@ namespace casadi {
         place of its operands. \p xb must be a unary or binary operation (a symbol or
         constant raises an error for SX) and \p args must have one entry per operand.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> print_operator(x + y, ["a", "b"]), print_operator(sin(x), ["a"])
-        ('(a+b)', 'sin(a)')
-        >>> X = MX.sym("X"); Y = MX.sym("Y")
-        >>> print_operator(vertcat(X, Y), ["a", "b"])
-        'vertcat(a, b)'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> print_operator(x + y, {'a', 'b'}), print_operator(sin(x), {'a'})
-        (a+b)
-        sin(a)
-        >> X = MX.sym('X'); Y = MX.sym('Y');
-        >> print_operator(vertcat(X, Y), {'a', 'b'})
-        vertcat(a, b)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.print_operator(x + y, ["a", "b"]), ca.print_operator(sin(x), ["a"])
-        ("(a+b)", "sin(a)")
-        julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
-        julia> ca.print_operator([X; Y], ["a", "b"])
-        "vertcat(a, b)"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> List.of(ca.print_operator(x.plus(y), List.of("a", "b")), ca.print_operator(ca.sin(x), List.of("a")))
-        [(a+b), sin(a)]
-        jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
-        jshell> ca.print_operator(ca.vertcat(List.of(X, Y)), List.of("a", "b"))
-        "vertcat(a, b)"
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1d4
 
         \identifier{1d4} */
     inline friend std::string
@@ -5687,58 +2346,10 @@ namespace casadi {
     /** \brief Extract shared subexpressions from an set of expressions
 
         Same as extract with the options lift_shared true and lift_calls false: every node
-        that is used more than once is replaced by a new symbol named \p v_prefix + counter
-        + \p v_suffix. In Python the call is shared(ex, v_prefix, v_suffix) -> (ex, v, vdef).
+        that is used more than once is replaced by a new symbol named
+        \p v_prefix + counter + \p v_suffix. In Python the call is shared(ex, v_prefix, v_suffix) -> (ex, v, vdef).
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> e = x + y
-        >>> shared([sin(e)*cos(e) + e])
-        ([SX(((sin(v_0)*cos(v_0))+v_0))], [SX(v_0)], [SX((x+y))])
-        >>> shared([sin(e), cos(e)], "w_", "_s")
-        ([SX(sin(w_0_s)), SX(cos(w_0_s))], [SX(w_0_s)], [SX((x+y))])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> e = x + y;
-        >> [ex, v, vdef] = shared({sin(e)*cos(e) + e});
-        >> ex{1}, v{1}, vdef{1}
-        ((sin(v_0)*cos(v_0))+v_0)
-        v_0
-        (x+y)
-        >> [ex, v, vdef] = shared({sin(e), cos(e)}, 'w_', '_s');
-        >> ex{1}, ex{2}, v{1}
-        sin(w_0_s)
-        cos(w_0_s)
-        w_0_s
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> e = x + y;
-        julia> ca.shared([sin(e) * cos(e) + e])
-        (SX[((sin(v_0)*cos(v_0))+v_0)], SX[v_0], SX[(x+y)])
-        julia> ca.shared([sin(e), cos(e)], "w_", "_s")
-        (SX[sin(w_0_s), cos(w_0_s)], SX[w_0_s], SX[(x+y)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> SX e = x.plus(y);
-        jshell> ca.shared(List.of(ca.sin(e).times(ca.cos(e)).plus(e)))
-        [[((sin(v_0)*cos(v_0))+v_0)], [v_0], [(x+y)]]
-        jshell> ca.shared(List.of(ca.sin(e), ca.cos(e)), "w_", "_s")
-        [[sin(w_0_s), cos(w_0_s)], [w_0_s], [(x+y)]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1d6
 
         \sa extract, cse
 
@@ -5758,47 +2369,7 @@ namespace casadi {
         sense that repsum(repmat(x, n, m), n, m) == n*m*x. The dimensions of \p A must be
         multiples of \p n and \p m.
 
-        \lang{python}
-        \doctest
-        >>> repsum(DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 1, 2)
-        DM(
-        [[4, 6],
-         [12, 14]])
-        >>> repsum(SX.sym("x", 4), 2)
-        SX([(x_0+x_2), (x_1+x_3)])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> repsum(DM([1 2 3 4; 5 6 7 8]), 1, 2)
-        [[4, 6],
-         [12, 14]]
-        >> repsum(SX.sym('x', 4), 2)
-        [(x_0+x_2), (x_1+x_3)]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.repsum(ca.DM([1 2 3 4; 5 6 7 8]), 1, 2)
-        DM(
-        [[4, 6],
-         [12, 14]])
-        julia> ca.repsum(ca.SX.sym("x", 4), 2)
-        SX([(x_0+x_2), (x_1+x_3)])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.repsum(new DM(new double[][]{{1, 2, 3, 4}, {5, 6, 7, 8}}), 1, 2)
-        [[4, 6],
-         [12, 14]]
-        jshell> ca.repsum(SX.sym("x", 4), 2)
-        [(x_0+x_2), (x_1+x_3)]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1d7
 
         \sa repmat, blocksplit
 
@@ -5814,52 +2385,7 @@ namespace casadi {
         nonzeros has minimum 0). An empty matrix gives an empty 0-by-0 result. For SX a
         chain of fmin operations is built; for MX a single node.
 
-        \lang{python}
-        \doctest
-        >>> mmin(DM([[3, -1], [2, 5]])), mmax(DM([[3, -1], [2, 5]]))
-        (DM(-1), DM(5))
-        >>> mmin(DM(Sparsity.diag(2), [3, 4]))
-        DM(0)
-        >>> mmin(SX.sym("x", 3))
-        SX(fmin(fmin(x_0,x_1),x_2))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> mmin(DM([3 -1; 2 5])), mmax(DM([3 -1; 2 5]))
-        -1
-        5
-        >> mmin(DM(Sparsity.diag(2), [3; 4]))
-        0
-        >> mmin(SX.sym('x', 3))
-        fmin(fmin(x_0,x_1),x_2)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.mmin(ca.DM([3 -1; 2 5])), ca.mmax(ca.DM([3 -1; 2 5]))
-        (-1, 5)
-        julia> minimum(ca.DM([3 -1; 2 5])), maximum(ca.DM([3 -1; 2 5]))
-        (-1, 5)
-        julia> ca.mmin(ca.DM(ca.Sparsity.diag(2), [3, 4]))
-        DM(0)
-        julia> ca.mmin(ca.SX.sym("x", 3))
-        SX(fmin(fmin(x_0,x_1),x_2))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(ca.mmin(new DM(new double[][]{{3, -1}, {2, 5}})), ca.mmax(new DM(new double[][]{{3, -1}, {2, 5}})))
-        [-1, 5]
-        jshell> ca.mmin(new DM(Sparsity.diag(2), new DM(new double[]{3, 4})))
-        0
-        jshell> ca.mmin(SX.sym("x", 3))
-        fmin(fmin(x_0,x_1),x_2)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1d8
 
         \sa mmax, fmin, norm_inf
 
@@ -5874,41 +2400,7 @@ namespace casadi {
 
         Over all entries, structural zeros included. See mmin.
 
-        \lang{python}
-        \doctest
-        >>> mmax(DM(Sparsity.diag(2), [-3, -4]))
-        DM(0)
-        >>> mmax(MX.sym("x", 3))
-        MX(max(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> mmax(DM(Sparsity.diag(2), [-3; -4]))
-        0
-        >> mmax(MX.sym('x', 3))
-        max(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.mmax(ca.DM(ca.Sparsity.diag(2), [-3, -4]))
-        DM(0)
-        julia> ca.mmax(ca.MX.sym("x", 3))
-        MX(max(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.mmax(new DM(Sparsity.diag(2), new DM(new double[]{-3, -4})))
-        0
-        jshell> ca.mmax(MX.sym("x", 3))
-        max(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1d9
 
         \sa mmin, fmax, logsumexp
 
@@ -5952,64 +2444,7 @@ namespace casadi {
         \param nrow Number of rows, default 1
         \param ncol Number of columns, default 1
 
-        \lang{python}
-        \doctest
-        >>> SX.sym("x"), MX.sym("x", 2, 3).dim()
-        (SX(x), '2x3')
-        >>> SX.sym("x", 2, 2)
-        SX(
-        [[x_0, x_2],
-         [x_1, x_3]])
-        >>> SX.sym("[a,b,c]", 3)
-        SX([a, b, c])
-        >>> is_equal(SX.sym("x"), SX.sym("x"))
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> SX.sym('x'), MX.sym('x', 2, 3).dim()
-        x
-        2x3
-        >> SX.sym('x', 2, 2)
-        [[x_0, x_2],
-         [x_1, x_3]]
-        >> SX.sym('[a,b,c]', 3)
-        [a, b, c]
-        >> is_equal(SX.sym('x'), SX.sym('x'))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.SX.sym("x"), ca.dim(ca.MX.sym("x", 2, 3))
-        (x, "2x3")
-        julia> ca.SX.sym("x", 2, 2)
-        SX(
-        [[x_0, x_2],
-         [x_1, x_3]])
-        julia> ca.SX.sym("[a,b,c]", 3)
-        SX([a, b, c])
-        julia> isequal(ca.SX.sym("x"), ca.SX.sym("x"))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(SX.sym("x"), MX.sym("x", 2, 3).dim())
-        [x, 2x3]
-        jshell> SX.sym("x", 2, 2)
-        [[x_0, x_2],
-         [x_1, x_3]]
-        jshell> SX.sym("[a,b,c]", 3)
-        [a, b, c]
-        jshell> ca.is_equal(SX.sym("x"), SX.sym("x"))
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1da
 
         \sa symvar, zeros, ones
 
@@ -6030,47 +2465,7 @@ namespace casadi {
         Only the structural nonzeros of \p sp become symbolic entries; for SX they are
         numbered by nonzero index.
 
-        \lang{python}
-        \doctest
-        >>> SX.sym("p", Sparsity.diag(2))
-        SX(
-        [[p_0, 00],
-         [00, p_1]])
-        >>> MX.sym("p", Sparsity.diag(2)).dim(True)
-        '2x2,2nz'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> SX.sym('p', Sparsity.diag(2))
-        [[p_0, 00],
-         [00, p_1]]
-        >> MX.sym('p', Sparsity.diag(2)).dim(true)
-        2x2,2nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.SX.sym("p", ca.Sparsity.diag(2))
-        SX(
-        [[p_0, 00],
-         [00, p_1]])
-        julia> ca.dim(ca.MX.sym("p", ca.Sparsity.diag(2)), true)
-        "2x2,2nz"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX.sym("p", Sparsity.diag(2))
-        [[p_0, 00],
-         [00, p_1]]
-        jshell> MX.sym("p", Sparsity.diag(2)).dim(true)
-        "2x2,2nz"
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1dc
 
         \identifier{1dc} */
     static MatType sym(const std::string& name, const Sparsity& sp) {
@@ -6081,76 +2476,14 @@ namespace casadi {
 
         The k-th symbol is named name followed by k (no separator).
 
-        \lang{python}
-        \doctest
-        >>> MX.sym("x", Sparsity.dense(2, 1), 3)
-        [MX(x0), MX(x1), MX(x2)]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = MX.sym('x', Sparsity.dense(2, 1), 3);
-        >> numel(v), v{1}, v{3}
-        3
-        x0
-        x2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX.sym("x", ca.Sparsity.dense(2, 1), 3)
-        3-element Vector{MX}:
-         MX(x0)
-         MX(x1)
-         MX(x2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX.sym("x", Sparsity.dense(2, 1), 3)
-        [x0, x1, x2]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1dd
 
         \identifier{1dd} */
     static std::vector<MatType > sym(const std::string& name, const Sparsity& sp, casadi_int p);
 
     /** \brief Create a list of length p of nrow-by-ncol symbolic primitives
 
-        \lang{python}
-        \doctest
-        >>> SX.sym("x", 1, 1, 2)
-        [SX(x0), SX(x1)]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = SX.sym('x', 1, 1, 2);
-        >> v{1}, v{2}
-        x0
-        x1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.SX.sym("x", 1, 1, 2)
-        2-element Vector{SX}:
-         SX(x0)
-         SX(x1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX.sym("x", 1, 1, 2)
-        [x0, x1]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1de
 
         \identifier{1de} */
     static std::vector<MatType > sym(const std::string& name, casadi_int nrow,
@@ -6169,38 +2502,7 @@ namespace casadi {
 
     /** \brief Create a list of length r of lists of length p of nrow-by-ncol symbolic primitives
 
-        \lang{python}
-        \doctest
-        >>> MX.sym("x", 1, 1, 2, 2)
-        [[MX(x_00), MX(x_01)], [MX(x_10), MX(x_11)]]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> v = MX.sym('x', 1, 1, 2, 2);
-        >> numel(v), v{1}{2}, v{2}{1}
-        2
-        x_01
-        x_10
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.MX.sym("x", 1, 1, 2, 2)
-        2-element Vector{Vector{MX}}:
-         MX[x_00, x_01]
-         MX[x_10, x_11]
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX.sym("x", 1, 1, 2, 2)
-        [[x_00, x_01], [x_10, x_11]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1dg
 
         \identifier{1dg} */
     static std::vector<std::vector<MatType> >
@@ -6216,43 +2518,7 @@ namespace casadi {
         structural nonzero of \p sp. To get structural zeros instead, construct from a shape,
         e.g. DM(2, 2).
 
-        \lang{python}
-        \doctest
-        >>> DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), DM(2, 2).nnz()
-        (4, 2, 0)
-        >>> MX.zeros(2, 3)
-        MX(zeros(2x3))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Z = DM.zeros(Sparsity.diag(2));
-        >> fprintf('%d %d %d\n', DM.zeros(2, 2).nnz(), Z.nnz(), DM(2, 2).nnz())
-        4 2 0
-        >> MX.zeros(2, 3)
-        zeros(2x3)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> Z = ca.DM.zeros(ca.Sparsity.diag(2));
-        julia> ca.nnz(ca.DM.zeros(2, 2)), ca.nnz(Z), ca.nnz(ca.DM(2, 2))
-        (4, 2, 0)
-        julia> ca.MX.zeros(2, 3)
-        MX(zeros(2x3))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(DM.zeros(2, 2).nnz(), DM.zeros(Sparsity.diag(2)).nnz(), new DM(2, 2).nnz())
-        [4, 2, 0]
-        jshell> MX.zeros(2, 3)
-        zeros(2x3)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1dh
 
         \sa ones, Sparsity
 
@@ -6272,53 +2538,7 @@ namespace casadi {
         ones(sp) sets every structural nonzero of \p sp to one; other entries stay
         structurally zero.
 
-        \lang{python}
-        \doctest
-        >>> DM.ones(2, 3)
-        DM(
-        [[1, 1, 1],
-         [1, 1, 1]])
-        >>> DM.ones(Sparsity.diag(2))
-        DM(
-        [[1, 00],
-         [00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> DM.ones(2, 3)
-        [[1, 1, 1],
-         [1, 1, 1]]
-        >> DM.ones(Sparsity.diag(2))
-        [[1, 00],
-         [00, 1]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.DM.ones(2, 3)
-        DM(
-        [[1, 1, 1],
-         [1, 1, 1]])
-        julia> ca.DM.ones(ca.Sparsity.diag(2))
-        DM(
-        [[1, 00],
-         [00, 1]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> DM.ones(2, 3)
-        [[1, 1, 1],
-         [1, 1, 1]]
-        jshell> DM.ones(Sparsity.diag(2))
-        [[1, 00],
-         [00, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_matrix.dox L_1di
 
         \sa zeros, Sparsity
 

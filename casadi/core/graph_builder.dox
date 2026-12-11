@@ -1,0 +1,9 @@
+//! [L_2jd]
+\lang{cpp}
+\verbatim
+GraphBuilder b("model.onnx");
+b.bind_dim("batch", 4);
+Function f = b.create("net");
+\endverbatim
+\endlang
+//! [L_2jd]

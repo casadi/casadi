@@ -79,105 +79,7 @@ class GenericExpression : public GenericExpressionCommon {
       operands are evaluated, symbolic ones (SX, MX) build an expression; DM and SX or MX can
       be mixed, SX and MX cannot.
 
-      \lang{python}
-      \doctest
-      >>> plus(DM([1, 2]), DM([10, 20]))
-      DM([11, 22])
-      >>> DM([1, 2]) + 1
-      DM([2, 3])
-      >>> DM.eye(2) + DM.eye(2)
-      DM(
-      [[2, 00],
-       [00, 2]])
-      >>> DM.eye(2) + 1
-      DM(
-      [[2, 1],
-       [1, 2]])
-      >>> SX.sym("x", 2, 2) + SX.sym("y", 2)
-      SX(
-      [[(x_0+y_0), (x_2+y_0)],
-       [(x_1+y_1), (x_3+y_1)]])
-      >>> (MX.sym("x", 2, 0) + 1).shape
-      (2, 0)
-      >>> DM.ones(2, 2) + DM.ones(1, 2)
-      Traceback (most recent call last):
-        ...
-      RuntimeError: ...Dimension mismatch...
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> plus(DM([1; 2]), DM([10; 20]))
-      [11, 22]
-      >> DM([1; 2]) + 1
-      [2, 3]
-      >> DM.eye(2) + DM.eye(2)
-      [[2, 00],
-       [00, 2]]
-      >> DM.eye(2) + 1
-      [[2, 1],
-       [1, 2]]
-      >> SX.sym('x', 2, 2) + SX.sym('y', 2)
-      [[(x_0+y_0), (x_2+y_0)],
-       [(x_1+y_1), (x_3+y_1)]]
-      >> size(MX.sym('x', 2, 0) + 1)
-      2 0
-      >> try, DM.ones(2, 2) + DM.ones(1, 2); catch e, disp(e.message); end
-      ...Dimension mismatch...
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.plus(ca.DM([1, 2]), ca.DM([10, 20]))
-      DM([11, 22])
-      julia> ca.DM([1, 2]) + 1
-      DM([2, 3])
-      julia> ca.DM.eye(2) + ca.DM.eye(2)
-      DM(
-      [[2, 00],
-       [00, 2]])
-      julia> ca.DM.eye(2) + 1
-      DM(
-      [[2, 1],
-       [1, 2]])
-      julia> ca.SX.sym("x", 2, 2) + ca.SX.sym("y", 2)
-      SX(
-      [[(x_0+y_0), (x_2+y_0)],
-       [(x_1+y_1), (x_3+y_1)]])
-      julia> size(ca.MX.sym("x", 2, 0) + 1)
-      (2, 0)
-      julia> try
-                 ca.DM.ones(2, 2) + ca.DM.ones(1, 2)
-             catch e
-                 println(occursin("Dimension mismatch", sprint(showerror, e)))
-             end
-      true
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.plus(new DM(new double[]{1, 2}), new DM(new double[]{10, 20}))
-      [11, 22]
-      jshell> new DM(new double[]{1, 2}).plus(1)
-      [2, 3]
-      jshell> DM.eye(2).plus(DM.eye(2))
-      [[2, 00],
-       [00, 2]]
-      jshell> DM.eye(2).plus(1)
-      [[2, 1],
-       [1, 2]]
-      jshell> SX.sym("x", 2, 2).plus(SX.sym("y", 2))
-      [[(x_0+y_0), (x_2+y_0)],
-       [(x_1+y_1), (x_3+y_1)]]
-      jshell> MX.sym("x", 2, 0).plus(1).size()
-      long[2] { 2, 0 }
-      jshell> DM.ones(2, 2).plus(DM.ones(1, 2))
-      |  Exception org.casadi.CasadiException: ...Dimension mismatch...
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_on
 
       \identifier{on} */
   static ExType plus(const ExType &x, const ExType &y) {
@@ -198,59 +100,7 @@ class GenericExpression : public GenericExpressionCommon {
       Elementwise difference; shape and sparsity rules as for plus. For symbolic arguments,
       x - x with the same node simplifies to 0.
 
-      \lang{python}
-      \doctest
-      >>> minus(DM([5, 6]), DM([1, 2]))
-      DM([4, 4])
-      >>> DM.eye(2) - 1
-      DM(
-      [[0, -1],
-       [-1, 0]])
-      >>> x = SX.sym("x")
-      >>> x - x
-      SX(0)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> minus(DM([5; 6]), DM([1; 2]))
-      [4, 4]
-      >> DM.eye(2) - 1
-      [[0, -1],
-       [-1, 0]]
-      >> x = SX.sym('x');
-      >> x - x
-      0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.minus(ca.DM([5, 6]), ca.DM([1, 2]))
-      DM([4, 4])
-      julia> ca.DM.eye(2) - 1
-      DM(
-      [[0, -1],
-       [-1, 0]])
-      julia> x = ca.SX.sym("x");
-      julia> x - x
-      SX(0)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.minus(new DM(new double[]{5, 6}), new DM(new double[]{1, 2}))
-      [4, 4]
-      jshell> DM.eye(2).minus(1)
-      [[0, -1],
-       [-1, 0]]
-      jshell> SX x = SX.sym("x");
-      jshell> x.minus(x)
-      0
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_oo
 
       \identifier{oo} */
   static ExType minus(const ExType &x, const ExType &y) {
@@ -272,64 +122,7 @@ class GenericExpression : public GenericExpressionCommon {
       as for plus. The result is structurally zero wherever either operand is, so the sparsity
       pattern is the intersection of the patterns.
 
-      \lang{python}
-      \doctest
-      >>> times(DM([1, 2]), DM([3, 4]))
-      DM([3, 8])
-      >>> DM([[1, 2], [3, 4]]) * DM([[1, 2], [3, 4]])
-      DM(
-      [[1, 4],
-       [9, 16]])
-      >>> DM.eye(2) * DM.ones(2, 2)
-      DM(
-      [[1, 00],
-       [00, 1]])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> times(DM([1; 2]), DM([3; 4]))
-      [3, 8]
-      >> DM([1 2; 3 4]) .* DM([1 2; 3 4])
-      [[1, 4],
-       [9, 16]]
-      >> DM([1 2; 3 4]) * DM([1 2; 3 4])
-      [[7, 10],
-       [15, 22]]
-      >> DM.eye(2) .* DM.ones(2, 2)
-      [[1, 00],
-       [00, 1]]
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.times(ca.DM([1, 2]), ca.DM([3, 4]))
-      DM([3, 8])
-      julia> ca.DM([1 2; 3 4]) .* ca.DM([1 2; 3 4])
-      DM(
-      [[1, 4],
-       [9, 16]])
-      julia> ca.DM.eye(2) .* ca.DM.ones(2, 2)
-      DM(
-      [[1, 00],
-       [00, 1]])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.times(new DM(new double[]{1, 2}), new DM(new double[]{3, 4}))
-      [3, 8]
-      jshell> new DM(new double[][]{{1, 2}, {3, 4}}).times(new DM(new double[][]{{1, 2}, {3, 4}}))
-      [[1, 4],
-       [9, 16]]
-      jshell> DM.eye(2).times(DM.ones(2, 2))
-      [[1, 00],
-       [00, 1]]
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_op
 
       \sa mtimes
 
@@ -353,69 +146,7 @@ class GenericExpression : public GenericExpressionCommon {
       for plus. Division by zero follows IEEE arithmetic (inf or nan), no error is raised.
       Structural zeros of \p x stay structural zeros; dividing by a sparse \p y densifies.
 
-      \lang{python}
-      \doctest
-      >>> rdivide(DM([1, 2]), 4)
-      DM([0.25, 0.5])
-      >>> DM([1, 2]) / DM([4, 8])
-      DM([0.25, 0.25])
-      >>> 1 / DM.eye(2)
-      DM(
-      [[1, inf],
-       [inf, 1]])
-      >>> DM.eye(2) / 2
-      DM(
-      [[0.5, 00],
-       [00, 0.5]])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> rdivide(DM([1; 2]), 4)
-      [0.25, 0.5]
-      >> DM([1; 2]) ./ DM([4; 8])
-      [0.25, 0.25]
-      >> 1 ./ DM.eye(2)
-      [[1, inf],
-       [inf, 1]]
-      >> DM.eye(2) ./ 2
-      [[0.5, 00],
-       [00, 0.5]]
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.rdivide(ca.DM([1, 2]), 4)
-      DM([0.25, 0.5])
-      julia> ca.DM([1, 2]) ./ ca.DM([4, 8])
-      DM([0.25, 0.25])
-      julia> 1 ./ ca.DM.eye(2)
-      DM(
-      [[1, inf],
-       [inf, 1]])
-      julia> ca.DM.eye(2) / 2
-      DM(
-      [[0.5, 00],
-       [00, 0.5]])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.rdivide(new DM(new double[]{1, 2}), 4)
-      [0.25, 0.5]
-      jshell> new DM(new double[]{1, 2}).div(new DM(new double[]{4, 8}))
-      [0.25, 0.25]
-      jshell> ca.rdivide(1, DM.eye(2))
-      [[1, inf],
-       [inf, 1]]
-      jshell> DM.eye(2).div(2)
-      [[0.5, 00],
-       [00, 0.5]]
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_oq
 
       \sa mldivide, mrdivide, solve
 
@@ -441,63 +172,7 @@ class GenericExpression : public GenericExpressionCommon {
       decided at evaluation time. Comparisons with NaN are false. The result is sparse where
       both operands are structurally zero (0 < 0 is false).
 
-      \lang{python}
-      \doctest
-      >>> lt(DM([1, 2, 3]), 2)
-      DM([1, 0, 0])
-      >>> DM([1, 2, 3]) < DM([3, 2, 1])
-      DM([1, 0, 0])
-      >>> SX.sym("x", 2) < SX.sym("y", 2)
-      SX([(x_0<y_0), (x_1<y_1)])
-      >>> DM.eye(2) < 1
-      DM(
-      [[0, 1],
-       [1, 0]])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> lt(DM([1; 2; 3]), 2)
-      [1, 0, 0]
-      >> DM([1; 2; 3]) < DM([3; 2; 1])
-      [1, 0, 0]
-      >> SX.sym('x', 2) < SX.sym('y', 2)
-      [(x_0<y_0), (x_1<y_1)]
-      >> DM.eye(2) < 1
-      [[0, 1],
-       [1, 0]]
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.lt(ca.DM([1, 2, 3]), 2)
-      DM([1, 0, 0])
-      julia> ca.DM([1, 2, 3]) < ca.DM([3, 2, 1])
-      DM([1, 0, 0])
-      julia> ca.SX.sym("x", 2) < ca.SX.sym("y", 2)
-      SX([(x_0<y_0), (x_1<y_1)])
-      julia> ca.DM.eye(2) < 1
-      DM(
-      [[0, 1],
-       [1, 0]])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.lt(new DM(new double[]{1, 2, 3}), 2)
-      [1, 0, 0]
-      jshell> new DM(new double[]{1, 2, 3}).lt(new DM(new double[]{3, 2, 1}))
-      [1, 0, 0]
-      jshell> SX.sym("x", 2).lt(SX.sym("y", 2))
-      [(x_0<y_0), (x_1<y_1)]
-      jshell> DM.eye(2).lt(1)
-      [[0, 1],
-       [1, 0]]
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_or
 
       \sa le, gt, ge, eq, ne, if_else
 
@@ -519,45 +194,7 @@ class GenericExpression : public GenericExpressionCommon {
       Elementwise comparison with 0/1 result, see lt. Chained inequalities such as
       lb <= (x <= ub) are recognised by Opti as bound constraints.
 
-      \lang{python}
-      \doctest
-      >>> le(DM([1, 2, 3]), 2)
-      DM([1, 1, 0])
-      >>> x = SX.sym("x")
-      >>> x <= x
-      SX(1)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> le(DM([1; 2; 3]), 2)
-      [1, 1, 0]
-      >> x = SX.sym('x');
-      >> x <= x
-      1
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.le(ca.DM([1, 2, 3]), 2)
-      DM([1, 1, 0])
-      julia> x = ca.SX.sym("x");
-      julia> x <= x
-      SX(1)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.le(new DM(new double[]{1, 2, 3}), 2)
-      [1, 1, 0]
-      jshell> SX x = SX.sym("x");
-      jshell> x.le(x)
-      1
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_os
 
       \sa lt
 
@@ -579,41 +216,7 @@ class GenericExpression : public GenericExpressionCommon {
       Elementwise comparison with 0/1 result, see lt. Implemented as y < x, which is how a
       symbolic expression prints.
 
-      \lang{python}
-      \doctest
-      >>> gt(DM([1, 2, 3]), 2)
-      DM([0, 0, 1])
-      >>> gt(SX.sym("x"), SX.sym("y"))
-      SX((y<x))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> gt(DM([1; 2; 3]), 2)
-      [0, 0, 1]
-      >> SX.sym('x') > SX.sym('y')
-      (y<x)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.gt(ca.DM([1, 2, 3]), 2)
-      DM([0, 0, 1])
-      julia> ca.gt(ca.SX.sym("x"), ca.SX.sym("y"))
-      SX((y<x))
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.gt(new DM(new double[]{1, 2, 3}), 2)
-      [0, 0, 1]
-      jshell> ca.gt(SX.sym("x"), SX.sym("y"))
-      (y<x)
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_ot
 
       \sa lt
 
@@ -634,41 +237,7 @@ class GenericExpression : public GenericExpressionCommon {
 
       Elementwise comparison with 0/1 result, see lt. Implemented as y <= x.
 
-      \lang{python}
-      \doctest
-      >>> ge(DM([1, 2, 3]), 2)
-      DM([0, 1, 1])
-      >>> ge(MX.sym("x"), MX.sym("y"))
-      MX((y<=x))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> ge(DM([1; 2; 3]), 2)
-      [0, 1, 1]
-      >> MX.sym('x') >= MX.sym('y')
-      (y<=x)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.ge(ca.DM([1, 2, 3]), 2)
-      DM([0, 1, 1])
-      julia> ca.ge(ca.MX.sym("x"), ca.MX.sym("y"))
-      MX((y<=x))
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.ge(new DM(new double[]{1, 2, 3}), 2)
-      [0, 1, 1]
-      jshell> ca.ge(MX.sym("x"), MX.sym("y"))
-      (y<=x)
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_ou
 
       \sa lt
 
@@ -692,70 +261,7 @@ class GenericExpression : public GenericExpressionCommon {
       the same. For symbolic operands x == x with the same node simplifies to 1. NaN is not
       equal to anything, including itself.
 
-      \lang{python}
-      \doctest
-      >>> eq(DM([1, 2, 3]), 2)
-      DM([0, 1, 0])
-      >>> DM.eye(2) == DM([[1, 0], [0, 1]])
-      DM(
-      [[1, 1],
-       [1, 1]])
-      >>> x = SX.sym("x")
-      >>> x == x, x == SX.sym("x")
-      (SX(1), SX((x==x)))
-      >>> DM(float("nan")) == DM(float("nan"))
-      DM(0)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> eq(DM([1; 2; 3]), 2)
-      [0, 1, 0]
-      >> DM.eye(2) == DM([1 0; 0 1])
-      [[1, 1],
-       [1, 1]]
-      >> x = SX.sym('x');
-      >> x == x, x == SX.sym('x')
-      1
-      (x==x)
-      >> DM(nan) == DM(nan)
-      0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.eq(ca.DM([1, 2, 3]), 2)
-      DM([0, 1, 0])
-      julia> ca.DM.eye(2) == ca.DM([1 0; 0 1])
-      DM(
-      [[1, 1],
-       [1, 1]])
-      julia> x = ca.SX.sym("x");
-      julia> x == x, x == ca.SX.sym("x")
-      (1, (x==x))
-      julia> ca.DM(NaN) == ca.DM(NaN)
-      DM(0)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.eq(new DM(new double[]{1, 2, 3}), 2)
-      [0, 1, 0]
-      jshell> DM.eye(2).eq(new DM(new double[][]{{1, 0}, {0, 1}}))
-      [[1, 1],
-       [1, 1]]
-      jshell> SX x = SX.sym("x");
-      jshell> x.eq(x)
-      1
-      jshell> x.eq(SX.sym("x"))
-      (x==x)
-      jshell> new DM(Double.NaN).eq(new DM(Double.NaN))
-      0
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_ov
 
       \sa ne, is_equal
 
@@ -777,45 +283,7 @@ class GenericExpression : public GenericExpressionCommon {
       Elementwise comparison with 0/1 result, see lt and eq. For symbolic operands x != x with
       the same node simplifies to 0, so it cannot be used to detect NaN symbolically.
 
-      \lang{python}
-      \doctest
-      >>> ne(DM([1, 2, 3]), 2)
-      DM([1, 0, 1])
-      >>> x = MX.sym("x")
-      >>> x != x
-      MX(0)
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> ne(DM([1; 2; 3]), 2)
-      [1, 0, 1]
-      >> x = MX.sym('x');
-      >> x ~= x
-      0
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.ne(ca.DM([1, 2, 3]), 2)
-      DM([1, 0, 1])
-      julia> x = ca.MX.sym("x");
-      julia> x != x
-      MX(0)
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.ne(new DM(new double[]{1, 2, 3}), 2)
-      [1, 0, 1]
-      jshell> MX x = MX.sym("x");
-      jshell> x.ne(x)
-      0
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_ow
 
       \sa eq
 
@@ -841,55 +309,7 @@ class GenericExpression : public GenericExpressionCommon {
       structurally zero wherever either operand is. The Python keyword `and` does not work on
       matrices (it needs a single truth value); use this function.
 
-      \lang{python}
-      \doctest
-      >>> logic_and(DM([1, 2, 0]), DM([3, 0, 0]))
-      DM([1, 0, 0])
-      >>> logic_and(SX.sym("x"), SX.sym("y"))
-      SX((x&&y))
-      >>> logic_and(DM.eye(2), DM.ones(2, 2))
-      DM(
-      [[1, 00],
-       [00, 1]])
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> DM([1; 2; 0]) & DM([3; 0; 0])
-      [1, 0, 0]
-      >> SX.sym('x') & SX.sym('y')
-      (x&&y)
-      >> and(DM.eye(2), DM.ones(2, 2))
-      [[1, 00],
-       [00, 1]]
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.logic_and(ca.DM([1, 2, 0]), ca.DM([3, 0, 0]))
-      DM([1, 0, 0])
-      julia> ca.logic_and(ca.SX.sym("x"), ca.SX.sym("y"))
-      SX((x&&y))
-      julia> ca.logic_and(ca.DM.eye(2), ca.DM.ones(2, 2))
-      DM(
-      [[1, 00],
-       [00, 1]])
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.logic_and(new DM(new double[]{1, 2, 0}), new DM(new double[]{3, 0, 0}))
-      [1, 0, 0]
-      jshell> ca.logic_and(SX.sym("x"), SX.sym("y"))
-      (x&&y)
-      jshell> ca.logic_and(DM.eye(2), DM.ones(2, 2))
-      [[1, 00],
-       [00, 1]]
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_ox
 
       \sa logic_or, logic_not
 
@@ -913,41 +333,7 @@ class GenericExpression : public GenericExpressionCommon {
 
       Shape rules as for plus; the result is structurally zero where both operands are.
 
-      \lang{python}
-      \doctest
-      >>> logic_or(DM([1, 0, 0]), DM([0, 0, 2]))
-      DM([1, 0, 1])
-      >>> logic_or(MX.sym("x"), MX.sym("y"))
-      MX((x||y))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> DM([1; 0; 0]) | DM([0; 0; 2])
-      [1, 0, 1]
-      >> or(MX.sym('x'), MX.sym('y'))
-      (x||y)
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> ca.logic_or(ca.DM([1, 0, 0]), ca.DM([0, 0, 2]))
-      DM([1, 0, 1])
-      julia> ca.logic_or(ca.MX.sym("x"), ca.MX.sym("y"))
-      MX((x||y))
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> ca.logic_or(new DM(new double[]{1, 0, 0}), new DM(new double[]{0, 0, 2}))
-      [1, 0, 1]
-      jshell> ca.logic_or(MX.sym("x"), MX.sym("y"))
-      (x||y)
-      \enddoctest
-      \endlang
+      \snippetdoc generic_expression.dox L_oy
 
       \sa logic_and, logic_not
 
@@ -1046,55 +432,7 @@ class GenericExpression : public GenericExpressionCommon {
         cosh, exp, log, log10, acos, acosh, logic_not) return a dense result. Named fabs in
         Python, where the built-in abs also applies.
 
-        \lang{python}
-        \doctest
-        >>> fabs(DM([-1, 0, 2]))
-        DM([1, 0, 2])
-        >>> fabs(DM.eye(2) * -1)
-        DM(
-        [[1, 00],
-         [00, 1]])
-        >>> abs(SX.sym("x"))
-        SX(fabs(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> abs(DM([-1; 0; 2]))
-        [1, 0, 2]
-        >> abs(-DM.eye(2))
-        [[1, 00],
-         [00, 1]]
-        >> abs(SX.sym('x'))
-        fabs(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> abs.(ca.DM([-1, 0, 2]))
-        DM([1, 0, 2])
-        julia> abs(-ca.DM.eye(2))
-        DM(
-        [[1, 00],
-         [00, 1]])
-        julia> abs(ca.SX.sym("x"))
-        SX(fabs(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.abs(new DM(new double[]{-1, 0, 2}))
-        [1, 0, 2]
-        jshell> ca.abs(DM.eye(2).times(-1))
-        [[1, 00],
-         [00, 1]]
-        jshell> ca.abs(SX.sym("x"))
-        fabs(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p0
 
         \sa sign, copysign
 
@@ -1116,41 +454,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; sparsity preserved. A negative argument gives NaN, no error is raised.
         A symbolic power x**0.5 simplifies to sqrt(x).
 
-        \lang{python}
-        \doctest
-        >>> sqrt(DM([4, 9]))
-        DM([2, 3])
-        >>> SX.sym("x")**0.5
-        SX(sqrt(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sqrt(DM([4; 9]))
-        [2, 3]
-        >> SX.sym('x').^0.5
-        sqrt(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sqrt.(ca.DM([4, 9]))
-        DM([2, 3])
-        julia> ca.SX.sym("x")^0.5
-        SX(sqrt(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sqrt(new DM(new double[]{4, 9}))
-        [2, 3]
-        jshell> SX.sym("x").power(0.5)
-        sqrt(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p1
 
         \sa sq, pow
 
@@ -1169,33 +473,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; sparsity preserved. Not exposed as a function in Python; a symbolic
         power with exponent 2 is turned into this operation.
 
-        \lang{python}
-        \doctest
-        >>> SX.sym("x")**2
-        SX(sq(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> SX.sym('x').^2
-        sq(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.SX.sym("x")^2
-        SX(sq(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX.sym("x").power(2)
-        sq(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p2
 
         \sa sqrt, pow
 
@@ -1213,47 +491,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved (sin(0) == 0).
 
-        \lang{python}
-        \doctest
-        >>> sin(DM.eye(2))
-        DM(
-        [[0.841471, 00],
-         [00, 0.841471]])
-        >>> sin(MX.sym("x", 2))
-        MX(sin(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sin(DM.eye(2))
-        [[0.841471, 00],
-         [00, 0.841471]]
-        >> sin(MX.sym('x', 2))
-        sin(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sin.(ca.DM.eye(2))
-        DM(
-        [[0.841471, 00],
-         [00, 0.841471]])
-        julia> sin.(ca.MX.sym("x", 2))
-        MX(sin(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sin(DM.eye(2))
-        [[0.841471, 00],
-         [00, 0.841471]]
-        jshell> ca.sin(MX.sym("x", 2))
-        sin(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p3
 
         \sa cos, tan, asin
 
@@ -1271,55 +509,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; structural zeros become 1, so the result is dense.
 
-        \lang{python}
-        \doctest
-        >>> cos(DM.eye(2))
-        DM(
-        [[0.540302, 1],
-         [1, 0.540302]])
-        >>> cos(SX.sym("s", Sparsity.diag(2)))
-        SX(@1=1,
-        [[cos(s_0), @1],
-         [@1, cos(s_1)]])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> cos(DM.eye(2))
-        [[0.540302, 1],
-         [1, 0.540302]]
-        >> cos(SX.sym('s', Sparsity.diag(2)))
-        @1=1,
-        [[cos(s_0), @1],
-         [@1, cos(s_1)]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> cos.(ca.DM.eye(2))
-        DM(
-        [[0.540302, 1],
-         [1, 0.540302]])
-        julia> cos.(ca.SX.sym("s", ca.Sparsity.diag(2)))
-        SX(@1=1,
-        [[cos(s_0), @1],
-         [@1, cos(s_1)]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.cos(DM.eye(2))
-        [[0.540302, 1],
-         [1, 0.540302]]
-        jshell> ca.cos(SX.sym("s", Sparsity.diag(2)))
-        @1=1,
-        [[cos(s_0), @1],
-         [@1, cos(s_1)]]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p4
 
         \sa sin, tan, acos
 
@@ -1337,33 +527,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved.
 
-        \lang{python}
-        \doctest
-        >>> tan(DM([0, 1]))
-        DM([0, 1.55741])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> tan(DM([0; 1]))
-        [0, 1.55741]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> tan.(ca.DM([0, 1]))
-        DM([0, 1.55741])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.tan(new DM(new double[]{0, 1}))
-        [0, 1.55741]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p5
 
         \sa atan, sin, cos
 
@@ -1382,33 +546,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; sparsity preserved. Result in (-pi/2, pi/2); use atan2 for a
         quadrant-aware angle.
 
-        \lang{python}
-        \doctest
-        >>> atan(DM([0, 1]))
-        DM([0, 0.785398])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> atan(DM([0; 1]))
-        [0, 0.785398]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> atan.(ca.DM([0, 1]))
-        DM([0, 0.785398])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.atan(new DM(new double[]{0, 1}))
-        [0, 0.785398]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p6
 
         \sa atan2, tan
 
@@ -1426,33 +564,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved. Arguments outside [-1, 1] give NaN.
 
-        \lang{python}
-        \doctest
-        >>> asin(DM([0, 1]))
-        DM([0, 1.5708])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> asin(DM([0; 1]))
-        [0, 1.5708]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> asin.(ca.DM([0, 1]))
-        DM([0, 1.5708])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.asin(new DM(new double[]{0, 1}))
-        [0, 1.5708]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p7
 
         \sa sin, acos
 
@@ -1470,33 +582,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; the result is dense (acos(0) == pi/2). Arguments outside [-1, 1] give NaN.
 
-        \lang{python}
-        \doctest
-        >>> acos(DM([0, 1]))
-        DM([1.5708, 0])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> acos(DM([0; 1]))
-        [1.5708, 0]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> acos.(ca.DM([0, 1]))
-        DM([1.5708, 0])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.acos(new DM(new double[]{0, 1}))
-        [1.5708, 0]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p8
 
         \sa cos, asin
 
@@ -1514,33 +600,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved.
 
-        \lang{python}
-        \doctest
-        >>> tanh(DM([0, 1]))
-        DM([0, 0.761594])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> tanh(DM([0; 1]))
-        [0, 0.761594]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> tanh.(ca.DM([0, 1]))
-        DM([0, 0.761594])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.tanh(new DM(new double[]{0, 1}))
-        [0, 0.761594]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_p9
 
         \sa atanh, sinh, cosh
 
@@ -1558,33 +618,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved.
 
-        \lang{python}
-        \doctest
-        >>> sinh(DM([0, 1]))
-        DM([0, 1.1752])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sinh(DM([0; 1]))
-        [0, 1.1752]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sinh.(ca.DM([0, 1]))
-        DM([0, 1.1752])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sinh(new DM(new double[]{0, 1}))
-        [0, 1.1752]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pa
 
         \sa asinh, cosh, tanh
 
@@ -1602,33 +636,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; the result is dense (cosh(0) == 1).
 
-        \lang{python}
-        \doctest
-        >>> cosh(DM([0, 1]))
-        DM([1, 1.54308])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> cosh(DM([0; 1]))
-        [1, 1.54308]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> cosh.(ca.DM([0, 1]))
-        DM([1, 1.54308])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.cosh(new DM(new double[]{0, 1}))
-        [1, 1.54308]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pb
 
         \sa acosh, sinh, tanh
 
@@ -1646,33 +654,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved. Defined for |x| < 1, infinite at +-1.
 
-        \lang{python}
-        \doctest
-        >>> atanh(DM([0, 0.5]))
-        DM([0, 0.549306])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> atanh(DM([0; 0.5]))
-        [0, 0.549306]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> atanh.(ca.DM([0, 0.5]))
-        DM([0, 0.549306])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.atanh(new DM(new double[]{0, 0.5}))
-        [0, 0.549306]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pc
 
         \sa tanh
 
@@ -1690,33 +672,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved.
 
-        \lang{python}
-        \doctest
-        >>> asinh(DM([-1, 1]))
-        DM([-0.881374, 0.881374])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> asinh(DM([-1; 1]))
-        [-0.881374, 0.881374]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> asinh.(ca.DM([-1, 1]))
-        DM([-0.881374, 0.881374])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.asinh(new DM(new double[]{-1, 1}))
-        [-0.881374, 0.881374]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pd
 
         \sa sinh
 
@@ -1734,33 +690,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; the result is dense. Defined for x >= 1, NaN below.
 
-        \lang{python}
-        \doctest
-        >>> acosh(DM([1, 2]))
-        DM([0, 1.31696])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> acosh(DM([1; 2]))
-        [0, 1.31696]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> acosh.(ca.DM([1, 2]))
-        DM([0, 1.31696])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.acosh(new DM(new double[]{1, 2}))
-        [0, 1.31696]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pe
 
         \sa cosh
 
@@ -1778,47 +708,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; the result is dense (exp(0) == 1).
 
-        \lang{python}
-        \doctest
-        >>> exp(DM.eye(2))
-        DM(
-        [[2.71828, 1],
-         [1, 2.71828]])
-        >>> exp(MX.sym("m", Sparsity.diag(2)))
-        MX(exp(dense(m)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> exp(DM.eye(2))
-        [[2.71828, 1],
-         [1, 2.71828]]
-        >> exp(MX.sym('m', Sparsity.diag(2)))
-        exp(dense(m))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> exp.(ca.DM.eye(2))
-        DM(
-        [[2.71828, 1],
-         [1, 2.71828]])
-        julia> exp.(ca.MX.sym("m", ca.Sparsity.diag(2)))
-        MX(exp(dense(m)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.exp(DM.eye(2))
-        [[2.71828, 1],
-         [1, 2.71828]]
-        jshell> ca.exp(MX.sym("m", Sparsity.diag(2)))
-        exp(dense(m))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pf
 
         \sa log, expm1
 
@@ -1837,41 +727,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; the result is dense with -inf at structural zeros. Negative arguments
         give NaN; no error is raised.
 
-        \lang{python}
-        \doctest
-        >>> log(DM([1, 0]))
-        DM([0, -inf])
-        >>> log(SX.sym("x"))
-        SX(log(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> log(DM([1; 0]))
-        [0, -inf]
-        >> log(SX.sym('x'))
-        log(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> log.(ca.DM([1, 0]))
-        DM([0, -inf])
-        julia> log(ca.SX.sym("x"))
-        SX(log(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.log(new DM(new double[]{1, 0}))
-        [0, -inf]
-        jshell> ca.log(SX.sym("x"))
-        log(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pg
 
         \sa exp, log10, log1p
 
@@ -1890,41 +746,7 @@ class GenericExpression : public GenericExpressionCommon {
         Computed as log(x) * (1 / log(10)); there is no dedicated operation, which is visible
         in symbolic expressions. Dense result like log.
 
-        \lang{python}
-        \doctest
-        >>> log10(DM([1, 10, 1000]))
-        DM([0, 1, 3])
-        >>> log10(SX.sym("x"))
-        SX((0.434294*log(x)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> log10(DM([1; 10; 1000]))
-        [0, 1, 3]
-        >> log10(SX.sym('x'))
-        (0.434294*log(x))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> log10.(ca.DM([1, 10, 1000]))
-        DM([0, 1, 3])
-        julia> log10(ca.SX.sym("x"))
-        SX((0.434294*log(x)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.log10(new DM(new double[]{1, 10, 1000}))
-        [0, 1, 3]
-        jshell> ca.log10(SX.sym("x"))
-        (0.434294*log(x))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_ph
 
         \sa log
 
@@ -1943,41 +765,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; accurate for small x where log(1 + x) would lose digits. Sparsity
         preserved (log1p(0) == 0).
 
-        \lang{python}
-        \doctest
-        >>> log1p(DM([0, 1e-10]))
-        DM([0, 1e-10])
-        >>> log1p(SX.sym("x"))
-        SX(log1p(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> log1p(DM([0; 1e-10]))
-        [0, 1e-10]
-        >> log1p(SX.sym('x'))
-        log1p(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> log1p.(ca.DM([0, 1e-10]))
-        DM([0, 1e-10])
-        julia> log1p(ca.SX.sym("x"))
-        SX(log1p(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.log1p(new DM(new double[]{0, 1e-10}))
-        [0, 1e-10]
-        jshell> ca.log1p(SX.sym("x"))
-        log1p(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pi
 
         \sa log, expm1
 
@@ -1996,33 +784,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; accurate for small x where exp(x) - 1 would lose digits. Sparsity
         preserved (expm1(0) == 0).
 
-        \lang{python}
-        \doctest
-        >>> expm1(DM([0, 1e-10]))
-        DM([0, 1e-10])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> expm1(DM([0; 1e-10]))
-        [0, 1e-10]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> expm1.(ca.DM([0, 1e-10]))
-        DM([0, 1e-10])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.expm1(new DM(new double[]{0, 1e-10}))
-        [0, 1e-10]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pj
 
         \sa exp, log1p
 
@@ -2041,49 +803,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise, towards minus infinity; sparsity preserved. The derivative is zero
         everywhere. Floor division x // y in Python is floor(x / y).
 
-        \lang{python}
-        \doctest
-        >>> floor(DM([-1.5, 1.5]))
-        DM([-2, 1])
-        >>> DM([7, -7]) // 2
-        DM([3, -4])
-        >>> SX.sym("x") // 2
-        SX(floor((x/2)))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> floor(DM([-1.5; 1.5]))
-        [-2, 1]
-        >> floor(DM([7; -7]) ./ 2)
-        [3, -4]
-        >> floor(SX.sym('x') / 2)
-        floor((x/2))
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> floor.(ca.DM([-1.5, 1.5]))
-        DM([-2, 1])
-        julia> fld.(ca.DM([7, -7]), 2)
-        DM([3, -4])
-        julia> floor(ca.SX.sym("x") / 2)
-        SX(floor((x/2)))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.floor(new DM(new double[]{-1.5, 1.5}))
-        [-2, 1]
-        jshell> ca.floor(new DM(new double[]{7, -7}).div(2))
-        [3, -4]
-        jshell> ca.floor(SX.sym("x").div(2))
-        floor((x/2))
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pk
 
         \sa ceil, sign
 
@@ -2102,33 +822,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise, towards plus infinity; sparsity preserved. The derivative is zero
         everywhere.
 
-        \lang{python}
-        \doctest
-        >>> ceil(DM([-1.5, 1.5]))
-        DM([-1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> ceil(DM([-1.5; 1.5]))
-        [-1, 2]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ceil.(ca.DM([-1.5, 1.5]))
-        DM([-1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.ceil(new DM(new double[]{-1.5, 1.5}))
-        [-1, 2]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pl
 
         \sa floor
 
@@ -2146,33 +840,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved (erf(0) == 0). Range (-1, 1).
 
-        \lang{python}
-        \doctest
-        >>> erf(DM([0, 1]))
-        DM([0, 0.842701])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> erf(DM([0; 1]))
-        [0, 0.842701]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.erf(ca.DM([0, 1]))
-        DM([0, 0.842701])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.erf(new DM(new double[]{0, 1}))
-        [0, 0.842701]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pm
 
         \sa erfinv
 
@@ -2191,33 +859,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; sparsity preserved. Defined on [-1, 1] with erfinv(+-1) infinite;
         arguments outside give NaN.
 
-        \lang{python}
-        \doctest
-        >>> erfinv(DM([0, 0.5, 1]))
-        DM([0, 0.476936, inf])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> erfinv(DM([0; 0.5; 1]))
-        [0, 0.476936, inf]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.erfinv(ca.DM([0, 0.5, 1]))
-        DM([0, 0.476936, inf])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.erfinv(new DM(new double[]{0, 0.5, 1}))
-        [0, 0.476936, inf]
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pn
 
         \sa erf
 
@@ -2240,41 +882,7 @@ class GenericExpression : public GenericExpressionCommon {
 
         Elementwise; sparsity preserved. The derivative is zero everywhere.
 
-        \lang{python}
-        \doctest
-        >>> sign(DM([-2, 0, 3]))
-        DM([-1, 0, 1])
-        >>> sign(SX.sym("x"))
-        SX(sign(x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> sign(DM([-2; 0; 3]))
-        [-1, 0, 1]
-        >> sign(SX.sym('x'))
-        sign(x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> sign.(ca.DM([-2, 0, 3]))
-        DM([-1, 0, 1])
-        julia> sign(ca.SX.sym("x"))
-        SX(sign(x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.sign(new DM(new double[]{-2, 0, 3}))
-        [-1, 0, 1]
-        jshell> ca.sign(SX.sym("x"))
-        sign(x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_po
 
         \sa abs, copysign
 
@@ -2296,73 +904,7 @@ class GenericExpression : public GenericExpressionCommon {
         constants a constpow operation. Structural zeros of \p x stay zero for a nonzero
         exponent; x**0 is dense (0**0 == 1).
 
-        \lang{python}
-        \doctest
-        >>> power(DM([1, 2, 3]), 2)
-        DM([1, 4, 9])
-        >>> DM([1, 2, 3])**DM([3, 2, 1]), 2**DM([1, 2, 3])
-        (DM([1, 4, 3]), DM([2, 4, 8]))
-        >>> x = SX.sym("x")
-        >>> x**2, x**3, x**-1, x**x
-        (SX(sq(x)), SX((x*sq(x))), SX((1./x)), SX(pow(x,x)))
-        >>> x**2.5
-        SX(pow(x,2.5))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> power(DM([1; 2; 3]), 2)
-        [1, 4, 9]
-        >> DM([1; 2; 3]).^DM([3; 2; 1]), 2.^DM([1; 2; 3])
-        [1, 4, 3]
-        [2, 4, 8]
-        >> x = SX.sym('x');
-        >> x.^2, x.^3, x.^-1, x.^x
-        sq(x)
-        (x*sq(x))
-        (1./x)
-        pow(x,x)
-        >> x.^2.5
-        pow(x,2.5)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.power(ca.DM([1, 2, 3]), 2)
-        DM([1, 4, 9])
-        julia> ca.DM([1, 2, 3]) .^ ca.DM([3, 2, 1]), 2 .^ ca.DM([1, 2, 3])
-        ([1, 4, 3], [2, 4, 8])
-        julia> x = ca.SX.sym("x");
-        julia> x^2, x^3, x^-1, x^x
-        (sq(x), (x*sq(x)), (1./x), pow(x,x))
-        julia> x^2.5
-        SX(pow(x,2.5))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.power(new DM(new double[]{1, 2, 3}), 2)
-        [1, 4, 9]
-        jshell> new DM(new double[]{1, 2, 3}).power(new DM(new double[]{3, 2, 1}))
-        [1, 4, 3]
-        jshell> ca.power(2, new DM(new double[]{1, 2, 3}))
-        [2, 4, 8]
-        jshell> SX x = SX.sym("x");
-        jshell> x.power(2)
-        sq(x)
-        jshell> x.power(3)
-        (x*sq(x))
-        jshell> x.power(-1)
-        (1./x)
-        jshell> x.power(x)
-        pow(x,x)
-        jshell> x.power(2.5)
-        pow(x,2.5)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pp
 
         \sa sq, sqrt, constpow, mpower
 
@@ -2532,41 +1074,7 @@ class GenericExpression : public GenericExpressionCommon {
         argument is the y coordinate, as in C and numpy. Elementwise, shape rules as for plus.
         atan2(0, 0) is 0.
 
-        \lang{python}
-        \doctest
-        >>> atan2(DM([1, -1, 0]), DM([-1, -1, 1]))
-        DM([2.35619, -2.35619, 0])
-        >>> atan2(SX.sym("y"), SX.sym("x"))
-        SX(atan2(y,x))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> atan2(DM([1; -1; 0]), DM([-1; -1; 1]))
-        [2.35619, -2.35619, 0]
-        >> atan2(SX.sym('y'), SX.sym('x'))
-        atan2(y,x)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> atan.(ca.DM([1, -1, 0]), ca.DM([-1, -1, 1]))
-        DM([2.35619, -2.35619, 0])
-        julia> atan(ca.SX.sym("y"), ca.SX.sym("x"))
-        SX(atan2(y,x))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.atan2(new DM(new double[]{1, -1, 0}), new DM(new double[]{-1, -1, 1}))
-        [2.35619, -2.35619, 0]
-        jshell> ca.atan2(SX.sym("y"), SX.sym("x"))
-        atan2(y,x)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pr
 
         \sa atan
 
@@ -2608,65 +1116,7 @@ class GenericExpression : public GenericExpressionCommon {
         where both operands are structurally zero; fmin with a negative scalar densifies.
         For the minimum over the entries of one matrix use mmin.
 
-        \lang{python}
-        \doctest
-        >>> fmin(DM([1, 5]), DM([3, 2]))
-        DM([1, 2])
-        >>> fmin(DM([1, float("nan")]), DM([float("nan"), 2]))
-        DM([1, 2])
-        >>> fmin(DM.eye(2), 1)
-        DM(
-        [[1, 00],
-         [00, 1]])
-        >>> fmin(SX.sym("x"), SX.sym("y"))
-        SX(fmin(x,y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fmin(DM([1; 5]), DM([3; 2]))
-        [1, 2]
-        >> min(DM([1; 5]), DM([3; 2]))
-        [1, 2]
-        >> fmin(DM([1; nan]), DM([nan; 2]))
-        [1, 2]
-        >> fmin(DM.eye(2), 1)
-        [[1, 00],
-         [00, 1]]
-        >> min(SX.sym('x'), SX.sym('y'))
-        fmin(x,y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> min.(ca.DM([1, 5]), ca.DM([3, 2]))
-        DM([1, 2])
-        julia> min.(ca.DM([1, NaN]), ca.DM([NaN, 2]))
-        DM([1, 2])
-        julia> min.(ca.DM.eye(2), 1)
-        DM(
-        [[1, 00],
-         [00, 1]])
-        julia> min(ca.SX.sym("x"), ca.SX.sym("y"))
-        SX(fmin(x,y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.fmin(new DM(new double[]{1, 5}), new DM(new double[]{3, 2}))
-        [1, 2]
-        jshell> ca.fmin(new DM(new double[]{1, Double.NaN}), new DM(new double[]{Double.NaN, 2}))
-        [1, 2]
-        jshell> ca.fmin(DM.eye(2), 1)
-        [[1, 00],
-         [00, 1]]
-        jshell> ca.fmin(SX.sym("x"), SX.sym("y"))
-        fmin(x,y)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pt
 
         \sa fmax, mmin
 
@@ -2686,57 +1136,7 @@ class GenericExpression : public GenericExpressionCommon {
         the other is returned. The derivative is 1 with respect to the larger operand (split
         evenly on ties). For the maximum over the entries of one matrix use mmax.
 
-        \lang{python}
-        \doctest
-        >>> fmax(DM([1, 5]), DM([3, 2]))
-        DM([3, 5])
-        >>> fmax(DM([1, 5]), 3)
-        DM([3, 5])
-        >>> fmax(DM([1, float("nan")]), DM([float("nan"), 2]))
-        DM([1, 2])
-        >>> fmax(MX.sym("x"), MX.sym("y"))
-        MX(fmax(x,y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fmax(DM([1; 5]), DM([3; 2]))
-        [3, 5]
-        >> max(DM([1; 5]), 3)
-        [3, 5]
-        >> fmax(DM([1; nan]), DM([nan; 2]))
-        [1, 2]
-        >> max(MX.sym('x'), MX.sym('y'))
-        fmax(x,y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> max.(ca.DM([1, 5]), ca.DM([3, 2]))
-        DM([3, 5])
-        julia> max.(ca.DM([1, 5]), 3)
-        DM([3, 5])
-        julia> max.(ca.DM([1, NaN]), ca.DM([NaN, 2]))
-        DM([1, 2])
-        julia> max(ca.MX.sym("x"), ca.MX.sym("y"))
-        MX(fmax(x,y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.fmax(new DM(new double[]{1, 5}), new DM(new double[]{3, 2}))
-        [3, 5]
-        jshell> ca.fmax(new DM(new double[]{1, 5}), 3)
-        [3, 5]
-        jshell> ca.fmax(new DM(new double[]{1, Double.NaN}), new DM(new double[]{Double.NaN, 2}))
-        [1, 2]
-        jshell> ca.fmax(MX.sym("x"), MX.sym("y"))
-        fmax(x,y)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pu
 
         \sa fmin, mmax
 
@@ -2769,77 +1169,7 @@ class GenericExpression : public GenericExpressionCommon {
         \param y Second expression
         \param depth Number of levels of the expression graph to compare, 0 for identity
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> is_equal(x, x), is_equal(x, SX.sym("x"))
-        (True, False)
-        >>> is_equal(x*x, x*x), is_equal(x*x, x*x, 1)
-        (False, True)
-        >>> is_equal(DM([1, 2]), DM([1, 2])), is_equal(DM([1, 2]), DM([1, 3]))
-        (True, False)
-        >>> y = MX.sym("y")
-        >>> is_equal(y * y, y * y), is_equal(y * y, y * y, 1)
-        (False, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> is_equal(x, x), is_equal(x, SX.sym('x'))
-        1
-        0
-        >> is_equal(x*x, x*x), is_equal(x*x, x*x, 1)
-        0
-        1
-        >> is_equal(DM([1; 2]), DM([1; 2])), is_equal(DM([1; 2]), DM([1; 3]))
-        1
-        0
-        >> y = MX.sym('y');
-        >> is_equal(y * y, y * y), is_equal(y * y, y * y, 1)
-        0
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> ca.is_equal(x, x), ca.is_equal(x, ca.SX.sym("x"))
-        (true, false)
-        julia> ca.is_equal(x*x, x*x), ca.is_equal(x*x, x*x, 1)
-        (false, true)
-        julia> ca.is_equal(ca.DM([1, 2]), ca.DM([1, 2])), ca.is_equal(ca.DM([1, 2]), ca.DM([1, 3]))
-        (true, false)
-        julia> y = ca.MX.sym("y");
-        julia> ca.is_equal(y * y, y * y), ca.is_equal(y * y, y * y, 1)
-        (false, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> ca.is_equal(x, x)
-        true
-        jshell> ca.is_equal(x, SX.sym("x"))
-        false
-        jshell> ca.is_equal(x.times(x), x.times(x))
-        false
-        jshell> ca.is_equal(x.times(x), x.times(x), 1)
-        true
-        jshell> ca.is_equal(new DM(new double[]{1, 2}), new DM(new double[]{1, 2}))
-        true
-        jshell> ca.is_equal(new DM(new double[]{1, 2}), new DM(new double[]{1, 3}))
-        false
-        jshell> MX y = MX.sym("y");
-        jshell> ca.is_equal(y.times(y), y.times(y))
-        false
-        jshell> ca.is_equal(y.times(y), y.times(y), 1)
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pv
 
         \sa eq
 
@@ -2856,49 +1186,7 @@ class GenericExpression : public GenericExpressionCommon {
          a negative zero \p y counts as negative. Shape rules as for plus. The derivative with
          respect to \p y is zero.
 
-         \lang{python}
-         \doctest
-         >>> copysign(DM([1, -2]), DM([-1, 1]))
-         DM([-1, 2])
-         >>> copysign(DM(3), DM(-0.0))
-         DM(-3)
-         >>> copysign(SX.sym("x"), SX.sym("y"))
-         SX(copysign(x,y))
-         \enddoctest
-         \endlang
-
-         \lang{matlab}
-         \doctest
-         >> copysign(DM([1; -2]), DM([-1; 1]))
-         [-1, 2]
-         >> copysign(DM(3), DM(-0.0))
-         -3
-         >> copysign(SX.sym('x'), SX.sym('y'))
-         copysign(x,y)
-         \enddoctest
-         \endlang
-
-         \lang{julia}
-         \doctest
-         julia> copysign.(ca.DM([1, -2]), ca.DM([-1, 1]))
-         DM([-1, 2])
-         julia> copysign.(ca.DM(3), ca.DM(-0.0))
-         DM(-3)
-         julia> ca.copysign(ca.SX.sym("x"), ca.SX.sym("y"))
-         SX(copysign(x,y))
-         \enddoctest
-         \endlang
-
-         \lang{java}
-         \doctest
-         jshell> ca.copysign(new DM(new double[]{1, -2}), new DM(new double[]{-1, 1}))
-         [-1, 2]
-         jshell> ca.copysign(new DM(3), new DM(-0.0))
-         -3
-         jshell> ca.copysign(SX.sym("x"), SX.sym("y"))
-         copysign(x,y)
-         \enddoctest
-         \endlang
+         \snippetdoc generic_expression.dox L_2ol
 
          \sa sign, abs
 
@@ -2919,48 +1207,7 @@ class GenericExpression : public GenericExpressionCommon {
          constant exponent, so it is rarely needed directly. Passing a symbolic exponent
          gives a wrong derivative for MX; SX falls back to pow.
 
-         \lang{python}
-         \doctest
-         >>> constpow(DM(2), 3)
-         DM(8)
-         >>> x = MX.sym("x")
-         >>> constpow(x, 2.5), jacobian(constpow(x, 2.5), x)
-         (MX(pow(x,2.5)), MX((2.5*pow(x,1.5))))
-         \enddoctest
-         \endlang
-
-         \lang{matlab}
-         \doctest
-         >> constpow(DM(2), 3)
-         8
-         >> x = MX.sym('x');
-         >> constpow(x, 2.5), jacobian(constpow(x, 2.5), x)
-         pow(x,2.5)
-         (2.5*pow(x,1.5))
-         \enddoctest
-         \endlang
-
-         \lang{julia}
-         \doctest
-         julia> ca.constpow(ca.DM(2), 3)
-         DM(8)
-         julia> x = ca.MX.sym("x");
-         julia> ca.constpow(x, 2.5), ca.jacobian(ca.constpow(x, 2.5), x)
-         (pow(x,2.5), (2.5*pow(x,1.5)))
-         \enddoctest
-         \endlang
-
-         \lang{java}
-         \doctest
-         jshell> ca.constpow(new DM(2), 3)
-         8
-         jshell> MX x = MX.sym("x");
-         jshell> ca.constpow(x, 2.5)
-         pow(x,2.5)
-         jshell> ca.jacobian(ca.constpow(x, 2.5), x)
-         (2.5*pow(x,1.5))
-         \enddoctest
-         \endlang
+         \snippetdoc generic_expression.dox L_2om
 
          \sa pow
 
@@ -2982,45 +1229,7 @@ class GenericExpression : public GenericExpressionCommon {
          choice to tell several printme nodes apart. Available as a method x.printme(y) in
          Python; the derivative is that of \p x. Use monitor to print a whole matrix at once.
 
-         \lang{python}
-         \doctest
-         >>> x = MX.sym("x")
-         >>> f = Function("f", [x], [x.printme(7) * 2])
-         >>> f(3)
-         |> 7 : 3.0000000000000000e+00
-         DM(6)
-         \enddoctest
-         \endlang
-
-         \lang{matlab}
-         \doctest
-         >> x = MX.sym('x');
-         >> f = Function('f', {x}, {x.printme(7) * 2});
-         >> f(3)
-         |> 7 : 3.0000000000000000e+00
-         6
-         \enddoctest
-         \endlang
-
-         \lang{julia}
-         \doctest
-         julia> x = ca.MX.sym("x");
-         julia> f = ca.Function("f", [x], [ca.printme(x, 7) * 2]);
-         julia> f(3)
-         |> 7 : 3.0000000000000000e+00
-         DM(6)
-         \enddoctest
-         \endlang
-
-         \lang{java}
-         \doctest
-         jshell> MX x = MX.sym("x");
-         jshell> Function f = new Function("f", List.of(x), List.of(x.printme(7).times(2)));
-         jshell> f.invoke(3)
-         |> 7 : 3.0000000000000000e+00
-         6
-         \enddoctest
-         \endlang
+         \snippetdoc generic_expression.dox L_2on
 
          \identifier{2on} */
      static ExType printme(const ExType& x, const ExType& y) {
@@ -3037,49 +1246,7 @@ class GenericExpression : public GenericExpressionCommon {
         Elementwise; avoids the overflow and underflow of forming the squares, as C hypot.
         Shape rules as for plus; the result is structurally zero where both operands are.
 
-        \lang{python}
-        \doctest
-        >>> hypot(DM(3), DM(4))
-        DM(5)
-        >>> hypot(DM(1e200), DM(1e200))
-        DM(1.41421e+200)
-        >>> hypot(SX.sym("x"), SX.sym("y"))
-        SX(hypot(x,y))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> hypot(DM(3), DM(4))
-        5
-        >> hypot(DM(1e200), DM(1e200))
-        1.41421e+200
-        >> hypot(SX.sym('x'), SX.sym('y'))
-        hypot(x,y)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> hypot(ca.DM(3), ca.DM(4))
-        DM(5)
-        julia> hypot(ca.DM(1e200), ca.DM(1e200))
-        DM(1.41421e+200)
-        julia> hypot(ca.SX.sym("x"), ca.SX.sym("y"))
-        SX(hypot(x,y))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> ca.hypot(new DM(3), new DM(4))
-        5
-        jshell> ca.hypot(new DM(1e200), new DM(1e200))
-        1.41421e+200
-        jshell> ca.hypot(SX.sym("x"), SX.sym("y"))
-        hypot(x,y)
-        \enddoctest
-        \endlang
+        \snippetdoc generic_expression.dox L_pw
 
         \sa norm_2
 

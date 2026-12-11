@@ -1,0 +1,5 @@
+FROM ghcr.io/casadi/ci-doc:py311
+# Doxygen 1.15: \snippet{doc} expands ALIASES, needed for the header examples kept in .dox files
+RUN cd /tmp && curl -fsSL -o doxygen.tar.gz https://github.com/doxygen/doxygen/releases/download/Release_1_15_0/doxygen-1.15.0.linux.bin.tar.gz \
+ && echo "0ec2e5b2c3cd82b7106d19cb42d8466450730b8cb7a9e85af712be38bf4523a1  doxygen.tar.gz" | sha256sum -c - \
+ && tar -xzf doxygen.tar.gz && sudo cp doxygen-1.15.0/bin/doxygen /usr/local/bin/doxygen && rm -rf doxygen.tar.gz doxygen-1.15.0

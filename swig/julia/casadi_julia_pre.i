@@ -187,12 +187,13 @@ extern "C" SWIGEXPORT void casadi_julia_logger(jl_value_t* write, jl_value_t* fl
 }
 
 // Target typemaps of each casadi-typemapped type
-%define CASADI_TARGET_INPUT_TYPEMAPS(xName, xStubIn, xTsStub, xType...)
+%define CASADI_TARGET_INPUT_TYPEMAPS(xName, xType...)
 %julia_value_type(xType)
 %enddef
 
-// Returns follow the Lib convention
-%define CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xStubIn, xStubOut, xTsStub, xType...)
+// Returns follow the Lib convention; outdoc names them in the docs
+%define CASADI_TARGET_OUTPUT_TYPEMAPS(xName, xType...)
+%typemap(outdoc, doc=T_DOC(xName)) xType, const xType, const xType& ""
 %enddef
 
 // Type names in error messages and docs

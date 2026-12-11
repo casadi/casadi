@@ -1,3 +1,28 @@
+// .pyi stubs of the type names T_* in casadi.i
+%define S_STR_IN "builtins.str" %enddef
+%define S_STR_OUT "builtins.str" %enddef
+%define S_BOOL_IN "bool" %enddef
+%define S_BOOL_OUT "bool" %enddef
+%define S_INT_IN "int" %enddef
+%define S_INT_OUT "int" %enddef
+%define S_IDX "int" %enddef
+%define S_DOUBLE_IN "float" %enddef
+%define S_DOUBLE_OUT "float" %enddef
+%define S_BOOLS_IN "Sequence[bool | int] | NDArray[Any]" %enddef
+%define S_BOOLS_OUT "list[bool]" %enddef
+%define S_BOOLSS_IN "Sequence[Sequence[bool | int]] | Sequence[NDArray[Any]]" %enddef
+%define S_BOOLSS_OUT "list[list[bool]]" %enddef
+%define S_INTS_IN "Sequence[bool | int] | NDArray[Any]" %enddef
+%define S_INTS_OUT "list[int]" %enddef
+%define S_DOUBLES_IN "Sequence[bool | int | float] | NDArray[Any]" %enddef
+%define S_DOUBLES_OUT "list[float]" %enddef
+%define S_VEC_IN(x) "Sequence[" x "]" %enddef
+%define S_VEC_OUT(x) "list[" x "]" %enddef
+%define S_DICT_IN(x) "Mapping[builtins.str, " x "]" %enddef
+%define S_DICT_OUT(x) "dict[builtins.str, " x "]" %enddef
+%define S_PAIR_IN(a, b) "tuple[" a ", " b "]" %enddef
+%define S_PAIR_OUT(a, b) "tuple[" a ", " b "]" %enddef
+
 // Overrides of stock fragments; fragments are first-registration-wins, so this precedes stl.i
 
 // Descriptor of p if p is a DM, SX or MX but not a subclass, else 0; these define no conversion hooks

@@ -43,7 +43,7 @@ def pairs(path):
                 if p[0] == "text":
                     parts += paragraphs(p[1])
                 else:
-                    parts.append([p[0], p[-1].strip("\n")])
+                    parts.append([p[0], (p[2] if p[0] == "doctest" else p[1]).strip("\n")])
             entry = out.setdefault(last_py, [])
             if py_text and not entry:
                 entry.append(["python", py_text])

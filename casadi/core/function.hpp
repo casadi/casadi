@@ -65,73 +65,7 @@ namespace casadi {
       The exceptions to immutability are options changed with change_option and the cache
       of derivative functions.
 
-      \lang{python}
-      \doctest
-      >>> x = SX.sym("x"); y = SX.sym("y", 2)
-      >>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
-      >>> f
-      Function(f:(x,y[2])->(r[2],s) SXFunction)
-      >>> r, s = f(2, [3, 4])
-      >>> r, s
-      (DM([6, 8]), DM(0.909297))
-      >>> f(x=2, y=[3, 4])
-      {'r': DM([6, 8]), 's': DM(0.909297)}
-      >>> z = MX.sym("z")
-      >>> f(z, [3, 4])
-      (MX(f(z, [3, 4]){0}), MX(f(z, [3, 4]){1}))
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> x = SX.sym('x'); y = SX.sym('y', 2);
-      >> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
-      >> f
-      f:(x,y[2])->(r[2],s) SXFunction
-      >> [r, s] = f(2, [3; 4]); disp(r), disp(s)
-      [6, 8]
-      0.909297
-      >> res = f('x', 2, 'y', [3; 4]); disp(res.r), disp(res.s)
-      [6, 8]
-      0.909297
-      >> z = MX.sym('z'); [r, s] = f(z, [3; 4]); disp(r), disp(s)
-      f(z, [3, 4]){0}
-      f(z, [3, 4]){1}
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-      julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
-      Function(f:(x,y[2])->(r[2],s) SXFunction)
-      julia> r, s = f(2, [3, 4])
-      ([6, 8], 0.909297)
-      julia> f(x=2, y=[3, 4])
-      Dict{String, DM} with 2 entries:
-        "r" => [6, 8]
-        "s" => 0.909297
-      julia> z = ca.MX.sym("z");
-      julia> f(z, [3, 4])
-      (f(z, [3, 4]){0}, f(z, [3, 4]){1})
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-      jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
-      jshell> f
-      f:(x,y[2])->(r[2],s) SXFunction
-      jshell> f.invoke(2, new double[]{3, 4})
-      [[6, 8], 0.909297]
-      jshell> f.invoke(Map.of("x", 2, "y", new double[]{3, 4}))
-      {r=[6, 8], s=0.909297}
-      jshell> MX z = MX.sym("z");
-      jshell> f.invoke(z, new double[]{3, 4})
-      [f(z, [3, 4]){0}, f(z, [3, 4]){1}]
-      \enddoctest
-      \endlang
+      \snippetdoc function.dox L_1uw
 
       \author Joel Andersson
       \date 2010-2017
@@ -143,33 +77,7 @@ namespace casadi {
   public:
     /** \brief Get the type name, always "Function"
 
-        \lang{python}
-        \doctest
-        >>> Function.type_name()
-        'Function'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Function.type_name()
-        Function
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.Function.type_name()
-        "Function"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function.type_name()
-        "Function"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1ux
 
         \identifier{1ux} */
     static std::string type_name() {return "Function";}
@@ -179,39 +87,7 @@ namespace casadi {
         A null Function has name "null", is_null() is true, and any other member
         function raises an error. Use it only as a placeholder to be assigned later.
 
-        \lang{python}
-        \doctest
-        >>> f = Function()
-        >>> f.is_null(), f.name()
-        (True, 'null')
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function(); disp(f.is_null()), disp(f.name())
-        1
-        null
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function();
-        julia> ca.is_null(f), ca.name(f)
-        (true, "null")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function();
-        jshell> f.is_null()
-        true
-        jshell> f.name()
-        "null"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1uy
 
         \identifier{1uy} */
     Function();
@@ -259,114 +135,7 @@ namespace casadi {
         is in neither list raises "Unknown dictionary entry". A missing key gives an
         empty (0-by-0) input or output.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y", 2)
-        >>> f = Function("f", [x, y], [x*y, sin(x)])
-        >>> f
-        Function(f:(i0,i1[2])->(o0[2],o1) SXFunction)
-        >>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
-        >>> f.name_in(), f.name_out()
-        (['x', 'y'], ['r', 's'])
-        >>> g = Function("g", {"x": x, "y": y, "r": x*y}, ["x", "y"], ["r"])
-        >>> g
-        Function(g:(x,y[2])->(r[2]) SXFunction)
-        >>> p = SX.sym("p")
-        >>> try:
-        ...   Function("h", [x], [x*p])
-        ... except RuntimeError as e:
-        ...   print("Initialization failed" in str(e), "[p] are free" in str(e))
-        True True
-        >>> h = Function("h", [x], [x*p], {"allow_free": True})
-        >>> h.get_free()
-        ['p']
-        >>> try:
-        ...   Function("my func", [x], [x])
-        ... except RuntimeError as e:
-        ...   print("Function name is not valid" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y', 2);
-        >> f = Function('f', {x, y}, {x*y, sin(x)}); disp(f)
-        f:(i0,i1[2])->(o0[2],o1) SXFunction
-        >> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
-        >> f.name_in(), f.name_out()
-        x
-        y
-        r
-        s
-        >> g = Function('g', struct('x', x, 'y', y, 'r', x*y), {'x', 'y'}, {'r'}); disp(g)
-        g:(x,y[2])->(r[2]) SXFunction
-        >> p = SX.sym('p');
-        >> try, Function('h', {x}, {x*p}); catch e, disp(contains(e.message, '[p] are free')); end
-        1
-        >> h = Function('h', {x}, {x*p}, struct('allow_free', true)); disp(h.get_free())
-        p
-        >> try, Function('my func', {x}, {x}); catch e, disp(contains(e.message, 'not valid')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-        julia> f = ca.Function("f", [x, y], [x*y, sin(x)])
-        Function(f:(i0,i1[2])->(o0[2],o1) SXFunction)
-        julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"]);
-        julia> ca.name_in(f), ca.name_out(f)
-        (["x", "y"], ["r", "s"])
-        julia> g = ca.Function("g", Dict("x" => x, "y" => y, "r" => x*y), ["x", "y"], ["r"])
-        Function(g:(x,y[2])->(r[2]) SXFunction)
-        julia> p = ca.SX.sym("p");
-        julia> try
-                   ca.Function("h", [x], [x*p])
-               catch e
-                   msg = sprint(showerror, e)
-                   println(occursin("Initialization failed", msg), " ",
-                           occursin("[p] are free", msg))
-               end
-        true true
-        julia> h = ca.Function("h", [x], [x*p], Dict("allow_free" => true));
-        julia> ca.get_free(h)
-        1-element Vector{String}:
-         "p"
-        julia> try
-                   ca.Function("my func", [x], [x])
-               catch e
-                   println(occursin("Function name is not valid", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)));
-        jshell> f
-        f:(i0,i1[2])->(o0[2],o1) SXFunction
-        jshell> f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
-        jshell> f.name_in()
-        [x, y]
-        jshell> f.name_out()
-        [r, s]
-        jshell> Function g = new Function("g", Map.of("x", x, "y", y, "r", x.times(y)), List.of("x", "y"), List.of("r"));
-        jshell> g
-        g:(x,y[2])->(r[2]) SXFunction
-        jshell> SX p = SX.sym("p");
-        jshell> new Function("h", List.of(x), List.of(x.times(p)))
-        |  Exception org.casadi.CasadiException: ...Initialization failed...[p] are free...
-        jshell> Function h = new Function("h", List.of(x), List.of(x.times(p)), Map.of("allow_free", true));
-        jshell> h.get_free()
-        [p]
-        jshell> new Function("my func", List.of(x), List.of(x))
-        |  Exception org.casadi.CasadiException: ...Function name is not valid...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1v0
 
         \sa expand, check_name, has_free
 
@@ -406,69 +175,7 @@ namespace casadi {
         \param name_out Output names; defaults to o0, o1, ...
         \param opts Options, see the table below
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2); A = MX.sym("A", 2, 2)
-        >>> f = Function("f", [A, x], [A @ x, norm_2(x)], ["A", "x"], ["Ax", "nrm"])
-        >>> f
-        Function(f:(A[2x2],x[2])->(Ax[2],nrm) MXFunction)
-        >>> f.class_name(), f.n_instructions()
-        ('MXFunction', 7)
-        >>> f.expand()
-        Function(f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction)
-        >>> g = Function("g", [x], [x], {"post_expand": True})
-        >>> g.class_name()
-        'SXFunction'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2); A = MX.sym('A', 2, 2);
-        >> f = Function('f', {A, x}, {A*x, norm_2(x)}, {'A', 'x'}, {'Ax', 'nrm'}); disp(f)
-        f:(A[2x2],x[2])->(Ax[2],nrm) MXFunction
-        >> f.class_name(), f.n_instructions()
-        MXFunction
-        7
-        >> f.expand()
-        f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction
-        >> g = Function('g', {x}, {x}, struct('post_expand', true)); disp(g.class_name())
-        SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2); A = ca.MX.sym("A", 2, 2);
-        julia> f = ca.Function("f", [A, x], [A * x, ca.norm_2(x)], ["A", "x"], ["Ax", "nrm"])
-        Function(f:(A[2x2],x[2])->(Ax[2],nrm) MXFunction)
-        julia> ca.class_name(f), ca.n_instructions(f)
-        ("MXFunction", 7)
-        julia> ca.expand(f)
-        Function(f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction)
-        julia> g = ca.Function("g", [x], [x], Dict("post_expand" => true));
-        julia> ca.class_name(g)
-        "SXFunction"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2); MX A = MX.sym("A", 2, 2);
-        jshell> Function f = new Function("f", List.of(A, x), List.of(A.mtimes(x), ca.norm_2(x)), List.of("A", "x"), List.of("Ax", "nrm"));
-        jshell> f
-        f:(A[2x2],x[2])->(Ax[2],nrm) MXFunction
-        jshell> f.class_name()
-        "MXFunction"
-        jshell> f.n_instructions()
-        7
-        jshell> f.expand()
-        f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction
-        jshell> Function g = new Function("g", List.of(x), List.of(x), Map.of("post_expand", true));
-        jshell> g.class_name()
-        "SXFunction"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1v1
 
         \sa expand, has_free
 
@@ -601,109 +308,7 @@ namespace casadi {
         \param opts Options for the SXFunction constructor, e.g. "live_variables", "cse"
         \return SXFunction
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x", 2)
-        >>> f = Function("f", [x], [x.T @ x, 2*x], ["x"], ["q", "y"])
-        >>> f, f.n_instructions()
-        (Function(f:(x[2])->(q,y[2]) MXFunction), 7)
-        >>> g = f.expand()
-        >>> g, g.n_instructions()
-        (Function(f:(x[2])->(q,y[2]) SXFunction), 10)
-        >>> f([1, 2]), g([1, 2])
-        ((DM(5), DM([2, 4])), (DM(5), DM([2, 4])))
-        >>> f.expand("f_sx", {"live_variables": False})
-        Function(f_sx:(x[2])->(q,y[2]) SXFunction)
-        >>> A = MX.sym("A", 2, 2)
-        >>> h = Function("h", [A, x], [solve(A, x)])
-        >>> try:
-        ...   h.expand()
-        ... except RuntimeError as e:
-        ...   print("eval_sx not defined" in str(e))
-        True
-        >>> Function("h", [A, x], [solve(A, x, "symbolicqr")]).expand().class_name()
-        'SXFunction'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x', 2);
-        >> f = Function('f', {x}, {x'*x, 2*x}, {'x'}, {'q', 'y'});
-        >> f, f.n_instructions()
-        f:(x[2])->(q,y[2]) MXFunction
-        7
-        >> g = f.expand(); disp(g), disp(g.n_instructions())
-        f:(x[2])->(q,y[2]) SXFunction
-        10
-        >> [q, y] = g([1; 2]); disp(q), disp(y)
-        5
-        [2, 4]
-        >> f.expand('f_sx', struct('live_variables', false))
-        f_sx:(x[2])->(q,y[2]) SXFunction
-        >> A = MX.sym('A', 2, 2); h = Function('h', {A, x}, {solve(A, x)});
-        >> try, h.expand(); catch e, disp(contains(e.message, 'eval_sx not defined')); end
-        1
-        >> Function('h', {A, x}, {solve(A, x, 'symbolicqr')}).expand().class_name()
-        SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x", 2);
-        julia> f = ca.Function("f", [x], [x' * x, 2x], ["x"], ["q", "y"]);
-        julia> println(f); ca.n_instructions(f)
-        f:(x[2])->(q,y[2]) MXFunction
-        7
-        julia> g = ca.expand(f);
-        julia> println(g); ca.n_instructions(g)
-        f:(x[2])->(q,y[2]) SXFunction
-        10
-        julia> f([1, 2]), g([1, 2])
-        ((5, [2, 4]), (5, [2, 4]))
-        julia> ca.expand(f, "f_sx", Dict("live_variables" => false))
-        Function(f_sx:(x[2])->(q,y[2]) SXFunction)
-        julia> A = ca.MX.sym("A", 2, 2);
-        julia> h = ca.Function("h", [A, x], [A \ x]);
-        julia> try
-                   ca.expand(h)
-               catch e
-                   println(occursin("eval_sx not defined", sprint(showerror, e)))
-               end
-        true
-        julia> ca.class_name(ca.expand(ca.Function("h", [A, x], [ca.solve(A, x, "symbolicqr")])))
-        "SXFunction"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x", 2);
-        jshell> Function f = new Function("f", List.of(x), List.of(x.T().mtimes(x), x.times(2)), List.of("x"), List.of("q", "y"));
-        jshell> f
-        f:(x[2])->(q,y[2]) MXFunction
-        jshell> f.n_instructions()
-        7
-        jshell> Function g = f.expand();
-        jshell> g
-        f:(x[2])->(q,y[2]) SXFunction
-        jshell> g.n_instructions()
-        10
-        jshell> f.invoke(new double[]{1, 2})
-        [5, [2, 4]]
-        jshell> g.invoke(new double[]{1, 2})
-        [5, [2, 4]]
-        jshell> f.expand("f_sx", Map.of("live_variables", false))
-        f_sx:(x[2])->(q,y[2]) SXFunction
-        jshell> MX A = MX.sym("A", 2, 2);
-        jshell> Function h = new Function("h", List.of(A, x), List.of(ca.solve(A, x)));
-        jshell> h.expand()
-        |  Exception org.casadi.CasadiException: ...eval_sx not defined...
-        jshell> new Function("h", List.of(A, x), List.of(ca.solve(A, x, "symbolicqr"))).expand().class_name()
-        "SXFunction"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1v5
 
         \sa Function::Function, transform
 
@@ -746,91 +351,7 @@ namespace casadi {
         \param passes Explicit list of passes
         \param opts Dict form: task booleans and "verbose"; passes form: "verbose" only
 
-        \lang{python}
-        \doctest
-        >>> z = MX.sym("z"); w = MX.sym("w")
-        >>> f = Function("f", [z, w], [sin(z)*cos(z) + sin(z)*cos(z)], ["z", "w"], ["r"])
-        >>> f, f.n_instructions()
-        (Function(f:(z,w)->(r) MXFunction), 9)
-        >>> g = f.transform()
-        >>> g, g.n_instructions()
-        (Function(f:(z,w[1x1,0nz])->(r) MXFunction), 6)
-        >>> f.transform([["simplify", "cse"]]).n_instructions()
-        6
-        >>> f.transform("fe", [["expand"]])
-        Function(fe:(z,w)->(r) SXFunction)
-        >>> try:
-        ...   f.transform([["nope"]])
-        ... except RuntimeError as e:
-        ...   print("unknown pass verb" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> z = MX.sym('z'); w = MX.sym('w');
-        >> f = Function('f', {z, w}, {sin(z)*cos(z) + sin(z)*cos(z)}, {'z', 'w'}, {'r'});
-        >> f, f.n_instructions()
-        f:(z,w)->(r) MXFunction
-        9
-        >> g = f.transform(); disp(g), disp(g.n_instructions())
-        f:(z,w[1x1,0nz])->(r) MXFunction
-        6
-        >> f.transform({{'simplify', 'cse'}}).n_instructions()
-        6
-        >> f.transform('fe', {{'expand'}})
-        fe:(z,w)->(r) SXFunction
-        >> try, f.transform({{'nope'}}); catch e, disp(contains(e.message, 'unknown pass')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> z = ca.MX.sym("z"); w = ca.MX.sym("w");
-        julia> f = ca.Function("f", [z, w], [sin(z)*cos(z) + sin(z)*cos(z)], ["z", "w"], ["r"]);
-        julia> println(f); ca.n_instructions(f)
-        f:(z,w)->(r) MXFunction
-        9
-        julia> g = ca.transform(f);
-        julia> println(g); ca.n_instructions(g)
-        f:(z,w[1x1,0nz])->(r) MXFunction
-        6
-        julia> ca.n_instructions(ca.transform(f, [["simplify", "cse"]]))
-        6
-        julia> ca.transform(f, "fe", [["expand"]])
-        Function(fe:(z,w)->(r) SXFunction)
-        julia> try
-                   ca.transform(f, [["nope"]])
-               catch e
-                   println(occursin("unknown pass verb", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX z = MX.sym("z"); MX w = MX.sym("w");
-        jshell> Function f = new Function("f", List.of(z, w), List.of(ca.sin(z).times(ca.cos(z)).plus(ca.sin(z).times(ca.cos(z)))), List.of("z", "w"), List.of("r"));
-        jshell> f
-        f:(z,w)->(r) MXFunction
-        jshell> f.n_instructions()
-        9
-        jshell> Function g = f.transform();
-        jshell> g
-        f:(z,w[1x1,0nz])->(r) MXFunction
-        jshell> g.n_instructions()
-        6
-        jshell> f.transform(List.of(List.of("simplify", "cse"))).n_instructions()
-        6
-        jshell> f.transform("fe", List.of(List.of("expand")))
-        fe:(z,w)->(r) SXFunction
-        jshell> f.transform(List.of(List.of("nope")))
-        |  Exception org.casadi.CasadiException: ...unknown pass verb...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_2ig
 
         \sa expand
 
@@ -861,51 +382,7 @@ namespace casadi {
 
     /** \brief Get the number of function inputs
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> f = Function("f", [x, y], [x+y, x-y, x*y])
-        >>> f.n_in(), f.n_out()
-        (2, 3)
-        >>> Function("g", [], [DM(1)]).n_in()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> f = Function('f', {x, y}, {x+y, x-y, x*y});
-        >> fprintf('%d %d\n', f.n_in(), f.n_out())
-        2 3
-        >> Function('g', {}, {DM(1)}).n_in()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> f = ca.Function("f", [x, y], [x + y, x - y, x*y]);
-        julia> ca.n_in(f), ca.n_out(f)
-        (2, 3)
-        julia> ca.n_in(ca.Function("g", [], [ca.DM(1)]))
-        0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.plus(y), x.minus(y), x.times(y)));
-        jshell> f.n_in()
-        2
-        jshell> f.n_out()
-        3
-        jshell> new Function("g", List.of(), List.of(new DM(1))).n_in()
-        0
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1v8
 
         \sa n_out, name_in, size_in
 
@@ -914,37 +391,7 @@ namespace casadi {
 
     /** \brief Get the number of function outputs
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> Function("f", [x], [x, 2*x]).n_out()
-        2
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> Function('f', {x}, {x, 2*x}).n_out()
-        2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> ca.n_out(ca.Function("f", [x], [x, 2x]))
-        2
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> new Function("f", List.of(x), List.of(x, x.times(2))).n_out()
-        2
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1v9
 
         \sa n_in, name_out, size_out
 
@@ -959,66 +406,7 @@ namespace casadi {
         raises an error listing the available names, an index out of range raises an
         error.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("A", 2, 3), SX.sym("b", 2)], [SX(0)], ["A", "b"], ["c"])
-        >>> f.size_in(0), f.size1_in("A"), f.size2_in("A")
-        ((2, 3), 2, 3)
-        >>> f.size_in("b")
-        (2, 1)
-        >>> try:
-        ...   f.size_in("nope")
-        ... except RuntimeError as e:
-        ...   print("Available names are: [A, b]" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('A', 2, 3), SX.sym('b', 2)}, {SX(0)}, {'A', 'b'}, {'c'});
-        >> disp(f.size_in(0)), fprintf('%d %d\n', f.size1_in('A'), f.size2_in('A'))
-        2 3
-        2 3
-        >> f.size_in('b')
-        2 1
-        >> try, f.size_in('nope'); catch e, disp(contains(e.message, 'Available names')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> A = ca.SX.sym("A", 2, 3); b = ca.SX.sym("b", 2);
-        julia> f = ca.Function("f", [A, b], [ca.SX(0)], ["A", "b"], ["c"]);
-        julia> ca.size_in(f, 0), ca.size1_in(f, "A"), ca.size2_in(f, "A")
-        ((2, 3), 2, 3)
-        julia> ca.size_in(f, "b")
-        (2, 1)
-        julia> try
-                   ca.size_in(f, "nope")
-               catch e
-                   println(occursin("Available names are: [A, b]", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("A", 2, 3), SX.sym("b", 2)), List.of(new SX(0)), List.of("A", "b"), List.of("c"));
-        jshell> f.size_in(0)
-        long[2] { 2, 3 }
-        jshell> f.size1_in("A")
-        2
-        jshell> f.size2_in("A")
-        3
-        jshell> f.size_in("b")
-        long[2] { 2, 1 }
-        jshell> f.size_in("nope")
-        |  Exception org.casadi.CasadiException: ...Available names are: [A, b]...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1va
 
         \sa size_out, sparsity_in, nnz_in, numel_in
 
@@ -1038,50 +426,7 @@ namespace casadi {
 
         Same conventions as size_in, size1_in and size2_in.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x", 3)
-        >>> f = Function("f", [x], [x.T, SX(2, 2)])
-        >>> f.size_out(0), f.size_out("o1"), f.size1_out(0), f.size2_out(1)
-        ((1, 3), (2, 2), 1, 2)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x', 3);
-        >> f = Function('f', {x}, {x', SX(2, 2)});
-        >> f.size_out(0), f.size_out('o1')
-        1 3
-        2 2
-        >> fprintf('%d %d\n', f.size1_out(0), f.size2_out(1))
-        1 2
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", 3);
-        julia> f = ca.Function("f", [x], [x', ca.SX(2, 2)]);
-        julia> ca.size_out(f, 0), ca.size_out(f, "o1"), ca.size1_out(f, 0), ca.size2_out(f, 1)
-        ((1, 3), (2, 2), 1, 2)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x", 3);
-        jshell> Function f = new Function("f", List.of(x), List.of(x.T(), new SX(2, 2)));
-        jshell> f.size_out(0)
-        long[2] { 1, 3 }
-        jshell> f.size_out("o1")
-        long[2] { 2, 2 }
-        jshell> f.size1_out(0)
-        1
-        jshell> f.size2_out(1)
-        2
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vb
 
         \sa size_in, sparsity_out
 
@@ -1102,54 +447,7 @@ namespace casadi {
         Without argument, the sum over all inputs. The nonzero count is what numerical
         evaluation reads for the input; it is smaller than numel_in for sparse inputs.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x", 2), SX.sym("D", Sparsity.diag(3))], [SX(1)])
-        >>> f.nnz_in(0), f.nnz_in(1), f.nnz_in()
-        (2, 3, 5)
-        >>> f.numel_in(0), f.numel_in(1), f.numel_in()
-        (2, 9, 11)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x', 2), SX.sym('D', Sparsity.diag(3))}, {SX(1)});
-        >> fprintf('%d %d %d\n', f.nnz_in(0), f.nnz_in(1), f.nnz_in())
-        2 3 5
-        >> fprintf('%d %d %d\n', f.numel_in(0), f.numel_in(1), f.numel_in())
-        2 9 11
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> D = ca.SX.sym("D", ca.Sparsity.diag(3));
-        julia> f = ca.Function("f", [ca.SX.sym("x", 2), D], [ca.SX(1)]);
-        julia> ca.nnz_in(f, 0), ca.nnz_in(f, 1), ca.nnz_in(f)
-        (2, 3, 5)
-        julia> ca.numel_in(f, 0), ca.numel_in(f, 1), ca.numel_in(f)
-        (2, 9, 11)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x", 2), SX.sym("D", Sparsity.diag(3))), List.of(new SX(1)));
-        jshell> f.nnz_in(0)
-        2
-        jshell> f.nnz_in(1)
-        3
-        jshell> f.nnz_in()
-        5
-        jshell> f.numel_in(0)
-        2
-        jshell> f.numel_in(1)
-        9
-        jshell> f.numel_in()
-        11
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vc
 
         \sa nnz_out, numel_in, sparsity_in
 
@@ -1164,47 +462,7 @@ namespace casadi {
 
         Without argument, the sum over all outputs.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x", 2)
-        >>> f = Function("f", [x], [x, diag(x), SX(1, 1)])
-        >>> f.nnz_out(0), f.nnz_out(1), f.nnz_out(2), f.nnz_out()
-        (2, 2, 0, 4)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x', 2);
-        >> f = Function('f', {x}, {x, diag(x), SX(1, 1)});
-        >> fprintf('%d %d %d %d\n', f.nnz_out(0), f.nnz_out(1), f.nnz_out(2), f.nnz_out())
-        2 2 0 4
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", 2);
-        julia> f = ca.Function("f", [x], [x, ca.diag(x), ca.SX(1, 1)]);
-        julia> ca.nnz_out(f, 0), ca.nnz_out(f, 1), ca.nnz_out(f, 2), ca.nnz_out(f)
-        (2, 2, 0, 4)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x", 2);
-        jshell> Function f = new Function("f", List.of(x), List.of(x, ca.diag(x), new SX(1, 1)));
-        jshell> f.nnz_out(0)
-        2
-        jshell> f.nnz_out(1)
-        2
-        jshell> f.nnz_out(2)
-        0
-        jshell> f.nnz_out()
-        4
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vd
 
         \sa nnz_in, numel_out, sparsity_out
 
@@ -1231,41 +489,7 @@ namespace casadi {
 
         Counts structural zeros too, unlike nnz_in.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("D", Sparsity.diag(3))], [SX(1)])
-        >>> f.numel_in(0), f.nnz_in(0), f.numel_in("i0")
-        (9, 3, 9)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('D', Sparsity.diag(3))}, {SX(1)});
-        >> fprintf('%d %d %d\n', f.numel_in(0), f.nnz_in(0), f.numel_in('i0'))
-        9 3 9
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("D", ca.Sparsity.diag(3))], [ca.SX(1)]);
-        julia> ca.numel_in(f, 0), ca.nnz_in(f, 0), ca.numel_in(f, "i0")
-        (9, 3, 9)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("D", Sparsity.diag(3))), List.of(new SX(1)));
-        jshell> f.numel_in(0)
-        9
-        jshell> f.nnz_in(0)
-        3
-        jshell> f.numel_in("i0")
-        9
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1ve
 
         \sa nnz_in, numel_out
 
@@ -1278,45 +502,7 @@ namespace casadi {
     ///@{
     /** \brief Get the number of elements (rows times columns) of one output, or of all
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x", 2)
-        >>> f = Function("f", [x], [SX(2, 2), x])
-        >>> f.numel_out(0), f.numel_out(1), f.numel_out()
-        (4, 2, 6)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x', 2);
-        >> f = Function('f', {x}, {SX(2, 2), x});
-        >> fprintf('%d %d %d\n', f.numel_out(0), f.numel_out(1), f.numel_out())
-        4 2 6
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", 2);
-        julia> f = ca.Function("f", [x], [ca.SX(2, 2), x]);
-        julia> ca.numel_out(f, 0), ca.numel_out(f, 1), ca.numel_out(f)
-        (4, 2, 6)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x", 2);
-        jshell> Function f = new Function("f", List.of(x), List.of(new SX(2, 2), x));
-        jshell> f.numel_out(0)
-        4
-        jshell> f.numel_out(1)
-        2
-        jshell> f.numel_out()
-        6
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vf
 
         \sa nnz_out, numel_in
 
@@ -1332,59 +518,7 @@ namespace casadi {
         Solver objects have fixed schemes, e.g. x0, p, lbx, ubx, lbg, ubg, lam_x0, lam_g0
         for nlpsol.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> Function("f", [x, y], [x+y]).name_in()
-        ['i0', 'i1']
-        >>> f = Function("f", [x, y], [x+y], ["x", "y"], ["r"])
-        >>> f.name_in(), f.name_in(1), f.name_out()
-        (['x', 'y'], 'y', ['r'])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> Function('f', {x, y}, {x+y}).name_in()
-        i0
-        i1
-        >> f = Function('f', {x, y}, {x+y}, {'x', 'y'}, {'r'});
-        >> f.name_in(), f.name_in(1), f.name_out()
-        x
-        y
-        y
-        r
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> ca.name_in(ca.Function("f", [x, y], [x + y]))
-        2-element Vector{String}:
-         "i0"
-         "i1"
-        julia> f = ca.Function("f", [x, y], [x + y], ["x", "y"], ["r"]);
-        julia> ca.name_in(f), ca.name_in(f, 1), ca.name_out(f)
-        (["x", "y"], "y", ["r"])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> new Function("f", List.of(x, y), List.of(x.plus(y))).name_in()
-        [i0, i1]
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.plus(y)), List.of("x", "y"), List.of("r"));
-        jshell> f.name_in()
-        [x, y]
-        jshell> f.name_in(1)
-        "y"
-        jshell> f.name_out()
-        [r]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vg
 
         \sa name_out, index_in, has_in
 
@@ -1395,40 +529,7 @@ namespace casadi {
 
         Defaults are o0, o1, ... when the constructor was given no names.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> Function("f", [x], [x, 2*x]).name_out()
-        ['o0', 'o1']
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> Function('f', {x}, {x, 2*x}).name_out()
-        o0
-        o1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> ca.name_out(ca.Function("f", [x], [x, 2x]))
-        2-element Vector{String}:
-         "o0"
-         "o1"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> new Function("f", List.of(x), List.of(x, x.times(2))).name_out()
-        [o0, o1]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vh
 
         \sa name_in, index_out, has_out
 
@@ -1450,56 +551,7 @@ namespace casadi {
         Raises an error listing the available names when no input is called \p name.
         Use has_in to test without raising.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x"), SX.sym("y")], [SX(0)], ["x", "y"], ["r"])
-        >>> f.index_in("y"), f.index_out("r")
-        (1, 0)
-        >>> try:
-        ...   f.index_in("z")
-        ... except RuntimeError as e:
-        ...   print('could not find entry "z". Available names are: [x, y]' in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x'), SX.sym('y')}, {SX(0)}, {'x', 'y'}, {'r'});
-        >> fprintf('%d %d\n', f.index_in('y'), f.index_out('r'))
-        1 0
-        >> try, f.index_in('z'); catch e, disp(contains(e.message, 'find entry "z"')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> f = ca.Function("f", [x, y], [ca.SX(0)], ["x", "y"], ["r"]);
-        julia> ca.index_in(f, "y"), ca.index_out(f, "r")
-        (1, 0)
-        julia> try
-                   ca.index_in(f, "z")
-               catch e
-                   msg = sprint(showerror, e)
-                   println(occursin("could not find entry \"z\". Available names are: [x, y]", msg))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x"), SX.sym("y")), List.of(new SX(0)), List.of("x", "y"), List.of("r"));
-        jshell> f.index_in("y")
-        1
-        jshell> f.index_out("r")
-        0
-        jshell> f.index_in("z")
-        |  Exception org.casadi.CasadiException: ...could not find entry "z". Available names are: [x, y]...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vk
 
         \sa index_out, has_in, name_in
 
@@ -1515,43 +567,7 @@ namespace casadi {
 
     /** \brief Check whether an input with the given name exists
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)], ["x"], ["r"])
-        >>> f.has_in("x"), f.has_in("r"), f.has_out("r"), f.has_out("x")
-        (True, False, True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)}, {'x'}, {'r'});
-        >> fprintf('%d %d %d %d\n', f.has_in('x'), f.has_in('r'), f.has_out('r'), f.has_out('x'))
-        1 0 1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)], ["x"], ["r"]);
-        julia> ca.has_in(f, "x"), ca.has_in(f, "r"), ca.has_out(f, "r"), ca.has_out(f, "x")
-        (true, false, true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)), List.of("x"), List.of("r"));
-        jshell> f.has_in("x")
-        true
-        jshell> f.has_in("r")
-        false
-        jshell> f.has_out("r")
-        true
-        jshell> f.has_out("x")
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_2c9
 
         \sa has_out, index_in
 
@@ -1572,64 +588,7 @@ namespace casadi {
         define their own: nlpsol uses -inf for lbx and lbg, inf for ubx and ubg, 0 for the
         rest.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y", 2)
-        >>> f = Function("f", [x, y], [x + y], ["x", "y"], ["r"])
-        >>> f.default_in(0), f(x=3)
-        (0.0, {'r': DM([3, 3])})
-        >>> g = Function("g", [x, y], [x + y], ["x", "y"], ["r"], {"default_in": [1, 2]})
-        >>> g.default_in(1), g(x=3), g(y=[0, 1])
-        (2.0, {'r': DM([5, 5])}, {'r': DM([1, 2])})
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y', 2);
-        >> f = Function('f', {x, y}, {x + y}, {'x', 'y'}, {'r'});
-        >> disp(f.default_in(0)), res = f('x', 3); disp(res.r)
-        0
-        [3, 3]
-        >> opts = struct('default_in', [1, 2]);
-        >> g = Function('g', {x, y}, {x + y}, {'x', 'y'}, {'r'}, opts);
-        >> disp(g.default_in(1)), res = g('x', 3); disp(res.r), res = g('y', [0; 1]); disp(res.r)
-        2
-        [5, 5]
-        [1, 2]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-        julia> f = ca.Function("f", [x, y], [x + y], ["x", "y"], ["r"]);
-        julia> ca.default_in(f, 0), f(x=3)["r"]
-        (0.0, [3, 3])
-        julia> opts = Dict("default_in" => [1, 2]);
-        julia> g = ca.Function("g", [x, y], [x + y], ["x", "y"], ["r"], opts);
-        julia> ca.default_in(g, 1), g(x=3)["r"], g(y=[0, 1])["r"]
-        (2.0, [5, 5], [1, 2])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.plus(y)), List.of("x", "y"), List.of("r"));
-        jshell> f.default_in(0)
-        0.0
-        jshell> f.invoke(Map.of("x", 3))
-        {r=[3, 3]}
-        jshell> Function g = new Function("g", List.of(x, y), List.of(x.plus(y)), List.of("x", "y"), List.of("r"), Map.of("default_in", new double[]{1, 2}));
-        jshell> g.default_in(1)
-        2.0
-        jshell> g.invoke(Map.of("x", 3))
-        {r=[5, 5]}
-        jshell> g.invoke(Map.of("y", new double[]{0, 1}))
-        {r=[1, 2]}
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vm
 
         \sa max_in, min_in, nominal_in, convert_in
 
@@ -1640,39 +599,7 @@ namespace casadi {
 
         restricts it)
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.max_in(0), f.min_in(0)
-        (inf, -inf)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> fprintf('%g %g\n', f.max_in(0), f.min_in(0))
-        Inf -Inf
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.max_in(f, 0), ca.min_in(f, 0)
-        (Inf, -Inf)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.max_in(0)
-        Infinity
-        jshell> f.min_in(0)
-        -Infinity
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vn
 
         \sa min_in, default_in
 
@@ -1692,44 +619,7 @@ namespace casadi {
 
         A list of length nnz_in(ind), all ones unless the class defines scaling.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x", 2)
-        >>> f = Function("f", [x], [vertcat(x, 1)])
-        >>> f.nominal_in(0), f.nominal_out(0)
-        ([1.0, 1.0], [1.0, 1.0, 1.0])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x', 2);
-        >> f = Function('f', {x}, {vertcat(x, 1)});
-        >> f.nominal_in(0), f.nominal_out(0)
-        1 1
-        1 1 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", 2);
-        julia> f = ca.Function("f", [x], [[x; 1]]);
-        julia> ca.nominal_in(f, 0), ca.nominal_out(f, 0)
-        ([1.0, 1.0], [1.0, 1.0, 1.0])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x", 2);
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.vertcat(List.of(x, new SX(1)))));
-        jshell> f.nominal_in(0)
-        double[2] { 1.0, 1.0 }
-        jshell> f.nominal_out(0)
-        double[3] { 1.0, 1.0, 1.0 }
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vp
 
         \sa nominal_out, default_in
 
@@ -1749,54 +639,7 @@ namespace casadi {
         outside it are dropped silently. Symbolic inputs keep the pattern of the expression
         passed to the constructor.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("D", Sparsity.diag(2))], [SX(0)], ["D"], ["r"])
-        >>> f.sparsity_in(0)
-        Sparsity(2x2,2nz)
-        >>> f.sparsity_in("D").is_diag()
-        True
-        >>> f.sparsity_out(0)
-        Sparsity(1x1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('D', Sparsity.diag(2))}, {SX(0)}, {'D'}, {'r'});
-        >> f.sparsity_in(0)
-        2x2,2nz
-        >> f.sparsity_in('D').is_diag()
-        1
-        >> f.sparsity_out(0)
-        1x1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> D = ca.SX.sym("D", ca.Sparsity.diag(2));
-        julia> f = ca.Function("f", [D], [ca.SX(0)], ["D"], ["r"]);
-        julia> ca.sparsity_in(f, 0)
-        Sparsity(2x2,2nz)
-        julia> ca.is_diag(ca.sparsity_in(f, "D"))
-        true
-        julia> ca.sparsity_out(f, 0)
-        Sparsity(1x1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("D", Sparsity.diag(2))), List.of(new SX(0)), List.of("D"), List.of("r"));
-        jshell> f.sparsity_in(0)
-        2x2,2nz
-        jshell> f.sparsity_in("D").is_diag()
-        true
-        jshell> f.sparsity_out(0)
-        1x1
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vr
 
         \sa sparsity_out, size_in, nnz_in
 
@@ -1826,64 +669,7 @@ namespace casadi {
         printout marks them with a '#'. Without argument, the list for all inputs or
         outputs is returned.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); n = SX.sym("n")
-        >>> f = Function("f", [x, n], [x*n], ["x", "n"], ["r"], {"is_diff_in": [True, False]})
-        >>> f
-        Function(f:(x,#n)->(r) SXFunction)
-        >>> f.is_diff_in(), f.is_diff_in(1), f.is_diff_out()
-        ([True, False], False, [True])
-        >>> f.jacobian()
-        Function(jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); n = SX.sym('n');
-        >> opts = struct('is_diff_in', [true, false]);
-        >> f = Function('f', {x, n}, {x*n}, {'x', 'n'}, {'r'}, opts); disp(f)
-        f:(x,#n)->(r) SXFunction
-        >> f.is_diff_in(), f.is_diff_in(1), f.is_diff_out()
-        1 0
-        0
-        1
-        >> f.jacobian()
-        jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); n = ca.SX.sym("n");
-        julia> opts = Dict("is_diff_in" => [true, false]);
-        julia> f = ca.Function("f", [x, n], [x*n], ["x", "n"], ["r"], opts);
-        julia> f
-        Function(f:(x,#n)->(r) SXFunction)
-        julia> ca.is_diff_in(f), ca.is_diff_in(f, 1), ca.is_diff_out(f)
-        (Bool[1, 0], false, Bool[1])
-        julia> ca.jacobian(f)
-        Function(jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX n = SX.sym("n");
-        jshell> Function f = new Function("f", List.of(x, n), List.of(x.times(n)), List.of("x", "n"), List.of("r"), Map.of("is_diff_in", new boolean[]{true, false}));
-        jshell> f
-        f:(x,#n)->(r) SXFunction
-        jshell> f.is_diff_in()
-        boolean[2] { true, false }
-        jshell> f.is_diff_in(1)
-        false
-        jshell> f.is_diff_out()
-        boolean[1] { true }
-        jshell> f.jacobian()
-        jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vt
 
         \sa jacobian
 
@@ -2053,64 +839,7 @@ namespace casadi {
         For nlpsol, qpsol, rootfinder and integrator objects this is the Function with the
         problem expressions (e.g. nlp:(x,p)->(f,g)); for other classes an error is raised.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> opts = {"qpsol": "qrqp", "print_header": False, "print_iteration": False,
-        ...         "print_time": False, "qpsol_options": {"print_header": False}}
-        >>> S = nlpsol("S", "sqpmethod", {"x": x, "f": x**2}, opts)
-        >>> S.oracle()
-        Function(nlp:(x,p[])->(f,g[0]) SXFunction)
-        >>> try:
-        ...   S.oracle().oracle()
-        ... except RuntimeError as e:
-        ...   print("'oracle' not defined for SXFunction" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> opts = struct('qpsol', 'qrqp', 'print_header', false, 'print_iteration', false);
-        >> opts.print_time = false; opts.qpsol_options = struct('print_header', false);
-        >> S = nlpsol('S', 'sqpmethod', struct('x', x, 'f', x^2), opts);
-        >> S.oracle()
-        nlp:(x,p[])->(f,g[0]) SXFunction
-        >> try, S.oracle().oracle(); catch e, disp(contains(e.message, 'not defined')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> opts = Dict("qpsol" => "qrqp", "print_header" => false, "print_iteration" => false,
-                           "print_time" => false, "qpsol_options" => Dict("print_header" => false));
-        julia> S = ca.nlpsol("S", "sqpmethod", Dict("x" => x, "f" => x^2), opts);
-        julia> ca.oracle(S)
-        Function(nlp:(x,p[])->(f,g[0]) SXFunction)
-        julia> try
-                   ca.oracle(ca.oracle(S))
-               catch e
-                   println(occursin("'oracle' not defined for SXFunction", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Map<String, Object> opts = Map.of("qpsol", "qrqp", "print_header", false, "print_iteration", false,
-           ...>     "print_time", false, "qpsol_options", Map.of("print_header", false));
-        jshell> Function S = ca.nlpsol("S", "sqpmethod", Map.of("x", x, "f", x.power(2)), opts);
-        jshell> S.oracle()
-        nlp:(x,p[])->(f,g[0]) SXFunction
-        jshell> S.oracle().oracle()
-        |  Exception org.casadi.CasadiException: ...'oracle' not defined for SXFunction...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vu
 
         \sa get_function, find_functions
 
@@ -2126,59 +855,7 @@ namespace casadi {
 
         \param name Name of the wrapper; defaults to "wrap_" + name()
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [sin(x)], ["x"], ["y"])
-        >>> w = f.wrap()
-        >>> w, w.n_instructions(), w.get_function()
-        (Function(wrap_f:(x)->(y) MXFunction), 3, ['f'])
-        >>> f.wrap("g").name()
-        'g'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {sin(x)}, {'x'}, {'y'});
-        >> w = f.wrap(); disp(w), disp(w.n_instructions()), disp(w.get_function())
-        wrap_f:(x)->(y) MXFunction
-        3
-        f
-        >> f.wrap('g').name()
-        g
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [sin(x)], ["x"], ["y"]);
-        julia> w = ca.wrap(f);
-        julia> println(w); ca.n_instructions(w), ca.get_function(w)
-        wrap_f:(x)->(y) MXFunction
-        (3, ["f"])
-        julia> ca.name(ca.wrap(f, "g"))
-        "g"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x)), List.of("x"), List.of("y"));
-        jshell> Function w = f.wrap();
-        jshell> w
-        wrap_f:(x)->(y) MXFunction
-        jshell> w.n_instructions()
-        3
-        jshell> w.get_function()
-        [f]
-        jshell> f.wrap("g").name()
-        "g"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vv
 
         \sa wrap_as_needed, expand
 
@@ -2195,55 +872,7 @@ namespace casadi {
         function itself when \p opts is empty and \p name equals its current name; the
         unnamed overload always wraps, under the name "wrap_" + name().
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [sin(x)])
-        >>> f.wrap_as_needed("f", {}).class_name(), f.wrap_as_needed({}).class_name()
-        ('SXFunction', 'MXFunction')
-        >>> f.wrap_as_needed("g", {"ad_weight": 1}).name()
-        'g'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {sin(x)});
-        >> f.wrap_as_needed('f', struct()).class_name()
-        SXFunction
-        >> f.wrap_as_needed(struct()).class_name()
-        MXFunction
-        >> f.wrap_as_needed('g', struct('ad_weight', 1)).name()
-        g
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [sin(x)]);
-        julia> ca.class_name(ca.wrap_as_needed(f, "f", Dict()))
-        "SXFunction"
-        julia> ca.class_name(ca.wrap_as_needed(f, Dict()))
-        "MXFunction"
-        julia> ca.name(ca.wrap_as_needed(f, "g", Dict("ad_weight" => 1)))
-        "g"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x)));
-        jshell> f.wrap_as_needed("f", Map.of()).class_name()
-        "SXFunction"
-        jshell> f.wrap_as_needed(Map.of()).class_name()
-        "MXFunction"
-        jshell> f.wrap_as_needed("g", Map.of("ad_weight", 1)).name()
-        "g"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vw
 
         \sa wrap
 
@@ -2266,73 +895,7 @@ namespace casadi {
         \param order 1 (any dependence) or 2 (nonlinear dependence); other values raise
         \param tr Transpose the relation, see above
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y", 2)
-        >>> f = Function("f", [x, y], [x*y[0], y[1]**2 + x, 3], ["x", "y"], ["a", "b", "c"])
-        >>> f.which_depends("y", ["a", "b"])
-        [True, True]
-        >>> f.which_depends("y", ["a", "b"], 2)
-        [False, True]
-        >>> f.which_depends("y", ["a", "b", "c"], 1, True)
-        [True, True, False]
-        >>> f.which_depends("x", ["a"], 2)
-        [False]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y', 2);
-        >> f = Function('f', {x, y}, {x*y(1), y(2)^2 + x, 3}, {'x', 'y'}, {'a', 'b', 'c'});
-        >> f.which_depends('y', {'a', 'b'})
-        1 1
-        >> f.which_depends('y', {'a', 'b'}, 2)
-        0 1
-        >> f.which_depends('y', {'a', 'b', 'c'}, 1, true)
-        1 1 0
-        >> f.which_depends('x', {'a'}, 2)
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-        julia> f = ca.Function("f", [x, y], [x*y[1], y[2]^2 + x, 3], ["x", "y"], ["a", "b", "c"]);
-        julia> ca.which_depends(f, "y", ["a", "b"])
-        2-element Vector{Bool}:
-         1
-         1
-        julia> ca.which_depends(f, "y", ["a", "b"], 2)
-        2-element Vector{Bool}:
-         0
-         1
-        julia> ca.which_depends(f, "y", ["a", "b", "c"], 1, true)
-        3-element Vector{Bool}:
-         1
-         1
-         0
-        julia> ca.which_depends(f, "x", ["a"], 2)
-        1-element Vector{Bool}:
-         0
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y.get(0)), y.get(1).power(2).plus(x), new SX(3)), List.of("x", "y"), List.of("a", "b", "c"));
-        jshell> f.which_depends("y", List.of("a", "b"))
-        boolean[2] { true, true }
-        jshell> f.which_depends("y", List.of("a", "b"), 2)
-        boolean[2] { false, true }
-        jshell> f.which_depends("y", List.of("a", "b", "c"), 1, true)
-        boolean[3] { true, true, false }
-        jshell> f.which_depends("x", List.of("a"), 2)
-        boolean[1] { false }
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vx
 
         \sa factory, jac_sparsity
 
@@ -2348,14 +911,17 @@ namespace casadi {
         one boolean per nonzero of the vertically concatenated outputs, true when it may jump
         in any entry of \p s_in. False positives are possible, false negatives not.
 
+        \lang{python}
         \doctest
         >>> x = SX.sym("x"); y = SX.sym("y")
         >>> f = Function("f", [x, y], [floor(x)*y, if_else(y>0, x, 2*x)], ["x", "y"], ["a", "b"])
         >>> f.which_jump("x", ["a", "b"]), f.which_jump("y", ["a", "b"], True)
         ([True], [False, True])
         \enddoctest
+        \endlang
 
-        \doctest{matlab}
+        \lang{matlab}
+        \doctest
         >> x = SX.sym('x'); y = SX.sym('y');
         >> f = Function('f', {x, y}, {floor(x)*y, if_else(y>0, x, 2*x)}, {'x', 'y'}, {'a', 'b'});
         >> f.which_jump('x', {'a', 'b'})
@@ -2363,6 +929,7 @@ namespace casadi {
         >> f.which_jump('y', {'a', 'b'}, true)
         0 1
         \enddoctest
+        \endlang
 
         \sa which_depends, jump_sparsity, jumps_in */
     std::vector<bool> which_jump(const std::string& s_in,
@@ -2370,54 +937,7 @@ namespace casadi {
 
     /** \brief Print the name and shape of every input and output
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x", 2), SX.sym("p")], [SX(1, 3)], ["x", "p"], ["r"])
-        >>> f.print_dimensions()
-        Number of inputs: 2
-        Input 0 ("x"): 2x1
-        Input 1 ("p"): 1x1
-        Number of outputs: 1
-        Output 0 ("r"): 1x3
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x', 2), SX.sym('p')}, {SX(1, 3)}, {'x', 'p'}, {'r'});
-        >> f.print_dimensions()
-        Number of inputs: 2
-        Input 0 ("x"): 2x1
-        Input 1 ("p"): 1x1
-        Number of outputs: 1
-        Output 0 ("r"): 1x3
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x", 2); p = ca.SX.sym("p");
-        julia> f = ca.Function("f", [x, p], [ca.SX(1, 3)], ["x", "p"], ["r"]);
-        julia> ca.print_dimensions(f)
-         Number of inputs: 2
-          Input 0 ("x"): 2x1
-          Input 1 ("p"): 1x1
-         Number of outputs: 1
-          Output 0 ("r"): 1x3
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x", 2), SX.sym("p")), List.of(new SX(1, 3)), List.of("x", "p"), List.of("r"));
-        jshell> f.print_dimensions()
-         Number of inputs: 2
-          Input 0 ("x"): 2x1
-          Input 1 ("p"): 1x1
-         Number of outputs: 1
-          Output 0 ("r"): 1x3
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1vy
 
         \sa size_in, sparsity_in
 
@@ -2439,37 +959,7 @@ namespace casadi {
 
         notice
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.print_option("verbose")
-        > "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> f.print_option('verbose')
-        > "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.print_option(f, "verbose")
-        > "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.print_option("verbose")
-        > "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1w0
 
         \sa print_options, has_option
 
@@ -2478,39 +968,7 @@ namespace casadi {
 
     /** \brief Check whether this class accepts an option with the given name
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.has_option("live_variables"), f.has_option("ipopt")
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> fprintf('%d %d\n', f.has_option('live_variables'), f.has_option('ipopt'))
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.has_option(f, "live_variables"), ca.has_option(f, "ipopt")
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.has_option("live_variables")
-        true
-        jshell> f.has_option("ipopt")
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1w1
 
         \sa print_options, change_option
 
@@ -2525,49 +983,7 @@ namespace casadi {
         and "print_instructions". Any other existing option raises "cannot be changed";
         an unknown name raises "does not exist".
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.change_option("verbose", False)
-        >>> try:
-        ...   f.change_option("cse", True)
-        ... except RuntimeError as e:
-        ...   print("Option 'cse' cannot be changed" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> f.change_option('verbose', false)
-        >> try, f.change_option('cse', true); catch e, msg = e.message; end
-        >> contains(msg, 'Option ''cse'' cannot be changed')
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.change_option(f, "verbose", false)
-        julia> try
-                   ca.change_option(f, "cse", true)
-               catch e
-                   println(occursin("Option 'cse' cannot be changed", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.change_option("verbose", false);
-        jshell> f.change_option("cse", true)
-        |  Exception org.casadi.CasadiException: ...Option 'cse' cannot be changed...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1w2
 
         \sa has_option
 
@@ -2588,37 +1004,7 @@ namespace casadi {
         ignored and this returns false; it is true for classes that reuse the outputs,
         for example to avoid recomputing a solver solution.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.uses_output()
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> f.uses_output()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.uses_output(f)
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.uses_output()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1w3
 
         \sa jacobian, forward, reverse
 
@@ -2677,81 +1063,7 @@ namespace casadi {
       cannot be calculated" for classes without any derivative support. For a single
       block, factory("...", ..., ["jac:r:x"]) avoids computing the others.
 
-      \lang{python}
-      \doctest
-      >>> x = SX.sym("x"); y = SX.sym("y", 2)
-      >>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
-      >>> J = f.jacobian()
-      >>> print(J)
-      jac_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz])->(jac_r_x[2],jac_r_y[2x2,2nz],...) SXFunction
-      >>> J(1, [2, 3], 0, 0)
-      (DM([2, 3]), DM(
-      [[1, 00],
-       [00, 1]]), DM(0.540302), DM([[00, 00]]))
-      >>> f.jacobian().name_out()
-      ['jac_r_x', 'jac_r_y', 'jac_s_x', 'jac_s_y']
-      \enddoctest
-      \endlang
-
-      \lang{matlab}
-      \doctest
-      >> x = SX.sym('x'); y = SX.sym('y', 2);
-      >> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
-      >> J = f.jacobian(); disp(J)
-      jac_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz])->(jac_r_x[2],jac_r_y[2x2,2nz],...) SXFunction
-      >> [jac_r_x, jac_r_y, jac_s_x, jac_s_y] = J(1, [2; 3], 0, 0);
-      >> jac_r_x, jac_r_y, jac_s_x, jac_s_y
-      [2, 3]
-      [[1, 00],
-       [00, 1]]
-      0.540302
-      [[00, 00]]
-      >> J.name_out()
-      jac_r_x
-      jac_r_y
-      jac_s_x
-      jac_s_y
-      \enddoctest
-      \endlang
-
-      \lang{julia}
-      \doctest
-      julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-      julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"]);
-      julia> J = ca.jacobian(f);
-      julia> ca.name(J), ca.n_in(J), ca.n_out(J)
-      ("jac_f", 4, 4)
-      julia> jac_r_x, jac_r_y, jac_s_x, jac_s_y = J(1, [2, 3], 0, 0);
-      julia> jac_r_x, jac_s_x, jac_s_y
-      ([2, 3], 0.540302, [[00, 00]])
-      julia> jac_r_y
-      DM(
-      [[1, 00],
-       [00, 1]])
-      julia> ca.name_out(J)
-      4-element Vector{String}:
-       "jac_r_x"
-       "jac_r_y"
-       "jac_s_x"
-       "jac_s_y"
-      \enddoctest
-      \endlang
-
-      \lang{java}
-      \doctest
-      jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-      jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
-      jshell> Function J = f.jacobian();
-      jshell> System.out.println(J)
-      jac_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz])->(jac_r_x[2],jac_r_y[2x2,2nz],...) SXFunction
-      jshell> J.invoke(1, new double[]{2, 3}, 0, 0)
-      [[2, 3], 
-      [[1, 00], 
-       [00, 1]], 0.540302, [[00, 00]]]
-      jshell> f.jacobian().name_out()
-      [jac_r_x, jac_r_y, jac_s_x, jac_s_y]
-      \enddoctest
-      \endlang
+      \snippetdoc function.dox L_1w6
 
       \sa factory, forward, reverse, jac_sparsity, uses_output
 
@@ -3122,63 +1434,7 @@ namespace casadi {
         \param x List of n_in() MX arguments
         \param parallelization "serial" only; other values raise an error
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> f = Function("f", [x, y], [x*y, x - y], ["x", "y"], ["p", "d"])
-        >>> p, d = f.mapsum([MX.sym("a"), MX.sym("b", 1, 3)])
-        >>> p
-        MX(mapsum(a, b){0})
-        >>> f.mapsum([2, DM([[1, 2, 3]])])
-        [MX(mapsum(2, [[1, 2, 3]]){0}), MX(mapsum(2, [[1, 2, 3]]){1})]
-        >>> evalf(f.mapsum([2, DM([[1, 2, 3]])])[0])
-        DM(12)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> f = Function('f', {x, y}, {x*y, x - y}, {'x', 'y'}, {'p', 'd'});
-        >> res = f.mapsum({MX.sym('a'), MX.sym('b', 1, 3)}); disp(res{1})
-        mapsum(a, b){0}
-        >> res = f.mapsum({2, DM([1, 2, 3])}); disp(res{1}), disp(res{2})
-        mapsum(2, [[1, 2, 3]]){0}
-        mapsum(2, [[1, 2, 3]]){1}
-        >> evalf(res{1})
-        12
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> f = ca.Function("f", [x, y], [x*y, x - y], ["x", "y"], ["p", "d"]);
-        julia> p, d = ca.mapsum(f, [ca.MX.sym("a"), ca.MX.sym("b", 1, 3)]);
-        julia> p
-        MX(mapsum(a, b){0})
-        julia> ca.mapsum(f, [2, ca.DM([1 2 3])])
-        2-element Vector{MX}:
-         MX(mapsum(2, [[1, 2, 3]]){0})
-         MX(mapsum(2, [[1, 2, 3]]){1})
-        julia> ca.evalf(ca.mapsum(f, [2, ca.DM([1 2 3])])[1])
-        DM(12)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), x.minus(y)), List.of("x", "y"), List.of("p", "d"));
-        jshell> List<MX> pd = f.mapsum(List.of(MX.sym("a"), MX.sym("b", 1, 3)));
-        jshell> pd.get(0)
-        mapsum(a, b){0}
-        jshell> f.mapsum(List.of(new MX(2), new MX(new DM(new double[][]{{1, 2, 3}}))))
-        [mapsum(2, [[1, 2, 3]]){0}, mapsum(2, [[1, 2, 3]]){1}]
-        jshell> ca.evalf(f.mapsum(List.of(new MX(2), new MX(new DM(new double[][]{{1, 2, 3}})))).get(0))
-        12
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wh
 
         \sa map, call
 
@@ -3217,93 +1473,7 @@ namespace casadi {
           min(n_in, n_out)
         \param opts "base" plus options for the resulting MXFunction
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); u = SX.sym("u")
-        >>> step = Function("step", [x, u], [x + u, x*u], ["x", "u"], ["x_next", "y"])
-        >>> F = step.mapaccum(3)
-        >>> F
-        Function(mapaccum_step:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction)
-        >>> F(1, DM([[1, 2, 3]]))
-        (DM([[2, 4, 7]]), DM([[1, 4, 12]]))
-        >>> step.mapaccum("F", 3, ["x"], ["x_next"])
-        Function(F:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction)
-        >>> step.fold(3)
-        Function(fold_step:(x,u[1x3])->(x_next,y[1x3]) MXFunction)
-        >>> step.fold(3)(1, DM([[1, 2, 3]]))
-        (DM(7), DM([[1, 4, 12]]))
-        >>> try:
-        ...   step.mapaccum(0)
-        ... except RuntimeError as e:
-        ...   print("mapaccum: N must be positive" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); u = SX.sym('u');
-        >> step = Function('step', {x, u}, {x + u, x*u}, {'x', 'u'}, {'x_next', 'y'});
-        >> F = step.mapaccum(3); disp(F)
-        mapaccum_step:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction
-        >> [X, Y] = F(1, DM([1, 2, 3])); disp(X), disp(Y)
-        [[2, 4, 7]]
-        [[1, 4, 12]]
-        >> step.mapaccum('F', 3, {'x'}, {'x_next'})
-        F:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction
-        >> G = step.fold(3); disp(G)
-        fold_step:(x,u[1x3])->(x_next,y[1x3]) MXFunction
-        >> [X, Y] = G(1, DM([1, 2, 3])); disp(X), disp(Y)
-        7
-        [[1, 4, 12]]
-        >> try, step.mapaccum(0); catch e, disp(contains(e.message, 'N must be positive')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); u = ca.SX.sym("u");
-        julia> step = ca.Function("step", [x, u], [x + u, x*u], ["x", "u"], ["x_next", "y"]);
-        julia> F = ca.mapaccum(step, 3);
-        julia> F
-        Function(mapaccum_step:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction)
-        julia> F(1, [1 2 3])
-        ([[2, 4, 7]], [[1, 4, 12]])
-        julia> ca.mapaccum(step, "F", 3, ["x"], ["x_next"])
-        Function(F:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction)
-        julia> ca.fold(step, 3)
-        Function(fold_step:(x,u[1x3])->(x_next,y[1x3]) MXFunction)
-        julia> ca.fold(step, 3)(1, [1 2 3])
-        (7, [[1, 4, 12]])
-        julia> try
-                   ca.mapaccum(step, 0)
-               catch e
-                   println(occursin("mapaccum: N must be positive", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX u = SX.sym("u");
-        jshell> Function step = new Function("step", List.of(x, u), List.of(x.plus(u), x.times(u)), List.of("x", "u"), List.of("x_next", "y"));
-        jshell> Function F = step.mapaccum(3);
-        jshell> F
-        mapaccum_step:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction
-        jshell> F.invoke(1, new DM(new double[][]{{1, 2, 3}}))
-        [[[2, 4, 7]], [[1, 4, 12]]]
-        jshell> step.mapaccum("F", 3, List.of("x"), List.of("x_next"))
-        F:(x,u[1x3])->(x_next[1x3],y[1x3]) MXFunction
-        jshell> step.fold(3)
-        fold_step:(x,u[1x3])->(x_next,y[1x3]) MXFunction
-        jshell> step.fold(3).invoke(1, new DM(new double[][]{{1, 2, 3}}))
-        [7, [[1, 4, 12]]]
-        jshell> step.mapaccum(0)
-        |  Exception org.casadi.CasadiException: ...mapaccum: N must be positive...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wi
 
         \sa map, fold
 
@@ -3433,63 +1603,7 @@ namespace casadi {
         MXFunction built with \p opts; masks must have length n_in and n_out (an empty
         \p reduce_out means no reduction).
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); p = SX.sym("p")
-        >>> f = Function("f", [x, p], [p*x, x], ["x", "p"], ["y", "z"])
-        >>> F = f.map("F", "serial", 3, ["p"], ["y"])
-        >>> F
-        Function(F:(x[1x3],p)->(y,z[1x3]) MXFunction)
-        >>> F(DM([[1, 2, 3]]), 2)
-        (DM(12), DM([[1, 2, 3]]))
-        >>> f.map(3, [False, True], [True, False])(DM([[1, 2, 3]]), 2)
-        (DM(12), DM([[1, 2, 3]]))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); p = SX.sym('p');
-        >> f = Function('f', {x, p}, {p*x, x}, {'x', 'p'}, {'y', 'z'});
-        >> F = f.map('F', 'serial', 3, {'p'}, {'y'}); disp(F)
-        F:(x[1x3],p)->(y,z[1x3]) MXFunction
-        >> [y, z] = F(DM([1, 2, 3]), 2); disp(y), disp(z)
-        12
-        [[1, 2, 3]]
-        >> G = f.map(3, [false, true], [true, false]);
-        >> [y, z] = G(DM([1, 2, 3]), 2); disp(y), disp(z)
-        12
-        [[1, 2, 3]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); p = ca.SX.sym("p");
-        julia> f = ca.Function("f", [x, p], [p*x, x], ["x", "p"], ["y", "z"]);
-        julia> F = f.map("F", "serial", 3, ["p"], ["y"]);
-        julia> F
-        Function(F:(x[1x3],p)->(y,z[1x3]) MXFunction)
-        julia> F([1 2 3], 2)
-        (12, [[1, 2, 3]])
-        julia> f.map(3, [false, true], [true, false])([1 2 3], 2)
-        (12, [[1, 2, 3]])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX p = SX.sym("p");
-        jshell> Function f = new Function("f", List.of(x, p), List.of(p.times(x), x), List.of("x", "p"), List.of("y", "z"));
-        jshell> Function F = f.map("F", "serial", 3, List.of("p"), List.of("y"));
-        jshell> F
-        F:(x[1x3],p)->(y,z[1x3]) MXFunction
-        jshell> F.invoke(new DM(new double[][]{{1, 2, 3}}), 2)
-        [12, [[1, 2, 3]]]
-        jshell> f.map(3, new boolean[]{false, true}, new boolean[]{true, false}).invoke(new DM(new double[][]{{1, 2, 3}}), 2)
-        [12, [[1, 2, 3]]]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wk
 
         \sa map, mapsum
 
@@ -3521,58 +1635,7 @@ namespace casadi {
         \param order_out Indices of the original outputs to keep, in the new order
         \param opts Options for the new function
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> f = Function("f", [x, y], [x + y, x - y, 2*x], ["x", "y"], ["a", "b", "c"])
-        >>> g = f.slice("g", [1, 0], [2, 0])
-        >>> g, g(1, 2)
-        (Function(g:(y,x)->(c,a) SXFunction), (DM(4), DM(3)))
-        >>> f.slice("h", [0], [2])
-        Function(h:(x)->(c) SXFunction)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> f = Function('f', {x, y}, {x + y, x - y, 2*x}, {'x', 'y'}, {'a', 'b', 'c'});
-        >> g = f.slice('g', [1, 0], [2, 0]); disp(g)
-        g:(y,x)->(c,a) SXFunction
-        >> [c, a] = g(1, 2); disp(c), disp(a)
-        4
-        3
-        >> f.slice('h', 0, 2)
-        h:(x)->(c) SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> f = ca.Function("f", [x, y], [x + y, x - y, 2x], ["x", "y"], ["a", "b", "c"]);
-        julia> g = ca.slice(f, "g", [1, 0], [2, 0]);
-        julia> println(g); g(1, 2)
-        g:(y,x)->(c,a) SXFunction
-        (4, 3)
-        julia> ca.slice(f, "h", [0], [2])
-        Function(h:(x)->(c) SXFunction)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.plus(y), x.minus(y), x.times(2)), List.of("x", "y"), List.of("a", "b", "c"));
-        jshell> Function g = f.slice("g", new long[]{1, 0}, new long[]{2, 0});
-        jshell> g
-        g:(y,x)->(c,a) SXFunction
-        jshell> g.invoke(1, 2)
-        [4, 3]
-        jshell> f.slice("h", new long[]{0}, new long[]{2})
-        h:(x)->(c) SXFunction
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wl
 
         \sa factory
 
@@ -3596,64 +1659,7 @@ namespace casadi {
         \param f_def Default branch for indices out of range
         \param opts Function options
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f0 = Function("f0", [x], [x]); f1 = Function("f1", [x], [x**2])
-        >>> fdef = Function("fdef", [x], [-x])
-        >>> sw = Function.conditional("sw", [f0, f1], fdef)
-        >>> sw
-        Function(sw:(i0,i1)->(o0) Switch)
-        >>> sw(0, 3), sw(1, 3), sw(1.9, 3), sw(2, 3), sw(-1, 3)
-        (DM(3), DM(9), DM(9), DM(-3), DM(-3))
-        >>> sw(MX.sym("k"), MX.sym("v"))
-        MX(sw(k, v){0})
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f0 = Function('f0', {x}, {x}); f1 = Function('f1', {x}, {x^2});
-        >> fdef = Function('fdef', {x}, {-x});
-        >> sw = Function.conditional('sw', {f0, f1}, fdef); disp(sw)
-        sw:(i0,i1)->(o0) Switch
-        >> [sw(0, 3), sw(1, 3), sw(1.9, 3), sw(2, 3), sw(-1, 3)]
-        [[3, 9, 9, -3, -3]]
-        >> sw(MX.sym('k'), MX.sym('v'))
-        sw(k, v){0}
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f0 = ca.Function("f0", [x], [x]); f1 = ca.Function("f1", [x], [x^2]);
-        julia> fdef = ca.Function("fdef", [x], [-x]);
-        julia> sw = ca.Function.conditional("sw", [f0, f1], fdef);
-        julia> sw
-        Function(sw:(i0,i1)->(o0) Switch)
-        julia> sw(0, 3), sw(1, 3), sw(1.9, 3), sw(2, 3), sw(-1, 3)
-        (3, 9, 9, -3, -3)
-        julia> sw(ca.MX.sym("k"), ca.MX.sym("v"))
-        MX(sw(k, v){0})
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f0 = new Function("f0", List.of(x), List.of(x)); Function f1 = new Function("f1", List.of(x), List.of(x.power(2)));
-        jshell> Function fdef = new Function("fdef", List.of(x), List.of(x.unaryMinus()));
-        jshell> Function sw = Function.conditional("sw", List.of(f0, f1), fdef);
-        jshell> sw
-        sw:(i0,i1)->(o0) Switch
-        jshell> List.of(sw.invoke(0, 3), sw.invoke(1, 3), sw.invoke(1.9, 3), sw.invoke(2, 3), sw.invoke(-1, 3))
-        [3, 9, 9, -3, -3]
-        jshell> sw.invoke(MX.sym("k"), MX.sym("v"))
-        sw(k, v){0}
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wm
 
         \sa if_else
 
@@ -3668,51 +1674,7 @@ namespace casadi {
         Shorthand for if_else with a zero-returning function of the same signature as
         the false branch; evaluating with a zero condition skips \p f entirely.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [x**2])
-        >>> c = Function.conditional("c", f)
-        >>> c, c(0, 3), c(1, 3)
-        (Function(c:(i0,i1)->(o0) Switch), DM(0), DM(9))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {x^2});
-        >> c = Function.conditional('c', f); disp(c)
-        c:(i0,i1)->(o0) Switch
-        >> [c(0, 3), c(1, 3)]
-        [[0, 9]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [x^2]);
-        julia> c = ca.Function.conditional("c", f);
-        julia> println(c); c(0, 3), c(1, 3)
-        c:(i0,i1)->(o0) Switch
-        (0, 9)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(x.power(2)));
-        jshell> Function c = Function.conditional("c", f);
-        jshell> c
-        c:(i0,i1)->(o0) Switch
-        jshell> c.invoke(0, 3)
-        0
-        jshell> c.invoke(1, 3)
-        9
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wn
 
         \sa if_else
 
@@ -3821,50 +1783,7 @@ namespace casadi {
         selects \p f_false. Only the selected branch is evaluated numerically. The
         signature is taken from \p f_false (see conditional).
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function.if_else("f", Function("t", [x], [x**2]), Function("e", [x], [x]))
-        >>> f
-        Function(f:(i0,i1)->(o0) Switch)
-        >>> f(1, 3), f(0, 3), f(5, 3)
-        (DM(9), DM(3), DM(9))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f_true = Function('t', {x}, {x^2}); f_false = Function('e', {x}, {x});
-        >> f = Function.if_else('f', f_true, f_false); disp(f)
-        f:(i0,i1)->(o0) Switch
-        >> [f(1, 3), f(0, 3), f(5, 3)]
-        [[9, 3, 9]]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f_true = ca.Function("t", [x], [x^2]); f_false = ca.Function("e", [x], [x]);
-        julia> f = ca.Function.if_else("f", f_true, f_false);
-        julia> f
-        Function(f:(i0,i1)->(o0) Switch)
-        julia> f(1, 3), f(0, 3), f(5, 3)
-        (9, 3, 9)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = Function.if_else("f", new Function("t", List.of(x), List.of(x.power(2))), new Function("e", List.of(x), List.of(x)));
-        jshell> f
-        f:(i0,i1)->(o0) Switch
-        jshell> List.of(f.invoke(1, 3), f.invoke(0, 3), f.invoke(5, 3))
-        [9, 3, 9]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wp
 
         \sa conditional
 
@@ -3883,62 +1802,7 @@ namespace casadi {
         "Derivatives cannot be calculated" when none applies. Results are cached while
         alive. \p nfwd must be positive.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y", 2)
-        >>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
-        >>> F = f.forward(1)
-        >>> print(F)
-        fwd1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x,fwd_y[2])->(...) SXFunction
-        >>> F(1, [2, 3], 0, 0, 1, [0, 0])
-        (DM([2, 3]), DM(0.540302))
-        >>> print(f.forward(2))
-        fwd2_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x[1x2],fwd_y[2x2])->(...) SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y', 2);
-        >> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
-        >> F = f.forward(1); disp(F)
-        fwd1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x,fwd_y[2])->(...) SXFunction
-        >> [fwd_r, fwd_s] = F(1, [2; 3], 0, 0, 1, [0; 0]); disp(fwd_r), disp(fwd_s)
-        [2, 3]
-        0.540302
-        >> f.forward(2)
-        fwd2_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x[1x2],fwd_y[2x2])->(...) SXFunction
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-        julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"]);
-        julia> F = ca.forward(f, 1);
-        julia> F
-        Function(fwd1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x,fwd_y[2])->(fwd_r[2],fwd_s) SXFunction)
-        julia> F(1, [2, 3], 0, 0, 1, [0, 0])
-        ([2, 3], 0.540302)
-        julia> F2 = ca.forward(f, 2);
-        julia> ca.name(F2), ca.size_in(F2, 4), ca.size_in(F2, 5)
-        ("fwd2_f", (1, 2), (2, 2))
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
-        jshell> Function F = f.forward(1);
-        jshell> System.out.println(F)
-        fwd1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x,fwd_y[2])->(...) SXFunction
-        jshell> F.invoke(1, new double[]{2, 3}, 0, 0, 1, new double[]{0, 0})
-        [[2, 3], 0.540302]
-        jshell> System.out.println(f.forward(2))
-        fwd2_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x[1x2],fwd_y[2x2])->(...) SXFunction
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wq
 
         \sa reverse, jacobian, factory
 
@@ -3954,54 +1818,7 @@ namespace casadi {
         to the full Jacobian when the class has no reverse mode; raises when it has no
         derivatives at all. Results are cached while alive. \p nadj must be positive.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y", 2)
-        >>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
-        >>> R = f.reverse(1)
-        >>> R
-        Function(adj1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],adj_r[2],adj_s)->(adj_x,adj_y[2])
-        SXFunction)
-        >>> R(1, [2, 3], 0, 0, [1, 1], 0)
-        (DM(5), DM([1, 1]))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y', 2);
-        >> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
-        >> R = f.reverse(1); disp(R)
-        adj1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],adj_r[2],adj_s)->(adj_x,adj_y[2]) SXFunction
-        >> [adj_x, adj_y] = R(1, [2; 3], 0, 0, [1; 1], 0); disp(adj_x), disp(adj_y)
-        5
-        [1, 1]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
-        julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"]);
-        julia> R = f.reverse(1);
-        julia> R
-        Function(adj1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],adj_r[2],adj_s)->(adj_x,adj_y[2]) SXFunction)
-        julia> R(1, [2, 3], 0, 0, [1, 1], 0)
-        (5, [1, 1])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
-        jshell> Function R = f.reverse(1);
-        jshell> R
-        adj1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],adj_r[2],adj_s)->(adj_x,adj_y[2]) SXFunction
-        jshell> R.invoke(1, new double[]{2, 3}, 0, 0, new double[]{1, 1}, 0)
-        [5, [1, 1]]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wr
 
         \sa forward, jacobian, factory
 
@@ -4084,47 +1901,7 @@ namespace casadi {
 
         \p iind
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); D = SX.sym("D", Sparsity.diag(2))
-        >>> f = Function("f", [x, D], [x*D, sin(x)])
-        >>> f.jac_sparsity(0, 1), f.jac_sparsity(0, 1, True), f.jac_sparsity(1, 1)
-        (Sparsity(4x4,2nz), Sparsity(2x2,2nz), Sparsity(1x4,0nz))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); D = SX.sym('D', Sparsity.diag(2));
-        >> f = Function('f', {x, D}, {x*D, sin(x)});
-        >> f.jac_sparsity(0, 1), f.jac_sparsity(0, 1, true), f.jac_sparsity(1, 1)
-        4x4,2nz
-        2x2,2nz
-        1x4,0nz
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); D = ca.SX.sym("D", ca.Sparsity.diag(2));
-        julia> f = ca.Function("f", [x, D], [x*D, sin(x)]);
-        julia> ca.jac_sparsity(f, 0, 1), ca.jac_sparsity(f, 0, 1, true), ca.jac_sparsity(f, 1, 1)
-        (4x4,2nz, 2x2,2nz, 1x4,0nz)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX D = SX.sym("D", Sparsity.diag(2));
-        jshell> Function f = new Function("f", List.of(x, D), List.of(x.times(D), ca.sin(x)));
-        jshell> f.jac_sparsity(0, 1)
-        4x4,2nz
-        jshell> f.jac_sparsity(0, 1, true)
-        2x2,2nz
-        jshell> f.jac_sparsity(1, 1)
-        1x4,0nz
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wt
 
         \sa jacobian
 
@@ -4136,20 +1913,24 @@ namespace casadi {
 
         Same layout as jac_sparsity. False positives are possible, false negatives not.
 
+        \lang{python}
         \doctest
         >>> x = SX.sym("x", 2)
         >>> f = Function("f", [x], [vertcat(floor(x[0]), x[0]*x[1])])
         >>> f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)
         (Sparsity(2x2,1nz), Sparsity(2x2,3nz))
         \enddoctest
+        \endlang
 
-        \doctest{matlab}
+        \lang{matlab}
+        \doctest
         >> x = SX.sym('x', 2);
         >> f = Function('f', {x}, {vertcat(floor(x(1)), x(1)*x(2))});
         >> f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)
         2x2,1nz
         2x2,3nz
         \enddoctest
+        \endlang
 
         \sa jac_sparsity, which_jump */
     Sparsity jump_sparsity(casadi_int oind, casadi_int iind, bool compact = false) const;
@@ -4291,63 +2072,7 @@ namespace casadi {
         input sparsities. The arguments follow the shape rules of call (scalars are
         broadcast); a file with the wrong number of values raises a dimension error.
 
-        \lang{python}
-        \doctest
-        >>> import os
-        >>> f = Function("f", [SX.sym("x"), SX.sym("y", 2)], [SX(0)])
-        >>> f.generate_in("f_in.txt", [1, [2, 3]])
-        >>> open("f_in.txt").read().split()
-        ['1.0000000000000000e+00', '2.0000000000000000e+00', '3.0000000000000000e+00']
-        >>> f.generate_in("f_in.txt")
-        [DM(1), DM([2, 3])]
-        >>> os.remove("f_in.txt")
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x'), SX.sym('y', 2)}, {SX(0)});
-        >> f.generate_in('f_in.txt', {1, [2; 3]});
-        >> fileread('f_in.txt')
-        1.0000000000000000e+00
-        2.0000000000000000e+00
-        3.0000000000000000e+00
-        >> arg = f.generate_in('f_in.txt'); disp(arg{1}), disp(arg{2})
-        1
-        [2, 3]
-        >> delete('f_in.txt');
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x"), ca.SX.sym("y", 2)], [ca.SX(0)]);
-        julia> ca.generate_in(f, "f_in.txt", [1, [2, 3]])
-        julia> split(read("f_in.txt", String))
-        3-element Vector{SubString{String}}:
-         "1.0000000000000000e+00"
-         "2.0000000000000000e+00"
-         "3.0000000000000000e+00"
-        julia> ca.generate_in(f, "f_in.txt")
-        2-element Vector{DM}:
-         DM(1)
-         DM([2, 3])
-        julia> rm("f_in.txt")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> import java.nio.file.*;
-        jshell> Function f = new Function("f", List.of(SX.sym("x"), SX.sym("y", 2)), List.of(new SX(0)));
-        jshell> f.generate_in("f_in.txt", List.of(new DM(1), new DM(new double[]{2, 3})));
-        jshell> Arrays.asList(Files.readString(Path.of("f_in.txt")).split("\\s+"))
-        [1.0000000000000000e+00, 2.0000000000000000e+00, 3.0000000000000000e+00]
-        jshell> f.generate_in("f_in.txt")
-        [1, [2, 3]]
-        jshell> Files.delete(Path.of("f_in.txt"));
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wx
 
         \sa generate_out, nz_from_in, nz_to_in, generate
 
@@ -4362,54 +2087,7 @@ namespace casadi {
         Same format as generate_in, for the outputs: the file written by generated code
         with option "main" can be read back and compared with the result of call.
 
-        \lang{python}
-        \doctest
-        >>> import os
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [x, 2*x])
-        >>> f.generate_out("f_out.txt", f.call([1.5]))
-        >>> f.generate_out("f_out.txt")
-        [DM(1.5), DM(3)]
-        >>> os.remove("f_out.txt")
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {x, 2*x});
-        >> f.generate_out('f_out.txt', f.call({1.5}));
-        >> res = f.generate_out('f_out.txt'); disp(res{1}), disp(res{2})
-        1.5
-        3
-        >> delete('f_out.txt');
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [x, 2x]);
-        julia> ca.generate_out(f, "f_out.txt", ca.call(f, [1.5]))
-        julia> ca.generate_out(f, "f_out.txt")
-        2-element Vector{DM}:
-         DM(1.5)
-         DM(3)
-        julia> rm("f_out.txt")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> import java.nio.file.*;
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(x, x.times(2)));
-        jshell> f.generate_out("f_out.txt", f.call(List.of(new DM(1.5))));
-        jshell> f.generate_out("f_out.txt")
-        [1.5, 3]
-        jshell> Files.delete(Path.of("f_out.txt"));
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wy
 
         \sa generate_in, nz_from_out, nz_to_out
 
@@ -4430,56 +2108,7 @@ namespace casadi {
         \param lang "matlab"
         \param options "indent_level" (integer)
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [sin(x)])
-        >>> f.export_code("matlab").splitlines()[0]
-        'function [varargout] = f(varargin)'
-        >>> try:
-        ...   f.export_code("python")
-        ... except RuntimeError as e:
-        ...   print("Only matlab language supported" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {sin(x)});
-        >> code = strsplit(f.export_code('matlab'), newline); disp(code{1})
-        function [varargout] = f(varargin)
-        >> try, f.export_code('python'); catch e, disp(contains(e.message, 'Only matlab')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [sin(x)]);
-        julia> first(split(ca.export_code(f, "matlab"), "\n"))
-        "function [varargout] = f(varargin)"
-        julia> try
-                   ca.export_code(f, "python")
-               catch e
-                   println(occursin("Only matlab language supported", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x)));
-        jshell> f.export_code("matlab").split("\n")[0]
-        "function [varargout] = f(varargin)"
-        jshell> f.export_code("python")
-        |  Exception org.casadi.CasadiException: ...Only matlab language supported...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1wz
 
         \sa generate
 
@@ -4509,51 +2138,7 @@ namespace casadi {
 
         \param opts "debug" (bool) adds consistency markers to the stream
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [sin(x)], ["x"], ["y"])
-        >>> s = f.serialize()
-        >>> g = Function.deserialize(s)
-        >>> g, g(1)
-        (Function(f:(x)->(y) SXFunction), DM(0.841471))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {sin(x)}, {'x'}, {'y'});
-        >> s = f.serialize(); g = Function.deserialize(s); disp(g), disp(g(1))
-        f:(x)->(y) SXFunction
-        0.841471
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [sin(x)], ["x"], ["y"]);
-        julia> s = ca.serialize(f);
-        julia> g = ca.Function.deserialize(s);
-        julia> println(g); g(1)
-        f:(x)->(y) SXFunction
-        DM(0.841471)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x)), List.of("x"), List.of("y"));
-        jshell> String s = f.serialize();
-        jshell> Function g = Function.deserialize(s);
-        jshell> g
-        f:(x)->(y) SXFunction
-        jshell> g.invoke(1)
-        0.841471
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1x2
 
         \sa deserialize, save, load
 
@@ -4594,57 +2179,7 @@ namespace casadi {
         \param fname File name
         \param opts Serializer options, e.g. "debug"
 
-        \lang{python}
-        \doctest
-        >>> import os
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [x**2])
-        >>> f.save("f.casadi")
-        >>> g = Function.load("f.casadi")
-        >>> g, g(3)
-        (Function(f:(i0)->(o0) SXFunction), DM(9))
-        >>> os.remove("f.casadi")
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {x^2});
-        >> f.save('f.casadi'); g = Function.load('f.casadi'); disp(g), disp(g(3))
-        f:(i0)->(o0) SXFunction
-        9
-        >> delete('f.casadi');
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [x^2]);
-        julia> ca.save(f, "f.casadi")
-        julia> g = ca.Function.load("f.casadi");
-        julia> println(g); g(3)
-        f:(i0)->(o0) SXFunction
-        DM(9)
-        julia> rm("f.casadi")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> import java.nio.file.*;
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(x.power(2)));
-        jshell> f.save("f.casadi");
-        jshell> Function g = Function.load("f.casadi");
-        jshell> g
-        f:(i0)->(o0) SXFunction
-        jshell> g.invoke(3)
-        9
-        jshell> Files.delete(Path.of("f.casadi"));
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_240
 
         \sa load, serialize, FileSerializer
 
@@ -4760,74 +2295,7 @@ namespace casadi {
         they are not the symbols the function was constructed from. All inputs (no
         argument), one by index, or one by name.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("a"), SX.sym("B", Sparsity.diag(2))], [SX(0)],
-        ...              ["a", "B"], ["r"])
-        >>> f.sx_in()
-        [SX(a), SX(
-        [[B_0, 00],
-         [00, B_1]])]
-        >>> f.mx_in(1), f.mx_in("a").shape
-        (MX(B), (1, 1))
-        >>> f.sx_out(), f.mx_out(0)
-        ([SX(r)], MX(r))
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> a = SX.sym('a'); B = SX.sym('B', Sparsity.diag(2));
-        >> f = Function('f', {a, B}, {SX(0)}, {'a', 'B'}, {'r'});
-        >> in = f.sx_in(); disp(in{1}), disp(in{2})
-        a
-        [[B_0, 00],
-         [00, B_1]]
-        >> f.mx_in(1), size(f.mx_in('a'))
-        B
-        1 1
-        >> out = f.sx_out(); disp(out{1}), disp(f.mx_out(0))
-        r
-        r
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> a = ca.SX.sym("a"); B = ca.SX.sym("B", ca.Sparsity.diag(2));
-        julia> f = ca.Function("f", [a, B], [ca.SX(0)], ["a", "B"], ["r"]);
-        julia> a_in, B_in = ca.sx_in(f);
-        julia> a_in
-        SX(a)
-        julia> B_in
-        SX(
-        [[B_0, 00],
-         [00, B_1]])
-        julia> ca.mx_in(f, 1), size(ca.mx_in(f, "a"))
-        (B, (1, 1))
-        julia> ca.sx_out(f), ca.mx_out(f, 0)
-        (SX[r], r)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("a"), SX.sym("B", Sparsity.diag(2))), List.of(new SX(0)),
-           ...>                          List.of("a", "B"), List.of("r"));
-        jshell> f.sx_in()
-        [a, 
-        [[B_0, 00], 
-         [00, B_1]]]
-        jshell> f.mx_in(1)
-        B
-        jshell> f.mx_in("a").size()
-        long[2] { 1, 1 }
-        jshell> f.sx_out()
-        [r]
-        jshell> f.mx_out(0)
-        r
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1x4
 
         \sa sx_out, mx_out, sparsity_in
 
@@ -4882,75 +2350,7 @@ namespace casadi {
         and nz_to_out do the same for the outputs with nnz_out(). This is the memory
         layout that generated C code and FunctionBuffer use.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x"), SX.sym("D", Sparsity.diag(2))], [SX(0)])
-        >>> f.nz_from_in([1, DM([[2, 0], [0, 3]])])
-        [1.0, 2.0, 3.0]
-        >>> f.nz_to_in([1, 2, 3])
-        [DM(1), DM(
-        [[2, 00],
-         [00, 3]])]
-        >>> try:
-        ...   f.nz_to_in([1, 2])
-        ... except RuntimeError as e:
-        ...   print("Dimension mismatch. Expecting 3, got 2" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x'), SX.sym('D', Sparsity.diag(2))}, {SX(0)});
-        >> f.nz_from_in({1, DM([2, 0; 0, 3])})
-        1 2 3
-        >> arg = f.nz_to_in([1, 2, 3]); disp(arg{1}), disp(arg{2})
-        1
-        [[2, 00],
-         [00, 3]]
-        >> try, f.nz_to_in([1, 2]); catch e, disp(contains(e.message, 'Expecting 3, got 2')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> D = ca.SX.sym("D", ca.Sparsity.diag(2));
-        julia> f = ca.Function("f", [ca.SX.sym("x"), D], [ca.SX(0)]);
-        julia> ca.nz_from_in(f, [1, ca.DM([2 0; 0 3])])
-        3-element Vector{Float64}:
-         1.0
-         2.0
-         3.0
-        julia> x_in, D_in = ca.nz_to_in(f, [1, 2, 3]);
-        julia> x_in
-        DM(1)
-        julia> D_in
-        DM(
-        [[2, 00],
-         [00, 3]])
-        julia> try
-                   ca.nz_to_in(f, [1, 2])
-               catch e
-                   println(occursin("Dimension mismatch. Expecting 3, got 2", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x"), SX.sym("D", Sparsity.diag(2))), List.of(new SX(0)));
-        jshell> f.nz_from_in(List.of(new DM(1), new DM(new double[][]{{2, 0}, {0, 3}})))
-        double[3] { 1.0, 2.0, 3.0 }
-        jshell> f.nz_to_in(new double[]{1, 2, 3})
-        [1, 
-        [[2, 00], 
-         [00, 3]]]
-        jshell> f.nz_to_in(new double[]{1, 2})
-        |  Exception org.casadi.CasadiException: ...Dimension mismatch. Expecting 3, got 2...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1x6
 
         \sa convert_in, generate_in, FunctionBuffer
 
@@ -4971,75 +2371,7 @@ namespace casadi {
         check), for any of DM, SX and MX. Useful to prepare arguments for call or
         generate_in.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x"), SX.sym("y")], [SX(0), SX(1)], ["x", "y"], ["a", "b"])
-        >>> f.convert_in([1, 2])
-        {'x': DM(1), 'y': DM(2)}
-        >>> f.convert_in({"y": 2})
-        [DM(0), DM(2)]
-        >>> f.convert_out({"b": 5})
-        [DM(nan), DM(5)]
-        >>> try:
-        ...   f.convert_in({"z": 1})
-        ... except RuntimeError as e:
-        ...   print('could not find entry "z"' in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x'), SX.sym('y')}, {SX(0), SX(1)}, {'x', 'y'}, {'a', 'b'});
-        >> s = f.convert_in({1, 2}); disp(s.x), disp(s.y)
-        1
-        2
-        >> c = f.convert_in(struct('y', 2)); disp(c{1}), disp(c{2})
-        0
-        2
-        >> c = f.convert_out(struct('b', 5)); disp(c{1}), disp(c{2})
-        nan
-        5
-        >> try, f.convert_in(struct('z', 1)); catch e, msg = e.message; end
-        >> contains(msg, 'could not find entry "z"')
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x"), ca.SX.sym("y")], [ca.SX(0), ca.SX(1)],
-                               ["x", "y"], ["a", "b"]);
-        julia> ca.convert_in(f, Dict("y" => 2))
-        2-element Vector{DM}:
-         DM(0)
-         DM(2)
-        julia> ca.convert_out(f, Dict("b" => 5))
-        2-element Vector{DM}:
-         DM(nan)
-         DM(5)
-        julia> try
-                   ca.convert_in(f, Dict("z" => 1))
-               catch e
-                   println(occursin("could not find entry \"z\"", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x"), SX.sym("y")), List.of(new SX(0), new SX(1)), List.of("x", "y"), List.of("a", "b"));
-        jshell> f.convert_in(List.of(new DM(1), new DM(2)))
-        {x=1, y=2}
-        jshell> f.convert_in(Map.of("y", new DM(2)))
-        [0, 2]
-        jshell> f.convert_out(Map.of("b", new DM(5)))
-        [nan, 5]
-        jshell> f.convert_in(Map.of("z", new DM(1)))
-        |  Exception org.casadi.CasadiException: ...could not find entry "z"...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1x7
 
         \sa call, default_in, nz_from_in
 
@@ -5065,78 +2397,7 @@ namespace casadi {
         Such a function can be called symbolically but not numerically, expanded,
         code-generated or differentiated into a numerically usable form.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); p = SX.sym("p")
-        >>> f = Function("f", [x], [x*p], {"allow_free": True})
-        >>> f.has_free(), f.get_free(), f.free_sx()
-        (True, ['p'], [SX(p)])
-        >>> try:
-        ...   f(1)
-        ... except RuntimeError as e:
-        ...   print("since variables [p] are free" in str(e))
-        True
-        >>> f(SX.sym("q"))
-        SX((q*p))
-        >>> Function("g", [x], [x]).has_free()
-        False
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); p = SX.sym('p');
-        >> f = Function('f', {x}, {x*p}, struct('allow_free', true));
-        >> disp(f.has_free()), disp(f.get_free()), fr = f.free_sx(); disp(fr{1})
-        1
-        p
-        p
-        >> try, f(1); catch e, disp(contains(e.message, 'variables [p] are free')); end
-        1
-        >> f(SX.sym('q'))
-        (q*p)
-        >> Function('g', {x}, {x}).has_free()
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); p = ca.SX.sym("p");
-        julia> f = ca.Function("f", [x], [x*p], Dict("allow_free" => true));
-        julia> ca.has_free(f), ca.get_free(f), ca.free_sx(f)
-        (true, ["p"], SX[p])
-        julia> try
-                   f(1)
-               catch e
-                   println(occursin("since variables [p] are free", sprint(showerror, e)))
-               end
-        true
-        julia> f(ca.SX.sym("q"))
-        SX((q*p))
-        julia> ca.has_free(ca.Function("g", [x], [x]))
-        false
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX p = SX.sym("p");
-        jshell> Function f = new Function("f", List.of(x), List.of(x.times(p)), Map.of("allow_free", true));
-        jshell> f.has_free()
-        true
-        jshell> f.get_free()
-        [p]
-        jshell> f.free_sx()
-        [p]
-        jshell> f.invoke(1)
-        |  Exception org.casadi.CasadiException: ...since variables [p] are free...
-        jshell> f.invoke(SX.sym("q"))
-        (q*p)
-        jshell> new Function("g", List.of(x), List.of(x)).has_free()
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1x8
 
         \sa get_free, free_sx, free_mx
 
@@ -5159,42 +2420,7 @@ namespace casadi {
 
     /** \brief Get the free variables of an MXFunction as MX symbols; other classes raise
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x"); p = MX.sym("p")
-        >>> f = Function("f", [x], [x*p], {"allow_free": True})
-        >>> f.free_mx()
-        [MX(p)]
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x'); p = MX.sym('p');
-        >> f = Function('f', {x}, {x*p}, struct('allow_free', true));
-        >> fr = f.free_mx(); disp(fr{1})
-        p
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x"); p = ca.MX.sym("p");
-        julia> f = ca.Function("f", [x], [x*p], Dict("allow_free" => true));
-        julia> ca.free_mx(f)
-        1-element Vector{MX}:
-         MX(p)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x"); MX p = MX.sym("p");
-        jshell> Function f = new Function("f", List.of(x), List.of(x.times(p)), Map.of("allow_free", true));
-        jshell> f.free_mx()
-        [p]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xb
 
         \sa has_free, free_sx
 
@@ -5215,37 +2441,7 @@ namespace casadi {
         Counts the unique nodes of the output expressions, inputs included; a cheap
         measure of graph size for comparing transformations. Other classes raise.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> Function("f", [x], [sin(x) + sin(x)]).n_nodes()
-        4
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> Function('f', {x}, {sin(x) + sin(x)}).n_nodes()
-        4
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> ca.n_nodes(ca.Function("f", [x], [sin(x) + sin(x)]))
-        4
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> new Function("f", List.of(x), List.of(ca.sin(x).plus(ca.sin(x)))).n_nodes()
-        4
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xd
 
         \sa n_instructions
 
@@ -5259,84 +2455,7 @@ namespace casadi {
         instruction_output, instruction_constant and instruction_MX inspect them by
         index. Other classes raise.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x"); y = SX.sym("y")
-        >>> f = Function("f", [x, y], [x*y + 1])
-        >>> f.n_instructions()
-        6
-        >>> for k in range(f.n_instructions()):
-        ...   print(f.instruction_id(k), f.instruction_input(k), f.instruction_output(k))
-        45 [0, 0] [0]
-        45 [1, 0] [1]
-        3 [0, 1] [0]
-        44 [] [1]
-        1 [0, 1] [0]
-        46 [0] [0, 0]
-        >>> f.instruction_id(3) == OP_CONST, f.instruction_constant(3)
-        (True, 1.0)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x'); y = SX.sym('y');
-        >> f = Function('f', {x, y}, {x*y + 1});
-        >> f.n_instructions()
-        6
-        >> arrayfun(@(k) f.instruction_id(k), 0:5)
-        45 45 3 44 1 46
-        >> f.instruction_input(2), f.instruction_output(2)
-        0 1
-        0
-        >> f.instruction_id(3) == OP_CONST, f.instruction_constant(3)
-        1
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
-        julia> f = ca.Function("f", [x, y], [x*y + 1]);
-        julia> ca.n_instructions(f)
-        6
-        julia> for k in 0:ca.n_instructions(f)-1
-                   println(ca.instruction_id(f, k), " ", ca.instruction_input(f, k), " ",
-                           ca.instruction_output(f, k))
-               end
-        45 [0, 0] [0]
-        45 [1, 0] [1]
-        3 [0, 1] [0]
-        44 Int64[] [1]
-        1 [0, 1] [0]
-        46 [0] [0, 0]
-        julia> ca.instruction_id(f, 3) == ca.OP_CONST, ca.instruction_constant(f, 3)
-        (true, 1.0)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
-        jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y).plus(1)));
-        jshell> f.n_instructions()
-        6
-        jshell> for (long k = 0; k < f.n_instructions(); k++) {
-           ...>   System.out.println(f.instruction_id(k) + " " + Arrays.toString(f.instruction_input(k)) + " " + Arrays.toString(f.instruction_output(k)));
-           ...> }
-        45 [0, 0] [0]
-        45 [1, 0] [1]
-        3 [0, 1] [0]
-        44 [] [1]
-        1 [0, 1] [0]
-        46 [0] [0, 0]
-        jshell> f.instruction_id(3) == Operation.OP_CONST.swigValue()
-        true
-        jshell> f.instruction_constant(3)
-        1.0
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xe
 
         \sa instruction_id, instructions_sx, n_nodes
 
@@ -5386,50 +2505,7 @@ namespace casadi {
 
         SXFunction raises; use instructions_sx instead.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> f = Function("f", [x], [2*sin(x)])
-        >>> [str(f.instruction_MX(k)) for k in range(f.n_instructions())]
-        ['input[0][0]', 'sin(x)', '(2.*sin(x))', 'output[0][0]']
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> f = Function('f', {x}, {2*sin(x)});
-        >> for k = 0:f.n_instructions()-1, disp(f.instruction_MX(k)); end
-        input[0][0]
-        sin(x)
-        (2.*sin(x))
-        output[0][0]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> f = ca.Function("f", [x], [2sin(x)]);
-        julia> [string(ca.instruction_MX(f, k)) for k in 0:ca.n_instructions(f)-1]
-        4-element Vector{String}:
-         "input[0][0]"
-         "sin(x)"
-         "(2.*sin(x))"
-         "output[0][0]"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x).times(2)));
-        jshell> List<String> s = new ArrayList<>();
-        jshell> for (long k = 0; k < f.n_instructions(); k++) s.add(f.instruction_MX(k).toString());
-        jshell> s
-        [input[0][0], sin(x), (2.*sin(x)), output[0][0]]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xj
 
         \sa n_instructions, instructions_sx
 
@@ -5441,41 +2517,7 @@ namespace casadi {
         Entry k is the expression computed by instruction k; input and output
         instructions have no expression and are nan. MXFunction raises.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [2*sin(x)])
-        >>> f.instructions_sx()
-        SX(@1=nan, @2=sin(x), [@1, @2, (2.*@2), @1])
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {2*sin(x)});
-        >> f.instructions_sx()
-        @1=nan, @2=sin(x), [@1, @2, (2.*@2), @1]
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [2sin(x)]);
-        julia> ca.instructions_sx(f)
-        SX(@1=nan, @2=sin(x), [@1, @2, (2.*@2), @1])
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x).times(2)));
-        jshell> f.instructions_sx()
-        @1=nan, @2=sin(x), [@1, @2, (2.*@2), @1]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xk
 
         \sa n_instructions, instruction_MX
 
@@ -5490,39 +2532,7 @@ namespace casadi {
         Both are true for SXFunction and MXFunction; classes without it fall back to
         dense Jacobian sparsity patterns.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.has_spfwd(), f.has_sprev()
-        (True, True)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> fprintf('%d %d\n', f.has_spfwd(), f.has_sprev())
-        1 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.has_spfwd(f), ca.has_sprev(f)
-        (true, true)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.has_spfwd()
-        true
-        jshell> f.has_sprev()
-        true
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xl
 
         \sa jac_sparsity
 
@@ -5536,37 +2546,7 @@ namespace casadi {
         sz_arg, sz_res, sz_iw and sz_w are the sizes of the arg, res, iw and w arrays of
         the low-level evaluation interface used by generated code and FunctionBuffer.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x"), SX.sym("y")], [SX(0)])
-        >>> f.sz_arg(), f.sz_res(), f.sz_iw(), f.sz_w()
-        (2, 1, 0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x'), SX.sym('y')}, {SX(0)});
-        >> fprintf('%d %d %d %d\n', f.sz_arg(), f.sz_res(), f.sz_iw(), f.sz_w())
-        2 1 0 1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x"), ca.SX.sym("y")], [ca.SX(0)]);
-        julia> ca.sz_arg(f), ca.sz_res(f), ca.sz_iw(f), ca.sz_w(f)
-        (2, 1, 0, 1)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x"), SX.sym("y")), List.of(new SX(0)));
-        jshell> List.of(f.sz_arg(), f.sz_res(), f.sz_iw(), f.sz_w())
-        [2, 1, 0, 1]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xm
 
         \sa sz_res, sz_iw, sz_w, FunctionBuffer
 
@@ -5630,33 +2610,7 @@ namespace casadi {
 
     /** \brief Get the name given at construction ("null" for a null object)
 
-        \lang{python}
-        \doctest
-        >>> Function("f", [SX.sym("x")], [SX(0)]).name()
-        'f'
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Function('f', {SX.sym('x')}, {SX(0)}).name()
-        f
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> ca.name(ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]))
-        "f"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> new Function("f", List.of(SX.sym("x")), List.of(new SX(0))).name()
-        "f"
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xv
 
         \sa check_name
 
@@ -5671,52 +2625,7 @@ namespace casadi {
         base classes match as well ("Nlpsol" for an Ipopt solver, "Map" for a ThreadMap,
         "FunctionInternal" for everything).
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> f.is_a("SXFunction"), f.is_a("MXFunction"), f.class_name()
-        (True, False, 'SXFunction')
-        >>> f.map(2, "thread").is_a("Map"), f.map(2, "thread").is_a("Map", False)
-        (True, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> fprintf('%d %d %s\n', f.is_a('SXFunction'), f.is_a('MXFunction'), f.class_name())
-        1 0 SXFunction
-        >> F = f.map(2, 'thread'); fprintf('%d %d\n', F.is_a('Map'), F.is_a('Map', false))
-        1 0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> ca.is_a(f, "SXFunction"), ca.is_a(f, "MXFunction"), ca.class_name(f)
-        (true, false, "SXFunction")
-        julia> F = f.map(2, "thread");
-        julia> ca.is_a(F, "Map"), ca.is_a(F, "Map", false)
-        (true, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> f.is_a("SXFunction")
-        true
-        jshell> f.is_a("MXFunction")
-        false
-        jshell> f.class_name()
-        "SXFunction"
-        jshell> f.map(2, "thread").is_a("Map")
-        true
-        jshell> f.map(2, "thread").is_a("Map", false)
-        false
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xw
 
         \sa class_name
 
@@ -5730,44 +2639,7 @@ namespace casadi {
         keywords "null", "jac", "hess". Constructors and generate raise for invalid
         names; names must be valid C identifiers because they appear in generated code.
 
-        \lang{python}
-        \doctest
-        >>> Function.check_name("f_1"), Function.check_name("1f")
-        (True, False)
-        >>> Function.check_name("a__b"), Function.check_name("jac"), Function.check_name("")
-        (False, False, False)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> fprintf('%d %d\n', Function.check_name('f_1'), Function.check_name('1f'))
-        1 0
-        >> fprintf('%d %d\n', Function.check_name('a__b'), Function.check_name('jac'))
-        0 0
-        >> Function.check_name('')
-        0
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> F = ca.Function;
-        julia> F.check_name("f_1"), F.check_name("1f")
-        (true, false)
-        julia> F.check_name("a__b"), F.check_name("jac"), F.check_name("")
-        (false, false, false)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(Function.check_name("f_1"), Function.check_name("1f"))
-        [true, false]
-        jshell> List.of(Function.check_name("a__b"), Function.check_name("jac"), Function.check_name(""))
-        [false, false, false]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xx
 
         \sa fix_name
 
@@ -5780,46 +2652,7 @@ namespace casadi {
         non-letter gets an "a" prepended, the empty string becomes "unnamed" and a
         keyword gets "1" appended. A valid name is returned unchanged.
 
-        \lang{python}
-        \doctest
-        >>> Function.fix_name("my func!"), Function.fix_name("1f"), Function.fix_name("")
-        ('my_func_', 'a1f', 'unnamed')
-        >>> Function.fix_name("jac"), Function.fix_name("ok")
-        ('jac1', 'ok')
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> Function.fix_name('my func!'), Function.fix_name('1f')
-        my_func_
-        a1f
-        >> Function.fix_name(''), Function.fix_name('jac')
-        unnamed
-        jac1
-        >> Function.fix_name('ok')
-        ok
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> F = ca.Function;
-        julia> F.fix_name("my func!"), F.fix_name("1f"), F.fix_name("")
-        ("my_func_", "a1f", "unnamed")
-        julia> F.fix_name("jac"), F.fix_name("ok")
-        ("jac1", "ok")
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> List.of(Function.fix_name("my func!"), Function.fix_name("1f"), Function.fix_name(""))
-        [my_func_, a1f, unnamed]
-        jshell> List.of(Function.fix_name("jac"), Function.fix_name("ok"))
-        [jac1, ok]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1xy
 
         \sa check_name
 
@@ -5836,57 +2669,7 @@ namespace casadi {
         Raises "DeserializingStream sanity check failed" for data that is not a
         serialized CasADi object.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function.deserialize(Function("f", [x], [2*x]).serialize())
-        >>> f(3)
-        DM(6)
-        >>> try:
-        ...   Function.deserialize("not a function")
-        ... except RuntimeError as e:
-        ...   print("sanity check failed" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function.deserialize(Function('f', {x}, {2*x}).serialize());
-        >> f(3)
-        6
-        >> try, Function.deserialize('not a function'); catch e, msg = e.message; end
-        >> contains(msg, 'sanity check failed')
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function.deserialize(ca.serialize(ca.Function("f", [x], [2x])));
-        julia> f(3)
-        DM(6)
-        julia> try
-                   ca.Function.deserialize("not a function")
-               catch e
-                   println(occursin("sanity check failed", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = Function.deserialize(new Function("f", List.of(x), List.of(x.times(2))).serialize());
-        jshell> f.invoke(3)
-        6
-        jshell> Function.deserialize("not a function")
-        |  Exception org.casadi.CasadiException: ...sanity check failed...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1y0
 
         \sa serialize, load
 
@@ -5911,49 +2694,7 @@ namespace casadi {
 
     /** \brief Raise an error unless input \p i is \p nrow-by-\p ncol
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x", 2)], [SX(1, 3)])
-        >>> f.assert_size_in(0, 2, 1)
-        >>> try:
-        ...   f.assert_size_out(0, 2, 1)
-        ... except RuntimeError as e:
-        ...   print("Expected 2-by-1 but got 1-by-3" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x', 2)}, {SX(1, 3)});
-        >> f.assert_size_in(0, 2, 1)
-        >> try, f.assert_size_out(0, 2, 1); catch e, msg = e.message; end
-        >> contains(msg, 'Expected 2-by-1 but got 1-by-3')
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x", 2)], [ca.SX(1, 3)]);
-        julia> ca.assert_size_in(f, 0, 2, 1)
-        julia> try
-                   ca.assert_size_out(f, 0, 2, 1)
-               catch e
-                   println(occursin("Expected 2-by-1 but got 1-by-3", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x", 2)), List.of(new SX(1, 3)));
-        jshell> f.assert_size_in(0, 2, 1);
-        jshell> f.assert_size_out(0, 2, 1)
-        |  Exception org.casadi.CasadiException: ...Expected 2-by-1 but got 1-by-3...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_2mk
 
         \sa assert_size_out, size_in
 
@@ -5981,43 +2722,7 @@ namespace casadi {
         concurrent evaluation from several threads with the low-level interface and
         separate stats. Release it with release when done.
 
-        \lang{python}
-        \doctest
-        >>> f = Function("f", [SX.sym("x")], [SX(0)])
-        >>> m = f.checkout()
-        >>> m
-        1
-        >>> f.release(m)
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> f = Function('f', {SX.sym('x')}, {SX(0)});
-        >> m = f.checkout(); disp(m)
-        1
-        >> f.release(m)
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> f = ca.Function("f", [ca.SX.sym("x")], [ca.SX(0)]);
-        julia> m = ca.checkout(f)
-        1
-        julia> ca.release(f, m)
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> Function f = new Function("f", List.of(SX.sym("x")), List.of(new SX(0)));
-        jshell> long m = f.checkout();
-        jshell> m
-        1
-        jshell> f.release((int) m);
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_2mm
 
         \sa release, stats, FunctionBuffer
 
@@ -6042,53 +2747,7 @@ namespace casadi {
         references: an entry stays only while some other reference keeps the function
         alive. Option "cache" prepopulates it, e.g. with a hand-written Jacobian.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> f = Function("f", [x], [sin(x)])
-        >>> f.cache()
-        {}
-        >>> J = f.jacobian()
-        >>> list(f.cache().keys())
-        ['jac_f']
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> f = Function('f', {x}, {sin(x)});
-        >> isempty(fieldnames(f.cache()))
-        1
-        >> J = f.jacobian(); disp(strjoin(fieldnames(f.cache()), ' '))
-        jac_f
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> f = ca.Function("f", [x], [sin(x)]);
-        julia> ca.cache(f)
-        Dict{String, Any}()
-        julia> J = ca.jacobian(f);
-        julia> collect(keys(ca.cache(f)))
-        1-element Vector{String}:
-         "jac_f"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x)));
-        jshell> f.cache()
-        {}
-        jshell> Function J = f.jacobian();
-        jshell> f.cache().keySet()
-        [jac_f]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_26i
 
         \sa jacobian, forward, reverse
 
@@ -6105,71 +2764,7 @@ namespace casadi {
         has_function only answers true for solver objects; for SX and MX functions it is
         false even for names in this list.
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> f = Function("f", [x], [sin(x)]).expand()
-        >>> g = Function("g", [x], [f(x) + 1])
-        >>> g.get_function(), g.has_function("f")
-        (['f'], True)
-        >>> g.get_function("f")
-        Function(f:(i0)->(o0) SXFunction)
-        >>> try:
-        ...   g.get_function("h")
-        ... except RuntimeError as e:
-        ...   print("No such function 'h'" in str(e))
-        True
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> f = Function('f', {x}, {sin(x)}).expand();
-        >> g = Function('g', {x}, {f(x) + 1});
-        >> g.get_function(), g.has_function('f')
-        f
-        1
-        >> g.get_function('f')
-        f:(i0)->(o0) SXFunction
-        >> try, g.get_function('h'); catch e, disp(contains(e.message, 'No such function')); end
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> f = ca.expand(ca.Function("f", [x], [sin(x)]));
-        julia> g = ca.Function("g", [x], [f(x) + 1]);
-        julia> ca.get_function(g), ca.has_function(g, "f")
-        (["f"], true)
-        julia> ca.get_function(g, "f")
-        Function(f:(i0)->(o0) SXFunction)
-        julia> try
-                   ca.get_function(g, "h")
-               catch e
-                   println(occursin("No such function 'h'", sprint(showerror, e)))
-               end
-        true
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> Function f = new Function("f", List.of(x), List.of(ca.sin(x))).expand();
-        jshell> Function g = new Function("g", List.of(x), List.of(((MX) f.invoke(x)).plus(1)));
-        jshell> g.get_function()
-        [f]
-        jshell> g.has_function("f")
-        true
-        jshell> g.get_function("f")
-        f:(i0)->(o0) SXFunction
-        jshell> g.get_function("h")
-        |  Exception org.casadi.CasadiException: ...No such function 'h'...
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1y3
 
         \sa has_function, find_functions, oracle
 
@@ -6201,78 +2796,7 @@ namespace casadi {
           owned functions, a negative number means no limit
         \return Unique list of embedded functions
 
-        \lang{python}
-        \doctest
-        >>> x = MX.sym("x")
-        >>> inner = Function("inner", [x], [sin(x)]).expand()
-        >>> middle = Function("middle", [x], [inner(x) + 1])
-        >>> outer = Function("outer", [x], [middle.call([x], False, True)[0]*2])
-        >>> [g.name() for g in outer.find_functions()]
-        ['middle', 'inner']
-        >>> [g.name() for g in outer.find_functions(0)]
-        ['middle']
-        >>> outer.find_function("inner")
-        Function(inner:(i0)->(o0) SXFunction)
-        >>> Function("o2", [x], [middle(x)*2]).get_function()
-        ['inner']
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = MX.sym('x');
-        >> inner = Function('inner', {x}, {sin(x)}).expand();
-        >> middle = Function('middle', {x}, {inner(x) + 1});
-        >> res = middle.call({x}, false, true); outer = Function('outer', {x}, {res{1}*2});
-        >> fs = outer.find_functions(); cellfun(@(g) disp(g.name()), fs)
-        middle
-        inner
-        >> fs = outer.find_functions(0); disp(fs{1}.name())
-        middle
-        >> outer.find_function('inner')
-        inner:(i0)->(o0) SXFunction
-        >> Function('o2', {x}, {middle(x)*2}).get_function()
-        inner
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.MX.sym("x");
-        julia> inner = ca.expand(ca.Function("inner", [x], [sin(x)]));
-        julia> middle = ca.Function("middle", [x], [inner(x) + 1]);
-        julia> outer = ca.Function("outer", [x], [ca.call(middle, [x], false, true)[1] * 2]);
-        julia> [ca.name(g) for g in ca.find_functions(outer)]
-        2-element Vector{String}:
-         "middle"
-         "inner"
-        julia> [ca.name(g) for g in ca.find_functions(outer, 0)]
-        1-element Vector{String}:
-         "middle"
-        julia> ca.find_function(outer, "inner")
-        Function(inner:(i0)->(o0) SXFunction)
-        julia> ca.get_function(ca.Function("o2", [x], [middle(x) * 2]))
-        1-element Vector{String}:
-         "inner"
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> MX x = MX.sym("x");
-        jshell> Function inner = new Function("inner", List.of(x), List.of(ca.sin(x))).expand();
-        jshell> Function middle = new Function("middle", List.of(x), List.of(((MX) inner.invoke(x)).plus(1)));
-        jshell> Function outer = new Function("outer", List.of(x), List.of(middle.call(List.of(x), false, true).get(0).times(2)));
-        jshell> outer.find_functions().stream().map(Function::name).toList()
-        [middle, inner]
-        jshell> outer.find_functions(0).stream().map(Function::name).toList()
-        [middle]
-        jshell> outer.find_function("inner")
-        inner:(i0)->(o0) SXFunction
-        jshell> new Function("o2", List.of(x), List.of(((MX) middle.invoke(x)).times(2))).get_function()
-        [inner]
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_1y6
 
         \sa find_function, get_function
 
@@ -6294,37 +2818,7 @@ namespace casadi {
         Empty for most classes; e.g. a Switch (conditional, if_else) reports its branch
         functions.
 
-        \lang{python}
-        \doctest
-        >>> x = SX.sym("x")
-        >>> Function("f", [x], [x]).info()
-        {}
-        \enddoctest
-        \endlang
-
-        \lang{matlab}
-        \doctest
-        >> x = SX.sym('x');
-        >> isempty(fieldnames(Function('f', {x}, {x}).info()))
-        1
-        \enddoctest
-        \endlang
-
-        \lang{julia}
-        \doctest
-        julia> x = ca.SX.sym("x");
-        julia> ca.info(ca.Function("f", [x], [x]))
-        Dict{String, Any}()
-        \enddoctest
-        \endlang
-
-        \lang{java}
-        \doctest
-        jshell> SX x = SX.sym("x");
-        jshell> new Function("f", List.of(x), List.of(x)).info()
-        {}
-        \enddoctest
-        \endlang
+        \snippetdoc function.dox L_2mn
 
         \identifier{2mn} */
     Dict info() const;
@@ -6383,54 +2877,7 @@ namespace casadi {
     in the bound output buffers and ret() gives the return code (0 on success). The
     buffers must stay alive and unchanged in size while the FunctionBuffer is used.
 
-    \lang{python}
-    Function.buffer() returns a pair (FunctionBuffer, callable): the callable runs one
-    evaluation; bind numpy arrays with memoryview.
-
-    \doctest
-    >>> x = SX.sym("x"); y = SX.sym("y", 2)
-    >>> f = Function("f", [x, y], [x*y], ["x", "y"], ["r"])
-    >>> fb, evaluate = f.buffer()
-    >>> a = np.array([2.0]); b = np.array([3.0, 4.0]); r = np.zeros(2)
-    >>> fb.set_arg(0, memoryview(a)); fb.set_arg(1, memoryview(b))
-    >>> fb.set_res(0, memoryview(r))
-    >>> evaluate()
-    >>> r, fb.ret()
-    (array([6., 8.]), 0)
-    >>> a[0] = 5; evaluate(); print(r)
-    [15. 20.]
-    >>> try:
-    ...   fb.set_arg(1, memoryview(a))
-    ... except RuntimeError as e:
-    ...   print("Buffer is not large enough" in str(e))
-    True
-    \enddoctest
-    \endlang
-
-    \lang{java}
-    Function.buffer() returns a FunctionBuffer whose eval() runs one evaluation; bind direct
-    java.nio.DoubleBuffer objects, which are read and written in place.
-
-    \doctest
-    jshell> import java.nio.*;
-    jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
-    jshell> Function f = new Function("f", List.of(x, y), List.of(x.times(y)), List.of("x", "y"), List.of("r"));
-    jshell> FunctionBuffer fb = f.buffer();
-    jshell> DoubleBuffer a = ByteBuffer.allocateDirect(8).order(ByteOrder.nativeOrder()).asDoubleBuffer().put(0, 2.0);
-    jshell> DoubleBuffer b = ByteBuffer.allocateDirect(16).order(ByteOrder.nativeOrder()).asDoubleBuffer().put(0, 3.0).put(1, 4.0);
-    jshell> DoubleBuffer r = ByteBuffer.allocateDirect(16).order(ByteOrder.nativeOrder()).asDoubleBuffer();
-    jshell> fb.set_arg(0, a); fb.set_arg(1, b);
-    jshell> fb.set_res(0, r);
-    jshell> fb.eval();
-    jshell> List.of(r.get(0), r.get(1), fb.ret())
-    [6.0, 8.0, 0]
-    jshell> fb.set_arg(0, a.put(0, 5.0)); fb.eval();
-    jshell> List.of(r.get(0), r.get(1))
-    [15.0, 20.0]
-    jshell> fb.set_arg(1, a)
-    |  Exception org.casadi.CasadiException: ...Buffer is not large enough...
-    \enddoctest
-    \endlang
+    \snippetdoc function.dox L_1y9
 
     \sa Function::nz_from_in, Function::checkout, Function::sz_w
 
@@ -6462,13 +2909,7 @@ public:
       or an error is raised. The values are read in column-major (Fortran) order of the
       input sparsity.
 
-      \lang{python}
-      Pass a memoryview of a numpy array: set_arg(0, memoryview(a)).
-      \endlang
-
-      \lang{java}
-      Pass a direct java.nio.DoubleBuffer: set_arg(0, a).
-      \endlang
+      \snippetdoc function.dox L_1yb
 
       \identifier{1yb} */
   void set_arg(casadi_int i, const double* a, casadi_int size);
@@ -6478,13 +2919,7 @@ public:
       \p size is the buffer size in bytes, at least nnz_out(i)*sizeof(double). Values are
       written in column-major order of the output sparsity.
 
-      \lang{python}
-      Pass a memoryview of a numpy array: set_res(0, memoryview(r)).
-      \endlang
-
-      \lang{java}
-      Pass a direct java.nio.DoubleBuffer: set_res(0, r).
-      \endlang
+      \snippetdoc function.dox L_1yc
 
       \identifier{1yc} */
   void set_res(casadi_int i, double* a, casadi_int size);

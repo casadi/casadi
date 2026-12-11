@@ -1,0 +1,568 @@
+//! [L_1kh]
+\lang{python}
+\doctest
+>>> A = DM([[3, 1], [1, 2]]); b = DM([4, 3])
+>>> L = Linsol("L", "qr", A.sparsity())
+>>> L.plugin_name(), L.sparsity()
+('qr', Sparsity(2x2))
+>>> L.solve(A, b), L.solve(DM([[1, 2], [0, 1]]), DM([1, 1]), True)
+(DM([1, 1]), DM([1, -1]))
+>>> L.solve(A, DM([[4, 1], [3, 0]]))
+DM(
+[[1, 0.4],
+ [1, -0.2]])
+>>> L.det(A)
+5.0
+>>> try:
+...     L.solve(DM([[1, 1], [1, 1]]), b)
+... except RuntimeError as e:
+...     print("'nfact' failed" in str(e))
+True
+>>> Am = MX.sym("A", A.sparsity()); bm = MX.sym("b", 2)
+>>> f = Function("f", [Am, bm], [L.solve(Am, bm), L.det(Am)])
+>>> f(A, b)
+(DM([1, 1]), DM(5))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([3 1; 1 2]); b = DM([4; 3]);
+>> L = Linsol('L', 'qr', A.sparsity());
+>> L.plugin_name(), L.sparsity()
+qr
+2x2
+>> L.solve(A, b), L.solve(DM([1 2; 0 1]), DM([1; 1]), true)
+[1, 1]
+[1, -1]
+>> L.solve(A, DM([4 1; 3 0]))
+[[1, 0.4],
+ [1, -0.2]]
+>> L.det(A)
+5
+>> try, L.solve(DM([1 1; 1 1]), b); catch e, msg = e.message; end
+>> contains(msg, '''nfact'' failed')
+1
+>> Am = MX.sym('A', A.sparsity()); bm = MX.sym('b', 2);
+>> f = Function('f', {Am, bm}, {L.solve(Am, bm), L.det(Am)});
+>> [xs, d] = f(A, b); disp(xs), disp(d)
+[1, 1]
+5
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([3 1; 1 2]); b = ca.DM([4, 3]);
+julia> L = ca.Linsol("L", "qr", ca.sparsity(A));
+julia> ca.plugin_name(L), ca.sparsity(L)
+("qr", 2x2)
+julia> ca.solve(L, A, b)
+DM([1, 1])
+julia> ca.solve(L, ca.DM([1 2; 0 1]), ca.DM([1, 1]), true)
+DM([1, -1])
+julia> ca.solve(L, A, ca.DM([4 1; 3 0]))
+DM(
+[[1, 0.4],
+ [1, -0.2]])
+julia> L.det(A)
+5.0
+julia> try
+           ca.solve(L, ca.DM([1 1; 1 1]), b, false)
+       catch e
+           println(occursin("'nfact' failed", sprint(showerror, e)))
+       end
+true
+julia> Am = ca.MX.sym("A", ca.sparsity(A)); bm = ca.MX.sym("b", 2);
+julia> f = ca.Function("f", [Am, bm], [ca.solve(L, Am, bm), L.det(Am)]);
+julia> f(A, b)
+([1, 1], 5)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][] {{3, 1}, {1, 2}}); DM b = new DM(new double[] {4, 3});
+jshell> Linsol L = new Linsol("L", "qr", A.sparsity());
+jshell> L.plugin_name()
+"qr"
+jshell> L.sparsity()
+2x2
+jshell> L.solve(A, b)
+[1, 1]
+jshell> L.solve(new DM(new double[][] {{1, 2}, {0, 1}}), new DM(new double[] {1, 1}), true)
+[1, -1]
+jshell> L.solve(A, new DM(new double[][] {{4, 1}, {3, 0}}))
+[[1, 0.4],
+ [1, -0.2]]
+jshell> L.det(A)
+5.0
+jshell> L.solve(new DM(new double[][] {{1, 1}, {1, 1}}), b)
+|  Exception org.casadi.CasadiException: ...'nfact' failed...
+jshell> MX Am = MX.sym("A", A.sparsity()); MX bm = MX.sym("b", 2);
+jshell> import org.casadi.Function;
+jshell> Function f = new Function("f", List.of(Am, bm), List.of(L.solve(Am, bm), L.det(Am)));
+jshell> f.invoke(A, b)
+[[1, 1], 5]
+\enddoctest
+\endlang
+//! [L_1kh]
+
+//! [L_2pe]
+\lang{python}
+\doctest
+>>> L = Linsol("L", "ldl", Sparsity.dense(2, 2))
+>>> L
+Linsol(Linear solver LinsolLdl)
+>>> try:
+...     Linsol("L", "qr", Sparsity.dense(2, 2), {"no_such_option": 1})
+... except RuntimeError as e:
+...     print("Unknown option" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> L = Linsol('L', 'ldl', Sparsity.dense(2, 2)); disp(L)
+Linear solver LinsolLdl
+>> opts = struct('no_such_option', 1);
+>> try, Linsol('L', 'qr', Sparsity.dense(2, 2), opts); catch e, msg = e.message; end
+>> contains(msg, 'Unknown option')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> L = ca.Linsol("L", "ldl", ca.Sparsity.dense(2, 2));
+julia> ca.str(L)
+"Linear solver LinsolLdl"
+julia> try
+           ca.Linsol("L", "qr", ca.Sparsity.dense(2, 2), Dict("no_such_option" => 1))
+       catch e
+           println(occursin("Unknown option", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Linsol L = new Linsol("L", "ldl", Sparsity.dense(2, 2));
+jshell> L
+Linear solver LinsolLdl
+jshell> new Linsol("L", "qr", Sparsity.dense(2, 2), Map.of("no_such_option", 1))
+|  Exception org.casadi.CasadiException: ...Unknown option...
+\enddoctest
+\endlang
+//! [L_2pe]
+
+//! [L_2pf]
+\lang{python}
+\doctest
+>>> Linsol.has_plugin("qr"), Linsol.has_plugin("no_such_plugin")
+(True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> Linsol.has_plugin('qr'), Linsol.has_plugin('no_such_plugin')
+1
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.Linsol.has_plugin("qr"), ca.Linsol.has_plugin("no_such_plugin")
+(true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Linsol.has_plugin("qr")
+true
+jshell> Linsol.has_plugin("no_such_plugin")
+false
+\enddoctest
+\endlang
+//! [L_2pf]
+
+//! [L_2pg]
+\lang{python}
+\doctest
+>>> try:
+...     Linsol.load_plugin("no_such_plugin")
+... except RuntimeError as e:
+...     print("no_such_plugin" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> try, Linsol.load_plugin('no_such_plugin'); catch e, msg = e.message; end
+>> contains(msg, 'no_such_plugin')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> try
+           ca.Linsol.load_plugin("no_such_plugin")
+       catch e
+           println(occursin("no_such_plugin", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Linsol.load_plugin("no_such_plugin")
+|  Exception org.casadi.CasadiException: ...no_such_plugin...
+\enddoctest
+\endlang
+//! [L_2pg]
+
+//! [L_2ph]
+\lang{python}
+\doctest
+>>> "LDL" in Linsol.doc("ldl")
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> contains(Linsol.doc('ldl'), 'LDL')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> occursin("LDL", ca.Linsol.doc("ldl"))
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Linsol.doc("ldl").contains("LDL")
+true
+\enddoctest
+\endlang
+//! [L_2ph]
+
+//! [L_2pj]
+\lang{python}
+\doctest
+>>> A = DM([[3, 1], [1, 2]])
+>>> L = Linsol("L", "ldl", A.sparsity())
+>>> L.nfact(A)
+>>> L.neig(A), L.rank(A)
+(0, 2)
+>>> L.nfact(DM([[-1, 0], [0, 1]]))
+>>> L.neig(DM([[-1, 0], [0, 1]]))
+1
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([3 1; 1 2]); L = Linsol('L', 'ldl', A.sparsity());
+>> L.nfact(A); fprintf('%d %d\n', L.neig(A), L.rank(A))
+0 2
+>> B = DM([-1 0; 0 1]); L.nfact(B); disp(L.neig(B))
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([3 1; 1 2]);
+julia> L = ca.Linsol("L", "ldl", ca.sparsity(A));
+julia> ca.nfact(L, A)
+julia> ca.neig(L, A), ca.rank(L, A)
+(0, 2)
+julia> ca.nfact(L, ca.DM([-1 0; 0 1]))
+julia> ca.neig(L, ca.DM([-1 0; 0 1]))
+1
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][] {{3, 1}, {1, 2}});
+jshell> Linsol L = new Linsol("L", "ldl", A.sparsity());
+jshell> L.nfact(A)
+jshell> L.neig(A)
+0
+jshell> L.rank(A)
+2
+jshell> L.nfact(new DM(new double[][] {{-1, 0}, {0, 1}}))
+jshell> L.neig(new DM(new double[][] {{-1, 0}, {0, 1}}))
+1
+\enddoctest
+\endlang
+//! [L_2pj]
+
+//! [L_2pk]
+\lang{python}
+\doctest
+>>> L = Linsol("L", "qr", Sparsity.dense(2, 2))
+>>> L.solve(DM([[3, 1], [1, 2]]), DM([4, 3]))
+DM([1, 1])
+>>> try:
+...     L.solve(DM([[3, 1], [1, 2]]), DM([1, 2, 3]))
+... except RuntimeError as e:
+...     print("matching row count" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> L = Linsol('L', 'qr', Sparsity.dense(2, 2));
+>> L.solve(DM([3 1; 1 2]), DM([4; 3]))
+[1, 1]
+>> try, L.solve(DM([3 1; 1 2]), DM([1; 2; 3])); catch e, msg = e.message; end
+>> contains(msg, 'matching row count')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> L = ca.Linsol("L", "qr", ca.Sparsity.dense(2, 2));
+julia> ca.solve(L, ca.DM([3 1; 1 2]), ca.DM([4, 3]))
+DM([1, 1])
+julia> try
+           ca.solve(L, ca.DM([3 1; 1 2]), ca.DM([1, 2, 3]))
+       catch e
+           println(occursin("matching row count", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Linsol L = new Linsol("L", "qr", Sparsity.dense(2, 2));
+jshell> L.solve(new DM(new double[][] {{3, 1}, {1, 2}}), new DM(new double[] {4, 3}))
+[1, 1]
+jshell> L.solve(new DM(new double[][] {{3, 1}, {1, 2}}), new DM(new double[] {1, 2, 3}))
+|  Exception org.casadi.CasadiException: ...matching row count...
+\enddoctest
+\endlang
+//! [L_2pk]
+
+//! [L_1kl]
+\lang{python}
+\doctest
+>>> A = DM([[2, 1], [1, 3]])
+>>> L = Linsol("L", "ldl", A.sparsity())
+>>> L.nfact(A)
+>>> L.rank(A)
+2
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> A = DM([2 1; 1 3]); L = Linsol('L', 'ldl', A.sparsity());
+>> L.nfact(A); disp(L.rank(A))
+2
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> A = ca.DM([2 1; 1 3]);
+julia> L = ca.Linsol("L", "ldl", ca.sparsity(A));
+julia> ca.nfact(L, A)
+julia> ca.rank(L, A)
+2
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM A = new DM(new double[][] {{2, 1}, {1, 3}});
+jshell> Linsol L = new Linsol("L", "ldl", A.sparsity());
+jshell> L.nfact(A)
+jshell> L.rank(A)
+2
+\enddoctest
+\endlang
+//! [L_1kl]
+
+//! [L_2pl]
+\lang{python}
+\doctest
+>>> L = Linsol("L", "qr", Sparsity.dense(1, 1))
+>>> try:
+...     L.stats()
+... except RuntimeError as e:
+...     print("did not solve a problem yet" in str(e))
+True
+>>> L.solve(DM(2), DM(4)), L.stats()
+(DM(2), {})
+>>> L = Linsol("L", "qr", Sparsity.dense(1, 1), {"record_time": True})
+>>> L.solve(DM(2), DM(4)); L.stats()["n_call_solve"]
+DM(2)
+1
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> L = Linsol('L', 'qr', Sparsity.dense(1, 1));
+>> try, L.stats(); catch e, disp(contains(e.message, 'did not solve a problem yet')); end
+1
+>> L.solve(DM(2), DM(4)), isempty(fieldnames(L.stats()))
+2
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> L = ca.Linsol("L", "qr", ca.Sparsity.dense(1, 1));
+julia> try
+           ca.stats(L)
+       catch e
+           println(occursin("did not solve a problem yet", sprint(showerror, e)))
+       end
+true
+julia> ca.solve(L, ca.DM(2), ca.DM(4)), ca.stats(L)
+(2, Dict{String, Any}())
+julia> L = ca.Linsol("L", "qr", ca.Sparsity.dense(1, 1), Dict("record_time" => true));
+julia> ca.solve(L, ca.DM(2), ca.DM(4)); ca.stats(L)["n_call_solve"]
+1
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Linsol L = new Linsol("L", "qr", Sparsity.dense(1, 1));
+jshell> L.stats()
+|  Exception org.casadi.CasadiException: ...did not solve a problem yet...
+jshell> L.solve(new DM(2), new DM(4))
+2
+jshell> L.stats()
+{}
+jshell> L = new Linsol("L", "qr", Sparsity.dense(1, 1), Map.of("record_time", true));
+jshell> L.solve(new DM(2), new DM(4))
+2
+jshell> L.stats().get("n_call_solve")
+1
+\enddoctest
+\endlang
+//! [L_2pl]
+
+//! [L_2pm]
+\lang{python}
+\doctest
+>>> has_linsol("qr"), has_linsol("no_such_plugin")
+(True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> has_linsol('qr'), has_linsol('no_such_plugin')
+1
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.has_linsol("qr"), ca.has_linsol("no_such_plugin")
+(true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.has_linsol("qr")
+true
+jshell> ca.has_linsol("no_such_plugin")
+false
+\enddoctest
+\endlang
+//! [L_2pm]
+
+//! [L_2pn]
+\lang{python}
+\doctest
+>>> try:
+...     load_linsol("no_such_plugin")
+... except RuntimeError as e:
+...     print("no_such_plugin" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> try, load_linsol('no_such_plugin'); catch e, msg = e.message; end
+>> contains(msg, 'no_such_plugin')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> try
+           ca.load_linsol("no_such_plugin")
+       catch e
+           println(occursin("no_such_plugin", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.load_linsol("no_such_plugin")
+|  Exception org.casadi.CasadiException: ...no_such_plugin...
+\enddoctest
+\endlang
+//! [L_2pn]
+
+//! [L_2po]
+\lang{python}
+\doctest
+>>> "QR" in doc_linsol("qr")
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> contains(doc_linsol('qr'), 'QR')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> occursin("QR", ca.doc_linsol("qr"))
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.doc_linsol("qr").contains("QR")
+true
+\enddoctest
+\endlang
+//! [L_2po]

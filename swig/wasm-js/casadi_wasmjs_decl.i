@@ -131,7 +131,7 @@ export type SXDict       = Record<string, SX>;
 export type SparsityDict = Record<string, Sparsity>;
 
 // --- Input-position coercion unions (analog of Python pyi's _DM / _SX / _MX).
-// xTsStub args in casadi.i use the bare class names (DM / SX / MX / ...);
+// The .d.ts names of the casadi.i types (T_NAME) are the bare class names (DM / SX / MX / ...);
 // the wasm_js.cxx d.ts emitter rewrites bare identifiers to their `_`
 // aliases at input positions only, so users can pass JS-natural values
 // (numbers, arrays, Sparsity patterns) where DM/SX/MX is expected.  Output
