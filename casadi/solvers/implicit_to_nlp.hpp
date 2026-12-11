@@ -29,7 +29,7 @@
 #include "casadi/core/rootfinder_impl.hpp"
 #include <casadi/solvers/casadi_rootfinder_nlpsol_export.h>
 
-/** \defgroup plugin_Rootfinder_nlp Title
+/** \defgroup plugin_Rootfinder_nlpsol Title
     \par
 
   Use an Nlpsol as Rootfinder solver
@@ -51,7 +51,7 @@ namespace casadi {
     double *x;
   };
 
-  /** \brief  \pluginbrief{Rootfinder,nlp}
+  /** \brief  \pluginbrief{Rootfinder,nlpsol}
 
    @copydoc Rootfinder_doc
    @copydoc plugin_Rootfinder_nlp

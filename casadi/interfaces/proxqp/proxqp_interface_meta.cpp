@@ -30,6 +30,11 @@
       const std::string casadi::ProxqpInterface::meta_doc=
       "\n"
 "\n"
+"Interface to the PROXQP Solver for quadratic programming\n"
+"\n"
+"Extra doc: https://github.com/casadi/casadi/wiki/L_243 \n"
+"\n"
+"\n"
 ">List of available options\n"
 "\n"
 "+-------------------+---------+--------------------------------------------+\n"

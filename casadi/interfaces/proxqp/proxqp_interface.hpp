@@ -38,7 +38,7 @@
 #include <Eigen/Sparse>
 
 
-/** \defgroup plugin_Conic_osqp
+/** \defgroup plugin_Conic_proxqp Title
     \par
     Interface to the PROXQP Solver for quadratic programming
 

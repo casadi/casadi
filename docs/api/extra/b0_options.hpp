@@ -5565,7 +5565,7 @@
 </table>
 */
 /// \endcond
-/** \addtogroup plugin_Rootfinder_nlp
+/** \addtogroup plugin_Rootfinder_nlpsol
 \n
 \par
 <a name='options'></a><table>
