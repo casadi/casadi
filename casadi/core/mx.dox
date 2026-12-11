@@ -7559,3 +7559,413 @@ println!("{a}\n{b}");
 \enddoctest
 \endlang
 //! [L_2ho]
+
+//! [L_r8]
+\lang{python}
+\doctest
+>>> g = MX.sym("g", 4)
+>>> p = MX.sym("p", 5)
+>>> f = Function("f", [g, p], [low(g, p)])
+>>> f(DM([0, 1, 2, 3]), DM([-1, 0, 1.5, 3, 4]))
+DM([0, 0, 1, 2, 2])
+>>> jacobian(low(g, p), p).nnz()
+0
+>>> try:
+...   low(g, p, {"lookup_mode": "foo"})
+... except Exception as e:
+...   print("Invalid lookup mode" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> g = MX.sym('g', 4); p = MX.sym('p', 5);
+>> f = Function('f', {g, p}, {low(g, p)});
+>> f(DM([0; 1; 2; 3]), DM([-1; 0; 1.5; 3; 4]))
+[0, 0, 1, 2, 2]
+>> J = jacobian(low(g, p), p);
+>> J.nnz()
+0
+>> try, low(g, p, struct('lookup_mode', 'foo')); catch e, disp('invalid lookup mode'); end
+invalid lookup mode
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> g = ca.MX.sym("g", 4); p = ca.MX.sym("p", 5);
+julia> f = ca.Function("f", [g, p], [ca.low(g, p)]);
+julia> f([0, 1, 2, 3], [-1, 0, 1.5, 3, 4])
+DM([0, 0, 1, 2, 2])
+julia> ca.nnz(ca.jacobian(ca.low(g, p), p))
+0
+julia> try
+           ca.low(g, p, Dict("lookup_mode" => "foo"))
+       catch e
+           println(occursin("Invalid lookup mode", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX g = MX.sym("g", 4);
+jshell> MX p = MX.sym("p", 5);
+jshell> Function f = ca.Function("f", List.of(g, p), List.of(ca.low(g, p)));
+jshell> f.invoke(ca.DM(List.of(0, 1, 2, 3)), ca.DM(List.of(-1, 0, 1.5, 3, 4)))
+[0, 0, 1, 2, 2]
+jshell> ca.jacobian(ca.low(g, p), p).nnz()
+0
+jshell> try {
+   ...>   ca.low(g, p, Map.of("lookup_mode", "foo"));
+   ...> } catch (CasadiException e) {
+   ...>   System.out.println(e.getMessage().contains("Invalid lookup mode"));
+   ...> }
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const g = ca.MX.sym("g", 4), p = ca.MX.sym("p", 5);
+> const f = ca.Function("f", [g, p], [ca.low(g, p)]);
+> f(ca.DM([0, 1, 2, 3]), ca.DM([-1, 0, 1.5, 3, 4]))
+[0, 0, 1, 2, 2]
+> ca.jacobian(ca.low(g, p), p).nnz()
+0
+> ca.low(g, p, {lookup_mode: "foo"})
+Uncaught Error: ...Invalid lookup mode...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX g = MX.sym("g", 4), p = MX.sym("p", 5);
+> var f = ca.Function("f", new[] { g, p }, new[] { ca.low(g, p) });
+> f.eval<DM>(ca.DM([0, 1, 2, 3]), ca.DM([-1, 0, 1.5, 3, 4]))
+[0, 0, 1, 2, 2]
+> ca.jacobian(ca.low(g, p), p).nnz()
+0
+> ca.low(g, p, new Dict { ["lookup_mode"] = "foo" })
+CasADi.SwigException: ...Invalid lookup mode...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let g = ca::MX::sym_vec("g", 4);
+let p = ca::MX::sym_vec("p", 5);
+let f = ca::Function::new("f", vec![&g, &p], vec![ca::low(&g, &p)]);
+let r: ca::DM = f.eval((vec![0.0, 1.0, 2.0, 3.0], vec![-1.0, 0.0, 1.5, 3.0, 4.0]));
+println!("{r}");
+//> [0, 0, 1, 2, 2]
+println!("{}", ca::jacobian(ca::low(&g, &p), &p).nnz());
+//> 0
+let e = ca::catch(|| ca::low_with(&g, &p, dict! {"lookup_mode" => "foo"})).unwrap_err();
+println!("{}", e.message.contains("Invalid lookup mode"));
+//> true
+\enddoctest
+\endlang
+//! [L_r8]
+
+//! [L_2qi]
+\lang{python}
+\doctest
+>>> x = MX.sym("x")
+>>> knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]]
+>>> c = DM(range(6))
+>>> y = bspline(x, c, knots, [3], 1)
+>>> f = Function("f", [x], [y])
+>>> y, f(1.5), f(4)
+(MX(BSpline(x)), DM(2.5), DM(0))
+>>> Function("df", [x], [jacobian(y, x)])(1.5)
+DM(1.125)
+>>> try:
+...   bspline(MX.sym("v", 2), c, knots, [3], 1)
+... except Exception as e:
+...   print("must match" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = MX.sym('x');
+>> knots = {[0 0 0 0 1 2 3 3 3 3]};
+>> c = DM((0:5)');
+>> y = bspline(x, c, knots, 3, 1);
+>> f = Function('f', {x}, {y});
+>> y, f(1.5), f(4)
+BSpline(x)
+2.5
+0
+>> df = Function('df', {x}, {jacobian(y, x)});
+>> df(1.5)
+1.125
+>> try, bspline(MX.sym('v', 2), c, knots, 3, 1); catch e, disp('must match'); end
+must match
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.MX.sym("x");
+julia> knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
+julia> c = ca.DM(0:5);
+julia> y = ca.bspline(x, c, knots, [3], 1);
+julia> f = ca.Function("f", [x], [y]);
+julia> y, f(1.5), f(4)
+(BSpline(x), 2.5, 0)
+julia> ca.Function("df", [x], [ca.jacobian(y, x)])(1.5)
+DM(1.125)
+julia> try
+           ca.bspline(ca.MX.sym("v", 2), c, knots, [3], 1)
+       catch e
+           println(occursin("must match", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX x = MX.sym("x");
+jshell> double[][] knots = {{0, 0, 0, 0, 1, 2, 3, 3, 3, 3}};
+jshell> DM c = ca.DM(List.of(0, 1, 2, 3, 4, 5));
+jshell> MX y = ca.bspline(x, c, knots, new long[] {3}, 1);
+jshell> Function f = ca.Function("f", List.of(x), List.of(y));
+jshell> List.of(y, f.invoke(1.5), f.invoke(4.0))
+[BSpline(x), 2.5, 0]
+jshell> ca.Function("df", List.of(x), List.of(ca.jacobian(y, x))).invoke(1.5)
+1.125
+jshell> try {
+   ...>   ca.bspline(MX.sym("v", 2), c, knots, new long[] {3}, 1);
+   ...> } catch (CasadiException e) {
+   ...>   System.out.println(e.getMessage().contains("must match"));
+   ...> }
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.MX.sym("x");
+> const knots = [[0, 0, 0, 0, 1, 2, 3, 3, 3, 3]];
+> const c = ca.DM([0, 1, 2, 3, 4, 5]);
+> const y = ca.bspline(x, c, knots, [3], 1);
+> const f = ca.Function("f", [x], [y]);
+> [y, f(1.5), f(4)]
+[ BSpline(x), 2.5, 0 ]
+> ca.Function("df", [x], [ca.jacobian(y, x)])(1.5)
+1.125
+> ca.bspline(ca.MX.sym("v", 2), c, knots, [3], 1)
+Uncaught Error: ...must match...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX x = MX.sym("x");
+> var knots = new[] { new double[] { 0, 0, 0, 0, 1, 2, 3, 3, 3, 3 } };
+> DM c = ca.DM([0, 1, 2, 3, 4, 5]);
+> MX y = ca.bspline(x, c, knots, new long[] { 3 }, 1);
+> var f = ca.Function("f", new[] { x }, new[] { y });
+> (y, f.eval<DM>(1.5), f.eval<DM>(4))
+(BSpline(x), 2.5, 0)
+> ca.Function("df", new[] { x }, new[] { ca.jacobian(y, x) }).eval<DM>(1.5)
+1.125
+> ca.bspline(MX.sym("v", 2), c, knots, new long[] { 3 }, 1)
+CasADi.SwigException: ...must match...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::MX::sym("x");
+let knots = vec![vec![0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0]];
+let c = ca::DM::new(vec![0, 1, 2, 3, 4, 5]);
+let y = ca::bspline(&x, &c, &knots, vec![3], 1);
+let f = ca::Function::new("f", vec![&x], vec![&y]);
+let (r1, r2): (ca::DM, ca::DM) = (f.eval([1.5]), f.eval([4.0]));
+println!("{:?}", (&y, r1, r2));
+//> (BSpline(x), 2.5, 0)
+let r: ca::DM = ca::Function::new("df", vec![&x], vec![ca::jacobian(&y, &x)]).eval([1.5]);
+println!("{r}");
+//> 1.125
+let e = ca::catch(|| ca::bspline(ca::MX::sym_vec("v", 2), &c, &knots, vec![3], 1)).unwrap_err();
+println!("{}", e.message.contains("must match"));
+//> true
+\enddoctest
+\endlang
+//! [L_2qi]
+
+//! [L_2ql]
+\lang{python}
+\doctest
+>>> H = MX.sym("H", 2, 2)
+>>> f = Function("f", [H], [convexify(H)])
+>>> f(DM([[1, 0], [0, -2]]))
+DM(
+[[1, 0],
+ [0, 1e-07]])
+>>> f = Function("f", [H], [convexify(H, {"strategy": "eigen-reflect"})])
+>>> f(DM([[1, 0], [0, -2]]))
+DM(
+[[1, 0],
+ [0, 2]])
+>>> f = Function("f", [H], [convexify(H, {"strategy": "regularize", "margin": 0.5})])
+>>> f(DM([[1, 0], [0, -2]]))
+DM(
+[[3.5, 0],
+ [0, 0.5]])
+>>> try:
+...   convexify(H, {"strategy": "foo"})
+... except Exception as e:
+...   print("Invalid convexify strategy" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> H = MX.sym('H', 2, 2);
+>> f = Function('f', {H}, {convexify(H)});
+>> f(DM([1 0; 0 -2]))
+[[1, 0],
+ [0, 1e-07]]
+>> f = Function('f', {H}, {convexify(H, struct('strategy', 'eigen-reflect'))});
+>> f(DM([1 0; 0 -2]))
+[[1, 0],
+ [0, 2]]
+>> f = Function('f', {H}, {convexify(H, struct('strategy', 'regularize', 'margin', 0.5))});
+>> f(DM([1 0; 0 -2]))
+[[3.5, 0],
+ [0, 0.5]]
+>> try, convexify(H, struct('strategy', 'foo')); catch e, disp('invalid strategy'); end
+invalid strategy
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> H = ca.MX.sym("H", 2, 2);
+julia> f = ca.Function("f", [H], [ca.convexify(H)]);
+julia> print(f([1 0; 0 -2]))
+[[1, 0],
+ [0, 1e-07]]
+julia> f = ca.Function("f", [H], [ca.convexify(H, Dict("strategy" => "eigen-reflect"))]);
+julia> f([1 0; 0 -2])
+DM(
+[[1, 0],
+ [0, 2]])
+julia> opts = Dict("strategy" => "regularize", "margin" => 0.5);
+julia> f = ca.Function("f", [H], [ca.convexify(H, opts)]);
+julia> f([1 0; 0 -2])
+DM(
+[[3.5, 0],
+ [0, 0.5]])
+julia> try
+           ca.convexify(H, Dict("strategy" => "foo"))
+       catch e
+           println(occursin("Invalid convexify strategy", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> MX H = MX.sym("H", 2, 2);
+jshell> Function f = ca.Function("f", List.of(H), List.of(ca.convexify(H)));
+jshell> f.invoke(ca.DM(new double[][] {{1, 0}, {0, -2}}))
+[[1, 0],
+ [0, 1e-07]]
+jshell> f = ca.Function("f", List.of(H), List.of(ca.convexify(H, Map.of("strategy", "eigen-reflect"))));
+jshell> f.invoke(ca.DM(new double[][] {{1, 0}, {0, -2}}))
+[[1, 0],
+ [0, 2]]
+jshell> f = ca.Function("f", List.of(H), List.of(ca.convexify(H, Map.of("strategy", "regularize", "margin", 0.5))));
+jshell> f.invoke(ca.DM(new double[][] {{1, 0}, {0, -2}}))
+[[3.5, 0],
+ [0, 0.5]]
+jshell> try {
+   ...>   ca.convexify(H, Map.of("strategy", "foo"));
+   ...> } catch (CasadiException e) {
+   ...>   System.out.println(e.getMessage().contains("Invalid convexify strategy"));
+   ...> }
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const H = ca.MX.sym("H", 2, 2);
+> let f = ca.Function("f", [H], [ca.convexify(H)]);
+> f(ca.DM([[1, 0], [0, -2]]))
+[[1, 0],
+ [0, 1e-07]]
+> f = ca.Function("f", [H], [ca.convexify(H, {strategy: "eigen-reflect"})]);
+f:(i0[2x2])->(o0[2x2]) MXFunction
+> f(ca.DM([[1, 0], [0, -2]]))
+[[1, 0],
+ [0, 2]]
+> f = ca.Function("f", [H], [ca.convexify(H, {strategy: "regularize", margin: 0.5})]);
+f:(i0[2x2])->(o0[2x2]) MXFunction
+> f(ca.DM([[1, 0], [0, -2]]))
+[[3.5, 0],
+ [0, 0.5]]
+> ca.convexify(H, {strategy: "foo"})
+Uncaught Error: ...Invalid convexify strategy...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> MX H = MX.sym("H", 2, 2);
+> var f = ca.Function("f", new[] { H }, new[] { ca.convexify(H) });
+> f.eval<DM>(ca.DM([[1, 0], [0, -2]]))
+[[1, 0],
+ [0, 1e-07]]
+> f = ca.Function("f", new[] { H }, new[] { ca.convexify(H, new Dict { ["strategy"] = "eigen-reflect" }) });
+> f.eval<DM>(ca.DM([[1, 0], [0, -2]]))
+[[1, 0],
+ [0, 2]]
+> f = ca.Function("f", new[] { H }, new[] { ca.convexify(H, new Dict { ["strategy"] = "regularize", ["margin"] = 0.5 }) });
+> f.eval<DM>(ca.DM([[1, 0], [0, -2]]))
+[[3.5, 0],
+ [0, 0.5]]
+> ca.convexify(H, new Dict { ["strategy"] = "foo" })
+CasADi.SwigException: ...Invalid convexify strategy...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let h = ca::MX::sym_mat("H", 2, 2);
+let hv = ca::DM::new(vec![vec![1.0, 0.0], vec![0.0, -2.0]]);
+let f = ca::Function::new("f", vec![&h], vec![ca::convexify(&h)]);
+let r: ca::DM = f.eval([&hv]);
+println!("{r}");
+//>
+//> [[1, 0],
+//> [0, 1e-07]]
+let f = ca::Function::new("f", vec![&h], vec![ca::convexify_with(&h, dict! {"strategy" => "eigen-reflect"})]);
+let r: ca::DM = f.eval([&hv]);
+println!("{r}");
+//>
+//> [[1, 0],
+//> [0, 2]]
+let f = ca::Function::new("f", vec![&h], vec![ca::convexify_with(&h, dict! {"strategy" => "regularize", "margin" => 0.5})]);
+let r: ca::DM = f.eval([&hv]);
+println!("{r}");
+//>
+//> [[3.5, 0],
+//> [0, 0.5]]
+let e = ca::catch(|| ca::convexify_with(&h, dict! {"strategy" => "foo"})).unwrap_err();
+println!("{}", e.message.contains("Invalid convexify strategy"));
+//> true
+\enddoctest
+\endlang
+//! [L_2ql]

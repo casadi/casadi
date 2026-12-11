@@ -134,11 +134,7 @@ namespace casadi {
 
        *  Affects only the Python bindings; ignored elsewhere.
        *
-       *  \lang{python}
-       *  1 = casadi-aware numpy support, 0 (default) = legacy + FutureWarning,
-       *  -1 = legacy but silent.  Probe with
-       *  hasattr(casadi.GlobalOptions, "setNumpyMode").
-       *  \endlang
+       *  \snippetdoc global_options.dox L_2i1
 
           \identifier{2i1} */
       static void setNumpyMode(int mode) { numpy_mode = mode; }

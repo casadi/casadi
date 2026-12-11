@@ -3421,3 +3421,271 @@ println!("{}", ca::hypot(ca::SX::sym("x"), ca::SX::sym("y")));
 \enddoctest
 \endlang
 //! [L_pw]
+
+//! [L_oz]
+\lang{python}
+\doctest
+>>> logic_not(DM([1, 0, -1]))
+DM([0, 1, 0])
+>>> logic_not(DM.eye(2))
+DM(
+[[0, 1],
+ [1, 0]])
+>>> logic_not(SX.sym("x"))
+SX((!x))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> ~DM([1; 0; -1])
+[0, 1, 0]
+>> not(DM.eye(2))
+[[0, 1],
+ [1, 0]]
+>> ~SX.sym('x')
+(!x)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.logic_not(ca.DM([1, 0, -1]))
+DM([0, 1, 0])
+julia> ca.logic_not(ca.DM.eye(2))
+DM(
+[[0, 1],
+ [1, 0]])
+julia> ca.logic_not(ca.SX.sym("x"))
+SX((!x))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.logic_not(ca.DM(List.of(1, 0, -1)))
+[0, 1, 0]
+jshell> ca.logic_not(DM.eye(2))
+[[0, 1],
+ [1, 0]]
+jshell> ca.logic_not(SX.sym("x"))
+(!x)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.logic_not(ca.DM([1, 0, -1]))
+[0, 1, 0]
+> ca.logic_not(ca.DM.eye(2))
+[[0, 1],
+ [1, 0]]
+> ca.logic_not(ca.SX.sym("x"))
+(!x)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.logic_not(ca.DM([1, 0, -1]))
+[0, 1, 0]
+> ca.logic_not(DM.eye(2))
+[[0, 1],
+ [1, 0]]
+> ca.logic_not(SX.sym("x"))
+(!x)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::logic_not(ca::DM::new(vec![1.0, 0.0, -1.0])));
+//> [0, 1, 0]
+println!("{}", ca::logic_not(ca::DM::eye(2)));
+//>
+//> [[0, 1],
+//> [1, 0]]
+println!("{}", ca::logic_not(ca::SX::sym("x")));
+//> (!x)
+\enddoctest
+\endlang
+//! [L_oz]
+
+//! [L_pq]
+\lang{python}
+\doctest
+>>> fmod(DM([5, 5, -5, -5]), DM([3, -3, 3, -3]))
+DM([2, 2, -2, -2])
+>>> DM([5, 5, -5, -5]) % DM([3, -3, 3, -3])
+DM([2, -1, 1, -2])
+>>> fmod(SX.sym("x"), 2), SX.sym("x") % 2
+(SX(fmod(x,2)), SX((x-(2.*floor((x/2))))))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = DM([5; 5; -5; -5]); y = DM([3; -3; 3; -3]);
+>> fmod(x, y)
+[2, 2, -2, -2]
+>> rem(x, y)
+[2, 2, -2, -2]
+>> x - y .* floor(x ./ y)
+[2, -1, 1, -2]
+>> rem(SX.sym('x'), 2)
+fmod(x,2)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.fmod(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
+DM([2, 2, -2, -2])
+julia> mod.(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
+DM([2, -1, 1, -2])
+julia> ca.fmod(ca.SX.sym("x"), 2)
+SX(fmod(x,2))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> DM x = ca.DM(List.of(5, 5, -5, -5)), y = ca.DM(List.of(3, -3, 3, -3));
+jshell> ca.fmod(x, y)
+[2, 2, -2, -2]
+jshell> x.rem(y)
+[2, 2, -2, -2]
+jshell> x.minus(y.times(ca.floor(x.div(y))))
+[2, -1, 1, -2]
+jshell> ca.fmod(SX.sym("x"), 2)
+fmod(x,2)
+jshell> SX.sym("x").rem(2)
+fmod(x,2)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.DM([5, 5, -5, -5]), y = ca.DM([3, -3, 3, -3]);
+> ca.fmod(x, y)
+[2, 2, -2, -2]
+> ca.fmod(x, y)
+[2, 2, -2, -2]
+> ca.minus(x, ca.times(y, ca.floor(ca.rdivide(x, y))))
+[2, -1, 1, -2]
+> ca.fmod(ca.SX.sym("x"), 2)
+fmod(x,2)
+> ca.fmod(ca.SX.sym("x"), 2)
+fmod(x,2)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> DM x = ca.DM([5, 5, -5, -5]), y = ca.DM([3, -3, 3, -3]);
+> ca.fmod(x, y)
+[2, 2, -2, -2]
+> x % y
+[2, 2, -2, -2]
+> x - y * ca.floor(x / y)
+[2, -1, 1, -2]
+> ca.fmod(SX.sym("x"), 2)
+fmod(x,2)
+> SX.sym("x") % 2
+fmod(x,2)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::fmod(ca::DM::new(vec![5.0, 5.0, -5.0, -5.0]), ca::DM::new(vec![3.0, -3.0, 3.0, -3.0])));
+//> [2, 2, -2, -2]
+let a = ca::DM::new(vec![5.0, 5.0, -5.0, -5.0]);
+let b = ca::DM::new(vec![3.0, -3.0, 3.0, -3.0]);
+println!("{}", &a % &b);
+//> [2, 2, -2, -2]
+let x = ca::SX::sym("x");
+println!("{:?}", (ca::fmod(&x, 2.0), &x % 2.0));
+//> (fmod(x,2), fmod(x,2))
+\enddoctest
+\endlang
+//! [L_pq]
+
+//! [L_24x]
+\lang{python}
+\doctest
+>>> remainder(DM([5, 5, -5, -5]), DM([3, -3, 3, -3]))
+DM([-1, -1, 1, 1])
+>>> remainder(DM([2.5, 3.5]), 2)
+DM([0.5, -0.5])
+>>> remainder(MX.sym("x"), 2)
+MX(remainder(x,2))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> remainder(DM([5; 5; -5; -5]), DM([3; -3; 3; -3]))
+[-1, -1, 1, 1]
+>> remainder(DM([2.5; 3.5]), 2)
+[0.5, -0.5]
+>> remainder(MX.sym('x'), 2)
+remainder(x,2)
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.remainder(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
+DM([-1, -1, 1, 1])
+julia> ca.remainder(ca.DM([2.5, 3.5]), 2)
+DM([0.5, -0.5])
+julia> ca.remainder(ca.MX.sym("x"), 2)
+MX(remainder(x,2))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.IEEEremainder(ca.DM(List.of(5, 5, -5, -5)), ca.DM(List.of(3, -3, 3, -3)))
+[-1, -1, 1, 1]
+jshell> ca.IEEEremainder(ca.DM(List.of(2.5, 3.5)), 2)
+[0.5, -0.5]
+jshell> ca.IEEEremainder(MX.sym("x"), 2)
+remainder(x,2)
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.remainder(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
+[-1, -1, 1, 1]
+> ca.remainder(ca.DM([2.5, 3.5]), 2)
+[0.5, -0.5]
+> ca.remainder(ca.MX.sym("x"), 2)
+remainder(x,2)
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.IEEERemainder(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
+[-1, -1, 1, 1]
+> ca.IEEERemainder(ca.DM([2.5, 3.5]), 2)
+[0.5, -0.5]
+> ca.IEEERemainder(MX.sym("x"), 2)
+remainder(x,2)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::remainder(ca::DM::new(vec![5.0, 5.0, -5.0, -5.0]), ca::DM::new(vec![3.0, -3.0, 3.0, -3.0])));
+//> [-1, -1, 1, 1]
+println!("{}", ca::remainder(ca::DM::new(vec![2.5, 3.5]), 2.0));
+//> [0.5, -0.5]
+println!("{}", ca::remainder(ca::MX::sym("x"), 2.0));
+//> remainder(x,2)
+\enddoctest
+\endlang
+//! [L_24x]

@@ -1,0 +1,100 @@
+//! [L_2qr]
+\lang{python}
+\doctest
+>>> F = shf_spline("F", [[0, 1, 2, 3]], [0, 1, 0, 2], 2, 1)
+>>> F
+Function(F:(x,#eps)->(f) SHFSplineFunction)
+>>> print(F(0.5, 0.2), F(1, 0.2))
+0.5 0.925
+>>> x = MX.sym("x")
+>>> dF = Function("dF", [x], [jacobian(F(x, 0.2), x)])
+>>> print(dF(0.75), dF(0.9), dF(1), dF(1.25))
+1 0.6875 0 -1
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> F = shf_spline('F', {[0 1 2 3]}, [0 1 0 2], 2, 1)
+F:(x,#eps)->(f) SHFSplineFunction
+>> disp([F(0.5, 0.2), F(1, 0.2)])
+[[0.5, 0.925]]
+>> x = MX.sym('x');
+>> dF = Function('dF', {x}, {jacobian(F(x, 0.2), x)});
+>> disp([dF(0.75), dF(0.9), dF(1), dF(1.25)])
+[[1, 0.6875, 0, -1]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> F = ca.shf_spline("F", [[0.0, 1, 2, 3]], [0.0, 1, 0, 2], 2, 1)
+Function(F:(x,#eps)->(f) SHFSplineFunction)
+julia> F(0.5, 0.2), F(1, 0.2)
+(0.5, 0.925)
+julia> x = ca.MX.sym("x");
+julia> dF = ca.Function("dF", [x], [ca.jacobian(F(x, 0.2), x)]);
+julia> dF(0.75), dF(0.9), dF(1), dF(1.25)
+(1, 0.6875, 0, -1)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Function F = ca.shf_spline("F", new double[][] {{0, 1, 2, 3}}, new double[] {0, 1, 0, 2}, 2, 1);
+jshell> F
+F:(x,#eps)->(f) SHFSplineFunction
+jshell> List.of(F.invoke(0.5, 0.2), F.invoke(1, 0.2))
+[0.5, 0.925]
+jshell> MX x = MX.sym("x");
+jshell> Function dF = ca.Function("dF", List.of(x), List.of(ca.jacobian((MX) F.invoke(x, 0.2), x)));
+jshell> List.of(dF.invoke(0.75), dF.invoke(0.9), dF.invoke(1), dF.invoke(1.25))
+[1, 0.6875, 0, -1]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const F = ca.shf_spline("F", [[0, 1, 2, 3]], [0, 1, 0, 2], 2, 1);
+> F
+F:(x,#eps)->(f) SHFSplineFunction
+> [F(0.5, 0.2), F(1, 0.2)]
+[ 0.5, 0.925 ]
+> const x = ca.MX.sym("x");
+> const dF = ca.Function("dF", [x], [ca.jacobian(F(x, 0.2), x)]);
+> [dF(0.75), dF(0.9), dF(1), dF(1.25)]
+[ 1, 0.6875, 0, -1 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var F = ca.shf_spline("F", new[] { new double[] { 0, 1, 2, 3 } }, new double[] { 0, 1, 0, 2 }, 2, 1);
+> F
+F:(x,#eps)->(f) SHFSplineFunction
+> (F.eval<DM>(0.5, 0.2), F.eval<DM>(1, 0.2))
+(0.5, 0.925)
+> MX x = MX.sym("x");
+> var dF = ca.Function("dF", new[] { x }, new[] { ca.jacobian(F.eval<MX>(x, 0.2), x) });
+> (dF.eval<DM>(0.75), dF.eval<DM>(0.9), dF.eval<DM>(1), dF.eval<DM>(1.25))
+(1, 0.6875, 0, -1)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let f = ca::shf_spline("F", vec![vec![0.0, 1.0, 2.0, 3.0]], vec![0.0, 1.0, 0.0, 2.0], 2, 1);
+println!("{f}");
+//> F:(x,#eps)->(f) SHFSplineFunction
+let (a, b): (ca::DM, ca::DM) = (f.eval((0.5, 0.2)), f.eval((1, 0.2)));
+println!("{a} {b}");
+//> 0.5 0.925
+let x = ca::MX::sym("x");
+let fx: ca::MX = f.eval((&x, 0.2));
+let df = ca::Function::new("dF", vec![&x], vec![ca::jacobian(&fx, &x)]);
+let r: Vec<ca::DM> = [0.75, 0.9, 1.0, 1.25].iter().map(|&v| df.eval([v])).collect();
+println!("{} {} {} {}", r[0], r[1], r[2], r[3]);
+//> 1 0.6875 0 -1
+\enddoctest
+\endlang
+//! [L_2qr]

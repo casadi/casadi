@@ -1,0 +1,7 @@
+//! [L_2i1]
+\lang{python}
+1 = casadi-aware numpy support, 0 (default) = legacy + FutureWarning,
+-1 = legacy but silent.  Probe with
+hasattr(casadi.GlobalOptions, "setNumpyMode").
+\endlang
+//! [L_2i1]

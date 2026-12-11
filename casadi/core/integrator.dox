@@ -991,3 +991,449 @@ println!("{:?}", ca::event_out());
 \enddoctest
 \endlang
 //! [L_2b5]
+
+//! [L_21k]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); p = SX.sym("p")
+>>> dae = {"x": x, "p": p, "ode": -p*x, "quad": x}
+>>> F = integrator("F", "cvodes", dae)
+>>> print(F)
+F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+>>> r = F(x0=1, p=1)
+>>> r["xf"], r["qf"]
+(DM(0.3679), DM(0.6321))
+>>> F = integrator("F", "rk", dae, 0, [1, 2, 3])
+>>> F(x0=1, p=1)["xf"]
+DM([[0.3679, 0.1353, 0.0498]])
+>>> xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u = F(1, 0, 1, 0, 0, 0, 0)
+>>> xf.shape, zf.shape, adj_x0.shape
+((1, 3), (0, 3), (0, 0))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); p = SX.sym('p');
+>> dae = struct('x', x, 'p', p, 'ode', -p*x, 'quad', x);
+>> F = integrator('F', 'cvodes', dae); disp(F)
+F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+>> r = F('x0', 1, 'p', 1); r.xf, r.qf
+0.3679
+0.6321
+>> F = integrator('F', 'rk', dae, 0, [1, 2, 3]);
+>> r = F('x0', 1, 'p', 1); r.xf
+[[0.3679, 0.1353, 0.0498]]
+>> [xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u] = F(1, 0, 1, 0, 0, 0, 0);
+>> size(xf), size(zf), size(adj_x0)
+1 3
+0 3
+0 0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); p = ca.SX.sym("p");
+julia> dae = Dict("x" => x, "p" => p, "ode" => -p*x, "quad" => x);
+julia> F = ca.integrator("F", "cvodes", dae);
+julia> ca.n_in(F), ca.n_out(F), ca.size_in(F, 4)
+(7, 7, (0, 0))
+julia> r = F(x0=1, p=1);
+julia> r["xf"], r["qf"]
+(0.3679, 0.6321)
+julia> F = ca.integrator("F", "rk", dae, 0, [1, 2, 3]);
+julia> F(x0=1, p=1)["xf"]
+DM([[0.3679, 0.1353, 0.0498]])
+julia> xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u = F(1, 0, 1, 0, 0, 0, 0);
+julia> size(xf), size(zf), size(adj_x0)
+((1, 3), (0, 3), (0, 0))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX p = SX.sym("p");
+jshell> Map<String, SX> dae = Map.of("x", x, "p", p, "ode", p.unaryMinus().times(x), "quad", x);
+jshell> Function F = ca.integrator("F", "cvodes", dae);
+jshell> System.out.println(F)
+F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+jshell> Map<String, GenericMatrix> r = F.invoke(Map.of("x0", 1, "p", 1));
+jshell> r.get("xf")
+0.3679
+jshell> r.get("qf")
+0.6321
+jshell> F = ca.integrator("F", "rk", dae, 0, new double[]{1, 2, 3});
+jshell> F.invoke(Map.of("x0", 1, "p", 1)).get("xf")
+[[0.3679, 0.1353, 0.0498]]
+jshell> List<?> res = (List<?>) F.invoke(1, 0, 1, 0, 0, 0, 0);
+jshell> DM xf = (DM) res.get(0), zf = (DM) res.get(1), adj_x0 = (DM) res.get(3);
+jshell> xf.size()
+long[2] { 1, 3 }
+jshell> zf.size()
+long[2] { 0, 3 }
+jshell> adj_x0.size()
+long[2] { 0, 0 }
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+> const dae = {x: x, p: p, ode: ca.times(ca.minus(0, p), x), quad: x};
+> let F = ca.integrator("F", "rk", dae);
+> F
+F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+> const r = F({x0: 1, p: 1});
+> [r.xf, r.qf]
+[ 0.3679, 0.6321 ]
+> F = ca.integrator("F", "rk", dae, 0, [1, 2, 3])
+F:(x0,z0[0],p,u[0x3],...)->(xf[1x3],zf[0x3],qf[1x3],...) RungeKutta
+> F({x0: 1, p: 1}).xf
+[[0.3679, 0.1353, 0.0498]]
+> const [xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u] = F(1, 0, 1, 0, 0, 0, 0);
+> [xf.size(), zf.size(), adj_x0.size()]
+[ [ 1, 3 ], [ 0, 3 ], [ 0, 0 ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), p = SX.sym("p");
+> var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = -p*x, ["quad"] = x };
+> var F = ca.integrator("F", "cvodes", dae);
+> F
+F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+> var r = F.call(new DMDict { ["x0"] = 1, ["p"] = 1 });
+> (r["xf"], r["qf"])
+(0.3679, 0.6321)
+> F = ca.integrator("F", "rk", dae, 0, new double[] { 1, 2, 3 });
+> F.call(new DMDict { ["x0"] = 1, ["p"] = 1 })["xf"]
+[[0.3679, 0.1353, 0.0498]]
+> var (xf, zf, qf, adj_x0, adj_z0, adj_p, adj_u) = F.call([1, 0, 1, 0, 0, 0, 0]);
+> (xf.size(), zf.size(), adj_x0.size())
+((1, 3), (0, 3), (0, 0))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+let x = ca::SX::sym("x");
+let p = ca::SX::sym("p");
+let dae = dict!{"x" => &x, "p" => &p, "ode" => -&p * &x, "quad" => &x};
+let f = ca::integrator("F", "cvodes", &dae);
+println!("{f}");
+//> F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...,adj_u[]) ...
+let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "p" => 1});
+println!("{:?}", (&r["xf"], &r["qf"]));
+//> (0.3679, 0.6321)
+let f = ca::integrator_grid("F", "rk", &dae, 0.0, vec![1.0, 2.0, 3.0]);
+let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "p" => 1});
+println!("{}", r["xf"]);
+//> [[0.3679, 0.1353, 0.0498]]
+let (xf, zf, _qf, adj_x0, _adj_z0, _adj_p, _adj_u): (ca::DM, ca::DM, ca::DM, ca::DM, ca::DM, ca::DM, ca::DM) = f.eval((1, 0, 1, 0, 0, 0, 0));
+println!("{:?}", (xf.size(), zf.size(), adj_x0.size()));
+//> ((1, 3), (0, 3), (0, 0))
+\enddoctest
+\endlang
+
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); z = SX.sym("z"); u = SX.sym("u")
+>>> F = integrator("F", "idas", {"x": x, "z": z, "ode": -z, "alg": z**2 - x})
+>>> r = F(x0=1, z0=1)
+>>> r["xf"], r["zf"]
+(DM(0.25), DM(0.5))
+>>> F(x0=1, z0=-1)["zf"]
+DM(-1.5)
+>>> F = integrator("F", "rk", {"x": x, "u": u, "ode": u}, 0, [1, 2, 3])
+>>> F(x0=0, u=[1, 2, 3])["xf"], F(x0=0, u=1)["xf"]
+(DM([[1, 3, 6]]), DM([[1, 2, 3]]))
+>>> try:
+...     integrator("F", "cvodes", {"x": x, "z": z, "ode": -z, "alg": z - x})
+... except RuntimeError as e:
+...     print("does not support algebraic variables" in str(e))
+True
+>>> try:
+...     integrator("F", "cvodes", {"x": x, "ode": vertcat(x, x)})
+... except RuntimeError as e:
+...     print("Dimension mismatch for 'ode'" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); z = SX.sym('z'); u = SX.sym('u');
+>> F = integrator('F', 'idas', struct('x', x, 'z', z, 'ode', -z, 'alg', z^2 - x));
+>> r = F('x0', 1, 'z0', 1); r.xf, r.zf
+0.25
+0.5
+>> r = F('x0', 1, 'z0', -1); r.zf
+-1.5
+>> F = integrator('F', 'rk', struct('x', x, 'u', u, 'ode', u), 0, [1, 2, 3]);
+>> r = F('x0', 0, 'u', [1 2 3]); disp(r.xf)
+[[1, 3, 6]]
+>> r = F('x0', 0, 'u', 1); disp(r.xf)
+[[1, 2, 3]]
+>> dae = struct('x', x, 'z', z, 'ode', -z, 'alg', z - x);
+>> try, integrator('F', 'cvodes', dae); catch e, msg = e.message; end
+>> contains(msg, 'does not support algebraic variables')
+1
+>> dae = struct('x', x, 'ode', [x; x]);
+>> try, integrator('F', 'cvodes', dae); catch e, msg = e.message; end
+>> contains(msg, 'Dimension mismatch for ''ode''')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); z = ca.SX.sym("z"); u = ca.SX.sym("u");
+julia> dae = Dict("x" => x, "z" => z, "ode" => -z, "alg" => z^2 - x);
+julia> F = ca.integrator("F", "idas", dae);
+julia> r = F(x0=1, z0=1);
+julia> r["xf"], r["zf"]
+(0.25, 0.5)
+julia> F(x0=1, z0=-1)["zf"]
+DM(-1.5)
+julia> F = ca.integrator("F", "rk", Dict("x" => x, "u" => u, "ode" => u), 0, [1, 2, 3]);
+julia> F(x0=0, u=[1 2 3])["xf"]
+DM([[1, 3, 6]])
+julia> F(x0=0, u=1)["xf"]
+DM([[1, 2, 3]])
+julia> try
+           ca.integrator("F", "cvodes", Dict("x" => x, "z" => z, "ode" => -z, "alg" => z - x))
+       catch e
+           println(occursin("does not support algebraic variables", sprint(showerror, e)))
+       end
+true
+julia> try
+           ca.integrator("F", "cvodes", Dict("x" => x, "ode" => [x; x]))
+       catch e
+           println(occursin("Dimension mismatch for 'ode'", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX z = SX.sym("z"); SX u = SX.sym("u");
+jshell> Function F = ca.integrator("F", "idas", Map.of("x", x, "z", z, "ode", z.unaryMinus(), "alg", z.power(2).minus(x)));
+jshell> Map<String, GenericMatrix> r = F.invoke(Map.of("x0", 1, "z0", 1));
+jshell> r.get("xf")
+0.25
+jshell> r.get("zf")
+0.5
+jshell> F.invoke(Map.of("x0", 1, "z0", -1)).get("zf")
+-1.5
+jshell> F = ca.integrator("F", "rk", Map.of("x", x, "u", u, "ode", u), 0, new double[]{1, 2, 3});
+jshell> F.invoke(Map.of("x0", 0, "u", new double[]{1, 2, 3})).get("xf")
+[[1, 3, 6]]
+jshell> F.invoke(Map.of("x0", 0, "u", 1)).get("xf")
+[[1, 2, 3]]
+jshell> ca.integrator("F", "cvodes", Map.of("x", x, "z", z, "ode", z.unaryMinus(), "alg", z.minus(x)))
+|  Exception org.casadi.CasadiException: ...does not support algebraic variables...
+jshell> ca.integrator("F", "cvodes", Map.of("x", x, "ode", ca.vcat(List.of(x, x))))
+|  Exception org.casadi.CasadiException: ...Dimension mismatch for 'ode'...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), z = ca.SX.sym("z"), u = ca.SX.sym("u");
+> let F = ca.integrator("F", "collocation", {x: x, z: z, ode: ca.minus(0, z), alg: ca.minus(ca.power(z, 2), x)});
+> const r = F({x0: 1, z0: 1});
+> [r.xf, r.zf]
+[ 0.25, 0.5 ]
+> F({x0: 1, z0: -1}).zf
+-1.5
+> F = ca.integrator("F", "rk", {x: x, u: u, ode: u}, 0, [1, 2, 3])
+F:(x0,z0[0],p[0],u[1x3],...)->(xf[1x3],zf[0x3],qf[0x3],...) RungeKutta
+> [F({x0: 0, u: [1, 2, 3]}).xf, F({x0: 0, u: 1}).xf]
+[ [[1, 3, 6]], [[1, 2, 3]] ]
+> ca.integrator("F", "rk", {x: x, z: z, ode: ca.minus(0, z), alg: ca.minus(z, x)})
+Uncaught Error: ...do not support algebraic variables...
+> ca.integrator("F", "rk", {x: x, ode: ca.vcat([x, x])})
+Uncaught Error: ...Dimension mismatch for 'ode'...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), z = SX.sym("z"), u = SX.sym("u");
+> var F = ca.integrator("F", "idas", new SXDict { ["x"] = x, ["z"] = z, ["ode"] = -z, ["alg"] = ca.power(z, 2) - x });
+> var r = F.call(new DMDict { ["x0"] = 1, ["z0"] = 1 });
+> (r["xf"], r["zf"])
+(0.25, 0.5)
+> F.call(new DMDict { ["x0"] = 1, ["z0"] = -1 })["zf"]
+-1.5
+> F = ca.integrator("F", "rk", new SXDict { ["x"] = x, ["u"] = u, ["ode"] = u }, 0, new double[] { 1, 2, 3 });
+> (F.call(new DMDict { ["x0"] = 0, ["u"] = new double[] { 1, 2, 3 } })["xf"], F.call(new DMDict { ["x0"] = 0, ["u"] = 1 })["xf"])
+([[1, 3, 6]], [[1, 2, 3]])
+> ca.integrator("F", "cvodes", new SXDict { ["x"] = x, ["z"] = z, ["ode"] = -z, ["alg"] = z - x })
+CasADi.SwigException: ...does not support algebraic variables...
+> ca.integrator("F", "cvodes", new SXDict { ["x"] = x, ["ode"] = ca.vertcat(x, x) })
+CasADi.SwigException: ...Dimension mismatch for 'ode'...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+let x = ca::SX::sym("x");
+let z = ca::SX::sym("z");
+let u = ca::SX::sym("u");
+let f = ca::integrator("F", "idas", dict!{"x" => &x, "z" => &z, "ode" => -&z, "alg" => ca::power(&z, 2.0) - &x});
+let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "z0" => 1});
+println!("{:?}", (&r["xf"], &r["zf"]));
+//> (0.25, 0.5)
+let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "z0" => -1});
+println!("{}", r["zf"]);
+//> -1.5
+let f = ca::integrator_grid("F", "rk", dict!{"x" => &x, "u" => &u, "ode" => &u}, 0.0, vec![1.0, 2.0, 3.0]);
+let r1: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 0, "u" => vec![1, 2, 3]});
+let r2: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 0, "u" => 1});
+println!("{:?}", (&r1["xf"], &r2["xf"]));
+//> ([[1, 3, 6]], [[1, 2, 3]])
+let e = ca::catch(|| ca::integrator("F", "cvodes", dict!{"x" => &x, "z" => &z, "ode" => -&z, "alg" => &z - &x})).unwrap_err();
+println!("{}", e.message.contains("does not support algebraic variables"));
+//> true
+let e = ca::catch(|| ca::integrator("F", "cvodes", dict!{"x" => &x, "ode" => ca::vcat(vec![&x, &x])})).unwrap_err();
+println!("{}", e.message.contains("Dimension mismatch for 'ode'"));
+//> true
+\enddoctest
+\endlang
+
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); p = SX.sym("p")
+>>> dae = {"x": x, "p": p, "ode": -p*x, "quad": x}
+>>> F = integrator("F", "cvodes", dae, {"nadj": 1})
+>>> print(F)
+F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+>>> r = F(x0=1, p=1, adj_xf=1)
+>>> r["adj_x0"], r["adj_p"]
+(DM(0.3679), DM(-0.3679))
+>>> F = integrator("F", "cvodes", dae)
+>>> pm = MX.sym("p")
+>>> J = Function("J", [pm], [jacobian(F(x0=1, p=pm)["xf"], pm)])
+>>> J(1)
+DM(-0.3679)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); p = SX.sym('p');
+>> dae = struct('x', x, 'p', p, 'ode', -p*x, 'quad', x);
+>> F = integrator('F', 'cvodes', dae, struct('nadj', 1)); disp(F)
+F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+>> r = F('x0', 1, 'p', 1, 'adj_xf', 1); r.adj_x0, r.adj_p
+0.3679
+-0.3679
+>> F = integrator('F', 'cvodes', dae); pm = MX.sym('p'); r = F('x0', 1, 'p', pm);
+>> J = Function('J', {pm}, {jacobian(r.xf, pm)}); J(1)
+-0.3679
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); p = ca.SX.sym("p");
+julia> dae = Dict("x" => x, "p" => p, "ode" => -p*x, "quad" => x);
+julia> F = ca.integrator("F", "cvodes", dae, Dict("nadj" => 1));
+julia> ca.size_in(F, 4), ca.size_out(F, 5)
+((1, 1), (1, 1))
+julia> r = F(x0=1, p=1, adj_xf=1);
+julia> r["adj_x0"], r["adj_p"]
+(0.3679, -0.3679)
+julia> F = ca.integrator("F", "cvodes", dae);
+julia> pm = ca.MX.sym("p");
+julia> J = ca.Function("J", [pm], [ca.jacobian(F(x0=1, p=pm)["xf"], pm)]);
+julia> J(1)
+DM(-0.3679)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX p = SX.sym("p");
+jshell> Map<String, SX> dae = Map.of("x", x, "p", p, "ode", p.unaryMinus().times(x), "quad", x);
+jshell> Function F = ca.integrator("F", "cvodes", dae, Map.of("nadj", 1));
+jshell> System.out.println(F)
+F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+jshell> Map<String, GenericMatrix> r = F.invoke(Map.of("x0", 1, "p", 1, "adj_xf", 1));
+jshell> r.get("adj_x0")
+0.3679
+jshell> r.get("adj_p")
+-0.3679
+jshell> F = ca.integrator("F", "cvodes", dae);
+jshell> MX pm = MX.sym("p");
+jshell> Function J = ca.Function("J", List.of(pm), List.of(ca.jacobian((MX) F.invoke(Map.of("x0", 1, "p", pm)).get("xf"), pm)));
+jshell> J.invoke(1)
+-0.3679
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+> const dae = {x: x, p: p, ode: ca.times(ca.minus(0, p), x), quad: x};
+> let F = ca.integrator("F", "rk", dae, {nadj: 1});
+> F
+F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+> const r = F({x0: 1, p: 1, adj_xf: 1});
+> [r.adj_x0, r.adj_p]
+[ 0.3679, -0.3679 ]
+> F = ca.integrator("F", "rk", dae)
+F:(x0,z0[0],p,u[0],adj_xf[],adj_zf[],adj_qf[])->(xf,zf[0],qf,adj_x0[],...) RungeKutta
+> const pm = ca.MX.sym("p");
+> const J = ca.Function("J", [pm], [ca.jacobian(F({x0: 1, p: pm}).xf, pm)]);
+> J(1)
+-0.3679
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), p = SX.sym("p");
+> var dae = new SXDict { ["x"] = x, ["p"] = p, ["ode"] = -p*x, ["quad"] = x };
+> var F = ca.integrator("F", "cvodes", dae, new Dict { ["nadj"] = 1 });
+> F
+F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+> var r = F.call(new DMDict { ["x0"] = 1, ["p"] = 1, ["adj_xf"] = 1 });
+> (r["adj_x0"], r["adj_p"])
+(0.3679, -0.3679)
+> F = ca.integrator("F", "cvodes", dae);
+> MX pm = MX.sym("p");
+> var J = ca.Function("J", new[] { pm }, new[] { ca.jacobian(F.call(new MXDict { ["x0"] = 1, ["p"] = pm })["xf"], pm) });
+> J.eval<DM>(1)
+-0.3679
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+use std::collections::BTreeMap;
+let x = ca::SX::sym("x");
+let p = ca::SX::sym("p");
+let dae = dict!{"x" => &x, "p" => &p, "ode" => -&p * &x, "quad" => &x};
+let f = ca::integrator_with("F", "cvodes", &dae, dict!{"nadj" => 1});
+println!("{f}");
+//> F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,...,adj_p,adj_u[0]) ...
+let r: BTreeMap<String, ca::DM> = f.eval(dict!{"x0" => 1, "p" => 1, "adj_xf" => 1});
+println!("{:?}", (&r["adj_x0"], &r["adj_p"]));
+//> (0.3679, -0.3679)
+let f = ca::integrator("F", "cvodes", &dae);
+let pm = ca::MX::sym("p");
+let r: BTreeMap<String, ca::MX> = f.eval(dict!{"x0" => 1, "p" => &pm});
+let j = ca::Function::new("J", vec![&pm], vec![ca::jacobian(&r["xf"], &pm)]);
+let v: ca::DM = j.eval([1]);
+println!("{v}");
+//> -0.3679
+\enddoctest
+\endlang
+//! [L_21k]

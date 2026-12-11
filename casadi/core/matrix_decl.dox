@@ -6535,3 +6535,177 @@ std::fs::remove_dir_all(&dir).unwrap();
 \enddoctest
 \endlang
 //! [L_2pa]
+
+//! [L_18l]
+\lang{python}
+\doctest
+>>> DM(Sparsity.diag(2), [5, 6])
+DM(
+[[5, 00],
+ [00, 6]])
+>>> DM(Sparsity.diag(2), 5)
+DM(
+[[5, 00],
+ [00, 5]])
+>>> SX(Sparsity.lower(2), SX.sym("v", 3))
+SX(
+[[v_0, 00],
+ [v_1, v_2]])
+>>> try: DM(Sparsity.diag(3), [1, 2])
+... except Exception as e: print("error")
+error
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> DM(Sparsity.diag(2), [5; 6])
+[[5, 00],
+ [00, 6]]
+>> DM(Sparsity.diag(2), 5)
+[[5, 00],
+ [00, 5]]
+>> SX(Sparsity.lower(2), SX.sym('v', 3))
+[[v_0, 00],
+ [v_1, v_2]]
+>> try, DM(Sparsity.diag(3), [1; 2]); catch e, disp('error'); end
+error
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.DM(ca.Sparsity.diag(2), [5, 6])
+DM(
+[[5, 00],
+ [00, 6]])
+julia> ca.DM(ca.Sparsity.diag(2), 5)
+DM(
+[[5, 00],
+ [00, 5]])
+julia> ca.SX(ca.Sparsity.lower(2), ca.SX.sym("v", 3))
+SX(
+[[v_0, 00],
+ [v_1, v_2]])
+julia> try ca.DM(ca.Sparsity.diag(3), [1, 2]); catch; println("error") end
+error
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.DM(Sparsity.diag(2), ca.DM(List.of(5, 6)))
+[[5, 00],
+ [00, 6]]
+jshell> ca.DM(Sparsity.diag(2), 5)
+[[5, 00],
+ [00, 5]]
+jshell> ca.SX(Sparsity.lower(2), SX.sym("v", 3))
+[[v_0, 00],
+ [v_1, v_2]]
+jshell> ca.DM(Sparsity.diag(3), ca.DM(List.of(1, 2)))
+|  Exception org.casadi.CasadiException: ...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.diag(2), [5, 6])
+[[5, 00],
+ [00, 6]]
+> ca.DM(ca.Sparsity.diag(2), 5)
+[[5, 00],
+ [00, 5]]
+> ca.SX(ca.Sparsity.lower(2), ca.SX.sym("v", 3))
+[[v_0, 00],
+ [v_1, v_2]]
+> try { ca.DM(ca.Sparsity.diag(3), [1, 2]); } catch (e) { console.log("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.diag(2), new double[] { 5, 6 })
+[[5, 00],
+ [00, 6]]
+> ca.DM(Sparsity.diag(2), 5)
+[[5, 00],
+ [00, 5]]
+> ca.SX(Sparsity.lower(2), SX.sym("v", 3))
+[[v_0, 00],
+ [v_1, v_2]]
+> try { ca.DM(Sparsity.diag(3), new double[] { 1, 2 }); } catch (Exception) { Console.WriteLine("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+println!("{}", ca::DM::new_with(ca::Sparsity::diag(2), vec![5.0, 6.0]));
+//>
+//> [[5, 00],
+//>  [00, 6]]
+println!("{}", ca::DM::new_with(ca::Sparsity::diag(2), 5.0));
+//>
+//> [[5, 00],
+//>  [00, 5]]
+println!("{}", ca::SX::new_with(ca::Sparsity::lower(2), ca::SX::sym_vec("v", 3)));
+//>
+//> [[v_0, 00],
+//>  [v_1, v_2]]
+if ca::catch(|| ca::DM::new_with(ca::Sparsity::diag(3), vec![1.0, 2.0])).is_err() { println!("error"); }
+//> error
+\enddoctest
+\endlang
+//! [L_18l]
+
+//! [L_2p2]
+\lang{python}
+\doctest
+>>> DM(Sparsity.diag(2)).print_dense()
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> ca.print_dense(ca.DM(ca.Sparsity.diag(2)))
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> ca.DM(Sparsity.diag(2)).print_dense()
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> ca.DM(ca.Sparsity.diag(2)).print_dense()
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> ca.DM(Sparsity.diag(2)).print_dense()
+[[1, 00],
+ [00, 1]]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+ca::DM::new(ca::Sparsity::diag(2)).print_dense();
+//> [[1, 00],
+//>  [00, 1]]
+\enddoctest
+\endlang
+//! [L_2p2]

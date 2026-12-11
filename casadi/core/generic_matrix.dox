@@ -7033,3 +7033,875 @@ println!("{}", ca::DM::ones_sparsity(ca::Sparsity::diag(2)));
 \enddoctest
 \endlang
 //! [L_1di]
+
+//! [L_2c8]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y"); z = SX.sym("z")
+>>> e = x + y
+>>> contains([x, y], y), contains([e], y), contains([e], e)
+(True, False, True)
+>>> contains([SX.sym("x")], x)
+False
+>>> contains_all([x, y, z], [x, y]), contains_all([x, y], [x, z])
+(True, False)
+>>> contains_any([x, y], [x, z]), contains_any([x, y], [z])
+(True, False)
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> contains([X, Y], Y), contains([X + Y], Y)
+(True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> e = x + y;
+>> fprintf('%d %d %d\n', contains({x, y}, y), contains({e}, y), contains({e}, e))
+1 0 1
+>> contains({SX.sym('x')}, x)
+0
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> fprintf('%d %d\n', contains({X, Y}, Y), contains({X + Y}, Y))
+1 0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); z = ca.SX.sym("z");
+julia> e = x + y;
+julia> ca.contains([x, y], y), ca.contains([e], y), ca.contains([e], e)
+(true, false, true)
+julia> ca.contains([ca.SX.sym("x")], x)
+false
+julia> ca.contains_all([x, y, z], [x, y]), ca.contains_all([x, y], [x, z])
+(true, false)
+julia> ca.contains_any([x, y], [x, z]), ca.contains_any([x, y], [z])
+(true, false)
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> ca.contains([X, Y], Y), ca.contains([X + Y], Y)
+(true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX z = SX.sym("z");
+jshell> SX e = x.plus(y);
+jshell> List.of(ca.contains(List.of(x, y), y), ca.contains(List.of(e), y), ca.contains(List.of(e), e))
+[true, false, true]
+jshell> ca.contains(List.of(SX.sym("x")), x)
+false
+jshell> List.of(ca.contains_all(List.of(x, y, z), List.of(x, y)), ca.contains_all(List.of(x, y), List.of(x, z)))
+[true, false]
+jshell> List.of(ca.contains_any(List.of(x, y), List.of(x, z)), ca.contains_any(List.of(x, y), List.of(z)))
+[true, false]
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> List.of(ca.contains(List.of(X, Y), Y), ca.contains(List.of(X.plus(Y)), Y))
+[true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), z = ca.SX.sym("z");
+> const e = ca.plus(x, y);
+> [ca.contains([x, y], y), ca.contains([e], y), ca.contains([e], e)]
+[ true, false, true ]
+> ca.contains([ca.SX.sym("x")], x)
+false
+> [ca.contains_all([x, y, z], [x, y]), ca.contains_all([x, y], [x, z])]
+[ true, false ]
+> [ca.contains_any([x, y], [x, z]), ca.contains_any([x, y], [z])]
+[ true, false ]
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> [ca.contains([X, Y], Y), ca.contains([ca.plus(X, Y)], Y)]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y"), z = SX.sym("z");
+> SX e = x + y;
+> (ca.contains(new[] { x, y }, y), ca.contains(new[] { e }, y), ca.contains(new[] { e }, e))
+(true, false, true)
+> ca.contains(new[] { SX.sym("x") }, x)
+false
+> (ca.contains_all(new[] { x, y, z }, new[] { x, y }), ca.contains_all(new[] { x, y }, new[] { x, z }))
+(true, false)
+> (ca.contains_any(new[] { x, y }, new[] { x, z }), ca.contains_any(new[] { x, y }, new[] { z }))
+(true, false)
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> (ca.contains(new[] { X, Y }, Y), ca.contains(new[] { X + Y }, Y))
+(true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let z = ca::SX::sym("z");
+let e = &x + &y;
+println!("{:?}", (ca::contains(vec![&x, &y], &y), ca::contains(vec![&e], &y), ca::contains(vec![&e], &e)));
+//> (true, false, true)
+println!("{}", ca::contains(vec![ca::SX::sym("x")], &x));
+//> false
+println!("{:?}", (ca::contains_all(vec![&x, &y, &z], vec![&x, &y]), ca::contains_all(vec![&x, &y], vec![&x, &z])));
+//> (true, false)
+println!("{:?}", (ca::contains_any(vec![&x, &y], vec![&x, &z]), ca::contains_any(vec![&x, &y], vec![&z])));
+//> (true, false)
+let xx = ca::MX::sym("X");
+let yy = ca::MX::sym("Y");
+println!("{:?}", (ca::contains(vec![&xx, &yy], &yy), ca::contains(vec![&xx + &yy], &yy)));
+//> (true, false)
+\enddoctest
+\endlang
+//! [L_2c8]
+
+//! [L_1cs]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> linearize(sin(x), x, y)
+SX((sin(y)+(cos(y)*x)))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> linearize(sin(x), x, y)
+(sin(y)+(cos(y)*x))
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.linearize(sin(x), x, y)
+SX((sin(y)+(cos(y)*x)))
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> ca.linearize(ca.sin(x), x, y)
+(sin(y)+(cos(y)*x))
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> ca.linearize(ca.sin(x), x, y)
+(sin(y)+(cos(y)*x))
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> ca.linearize(ca.sin(x), x, y)
+(sin(y)+(cos(y)*x))
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+println!("{}", ca::linearize(ca::sin(&x), &x, &y));
+//> (sin(y)+(cos(y)*x))
+\enddoctest
+\endlang
+//! [L_1cs]
+
+//! [L_1d0]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> is_linear(2*x + y, vertcat(x, y)), is_linear(x*y, vertcat(x, y))
+(True, False)
+>>> is_linear(sin(y)*x, x), is_linear(x*x/x, x)
+(True, False)
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> fprintf('%d %d\n', is_linear(2*x + y, vertcat(x, y)), is_linear(x*y, vertcat(x, y)))
+1 0
+>> fprintf('%d %d\n', is_linear(sin(y)*x, x), is_linear(x*x/x, x))
+1 0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.is_linear(2 * x + y, [x; y]), ca.is_linear(x * y, [x; y])
+(true, false)
+julia> ca.is_linear(sin(y) * x, x), ca.is_linear(x * x / x, x)
+(true, false)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List.of(ca.is_linear(ca.times(2, x).plus(y), ca.vcat(List.of(x, y))), ca.is_linear(x.times(y), ca.vcat(List.of(x, y))))
+[true, false]
+jshell> List.of(ca.is_linear(ca.sin(y).times(x), x), ca.is_linear(x.times(x).div(x), x))
+[true, false]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> [ca.is_linear(ca.plus(ca.times(2, x), y), ca.vcat([x, y])), ca.is_linear(ca.times(x, y), ca.vcat([x, y]))]
+[ true, false ]
+> [ca.is_linear(ca.times(ca.sin(y), x), x), ca.is_linear(ca.rdivide(ca.times(x, x), x), x)]
+[ true, false ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> (ca.is_linear(2*x + y, ca.vertcat(x, y)), ca.is_linear(x*y, ca.vertcat(x, y)))
+(true, false)
+> (ca.is_linear(ca.sin(y)*x, x), ca.is_linear(x*x/x, x))
+(true, false)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+println!("{:?}", (ca::is_linear(2.0 * &x + &y, ca::vcat(vec![&x, &y])), ca::is_linear(&x * &y, ca::vcat(vec![&x, &y]))));
+//> (true, false)
+println!("{:?}", (ca::is_linear(ca::sin(&y) * &x, &x), ca::is_linear(&x * &x / &x, &x)));
+//> (true, false)
+\enddoctest
+\endlang
+//! [L_1d0]
+
+//! [L_1d1]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> is_quadratic(x*y + x**2, vertcat(x, y)), is_quadratic(x**3, x)
+(True, False)
+>>> is_quadratic(x, x)
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> fprintf('%d %d\n', is_quadratic(x*y + x^2, vertcat(x, y)), is_quadratic(x^3, x))
+1 0
+>> is_quadratic(x, x)
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> ca.is_quadratic(x * y + x^2, [x; y]), ca.is_quadratic(x^3, x)
+(true, false)
+julia> ca.is_quadratic(x, x)
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List.of(ca.is_quadratic(x.times(y).plus(x.power(2)), ca.vcat(List.of(x, y))), ca.is_quadratic(x.power(3), x))
+[true, false]
+jshell> ca.is_quadratic(x, x)
+true
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> [ca.is_quadratic(ca.plus(ca.times(x, y), ca.power(x, 2)), ca.vcat([x, y])), ca.is_quadratic(ca.power(x, 3), x)]
+[ true, false ]
+> ca.is_quadratic(x, x)
+true
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> (ca.is_quadratic(x*y + ca.power(x, 2), ca.vertcat(x, y)), ca.is_quadratic(ca.power(x, 3), x))
+(true, false)
+> ca.is_quadratic(x, x)
+true
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+println!("{:?}", (ca::is_quadratic(&x * &y + ca::power(&x, 2.0), ca::vcat(vec![&x, &y])), ca::is_quadratic(ca::power(&x, 3.0), &x)));
+//> (true, false)
+println!("{}", ca::is_quadratic(&x, &x));
+//> true
+\enddoctest
+\endlang
+//! [L_1d1]
+
+//! [L_1d2]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> A, b, c = quadratic_coeff(x**2 + 2*x*y + 3*x + 4, vertcat(x, y))
+>>> A
+SX(@1=2,
+[[@1, @1],
+ [@1, 00]])
+>>> b, c
+(SX([3, 0]), SX(4))
+>>> try: quadratic_coeff(x**3, x)
+... except Exception as e: print("error")
+error
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> [A, b, c] = quadratic_coeff(x^2 + 2*x*y + 3*x + 4, vertcat(x, y));
+>> A
+@1=2,
+[[@1, @1],
+ [@1, 00]]
+>> b, c
+[3, 0]
+4
+>> try, [A, b, c] = quadratic_coeff(x^3, x); catch e, disp('error'); end
+error
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> A, b, c = ca.quadratic_coeff(x^2 + 2 * x * y + 3 * x + 4, [x; y]);
+julia> A
+SX(@1=2,
+[[@1, @1],
+ [@1, 00]])
+julia> b, c
+([3, 0], 4)
+julia> try ca.quadratic_coeff(x^3, x) catch e; println("error") end
+error
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List<SX> Abc = ca.quadratic_coeff(x.power(2).plus(ca.times(2, x).times(y)).plus(ca.times(3, x)).plus(4), ca.vcat(List.of(x, y)));
+jshell> Abc.get(0)
+@1=2,
+[[@1, @1],
+ [@1, 00]]
+jshell> List.of(Abc.get(1), Abc.get(2))
+[[3, 0], 4]
+jshell> try {
+   ...>   ca.quadratic_coeff(x.power(3), x);
+   ...> } catch (RuntimeException e) {
+   ...>   System.out.println("error");
+   ...> }
+error
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const [A, b, c] = ca.quadratic_coeff(ca.plus(ca.plus(ca.plus(ca.power(x, 2), ca.times(ca.times(2, x), y)), ca.times(3, x)), 4), ca.vcat([x, y]));
+> A
+@1=2,
+[[@1, @1],
+ [@1, 00]]
+> [b, c]
+[ [3, 0], 4 ]
+> try { ca.quadratic_coeff(ca.power(x, 3), x); } catch (e) { console.log("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> var (A, b, c) = ca.quadratic_coeff(ca.power(x, 2) + 2*x*y + 3*x + 4, ca.vertcat(x, y));
+> A
+@1=2,
+[[@1, @1],
+ [@1, 00]]
+> (b, c)
+([3, 0], 4)
+> try { ca.quadratic_coeff(ca.power(x, 3), x); } catch (Exception) { Console.WriteLine("error"); }
+error
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let (a, b, c) = ca::quadratic_coeff(ca::power(&x, 2.0) + 2.0 * &x * &y + 3.0 * &x + 4.0, ca::vcat(vec![&x, &y]));
+println!("{a}");
+//> @1=2,
+//> [[@1, @1],
+//>  [@1, 00]]
+println!("{:?}", (b, c));
+//> ([3, 0], 4)
+if ca::catch(|| ca::quadratic_coeff(ca::power(&x, 3.0), &x)).is_err() {
+    println!("error");
+}
+//> error
+\enddoctest
+\endlang
+//! [L_1d2]
+
+//! [L_1d3]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> A, b = linear_coeff(vertcat(2*x + y + 1, 3*y), vertcat(x, y))
+>>> A
+SX(
+[[2, 1],
+ [00, 3]])
+>>> b
+SX([1, 0])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> [A, b] = linear_coeff(vertcat(2*x + y + 1, 3*y), vertcat(x, y));
+>> A
+[[2, 1],
+ [00, 3]]
+>> b
+[1, 0]
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> A, b = ca.linear_coeff([2 * x + y + 1; 3 * y], [x; y]);
+julia> A
+SX(
+[[2, 1],
+ [00, 3]])
+julia> b
+SX([1, 0])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> List<SX> Ab = ca.linear_coeff(ca.vcat(List.of(ca.times(2, x).plus(y).plus(1), ca.times(3, y))), ca.vcat(List.of(x, y)));
+jshell> Ab.get(0)
+[[2, 1],
+ [00, 3]]
+jshell> Ab.get(1)
+[1, 0]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const [A, b] = ca.linear_coeff(ca.vcat([ca.plus(ca.plus(ca.times(2, x), y), 1), ca.times(3, y)]), ca.vcat([x, y]));
+> A
+[[2, 1],
+ [00, 3]]
+> b
+[1, 0]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> var (A, b) = ca.linear_coeff(ca.vertcat(2*x + y + 1, 3*y), ca.vertcat(x, y));
+> A
+[[2, 1],
+ [00, 3]]
+> b
+[1, 0]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let (a, b) = ca::linear_coeff(ca::vcat(vec![2.0 * &x + &y + 1.0, 3.0 * &y]), ca::vcat(vec![&x, &y]));
+println!("{a}");
+//>
+//> [[2, 1],
+//>  [00, 3]]
+println!("{b}");
+//> [1, 0]
+\enddoctest
+\endlang
+//! [L_1d3]
+
+//! [L_288]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y"); p = SX.sym("p")
+>>> expr_ret, symbols, parametric = extract_parametric((x - sqrt(p))*y + cos(p)**2, p)
+>>> expr_ret
+SX((((x-e_0)*y)+e_1))
+>>> symbols, parametric
+([SX(e_0), SX(e_1)], [SX(sqrt(p)), SX(sq(cos(p)))])
+>>> extract_parametric(x*p, p)
+(SX((x*p)), [], [])
+>>> extract_parametric(x*p, p, {"extract_trivial": True})
+(SX((x*e_0)), [SX(e_0)], [SX(p)])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y'); p = SX.sym('p');
+>> [expr_ret, symbols, parametric] = extract_parametric((x - sqrt(p))*y + cos(p)^2, p);
+>> expr_ret
+(((x-e_0)*y)+e_1)
+>> vertcat(symbols{:}), vertcat(parametric{:})
+[e_0, e_1]
+[sqrt(p), sq(cos(p))]
+>> [expr_ret, symbols, parametric] = extract_parametric(x*p, p);
+>> expr_ret, numel(symbols)
+(x*p)
+0
+>> opts = struct('extract_trivial', true);
+>> [expr_ret, symbols, parametric] = extract_parametric(x*p, p, opts);
+>> expr_ret, symbols{1}, parametric{1}
+(x*e_0)
+e_0
+p
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); p = ca.SX.sym("p");
+julia> e = (x - sqrt(p)) * y + cos(p)^2;
+julia> expr_ret, symbols, parametric = ca.extract_parametric(e, p);
+julia> expr_ret
+SX((((x-e_0)*y)+e_1))
+julia> symbols, parametric
+(SX[e_0, e_1], SX[sqrt(p), sq(cos(p))])
+julia> ca.extract_parametric(x * p, p)
+((x*p), SX[], SX[])
+julia> ca.extract_parametric(x * p, p, Dict("extract_trivial" => true))
+((x*e_0), SX[e_0], SX[p])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX p = SX.sym("p");
+jshell> List<Object> r = ca.extract_parametric(x.minus(ca.sqrt(p)).times(y).plus(ca.cos(p).power(2)), p);
+jshell> r.get(0)
+(((x-e_0)*y)+e_1)
+jshell> List.of(r.get(1), r.get(2))
+[[e_0, e_1], [sqrt(p), sq(cos(p))]]
+jshell> ca.extract_parametric(x.times(p), p)
+[(x*p), [], []]
+jshell> ca.extract_parametric(x.times(p), p, Map.of("extract_trivial", true))
+[(x*e_0), [e_0], [p]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), p = ca.SX.sym("p");
+> const [expr_ret, symbols, parametric] = ca.extract_parametric(ca.plus(ca.times(ca.minus(x, ca.sqrt(p)), y), ca.power(ca.cos(p), 2)), p);
+> expr_ret
+(((x-e_0)*y)+e_1)
+> [symbols, parametric]
+[ [ e_0, e_1 ], [ sqrt(p), sq(cos(p)) ] ]
+> ca.extract_parametric(ca.times(x, p), p)
+[ (x*p), [], [] ]
+> ca.extract_parametric(ca.times(x, p), p, {extract_trivial: true})
+[ (x*e_0), [ e_0 ], [ p ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y"), p = SX.sym("p");
+> var (expr_ret, symbols, parametric) = ca.extract_parametric((x - ca.sqrt(p))*y + ca.power(ca.cos(p), 2), p);
+> expr_ret
+(((x-e_0)*y)+e_1)
+> (symbols, parametric)
+([e_0, e_1], [sqrt(p), sq(cos(p))])
+> ca.extract_parametric(x*p, p)
+((x*p), [], [])
+> ca.extract_parametric(x*p, p, new Dict { ["extract_trivial"] = true })
+((x*e_0), [e_0], [p])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let p = ca::SX::sym("p");
+let (expr_ret, symbols, parametric) = ca::extract_parametric((&x - ca::sqrt(&p)) * &y + ca::power(ca::cos(&p), 2.0), &p);
+println!("{expr_ret}");
+//> (((x-e_0)*y)+e_1)
+println!("{:?}", (symbols, parametric));
+//> ([e_0, e_1], [sqrt(p), sq(cos(p))])
+println!("{:?}", ca::extract_parametric(&x * &p, &p));
+//> ((x*p), [], [])
+println!("{:?}", ca::extract_parametric_with(&x * &p, &p, dict! {"extract_trivial" => true}));
+//> ((x*e_0), [e_0], [p])
+\enddoctest
+\endlang
+//! [L_288]
+
+//! [L_2mo]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y"); p = SX.sym("p")
+>>> separate_linear(cos(p) + 7*x + x*y, vertcat(x, y), p)
+(SX(cos(p)), SX((7*x)), SX((x*y)))
+>>> separate_linear(p*x, x, p)
+(SX(0), SX((p*x)), SX(0))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y'); p = SX.sym('p');
+>> [c, l, n] = separate_linear(cos(p) + 7*x + x*y, vertcat(x, y), p);
+>> c, l, n
+cos(p)
+(7*x)
+(x*y)
+>> [c, l, n] = separate_linear(p*x, x, p);
+>> c, l, n
+0
+(p*x)
+0
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y"); p = ca.SX.sym("p");
+julia> ca.separate_linear(cos(p) + 7 * x + x * y, [x; y], p)
+(cos(p), (7*x), (x*y))
+julia> ca.separate_linear(p * x, x, p)
+(0, (p*x), 0)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y"); SX p = SX.sym("p");
+jshell> ca.separate_linear(ca.cos(p).plus(ca.times(7, x)).plus(x.times(y)), ca.vcat(List.of(x, y)), p)
+[cos(p), (7*x), (x*y)]
+jshell> ca.separate_linear(p.times(x), x, p)
+[0, (p*x), 0]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y"), p = ca.SX.sym("p");
+> ca.separate_linear(ca.plus(ca.plus(ca.cos(p), ca.times(7, x)), ca.times(x, y)), ca.vcat([x, y]), p)
+[ cos(p), (7*x), (x*y) ]
+> ca.separate_linear(ca.times(p, x), x, p)
+[ 0, (p*x), 0 ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y"), p = SX.sym("p");
+> ca.separate_linear(ca.cos(p) + 7*x + x*y, ca.vertcat(x, y), p)
+(cos(p), (7*x), (x*y))
+> ca.separate_linear(p*x, x, p)
+(0, (p*x), 0)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let p = ca::SX::sym("p");
+println!("{:?}", ca::separate_linear(ca::cos(&p) + 7.0 * &x + &x * &y, ca::vcat(vec![&x, &y]), &p));
+//> (cos(p), (7*x), (x*y))
+println!("{:?}", ca::separate_linear(&p * &x, &x, &p));
+//> (0, (p*x), 0)
+\enddoctest
+\endlang
+//! [L_2mo]
+
+//! [L_1d5]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> e = x + y
+>>> extract([sin(e), cos(e)])
+([SX(sin(v_0)), SX(cos(v_0))], [SX(v_0)], [SX((x+y))])
+>>> extract([sin(e), cos(e)], {"prefix": "w_", "offset": 3})
+([SX(sin(w_3)), SX(cos(w_3))], [SX(w_3)], [SX((x+y))])
+>>> extract([sin(x + y), cos(x + y)])
+([SX(sin((x+y))), SX(cos((x+y)))], [], [])
+>>> X = MX.sym("X"); Y = MX.sym("Y")
+>>> f = Function("f", [X], [sin(X)]); E = X + Y
+>>> extract([f(E)*f(E)], {"lift_shared": False, "lift_calls": True})
+([MX((v_1*v_2))], [MX(v_0), MX(v_1), MX(v_2)], [MX((X+Y)), MX(f(v_0){0}), MX(f(v_0){0})])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> e = x + y;
+>> [ex, v, vdef] = extract({sin(e), cos(e)});
+>> ex{1}, ex{2}, v{1}, vdef{1}
+sin(v_0)
+cos(v_0)
+v_0
+(x+y)
+>> [ex, v, vdef] = extract({sin(e), cos(e)}, struct('prefix', 'w_', 'offset', 3));
+>> ex{1}, v{1}
+sin(w_3)
+w_3
+>> [ex, v, vdef] = extract({sin(x + y), cos(x + y)});
+>> ex{1}, numel(v)
+sin((x+y))
+0
+>> X = MX.sym('X'); Y = MX.sym('Y');
+>> f = Function('f', {X}, {sin(X)}); E = X + Y;
+>> opts = struct('lift_shared', false, 'lift_calls', true);
+>> [ex, v, vdef] = extract({f(E)*f(E)}, opts);
+>> ex{1}, numel(v), vdef{2}
+(v_1*v_2)
+3
+f(v_0){0}
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y");
+julia> e = x + y;
+julia> ca.extract([sin(e), cos(e)])
+(SX[sin(v_0), cos(v_0)], SX[v_0], SX[(x+y)])
+julia> ca.extract([sin(e), cos(e)], Dict("prefix" => "w_", "offset" => 3))
+(SX[sin(w_3), cos(w_3)], SX[w_3], SX[(x+y)])
+julia> ca.extract([sin(x + y), cos(x + y)])
+(SX[sin((x+y)), cos((x+y))], SX[], SX[])
+julia> X = ca.MX.sym("X"); Y = ca.MX.sym("Y");
+julia> f = ca.Function("f", [X], [sin(X)]); E = X + Y;
+julia> ca.extract([f(E) * f(E)], Dict("lift_shared" => false, "lift_calls" => true))
+(MX[(v_1*v_2)], MX[v_0, v_1, v_2], MX[(X+Y), f(v_0){0}, f(v_0){0}])
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y");
+jshell> SX e = x.plus(y);
+jshell> ca.extract(List.of(ca.sin(e), ca.cos(e)))
+[[sin(v_0), cos(v_0)], [v_0], [(x+y)]]
+jshell> ca.extract(List.of(ca.sin(e), ca.cos(e)), Map.of("prefix", "w_", "offset", 3))
+[[sin(w_3), cos(w_3)], [w_3], [(x+y)]]
+jshell> ca.extract(List.of(ca.sin(x.plus(y)), ca.cos(x.plus(y))))
+[[sin((x+y)), cos((x+y))], [], []]
+jshell> MX X = MX.sym("X"); MX Y = MX.sym("Y");
+jshell> Function f = ca.Function("f", List.of(X), List.of(ca.sin(X))); MX E = X.plus(Y);
+jshell> ca.extract(List.of(((MX) f.invoke(E)).times((MX) f.invoke(E))), Map.of("lift_shared", false, "lift_calls", true))
+[[(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}]]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const e = ca.plus(x, y);
+> ca.extract([ca.sin(e), ca.cos(e)])
+[ [ sin(v_0), cos(v_0) ], [ v_0 ], [ (x+y) ] ]
+> ca.extract([ca.sin(e), ca.cos(e)], {prefix: "w_", offset: 3})
+[ [ sin(w_3), cos(w_3) ], [ w_3 ], [ (x+y) ] ]
+> ca.extract([ca.sin(ca.plus(x, y)), ca.cos(ca.plus(x, y))])
+[ [ sin((x+y)), cos((x+y)) ], [], [] ]
+> const X = ca.MX.sym("X"), Y = ca.MX.sym("Y");
+> const f = ca.Function("f", [X], [ca.sin(X)]), E = ca.plus(X, Y);
+> ca.extract([ca.times(f(E), f(E))], {lift_shared: false, lift_calls: true})
+[ [ (v_1*v_2) ], [ v_0, v_1, v_2 ], [ (X+Y), f(v_0){0}, f(v_0){0} ] ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y");
+> SX e = x + y;
+> ca.extract(new[] { ca.sin(e), ca.cos(e) })
+([sin(v_0), cos(v_0)], [v_0], [(x+y)])
+> ca.extract(new[] { ca.sin(e), ca.cos(e) }, new Dict { ["prefix"] = "w_", ["offset"] = 3L })
+([sin(w_3), cos(w_3)], [w_3], [(x+y)])
+> ca.extract(new[] { ca.sin(x + y), ca.cos(x + y) })
+([sin((x+y)), cos((x+y))], [], [])
+> MX X = MX.sym("X"), Y = MX.sym("Y");
+> var f = ca.Function("f", new[] { X }, new[] { ca.sin(X) }); MX E = X + Y;
+> ca.extract(new[] { f.eval<MX>(E)*f.eval<MX>(E) }, new Dict { ["lift_shared"] = false, ["lift_calls"] = true })
+([(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}])
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let e = &x + &y;
+println!("{:?}", ca::extract(vec![ca::sin(&e), ca::cos(&e)]));
+//> ([sin(v_0), cos(v_0)], [v_0], [(x+y)])
+println!("{:?}", ca::extract_with(vec![ca::sin(&e), ca::cos(&e)], dict! {"prefix" => "w_", "offset" => 3}));
+//> ([sin(w_3), cos(w_3)], [w_3], [(x+y)])
+println!("{:?}", ca::extract(vec![ca::sin(&x + &y), ca::cos(&x + &y)]));
+//> ([sin((x+y)), cos((x+y))], [], [])
+let xx = ca::MX::sym("X");
+let yy = ca::MX::sym("Y");
+let f = ca::Function::new("f", vec![&xx], vec![ca::sin(&xx)]);
+let ee = &xx + &yy;
+let (f1, f2): (ca::MX, ca::MX) = (f.eval([&ee]), f.eval([&ee]));
+println!("{:?}", ca::extract_with(vec![&f1 * &f2], dict! {"lift_shared" => false, "lift_calls" => true}));
+//> ([(v_1*v_2)], [v_0, v_1, v_2], [(X+Y), f(v_0){0}, f(v_0){0}])
+\enddoctest
+\endlang
+//! [L_1d5]

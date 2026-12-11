@@ -6428,3 +6428,1123 @@ Pass a direct java.nio.DoubleBuffer: set_res(0, r).
 Rust binds output slices per evaluation: fb.eval(&[&a], &mut [&mut r]).
 \endlang
 //! [L_1yc]
+
+//! [L_2mi]
+\lang{python}
+\doctest
+>>> x = SX.sym("x", 2); p = SX.sym("p")
+>>> f = Function("f", [x, p], [p*dot(x, x), x[0]*x[1]], ["x", "p"], ["f", "g"])
+>>> g = f.factory("g", ["x", "p"], ["jac:f:x", "hess:f:x:x", "jac:g:x"])
+>>> g
+Function(g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction)
+>>> g([1, 2], 3)
+(DM([[6, 12]]), DM(
+[[6, 00],
+ [00, 6]]), DM([[2, 1]]))
+>>> L = f.factory("L", ["x", "p", "lam:f", "lam:g"], ["grad:gamma:x"],
+...               {"gamma": ["f", "g"]})
+>>> L, L([1, 2], 3, 1, 2)
+(Function(L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction), DM([10, 14]))
+>>> h = f.factory("h", ["x", "p", "fwd:x", "fwd:p"], ["fwd:f"])
+>>> h([1, 2], 3, [1, 0], 0)
+DM(6)
+>>> try:
+...   f.factory("bad", ["x"], ["jac:q:x"])
+... except RuntimeError as e:
+...   print('Cannot process "q" as output. Available: f,g.' in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x', 2); p = SX.sym('p');
+>> f = Function('f', {x, p}, {p*dot(x, x), x(1)*x(2)}, {'x', 'p'}, {'f', 'g'});
+>> g = f.factory('g', {'x', 'p'}, {'jac:f:x', 'hess:f:x:x', 'jac:g:x'}); disp(g)
+g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+>> [jac_f_x, hess_f_x_x, jac_g_x] = g([1; 2], 3);
+>> jac_f_x, hess_f_x_x, jac_g_x
+[[6, 12]]
+[[6, 00],
+ [00, 6]]
+[[2, 1]]
+>> aux = struct('gamma', {{'f', 'g'}});
+>> L = f.factory('L', {'x', 'p', 'lam:f', 'lam:g'}, {'grad:gamma:x'}, aux);
+>> L, L([1; 2], 3, 1, 2)
+L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction
+[10, 14]
+>> h = f.factory('h', {'x', 'p', 'fwd:x', 'fwd:p'}, {'fwd:f'});
+>> h([1; 2], 3, [1; 0], 0)
+6
+>> try, f.factory('bad', {'x'}, {'jac:q:x'}); catch e, msg = e.message; end
+>> contains(msg, 'Cannot process "q" as output. Available: f,g.')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x", 2); p = ca.SX.sym("p");
+julia> f = ca.Function("f", [x, p], [p * ca.dot(x, x), x[1] * x[2]],
+                       ["x", "p"], ["f", "g"]);
+julia> g = ca.factory(f, "g", ["x", "p"], ["jac:f:x", "hess:f:x:x", "jac:g:x"]);
+julia> g
+Function(g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction)
+julia> jac_f_x, hess_f_x_x, jac_g_x = g([1, 2], 3);
+julia> jac_f_x
+DM([[6, 12]])
+julia> hess_f_x_x
+DM(
+[[6, 00],
+ [00, 6]])
+julia> jac_g_x
+DM([[2, 1]])
+julia> L = ca.factory(f, "L", ["x", "p", "lam:f", "lam:g"], ["grad:gamma:x"],
+                     Dict("gamma" => ["f", "g"]));
+julia> println(L); L([1, 2], 3, 1, 2)
+L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction
+DM([10, 14])
+julia> h = ca.factory(f, "h", ["x", "p", "fwd:x", "fwd:p"], ["fwd:f"]);
+julia> h([1, 2], 3, [1, 0], 0)
+DM(6)
+julia> try
+           ca.factory(f, "bad", ["x"], ["jac:q:x"])
+       catch e
+           msg = sprint(showerror, e)
+           println(occursin("Cannot process \"q\" as output. Available: f,g.", msg))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x", 2); SX p = SX.sym("p");
+jshell> Function f = ca.Function("f", List.of(x, p), List.of(p.times(ca.dot(x, x)), x.get(0).times(x.get(1))), List.of("x", "p"), List.of("f", "g"));
+jshell> Function g = f.factory("g", List.of("x", "p"), List.of("jac:f:x", "hess:f:x:x", "jac:g:x"));
+jshell> g
+g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+jshell> g.invoke(new double[]{1, 2}, 3)
+[[[6, 12]], 
+[[6, 00], 
+ [00, 6]], [[2, 1]]]
+jshell> Function L = f.factory("L", List.of("x", "p", "lam:f", "lam:g"), List.of("grad:gamma:x"),
+   ...>                       Map.of("gamma", List.of("f", "g")));
+jshell> L
+L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction
+jshell> L.invoke(new double[]{1, 2}, 3, 1, 2)
+[10, 14]
+jshell> Function h = f.factory("h", List.of("x", "p", "fwd:x", "fwd:p"), List.of("fwd:f"));
+jshell> h.invoke(new double[]{1, 2}, 3, new double[]{1, 0}, 0)
+6
+jshell> f.factory("bad", List.of("x"), List.of("jac:q:x"))
+|  Exception org.casadi.CasadiException: ...Cannot process "q" as output. Available: f,g...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x", 2), p = ca.SX.sym("p");
+> const f = ca.Function("f", [x, p], [ca.times(p, ca.dot(x, x)), ca.times(x[0], x[1])], ["x", "p"], ["f", "g"]);
+> const g = f.factory("g", ["x", "p"], ["jac:f:x", "hess:f:x:x", "jac:g:x"]);
+> g
+g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+> const [jf, hf, jg] = g([1, 2], 3);
+> [jf, jg]
+[ [[6, 12]], [[2, 1]] ]
+> hf
+[[6, 00], 
+ [00, 6]]
+> const L = f.factory("L", ["x", "p", "lam:f", "lam:g"], ["grad:gamma:x"],
+...   {gamma: ["f", "g"]});
+> [L, L([1, 2], 3, 1, 2)]
+[ L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction, [10, 14] ]
+> const h = f.factory("h", ["x", "p", "fwd:x", "fwd:p"], ["fwd:f"]);
+> h([1, 2], 3, [1, 0], 0)
+6
+> f.factory("bad", ["x"], ["jac:q:x"])
+Uncaught Error: ...Cannot process "q" as output. Available: f,g...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x", 2), p = SX.sym("p");
+> var f = ca.Function("f", new[] { x, p }, new[] { p*ca.dot(x, x), x[0]*x[1] }, new[] { "x", "p" }, new[] { "f", "g" });
+> var g = f.factory("g", new[] { "x", "p" }, new[] { "jac:f:x", "hess:f:x:x", "jac:g:x" });
+> g
+g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+> g.call([new double[] { 1, 2 }, 3])
+[[[6, 12]], 
+[[6, 00], 
+ [00, 6]], [[2, 1]]]
+> var L = f.factory("L", ["x", "p", "lam:f", "lam:g"], ["grad:gamma:x"], new() { ["gamma"] = ["f", "g"] });
+> (L, L.eval<DM>(new double[] { 1, 2 }, 3, 1, 2))
+(L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction, [10, 14])
+> var h = f.factory("h", new[] { "x", "p", "fwd:x", "fwd:p" }, new[] { "fwd:f" });
+> h.eval<DM>(new double[] { 1, 2 }, 3, new double[] { 1, 0 }, 0)
+6
+> f.factory("bad", new[] { "x" }, new[] { "jac:q:x" })
+CasADi.SwigException: ...Cannot process "q" as output. Available: f,g...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym_vec("x", 2);
+let p = ca::SX::sym("p");
+let f = ca::Function::named("f", vec![&x, &p], vec![&p * ca::dot(&x, &x), x.at(0) * x.at(1)], vec!["x", "p"], vec!["f", "g"]);
+let g = f.factory("g", vec!["x", "p"], vec!["jac:f:x", "hess:f:x:x", "jac:g:x"]);
+println!("{g}");
+//> g:(x[2],p)->(jac_f_x[1x2],hess_f_x_x[2x2,2nz],jac_g_x[1x2]) SXFunction
+let r: (ca::DM, ca::DM, ca::DM) = g.eval((vec![1.0, 2.0], 3.0));
+println!("{:?}", r);
+//> ([[6, 12]],
+//> [[6, 00],
+//>  [00, 6]], [[2, 1]])
+let l = f.factory_with("L", vec!["x", "p", "lam:f", "lam:g"], vec!["grad:gamma:x"],
+                       dict!{"gamma" => vec!["f", "g"]}, None);
+let r: ca::DM = l.eval((vec![1.0, 2.0], 3.0, 1.0, 2.0));
+println!("{:?}", (&l, r));
+//> (L:(x[2],p,lam_f,lam_g)->(grad_gamma_x[2]) SXFunction, [10, 14])
+let h = f.factory("h", vec!["x", "p", "fwd:x", "fwd:p"], vec!["fwd:f"]);
+let r: ca::DM = h.eval((vec![1.0, 2.0], 3.0, vec![1.0, 0.0], 0.0));
+println!("{r}");
+//> 6
+let e = ca::catch(|| f.factory("bad", vec!["x"], vec!["jac:q:x"])).unwrap_err();
+println!("{}", e.message.contains("Cannot process \"q\" as output. Available: f,g."));
+//> true
+\enddoctest
+\endlang
+//! [L_2mi]
+
+//! [L_2rc]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y")
+>>> f = Function("f", [x, y], [floor(x)*y, if_else(y>0, x, 2*x)], ["x", "y"], ["a", "b"])
+>>> f.which_jump("x", ["a", "b"]), f.which_jump("y", ["a", "b"], True)
+([True], [False, True])
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y');
+>> f = Function('f', {x, y}, {floor(x)*y, if_else(y>0, x, 2*x)}, {'x', 'y'}, {'a', 'b'});
+>> f.which_jump('x', {'a', 'b'})
+1
+>> f.which_jump('y', {'a', 'b'}, true)
+0 1
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y");
+> const f = ca.Function("f", [x, y], [ca.times(ca.floor(x), y),
+...   ca.if_else(ca.gt(y, 0), x, ca.times(2, x))], ["x", "y"], ["a", "b"]);
+> [f.which_jump("x", ["a", "b"]), f.which_jump("y", ["a", "b"], true)]
+[ [ true ], [ false, true ] ]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym("y");
+let f = ca::Function::named("f", vec![&x, &y], vec![ca::floor(&x) * &y, ca::if_else(ca::gt(&y, 0.0), &x, 2.0 * &x)], vec!["x", "y"], vec!["a", "b"]);
+println!("{:?}", (f.which_jump("x", vec!["a", "b"]), f.which_jump_with("y", vec!["a", "b"], true)));
+//> ([true], [false, true])
+\enddoctest
+\endlang
+//! [L_2rc]
+
+//! [L_1w7]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); y = SX.sym("y", 2)
+>>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
+>>> f.call([2, [3, 4]])
+[DM([6, 8]), DM(0.909297)]
+>>> f.call({"x": 2})
+{'r': DM([0, 0]), 's': DM(0.909297)}
+>>> f(2, [3, 4])
+(DM([6, 8]), DM(0.909297))
+>>> f(x=2, y=[3, 4])
+{'r': DM([6, 8]), 's': DM(0.909297)}
+>>> f(2, DM([[3, 5], [4, 6]]))
+(DM(
+[[6, 10],
+ [8, 12]]), DM([[0.909297, 0.909297]]))
+>>> f(DM(0, 0), 3)
+(DM([0, 0]), DM(0))
+>>> z = MX.sym("z"); w = MX.sym("w", 2)
+>>> f.call([z, w])
+[MX(f(z, w){0}), MX(f(z, w){1})]
+>>> f.call([z, w], True)
+[MX(vertcat((z*w[0]), (z*w[1]))), MX(sin(z))]
+>>> a = SX.sym("a")
+>>> f.call([a, [1, 2]])
+[SX([a, (2.*a)]), SX(sin(a))]
+>>> try:
+...   f(1)
+... except RuntimeError as e:
+...   print("Incorrect number of inputs: Expected 2, got 1" in str(e))
+True
+>>> try:
+...   f(1, [1, 2, 3])
+... except RuntimeError as e:
+...   print("Input 1 (y) has mismatching shape. Got 3-by-1" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y', 2);
+>> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
+>> res = f.call({2, [3; 4]}); disp(res{1}), disp(res{2})
+[6, 8]
+0.909297
+>> res = f.call(struct('x', 2)); disp(res.r), disp(res.s)
+[0, 0]
+0.909297
+>> [r, s] = f(2, [3; 4]); disp(r), disp(s)
+[6, 8]
+0.909297
+>> res = f('x', 2, 'y', [3; 4]); disp(res.r), disp(res.s)
+[6, 8]
+0.909297
+>> [r, s] = f(2, DM([3, 5; 4, 6])); disp(r), disp(s)
+[[6, 10],
+ [8, 12]]
+[[0.909297, 0.909297]]
+>> [r, s] = f(DM(0, 0), 3); disp(r), disp(s)
+[0, 0]
+0
+>> z = MX.sym('z'); w = MX.sym('w', 2);
+>> res = f.call({z, w}); disp(res{1}), disp(res{2})
+f(z, w){0}
+f(z, w){1}
+>> res = f.call({z, w}, true); disp(res{1}), disp(res{2})
+vertcat((z*w[0]), (z*w[1]))
+sin(z)
+>> a = SX.sym('a'); res = f.call({a, [1; 2]}); disp(res{1}), disp(res{2})
+[a, (2.*a)]
+sin(a)
+>> try, f(1); catch e, disp(contains(e.message, 'Expected 2, got 1')); end
+1
+>> try, f(1, [1; 2; 3]); catch e, disp(contains(e.message, 'Got 3-by-1')); end
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
+julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"]);
+julia> ca.call(f, [2, [3, 4]])
+2-element Vector{DM}:
+ DM([6, 8])
+ DM(0.909297)
+julia> ca.call(f, Dict("x" => 2))
+Dict{String, DM} with 2 entries:
+  "r" => [0, 0]
+  "s" => 0.909297
+julia> f(2, [3, 4])
+([6, 8], 0.909297)
+julia> f(x=2, y=[3, 4])
+Dict{String, DM} with 2 entries:
+  "r" => [6, 8]
+  "s" => 0.909297
+julia> r, s = f(2, [3 5; 4 6]);
+julia> r
+DM(
+[[6, 10],
+ [8, 12]])
+julia> s
+DM([[0.909297, 0.909297]])
+julia> f(ca.DM(0, 0), 3)
+([0, 0], 0)
+julia> z = ca.MX.sym("z"); w = ca.MX.sym("w", 2);
+julia> ca.call(f, [z, w])
+2-element Vector{MX}:
+ MX(f(z, w){0})
+ MX(f(z, w){1})
+julia> ca.call(f, [z, w], true)
+2-element Vector{MX}:
+ MX(vertcat((z*w[0]), (z*w[1])))
+ MX(sin(z))
+julia> a = ca.SX.sym("a");
+julia> ca.call(f, [a, [1, 2]])
+2-element Vector{SX}:
+ SX([a, (2.*a)])
+ SX(sin(a))
+julia> try
+           f(1)
+       catch e
+           msg = sprint(showerror, e)
+           println(occursin("Incorrect number of inputs: Expected 2, got 1", msg))
+       end
+true
+julia> try
+           f(1, [1, 2, 3])
+       catch e
+           msg = sprint(showerror, e)
+           println(occursin("Input 1 (y) has mismatching shape. Got 3-by-1", msg))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
+jshell> Function f = ca.Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
+jshell> f.call(List.of(ca.DM(2), ca.DM(List.of(3, 4))))
+[[6, 8], 0.909297]
+jshell> f.call(Map.of("x", ca.DM(2)))
+{r=[0, 0], s=0.909297}
+jshell> f.invoke(2, new double[]{3, 4})
+[[6, 8], 0.909297]
+jshell> f.invoke(Map.of("x", 2, "y", new double[]{3, 4}))
+{r=[6, 8], s=0.909297}
+jshell> f.invoke(2, ca.DM(new double[][]{{3, 5}, {4, 6}}))
+[
+[[6, 10], 
+ [8, 12]], [[0.909297, 0.909297]]]
+jshell> f.invoke(ca.DM(0, 0), 3)
+[[0, 0], 0]
+jshell> MX z = MX.sym("z"); MX w = MX.sym("w", 2);
+jshell> f.call(List.of(z, w))
+[f(z, w){0}, f(z, w){1}]
+jshell> f.call(List.of(z, w), true)
+[vertcat((z*w[0]), (z*w[1])), sin(z)]
+jshell> SX a = SX.sym("a");
+jshell> f.call(List.of(a, ca.SX(new double[]{1, 2})))
+[[a, (2.*a)], sin(a)]
+jshell> f.invoke(1)
+|  Exception org.casadi.CasadiException: ...Incorrect number of inputs: Expected 2, got 1...
+jshell> f.invoke(1, new double[]{1, 2, 3})
+|  Exception org.casadi.CasadiException: ...Input 1 (y) has mismatching shape. Got 3-by-1...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y", 2);
+> const f = ca.Function("f", [x, y], [ca.times(x, y), ca.sin(x)], ["x", "y"], ["r", "s"]);
+> f.call([2, [3, 4]])
+[ [6, 8], 0.909297 ]
+> f.call({x: 2})
+{ r: [0, 0], s: 0.909297 }
+> f(2, [3, 4])
+[ [6, 8], 0.909297 ]
+> f({x: 2, y: [3, 4]})
+{ r: [6, 8], s: 0.909297 }
+> const [r, s] = f(2, ca.DM([[3, 5], [4, 6]]));
+> r
+[[6, 10], 
+ [8, 12]]
+> s
+[[0.909297, 0.909297]]
+> f(ca.DM(0, 0), 3)
+[ [0, 0], 0 ]
+> const z = ca.MX.sym("z"), w = ca.MX.sym("w", 2);
+> f.call([z, w])
+[ f(z, w){0}, f(z, w){1} ]
+> f.call([z, w], true)
+[ vertcat((z*w[0]), (z*w[1])), sin(z) ]
+> const a = ca.SX.sym("a");
+> f.call([a, [1, 2]])
+[ [a, (2.*a)], sin(a) ]
+> f(1)
+Uncaught Error: ...Incorrect number of inputs: Expected 2, got 1...
+> f(1, [1, 2, 3])
+Uncaught Error: ...Input 1 (y) has mismatching shape. Got 3-by-1...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y", 2);
+> var f = ca.Function("f", new[] { x, y }, new[] { x*y, ca.sin(x) }, new[] { "x", "y" }, new[] { "r", "s" });
+> f.call(new DM[] { 2, new double[] { 3, 4 } })
+[[6, 8], 0.909297]
+> f.call(new DMDict { ["x"] = 2 })
+{r: [0, 0], s: 0.909297}
+> f.call([2, new double[] { 3, 4 }])
+[[6, 8], 0.909297]
+> f.call(new DMDict { ["x"] = 2, ["y"] = new double[] { 3, 4 } })
+{r: [6, 8], s: 0.909297}
+> f.call([2, new double[,] { { 3, 5 }, { 4, 6 } }])
+[
+[[6, 10], 
+ [8, 12]], [[0.909297, 0.909297]]]
+> f.call([ca.DM(0, 0), 3])
+[[0, 0], 0]
+> MX z = MX.sym("z"), w = MX.sym("w", 2);
+> f.call(new[] { z, w })
+[f(z, w){0}, f(z, w){1}]
+> f.call(new[] { z, w }, true)
+[vertcat((z*w[0]), (z*w[1])), sin(z)]
+> SX a = SX.sym("a");
+> f.call(new[] { a, ca.SX(ca.DM([1, 2])) })
+[[a, (2.*a)], sin(a)]
+> f.call([1])
+CasADi.SwigException: ...Incorrect number of inputs: Expected 2, got 1...
+> f.call([1, new double[] { 1, 2, 3 }])
+CasADi.SwigException: ...Input 1 (y) has mismatching shape. Got 3-by-1...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym_vec("y", 2);
+let f = ca::Function::named("f", vec![&x, &y], vec![&x * &y, ca::sin(&x)], vec!["x", "y"], vec!["r", "s"]);
+let r: Vec<ca::DM> = f.call(vec![vec![2.0], vec![3.0, 4.0]]).unwrap();
+println!("{:?}", r);
+//> [[6, 8], 0.909297]
+let r: std::collections::BTreeMap<String, ca::DM> = f.call(dict!{"x" => 2.0}).unwrap();
+println!("{:?}", r);
+//> {"r": [0, 0], "s": 0.909297}
+let r: (ca::DM, ca::DM) = f.eval((2.0, vec![3.0, 4.0]));
+println!("{:?}", r);
+//> ([6, 8], 0.909297)
+let r: std::collections::BTreeMap<String, ca::DM> = f.eval(dict!{"x" => 2.0, "y" => vec![3.0, 4.0]});
+println!("{:?}", r);
+//> {"r": [6, 8], "s": 0.909297}
+let r: (ca::DM, ca::DM) = f.eval((2.0, ca::DM::new(vec![vec![3.0, 5.0], vec![4.0, 6.0]])));
+println!("{:?}", r);
+//> (
+//> [[6, 10],
+//>  [8, 12]], [[0.909297, 0.909297]])
+let r: (ca::DM, ca::DM) = f.eval((ca::DM::new_with(0, 0), 3.0));
+println!("{:?}", r);
+//> ([0, 0], 0)
+let z = ca::MX::sym("z");
+let w = ca::MX::sym_vec("w", 2);
+println!("{:?}", f.call_symbolic(vec![&z, &w]));
+//> [f(z, w){0}, f(z, w){1}]
+println!("{:?}", f.call_symbolic_with(vec![&z, &w], true, None));
+//> [vertcat((z*w[0]), (z*w[1])), sin(z)]
+let a = ca::SX::sym("a");
+println!("{:?}", f.call_symbolic(vec![a.clone(), ca::SX::new(vec![1.0, 2.0])]));
+//> [[a, (2.*a)], sin(a)]
+let e = f.call(vec![1.0]).unwrap_err();
+println!("{}", e.message.contains("Incorrect number of inputs: Expected 2, got 1"));
+//> true
+let e = f.call(vec![vec![1.0], vec![1.0, 2.0, 3.0]]).unwrap_err();
+println!("{}", e.message.contains("Input 1 (y) has mismatching shape. Got 3-by-1"));
+//> true
+\enddoctest
+\endlang
+//! [L_1w7]
+
+//! [L_1wj]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); p = SX.sym("p")
+>>> f = Function("f", [x, p], [p*x**2], ["x", "p"], ["y"])
+>>> F = f.map(3)
+>>> F
+Function(map3_f:(x[1x3],p[1x3])->(y[1x3]) Map)
+>>> F(DM([[1, 2, 3]]), 2)
+DM([[2, 8, 18]])
+>>> f.map(4, "thread", 2)
+Function(threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap)
+>>> f.map(3, "unroll")
+Function(f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction)
+>>> f.map(1) is f, f.map(1).name()
+(False, 'f')
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); p = SX.sym('p');
+>> f = Function('f', {x, p}, {p*x^2}, {'x', 'p'}, {'y'});
+>> F = f.map(3); disp(F)
+map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+>> F(DM([1, 2, 3]), 2)
+[[2, 8, 18]]
+>> f.map(4, 'thread', 2)
+threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+>> f.map(3, 'unroll')
+f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+>> f.map(1).name()
+f
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); p = ca.SX.sym("p");
+julia> f = ca.Function("f", [x, p], [p*x^2], ["x", "p"], ["y"]);
+julia> F = f.map(3);
+julia> F
+Function(map3_f:(x[1x3],p[1x3])->(y[1x3]) Map)
+julia> F([1 2 3], 2)
+DM([[2, 8, 18]])
+julia> f.map(4, "thread", 2)
+Function(threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap)
+julia> f.map(3, "unroll")
+Function(f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction)
+julia> f.map(1) === f, ca.name(f.map(1))
+(false, "f")
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX p = SX.sym("p");
+jshell> Function f = ca.Function("f", List.of(x, p), List.of(p.times(x.power(2))), List.of("x", "p"), List.of("y"));
+jshell> Function F = f.map(3);
+jshell> F
+map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+jshell> F.invoke(ca.DM(new double[][]{{1, 2, 3}}), 2)
+[[2, 8, 18]]
+jshell> f.map(4, "thread", 2)
+threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+jshell> f.map(3, "unroll")
+f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+jshell> f.map(1) == f
+false
+jshell> f.map(1).name()
+"f"
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), p = ca.SX.sym("p");
+> const f = ca.Function("f", [x, p], [ca.times(p, ca.power(x, 2))], ["x", "p"], ["y"]);
+> const F = f.map(3);
+> F
+map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+> F(ca.DM([[1, 2, 3]]), 2)
+[[2, 8, 18]]
+> f.map(4, "thread", 2)
+threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+> f.map(3, "unroll")
+f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+> [f.map(1) === f, f.map(1).name()]
+[ false, 'f' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), p = SX.sym("p");
+> var f = ca.Function("f", new[] { x, p }, new[] { p*ca.power(x, 2) }, new[] { "x", "p" }, new[] { "y" });
+> var F = f.map(3);
+> F
+map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+> F.eval<DM>(new double[,] { { 1, 2, 3 } }, 2)
+[[2, 8, 18]]
+> f.map(4, "thread", 2)
+threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+> f.map(3, "unroll")
+f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+> (f.map(1) == f, f.map(1).name())
+(false, "f")
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let p = ca::SX::sym("p");
+let f = ca::Function::named("f", vec![&x, &p], vec![&p * ca::power(&x, 2.0)], vec!["x", "p"], vec!["y"]);
+let ff = f.map(3);
+println!("{ff}");
+//> map3_f:(x[1x3],p[1x3])->(y[1x3]) Map
+let r: ca::DM = ff.eval((ca::DM::new(vec![vec![1.0, 2.0, 3.0]]), 2.0));
+println!("{r}");
+//> [[2, 8, 18]]
+println!("{}", f.map_threads(4, "thread", 2));
+//> threadmap2_map2_f:(x[1x4],p[1x4])->(y[1x4]) ThreadMap
+println!("{}", f.map_with(3, "unroll"));
+//> f_3:(x[1x3],p[1x3])->(y[1x3]) MXFunction
+println!("{:?}", (f.map(1).__hash__() == f.__hash__(), f.map(1).name()));
+//> (true, "f")
+\enddoctest
+\endlang
+//! [L_1wj]
+
+//! [L_1wo]
+\lang{python}
+\doctest
+>>> f = Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2])
+>>> f
+Function(f:(i0)->(o0) MXFunction)
+>>> f(0), f(0.5), f(2)
+(DM(0), DM(0.875), DM(3))
+>>> g = Function.bspline("g", [[0, 0, 1, 1], [0, 0, 1, 1]], [0, 1, 2, 3], [1, 1])
+>>> g([0.5, 0.5])
+DM(1.5)
+>>> try:
+...   Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2, 2])
+... except RuntimeError as e:
+...   print("must match knot list length" in str(e))
+True
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> knots = {[0, 0, 0, 1, 2, 2, 2]};
+>> f = Function.bspline('f', knots, [0, 1, 2, 3], 2); disp(f)
+f:(i0)->(o0) MXFunction
+>> [f(0), f(0.5), f(2)]
+[[0, 0.875, 3]]
+>> g = Function.bspline('g', {[0, 0, 1, 1], [0, 0, 1, 1]}, [0, 1, 2, 3], [1, 1]);
+>> g([0.5; 0.5])
+1.5
+>> try, Function.bspline('f', knots, [0, 1, 2, 3], [2, 2]); catch e, msg = e.message; end
+>> contains(msg, 'must match knot list length')
+1
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> f = ca.Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2]);
+julia> f
+Function(f:(i0)->(o0) MXFunction)
+julia> f(0), f(0.5), f(2)
+(0, 0.875, 3)
+julia> g = ca.Function.bspline("g", [[0, 0, 1, 1], [0, 0, 1, 1]], [0, 1, 2, 3], [1, 1]);
+julia> g([0.5, 0.5])
+DM(1.5)
+julia> try
+           ca.Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2, 2])
+       catch e
+           println(occursin("must match knot list length", sprint(showerror, e)))
+       end
+true
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> Function f = Function.bspline("f", new double[][]{{0, 0, 0, 1, 2, 2, 2}}, new double[]{0, 1, 2, 3}, new long[]{2});
+jshell> f
+f:(i0)->(o0) MXFunction
+jshell> List.of(f.invoke(0), f.invoke(0.5), f.invoke(2))
+[0, 0.875, 3]
+jshell> Function g = Function.bspline("g", new double[][]{{0, 0, 1, 1}, {0, 0, 1, 1}}, new double[]{0, 1, 2, 3}, new long[]{1, 1});
+jshell> g.invoke(new double[]{0.5, 0.5})
+1.5
+jshell> Function.bspline("f", new double[][]{{0, 0, 0, 1, 2, 2, 2}}, new double[]{0, 1, 2, 3}, new long[]{2, 2})
+|  Exception org.casadi.CasadiException: ...must match knot list length...
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const f = ca.Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2]);
+> f
+f:(i0)->(o0) MXFunction
+> [f(0), f(0.5), f(2)]
+[ 0, 0.875, 3 ]
+> const g = ca.Function.bspline("g", [[0, 0, 1, 1], [0, 0, 1, 1]], [0, 1, 2, 3], [1, 1]);
+> g([0.5, 0.5])
+1.5
+> ca.Function.bspline("f", [[0, 0, 0, 1, 2, 2, 2]], [0, 1, 2, 3], [2, 2])
+Uncaught Error: ...must match knot list length...
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> var f = Function.bspline("f", new[] { new double[] { 0, 0, 0, 1, 2, 2, 2 } }, new double[] { 0, 1, 2, 3 }, new long[] { 2 });
+> f
+f:(i0)->(o0) MXFunction
+> (f.eval<DM>(0), f.eval<DM>(0.5), f.eval<DM>(2))
+(0, 0.875, 3)
+> var g = Function.bspline("g", new[] { new double[] { 0, 0, 1, 1 }, new double[] { 0, 0, 1, 1 } }, new double[] { 0, 1, 2, 3 }, new long[] { 1, 1 });
+> g.eval<DM>(new double[] { 0.5, 0.5 })
+1.5
+> Function.bspline("f", new[] { new double[] { 0, 0, 0, 1, 2, 2, 2 } }, new double[] { 0, 1, 2, 3 }, new long[] { 2, 2 })
+CasADi.SwigException: ...must match knot list length...
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let f = ca::Function::bspline("f", vec![vec![0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0]], vec![0.0, 1.0, 2.0, 3.0], vec![2]);
+println!("{f}");
+//> f:(i0)->(o0) MXFunction
+let r: (ca::DM, ca::DM, ca::DM) = (f.eval([0.0]), f.eval([0.5]), f.eval([2.0]));
+println!("{:?}", r);
+//> (0, 0.875, 3)
+let g = ca::Function::bspline("g", vec![vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]], vec![0.0, 1.0, 2.0, 3.0], vec![1, 1]);
+let r: ca::DM = g.eval([vec![0.5, 0.5]]);
+println!("{r}");
+//> 1.5
+let e = ca::catch(|| ca::Function::bspline("f", vec![vec![0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0]], vec![0.0, 1.0, 2.0, 3.0], vec![2, 2])).unwrap_err();
+println!("{}", e.message.contains("must match knot list length"));
+//> true
+\enddoctest
+\endlang
+//! [L_1wo]
+
+//! [L_1ws]
+\lang{python}
+\doctest
+>>> x = SX.sym("x"); D = SX.sym("D", Sparsity.diag(2))
+>>> f = Function("f", [x, D], [x*D, sin(x)])
+>>> f.jac_sparsity()
+[Sparsity(4x1,2nz), Sparsity(4x4,2nz), Sparsity(1x1), Sparsity(1x4,0nz)]
+>>> f.jac_sparsity(True)
+[Sparsity(2x1), Sparsity(2x2,2nz), Sparsity(1x1), Sparsity(1x2,0nz)]
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); D = SX.sym('D', Sparsity.diag(2));
+>> f = Function('f', {x, D}, {x*D, sin(x)});
+>> sp = f.jac_sparsity(); disp(numel(sp)), cellfun(@disp, sp)
+4
+4x1,2nz
+4x4,2nz
+1x1
+1x4,0nz
+>> cellfun(@disp, f.jac_sparsity(true))
+2x1
+2x2,2nz
+1x1
+1x2,0nz
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); D = ca.SX.sym("D", ca.Sparsity.diag(2));
+julia> f = ca.Function("f", [x, D], [x*D, sin(x)]);
+julia> ca.jac_sparsity(f)
+4-element Vector{Sparsity}:
+ Sparsity(4x1,2nz)
+ Sparsity(4x4,2nz)
+ Sparsity(1x1)
+ Sparsity(1x4,0nz)
+julia> ca.jac_sparsity(f, true)
+4-element Vector{Sparsity}:
+ Sparsity(2x1)
+ Sparsity(2x2,2nz)
+ Sparsity(1x1)
+ Sparsity(1x2,0nz)
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x"); SX D = SX.sym("D", Sparsity.diag(2));
+jshell> Function f = ca.Function("f", List.of(x, D), List.of(x.times(D), ca.sin(x)));
+jshell> f.jac_sparsity()
+[4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz]
+jshell> f.jac_sparsity(true)
+[2x1, 2x2,2nz, 1x1, 1x2,0nz]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), D = ca.SX.sym("D", ca.Sparsity.diag(2));
+> const f = ca.Function("f", [x, D], [ca.times(x, D), ca.sin(x)]);
+> f.jac_sparsity()
+[ 4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz ]
+> f.jac_sparsity(true)
+[ 2x1, 2x2,2nz, 1x1, 1x2,0nz ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), D = SX.sym("D", Sparsity.diag(2));
+> var f = ca.Function("f", new[] { x, D }, new[] { x*D, ca.sin(x) });
+> f.jac_sparsity()
+[4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz]
+> f.jac_sparsity(true)
+[2x1, 2x2,2nz, 1x1, 1x2,0nz]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let d = ca::SX::sym_sparsity("D", ca::Sparsity::diag(2));
+let f = ca::Function::new("f", vec![&x, &d], vec![&x * &d, ca::sin(&x)]);
+println!("{:?}", f.jac_sparsity());
+//> [4x1,2nz, 4x4,2nz, 1x1, 1x4,0nz]
+println!("{:?}", f.jac_sparsity_with(true));
+//> [2x1, 2x2,2nz, 1x1, 1x2,0nz]
+\enddoctest
+\endlang
+//! [L_1ws]
+
+//! [L_2rh]
+\lang{python}
+\doctest
+>>> x = SX.sym("x", 2)
+>>> f = Function("f", [x], [vertcat(floor(x[0]), x[0]*x[1])])
+>>> f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)
+(Sparsity(2x2,1nz), Sparsity(2x2,3nz))
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x', 2);
+>> f = Function('f', {x}, {vertcat(floor(x(1)), x(1)*x(2))});
+>> f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)
+2x2,1nz
+2x2,3nz
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x", 2);
+> const f = ca.Function("f", [x], [ca.vcat([ca.floor(x[0]), ca.times(x[0], x[1])])]);
+> [f.jump_sparsity(0, 0), f.jac_sparsity(0, 0)]
+[ 2x2,1nz, 2x2,3nz ]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym_vec("x", 2);
+let f = ca::Function::new("f", vec![&x], vec![ca::vcat(vec![ca::floor(&x.at(0)), x.at(0) * x.at(1)])]);
+println!("{:?}", (f.jump_sparsity(0, 0), f.jac_sparsity_block(0, 0)));
+//> (2x2,1nz, 2x2,3nz)
+\enddoctest
+\endlang
+//! [L_2rh]
+
+//! [L_1wu]
+\lang{python}
+\doctest
+>>> import os
+>>> x = SX.sym("x"); y = SX.sym("y", 2)
+>>> f = Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"])
+>>> fname = f.generate("f.c")
+>>> fname, os.path.isfile("f.c")
+('f.c', True)
+>>> src = open("f.c").read()
+>>> print("int f(const casadi_real** arg, casadi_real** res" in src, "f_n_in" in src)
+True True
+>>> os.remove("f.c")
+>>> f.generate("g", {"with_header": True}), sorted(os.listdir(".")).count("g.h")
+('g.c', 1)
+>>> os.remove("g.c"); os.remove("g.h")
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x'); y = SX.sym('y', 2);
+>> f = Function('f', {x, y}, {x*y, sin(x)}, {'x', 'y'}, {'r', 's'});
+>> fname = f.generate('f.c'); disp(fname), disp(isfile('f.c'))
+f.c
+1
+>> src = fileread('f.c');
+>> disp(contains(src, 'int f(const casadi_real** arg, casadi_real** res'))
+1
+>> contains(src, 'f_n_in')
+1
+>> delete('f.c');
+>> f.generate('g', struct('with_header', true)), isfile('g.h')
+g.c
+1
+>> delete('g.c'); delete('g.h');
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x"); y = ca.SX.sym("y", 2);
+julia> f = ca.Function("f", [x, y], [x*y, sin(x)], ["x", "y"], ["r", "s"]);
+julia> fname = ca.generate(f, "f.c")
+"f.c"
+julia> isfile("f.c")
+true
+julia> src = read("f.c", String);
+julia> occursin("int f(const casadi_real** arg, casadi_real** res", src)
+true
+julia> occursin("f_n_in", src)
+true
+julia> rm("f.c")
+julia> ca.generate(f, "g", Dict("with_header" => true)), isfile("g.h")
+("g.c", true)
+julia> rm("g.c"); rm("g.h")
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> import java.nio.file.*;
+jshell> SX x = SX.sym("x"); SX y = SX.sym("y", 2);
+jshell> Function f = ca.Function("f", List.of(x, y), List.of(x.times(y), ca.sin(x)), List.of("x", "y"), List.of("r", "s"));
+jshell> String fname = f.generate("f.c");
+jshell> fname
+"f.c"
+jshell> Files.isRegularFile(Path.of("f.c"))
+true
+jshell> String src = Files.readString(Path.of("f.c"));
+jshell> System.out.println(src.contains("int f(const casadi_real** arg, casadi_real** res") + " " + src.contains("f_n_in"))
+true true
+jshell> Files.delete(Path.of("f.c"));
+jshell> f.generate("g", Map.of("with_header", true))
+"g.c"
+jshell> Files.isRegularFile(Path.of("g.h"))
+true
+jshell> Files.delete(Path.of("g.c")); Files.delete(Path.of("g.h"));
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x"), y = ca.SX.sym("y", 2);
+> const f = ca.Function("f", [x, y], [ca.times(x, y), ca.sin(x)], ["x", "y"], ["r", "s"]);
+> f.generate("f.c")
+'f.c'
+> f.generate("g", {with_header: true})
+'g.c'
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x"), y = SX.sym("y", 2);
+> var f = ca.Function("f", new[] { x, y }, new[] { x*y, ca.sin(x) }, new[] { "x", "y" }, new[] { "r", "s" });
+> var fname = f.generate("f.c");
+> (fname, System.IO.File.Exists("f.c"))
+("f.c", true)
+> var src = System.IO.File.ReadAllText("f.c");
+> Console.WriteLine(src.Contains("int f(const casadi_real** arg, casadi_real** res") + " " + src.Contains("f_n_in"))
+True True
+> (f.generate("g", new Dict { ["with_header"] = true }), System.IO.File.Exists("g.h"))
+("g.c", true)
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let y = ca::SX::sym_vec("y", 2);
+let f = ca::Function::named("f", vec![&x, &y], vec![&x * &y, ca::sin(&x)], vec!["x", "y"], vec!["r", "s"]);
+let fname = f.generate_with("f.c", None);
+println!("{:?}", (&fname, std::path::Path::new("f.c").is_file()));
+//> ("f.c", true)
+let src = std::fs::read_to_string("f.c").unwrap();
+println!("{} {}", src.contains("int f(const casadi_real** arg, casadi_real** res"), src.contains("f_n_in"));
+//> true true
+std::fs::remove_file("f.c").unwrap();
+println!("{:?}", (f.generate_with("g", dict!{"with_header" => true}), std::path::Path::new("g.h").is_file() as i32));
+//> ("g.c", 1)
+std::fs::remove_file("g.c").unwrap();
+std::fs::remove_file("g.h").unwrap();
+\enddoctest
+\endlang
+//! [L_1wu]
+
+//! [L_2mj]
+\lang{python}
+\doctest
+>>> x = SX.sym("x")
+>>> f = Function("f", [x], [x**2], {"record_time": True})
+>>> try:
+...   f.stats()
+... except RuntimeError as e:
+...   print("first evaluate it numerically" in str(e))
+True
+>>> r = f(2)
+>>> sorted(f.stats().keys())
+['n_call_total', 't_proc_total', 't_wall_total']
+\enddoctest
+\endlang
+
+\lang{matlab}
+\doctest
+>> x = SX.sym('x');
+>> f = Function('f', {x}, {x^2}, struct('record_time', true));
+>> try, f.stats(); catch e, disp(contains(e.message, 'first evaluate it numerically')); end
+1
+>> r = f(2); disp(strjoin(sort(fieldnames(f.stats()))', ' '))
+n_call_total t_proc_total t_wall_total
+\enddoctest
+\endlang
+
+\lang{julia}
+\doctest
+julia> x = ca.SX.sym("x");
+julia> f = ca.Function("f", [x], [x^2], Dict("record_time" => true));
+julia> try
+           ca.stats(f)
+       catch e
+           println(occursin("first evaluate it numerically", sprint(showerror, e)))
+       end
+true
+julia> r = f(2);
+julia> sort(collect(keys(ca.stats(f))))
+3-element Vector{String}:
+ "n_call_total"
+ "t_proc_total"
+ "t_wall_total"
+\enddoctest
+\endlang
+
+\lang{java}
+\doctest
+jshell> SX x = SX.sym("x");
+jshell> Function f = ca.Function("f", List.of(x), List.of(x.power(2)), Map.of("record_time", true));
+jshell> f.stats()
+|  Exception org.casadi.CasadiException: ...first evaluate it numerically...
+jshell> Object r = f.invoke(2);
+jshell> new TreeSet<>(f.stats().keySet())
+[n_call_total, t_proc_total, t_wall_total]
+\enddoctest
+\endlang
+
+\lang{javascript}
+\doctest
+> const x = ca.SX.sym("x");
+> const f = ca.Function("f", [x], [ca.power(x, 2)], {record_time: true});
+> f.stats()
+Uncaught Error: ...first evaluate it numerically...
+> const r = f(2);
+> Object.keys(f.stats()).sort()
+[ 'n_call_total', 't_proc_total', 't_wall_total' ]
+\enddoctest
+\endlang
+
+\lang{csharp}
+\doctest
+> SX x = SX.sym("x");
+> var f = ca.Function("f", new[] { x }, new[] { ca.power(x, 2) }, new Dict { ["record_time"] = true });
+> f.stats()
+CasADi.SwigException: ...first evaluate it numerically...
+> var r = f.call([2]);
+> f.stats().Keys.OrderBy(k => k)
+["n_call_total", "t_proc_total", "t_wall_total"]
+\enddoctest
+\endlang
+
+\lang{rust}
+\doctest
+let x = ca::SX::sym("x");
+let f = ca::Function::new_with("f", vec![&x], vec![ca::power(&x, 2.0)], dict!{"record_time" => true});
+let e = ca::catch(|| f.stats()).unwrap_err();
+println!("{}", e.message.contains("first evaluate it numerically"));
+//> true
+let _r: ca::DM = f.eval([2.0]);
+println!("{:?}", f.stats().keys().collect::<Vec<_>>());
+//> ["n_call_total", "t_proc_total", "t_wall_total"]
+\enddoctest
+\endlang
+//! [L_2mj]

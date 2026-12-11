@@ -3,8 +3,9 @@
 
 Each run of consecutive groups (blank lines between them only) in a comment ending in
 \\identifier{xyz} becomes block L_xyz (L_xyz_2, ... for later runs) of foo.dox, and the header keeps the
-line "\\snippetdoc foo.dox L_xyz" in its place. A comment moves only when lang_snippets.lines gives
-it back byte for byte; others keep their groups inline.
+line "\\snippetdoc foo.dox L_xyz" in its place, with the line prefix of the run's \\lang lines. A comment
+moves only when lang_snippets.lines gives it back byte for byte; others keep their groups inline. New
+blocks go after those already in foo.dox.
 Usage: python lang_externalize.py <header> ...
 """
 import os
@@ -26,7 +27,6 @@ def split(comment, dox_name):
     ids = [m.group(1) for m in (IDENTIFIER.search(l) for l in comment) if m]
     if not ids:
         return None
-    idline = [l for l in comment if IDENTIFIER.search(l)][-1]
     keep, out, k = [], {}, 0
     while k < len(comment):
         m = re.match(r"\\lang\{\w+\}$", bare(comment[k]))
@@ -34,12 +34,10 @@ def split(comment, dox_name):
             keep.append(comment[k])
             k += 1
             continue
-        prefix = idline[:idline.index("\\identifier")]
-        if comment[k][:comment[k].index("\\lang")] != prefix:
-            return None
-        # the comment text before it has the same indentation, or Doxygen misreads the block's lines
-        before = [l for l in keep[1:] if l.strip()]
-        if before and len(before[-1]) - len(before[-1].lstrip()) != len(prefix) - len(prefix.lstrip()):
+        prefix = comment[k][:comment[k].index("\\lang")]
+        # after a shallower text line, Doxygen's Markdown reads the inserted lines as a code block
+        before = [l for l in keep[1:] if l.strip() and not l.lstrip().startswith("*")]
+        if before and len(before[-1]) - len(before[-1].lstrip()) < len(prefix) - len(prefix.lstrip()):
             return None
         # the run: groups with only blank lines between them
         e, last = k, k
@@ -72,11 +70,13 @@ def split(comment, dox_name):
 def externalize(path):
     """Number of comments moved and the first lines of those kept inline"""
     dox = os.path.splitext(path)[0] + ".dox"
+    dox_lines = []
     if os.path.exists(dox):
-        raise ValueError("%s exists" % dox)
+        with open(dox) as f:
+            dox_lines = f.read().rstrip("\n").split("\n") + [""]
     with open(path) as f:
         text = f.read().split("\n")
-    out, dox_lines, moved, skipped, i = [], [], 0, [], 0
+    out, moved, skipped, i = [], 0, [], 0
     while i < len(text):
         if "/**" not in text[i] and "/*!" not in text[i]:
             out.append(text[i])
