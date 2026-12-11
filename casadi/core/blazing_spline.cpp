@@ -590,13 +590,12 @@ namespace casadi {
     Jopts = combine(Jopts, generate_options("jacobian"));
     Jopts["derivative_of"] = self();
 
-    // Propagate pedantic_mode_* to the child unless explicitly overridden.
-    // combine() takes the first dict's value when keys collide, so this only
-    // fills in when no caller- or jacobian_options-supplied value exists.
-    Dict pedantic_defaults;
-    pedantic_defaults["pedantic_mode_order"] = pedantic_mode_order_;
-    pedantic_defaults["pedantic_mode_size"]  = pedantic_mode_size_;
-    Jopts = combine(Jopts, pedantic_defaults);
+    // Propagate options
+    Dict child_defaults;
+    child_defaults["lookup_mode"] = lookup_modes_;
+    child_defaults["pedantic_mode_order"] = pedantic_mode_order_;
+    child_defaults["pedantic_mode_size"]  = pedantic_mode_size_;
+    Jopts = combine(Jopts, child_defaults);
 
     std::string fJname = name_ + "_der";
 
