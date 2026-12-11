@@ -203,7 +203,7 @@ public class OptistackTest : CasadiTestCase {
     opti.solver(nlpsolver, nlpsolver_options);
     opti.set_value(p, 3);
     OptiSol sol = opti.solve();
-    Function solver = sol.opti.debug.solver();
+    Function solver = sol.opti.debug.casadi_solver();
 
     MX jac_g = ca.jacobian(opti.g, opti.x);
     checkarray(sol.value(jac_g), sol.value(solver.get_function("nlp_jac_g").call(new[] { opti.x, opti.p })[1]));
@@ -997,7 +997,7 @@ public class OptistackTest : CasadiTestCase {
               opti.subject_to(ca.eq(ca.pow(w, 2) - y, 7), g_scale[1]);
               opti.solver("ipopt");
               opti.solve();
-              Function ref_solver = opti.debug.solver();
+              Function ref_solver = opti.debug.casadi_solver();
 
               opti = ca.Opti();
               x = opti.variable();
@@ -1028,7 +1028,7 @@ public class OptistackTest : CasadiTestCase {
               } catch (SwigException) {
                 // as the bare except in Python
               }
-              Function solver = opti.debug.solver();
+              Function solver = opti.debug.casadi_solver();
 
               Console.WriteLine(opti.x_linear_scale);
               Console.WriteLine(opti.x_linear_scale_offset);

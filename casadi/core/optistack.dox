@@ -3750,7 +3750,7 @@ jshell> opti.minimize(ca.sumsqr(x));
 jshell> opti.subject_to(ca.ge(x.get(0), 1));
 jshell> opti.solver("ipopt", Map.of("print_time", false), Map.of("print_level", 0, "sb", "yes"));
 jshell> OptiSol sol = opti.solve();
-jshell> Function S = opti.debug().solver();
+jshell> Function S = opti.debug().casadi_solver();
 jshell> List.of(S.name(), S.class_name(), S.name_in())
 [solver, IpoptInterface, [x0, p, lbx, ubx, lbg, ubg, lam_x0, lam_g0]]
 \enddoctest
@@ -3764,7 +3764,7 @@ jshell> List.of(S.name(), S.class_name(), S.name_in())
 > opti.subject_to(ca.ge(x[0], 1));
 > opti.solver("ipopt", {print_time: false}, {print_level: 0, sb: "yes"});
 > const sol = opti.solve();
-> const S = opti.debug().solver();
+> const S = opti.debug().casadi_solver();
 > [S.name(), S.class_name(), S.name_in()]
 [
   'solver',
@@ -3787,7 +3787,7 @@ jshell> List.of(S.name(), S.class_name(), S.name_in())
 > opti.subject_to(x[0] >= 1);
 > opti.solver("ipopt", new Dict { ["print_time"] = false }, new Dict { ["print_level"] = 0, ["sb"] = "yes" });
 > var sol = opti.solve();
-> Function S = opti.debug.solver();
+> Function S = opti.debug.casadi_solver();
 > (S.name(), S.class_name(), S.name_in())
 ("solver", "IpoptInterface", ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"])
 \enddoctest

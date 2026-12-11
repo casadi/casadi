@@ -250,7 +250,7 @@ public class OptistackTest extends CasadiTestCase {
     opti.solver(nlpsolver, nlpsolver_options);
     opti.set_value(p, 3);
     OptiSol sol = opti.solve();
-    Function solver = sol.opti().debug().solver();
+    Function solver = sol.opti().debug().casadi_solver();
 
     MX jac_g = ca.jacobian(opti.g(), opti.x());
     checkarray(sol.value(jac_g), sol.value((MX) ((List<?>) solver.get_function("nlp_jac_g").invoke(opti.x(), opti.p())).get(1)));
@@ -1086,7 +1086,7 @@ public class OptistackTest extends CasadiTestCase {
               opti.subject_to(ca.eq(pow(w, 2).minus(y), 7.0), g_scale.get(1));
               opti.solver("ipopt");
               opti.solve();
-              Function ref_solver = opti.debug().solver();
+              Function ref_solver = opti.debug().casadi_solver();
 
               opti = new Opti();
               x = opti.variable();
@@ -1118,7 +1118,7 @@ public class OptistackTest extends CasadiTestCase {
               } catch (RuntimeException e) {
                 // as the bare except in Python
               }
-              Function solver = opti.debug().solver();
+              Function solver = opti.debug().casadi_solver();
 
               System.out.println(opti.x_linear_scale());
               System.out.println(opti.x_linear_scale_offset());

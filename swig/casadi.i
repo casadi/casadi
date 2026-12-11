@@ -1195,6 +1195,22 @@ class _SupportsMX(Protocol):
 
 // Strip leading casadi_ unless followed by ML/int
 %rename("%(regex:/casadi_(?!ML|int\\b)(.*)/\\1/)s") "";
+// ... except casadi_solver(), which would collide with Opti's solver(plugin), as Python's name
+#if defined(SWIGJAVA) || defined(SWIG_JAVASCRIPT_WASM) || defined(SWIGDOTNET)
+%rename(casadi_solver) casadi::OptiAdvanced::casadi_solver;
+#endif
+// casadi's mod() is fmod (truncating): the newer interfaces give it the host's name for that, or only fmod;
+// remainder() takes the host's IEEE remainder name
+#if defined(SWIGJULIA)
+%rename(rem) casadi_mod;
+#elif defined(SWIGJAVA) || defined(SWIG_JAVASCRIPT_WASM) || defined(SWIGDOTNET) || defined(SWIGRUST)
+%ignore casadi_mod;
+#endif
+#if defined(SWIGJAVA)
+%rename(IEEEremainder) casadi_remainder;
+#elif defined(SWIGDOTNET)
+%rename(IEEERemainder) casadi_remainder;
+#endif
 
 %rename(row) get_row;
 %rename(colind) get_colind;

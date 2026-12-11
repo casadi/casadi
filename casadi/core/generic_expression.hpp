@@ -1009,13 +1009,13 @@ class GenericExpression : public GenericExpressionCommon {
     > const x = ca.DM([5, 5, -5, -5]), y = ca.DM([3, -3, 3, -3]);
     > ca.fmod(x, y)
     [2, 2, -2, -2]
-    > ca.mod(x, y)
+    > ca.fmod(x, y)
     [2, 2, -2, -2]
     > ca.minus(x, ca.times(y, ca.floor(ca.rdivide(x, y))))
     [2, -1, 1, -2]
     > ca.fmod(ca.SX.sym("x"), 2)
     fmod(x,2)
-    > ca.mod(ca.SX.sym("x"), 2)
+    > ca.fmod(ca.SX.sym("x"), 2)
     fmod(x,2)
     \enddoctest
     \endlang
@@ -1025,13 +1025,13 @@ class GenericExpression : public GenericExpressionCommon {
     > DM x = ca.DM([5, 5, -5, -5]), y = ca.DM([3, -3, 3, -3]);
     > ca.fmod(x, y)
     [2, 2, -2, -2]
-    > ca.mod(x, y)
+    > x % y
     [2, 2, -2, -2]
     > x - y * ca.floor(x / y)
     [2, -1, 1, -2]
     > ca.fmod(SX.sym("x"), 2)
     fmod(x,2)
-    > ca.mod(SX.sym("x"), 2)
+    > SX.sym("x") % 2
     fmod(x,2)
     \enddoctest
     \endlang
@@ -1101,11 +1101,11 @@ class GenericExpression : public GenericExpressionCommon {
 
     \lang{java}
     \doctest
-    jshell> ca.remainder(ca.DM(List.of(5, 5, -5, -5)), ca.DM(List.of(3, -3, 3, -3)))
+    jshell> ca.IEEEremainder(ca.DM(List.of(5, 5, -5, -5)), ca.DM(List.of(3, -3, 3, -3)))
     [-1, -1, 1, 1]
-    jshell> ca.remainder(ca.DM(List.of(2.5, 3.5)), 2)
+    jshell> ca.IEEEremainder(ca.DM(List.of(2.5, 3.5)), 2)
     [0.5, -0.5]
-    jshell> ca.remainder(MX.sym("x"), 2)
+    jshell> ca.IEEEremainder(MX.sym("x"), 2)
     remainder(x,2)
     \enddoctest
     \endlang
@@ -1123,11 +1123,11 @@ class GenericExpression : public GenericExpressionCommon {
 
     \lang{csharp}
     \doctest
-    > ca.remainder(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
+    > ca.IEEERemainder(ca.DM([5, 5, -5, -5]), ca.DM([3, -3, 3, -3]))
     [-1, -1, 1, 1]
-    > ca.remainder(ca.DM([2.5, 3.5]), 2)
+    > ca.IEEERemainder(ca.DM([2.5, 3.5]), 2)
     [0.5, -0.5]
-    > ca.remainder(MX.sym("x"), 2)
+    > ca.IEEERemainder(MX.sym("x"), 2)
     remainder(x,2)
     \enddoctest
     \endlang

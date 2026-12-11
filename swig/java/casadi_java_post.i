@@ -15,7 +15,7 @@
 %enddef
 %define %java_binops(M, Self)
   M(Self, plus, plus) M(Self, minus, minus) M(Self, times, times) M(Self, div, rdivide) M(Self, rdivide, rdivide)
-  M(Self, rem, mod) M(Self, mtimes, mtimes) M(Self, power, power)
+  M(Self, rem, fmod) M(Self, mtimes, mtimes) M(Self, power, power)
   M(Self, lt, lt) M(Self, le, le) M(Self, gt, gt) M(Self, ge, ge) M(Self, eq, eq) M(Self, ne, ne)
 %enddef
 %define %java_binop_dm2(Self, Op, F) %java_binop_dm(Op, F) %enddef
