@@ -20,7 +20,7 @@
 // C-REPLACE "casadi_blazing_boor_init<T1>" "casadi_blazing_boor_init"
 // C-REPLACE "casadi_blazing_dbasis<T1>" "casadi_blazing_dbasis"
 // C-REPLACE "casadi_blazing_d2basis<T1>" "casadi_blazing_d2basis"
-// C-REPLACE "casadi_blazing_tensor_ttv2<T1>" "casadi_blazing_tensor_ttv2"
+// C-REPLACE "casadi_blazing_tensor_ttv2_strided<T1>" "casadi_blazing_tensor_ttv2_strided"
 
 // SYMBOL "blazing_2d_boor_eval"
 template<typename T1>
@@ -30,8 +30,6 @@ void casadi_blazing_2d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
   starts = iw;
 
   casadi_int stride1 = offset[1]-offset[0]-4;
-
-  simde__m256d zero = simde_mm256_set1_pd(0.0);
 
   // Per-dimension de Boor evaluation
   simde__m256d d0[2], d1[2], d2[2];
@@ -47,14 +45,12 @@ void casadi_blazing_2d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
   starts[1] = casadi_blazing_boor_init<T1>(all_x[1], all_knots, dim_cache1,
       offset[1], offset[2], lookup_mode[1], &d0[1], &d1[1], &d2[1], &inv2[1], &inv3[1]);
 
-  // Load coefficient sub-tensor (same C used for value and all NPC derivatives)
-  simde__m256d C[4];
-  for (int j=0;j<4;++j) {
-    C[j] = simde_mm256_loadu_pd(c+(starts[1]+j)*stride1+starts[0]);
-  }
-
+  // Corner of the 4x4 coefficient block. Precomputed derivative
+  // coefficient tensors are zero-padded to the layout of c: same offset.
+  casadi_int off = starts[1]*stride1 + starts[0];
+  const T1* c0 = c + off;
   if (f) {
-    f[0] = casadi_blazing_tensor_ttv2<T1>(C, &d0[0], &d0[1]);
+    f[0] = casadi_blazing_tensor_ttv2_strided<T1>(c0, stride1, &d0[0], &d0[1]);
   }
 
   if (J || H) {
@@ -71,28 +67,15 @@ void casadi_blazing_2d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
       casadi_blazing_dbasis<T1>(&J1, &d1[1], t1, inv3[1]);
     }
 
-    // First derivatives
-    if (J) {
-      if (dc) {
-        stride1 = offset[1]-offset[0]-4-1;
-        for (int j=0;j<4;++j) {
-          C[j] = simde_mm256_loadu_pd(dc+(starts[1]+j)*stride1+starts[0]-1);
-        }
-        dc += stride1*(offset[2]-offset[1]-4);
-      }
-      J[0] = casadi_blazing_tensor_ttv2<T1>(C, &J0, &d0[1]);
+    // Size of one (padded) coefficient tensor
+    casadi_int nc = stride1*(offset[2]-offset[1]-4);
 
-      if (dc) {
-        stride1 = offset[1]-offset[0]-4;
-        for (int j=0;j<4;++j) {
-          if (j==0) {
-            C[j] = zero;
-          } else {
-            C[j] = simde_mm256_loadu_pd(dc+(starts[1]+j-1)*stride1+starts[0]);
-          }
-        }
-      }
-      J[1] = casadi_blazing_tensor_ttv2<T1>(C, &d0[0], &J1);
+    // First derivatives: dC/dx0, dC/dx1 back to back, or C itself (NPC)
+    if (J) {
+      const T1* j0 = dc ? dc + off : c0;
+      casadi_int step = dc ? nc : 0;
+      J[0] = casadi_blazing_tensor_ttv2_strided<T1>(j0, stride1, &J0, &d0[1]);
+      J[1] = casadi_blazing_tensor_ttv2_strided<T1>(j0 + step, stride1, &d0[0], &J1);
     }
 
     // Second derivatives
@@ -107,40 +90,12 @@ void casadi_blazing_2d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
         casadi_blazing_d2basis<T1>(&H1, &d2[1], t1, inv2[1], inv3[1]);
       }
 
-      // Diagonal
-      if (ddc) {
-        stride1 = offset[1]-offset[0]-4-2;
-        for (int j=0;j<4;++j)
-          C[j] = simde_mm256_loadu_pd(ddc+(starts[1]+j)*stride1+starts[0]-2);
-        ddc += stride1*(offset[2]-offset[1]-4);
-      }
-      H[0] = casadi_blazing_tensor_ttv2<T1>(C, &H0, &d0[1]);
-
-      if (ddc) {
-        stride1 = offset[1]-offset[0]-4;
-        for (int j=0;j<4;++j) {
-          if (j<=1) {
-            C[j] = zero;
-          } else {
-            C[j] = simde_mm256_loadu_pd(ddc+(starts[1]+j-2)*stride1+starts[0]);
-          }
-        }
-        ddc += stride1*(offset[2]-offset[1]-4-2);
-      }
-      H[3] = casadi_blazing_tensor_ttv2<T1>(C, &d0[0], &H1);
-
-      // Off-diagonal
-      if (ddc) {
-        stride1 = offset[1]-offset[0]-5;
-        for (int j=0;j<4;++j) {
-          if (j==0) {
-            C[j] = zero;
-          } else {
-            C[j] = simde_mm256_loadu_pd(ddc+(starts[1]+j-1)*stride1+starts[0]-1);
-          }
-        }
-      }
-      H[1] = H[2] = casadi_blazing_tensor_ttv2<T1>(C, &J0, &J1);
+      // d2C/dx0dx0, dx1dx1, dx0dx1 back to back, or C itself (NPC)
+      const T1* h0 = ddc ? ddc + off : c0;
+      casadi_int step = ddc ? nc : 0;
+      H[0] = casadi_blazing_tensor_ttv2_strided<T1>(h0, stride1, &H0, &d0[1]);
+      H[3] = casadi_blazing_tensor_ttv2_strided<T1>(h0 + step, stride1, &d0[0], &H1);
+      H[1] = H[2] = casadi_blazing_tensor_ttv2_strided<T1>(h0 + 2*step, stride1, &J0, &J1);
     }
   }
 }

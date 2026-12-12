@@ -20,6 +20,7 @@
 // C-REPLACE "casadi_blazing_boor_init<T1>" "casadi_blazing_boor_init"
 // C-REPLACE "casadi_blazing_dbasis<T1>" "casadi_blazing_dbasis"
 // C-REPLACE "casadi_blazing_d2basis<T1>" "casadi_blazing_d2basis"
+// C-REPLACE "casadi_blazing_tensor_ttv1_strided<T1>" "casadi_blazing_tensor_ttv1_strided"
 
 // SYMBOL "blazing_1d_boor_eval"
 template<typename T1>
@@ -34,71 +35,38 @@ void casadi_blazing_1d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
   starts[0] = casadi_blazing_boor_init<T1>(all_x[0], all_knots, all_knots_cache,
       offset[0], offset[1], lookup_mode[0], &boor0_d0, &boor0_d1, &boor0_d2, &inv2_0, &inv3_0);
 
-  const T1* C = c+starts[0];
+  // First of the 4 coefficients
+  const T1* c0 = c + starts[0];
   if (f) {
-    double boor0_d0v[4];
-    simde_mm256_storeu_pd(boor0_d0v, boor0_d0);
-
-    f[0] = 0;
-    for (casadi_int i=0;i<4;++i) {
-      f[0] += boor0_d0v[i]*C[i];
-    }
+    f[0] = casadi_blazing_tensor_ttv1_strided<T1>(c0, &boor0_d0);
   }
 
-  // First derivative
-  if (J) {
-    if (dc) {
-      // Precomputed derivative coefficients
-      const T1* Cdc = dc+starts[0];
+  if (J || H) {
+    const T1* t0 = all_knots + offset[0] + starts[0];
 
-      double boor0_d1v[4];
-      simde_mm256_storeu_pd(boor0_d1v, boor0_d1);
-
-      J[0] = 0;
-      for (casadi_int i=0;i<3;++i) {
-        J[0] += boor0_d1v[i+1]*Cdc[i];
-      }
-    } else {
-      // NPC: summation by parts
-      const T1* t0 = all_knots + offset[0] + starts[0];
-      simde__m256d boor0_J;
-      casadi_blazing_dbasis<T1>(&boor0_J, &boor0_d1, t0, inv3_0);
-
-      double boor0_Jv[4];
-      simde_mm256_storeu_pd(boor0_Jv, boor0_J);
-
-      J[0] = 0;
-      for (casadi_int i=0;i<4;++i) {
-        J[0] += boor0_Jv[i]*C[i];
+    // First derivative
+    if (J) {
+      if (dc) {
+        // Precomputed derivative coefficients (zero-padded to the layout of c)
+        J[0] = casadi_blazing_tensor_ttv1_strided<T1>(dc + starts[0], &boor0_d1);
+      } else {
+        // NPC: summation by parts
+        simde__m256d boor0_J;
+        casadi_blazing_dbasis<T1>(&boor0_J, &boor0_d1, t0, inv3_0);
+        J[0] = casadi_blazing_tensor_ttv1_strided<T1>(c0, &boor0_J);
       }
     }
-  }
 
-  // Second derivative
-  if (H) {
-    if (ddc) {
-      // Precomputed derivative coefficients
-      const T1* Cddc = ddc+starts[0];
-
-      double boor0_d2v[4];
-      simde_mm256_storeu_pd(boor0_d2v, boor0_d2);
-
-      H[0] = 0;
-      for (casadi_int i=0;i<2;++i) {
-        H[0] += boor0_d2v[i+2]*Cddc[i];
-      }
-    } else {
-      // NPC: summation by parts (applied twice)
-      const T1* t0 = all_knots + offset[0] + starts[0];
-      simde__m256d boor0_H;
-      casadi_blazing_d2basis<T1>(&boor0_H, &boor0_d2, t0, inv2_0, inv3_0);
-
-      double boor0_Hv[4];
-      simde_mm256_storeu_pd(boor0_Hv, boor0_H);
-
-      H[0] = 0;
-      for (casadi_int i=0;i<4;++i) {
-        H[0] += boor0_Hv[i]*C[i];
+    // Second derivative
+    if (H) {
+      if (ddc) {
+        // Precomputed derivative coefficients (zero-padded to the layout of c)
+        H[0] = casadi_blazing_tensor_ttv1_strided<T1>(ddc + starts[0], &boor0_d2);
+      } else {
+        // NPC: summation by parts (applied twice)
+        simde__m256d boor0_H;
+        casadi_blazing_d2basis<T1>(&boor0_H, &boor0_d2, t0, inv2_0, inv3_0);
+        H[0] = casadi_blazing_tensor_ttv1_strided<T1>(c0, &boor0_H);
       }
     }
   }

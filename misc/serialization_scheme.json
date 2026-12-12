@@ -11,7 +11,7 @@
       1
     ],
     "BlazingSplineFunction": [
-      2
+      3
     ],
     "Blocksqp": [
       1
@@ -255,32 +255,6 @@
     ]
   },
   "field_versions": {
-    "BlazingSplineFunction": {
-      "BlazingSplineFunction::inv_input": [
-        2
-      ],
-      "BlazingSplineFunction::knots_offset": [
-        2
-      ],
-      "BlazingSplineFunction::lookup_modes": [
-        2
-      ],
-      "BlazingSplineFunction::parametric_knots": [
-        2
-      ],
-      "BlazingSplineFunction::pedantic_mode_order": [
-        2
-      ],
-      "BlazingSplineFunction::pedantic_mode_size": [
-        2
-      ],
-      "BlazingSplineFunction::precompute_coeff": [
-        2
-      ],
-      "BlazingSplineFunction::precompute_grid": [
-        2
-      ]
-    },
     "Conic": {
       "Conic::equality": [
         3,
@@ -906,8 +880,7 @@
       1
     ],
     "BlazingSplineFunction": [
-      1,
-      2
+      3
     ],
     "Blocksqp": [
       1
@@ -1543,10 +1516,9 @@
           "op": "call"
         },
         {
-          "minimum": 1,
           "name": "BlazingSplineFunction",
           "op": "version",
-          "value": 2
+          "value": 3
         },
         {
           "name": "BlazingSplineFunction::diff_order",
@@ -1554,30 +1526,14 @@
           "type": "casadi_int"
         },
         {
-          "body": [
-            {
-              "name": "BlazingSplineFunction::precompute_coeff",
-              "op": "field",
-              "type": "bool"
-            },
-            {
-              "name": "BlazingSplineFunction::precompute_grid",
-              "op": "field",
-              "type": "bool"
-            }
-          ],
-          "condition": [
-            "greater_equal",
-            [
-              "version",
-              "BlazingSplineFunction"
-            ],
-            [
-              "literal",
-              2
-            ]
-          ],
-          "op": "if"
+          "name": "BlazingSplineFunction::precompute_coeff",
+          "op": "field",
+          "type": "bool"
+        },
+        {
+          "name": "BlazingSplineFunction::precompute_grid",
+          "op": "field",
+          "type": "bool"
         },
         {
           "name": "BlazingSplineFunction::knots",
@@ -1591,65 +1547,49 @@
           }
         },
         {
+          "name": "BlazingSplineFunction::lookup_modes",
+          "op": "field",
+          "type": {
+            "element": "std::string",
+            "name": "std::vector"
+          }
+        },
+        {
+          "name": "BlazingSplineFunction::parametric_knots",
+          "op": "field",
+          "type": "bool"
+        },
+        {
           "body": [
             {
-              "name": "BlazingSplineFunction::lookup_modes",
+              "name": "BlazingSplineFunction::knots_offset",
               "op": "field",
               "type": {
-                "element": "std::string",
+                "element": "casadi_int",
                 "name": "std::vector"
               }
             },
             {
-              "name": "BlazingSplineFunction::parametric_knots",
+              "name": "BlazingSplineFunction::inv_input",
               "op": "field",
               "type": "bool"
-            },
-            {
-              "body": [
-                {
-                  "name": "BlazingSplineFunction::knots_offset",
-                  "op": "field",
-                  "type": {
-                    "element": "casadi_int",
-                    "name": "std::vector"
-                  }
-                },
-                {
-                  "name": "BlazingSplineFunction::inv_input",
-                  "op": "field",
-                  "type": "bool"
-                }
-              ],
-              "condition": [
-                "field",
-                "BlazingSplineFunction::parametric_knots"
-              ],
-              "op": "if"
-            },
-            {
-              "name": "BlazingSplineFunction::pedantic_mode_order",
-              "op": "field",
-              "type": "std::string"
-            },
-            {
-              "name": "BlazingSplineFunction::pedantic_mode_size",
-              "op": "field",
-              "type": "std::string"
             }
           ],
           "condition": [
-            "greater_equal",
-            [
-              "version",
-              "BlazingSplineFunction"
-            ],
-            [
-              "literal",
-              2
-            ]
+            "field",
+            "BlazingSplineFunction::parametric_knots"
           ],
           "op": "if"
+        },
+        {
+          "name": "BlazingSplineFunction::pedantic_mode_order",
+          "op": "field",
+          "type": "std::string"
+        },
+        {
+          "name": "BlazingSplineFunction::pedantic_mode_size",
+          "op": "field",
+          "type": "std::string"
         }
       ],
       "Blocksqp::serialize_body": [

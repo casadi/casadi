@@ -172,6 +172,19 @@ namespace casadi {
       a, b, c);
   }
 
+  // Prepend s zero slabs along axis i to a coefficient tensor with dims cd
+  // (column-major, cd[0] = 1). Derivative coefficient tensors are shorter
+  // along the differentiated axes; padded, they share the layout of the
+  // coefficient tensor, which the runtime kernels rely on.
+  static MX pad_front(const MX& T, const std::vector<casadi_int>& cd,
+      casadi_int i, casadi_int s) {
+    casadi_int L = 1, R = 1;
+    for (casadi_int k=0; k<=i; ++k) L *= cd[k];
+    for (casadi_int k=i+2; k<static_cast<casadi_int>(cd.size()); ++k) R *= cd[k];
+    MX M = reshape(T, L*cd[i+1], R);
+    return vec(vertcat(MX(DM::zeros(L*s, R)), M));
+  }
+
   Function blazing_spline(const std::string& name,
       const std::vector< std::vector<double> >& knots,
       const Dict& opts) {
@@ -336,29 +349,11 @@ namespace casadi {
       nc_ *= (knots_offset_[i+1] - knots_offset_[i]) - 4;
     }
 
-    // Compute derivative coefficient tensor size
-    ndc_ = 0;
-    for (casadi_int k=0;k<nd;++k) {
-      casadi_int ndc = 1;
-      for (casadi_int i=0;i<nd;++i) {
-        ndc *= (knots_offset_[i+1] - knots_offset_[i]) - 4 - (i==k);
-      }
-      ndc_+= ndc;
-    }
-
-    nddc_ = 0;
-    for (casadi_int k=0;k<nd;++k) {
-      for (casadi_int kk=0;kk<nd;++kk) {
-        casadi_int ndc = 1;
-        for (casadi_int i=0;i<nd;++i) {
-          ndc *= (knots_offset_[i+1] - knots_offset_[i]) - 4 - (i==k)-(i==kk);
-        }
-        // We only need the triangular part
-        if (kk>=k) {
-          nddc_+= ndc;
-        }
-      }
-    }
+    // Derivative coefficient tensors: one per first derivative, one per
+    // second derivative (triangular part), each zero-padded to the size of
+    // the coefficient tensor
+    ndc_ = nd*nc_;
+    nddc_ = nd*(nd+1)/2*nc_;
 
     // Precompute reciprocal knot spans (only when knot values are known)
     if (!has_parametric_knots()) {
@@ -445,7 +440,6 @@ namespace casadi {
     // pedantic_mode_size: check individual extents and cumulative-prefix
     // products against power-of-2 cache aliasing. Variants:
     //   nc_ (always)                         extents = (n_i - 4)
-    //   ndc_ at deriv k (precompute && >=1)  extent k uses (n_k - 5)
     //   nddc_ at (k,kk) (!precompute && >=2) extents k,kk subtract 1 each
     std::vector<std::string> offenders;
     std::vector<casadi_int> ext_nc(n_dims);
@@ -459,20 +453,6 @@ namespace casadi {
     }
     scan_prefix_pow2(offenders, ext_nc, "");
 
-    if (precompute_coeff_ && diff_order_ >= 1) {
-      for (casadi_int k = 0; k < n_dims; ++k) {
-        casadi_int n_k = knots_offset_[k+1] - knots_offset_[k];
-        casadi_int f5 = n_k - 5;
-        if (is_pow2_ge8(f5)) {
-          offenders.push_back("dim " + str(k) + " (zero-based): "
-            "(n_knots - 5) = " + str(f5) + " (diff order 1)");
-        }
-        std::vector<casadi_int> ext = ext_nc;
-        ext[k] -= 1;
-        scan_prefix_pow2(offenders, ext,
-          " (diff order 1, d/dx_" + str(k) + ")");
-      }
-    }
     if (!precompute_coeff_ && diff_order_ >= 2) {
       for (casadi_int k = 0; k < n_dims; ++k) {
         for (casadi_int kk = k; kk < n_dims; ++kk) {
@@ -634,7 +614,13 @@ namespace casadi {
         degree_d[i].assign(N, 3);
         degree_d[i][i] = 2;
       }
-      dC = vertcat(dCv);
+      std::vector<MX> dCp;
+      for (casadi_int i=0; i<N; ++i) {
+        std::vector<casadi_int> cd = coeffs_dims;
+        cd[i+1] -= 1;
+        dCp.push_back(pad_front(dCv[i], cd, i, 1));
+      }
+      dC = vertcat(dCp);
 
       if (diff_order_>=1) {
         // ddC ordering (must match runtime layout expected by 2d/3d_boor_eval):
@@ -658,18 +644,24 @@ namespace casadi {
           casadi_int di = p.first, dj = p.second;
           std::vector<casadi_int> cd = coeffs_dims;
           cd[di+1] -= 1;
+          MX part;
           if (parametric) {
             std::vector<MX> Kd(N);
             for (casadi_int k=0; k<N; ++k) {
               casadi_int n_ki = knots_offset_[k+1]-knots_offset_[k];
               Kd[k] = (k==di) ? K_per_dim[k](Slice(1, n_ki-1)) : K_per_dim[k];
             }
-            parts.push_back(derivative_coeff_mx(dj, Kd, degree_d[di], cd, dCv[di]));
+            part = derivative_coeff_mx(dj, Kd, degree_d[di], cd, dCv[di]);
           } else {
-            parts.push_back(BSplineCommon::derivative_coeff(
+            part = BSplineCommon::derivative_coeff(
               dj, knots_d_num[di], degree_d[di], cd, dCv[di],
-              knots_dummy, degree_dummy));
+              knots_dummy, degree_dummy);
           }
+          // Pad back to the coefficient tensor layout: first along dj, then di
+          cd[dj+1] -= 1;
+          part = pad_front(part, cd, dj, 1);
+          cd[dj+1] += 1;
+          parts.push_back(pad_front(part, cd, di, 1));
         }
         ddC = vertcat(parts);
       }
@@ -739,7 +731,9 @@ namespace casadi {
   void BlazingSplineFunction::serialize_body(SerializingStream &s) const {
     FunctionInternal::serialize_body(s);
 
-    s.version("BlazingSplineFunction", 2);
+    // Version 3: derivative coefficient inputs are zero-padded to the layout
+    // of the coefficients; older streams cannot be read
+    s.version("BlazingSplineFunction", 3);
     s.pack("BlazingSplineFunction::diff_order", diff_order_);
     s.pack("BlazingSplineFunction::precompute_coeff", precompute_coeff_);
     s.pack("BlazingSplineFunction::precompute_grid", precompute_grid_);
@@ -755,27 +749,20 @@ namespace casadi {
   }
 
   BlazingSplineFunction::BlazingSplineFunction(DeserializingStream & s) : FunctionInternal(s) {
-    int v = s.version("BlazingSplineFunction", 1, 2);
+    s.version("BlazingSplineFunction", 3);
     s.unpack("BlazingSplineFunction::diff_order", diff_order_);
-    if (v>=2) {
-      s.unpack("BlazingSplineFunction::precompute_coeff", precompute_coeff_);
-      s.unpack("BlazingSplineFunction::precompute_grid", precompute_grid_);
-    } else {
-      precompute_coeff_ = true;
-      precompute_grid_ = false;
-    }
+    s.unpack("BlazingSplineFunction::precompute_coeff", precompute_coeff_);
+    s.unpack("BlazingSplineFunction::precompute_grid", precompute_grid_);
     s.unpack("BlazingSplineFunction::knots", knots_);
-    if (v>=2) {
-      s.unpack("BlazingSplineFunction::lookup_modes", lookup_modes_);
-      bool parametric;
-      s.unpack("BlazingSplineFunction::parametric_knots", parametric);
-      if (parametric) {
-        s.unpack("BlazingSplineFunction::knots_offset", knots_offset_);
-        s.unpack("BlazingSplineFunction::inv_input", inv_input_);
-      }
-      s.unpack("BlazingSplineFunction::pedantic_mode_order", pedantic_mode_order_);
-      s.unpack("BlazingSplineFunction::pedantic_mode_size", pedantic_mode_size_);
+    s.unpack("BlazingSplineFunction::lookup_modes", lookup_modes_);
+    bool parametric;
+    s.unpack("BlazingSplineFunction::parametric_knots", parametric);
+    if (parametric) {
+      s.unpack("BlazingSplineFunction::knots_offset", knots_offset_);
+      s.unpack("BlazingSplineFunction::inv_input", inv_input_);
     }
+    s.unpack("BlazingSplineFunction::pedantic_mode_order", pedantic_mode_order_);
+    s.unpack("BlazingSplineFunction::pedantic_mode_size", pedantic_mode_size_);
     init_derived_members();
   }
 
