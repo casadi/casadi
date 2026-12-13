@@ -5579,6 +5579,7 @@ class Functiontests(casadiTestCase):
       for call in calls:
         name = call.split(",")[10].strip()
         m = re.search(r"static const casadi_int " + name + r"\[\d+\] = \{([^}]*)\};", src)
+        assert m is not None
         found.append([int(v) for v in m.group(1).split(",")])
       return found
 
