@@ -405,20 +405,24 @@ T1 casadi_blazing_hsum(const simde__m256d* r) {
   return simde_mm_cvtsd_f64(simde_mm_add_sd(r0, simde_mm_unpackhi_pd(r0, r0)));
 }
 
+// The strided contractions below write res[s] for n outputs s whose coefficient
+// blocks lie cs apart (vector-valued splines); only n = 1 is supported so far.
+
 // Tensor-times-vector for 1D cubic B-splines: sum_i a[i] * C[i], with the
 // 4 coefficients read straight from memory (same convention as ttv2/ttv3_strided).
 // SYMBOL "blazing_tensor_ttv1_strided"
 template<typename T1>
-T1 casadi_blazing_tensor_ttv1_strided(const T1* C, const simde__m256d* a) {
+void casadi_blazing_tensor_ttv1_strided(T1* res, casadi_int n, const T1* C, casadi_int cs,
+    const simde__m256d* a) {
   simde__m256d r = simde_mm256_mul_pd(*a, simde_mm256_loadu_pd(C));
-  return casadi_blazing_hsum<T1>(&r);
+  res[0] = casadi_blazing_hsum<T1>(&r);
 }
 
 // casadi_blazing_tensor_ttv2 on a strided block: row j is the 4-vector at C + j*ld1.
 // SYMBOL "blazing_tensor_ttv2_strided"
 template<typename T1>
-T1 casadi_blazing_tensor_ttv2_strided(const T1* C, casadi_int ld1,
-    const simde__m256d* a, const simde__m256d* b) {
+void casadi_blazing_tensor_ttv2_strided(T1* res, casadi_int n, const T1* C, casadi_int cs,
+    casadi_int ld1, const simde__m256d* a, const simde__m256d* b) {
   simde__m256d r;
   simde__m256d bb[4] = {
     simde_mm256_permute4x64_pd(*b, SIMDE_MM_SHUFFLE(0, 0, 0, 0)),
@@ -433,14 +437,15 @@ T1 casadi_blazing_tensor_ttv2_strided(const T1* C, casadi_int ld1,
   for (j = 1; j < 4; ++j) {
     r = simde_mm256_fmadd_pd(ab[j], simde_mm256_loadu_pd(C + j*ld1), r);
   }
-  return casadi_blazing_hsum<T1>(&r);
+  res[0] = casadi_blazing_hsum<T1>(&r);
 }
 
 // casadi_blazing_tensor_ttv3 on a strided block: row (j, k) is the 4-vector at
 // C + j*ld1 + k*ld2.
 // SYMBOL "blazing_tensor_ttv3_strided"
 template<typename T1>
-T1 casadi_blazing_tensor_ttv3_strided(const T1* C, casadi_int ld1, casadi_int ld2,
+void casadi_blazing_tensor_ttv3_strided(T1* res, casadi_int n, const T1* C, casadi_int cs,
+    casadi_int ld1, casadi_int ld2,
     const simde__m256d* a, const simde__m256d* b, const simde__m256d* c) {
   simde__m256d ab[4], cab, r;
   simde__m256d bb[4] = {
@@ -465,7 +470,7 @@ T1 casadi_blazing_tensor_ttv3_strided(const T1* C, casadi_int ld1, casadi_int ld
     }
     r = k == 0 ? simde_mm256_mul_pd(cab, cc[0]) : simde_mm256_fmadd_pd(cab, cc[k], r);
   }
-  return casadi_blazing_hsum<T1>(&r);
+  res[0] = casadi_blazing_hsum<T1>(&r);
 }
 
 // AVX2 tensor-times-vector for 3D cubic B-splines (degree 3, m=1).
@@ -479,7 +484,9 @@ T1 casadi_blazing_tensor_ttv3_strided(const T1* C, casadi_int ld1, casadi_int ld
 template<typename T1>
 T1 casadi_blazing_tensor_ttv3(const simde__m256d C[16],
     const simde__m256d* a, const simde__m256d* b, const simde__m256d* c) {
-  return casadi_blazing_tensor_ttv3_strided<T1>((const T1*) C, 4, 16, a, b, c);
+  T1 r;
+  casadi_blazing_tensor_ttv3_strided<T1>(&r, 1, (const T1*) C, 0, 4, 16, a, b, c);
+  return r;
 }
 
 // AVX2 tensor-times-vector for 4D cubic B-splines (degree 3, m=1).

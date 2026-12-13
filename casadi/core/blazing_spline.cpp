@@ -505,7 +505,10 @@ namespace casadi {
     g.add_include("simde/x86/avx2.h");
     g.add_include("simde/x86/fma.h");
 
-    std::string knots_offset = g.constant(knots_offset_);
+    // Knot offsets per dimension, followed by the number of outputs
+    std::vector<casadi_int> offset_m = knots_offset_;
+    offset_m.push_back(1);
+    std::string knots_offset = g.constant(offset_m);
     std::string knots_stacked = has_parametric_knots() ?
       g.arg(arg_knots()) : g.constant(knots_stacked_);
     std::string knots_inv;

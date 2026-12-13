@@ -25,6 +25,8 @@
 // SYMBOL "blazing_1d_boor_eval"
 template<typename T1>
 void casadi_blazing_1d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const T1* all_knots_cache, const casadi_int* offset, const T1* c, const T1* dc, const T1* ddc, const T1* all_x, const casadi_int* lookup_mode, casadi_int* iw, T1* w) { // NOLINT(whitespace/line_length)
+  // Number of outputs, stored after the knot offsets
+  casadi_int m = offset[2];
   casadi_int *starts;
   iw+=1+1;
   starts = iw;
@@ -35,10 +37,11 @@ void casadi_blazing_1d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
   starts[0] = casadi_blazing_boor_init<T1>(all_x[0], all_knots, all_knots_cache,
       offset[0], offset[1], lookup_mode[0], &boor0_d0, &boor0_d1, &boor0_d2, &inv2_0, &inv3_0);
 
-  // First of the 4 coefficients
+  // First of the 4 coefficients. Outputs are stacked per output (nc apart).
+  casadi_int nc = offset[1]-offset[0]-4;
   const T1* c0 = c + starts[0];
   if (f) {
-    f[0] = casadi_blazing_tensor_ttv1_strided<T1>(c0, &boor0_d0);
+    casadi_blazing_tensor_ttv1_strided<T1>(f, m, c0, nc, &boor0_d0);
   }
 
   if (J || H) {
@@ -48,12 +51,12 @@ void casadi_blazing_1d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
     if (J) {
       if (dc) {
         // Precomputed derivative coefficients (zero-padded to the layout of c)
-        J[0] = casadi_blazing_tensor_ttv1_strided<T1>(dc + starts[0], &boor0_d1);
+        casadi_blazing_tensor_ttv1_strided<T1>(J, m, dc + starts[0], nc, &boor0_d1);
       } else {
         // NPC: summation by parts
         simde__m256d boor0_J;
         casadi_blazing_dbasis<T1>(&boor0_J, &boor0_d1, t0, inv3_0);
-        J[0] = casadi_blazing_tensor_ttv1_strided<T1>(c0, &boor0_J);
+        casadi_blazing_tensor_ttv1_strided<T1>(J, m, c0, nc, &boor0_J);
       }
     }
 
@@ -61,12 +64,12 @@ void casadi_blazing_1d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
     if (H) {
       if (ddc) {
         // Precomputed derivative coefficients (zero-padded to the layout of c)
-        H[0] = casadi_blazing_tensor_ttv1_strided<T1>(ddc + starts[0], &boor0_d2);
+        casadi_blazing_tensor_ttv1_strided<T1>(H, m, ddc + starts[0], nc, &boor0_d2);
       } else {
         // NPC: summation by parts (applied twice)
         simde__m256d boor0_H;
         casadi_blazing_d2basis<T1>(&boor0_H, &boor0_d2, t0, inv2_0, inv3_0);
-        H[0] = casadi_blazing_tensor_ttv1_strided<T1>(c0, &boor0_H);
+        casadi_blazing_tensor_ttv1_strided<T1>(H, m, c0, nc, &boor0_H);
       }
     }
   }

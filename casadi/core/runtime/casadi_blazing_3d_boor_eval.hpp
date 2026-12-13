@@ -25,6 +25,8 @@
 // SYMBOL "blazing_3d_boor_eval"
 template<typename T1>
 void casadi_blazing_3d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const T1* all_knots_cache, const casadi_int* offset, const T1* c, const T1* dc, const T1* ddc, const T1* all_x, const casadi_int* lookup_mode, casadi_int* iw, T1* w) { // NOLINT(whitespace/line_length)
+  // Number of outputs, stored after the knot offsets
+  casadi_int m = offset[4];
   casadi_int *starts;
   iw+=3+1;
   starts = iw;
@@ -45,10 +47,12 @@ void casadi_blazing_3d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
 
   // Corner of the 4x4x4 coefficient block. Precomputed derivative
   // coefficient tensors are zero-padded to the layout of c: same offset.
+  // Outputs are stacked per output (nc apart).
+  casadi_int nc = stride2*(offset[3]-offset[2]-4);
   casadi_int off = starts[1]*stride1 + starts[2]*stride2 + starts[0];
   const T1* c0 = c + off;
   if (f) {
-    f[0] = casadi_blazing_tensor_ttv3_strided<T1>(c0, stride1, stride2,
+    casadi_blazing_tensor_ttv3_strided<T1>(f, m, c0, nc, stride1, stride2,
       &d0[0], &d0[1], &d0[2]);
   }
 
@@ -69,18 +73,16 @@ void casadi_blazing_3d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
       }
     }
 
-    // Size of one (padded) coefficient tensor
-    casadi_int nc = stride2*(offset[3]-offset[2]-4);
-
-    // First derivatives: dC/dx0, dC/dx1, dC/dx2 back to back, or C itself (NPC)
+    // First derivatives: J(s, i) at J[s + m*i]. dC/dx0, dC/dx1, dC/dx2 back to
+    // back (m outputs each), or C itself (NPC)
     if (J) {
       const T1* j0 = dc ? dc + off : c0;
-      casadi_int step = dc ? nc : 0;
-      J[0] = casadi_blazing_tensor_ttv3_strided<T1>(j0, stride1, stride2,
+      casadi_int step = dc ? m*nc : 0;
+      casadi_blazing_tensor_ttv3_strided<T1>(J, m, j0, nc, stride1, stride2,
         &Ji[0], &d0[1], &d0[2]);
-      J[1] = casadi_blazing_tensor_ttv3_strided<T1>(j0 + step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(J + m, m, j0 + step, nc, stride1, stride2,
         &d0[0], &Ji[1], &d0[2]);
-      J[2] = casadi_blazing_tensor_ttv3_strided<T1>(j0 + 2*step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(J + 2*m, m, j0 + 2*step, nc, stride1, stride2,
         &d0[0], &d0[1], &Ji[2]);
     }
 
@@ -95,22 +97,28 @@ void casadi_blazing_3d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
           casadi_blazing_d2basis<T1>(&Hi[i], &d2[i], t[i], inv2[i], inv3[i]);
         }
       }
-      // d2C/dx0dx0, dx1dx1, dx2dx2, dx0dx1, dx1dx2, dx2dx0 back to back,
-      // or C itself (NPC)
+      // H(s + m*i, j) at H[s + m*i + 3*m*j]. d2C/dx0dx0, dx1dx1, dx2dx2, dx0dx1,
+      // dx1dx2, dx2dx0 back to back (m outputs each), or C itself (NPC)
       const T1* h0 = ddc ? ddc + off : c0;
-      casadi_int step = ddc ? nc : 0;
-      H[0] = casadi_blazing_tensor_ttv3_strided<T1>(h0, stride1, stride2,
+      casadi_int step = ddc ? m*nc : 0;
+      casadi_blazing_tensor_ttv3_strided<T1>(H, m, h0, nc, stride1, stride2,
         &Hi[0], &d0[1], &d0[2]);
-      H[4] = casadi_blazing_tensor_ttv3_strided<T1>(h0 + step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(H + 4*m, m, h0 + step, nc, stride1, stride2,
         &d0[0], &Hi[1], &d0[2]);
-      H[8] = casadi_blazing_tensor_ttv3_strided<T1>(h0 + 2*step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(H + 8*m, m, h0 + 2*step, nc, stride1, stride2,
         &d0[0], &d0[1], &Hi[2]);
-      H[1] = H[3] = casadi_blazing_tensor_ttv3_strided<T1>(h0 + 3*step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(H + m, m, h0 + 3*step, nc, stride1, stride2,
         &Ji[0], &Ji[1], &d0[2]);
-      H[5] = H[7] = casadi_blazing_tensor_ttv3_strided<T1>(h0 + 4*step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(H + 5*m, m, h0 + 4*step, nc, stride1, stride2,
         &d0[0], &Ji[1], &Ji[2]);
-      H[2] = H[6] = casadi_blazing_tensor_ttv3_strided<T1>(h0 + 5*step, stride1, stride2,
+      casadi_blazing_tensor_ttv3_strided<T1>(H + 2*m, m, h0 + 5*step, nc, stride1, stride2,
         &Ji[0], &d0[1], &Ji[2]);
+      // Symmetric entries: H(1,0)=H(0,1), H(2,1)=H(1,2), H(2,0)=H(0,2)
+      for (casadi_int s = 0; s < m; ++s) {
+        H[3*m + s] = H[m + s];
+        H[7*m + s] = H[5*m + s];
+        H[6*m + s] = H[2*m + s];
+      }
     }
   }
 }
