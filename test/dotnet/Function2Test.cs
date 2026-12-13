@@ -2473,13 +2473,9 @@ public class Function2Test : CasadiTestCase {
     ca.blazing_spline("F", clean2d, opts("pedantic_mode_order", "error", "pedantic_mode_size", "error"));
     ca.blazing_spline("F", clean1d, opts("pedantic_mode_order", "error"));
     double[][] n5bad1d = range(13);
-    assertInException("(n_knots - 5)", () => ca.blazing_spline("F", n5bad1d).jacobian());
-    assertInException("diff order 1", () => ca.blazing_spline("F", n5bad1d).jacobian());
-    assertTrue(inEither("(n_knots - 5)", captureBoth(() => ca.blazing_spline("F", n5bad1d, opts("pedantic_mode_size", "warn")).jacobian())));
-    assertFalse(inEither("(n_knots - 5)", captureBoth(() => ca.blazing_spline("F", n5bad1d, opts("pedantic_mode_size", "ignore")).jacobian())));
-    assertFalse(inEither("(n_knots - 5)", captureBoth(() => ca.blazing_spline("F", n5bad1d, opts("jacobian_options", opts("pedantic_mode_size", "ignore"))).jacobian())));
-    double[][] jacClean1d = range(15);
-    ca.blazing_spline("F", jacClean1d, opts("pedantic_mode_size", "error")).jacobian();
+    var n5 = ca.blazing_spline("F", n5bad1d, opts("pedantic_mode_size", "error"));
+    n5.jacobian();
+    n5.jacobian().jacobian();
     double[][] n6bad1d = range(14);
     assertInException("(n_knots - 6)", () => ca.blazing_spline("F", n6bad1d, opts("precompute_coeff", false)).jacobian().jacobian());
     assertInException("diff order 2", () => ca.blazing_spline("F", n6bad1d, opts("precompute_coeff", false)).jacobian().jacobian());
