@@ -26,7 +26,6 @@
 // C-REPLACE "casadi_blazing_d2basis<T1>" "casadi_blazing_d2basis"
 // C-REPLACE "casadi_blazing_hsum<T1>" "casadi_blazing_hsum"
 // C-REPLACE "casadi_blazing_tensor_ttv1_strided<T1>" "casadi_blazing_tensor_ttv1_strided"
-// C-REPLACE "casadi_blazing_tensor_ttv2<T1>" "casadi_blazing_tensor_ttv2"
 // C-REPLACE "casadi_blazing_tensor_ttv2_strided<T1>" "casadi_blazing_tensor_ttv2_strided"
 // C-REPLACE "casadi_blazing_tensor_ttv3<T1>" "casadi_blazing_tensor_ttv3"
 // C-REPLACE "casadi_blazing_tensor_ttv3_strided<T1>" "casadi_blazing_tensor_ttv3_strided"
@@ -435,20 +434,6 @@ T1 casadi_blazing_tensor_ttv2_strided(const T1* C, casadi_int ld1,
     r = simde_mm256_fmadd_pd(ab[j], simde_mm256_loadu_pd(C + j*ld1), r);
   }
   return casadi_blazing_hsum<T1>(&r);
-}
-
-// AVX2 tensor-times-vector for 2D cubic B-splines (degree 3, m=1).
-//
-//   result = sum_{i,j} a[i] * b[j] * C[j][i]
-//
-// where a[i] are in AVX lanes, b[j] are in AVX lanes (broadcast internally),
-// and C[4] holds coefficient vectors (4 doubles along dim 0 each).
-//
-// SYMBOL "blazing_tensor_ttv2"
-template<typename T1>
-T1 casadi_blazing_tensor_ttv2(const simde__m256d C[4],
-    const simde__m256d* a, const simde__m256d* b) {
-  return casadi_blazing_tensor_ttv2_strided<T1>((const T1*) C, 4, a, b);
 }
 
 // casadi_blazing_tensor_ttv3 on a strided block: row (j, k) is the 4-vector at
