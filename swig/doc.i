@@ -161078,10 +161078,10 @@ Diagrams
 // File: classcasadi_1_1NlImporter.xml
 %feature("docstring") casadi::NlImporter "
 
-Helper class for .nl import The .nl format is described in \"Writing .nl
-Files\" paper by David M. Gay (2005).
+Helper class for .nl import.
 
-
+The .nl format is described in \"Writing .nl Files\" paper by David M. Gay
+(2005)
 
 Authors: Joel Andersson Extra doc:
 https://github.com/casadi/casadi/wiki/L_2rq
