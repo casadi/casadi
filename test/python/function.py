@@ -5603,6 +5603,59 @@ class Functiontests(casadiTestCase):
           self.assertEqual(found, expected, f.name())
 
   @skip("simde" not in ca.CasadiMeta.feature_list())
+  def test_blazing_spline_m(self):
+    # Vector-valued blazing_spline: C stacks one coefficient tensor per output.
+    # Reference 1: bspline with m outputs (coefficients interleaved, outputs innermost).
+    # Reference 2: m separate scalar blazing_splines, one per coefficient slice.
+    import itertools
+    jit = {"jit": True, "jit_options": {"flags": ["/I"+ca.GlobalOptions.getCasadiIncludePath()]}} if os.name=='nt' else \
+          {"jit": True, "jit_options": {"flags": ["-I"+ca.GlobalOptions.getCasadiIncludePath(), "-O1"]}}
+    def knots_expand(k): return [k[0]]*3 + k + [k[-1]]*3
+    knots_orig = [[0,0.2,0.5,0.8,1], [0,0.1,0.5,0.9,1], [0,0.4,1], [0,0.3,1], [0,0.2,1]]
+    selector = [lambda e: e[0]-0.1, lambda e: e[0], lambda e: (e[0]+e[1])/2, lambda e: e[-1], lambda e: e[-1]+0.1]
+    for N in [1, 2, 3, 4, 5]:
+      for precompute_coeff in [False, True]:
+        if precompute_coeff and N > 3: continue
+        for m in [2, 3]:
+          knots = [knots_expand(k) for k in knots_orig[:N]]
+          nc = int(np.prod([len(k)-4 for k in knots]))
+          ca.DM.rng(1)
+          data = ca.DM.rand(m*nc)
+          x = ca.MX.sym("x", N)
+          C = ca.MX.sym("C", m*nc)
+          opts = dict(jit, precompute_coeff=precompute_coeff, pedantic_mode_order="ignore", pedantic_mode_size="ignore")
+          F = ca.blazing_spline("F", knots, dict(opts, m=m))
+          self.assertEqual(F.size_in(1), (m*nc, 1))
+          self.assertEqual(F.size_out(0), (m, 1))
+          y = F(x, C)    # single output: the call returns the m-vector itself
+          F_test = ca.Function("F_test", [x, C], [y, ca.jacobian(y, x), ca.jacobian(ca.jacobian(y, x), x)])
+
+          # bspline: outputs innermost, so interleave the stacked coefficients
+          Y = ca.bspline(x, ca.vec(ca.reshape(C, nc, m).T), knots, [3]*N, m)
+          F_ref = ca.Function("F_ref", [x, C], [Y, ca.jacobian(Y, x), ca.jacobian(ca.jacobian(Y, x), x)])
+
+          # m scalar blazing splines on the coefficient slices
+          F1 = ca.blazing_spline("F1", knots, opts)
+          ys = [F1(x, C[k*nc:(k+1)*nc]) for k in range(m)]
+          Ys = ca.vertcat(*ys)
+          F_sep = ca.Function("F_sep", [x, C], [Ys, ca.jacobian(Ys, x), ca.jacobian(ca.jacobian(Ys, x), x)])
+
+          points = [[e(k) for e, k in zip(s, knots_orig[:N])] for s in itertools.product(selector, repeat=N)]
+          if N > 2:
+            random_base.seed(1)
+            points = random_base.sample(points, 40)
+          for a in points:
+            self.checkfunction_light(F_test, F_ref, inputs=[ca.vcat(a), data])
+            for r_test, r_sep in zip(F_test(ca.vcat(a), data), F_sep(ca.vcat(a), data)):
+              self.checkarray(r_test, r_sep, digits=14)
+
+          F2 = ca.Function.deserialize(F.serialize({"debug": True}))
+          self.assertEqual(F2.size_out(0), (m, 1))
+          self.checkfunction_light(ca.Function("F2", [x, C], [F2(x, C)]), ca.Function("Fy", [x, C], [y]),
+                                   inputs=[ca.vcat(points[0]), data])
+          self.check_codegen(F_test, inputs=[ca.vcat(points[-1]), data], std="c99")
+
+  @skip("simde" not in ca.CasadiMeta.feature_list())
   def test_blazing_spline_pedantic(self):
     # The pedantic checks fire in BlazingSplineFunction::init() based purely
     # on knot counts; they don't require evaluation or JIT. We pass plain

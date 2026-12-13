@@ -185,10 +185,17 @@ namespace casadi {
     return vec(vertcat(MX(DM::zeros(L*s, R)), M));
   }
 
+  // Option "m" sizes the inputs and outputs, so it is needed at construction
+  static casadi_int read_m(const Dict& opts) {
+    auto it = opts.find("m");
+    return it == opts.end() ? 1 : it->second.to_int();
+  }
+
   Function blazing_spline(const std::string& name,
       const std::vector< std::vector<double> >& knots,
       const Dict& opts) {
-    return Function::create(new BlazingSplineFunction(name, knots, 0), opts);
+    return Function::create(new BlazingSplineFunction(name, knots, 0, true, false,
+      read_m(opts)), opts);
   }
 
   Function blazing_spline(const std::string& name,
@@ -202,7 +209,7 @@ namespace casadi {
     bool use_inv = precompute_grid;
     Function F_inner = Function::create(
       new BlazingSplineFunction(name, knot_dims, 0,
-        precompute_coeff, precompute_grid, use_inv), opts);
+        precompute_coeff, precompute_grid, use_inv, read_m(opts)), opts);
     if (!use_inv) return F_inner;
 
     // Wrap: user sees (x, C, knots), wrapper computes inv and calls inner
@@ -239,7 +246,7 @@ namespace casadi {
     if (i==0) {
       return Sparsity::dense(ndim());
     } else if (i==1) {
-      return Sparsity::dense(nc_);
+      return Sparsity::dense(m_*nc_);
     } else if (has_parametric_knots() && i==arg_knots()) {
       return Sparsity::dense(knots_offset_.back());
     } else if (inv_input_ && i==arg_inv()) {
@@ -247,9 +254,9 @@ namespace casadi {
       casadi_int nd = knots_offset_.size() - 1;
       return Sparsity::dense(2 * nd + 3 * knots_offset_.back());
     } else if (precompute_coeff_ && i==2+has_parametric_knots()+inv_input_) {
-      return Sparsity::dense(ndc_);
+      return Sparsity::dense(m_*ndc_);
     } else if (precompute_coeff_ && i==3+has_parametric_knots()+inv_input_) {
-      return Sparsity::dense(nddc_);
+      return Sparsity::dense(m_*nddc_);
     } else {
       casadi_assert_dev(false);
       return Sparsity();
@@ -257,11 +264,11 @@ namespace casadi {
   }
   Sparsity BlazingSplineFunction::get_sparsity_out(casadi_int i) {
     if (i==0) {
-      return Sparsity::dense(1, 1);
+      return Sparsity::dense(m_, 1);
     } else if (i==1) {
-      return Sparsity::dense(1, ndim());
+      return Sparsity::dense(m_, ndim());
     } else if (i==2) {
-      return Sparsity::dense(ndim(), ndim());
+      return Sparsity::dense(m_*ndim(), ndim());
     } else {
       casadi_assert_dev(false);
       return Sparsity();
@@ -303,9 +310,11 @@ namespace casadi {
     const std::vector< std::vector<double> >& knots,
     casadi_int diff_order,
     bool precompute_coeff,
-    bool precompute_grid) : FunctionInternal(name), diff_order_(diff_order),
+    bool precompute_grid,
+    casadi_int m) : FunctionInternal(name), diff_order_(diff_order),
     precompute_coeff_(precompute_coeff), precompute_grid_(precompute_grid),
-    knots_(knots) {
+    knots_(knots), m_(m) {
+    casadi_assert(m >= 1, "blazing_spline: m must be at least 1, got " + str(m));
 
     init_derived_members();
 
@@ -318,9 +327,11 @@ namespace casadi {
     casadi_int diff_order,
     bool precompute_coeff,
     bool precompute_grid,
-    bool inv_input) : FunctionInternal(name), diff_order_(diff_order),
+    bool inv_input,
+    casadi_int m) : FunctionInternal(name), diff_order_(diff_order),
     precompute_coeff_(precompute_coeff), precompute_grid_(precompute_grid),
-    inv_input_(inv_input) {
+    inv_input_(inv_input), m_(m) {
+    casadi_assert(m >= 1, "blazing_spline: m must be at least 1, got " + str(m));
     // knots_ left empty → has_parametric_knots() returns true
     // Build knots_offset_ from dimension sizes
     knots_offset_.resize(knot_dims.size()+1);
@@ -393,7 +404,14 @@ namespace casadi {
         "cumulative product is a power of 2 (8, 16, 32, ...). Such extents "
         "cause cache-set aliasing on power-of-2 strides / cache eviction and "
         "will incur costs. These costs can vary from 30% to 400% runtime. "
-        "One of 'ignore', 'warn', 'error' (default)."}}
+        "One of 'ignore', 'warn', 'error' (default)."}},
+      {"m",
+       {OT_INT,
+        "Number of outputs (vector-valued spline), default 1. The coefficients "
+        "are stacked per output: C = [C_0; C_1; ...; C_{m-1}], each a full "
+        "coefficient tensor (unlike bspline, where the outputs are the innermost "
+        "index). f is m-by-1, the Jacobian m-by-N, the Hessian m*N-by-N. All m "
+        "outputs share one basis evaluation."}}
      }
   };
 
@@ -413,6 +431,9 @@ namespace casadi {
         pedantic_mode_order_ = op.second.to_string();
       } else if (op.first=="pedantic_mode_size") {
         pedantic_mode_size_ = op.second.to_string();
+      } else if (op.first=="m") {
+        casadi_assert(op.second.to_int() == m_,
+          "blazing_spline: option 'm' cannot be changed after construction");
       }
     }
 
@@ -507,7 +528,7 @@ namespace casadi {
 
     // Knot offsets per dimension, followed by the number of outputs
     std::vector<casadi_int> offset_m = knots_offset_;
-    offset_m.push_back(1);
+    offset_m.push_back(m_);
     std::string knots_offset = g.constant(offset_m);
     std::string knots_stacked = has_parametric_knots() ?
       g.arg(arg_knots()) : g.constant(knots_stacked_);
@@ -562,7 +583,7 @@ namespace casadi {
     casadi_int n_inv = 2 * N + 3 * nk;
 
     MX x = MX::sym("x", N);
-    MX C = MX::sym("C", nc_);
+    MX C = MX::sym("C", m_*nc_);
     MX knots_sym;
     if (parametric) knots_sym = MX::sym("knots", nk);
     MX inv_sym;
@@ -583,11 +604,14 @@ namespace casadi {
     std::string fJname = name_ + "_der";
 
     // --- Synthesize dC/ddC tensors (coeff mode only) ---
-    std::vector<casadi_int> coeffs_dims(N+1);
+    // C read as a tensor with a trailing output axis: each derivative tensor
+    // below then holds all m outputs back to back, padded per output
+    std::vector<casadi_int> coeffs_dims(N+2);
     coeffs_dims[0] = 1;
     for (casadi_int i=0; i<N; ++i) {
       coeffs_dims[i+1] = knots_offset_[i+1]-knots_offset_[i]-4;
     }
+    coeffs_dims[N+1] = m_;
     std::vector<casadi_int> degree(N, 3);
 
     std::vector<MX> dCv;
@@ -679,11 +703,11 @@ namespace casadi {
           kdims[i] = knots_offset_[i+1]-knots_offset_[i];
         fJ = Function::create(
           new BlazingSplineFunction(fJname, kdims, diff_order_+1,
-            precompute_coeff_, precompute_grid_, /*inv_input=*/precompute_grid_), Jopts);
+            precompute_coeff_, precompute_grid_, /*inv_input=*/precompute_grid_, m_), Jopts);
       } else {
         fJ = Function::create(
           new BlazingSplineFunction(fJname, knots_, diff_order_+1,
-            precompute_coeff_, precompute_grid_), Jopts);
+            precompute_coeff_, precompute_grid_, m_), Jopts);
       }
       tocache(fJ);
     }
@@ -704,17 +728,17 @@ namespace casadi {
 
     // --- User-facing jacobian inputs (mirror original function inputs) ---
     std::vector<MX> jac_in = {x, C};
-    std::vector<casadi_int> in_sizes = {N, nc_};
+    std::vector<casadi_int> in_sizes = {N, m_*nc_};
     if (parametric)     { jac_in.push_back(knots_sym);        in_sizes.push_back(nk); }
     if (inv_input_)     { jac_in.push_back(inv_sym);          in_sizes.push_back(n_inv); }
     if (precompute_coeff_ && diff_order_>=1) {
-      jac_in.push_back(MX(1, ndc_));                          in_sizes.push_back(ndc_);
+      jac_in.push_back(MX(1, m_*ndc_));                       in_sizes.push_back(m_*ndc_);
     }
 
     // --- Jacobian outputs: for each orig output k, for each in_user, a block ---
     std::vector<MX> jac_out;
     for (casadi_int k=0; k<=diff_order_; ++k) {
-      casadi_int nrows = 1;
+      casadi_int nrows = m_;
       for (casadi_int j=0; j<k; ++j) nrows *= N;
       for (size_t j=0; j<jac_in.size(); ++j) {
         jac_out.push_back(j==0 ? ret[k+1] : MX(nrows, in_sizes[j]));
@@ -723,9 +747,9 @@ namespace casadi {
 
     // --- Append adjoint seeds (one per original output) ---
     for (casadi_int k=0; k<=diff_order_; ++k) {
-      if (k==0) jac_in.push_back(MX(1, 1));
-      else if (k==1) jac_in.push_back(MX(1, N));
-      else if (k==2) jac_in.push_back(MX(N, N));
+      if (k==0) jac_in.push_back(MX(m_, 1));
+      else if (k==1) jac_in.push_back(MX(m_, N));
+      else if (k==2) jac_in.push_back(MX(m_*N, N));
     }
 
     return Function(name, jac_in, jac_out, inames, onames, {{"always_inline", true}});
@@ -749,6 +773,7 @@ namespace casadi {
     }
     s.pack("BlazingSplineFunction::pedantic_mode_order", pedantic_mode_order_);
     s.pack("BlazingSplineFunction::pedantic_mode_size", pedantic_mode_size_);
+    s.pack("BlazingSplineFunction::m", m_);
   }
 
   BlazingSplineFunction::BlazingSplineFunction(DeserializingStream & s) : FunctionInternal(s) {
@@ -766,6 +791,7 @@ namespace casadi {
     }
     s.unpack("BlazingSplineFunction::pedantic_mode_order", pedantic_mode_order_);
     s.unpack("BlazingSplineFunction::pedantic_mode_size", pedantic_mode_size_);
+    s.unpack("BlazingSplineFunction::m", m_);
     init_derived_members();
   }
 

@@ -1590,6 +1590,11 @@
           "name": "BlazingSplineFunction::pedantic_mode_size",
           "op": "field",
           "type": "std::string"
+        },
+        {
+          "name": "BlazingSplineFunction::m",
+          "op": "field",
+          "type": "casadi_int"
         }
       ],
       "Blocksqp::serialize_body": [

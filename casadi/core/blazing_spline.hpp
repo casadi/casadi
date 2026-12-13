@@ -34,7 +34,9 @@ namespace casadi {
    * Specialized in these ways:
    *  - order 3 is assumed
    *  - up to dimension 5 supported
-   *  - a single scalar output (m=1)
+   *
+   * Option "m" makes the spline vector-valued: C stacks one full coefficient
+   * tensor per output, and all outputs share a single basis evaluation.
    *
 
       \identifier{2b9} */

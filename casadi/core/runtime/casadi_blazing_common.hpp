@@ -406,7 +406,8 @@ T1 casadi_blazing_hsum(const simde__m256d* r) {
 }
 
 // The strided contractions below write res[s] for n outputs s whose coefficient
-// blocks lie cs apart (vector-valued splines); only n = 1 is supported so far.
+// blocks lie cs apart (vector-valued splines); broadcasts and weight products
+// are formed once for all outputs.
 
 // Tensor-times-vector for 1D cubic B-splines: sum_i a[i] * C[i], with the
 // 4 coefficients read straight from memory (same convention as ttv2/ttv3_strided).
@@ -414,8 +415,12 @@ T1 casadi_blazing_hsum(const simde__m256d* r) {
 template<typename T1>
 void casadi_blazing_tensor_ttv1_strided(T1* res, casadi_int n, const T1* C, casadi_int cs,
     const simde__m256d* a) {
-  simde__m256d r = simde_mm256_mul_pd(*a, simde_mm256_loadu_pd(C));
-  res[0] = casadi_blazing_hsum<T1>(&r);
+  simde__m256d r;
+  casadi_int s;
+  for (s = 0; s < n; ++s) {
+    r = simde_mm256_mul_pd(*a, simde_mm256_loadu_pd(C + s*cs));
+    res[s] = casadi_blazing_hsum<T1>(&r);
+  }
 }
 
 // casadi_blazing_tensor_ttv2 on a strided block: row j is the 4-vector at C + j*ld1.
@@ -431,13 +436,17 @@ void casadi_blazing_tensor_ttv2_strided(T1* res, casadi_int n, const T1* C, casa
     simde_mm256_permute4x64_pd(*b, SIMDE_MM_SHUFFLE(3, 3, 3, 3))
   };
   simde__m256d ab[4];
+  casadi_int s;
   int j;
   for (j = 0; j < 4; ++j) ab[j] = simde_mm256_mul_pd(*a, bb[j]);
-  r = simde_mm256_mul_pd(ab[0], simde_mm256_loadu_pd(C));
-  for (j = 1; j < 4; ++j) {
-    r = simde_mm256_fmadd_pd(ab[j], simde_mm256_loadu_pd(C + j*ld1), r);
+  for (s = 0; s < n; ++s) {
+    const T1* Cs = C + s*cs;
+    r = simde_mm256_mul_pd(ab[0], simde_mm256_loadu_pd(Cs));
+    for (j = 1; j < 4; ++j) {
+      r = simde_mm256_fmadd_pd(ab[j], simde_mm256_loadu_pd(Cs + j*ld1), r);
+    }
+    res[s] = casadi_blazing_hsum<T1>(&r);
   }
-  res[0] = casadi_blazing_hsum<T1>(&r);
 }
 
 // casadi_blazing_tensor_ttv3 on a strided block: row (j, k) is the 4-vector at
@@ -460,17 +469,21 @@ void casadi_blazing_tensor_ttv3_strided(T1* res, casadi_int n, const T1* C, casa
     simde_mm256_permute4x64_pd(*c, SIMDE_MM_SHUFFLE(2, 2, 2, 2)),
     simde_mm256_permute4x64_pd(*c, SIMDE_MM_SHUFFLE(3, 3, 3, 3))
   };
+  casadi_int s;
   int j, k;
   for (j = 0; j < 4; ++j) ab[j] = simde_mm256_mul_pd(*a, bb[j]);
-  for (k = 0; k < 4; ++k) {
-    const T1* row = C + k*ld2;
-    cab = simde_mm256_mul_pd(ab[0], simde_mm256_loadu_pd(row));
-    for (j = 1; j < 4; ++j) {
-      cab = simde_mm256_fmadd_pd(ab[j], simde_mm256_loadu_pd(row + j*ld1), cab);
+  for (s = 0; s < n; ++s) {
+    const T1* Cs = C + s*cs;
+    for (k = 0; k < 4; ++k) {
+      const T1* row = Cs + k*ld2;
+      cab = simde_mm256_mul_pd(ab[0], simde_mm256_loadu_pd(row));
+      for (j = 1; j < 4; ++j) {
+        cab = simde_mm256_fmadd_pd(ab[j], simde_mm256_loadu_pd(row + j*ld1), cab);
+      }
+      r = k == 0 ? simde_mm256_mul_pd(cab, cc[0]) : simde_mm256_fmadd_pd(cab, cc[k], r);
     }
-    r = k == 0 ? simde_mm256_mul_pd(cab, cc[0]) : simde_mm256_fmadd_pd(cab, cc[k], r);
+    res[s] = casadi_blazing_hsum<T1>(&r);
   }
-  res[0] = casadi_blazing_hsum<T1>(&r);
 }
 
 // AVX2 tensor-times-vector for 3D cubic B-splines (degree 3, m=1).

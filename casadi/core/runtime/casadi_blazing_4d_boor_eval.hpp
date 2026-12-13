@@ -25,6 +25,8 @@
 // SYMBOL "blazing_4d_boor_eval"
 template<typename T1>
 void casadi_blazing_4d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const T1* all_knots_cache, const casadi_int* offset, const T1* c, const T1* dc, const T1* ddc, const T1* all_x, const casadi_int* lookup_mode, casadi_int* iw, T1* w) { // NOLINT(whitespace/line_length)
+  // Number of outputs, stored after the knot offsets
+  casadi_int m = offset[5];
   casadi_int *starts;
   iw+=4+1;
   starts = iw;
@@ -49,9 +51,14 @@ void casadi_blazing_4d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
   casadi_int s2 = n_b[0]*n_b[1];
   casadi_int s3 = n_b[0]*n_b[1]*n_b[2];
   const T1* base = c + starts[0] + starts[1]*s1 + starts[2]*s2 + starts[3]*s3;
+  // Outputs are stacked per output (nc apart)
+  casadi_int nc = s3*n_b[3];
 
   if (f) {
-    f[0] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &d0[1], &d0[2], &d0[3]);
+    for (casadi_int s = 0; s < m; ++s) {
+      const T1* cs = base + s*nc;
+      f[s] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &d0[1], &d0[2], &d0[3]);
+    }
   }
 
   // Jacobian and Hessian share knot pointers and J bases
@@ -64,10 +71,13 @@ void casadi_blazing_4d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
     }
 
     if (J) {
-      J[0] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &dJ[0], &d0[1], &d0[2], &d0[3]);
-      J[1] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &dJ[1], &d0[2], &d0[3]);
-      J[2] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &d0[1], &dJ[2], &d0[3]);
-      J[3] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &d0[1], &d0[2], &dJ[3]);
+      for (casadi_int s = 0; s < m; ++s) {
+        const T1* cs = base + s*nc;
+        J[s + m*0] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &dJ[0], &d0[1], &d0[2], &d0[3]);
+        J[s + m*1] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &dJ[1], &d0[2], &d0[3]);
+        J[s + m*2] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &d0[1], &dJ[2], &d0[3]);
+        J[s + m*3] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &d0[1], &d0[2], &dJ[3]);
+      }
     }
 
     if (H) {
@@ -75,25 +85,28 @@ void casadi_blazing_4d_boor_eval(T1* f, T1* J, T1* H, const T1* all_knots, const
       for (int i = 0; i < 4; ++i)
         casadi_blazing_d2basis<T1>(&dH[i], &d2[i], t[i], inv2[i], inv3[i]);
 
-      // Diagonal
-      H[0]  = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &dH[0], &d0[1], &d0[2], &d0[3]);
-      H[5]  = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &dH[1], &d0[2], &d0[3]);
-      H[10] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &d0[1], &dH[2], &d0[3]);
-      H[15] = casadi_blazing_tensor_ttv4<T1>(base, s1, s2, s3, &d0[0], &d0[1], &d0[2], &dH[3]);
+      for (casadi_int s = 0; s < m; ++s) {
+        const T1* cs = base + s*nc;
+        // Diagonal
+        H[s + m*0]  = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &dH[0], &d0[1], &d0[2], &d0[3]);
+        H[s + m*5]  = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &dH[1], &d0[2], &d0[3]);
+        H[s + m*10] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &d0[1], &dH[2], &d0[3]);
+        H[s + m*15] = casadi_blazing_tensor_ttv4<T1>(cs, s1, s2, s3, &d0[0], &d0[1], &d0[2], &dH[3]);
 
-      // Off-diagonal
-      H[1] = H[4]  = casadi_blazing_tensor_ttv4<T1>(
-          base, s1, s2, s3, &dJ[0], &dJ[1], &d0[2], &d0[3]);
-      H[2] = H[8]  = casadi_blazing_tensor_ttv4<T1>(
-          base, s1, s2, s3, &dJ[0], &d0[1], &dJ[2], &d0[3]);
-      H[3] = H[12] = casadi_blazing_tensor_ttv4<T1>(
-          base, s1, s2, s3, &dJ[0], &d0[1], &d0[2], &dJ[3]);
-      H[6] = H[9]  = casadi_blazing_tensor_ttv4<T1>(
-          base, s1, s2, s3, &d0[0], &dJ[1], &dJ[2], &d0[3]);
-      H[7] = H[13] = casadi_blazing_tensor_ttv4<T1>(
-          base, s1, s2, s3, &d0[0], &dJ[1], &d0[2], &dJ[3]);
-      H[11] = H[14] = casadi_blazing_tensor_ttv4<T1>(
-          base, s1, s2, s3, &d0[0], &d0[1], &dJ[2], &dJ[3]);
+        // Off-diagonal
+        H[s + m*1] = H[s + m*4]  = casadi_blazing_tensor_ttv4<T1>(
+            cs, s1, s2, s3, &dJ[0], &dJ[1], &d0[2], &d0[3]);
+        H[s + m*2] = H[s + m*8]  = casadi_blazing_tensor_ttv4<T1>(
+            cs, s1, s2, s3, &dJ[0], &d0[1], &dJ[2], &d0[3]);
+        H[s + m*3] = H[s + m*12] = casadi_blazing_tensor_ttv4<T1>(
+            cs, s1, s2, s3, &dJ[0], &d0[1], &d0[2], &dJ[3]);
+        H[s + m*6] = H[s + m*9]  = casadi_blazing_tensor_ttv4<T1>(
+            cs, s1, s2, s3, &d0[0], &dJ[1], &dJ[2], &d0[3]);
+        H[s + m*7] = H[s + m*13] = casadi_blazing_tensor_ttv4<T1>(
+            cs, s1, s2, s3, &d0[0], &dJ[1], &d0[2], &dJ[3]);
+        H[s + m*11] = H[s + m*14] = casadi_blazing_tensor_ttv4<T1>(
+            cs, s1, s2, s3, &d0[0], &d0[1], &dJ[2], &dJ[3]);
+      }
     }
   }
 }

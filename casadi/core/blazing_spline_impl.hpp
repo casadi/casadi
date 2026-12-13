@@ -42,7 +42,8 @@ namespace casadi {
         const std::vector< std::vector<double> >& knots,
         casadi_int diff_order,
         bool precompute_coeff = true,
-        bool precompute_grid = false);
+        bool precompute_grid = false,
+        casadi_int m = 1);
 
     /** \brief Constructor (parametric knots)
 
@@ -53,7 +54,8 @@ namespace casadi {
         casadi_int diff_order,
         bool precompute_coeff = false,
         bool precompute_grid = false,
-        bool inv_input = false);
+        bool inv_input = false,
+        casadi_int m = 1);
 
     /** \brief Get type name
 
@@ -135,6 +137,8 @@ namespace casadi {
     std::vector<std::string> lookup_modes_;
     std::string pedantic_mode_order_ = "warn";
     std::string pedantic_mode_size_ = "error";
+    // Number of outputs; coefficients are stacked per output
+    casadi_int m_ = 1;
 
     // Derived fields
     std::vector<casadi_int> knots_offset_;
@@ -142,7 +146,7 @@ namespace casadi {
     // Precomputed reciprocal knot spans (3 per knot per dim: inv1, inv2, inv3)
     std::vector<double> knots_inv_;
 
-    // Coefficient tensor size
+    // Coefficient tensor sizes, per output
     casadi_int nc_, ndc_, nddc_;
 
     ///@{
