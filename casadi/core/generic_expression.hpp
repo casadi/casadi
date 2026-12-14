@@ -958,6 +958,8 @@ class GenericExpression : public GenericExpressionCommon {
 
         \sa if_else
 
+        \snippetdoc generic_expression.dox L_ps
+
         \identifier{ps} */
     static ExType if_else_zero(const ExType& x, const ExType& y) {
       return ExType::binary(OP_IF_ELSE_ZERO, x, y);

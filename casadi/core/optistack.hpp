@@ -700,6 +700,8 @@ public:
       Do not use directly; use opti.callback(fh) in Python/MATLAB, which wraps a callable in
       an OptiCallback and registers it here. The no-argument form removes the callback.
 
+      \snippetdoc optistack.dox L_1p
+
       \identifier{1p} */
   void callback_class(OptiCallback* callback);
   void callback_class();
@@ -709,6 +711,8 @@ public:
   Opti(const Opti& x);
 
   /** \brief Destructor
+
+  \snippetdoc optistack.dox L_1q
 
       \identifier{1q} */
   ~Opti() {}
@@ -826,6 +830,8 @@ public:
   OptiAdvanced(const Opti& x);
 
   /** \brief Destructor
+
+  \snippetdoc optistack.dox L_1t
 
       \identifier{1t} */
   ~OptiAdvanced() {}
@@ -1009,6 +1015,8 @@ public:
       Flattens the active variables, parameters and constraints into the x, p, g, lbg and ubg
       vectors and builds the bounds function. Called automatically by solve() and the
       accessors; raises an error when neither an objective nor a constraint is set.
+
+      \snippetdoc optistack.dox L_2nc
 
       \identifier{2nc} */
   void bake();

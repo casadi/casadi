@@ -138,15 +138,21 @@ namespace casadi {
 #ifndef SWIG
     /** \brief Create a sparse matrix with all structural zeros
 
+    \snippetdoc matrix_decl.dox L_18h
+
         \identifier{18h} */
     explicit Matrix(const std::pair<casadi_int, casadi_int>& rc);
 
     /** \brief  Access functions of the node
 
+    \snippetdoc matrix_decl.dox L_18i
+
         \identifier{18i} */
     std::vector<Scalar>* operator->();
 
     /** \brief  Const access functions of the node
+
+    \snippetdoc matrix_decl.dox L_18j
 
         \identifier{18j} */
     const std::vector<Scalar>* operator->() const;
@@ -1262,6 +1268,8 @@ namespace casadi {
 
         \sa set_max_depth
 
+        \snippetdoc matrix_decl.dox L_19c
+
         \identifier{19c} */
     static casadi_int get_max_depth();
 
@@ -1311,6 +1319,8 @@ namespace casadi {
         Picks the layout automatically: scalar, vector, dense matrix (small or at least
         half full) or sparse coordinate list. This is what str() and print() use.
         \p more has no effect for matrices.
+
+        \snippetdoc matrix_decl.dox L_2oz
 
         \identifier{2oz} */
     void disp(std::ostream& stream, bool more=false) const;
@@ -1502,6 +1512,8 @@ namespace casadi {
 
     /** \brief  Get an output
 
+    \snippetdoc matrix_decl.dox L_28i
+
         \identifier{28i} */
     Matrix<Scalar> get_output(casadi_int oind) const;
 
@@ -1616,12 +1628,16 @@ namespace casadi {
 
         Only defined if symbolic scalar.
 
+        \snippetdoc matrix_decl.dox L_19p
+
         \identifier{19p} */
     bool is_leaf() const;
 
     /** \brief Check whether a binary SX is commutative
 
         Only defined if symbolic scalar.
+
+        \snippetdoc matrix_decl.dox L_19q
 
         \identifier{19q} */
     bool is_commutative() const;
@@ -1639,6 +1655,8 @@ namespace casadi {
 
         \sa is_valid_input
 
+        \snippetdoc matrix_decl.dox L_19r
+
         \identifier{19r} */
     bool is_symbolic() const;
 
@@ -1651,6 +1669,8 @@ namespace casadi {
         Sparse matrices can return true if all non-zero elements are symbolic
 
         \sa is_symbolic
+
+        \snippetdoc matrix_decl.dox L_19s
 
         \identifier{19s} */
     bool is_valid_input() const;
@@ -1691,25 +1711,35 @@ namespace casadi {
 
     /** \brief Check if function call
 
+    \snippetdoc matrix_decl.dox L_28j
+
         \identifier{28j} */
     bool is_call() const;
 
     /** \brief  Check if evaluation output
+
+    \snippetdoc matrix_decl.dox L_28k
 
         \identifier{28k} */
     bool is_output() const;
 
     /** \brief  Check if a multiple output node
 
+    \snippetdoc matrix_decl.dox L_28l
+
         \identifier{28l} */
     bool has_output() const;
 
     /** \brief Get the index of evaluation output - only valid when is_output() is true
 
+    \snippetdoc matrix_decl.dox L_28m
+
         \identifier{28m} */
     casadi_int which_output() const;
 
     /** \brief Get function - only valid when is_call() is true
+
+    \snippetdoc matrix_decl.dox L_28n
 
         \identifier{28n} */
     Function which_function() const;
@@ -1718,40 +1748,56 @@ namespace casadi {
 
      * (note that false negative answers are possible)
 
+     \snippetdoc matrix_decl.dox L_19w
+
         \identifier{19w} */
     bool is_integer() const;
 
     /** \brief  check if the matrix is 0 (note that false negative answers are possible)
+
+    \snippetdoc matrix_decl.dox L_19x
 
         \identifier{19x} */
     bool is_zero() const;
 
     /** \brief  check if the matrix is 1 (note that false negative answers are possible)
 
+    \snippetdoc matrix_decl.dox L_19y
+
         \identifier{19y} */
     bool is_one() const;
 
     /** \brief  check if the matrix is -1 (note that false negative answers are possible)
+
+    \snippetdoc matrix_decl.dox L_19z
 
         \identifier{19z} */
     bool is_minus_one() const;
 
     /** \brief  check if the matrix is 0.5 (note that false negative answers are possible)
 
+    \snippetdoc matrix_decl.dox L_2en
+
         \identifier{2en} */
     bool is_half() const;
 
     /** \brief  check if the matrix is value
+
+    \snippetdoc matrix_decl.dox L_2eo
 
         \identifier{2eo} */
     bool is_value(double val) const;
 
     /** \brief  check if the matrix is inf (note that false negative answers are possible)
 
+    \snippetdoc matrix_decl.dox L_2e9
+
         \identifier{2e9} */
     bool is_inf() const;
 
     /** \brief  check if the matrix is -inf (note that false negative answers are possible)
+
+    \snippetdoc matrix_decl.dox L_2ea
 
         \identifier{2ea} */
     bool is_minus_inf() const;
@@ -1760,12 +1806,16 @@ namespace casadi {
 
      (note that false negative answers are possible)
 
+     \snippetdoc matrix_decl.dox L_2eb
+
         \identifier{2eb} */
     bool is_nonnegative() const;
 
     /** \brief  check if the matrix is an identity matrix (note that false negative answers
 
      * are possible)
+
+     \snippetdoc matrix_decl.dox L_1a0
 
         \identifier{1a0} */
     bool is_eye() const;
@@ -1812,6 +1862,8 @@ namespace casadi {
 #ifndef SWIG
     /** \brief Get all nonzeros
 
+    \snippetdoc matrix_decl.dox L_1a4
+
         \identifier{1a4} */
     template<typename A>
     std::vector<A> get_nonzeros() const;
@@ -1835,6 +1887,8 @@ namespace casadi {
 
 #ifndef SWIG
     /** \brief Type conversion to a vector
+
+    \snippetdoc matrix_decl.dox L_1a7
 
         \identifier{1a7} */
     template<typename A>
@@ -1869,6 +1923,8 @@ namespace casadi {
     /** \brief Number of operands of a 1-by-1 SX expression (0 for symbols and constants)
 
         \sa dep
+
+        \snippetdoc matrix_decl.dox L_1aa
 
         \identifier{1aa} */
     casadi_int n_dep() const;
@@ -1940,6 +1996,8 @@ namespace casadi {
      *               which doesn't allow numerical zero
      * \endverbatim
 
+     \snippetdoc matrix_decl.dox L_1ac
+
         \identifier{1ac} */
     void export_code(const std::string& lang,
         std::ostream &stream=casadi::uout(), const Dict& options=Dict()) const;
@@ -1952,6 +2010,8 @@ namespace casadi {
     Dict info() const;
     #ifndef SWIG
         /** \brief Serialize an object
+
+        \snippetdoc matrix_decl.dox L_1ad
 
             \identifier{1ad} */
         void serialize(std::ostream &stream) const;
@@ -1971,6 +2031,8 @@ namespace casadi {
 
     /** \brief Build a matrix from a serialization stream
 
+    \snippetdoc matrix_decl.dox L_1af
+
         \identifier{1af} */
     static Matrix<Scalar> deserialize(std::istream& stream);
 
@@ -1980,10 +2042,14 @@ namespace casadi {
 
         \sa serialize
 
+        \snippetdoc matrix_decl.dox L_1ag
+
         \identifier{1ag} */
     static Matrix<Scalar> deserialize(const std::string& s);
 
     /** \brief Serialize an object
+
+    \snippetdoc matrix_decl.dox L_1ah
 
         \identifier{1ah} */
     void serialize(SerializingStream& s) const;

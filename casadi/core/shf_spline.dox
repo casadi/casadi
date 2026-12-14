@@ -111,4 +111,10 @@ F:(x,#eps)->(f) SHFSplineFunction
 (1,0.6875,0,-1)
 \enddoctest
 \endlang
+
+\since unreleased
 //! [L_2qr]
+
+//! [L_2qs]
+\since unreleased
+//! [L_2qs]

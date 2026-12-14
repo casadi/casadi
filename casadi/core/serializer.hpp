@@ -204,6 +204,8 @@ namespace casadi {
      * 
      * As a side effect, this method clears the internal buffer
 
+     \snippetdoc serializer.dox L_7p
+
         \identifier{7p} */
     std::string encode();
   };
@@ -213,6 +215,8 @@ namespace casadi {
     /** \brief Advanced serialization of CasADi objects
      * 
      * \see StringSerializer, FileDeserializer
+
+     \snippetdoc serializer.dox L_7q
 
         \identifier{7q} */
     FileSerializer(const std::string& fname, const Dict& opts = Dict());
@@ -226,12 +230,16 @@ namespace casadi {
      * 
      * \see StringDeserializer
 
+     \snippetdoc serializer.dox L_7r
+
         \identifier{7r} */
     StringDeserializer(const std::string& string="");
     ~StringDeserializer();
 
 
     /** \brief Sets the string to deserialize objects from
+
+    \snippetdoc serializer.dox L_7s
 
         \identifier{7s} */
     void decode(const std::string& string);
@@ -242,6 +250,8 @@ namespace casadi {
      /** \brief Advanced deserialization of CasADi objects
      * 
      * \see FileSerializer
+
+     \snippetdoc serializer.dox L_7t
 
          \identifier{7t} */
     FileDeserializer(const std::string& fname);

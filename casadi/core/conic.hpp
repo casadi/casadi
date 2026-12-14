@@ -263,6 +263,8 @@ namespace casadi {
 
   /** \brief Generate native code in the interfaced language for debugging, to a stream
 
+  \snippetdoc conic.dox L_2oh
+
       \identifier{2oh} */
   CASADI_EXPORT void conic_debug(const Function& f, std::ostream &file);
 

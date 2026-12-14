@@ -177,6 +177,8 @@ println!("{:?}", (ca::DM::default().dim(), ca::SX::default().is_empty()));
 ("0x0",True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18f]
 
 //! [L_18g]
@@ -280,6 +282,8 @@ println!("{}", ca::SX::new_with(2, 0).dim());
 "2x0"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18g]
 
 //! [L_18k]
@@ -349,6 +353,8 @@ println!("{}", ca::DM::new(ca::Sparsity::diag(2)));
 [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18k]
 
 //! [L_2oo]
@@ -435,6 +441,8 @@ if ca::catch(|| ca::DM::new(vec![vec![1.0, 2.0], vec![3.0]])).is_err() { println
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2oo]
 
 //! [L_18m]
@@ -481,6 +489,8 @@ println!("{:?}", (ca::DM::new(vec![1.0, 2.0, 3.0]).dim(), ca::DM::new([1.0, 2.0,
 //> ("3x1", "3x1", "0x1")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18m]
 
 //! [L_18n]
@@ -573,6 +583,8 @@ println!("{}", ca::DM::new(ca::SX::sym("x")));
 nan
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18n]
 
 //! [L_2op]
@@ -643,6 +655,8 @@ println!("{:?}", (s.has_nz(0, 0), s.has_nz(0, 1), ca::DM::new(vec![0.0, 1.0]).ha
 (True,False,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2op]
 
 //! [L_2oq]
@@ -734,6 +748,8 @@ True
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2oq]
 
 //! [L_2or]
@@ -881,6 +897,8 @@ if ca::catch(|| a.at(6)).is_err() { println!("error"); }
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2or]
 
 //! [L_2os]
@@ -1045,6 +1063,8 @@ if ca::catch(|| a.at((2, 0))).is_err() { println!("error"); }
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2os]
 
 //! [L_2ot]
@@ -1193,6 +1213,8 @@ if ca::catch(|| a.set_at(vec![0, 1], vec![1.0, 2.0, 3.0])).is_err() { println!("
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ot]
 
 //! [L_2ou]
@@ -1367,6 +1389,8 @@ if ca::catch(|| a.set_at((0, ..), vec![1.0, 2.0])).is_err() { println!("error");
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ou]
 
 //! [L_2ov]
@@ -1495,6 +1519,8 @@ if ca::catch(|| s.nz(4)).is_err() { println!("error"); }
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ov]
 
 //! [L_2ow]
@@ -1607,6 +1633,8 @@ if ca::catch(|| s.set_nz_at(vec![0, 1], vec![1.0, 2.0, 3.0])).is_err() { println
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ow]
 
 //! [L_18p]
@@ -1730,6 +1758,8 @@ println!("{:?}", (ca::adj(ca::DM::new(5.0)), ca::adj(ca::DM::new(ca::Sparsity::d
 (1,3)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18p]
 
 //! [L_18q]
@@ -1820,6 +1850,8 @@ println!("{}", ca::minor(&x, 0, 1));
 X_2
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_18q]
 
 //! [L_18r]
@@ -1889,6 +1921,8 @@ println!("{:?}", (ca::cofactor(&a, 0, 1), ca::cofactor(&a, 0, 0)));
 (18,-24)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18r]
 
 //! [L_18s]
@@ -2038,6 +2072,8 @@ if ca::catch(|| ca::qr(ca::DM::new(vec![vec![1.0, 2.0, 3.0]]))).is_err() { print
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18s]
 
 //! [L_18t]
@@ -2141,6 +2177,9 @@ println!("{}", ca::qr_solve(ca::DM::new(vec![1.0, 2.0]), &v, &r, &beta, &prinv, 
 [0, 1]
 \enddoctest
 \endlang
+
+\since 3.3.0
+\since 3.4.0: changed overload `qr_sparse(A, V, R, beta, prinv, pc, amd)`
 //! [L_18t]
 
 //! [L_18u]
@@ -2233,6 +2272,9 @@ println!("{}", ca::solve(a.T(), ca::DM::new(vec![1.0, 2.0])));
 [-3, 2.5]
 \enddoctest
 \endlang
+
+\since 3.3.0
+\since 3.4.0: changed overload `qr_solve(b, v, r, beta, prinv, pc, tr)`
 //! [L_18u]
 
 //! [L_18v]
@@ -2352,6 +2394,8 @@ println!("{}", ca::chol(ca::DM::new(ca::Sparsity::diag(3)) * 4.0).nnz());
 3
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18v]
 
 //! [L_18w]
@@ -2488,6 +2532,9 @@ println!("{}", ca::mtimes(ca::mtimes(&l, ca::diag(&d)), l.T()));
 [2, 3]]
 \enddoctest
 \endlang
+
+\since 3.3.0
+\since 3.4.0: changed overload `ldl(A, D, LT, p, amd)`
 //! [L_18w]
 
 //! [L_18x]
@@ -2579,6 +2626,8 @@ println!("{}", ca::solve(&a, ca::DM::new(vec![1.0, 2.0])));
 [-0.125, 0.75]
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_18x]
 
 //! [L_18y]
@@ -2601,6 +2650,8 @@ Called logic_any in JavaScript.
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18y]
 
 //! [L_18z]
@@ -2623,6 +2674,8 @@ Called logic_all in JavaScript.
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18z]
 
 //! [L_190]
@@ -2692,6 +2745,8 @@ println!("{:?}", (ca::norm_inf_mul(&a, &a), ca::norm_inf(ca::mtimes(&a, &a))));
 (22,22)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_190]
 
 //! [L_191]
@@ -2811,6 +2866,8 @@ println!("{}", ca::sparsify(ca::vcat(vec![&x, &ca::SX::new(0.0), &(&x * 0.0)])))
 [x, 00, 00]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_191]
 
 //! [L_192]
@@ -2914,6 +2971,8 @@ println!("{t}");
 [x, y, 1]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_192]
 
 //! [L_193]
@@ -3008,6 +3067,8 @@ if ca::catch(|| ca::pw_const(&t, vec![0.0], vec![7.0, 1.0, 3.0])).is_err() { pri
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_193]
 
 //! [L_194]
@@ -3098,6 +3159,8 @@ if ca::catch(|| ca::pw_lin(&t, vec![0.0], vec![7.0])).is_err() { println!("error
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_194]
 
 //! [L_195]
@@ -3173,6 +3236,8 @@ println!("{}", ca::heaviside(ca::SX::sym("x")));
 ((1+sign(x))/2)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_195]
 
 //! [L_23n]
@@ -3231,6 +3296,8 @@ println!("{}", ca::rectangle(ca::DM::new(vec![-1.0, -0.5, 0.0, 0.5, 1.0])));
 [0, 0.5, 1, 0.5, 0]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23n]
 
 //! [L_23o]
@@ -3289,6 +3356,8 @@ println!("{}", ca::triangle(ca::DM::new(vec![-1.0, -0.5, 0.0, 0.5, 1.0])));
 [0, 0.5, 1, 0.5, 0]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23o]
 
 //! [L_23p]
@@ -3364,6 +3433,8 @@ println!("{}", ca::ramp(ca::SX::sym("x")));
 (x*((1+sign(x))/2))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23p]
 
 //! [L_196]
@@ -3423,6 +3494,8 @@ if ca::catch(|| ca::gauss_quadrature_with(ca::power(&x, 2.0), &x, 0.0, 1.0, 3, c
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_196]
 
 //! [L_23q]
@@ -3538,6 +3611,8 @@ x
 [x, (1+(-0.5*sq(x)))]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23q]
 
 //! [L_23r]
@@ -3610,6 +3685,8 @@ println!("{}", ca::mtaylor_with(ca::exp(&x * &y), ca::vcat(vec![&x, &y]), ca::DM
 //> @1=2, ((1+((x*y)/@1))+((y*x)/@1))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23r]
 
 //! [L_23s]
@@ -3678,6 +3755,8 @@ println!("{}", ca::mtaylor_with(ca::sin(&x + &y), ca::vcat(vec![&x, &y]), ca::vc
 ((x-((sq(x)*x)/6))+y)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23s]
 
 //! [L_197]
@@ -3778,6 +3857,8 @@ if ca::catch(|| ca::poly_coeff(ca::sin(&x), &x)).is_err() { println!("error"); }
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_197]
 
 //! [L_198]
@@ -3893,6 +3974,8 @@ if ca::catch(|| ca::poly_roots(ca::SX::new(vec![1.0, 1.0, 1.0, 1.0, 1.0, 1.0])))
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_198]
 
 //! [L_199]
@@ -3998,6 +4081,8 @@ println!("{}", ca::evalf(ca::eig_symbolic(ca::SX::eye(5) * 3.0)).T());
 [[3, 3, 3, 3, 3]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_199]
 
 //! [L_19a]
@@ -4101,6 +4186,8 @@ if ca::catch(|| ca::evalf(ca::SX::sym("x"))).is_err() { println!("error"); }
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_19a]
 
 //! [L_19b]
@@ -4201,6 +4288,8 @@ println!("{}", ca::SX::get_max_depth());
 //> 1
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_19b]
 
 //! [L_19d]
@@ -4270,6 +4359,8 @@ println!("{:?}", ca::SX::get_input(ca::Function::new("f", vec![&x], vec![&x + 1.
 [x]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19d]
 
 //! [L_19e]
@@ -4339,6 +4430,8 @@ println!("{:?}", ca::SX::get_free(ca::Function::new_with("f", vec![&x], vec![&x 
 [y]
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_19e]
 
 //! [L_2ox]
@@ -4399,6 +4492,8 @@ println!("{:?}", (ca::DM::type_name(), ca::SX::type_name()));
 ("DM","SX")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ox]
 
 //! [L_2oy]
@@ -4494,6 +4589,8 @@ println!("{:?}", ca::vcat(vec![&e + 1.0, &e - 1.0]).print_split());
 (["(@1+@2)","(@1-@2)"],["(x*y)","1"])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2oy]
 
 //! [L_2p0]
@@ -4559,6 +4656,9 @@ ca::DM::new_with(1, 1).print_scalar();
 00
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `print_scalar(stream)`
 //! [L_2p0]
 
 //! [L_2p1]
@@ -4610,6 +4710,8 @@ ca::DM::new(ca::Sparsity::unit(3, 1)).print_vector();
 [00, 1, 00]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2p1]
 
 //! [L_2p3]
@@ -4689,6 +4791,8 @@ sparse: 2-by-2, 2 nnz
 all zero sparse: 2-by-2
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2p3]
 
 //! [L_2p4]
@@ -4806,6 +4910,8 @@ println!("{a}");
 1
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2p4]
 
 //! [L_19f]
@@ -4909,6 +5015,8 @@ println!("{:?}", (a.dim(), a.nnz()));
 ("2x3",5)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19f]
 
 //! [L_19g]
@@ -4984,6 +5092,8 @@ println!("{a}");
 //>  [4, 5, 00]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19g]
 
 //! [L_19h]
@@ -5058,6 +5168,8 @@ println!("{a}");
 [[4, 6]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19h]
 
 //! [L_19i]
@@ -5155,6 +5267,8 @@ if ca::catch(|| a.enlarge(4, 4, vec![0, 1], vec![0, 1])).is_err() { println!("er
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19i]
 
 //! [L_19j]
@@ -5213,6 +5327,8 @@ println!("{}", ca::DM::new(ca::Sparsity::diag(2)).sparsity());
 2x2,2nz
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19j]
 
 //! [L_23t]
@@ -5347,6 +5463,8 @@ if ca::catch(|| ca::DM::triplet_with(vec![0, 1], vec![1, 0], vec![5.0], 3, 3)).i
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_23t]
 
 //! [L_19k]
@@ -5435,6 +5553,8 @@ println!("{}", ca::DM::inf_sparsity(ca::Sparsity::diag(2)));
 [00, inf]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19k]
 
 //! [L_19l]
@@ -5503,6 +5623,8 @@ println!("{}", ca::DM::nan_with(2, 2).is_regular());
 //> false
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19l]
 
 //! [L_19m]
@@ -5590,6 +5712,8 @@ println!("{:?}", (ca::DM::eye(3).nnz(), ca::DM::eye(0).dim()));
 (3,"0x0")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19m]
 
 //! [L_19n]
@@ -5660,6 +5784,8 @@ println!("{:?}", (x.element_hash() == x.element_hash(), x.element_hash() == y.el
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19n]
 
 //! [L_2p5]
@@ -5762,6 +5888,8 @@ if ca::catch(|| ca::SX::sym("x").is_regular()).is_err() { println!("error"); }
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2p5]
 
 //! [L_19o]
@@ -5853,6 +5981,8 @@ println!("{:?}", (ca::if_else(ca::gt(&x, 0.0), &x, 0.0).is_smooth(), ca::gt(&x, 
 (False,False,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19o]
 
 //! [L_19t]
@@ -6041,6 +6171,8 @@ println!("{:?}", (ca::vcat(vec![&x, &ca::SX::new(1.0)]).is_constant(), ca::SX::s
 (False,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_19v]
 
 //! [L_1a1]
@@ -6131,6 +6263,8 @@ println!("{:?}", (ca::vcat(vec![&x, &ca::SX::new(0.0)]).has_zeros(), ca::vcat(ve
 (True,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1a1]
 
 //! [L_1a2]
@@ -6292,6 +6426,8 @@ println!("{:?}", ca::DM::new(ca::Sparsity::diag(2)).elements());
 [1.0,0.0,0.0,1.0]
 \enddoctest
 \endlang
+
+\since 3.2.3
 //! [L_1a3]
 
 //! [L_1a5]
@@ -6360,6 +6496,8 @@ if ca::catch(|| ca::DM::new(vec![1.0, 2.0]).to_double()).is_err() { println!("er
 //> error
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1a5]
 
 //! [L_1a6]
@@ -6418,6 +6556,8 @@ println!("{}", ca::DM::new(3.7).to_int());
 3
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1a6]
 
 //! [L_1a8]
@@ -6481,6 +6621,8 @@ println!("{:?}", (ca::SX::sym("x").name(), ca::SX::sym_vec("v", 2).at(1).name())
 ("x","v_1")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1a8]
 
 //! [L_1a9]
@@ -6562,6 +6704,8 @@ println!("{:?}", (e.dep_with(0), e.dep_with(1), e.n_dep()));
 (x,y,2)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1a9]
 
 //! [L_2p6]
@@ -6650,6 +6794,8 @@ println!("{}", ca::DM::new(1.0 / 3.0));
 0.333333
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_2p6]
 
 //! [L_2p7]
@@ -6715,6 +6861,8 @@ println!("{}", ca::norm_inf(&a - &b));
 //> 0
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2p7]
 
 //! [L_1ab]
@@ -6801,6 +6949,8 @@ if ca::catch(|| ca::SX::rand_with(2, None)).is_err() { println!("error"); }
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1ab]
 
 //! [L_2p8]
@@ -6855,6 +7005,8 @@ println!("{:?}", ca::DM::new(vec![1.0, 2.0]).info().keys().collect::<Vec<_>>());
 //> ["data", "sparsity"]
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2p8]
 
 //! [L_1ae]
@@ -6956,6 +7108,8 @@ println!("{}", ca::SX::deserialize((ca::sin(&x) + &x).serialize()));
 (sin(x)+x)
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1ae]
 
 //! [L_2p9]
@@ -7054,6 +7208,9 @@ std::fs::remove_dir_all(&dir).unwrap();
 [00, 2.5]]
 \enddoctest
 \endlang
+
+\since 3.4.0
+\since 3.5.0: added overload `to_file(filename, sp, nonzeros, format)`
 //! [L_2p9]
 
 //! [L_2pa]
@@ -7155,6 +7312,8 @@ println!("{}", a.nnz());
 std::fs::remove_dir_all(&dir).unwrap();
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_2pa]
 
 //! [L_18l]
@@ -7297,6 +7456,8 @@ if ca::catch(|| ca::DM::new_with(ca::Sparsity::diag(3), vec![1.0, 2.0])).is_err(
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_18l]
 
 //! [L_2p2]
@@ -7355,4 +7516,138 @@ ca::DM::new(ca::Sparsity::diag(2)).print_dense();
 [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2p2]
+
+//! [L_18h]
+\since 3.0.0 or earlier
+//! [L_18h]
+
+//! [L_18i]
+\since 3.0.0 or earlier
+//! [L_18i]
+
+//! [L_18j]
+\since 3.0.0 or earlier
+//! [L_18j]
+
+//! [L_19c]
+\since 3.2.0
+//! [L_19c]
+
+//! [L_19p]
+\since 3.0.0 or earlier
+//! [L_19p]
+
+//! [L_19q]
+\since 3.0.0 or earlier
+//! [L_19q]
+
+//! [L_19r]
+\since 3.0.0 or earlier
+//! [L_19r]
+
+//! [L_19s]
+\since 3.0.0 or earlier
+//! [L_19s]
+
+//! [L_19w]
+\since 3.0.0 or earlier
+//! [L_19w]
+
+//! [L_19x]
+\since 3.0.0 or earlier
+//! [L_19x]
+
+//! [L_19y]
+\since 3.0.0 or earlier
+//! [L_19y]
+
+//! [L_19z]
+\since 3.0.0 or earlier
+//! [L_19z]
+
+//! [L_1a0]
+\since 3.3.0
+//! [L_1a0]
+
+//! [L_1a4]
+\since 3.0.0 or earlier
+//! [L_1a4]
+
+//! [L_1a7]
+\since 3.0.0 or earlier
+//! [L_1a7]
+
+//! [L_1aa]
+\since 3.0.0 or earlier
+//! [L_1aa]
+
+//! [L_1ac]
+\since 3.3.0
+//! [L_1ac]
+
+//! [L_1ad]
+\since 3.5.0
+//! [L_1ad]
+
+//! [L_1af]
+\since 3.5.0
+//! [L_1af]
+
+//! [L_1ag]
+\since 3.5.0
+//! [L_1ag]
+
+//! [L_1ah]
+\since 3.5.0
+//! [L_1ah]
+
+//! [L_28i]
+\since 3.7.0
+//! [L_28i]
+
+//! [L_28j]
+\since 3.7.0
+//! [L_28j]
+
+//! [L_28k]
+\since 3.7.0
+//! [L_28k]
+
+//! [L_28l]
+\since 3.7.0
+//! [L_28l]
+
+//! [L_28m]
+\since 3.7.0
+//! [L_28m]
+
+//! [L_28n]
+\since 3.7.0
+//! [L_28n]
+
+//! [L_2e9]
+\since 3.8.0
+//! [L_2e9]
+
+//! [L_2ea]
+\since 3.8.0
+//! [L_2ea]
+
+//! [L_2eb]
+\since 3.8.0
+//! [L_2eb]
+
+//! [L_2en]
+\since 3.8.0
+//! [L_2en]
+
+//! [L_2eo]
+\since 3.8.0
+//! [L_2eo]
+
+//! [L_2oz]
+\since 3.3.0
+//! [L_2oz]

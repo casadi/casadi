@@ -121,4 +121,26 @@ println!("{:?}", (a, b));
 (x,sin(x))
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_7o]
+
+//! [L_7p]
+\since 3.5.0
+//! [L_7p]
+
+//! [L_7q]
+\since 3.5.0
+//! [L_7q]
+
+//! [L_7r]
+\since 3.5.0
+//! [L_7r]
+
+//! [L_7s]
+\since 3.5.0
+//! [L_7s]
+
+//! [L_7t]
+\since 3.5.0
+//! [L_7t]

@@ -193,6 +193,9 @@ println!("{}", e.message.contains("Dimension mismatch"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `plus(x, y)`
 //! [L_on]
 
 //! [L_oo]
@@ -302,6 +305,9 @@ println!("{}", &x - &x);
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `minus(x, y)`
 //! [L_oo]
 
 //! [L_op]
@@ -417,6 +423,9 @@ println!("{}", ca::DM::eye(2) * ca::DM::ones_with(2, 2));
 [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `times(x, y)`
 //! [L_op]
 
 //! [L_oq]
@@ -545,6 +554,9 @@ println!("{}", ca::DM::eye(2) / 2.0);
 [00, 0.5]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `rdivide(x, y)`
 //! [L_oq]
 
 //! [L_or]
@@ -664,6 +676,9 @@ println!("{}", ca::lt(ca::DM::eye(2), 1.0));
 [1, 0]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `lt(x, y)`
 //! [L_or]
 
 //! [L_os]
@@ -746,6 +761,9 @@ println!("{}", ca::le(&x, &x));
 1
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `le(x, y)`
 //! [L_os]
 
 //! [L_ot]
@@ -822,6 +840,9 @@ println!("{}", ca::gt(ca::SX::sym("x"), ca::SX::sym("y")));
 (y<x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `gt(x, y)`
 //! [L_ot]
 
 //! [L_ou]
@@ -898,6 +919,9 @@ println!("{}", ca::ge(ca::MX::sym("x"), ca::MX::sym("y")));
 (y<=x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `ge(x, y)`
 //! [L_ou]
 
 //! [L_ov]
@@ -1011,6 +1035,9 @@ println!("{}", ca::eq(ca::DM::new(f64::NAN), ca::DM::new(f64::NAN)));
 //> 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `eq(x, y)`
 //! [L_ov]
 
 //! [L_ow]
@@ -1093,6 +1120,9 @@ println!("{}", ca::ne(&x, &x));
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `ne(x, y)`
 //! [L_ow]
 
 //! [L_ox]
@@ -1196,6 +1226,8 @@ println!("{}", ca::logic_and(ca::DM::eye(2), ca::DM::ones_with(2, 2)));
 [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ox]
 
 //! [L_oy]
@@ -1272,6 +1304,8 @@ println!("{}", ca::logic_or(ca::MX::sym("x"), ca::MX::sym("y")));
 (x||y)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_oy]
 
 //! [L_p0]
@@ -1374,6 +1408,8 @@ println!("{}", ca::abs(ca::SX::sym("x")));
 fabs(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p0]
 
 //! [L_p1]
@@ -1449,6 +1485,8 @@ println!("{}", ca::power(ca::SX::sym("x"), 0.5));
 sqrt(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p1]
 
 //! [L_p2]
@@ -1508,6 +1546,8 @@ println!("{}", ca::power(ca::SX::sym("x"), 2.0));
 sq(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p2]
 
 //! [L_p3]
@@ -1594,6 +1634,8 @@ println!("{}", ca::sin(ca::MX::sym_vec("x", 2)));
 sin(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p3]
 
 //! [L_p4]
@@ -1696,6 +1738,8 @@ println!("{}", ca::cos(ca::SX::sym_sparsity("s", ca::Sparsity::diag(2))));
 [@1, cos(s_1)]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p4]
 
 //! [L_p5]
@@ -1754,6 +1798,8 @@ println!("{}", ca::tan(ca::DM::new(vec![0.0, 1.0])));
 [0, 1.55741]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p5]
 
 //! [L_p6]
@@ -1812,6 +1858,8 @@ println!("{}", ca::atan(ca::DM::new(vec![0.0, 1.0])));
 [0, 0.785398]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p6]
 
 //! [L_p7]
@@ -1870,6 +1918,8 @@ println!("{}", ca::asin(ca::DM::new(vec![0.0, 1.0])));
 [0, 1.5708]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p7]
 
 //! [L_p8]
@@ -1928,6 +1978,8 @@ println!("{}", ca::acos(ca::DM::new(vec![0.0, 1.0])));
 [1.5708, 0]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p8]
 
 //! [L_p9]
@@ -1986,6 +2038,8 @@ println!("{}", ca::tanh(ca::DM::new(vec![0.0, 1.0])));
 [0, 0.761594]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_p9]
 
 //! [L_pa]
@@ -2044,6 +2098,8 @@ println!("{}", ca::sinh(ca::DM::new(vec![0.0, 1.0])));
 [0, 1.1752]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pa]
 
 //! [L_pb]
@@ -2102,6 +2158,8 @@ println!("{}", ca::cosh(ca::DM::new(vec![0.0, 1.0])));
 [1, 1.54308]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pb]
 
 //! [L_pc]
@@ -2160,6 +2218,8 @@ println!("{}", ca::atanh(ca::DM::new(vec![0.0, 0.5])));
 [0, 0.549306]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pc]
 
 //! [L_pd]
@@ -2218,6 +2278,8 @@ println!("{}", ca::asinh(ca::DM::new(vec![-1.0, 1.0])));
 [-0.881374, 0.881374]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pd]
 
 //! [L_pe]
@@ -2276,6 +2338,8 @@ println!("{}", ca::acosh(ca::DM::new(vec![1.0, 2.0])));
 [0, 1.31696]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pe]
 
 //! [L_pf]
@@ -2362,6 +2426,8 @@ println!("{}", ca::exp(ca::MX::sym_sparsity("m", ca::Sparsity::diag(2))));
 exp(dense(m))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pf]
 
 //! [L_pg]
@@ -2437,6 +2503,8 @@ println!("{}", ca::log(ca::SX::sym("x")));
 log(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pg]
 
 //! [L_ph]
@@ -2512,6 +2580,8 @@ println!("{}", ca::log10(ca::SX::sym("x")));
 (0.434294*log(x))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ph]
 
 //! [L_pi]
@@ -2587,6 +2657,8 @@ println!("{}", ca::log1p(ca::SX::sym("x")));
 log1p(x)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_pi]
 
 //! [L_pj]
@@ -2645,6 +2717,8 @@ println!("{}", ca::expm1(ca::DM::new(vec![0.0, 1e-10])));
 [0, 1e-10]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_pj]
 
 //! [L_pk]
@@ -2736,6 +2810,8 @@ println!("{}", ca::floor(ca::SX::sym("x") / 2.0));
 floor((x/2))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pk]
 
 //! [L_pl]
@@ -2794,6 +2870,8 @@ println!("{}", ca::ceil(ca::DM::new(vec![-1.5, 1.5])));
 [-1, 2]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pl]
 
 //! [L_pm]
@@ -2852,6 +2930,8 @@ println!("{}", ca::erf(ca::DM::new(vec![0.0, 1.0])));
 [0, 0.842701]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pm]
 
 //! [L_pn]
@@ -2910,6 +2990,8 @@ println!("{}", ca::erfinv(ca::DM::new(vec![0.0, 0.5, 1.0])));
 [0, 0.476936, inf]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pn]
 
 //! [L_po]
@@ -2985,6 +3067,8 @@ println!("{}", ca::sign(ca::SX::sym("x")));
 sign(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_po]
 
 //! [L_pp]
@@ -3111,6 +3195,8 @@ println!("{}", ca::power(&x, 2.5));
 pow(x,2.5)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pp]
 
 //! [L_pr]
@@ -3187,6 +3273,8 @@ println!("{}", ca::atan2(ca::SX::sym("y"), ca::SX::sym("x")));
 atan2(y,x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pr]
 
 //! [L_pt]
@@ -3292,6 +3380,8 @@ println!("{}", ca::fmin(ca::SX::sym("x"), ca::SX::sym("y")));
 //> fmin(x,y)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pt]
 
 //! [L_pu]
@@ -3400,6 +3490,8 @@ println!("{}", ca::fmax(ca::MX::sym("x"), ca::MX::sym("y")));
 fmax(x,y)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pu]
 
 //! [L_pv]
@@ -3535,6 +3627,8 @@ println!("{:?}", (ca::is_equal(&y * &y, &y * &y), ca::is_equal_with(&y * &y, &y 
 (False,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_pv]
 
 //! [L_2ol]
@@ -3614,6 +3708,8 @@ println!("{}", ca::copysign(ca::SX::sym("x"), ca::SX::sym("y")));
 //> copysign(x,y)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ol]
 
 //! [L_2om]
@@ -3699,6 +3795,8 @@ println!("{:?}", (ca::constpow(&x, 2.5), ca::jacobian(ca::constpow(&x, 2.5), &x)
 (pow(x,2.5),(2.5*pow(x,1.5)))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2om]
 
 //! [L_2on]
@@ -3782,6 +3880,8 @@ println!("{r}");
 6
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2on]
 
 //! [L_pw]
@@ -3874,6 +3974,8 @@ println!("{}", ca::hypot(ca::SX::sym("x"), ca::SX::sym("y")));
 hypot(x,y)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_pw]
 
 //! [L_oz]
@@ -3976,6 +4078,8 @@ println!("{}", ca::logic_not(ca::SX::sym("x")));
 (!x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_oz]
 
 //! [L_pq]
@@ -4095,6 +4199,9 @@ fmod(x,2)
 fmod(x,2)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `mod(x, y)`
 //! [L_pq]
 
 //! [L_24x]
@@ -4186,4 +4293,10 @@ println!("{}", ca::remainder(ca::MX::sym("x"), 2.0));
 remainder(x,2)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_24x]
+
+//! [L_ps]
+\since 3.0.0 or earlier
+//! [L_ps]

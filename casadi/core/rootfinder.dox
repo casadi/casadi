@@ -57,6 +57,8 @@ println!("{:?}", ca::rootfinder_in());
 ["x0","p"]
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1ty]
 
 //! [L_1tz]
@@ -116,6 +118,8 @@ println!("{:?}", ca::rootfinder_out());
 ["x"]
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1tz]
 
 //! [L_1u0]
@@ -180,6 +184,8 @@ println!("{:?}", (ca::rootfinder_in_at(0), ca::rootfinder_in_at(1), ca::rootfind
 ("x0","p","")
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u0]
 
 //! [L_1u1]
@@ -241,6 +247,8 @@ println!("{:?}", (ca::rootfinder_out_at(0), ca::rootfinder_out_at(1)));
 ("x","")
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u1]
 
 //! [L_1u2]
@@ -299,6 +307,8 @@ println!("{}", ca::rootfinder_n_in());
 2
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u2]
 
 //! [L_1u3]
@@ -357,6 +367,8 @@ println!("{}", ca::rootfinder_n_out());
 1
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u3]
 
 //! [L_1u4]
@@ -428,6 +440,8 @@ println!("{:?}", (has("max_iter"), has("abstol"), has("linear_solver")));
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u4]
 
 //! [L_1u5]
@@ -502,6 +516,8 @@ println!("{:?}", ca::rootfinder_option_type("newton", "abstol"));
 "OT_DOUBLE"
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u5]
 
 //! [L_1u6]
@@ -560,6 +576,8 @@ println!("{:?}", ca::rootfinder_option_info("newton", "abstol"));
 "Stopping criterion tolerance on max(|F|)"
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1u6]
 
 //! [L_2ng]
@@ -621,6 +639,8 @@ println!("{:?}", (ca::has_rootfinder("newton"), ca::has_rootfinder("no_such_plug
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ng]
 
 //! [L_2nh]
@@ -692,6 +712,8 @@ println!("{}", e.message.contains("no_such_plugin"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nh]
 
 //! [L_2ni]
@@ -750,6 +772,8 @@ println!("{}", ca::doc_rootfinder("newton").contains("newton iterations"));
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ni]
 
 //! [L_21r]
@@ -1175,4 +1199,8 @@ G:(p,x0)->(h,x) Newton
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.4.0: added overload `rootfinder(string name, string solver, MXDict rfp, Dict opts)`
+\since 3.4.0: added overload `rootfinder(string name, string solver, SXDict rfp, Dict opts)`
 //! [L_21r]

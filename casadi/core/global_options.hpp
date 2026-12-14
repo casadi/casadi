@@ -143,6 +143,8 @@ namespace casadi {
 
        *  Affects only the Python bindings; see setNumpyMode.
 
+       \snippetdoc global_options.dox L_2i2
+
           \identifier{2i2} */
       static int getNumpyMode() { return numpy_mode; }
 

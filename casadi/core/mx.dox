@@ -183,6 +183,8 @@ println!("{:?}", (ca::MX::default(), ca::MX::default().size(), ca::MX::default()
 (0x0,(0,0),True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_q0]
 
 //! [L_q1]
@@ -277,6 +279,8 @@ println!("{}", z.sparsity());
 2x3,1nz
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_q1]
 
 //! [L_q3]
@@ -362,6 +366,8 @@ ones(2x2,3nz)
 [1, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_q3]
 
 //! [L_q4]
@@ -493,6 +499,8 @@ println!("{}", ca::evalf(ca::MX::new_with(ca::Sparsity::lower(2), ca::MX::new(7.
 [7, 7]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_q4]
 
 //! [L_q5]
@@ -563,6 +571,9 @@ println!("{}", e.message.contains("Cannot open file"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.5.0: added overload `MX(sp, fname)`
 //! [L_q5]
 
 //! [L_2aa]
@@ -646,6 +657,9 @@ println!("{}", ca::evalf(2.0 * &p));
 [2, 4]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.7.0: added overload `MX(val, name)`
 //! [L_2aa]
 
 //! [L_q6]
@@ -719,6 +733,8 @@ println!("{:?}", (&c, c.is_constant(), c.size(), c.to_double()));
 (3.5,True,(1,1),3.5)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_q6]
 
 //! [L_q8]
@@ -829,6 +845,8 @@ println!("{}", ca::MX::new(vec![vec![1.0, 2.0], vec![3.0, 4.0]]));
 [3, 4]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_q8]
 
 //! [L_qc]
@@ -906,6 +924,8 @@ println!("{}", (ca::MX::sym_sparsity("S", ca::Sparsity::lower(2)) + 1.0).sparsit
 2x2
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qc]
 
 //! [L_2pp]
@@ -984,6 +1004,8 @@ println!("{}", e.message.contains("Can only determine truth value of a numeric M
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pp]
 
 //! [L_qe]
@@ -1061,6 +1083,8 @@ println!("{:?}", (b.sparsity(), b.size()));
 (3x3,8nz,(3,3))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qe]
 
 //! [L_qf]
@@ -1126,6 +1150,8 @@ println!("{}", b.sparsity());
 //> 3x3,7nz
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qf]
 
 //! [L_qg]
@@ -1206,6 +1232,8 @@ println!("{:?}", (b.size(), b.nnz(), b.sparsity().row()));
 ((3,3),4,[0,2,0,2])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qg]
 
 //! [L_2pq]
@@ -1273,6 +1301,8 @@ println!("{:?}", (-&x, -(-&x)));
 ((-x),x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pq]
 
 //! [L_2dz]
@@ -1335,6 +1365,9 @@ println!("{}", ca::evalf(ca::MX::new(4.0).inv()));
 0.25
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.8.0: added overload `inv()`
 //! [L_2dz]
 
 //! [L_qj]
@@ -1432,6 +1465,8 @@ println!("{:?}", (e.dep_with(1).dep_with(0), x.n_dep()));
 (x,0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qj]
 
 //! [L_qk]
@@ -1521,6 +1556,8 @@ println!("{:?}", (&call, call.n_out(), r0.n_out()));
 //> (f(x), 2, 1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qk]
 
 //! [L_ql]
@@ -1623,6 +1660,9 @@ println!("{}", x.get_output(0));
 //> x
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `get_output(oind)`
 //! [L_ql]
 
 //! [L_qm]
@@ -1716,6 +1756,8 @@ println!("{:?}", (ca::mtimes(&a, &a).n_dep(), a.at((0, 0)).n_dep(), ca::MX::new(
 (3,1,0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qm]
 
 //! [L_2pr]
@@ -1811,6 +1853,8 @@ println!("{}", e.message.contains("'name' not defined"));
 "*** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pr]
 
 //! [L_2ps]
@@ -1898,6 +1942,8 @@ println!("{}", e.message.contains("'to_double' not defined"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ps]
 
 //! [L_2pt]
@@ -1997,6 +2043,8 @@ println!("{}", e.message.contains("'get_DM' not defined"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pt]
 
 //! [L_2pu]
@@ -2082,6 +2130,8 @@ println!("{}", ca::MX::sym_mat("e", 2, 0).is_symbolic());
 False
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pu]
 
 //! [L_2pv]
@@ -2160,6 +2210,8 @@ println!("{}", (ca::MX::new(1.0) + ca::MX::new(2.0)).is_constant());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pv]
 
 //! [L_2pw]
@@ -2221,6 +2273,8 @@ println!("{:?}", (ca::MX::new(3.0).is_integer(), ca::MX::new(3.5).is_integer(), 
 (True,False,False)
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2pw]
 
 //! [L_2e0]
@@ -2294,6 +2348,8 @@ println!("{:?}", ((&x + &x).is_doubled(), (2.0 * &x).is_doubled(), (&x + &y).is_
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2e0]
 
 //! [L_2px]
@@ -2391,6 +2447,8 @@ println!("{}", r0.dep().which_function().name());
 //> f
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2px]
 
 //! [L_2py]
@@ -2510,6 +2568,8 @@ println!("{}", e.message.contains("'which_function' not defined"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2py]
 
 //! [L_2pz]
@@ -2609,6 +2669,8 @@ println!("{:?}", (x.is_output(), (&x + 1.0).is_output()));
 //> (false, false)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pz]
 
 //! [L_284]
@@ -2692,6 +2754,8 @@ println!("{:?}", (r0.dep().has_output(), r0.has_output(), x.has_output()));
 //> (true, false, false)
 \enddoctest
 \endlang
+
+\since 3.6.7
 //! [L_284]
 
 //! [L_2q0]
@@ -2773,6 +2837,8 @@ println!("{:?}", (r0.which_output(), r1.which_output()));
 //> (0, 1)
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2q0]
 
 //! [L_2q1]
@@ -2861,6 +2927,8 @@ println!("{:?}", (x.at(0).is_op(ca::OP_GETNONZEROS), ca::MX::new(1.0).is_op(ca::
 (True,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q1]
 
 //! [L_2q2]
@@ -2929,6 +2997,8 @@ println!("{:?}", (ca::mtimes(&a, &a).is_multiplication(), (&a * &a).is_multiplic
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q2]
 
 //! [L_2q3]
@@ -3001,6 +3071,8 @@ println!("{:?}", ((&x + &y).is_commutative(), (&x - &y).is_commutative()));
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q3]
 
 //! [L_2q4]
@@ -3070,6 +3142,8 @@ println!("{:?}", (ca::norm_2(&a).is_norm(), ca::norm_fro(&a).is_norm(), ca::sqrt
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q4]
 
 //! [L_qn]
@@ -3161,6 +3235,8 @@ println!("{:?}", ((&x + 1.0).is_valid_input(), ca::MX::new(1.0).is_valid_input()
 (False,False,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qn]
 
 //! [L_qo]
@@ -3233,6 +3309,8 @@ println!("{:?}", (ca::vcat(vec![&x, &y]).n_primitives(), x.n_primitives()));
 (2,1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qo]
 
 //! [L_qp]
@@ -3328,6 +3406,8 @@ println!("{:?}", ca::reshape(&x, 1, 2).primitives());
 [x]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qp]
 
 //! [L_qq]
@@ -3431,6 +3511,10 @@ println!("{:?}", xy.split_primitives(ca::SX::sym_vec("z", 5)));
 [[z_0, z_1],[z_2, z_3, z_4]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.6: added overload `split_primitives(DM x)`
+\since 3.6.6: added overload `split_primitives(SX x)`
 //! [L_qq]
 
 //! [L_qr]
@@ -3537,6 +3621,11 @@ println!("{}", e.message.contains("Wrong number of primitives"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.1.0: changed overload `join_primitives(vector<MX> v)`
+\since 3.6.6: added overload `join_primitives(vector<DM> v)`
+\since 3.6.6: added overload `join_primitives(vector<SX> v)`
 //! [L_qr]
 
 //! [L_qs]
@@ -3677,6 +3766,8 @@ println!("{:?}", (ca::MX::eye(2).is_eye(), ca::MX::new(vec![vec![1.0, 0.0], vec!
 (True,False,True)
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_qu]
 
 //! [L_qv]
@@ -3763,6 +3854,8 @@ println!("{}", ca::MX::sym_mat("e", 2, 0).is_zero());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qv]
 
 //! [L_qw]
@@ -3824,6 +3917,8 @@ println!("{:?}", (ca::MX::new(1.0).is_one(), ca::MX::ones_with(2, 2).is_one(), c
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qw]
 
 //! [L_qx]
@@ -3885,6 +3980,8 @@ println!("{:?}", (ca::MX::new(-1.0).is_minus_one(), (-ca::MX::new(1.0)).is_minus
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qx]
 
 //! [L_2eq]
@@ -3964,6 +4061,8 @@ println!("{}", ca::MX::sym("x").is_value(3.0));
 False
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2eq]
 
 //! [L_2e1]
@@ -4024,6 +4123,8 @@ println!("{:?}", (ca::MX::inf().is_inf(), ca::MX::inf_with(2, 2).is_inf(), ca::M
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2e1]
 
 //! [L_2e2]
@@ -4084,6 +4185,8 @@ println!("{:?}", ((-ca::MX::inf()).is_minus_inf(), ca::MX::inf().is_minus_inf())
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2e2]
 
 //! [L_qy]
@@ -4153,6 +4256,8 @@ println!("{:?}", (a.T().is_transpose(), a.is_transpose(), ca::MX::sym_vec("v", 2
 (True,False,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_qy]
 
 //! [L_2q5]
@@ -4243,6 +4348,8 @@ println!("{}", e.message.contains("Cannot check regularity for symbolic MX"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q5]
 
 //! [L_2q6]
@@ -4321,6 +4428,8 @@ println!("{:?}", ((&x + &y).is_binary(), ca::power(&x, &y).is_binary(), ca::mtim
 (True,True,False,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q6]
 
 //! [L_2e3]
@@ -4408,6 +4517,8 @@ println!("{:?}", (x.is_nonnegative(), ca::MX::new(-3.0).is_nonnegative(), ca::MX
 (False,False,True)
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2e3]
 
 //! [L_2q7]
@@ -4482,6 +4593,8 @@ println!("{:?}", (ca::sin(&x).is_unary(), (-&x).is_unary(), x.is_unary(), a.T().
 (True,True,False,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q7]
 
 //! [L_2q8]
@@ -4567,6 +4680,8 @@ println!("{}", ca::print_operator(&x + 1.0, vec!["a", "b"]));
 "(a+b)"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2q8]
 
 //! [L_2q9]
@@ -4643,6 +4758,8 @@ println!("{:?}", xx.info());
 //> {}
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2q9]
 
 //! [L_qz]
@@ -4722,6 +4839,8 @@ println!("{}", d.unpack_mx());
 //> (1+x)
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_qz]
 
 //! [L_r1]
@@ -4842,6 +4961,10 @@ println!("{}", e.message.contains("Dimension mismatch"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.8.0: changed overload `binary(op, x, y, unique_x, unique_y)`
+\since 3.8.0: changed overload `unary(op, x, unique)`
 //! [L_r1]
 
 //! [L_r2]
@@ -4902,6 +5025,8 @@ println!("{:?}", (ca::MX::inf(), ca::MX::inf_with(2, 1), ca::MX::inf_sparsity(ca
 (inf,inf(2x1),inf(2x2,3nz))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_r2]
 
 //! [L_r3]
@@ -4961,6 +5086,8 @@ println!("{:?}", (ca::MX::nan(), ca::MX::nan_sparsity(ca::Sparsity::lower(2))));
 (nan,nan(2x2,3nz))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_r3]
 
 //! [L_r4]
@@ -5020,6 +5147,8 @@ println!("{:?}", (ca::MX::eye(2), ca::MX::eye(2).is_eye()));
 (ones(2x2,2nz),True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_r4]
 
 //! [L_2qa]
@@ -5173,6 +5302,10 @@ println!("{:?}", (v.at(&k), r));
 //> (v[k], 20)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.5.0: added overload `get(MX m, bool ind1, MX rr)`
+\since 3.5.0: added overload `get(MX m, bool ind1, int rr)`
 //! [L_2qa]
 
 //! [L_2qb]
@@ -5276,6 +5409,14 @@ println!("{}", xx.at((&k, 1)));
 //> X[(k;3:6:3)]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.5.0: added overload `get(MX m, bool ind1, MX rr, MX cc)`
+\since 3.5.0: added overload `get(MX m, bool ind1, MX rr, Slice cc)`
+\since 3.5.0: added overload `get(MX m, bool ind1, Slice rr, MX cc)`
+\since 3.5.0: added overload `get(MX m, bool ind1, Slice rr, int cc)`
+\since 3.5.0: added overload `get(MX m, bool ind1, int rr, Slice cc)`
+\since 3.5.0: added overload `get(MX m, bool ind1, int rr, int cc)`
 //! [L_2qb]
 
 //! [L_2qc]
@@ -5420,6 +5561,8 @@ println!("{y}");
 //> (Y[0, 1, 2, 4, 5, 8] = ones(6x1))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2qc]
 
 //! [L_2qd]
@@ -5534,6 +5677,8 @@ println!("{}", e.message.contains("Dimension mismatch"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2qd]
 
 //! [L_2qe]
@@ -5631,6 +5776,13 @@ println!("{:?}", ca::MX::sym_mat("x", 2, 2).nz(Vec::<i64>::new()).size());
 //> (0, 1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.5.0: added overload `get_nz(MX m, bool ind1, MX inner, MX outer)`
+\since 3.5.0: added overload `get_nz(MX m, bool ind1, MX inner, Slice outer)`
+\since 3.5.0: added overload `get_nz(MX m, bool ind1, MX kk)`
+\since 3.5.0: added overload `get_nz(MX m, bool ind1, Slice inner, MX outer)`
+\since 3.5.0: added overload `get_nz(MX m, bool ind1, int kk)`
 //! [L_2qe]
 
 //! [L_2qf]
@@ -5739,6 +5891,10 @@ println!("{:?}", (&y, y.is_op(ca::OP_SETNONZEROS_PARAM)));
 (((Y[0] = 7)[k] = 8),True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.5.0: added overload `set_nz(MX m, bool ind1, MX kk)`
+\since 3.5.0: added overload `set_nz(MX m, bool ind1, int kk)`
 //! [L_2qf]
 
 //! [L_r5]
@@ -5874,6 +6030,8 @@ println!("{}", ca::mtimes(ca::reshape(&v, 2, 3), ca::reshape(&v, 3, 2)));
 [28, 64]]
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_r5]
 
 //! [L_2qg]
@@ -5967,6 +6125,8 @@ println!("{}", ca::mtimes(&b, ca::DM::new(vec![0, 1, 2, 3, 4, 5])));
 [1.17708, 2.5]
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_2qg]
 
 //! [L_r6]
@@ -6088,6 +6248,8 @@ println!("{}", err.message.contains("Dimension mismatch"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_r6]
 
 //! [L_2qh]
@@ -6167,6 +6329,8 @@ println!("{:?}", (&e, e.is_op(ca::OP_PRINTME)));
 (printme(x,y),True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2qh]
 
 //! [L_r7]
@@ -6291,6 +6455,8 @@ println!("{}", e.message.contains("Argument must be vector"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_r7]
 
 //! [L_r9]
@@ -6451,6 +6617,8 @@ println!("{}", err.message.contains("Inconsistent shapes"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_r9]
 
 //! [L_ra]
@@ -6529,6 +6697,8 @@ println!("{:?}", ca::graph_substitute_list(vec![ca::sin(&s), 2.0 * &s], vec![&s]
 [0.14112,6]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ra]
 
 //! [L_rb]
@@ -6670,6 +6840,8 @@ println!("{}", ca::matrix_expand_with(&e, vec![&sx], None).dep().which_function(
 expand_tmp_matrix_expand:(i0,i1)->(o0) SXFunction
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_rb]
 
 //! [L_2qj]
@@ -6775,6 +6947,8 @@ BSplineParametric(x, C)
 2.5
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_2qj]
 
 //! [L_2qk]
@@ -6868,6 +7042,9 @@ println!("{r}");
 2.5
 \enddoctest
 \endlang
+
+\since 3.5.0
+\since 3.8.0: added overload `bspline(x, coeffs, knots, degree, m, opts)`
 //! [L_2qk]
 
 //! [L_re]
@@ -6969,6 +7146,8 @@ println!("{}", e.message.contains("must be square"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.2.1
 //! [L_re]
 
 //! [L_rf]
@@ -7083,6 +7262,8 @@ println!("{}", e.message.contains("are free"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_rf]
 
 //! [L_25l]
@@ -7152,6 +7333,8 @@ println!("{:?}", r);
 //> (27, 9)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25l]
 
 //! [L_25m]
@@ -7247,6 +7430,8 @@ println!("{r}");
 9
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25m]
 
 //! [L_25n]
@@ -7316,6 +7501,8 @@ println!("{:?}", (r, ca::hessian(&y, &x).0.nnz()));
 //> (12, 0)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25n]
 
 //! [L_25o]
@@ -7390,6 +7577,8 @@ println!("{:?}", (ca::jacobian(&e, &x).nnz(), r));
 //> (0, 2)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25o]
 
 //! [L_2qm]
@@ -7467,6 +7656,8 @@ println!("{:?}", (ca::difference(vec![&x, &y, &x], vec![&y]), ca::difference(vec
 ([x,x],[(1+x)])
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2qm]
 
 //! [L_rg]
@@ -7594,6 +7785,8 @@ assertion(x, (0<x))
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_rg]
 
 //! [L_rh]
@@ -7669,6 +7862,8 @@ println!("{:?}", (&e, e.is_op(ca::OP_MONITOR)));
 (monitor(x, value of x),True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_rh]
 
 //! [L_2qn]
@@ -7742,6 +7937,8 @@ println!("{:?}", (a.T(), a.T().size(), a.T().T()));
 (A',(3,2),A)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2qn]
 
 //! [L_ri]
@@ -7836,6 +8033,8 @@ println!("{}", e.message.contains("'mapping' not defined"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ri]
 
 //! [L_rj]
@@ -7940,6 +8139,8 @@ println!("{}", ca::MX::get_max_depth());
 //> 1
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_rj]
 
 //! [L_rl]
@@ -8008,6 +8209,8 @@ println!("{:?}", (ca::MX::get_input(&f), ca::is_equal(&ca::MX::get_input(&f)[0],
 //> ([x], true)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_rl]
 
 //! [L_rm]
@@ -8118,6 +8321,8 @@ println!("{}", e.message.contains("variables [y] are free"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_rm]
 
 //! [L_rn]
@@ -8212,6 +8417,9 @@ println!("{:?}", ca::MX::sym_vec("v", 3).at(1).eval_mx(vec![ca::MX::new(vec![4.0
 [[4, 5, 6][1]]
 \enddoctest
 \endlang
+
+\since 3.4.0
+\since 3.8.0: changed overload `eval_mx(arg, res, unique)`
 //! [L_rn]
 
 //! [L_2ho]
@@ -8317,6 +8525,8 @@ println!("{a}\n{b}");
 //>  [18, 20]]
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2ho]
 
 //! [L_r8]
@@ -8441,6 +8651,8 @@ println!("{}", e.message.contains("Invalid lookup mode"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_r8]
 
 //! [L_2qi]
@@ -8589,6 +8801,8 @@ println!("{}", e.message.contains("must match"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_2qi]
 
 //! [L_2ql]
@@ -8778,4 +8992,58 @@ println!("{}", e.message.contains("Invalid convexify strategy"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.5.2
 //! [L_2ql]
+
+//! [L_2bh]
+\since 3.7.0
+//! [L_2bh]
+
+//! [L_2ep]
+\since 3.8.0
+//! [L_2ep]
+
+//! [L_2f9]
+\since 3.8.0
+//! [L_2f9]
+
+//! [L_2k6]
+\since 3.8.1
+//! [L_2k6]
+
+//! [L_pz]
+\since 3.0.0 or earlier
+//! [L_pz]
+
+//! [L_q2]
+\since 3.0.0 or earlier
+//! [L_q2]
+
+//! [L_q7]
+\since 3.0.0 or earlier
+//! [L_q7]
+
+//! [L_qd]
+\since 3.0.0 or earlier
+//! [L_qd]
+
+//! [L_r0]
+\since 3.5.0
+//! [L_r0]
+
+//! [L_rc]
+\since 3.0.0 or earlier
+//! [L_rc]
+
+//! [L_rd]
+\since 3.0.0 or earlier
+//! [L_rd]
+
+//! [L_rk]
+\since 3.2.0
+//! [L_rk]
+
+//! [L_ro]
+\since 3.4.0
+//! [L_ro]

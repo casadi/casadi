@@ -87,6 +87,8 @@ println!("error");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nj]
 
 //! [L_ba]
@@ -206,6 +208,8 @@ println!("{}", ca::DM::new_with(ca::Sparsity::new(2, 2), 1.0));
 [00, 00]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ba]
 
 //! [L_2nk]
@@ -332,6 +336,9 @@ println!("{:?}", ca::Sparsity::from_ccs_with(3, 2, vec![0, 2, 3], vec![2, 0, 1],
 //> [0, 2, 1]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.4.0: changed overload `Sparsity(nrow, ncol, colind, row, order_rows)`
 //! [L_2nk]
 
 //! [L_be]
@@ -448,6 +455,8 @@ println!("{:?}", (ca::Sparsity::dense_with(0, 3).nnz(), ca::Sparsity::dense_with
 //> (0, true)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_be]
 
 //! [L_bf]
@@ -523,6 +532,8 @@ println!("{:?}", ca::Sparsity::unit(4, 1).row());
 [1]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bf]
 
 //! [L_bg]
@@ -619,6 +630,8 @@ println!("{:?}", (ca::Sparsity::upper(3).nnz(), ca::Sparsity::upper(3).is_triu()
 (6,True)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bg]
 
 //! [L_bh]
@@ -723,6 +736,8 @@ println!("{}", ca::SX::sym_sparsity("x", ca::Sparsity::lower(2)));
 [x_1, x_2]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bh]
 
 //! [L_bi]
@@ -832,6 +847,8 @@ println!("{:?}", (ca::Sparsity::diag_with(4, 2).nnz(), ca::Sparsity::diag(0).nnz
 //> (2, 0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bi]
 
 //! [L_bl]
@@ -925,6 +942,8 @@ println!("{}", ca::Sparsity::rowcol(Vec::<i64>::new(), vec![1], 3, 4).nnz());
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bl]
 
 //! [L_bm]
@@ -1091,6 +1110,8 @@ println!("out of bounds");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bm]
 
 //! [L_23g]
@@ -1192,6 +1213,8 @@ println!("{}", ca::Sparsity::nonzeros(3, 3, sp.find()) == sp);
 True
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_23g]
 
 //! [L_244]
@@ -1347,6 +1370,8 @@ True
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_244]
 
 //! [L_245]
@@ -1449,6 +1474,8 @@ println!("not a permutation matrix");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_245]
 
 //! [L_2nn]
@@ -1561,6 +1588,9 @@ println!("{:?}", ca::Sparsity::new(0, 2).compress());
 [0,2,0,0,0]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.7.0: changed overload `compress(canonical)`
 //! [L_2nn]
 
 //! [L_2no]
@@ -1666,6 +1696,8 @@ println!("{}", ca::Sparsity::new(2, 2) == ca::Sparsity::dense_with(2, 2));
 //> false
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2no]
 
 //! [L_2np]
@@ -1752,6 +1784,8 @@ println!("{}", ca::Sparsity::dense_with(2, 6).is_stacked(ca::Sparsity::diag(2), 
 False
 \enddoctest
 \endlang
+
+\since 3.4.3
 //! [L_2np]
 
 //! [L_2nq]
@@ -1824,6 +1858,10 @@ println!("{:?}", (sp.size1(), sp.rows(), sp.size2(), sp.columns()));
 (2,2,3,3)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `columns()`
+\since 3.3.0: added `rows()`
 //! [L_2nq]
 
 //! [L_bq]
@@ -1894,6 +1932,8 @@ println!("{:?}", (sp.numel(), sp.nnz(), ca::Sparsity::new(0, 3).numel()));
 (6,2,0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bq]
 
 //! [L_br]
@@ -1970,6 +2010,8 @@ println!("{:?}", ca::Sparsity::new(0, 3).density());
 100.0
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_br]
 
 //! [L_bs]
@@ -2066,6 +2108,8 @@ True
 (False,0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bs]
 
 //! [L_bu]
@@ -2199,6 +2243,8 @@ println!("{:?}", (ca::Sparsity::lower(3).nnz_upper(), ca::Sparsity::lower(3).nnz
 (3,0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bu]
 
 //! [L_bx]
@@ -2295,6 +2341,8 @@ println!("{:?}", (ca::Sparsity::new(3, 3).bw_upper(), ca::Sparsity::dense_with(2
 (0,4)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bx]
 
 //! [L_by]
@@ -2387,6 +2435,8 @@ println!("{}", ca::Sparsity::dense_with(5, 2).bw_lower());
 4
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_by]
 
 //! [L_bz]
@@ -2461,6 +2511,8 @@ println!("{:?}", (sp.size(), sp.size_with(1), sp.size_with(2), sp.size()));
 ((2,3),2,3)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bz]
 
 //! [L_2nr]
@@ -2551,6 +2603,8 @@ fromList [("colind",VList [VInt 0,VInt 1,VInt 2,VInt 2]),("ncol",VInt 3),("nrow"
 fromList []
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2nr]
 
 //! [L_2ns]
@@ -2692,6 +2746,8 @@ println!("unknown extension");
 //> unknown extension
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_2ns]
 
 //! [L_c2]
@@ -2768,6 +2824,8 @@ println!("{}", ca::Sparsity::deserialize(ca::Sparsity::default().serialize()).is
 //> true
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_c2]
 
 //! [L_c9]
@@ -2908,6 +2966,8 @@ println!("{:?}", (ca::Sparsity::new(0, 2).colind(), ca::Sparsity::new(2, 0).coli
 ([0,0,0],[0])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_c9]
 
 //! [L_2nu]
@@ -3033,6 +3093,8 @@ println!("{sp}");
 0x2
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nu]
 
 //! [L_ce]
@@ -3149,6 +3211,8 @@ println!("out of bounds");
 //> out of bounds
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ce]
 
 //! [L_cf]
@@ -3243,6 +3307,8 @@ println!("out of bounds");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cf]
 
 //! [L_2nv]
@@ -3311,6 +3377,8 @@ println!("{:?}", (sp.has_nz(2, 0), sp.has_nz(1, 0)));
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nv]
 
 //! [L_cg]
@@ -3377,6 +3445,8 @@ println!("{:?}", sp.get_nz_with(vec![0, 2], vec![0, 3]));
 [0,1,3,-1]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cg]
 
 //! [L_ch]
@@ -3466,6 +3536,8 @@ println!("{:?}", ca::Sparsity::dense_with(2, 2).get_nz(vec![3, 0]));
 [3,0]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ch]
 
 //! [L_2nw]
@@ -3554,6 +3626,8 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 2).get_lower(), ca::Sparsity::dens
 ([0,1,3],[0,2,3])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nw]
 
 //! [L_2ny]
@@ -3630,6 +3704,8 @@ println!("{:?}", (colind, row));
 ([0,2,2,3,4],[0,2,1,0])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ny]
 
 //! [L_2nz]
@@ -3706,6 +3782,8 @@ println!("{:?}", (rowind, col));
 ([0,2,3,4],[0,3,2,0])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nz]
 
 //! [L_2o0]
@@ -3782,6 +3860,8 @@ println!("{:?}", (row, col));
 ([0,2,1,0],[0,0,2,3])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o0]
 
 //! [L_2o1]
@@ -3913,6 +3993,8 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 3).T(), ca::Sparsity::new(0, 3).T(
 (3x2,3x0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o1]
 
 //! [L_2o2]
@@ -4003,6 +4085,8 @@ False
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o2]
 
 //! [L_2o3]
@@ -4093,6 +4177,8 @@ True
 False
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2o3]
 
 //! [L_2gf]
@@ -4191,6 +4277,8 @@ println!("{:?}", (ok, row, col));
 (False,[0,1,2],[0,1,2])
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2gf]
 
 //! [L_cm]
@@ -4299,6 +4387,8 @@ println!("dimension mismatch");
 //> dimension mismatch
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cm]
 
 //! [L_cn]
@@ -4384,6 +4474,8 @@ println!("{}", ca::DM::new_with(a.intersect(&b), 1.0));
 [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cn]
 
 //! [L_2o4]
@@ -4490,6 +4582,8 @@ True
 True
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_2o4]
 
 //! [L_246]
@@ -4583,6 +4677,8 @@ println!("{}", ca::DM::new_with(x.sparsity_cast_mod(&xx, &yy), 1.0));
 [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_246]
 
 //! [L_2o5]
@@ -4671,6 +4767,8 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 2).pattern_inverse(), ca::Sparsity
 (2x2,0nz,2x2)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o5]
 
 //! [L_cr]
@@ -4780,6 +4878,8 @@ println!("wrong length");
 //> wrong length
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cr]
 
 //! [L_cs]
@@ -4860,6 +4960,8 @@ println!("{}", ca::DM::new_with(&sp, 1.0));
 [1, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cs]
 
 //! [L_ct]
@@ -4932,6 +5034,8 @@ println!("{}", ca::DM::new_with(&sp, 1.0));
 [1, 00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ct]
 
 //! [L_2o6]
@@ -5044,6 +5148,8 @@ println!("column mismatch");
 //> column mismatch
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o6]
 
 //! [L_2o7]
@@ -5126,6 +5232,8 @@ println!("row mismatch");
 //> row mismatch
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o7]
 
 //! [L_2o9]
@@ -5220,6 +5328,8 @@ println!("{}", ca::DM::new(vec![vec![1, 0], vec![0, 1]]).sparsity().is_dense());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o9]
 
 //! [L_cx]
@@ -5296,6 +5406,8 @@ println!("{}", ca::Sparsity::new(1, 0).is_row());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cx]
 
 //! [L_cy]
@@ -5372,6 +5484,8 @@ println!("{}", ca::Sparsity::new(1, 1).is_column());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cy]
 
 //! [L_cz]
@@ -5466,6 +5580,8 @@ println!("{}", ca::Sparsity::new(0, 3).is_vector());
 False
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cz]
 
 //! [L_247]
@@ -5562,6 +5678,8 @@ println!("{:?}", (ca::Sparsity::new(0, 0).is_diag(), ca::Sparsity::dense_with(2,
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_247]
 
 //! [L_248]
@@ -5638,6 +5756,8 @@ println!("{}", ca::Sparsity::new(0, 0).is_square());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_248]
 
 //! [L_249]
@@ -5716,6 +5836,8 @@ println!("{:?}", (ca::Sparsity::new(3, 3).is_symmetric(), ca::Sparsity::dense_wi
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_249]
 
 //! [L_24a]
@@ -5812,6 +5934,9 @@ println!("{:?}", (ca::Sparsity::dense_with(1, 3).is_triu(), ca::Sparsity::dense_
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `is_triu(strictly)`
 //! [L_24a]
 
 //! [L_24b]
@@ -5908,6 +6033,9 @@ println!("{:?}", (ca::Sparsity::dense_with(3, 1).is_tril(), ca::Sparsity::dense_
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `is_tril(strictly)`
 //! [L_24b]
 
 //! [L_24c]
@@ -6010,6 +6138,8 @@ println!("not square");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_24c]
 
 //! [L_24d]
@@ -6102,6 +6232,8 @@ True
 (False,False)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_24d]
 
 //! [L_24f]
@@ -6227,6 +6359,8 @@ False
 (False,True)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_24f]
 
 //! [L_24g]
@@ -6313,6 +6447,8 @@ println!("{:?}", (sp.T().is_orthonormal_rows(), sp.T().is_orthonormal_columns())
 (False,True)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_24g]
 
 //! [L_d0]
@@ -6387,6 +6523,8 @@ True
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_d0]
 
 //! [L_d1]
@@ -6460,6 +6598,8 @@ println!("{:?}", (m, &sp));
 //> ([0, 1, 2, 3, 4, 5, 6], 3x3,7nz)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_d1]
 
 //! [L_d2]
@@ -6537,6 +6677,8 @@ println!("{:?}", ca::Sparsity::dense_with(2, 3).etree_with(true));
 [1,2,-1]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_d2]
 
 //! [L_d3]
@@ -6669,6 +6811,9 @@ println!("not symmetric");
 //> not symmetric
 \enddoctest
 \endlang
+
+\since 3.3.0
+\since 3.4.0: changed overload `ldl(p, amd)`
 //! [L_d3]
 
 //! [L_d4]
@@ -6775,6 +6920,9 @@ println!("{:?}", (v, r, prinv, pc));
 (4x4,7nz,4x4,9nz,[0,1,2,3],[0,1,2,3])
 \enddoctest
 \endlang
+
+\since 3.3.0
+\since 3.4.0: changed overload `qr_sparse(V, R, prinv, pc, amd)`
 //! [L_d4]
 
 //! [L_d5]
@@ -6838,6 +6986,8 @@ println!("{:?}", ca::Sparsity::banded(3, 1).dfs(0, 3, vec![0, 0, 0], vec![0, 0, 
 //> (0, [0, 1, 2], [1, 4, 5], [true, true, true])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_d5]
 
 //! [L_d6]
@@ -7028,6 +7178,8 @@ println!("{:?}", (ca::Sparsity::diag(3).scc(), ca::Sparsity::dense_with(3, 3).sc
 //> ((3, [0, 1, 2], [0, 1, 2, 3]), (1, [0, 1, 2], [0, 3]), (0, [], [0]))
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_d6]
 
 //! [L_d7]
@@ -7194,6 +7346,9 @@ println!("{:?}", (ca::sprank(ca::Sparsity::nonzeros(3, 3, vec![0, 1, 2])), ca::s
 //> (1, 3)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `btf(rowperm, colperm, rowblock, colblock, coarse_rowblock, coarse_colblock)`
 //! [L_d7]
 
 //! [L_d8]
@@ -7283,6 +7438,8 @@ println!("not symmetric");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_d8]
 
 //! [L_da]
@@ -7373,6 +7530,8 @@ println!("{:?}", (ca::Sparsity::dense_with(2, 2).find(), ca::Sparsity::new(2, 2)
 ([0,1,2,3],[],[])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_da]
 
 //! [L_dc]
@@ -7498,6 +7657,8 @@ println!("{}", ca::Sparsity::dense_with(4, 4).star_coloring_with(1, 2).is_null()
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_dc]
 
 //! [L_dd]
@@ -7591,6 +7752,8 @@ println!("{}", ca::DM::new_with(h.star_coloring2(), 1.0));
 [00, 00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_dd]
 
 //! [L_de]
@@ -7660,6 +7823,8 @@ println!("{:?}", (sp.largest_first(), ca::Sparsity::diag(3).largest_first()));
 ([0,2,3,1],[0,1,2])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_de]
 
 //! [L_df]
@@ -7839,6 +8004,8 @@ println!("{}", ca::DM::new_with(a.pmult_with(&p, true, false, None), 1.0));
 //>  [1, 1, 00]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_df]
 
 //! [L_2oa]
@@ -7943,6 +8110,9 @@ println!("{:?}", sp);
 2x3,2nz
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `dim(with_nz)`
 //! [L_2oa]
 
 //! [L_dg]
@@ -8060,6 +8230,8 @@ println!("{:?}", (ca::Sparsity::dense_with(1, 5).postfix_dim(), ca::Sparsity::ne
 ("[1x5]","[0x3]")
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_dg]
 
 //! [L_2ob]
@@ -8142,6 +8314,8 @@ println!("{}", ca::Sparsity::dense_with(2, 2).repr_el(3));
 "(row 1, col 1)"
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_2ob]
 
 //! [L_di]
@@ -8270,6 +8444,8 @@ println!("{}", std::fs::read_to_string(&f).unwrap());
 std::fs::remove_dir_all(&d).unwrap();
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_di]
 
 //! [L_dj]
@@ -8411,6 +8587,8 @@ println!("unsupported language");
 //> unsupported language
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_dj]
 
 //! [L_2oc]
@@ -8483,6 +8661,8 @@ println!("{:?}", (sp.hash() == ca::Sparsity::diag_with(2, 3).hash(), sp.hash() =
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2oc]
 
 //! [L_dk]
@@ -8618,6 +8798,8 @@ println!("dimension mismatch");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_dk]
 
 //! [L_b9]
@@ -8926,6 +9108,8 @@ println!("{}", ca::Sparsity::scalar() == ca::Sparsity::dense_with(1, 1));
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bd]
 
 //! [L_bj]
@@ -9070,6 +9254,8 @@ println!("{}", ca::Sparsity::band(4, 0) == ca::Sparsity::diag(4));
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bj]
 
 //! [L_bk]
@@ -9173,6 +9359,8 @@ println!("{:?}", (ca::Sparsity::banded(4, 1).bw_upper(), ca::Sparsity::banded(4,
 (1,1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_bk]
 
 //! [L_2nl]
@@ -9290,6 +9478,10 @@ True
 2x2
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.4.0: changed overload `compressed(int* v, bool order_rows)`
+\since 3.4.0: changed overload `compressed(vector<int> v, bool order_rows)`
 //! [L_2nl]
 
 //! [L_2nm]
@@ -9423,6 +9615,8 @@ println!("{:?}", (sp, mapping));
 (2x1,0nz,[])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2nm]
 
 //! [L_cb]
@@ -9515,6 +9709,8 @@ println!("out of range");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cb]
 
 //! [L_ci]
@@ -9671,6 +9867,8 @@ println!("out of range");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ci]
 
 //! [L_cj]
@@ -9806,6 +10004,8 @@ println!("length mismatch");
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cj]
 
 //! [L_ck]
@@ -9881,6 +10081,8 @@ println!("{:?}", (spt, mapping));
 (4x3,4nz,[0,3,2,1])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ck]
 
 //! [L_cl]
@@ -9997,6 +10199,8 @@ println!("{}", ca::DM::new_with(a.combine(&b, false, true), 1.0));
 //> [00, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cl]
 
 //! [L_cu]
@@ -10072,6 +10276,8 @@ println!("{:?}", (dense, mapping));
 (3x2,[0,5])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cu]
 
 //! [L_cv]
@@ -10166,6 +10372,8 @@ println!("{:?}", (ca::DM::new_with(&sp, 1.0), mapping));
 //> [1, 00, 1]], [0, 1, 2, 4, 6, 7, 8])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cv]
 
 //! [L_cw]
@@ -10278,6 +10486,8 @@ println!("out of range");
 //> out of range
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_cw]
 
 //! [L_2o8]
@@ -10356,6 +10566,8 @@ println!("{:?}", (ca::Sparsity::new(1, 1).is_scalar_with(true), ca::Sparsity::de
 (False,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2o8]
 
 //! [L_24e]
@@ -10472,6 +10684,8 @@ True
 False
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_24e]
 
 //! [L_db]
@@ -10649,6 +10863,8 @@ println!("{:?}", (ca::Sparsity::dense_with(3, 3).uni_coloring(), ca::Sparsity::d
 //> (3x3,3nz, 3x1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_db]
 
 //! [L_2jz]
@@ -10825,4 +11041,133 @@ println!("not symmetric");
 //> not symmetric
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2jz]
+
+//! [L_24h]
+\since 3.6.0
+//! [L_24h]
+
+//! [L_2in]
+\since 3.8.0
+//! [L_2in]
+
+//! [L_2nt]
+\since 3.4.3
+//! [L_2nt]
+
+//! [L_2nx]
+\since 3.0.0 or earlier
+//! [L_2nx]
+
+//! [L_bb]
+\since 3.0.0 or earlier
+//! [L_bb]
+
+//! [L_bc]
+\since 3.0.0 or earlier
+//! [L_bc]
+
+//! [L_bn]
+\since 3.0.0 or earlier
+//! [L_bn]
+
+//! [L_bo]
+\since 3.3.0
+//! [L_bo]
+
+//! [L_bp]
+\since 3.3.0
+//! [L_bp]
+
+//! [L_bt]
+\since 3.0.0 or earlier
+//! [L_bt]
+
+//! [L_bv]
+\since 3.0.0 or earlier
+//! [L_bv]
+
+//! [L_bw]
+\since 3.0.0 or earlier
+//! [L_bw]
+
+//! [L_c0]
+\since 3.0.0 or earlier
+//! [L_c0]
+
+//! [L_c1]
+\since 3.4.0
+//! [L_c1]
+
+//! [L_c3]
+\since 3.4.0
+//! [L_c3]
+
+//! [L_c4]
+\since 3.4.0
+//! [L_c4]
+
+//! [L_c5]
+\since 3.4.0
+\since 3.5.0: added overload `serialize(s)`
+//! [L_c5]
+
+//! [L_c6]
+\since 3.4.0
+\since 3.5.0: added overload `deserialize(s)`
+//! [L_c6]
+
+//! [L_c7]
+\since 3.0.0 or earlier
+//! [L_c7]
+
+//! [L_c8]
+\since 3.0.0 or earlier
+//! [L_c8]
+
+//! [L_ca]
+\since 3.0.0 or earlier
+//! [L_ca]
+
+//! [L_cc]
+\since 3.0.0 or earlier
+//! [L_cc]
+
+//! [L_cd]
+\since 3.0.0 or earlier
+//! [L_cd]
+
+//! [L_co]
+\since 3.0.0 or earlier
+//! [L_co]
+
+//! [L_cp]
+\since 3.0.0 or earlier
+//! [L_cp]
+
+//! [L_d9]
+\since 3.1.0
+\since 3.6.5: changed overload `spsolve(X, B, tr)`
+//! [L_d9]
+
+//! [L_dh]
+\since 3.0.0 or earlier
+//! [L_dh]
+
+//! [L_dl]
+\since 3.0.0 or earlier
+//! [L_dl]
+
+//! [L_dm]
+\since 3.0.0 or earlier
+//! [L_dm]
+
+//! [L_dn]
+\since 3.0.0 or earlier
+//! [L_dn]
+
+//! [L_ds]
+\since 3.0.0 or earlier
+//! [L_ds]

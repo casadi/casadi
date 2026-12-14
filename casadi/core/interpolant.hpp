@@ -78,6 +78,8 @@ namespace casadi {
    * Some interpolant plugins may support the `inline=true` which enables correct derivatives
    * 
    *
+   \snippetdoc interpolant.dox L_1p3
+
       \identifier{1p3} */
   CASADI_EXPORT Function interpolant(const std::string& name,
                                      const std::string& solver,
@@ -93,6 +95,8 @@ namespace casadi {
    * By default, derivatives wrt the coefficients are not supported (zero).
    * Some interpolant plugins may support the `inline=true` which enables correct derivatives
    *
+   \snippetdoc interpolant.dox L_1p4
+
       \identifier{1p4} */
   CASADI_EXPORT Function interpolant(const std::string& name,
                                      const std::string& solver,
@@ -106,6 +110,8 @@ namespace casadi {
    * 
    * By default, derivatives wrt the coefficients are not supported (zero).
    * Some interpolant plugins may support the `inline=true` which enables correct derivatives
+
+   \snippetdoc interpolant.dox L_1p5
 
       \identifier{1p5} */
   CASADI_EXPORT Function interpolant(const std::string& name,

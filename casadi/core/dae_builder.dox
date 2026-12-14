@@ -254,6 +254,8 @@ println!("{}", dae.create_default());
 rocket_dae:(t[0],x[0],z[0],p[0],u[0])->(ode[0],alg[0],quad[0],zero[0]) MXFunction
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_5d]
 
 //! [L_2by]
@@ -400,6 +402,8 @@ println!("{}", e.message.contains("No explicit time variable"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2by]
 
 //! [L_5f]
@@ -513,6 +517,8 @@ println!("{:?}", (dae.x(), dae.z(), dae.nx()));
 (["x"],["y"],1)
 \enddoctest
 \endlang
+
+\since 3.6.0: became a method (was a data member)
 //! [L_5f]
 
 //! [L_2fu]
@@ -677,6 +683,8 @@ println!("{:?}", (dae.y(), dae.ny()));
 (["x"],1)
 \enddoctest
 \endlang
+
+\since 3.6.0: became a method (was a data member)
 //! [L_2fu]
 
 //! [L_2fw]
@@ -806,6 +814,8 @@ println!("{:?}", (dae.x(), dae.q(), dae.outputs("quad")));
 (["x"],["q"],[sq(x)])
 \enddoctest
 \endlang
+
+\since 3.6.0: became a method (was a data member)
 //! [L_2fw]
 
 //! [L_2fy]
@@ -937,6 +947,10 @@ println!("{}", e.message.contains("No input category"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0: became a method (was a data member)
+\since 3.7.0: added `zero()`
+\since 3.8.0: added overload `outputs(cat)`
 //! [L_2fy]
 
 //! [L_5o]
@@ -1029,6 +1043,8 @@ println!("{:?}", (dae.p(), dae.c(), dae.u()));
 (["p"],["c"],["u"])
 \enddoctest
 \endlang
+
+\since 3.6.0: became a method (was a data member)
 //! [L_5o]
 
 //! [L_5t]
@@ -1146,6 +1162,8 @@ println!("{:?}", dae.wdef());
 [sin(x),(-w)]
 \enddoctest
 \endlang
+
+\since 3.6.0: became a method (was a data member)
 //! [L_5t]
 
 //! [L_2b1]
@@ -1243,6 +1261,8 @@ println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
 ([x],[(2.*p)])
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2b1]
 
 //! [L_65]
@@ -1317,6 +1337,8 @@ println!("{:?}", (dae.nx(), dae.create_default()));
 //> (1, m_dae:(t[0],x[3],z[0],p[0],u[0])->(ode[3],alg[0],quad[0],zero[0]) MXFunction)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_65]
 
 //! [L_2kp]
@@ -1508,6 +1530,8 @@ println!("{}", e.message.contains("requires 'fixed' or 'tunable'"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2kp]
 
 //! [L_2kt]
@@ -1737,6 +1761,8 @@ println!("{}", e.message.contains("Mismatched dimensions"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2kt]
 
 //! [L_2ku]
@@ -1887,6 +1913,8 @@ println!("{}", e.message.contains("Only strict inequality"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2ku]
 
 //! [L_2kv]
@@ -2090,6 +2118,8 @@ when (1-x) < 0 :
 b := 1
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2kv]
 
 //! [L_2kw]
@@ -2220,6 +2250,8 @@ println!("{}", dae.nzero());
 1
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2kw]
 
 //! [L_2kx]
@@ -2364,6 +2396,8 @@ println!("{:?}", (dae.init_lhs(), dae.init_rhs()));
 ([],[])
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2kx]
 
 //! [L_2ky]
@@ -2422,6 +2456,8 @@ dae.sanity_check();
 >>> _ <- DaeBuilder.sanityCheck dae
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ky]
 
 //! [L_2kz]
@@ -2577,6 +2613,8 @@ println!("{}", e.message.contains("1 elements provided for 2 components"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2kz]
 
 //! [L_2l0]
@@ -2765,6 +2803,8 @@ println!("{}", e.message.contains("Duplicate names"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2l0]
 
 //! [L_2l1]
@@ -2911,6 +2951,8 @@ println!("{}", e.message.contains("Elimination not supported"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2l1]
 
 //! [L_2l2]
@@ -3057,6 +3099,8 @@ println!("{:?}", (dae.w(), dae.wdef()));
 (["w1","w2","der(x)"],[(2.*x),sq(w1),(-w2)])
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2l2]
 
 //! [L_2l3]
@@ -3244,6 +3288,8 @@ println!("{}", dae.create_io("f", vec!["z", "w"], vec!["alg", "wdef"]));
 f:(z[2],w[5])->(alg[2],wdef[5]) MXFunction
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2l3]
 
 //! [L_2l6]
@@ -3388,6 +3434,8 @@ wfun:(x)->(w) MXFunction
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2l6]
 
 //! [L_2l7]
@@ -3474,6 +3522,8 @@ println!("{:?}", dae.fun().iter().map(|g| g.name()).collect::<Vec<_>>());
 //> ["F"]
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2l7]
 
 //! [L_2la]
@@ -3579,6 +3629,9 @@ F:(i0)->(o0) MXFunction
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.3.0
+\since 3.6.0: added overload `fun()`
 //! [L_2la]
 
 //! [L_2lb]
@@ -3686,6 +3739,8 @@ println!("{:?}", dae.fun().iter().map(|g| g.name()).collect::<Vec<_>>());
 //> ["F"]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lb]
 
 //! [L_2c0]
@@ -3789,6 +3844,9 @@ println!("{:?}", r);
 //> (2, 0x1, 0x1, 0x1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `create(fname, opts)`
 //! [L_2c0]
 
 //! [L_2lh]
@@ -3953,6 +4011,8 @@ f:(x,p)->(w[3]) MXFunction
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lh]
 
 //! [L_2li]
@@ -4088,6 +4148,8 @@ println!("{}", e.message.contains("Illegal event index"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2li]
 
 //! [L_2lj]
@@ -4212,6 +4274,8 @@ True
 tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2lj]
 
 //! [L_2ll]
@@ -4316,6 +4380,9 @@ println!("{}", e.message.contains("No such variable"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `var(name)`
 //! [L_2ll]
 
 //! [L_2fz]
@@ -4431,6 +4498,9 @@ println!("{:?}", dae.der());
 ["der(x)","der(y)"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.8.0: added overload `der()`
 //! [L_2fz]
 
 //! [L_2lm]
@@ -4562,6 +4632,9 @@ println!("{}", e.message.contains("No derivative expression"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `der(name)`
 //! [L_2lm]
 
 //! [L_2ln]
@@ -4768,6 +4841,9 @@ vertcat(der(x), der(y))
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.7.0: added overload `der(MX v) (non-const)`
 //! [L_2ln]
 
 //! [L_2lr]
@@ -4865,6 +4941,8 @@ println!("{:?}", (dae.beq("w"), dae.beq("der(x)")));
 (sin(x),(-w))
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lr]
 
 //! [L_2ls]
@@ -4971,6 +5049,8 @@ println!("{}", dae.value_reference("x"));
 100
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2ls]
 
 //! [L_2lt]
@@ -5068,6 +5148,8 @@ println!("{}", dae.description("x"));
 "height"
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lt]
 
 //! [L_2lu]
@@ -5183,6 +5265,8 @@ println!("{}", e.message.contains("No such enum"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lu]
 
 //! [L_2lv]
@@ -5274,6 +5358,8 @@ println!("{:?}", (dae.causality("t"), dae.causality("u"), dae.causality("x")));
 ("independent","input","local")
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lv]
 
 //! [L_2lw]
@@ -5384,6 +5470,8 @@ println!("{:?}", (dae.categories("u"), dae.categories("x"), dae.categories("q"))
 (["p","u","c"],["x"],["x","q",""])
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2lw]
 
 //! [L_2c2]
@@ -5521,6 +5609,8 @@ println!("{}", e.message.contains("Cannot change causality"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2c2]
 
 //! [L_2c3]
@@ -5700,6 +5790,8 @@ println!("{}", e.message.contains("Cannot change variability"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2c3]
 
 //! [L_2c4]
@@ -5899,6 +5991,8 @@ println!("{}", e.message.contains("Cannot change category of x from 'x' to 'q'")
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2c4]
 
 //! [L_2lz]
@@ -6015,6 +6109,8 @@ println!("{}", dae.initial("x"));
 "exact"
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2lz]
 
 //! [L_2m0]
@@ -6112,6 +6208,8 @@ println!("{}", dae.unit("v"));
 "km/h"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2m0]
 
 //! [L_2m2]
@@ -6193,6 +6291,8 @@ println!("{:?}", (dae.numel("x"), dae.numel("m"), dae.dimension("m"), dae.var("m
 //> (1, 6, [2, 3], (6, 1))
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2m2]
 
 //! [L_2m4]
@@ -6291,6 +6391,8 @@ println!("{:?}", (dae.start_time(), dae.stop_time(), dae.tolerance(), dae.step_s
 //> (0.0, 10.0, 1e-06, 0.01)
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2m4]
 
 //! [L_2m6]
@@ -6432,6 +6534,8 @@ println!("{}", e.message.contains("No such enum"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2m6]
 
 //! [L_2m7]
@@ -6557,6 +6661,12 @@ println!("{:?}", (dae.min(vec!["x"]), dae.max("x"), dae.nominal(vec!["x"])));
 ([0.0],5.0,[2.0])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `max(name)`
+\since 3.6.0: changed overload `min(name)`
+\since 3.6.0: changed overload `set_max(name, val)`
+\since 3.6.0: changed overload `set_min(name, val)`
 //! [L_2m7]
 
 //! [L_2m8]
@@ -6712,6 +6822,11 @@ println!("{}", e.message.contains("expected number of elements (2) or number of 
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `set_start(string name, double val)`
+\since 3.6.0: changed overload `start(name)`
+\since 3.7.0: added overload `set_start(string name, vector<double> val)`
 //! [L_2m8]
 
 //! [L_2ma]
@@ -6981,6 +7096,8 @@ println!("{r}");
 //> -6
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2ma_2]
 
 //! [L_2mc]
@@ -7033,6 +7150,18 @@ println!("{}", ca::DaeBuilder::new("m").symbolic());
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: added `attribute(a, name)`
+\since 3.6.0: added `set_attribute(a, name, val)`
+\since 3.6.0: changed overload `max(name)`
+\since 3.6.0: changed overload `min(name)`
+\since 3.6.0: changed overload `nominal(name)`
+\since 3.6.0: changed overload `set_max(name, val)`
+\since 3.6.0: changed overload `set_min(name, val)`
+\since 3.6.0: changed overload `set_nominal(name, val)`
+\since 3.6.0: changed overload `start(name)`
+\since 3.8.0: added `symbolic()`
 //! [L_2mc]
 
 //! [L_2me]
@@ -7130,6 +7259,8 @@ println!("{:?}", (dae.der_with(&x), dae.has("der(x)")));
 (der(x),True)
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2me]
 
 //! [L_2mf]
@@ -7239,6 +7370,8 @@ println!("{:?}", (dae.all_with("x"), dae.all_with("w"), dae.all_with("calculated
 (["x"],["der(x)"],["__assign__der(x)__"])
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2mf]
 
 //! [L_6g]
@@ -7327,6 +7460,8 @@ println!("{}", dae.jac_sparsity(vec!["der(x)"], vec!["x", "u"]));
 1x2,0nz
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_6g]
 
 //! [L_2ko]
@@ -7448,6 +7583,9 @@ println!("{}", e.message.contains("No such option"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `DaeBuilder(name, path, opts)`
 //! [L_2ko]
 
 //! [L_2fx]
@@ -7581,6 +7719,8 @@ println!("{}", e.message.contains("not an input category"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2fx]
 
 //! [L_2lf]
@@ -7714,6 +7854,8 @@ H:(x,z,lam_ode,lam_alg)->(hess_gamma_x_x,hess_gamma_x_z) MXFunction
 [2,-1]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2lf]
 
 //! [L_6e]
@@ -7959,6 +8101,9 @@ println!("{}", e.message.contains("Cannot process \"w\" as output"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `create(name, name_in, name_out, opts)`
 //! [L_6e]
 
 //! [L_2mh]
@@ -8118,4 +8263,206 @@ println!("{:?}", (dae.oracle_with(true, None, None).class_name(), dae.oracle_wit
 //> ("SXFunction", ["t", "p", "d", "u", "x", "z", "q"])
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_2mh]
+
+//! [L_2b2]
+\since 3.6.0
+//! [L_2b2]
+
+//! [L_2bz]
+\since 3.7.0
+//! [L_2bz]
+
+//! [L_2c1]
+\since 3.0.0 or earlier
+\since 3.7.0: added overload `create()`
+//! [L_2c1]
+
+//! [L_2cb]
+\since 3.7.0
+//! [L_2cb]
+
+//! [L_2fv]
+\since 3.6.0: became a method (was a data member)
+//! [L_2fv]
+
+//! [L_2iq]
+\since 3.8.0
+//! [L_2iq]
+
+//! [L_2ir]
+\since 3.8.0
+//! [L_2ir]
+
+//! [L_2kq]
+\since 3.7.0
+//! [L_2kq]
+
+//! [L_2kr]
+\since 3.7.0
+//! [L_2kr]
+
+//! [L_2ks]
+\since 3.7.0
+//! [L_2ks]
+
+//! [L_2l4]
+\since 3.6.0
+//! [L_2l4]
+
+//! [L_2l5]
+\since 3.6.0
+//! [L_2l5]
+
+//! [L_2l8]
+\since 3.3.0
+//! [L_2l8]
+
+//! [L_2l9]
+\since 3.3.0
+//! [L_2l9]
+
+//! [L_2lc]
+\since 3.6.1
+\since 3.7.0: added `provides_directional_derivatives()`
+//! [L_2lc]
+
+//! [L_2ld]
+\since 3.6.0
+//! [L_2ld]
+
+//! [L_2le]
+\since 3.6.0
+//! [L_2le]
+
+//! [L_2lg]
+\since 3.0.0 or earlier
+\since 3.6.0: changed overload `create(fname, name_in, name_out, sx, lifted_calls)`
+//! [L_2lg]
+
+//! [L_2lk]
+\since 3.7.0
+//! [L_2lk]
+
+//! [L_2lo]
+\since 3.7.0
+//! [L_2lo]
+
+//! [L_2lp]
+\since 3.7.0
+//! [L_2lp]
+
+//! [L_2lq]
+\since 3.7.0
+//! [L_2lq]
+
+//! [L_2lx]
+\since 3.6.0
+//! [L_2lx]
+
+//! [L_2ly]
+\since 3.7.0
+//! [L_2ly]
+
+//! [L_2m1]
+\since 3.6.0
+//! [L_2m1]
+
+//! [L_2m3]
+\since 3.6.0
+//! [L_2m3]
+
+//! [L_2m5]
+\since 3.0.0 or earlier
+\since 3.7.0: added `pre(name)`
+//! [L_2m5]
+
+//! [L_2m9]
+\since 3.6.0
+//! [L_2m9]
+
+//! [L_2mb]
+\since 3.6.0
+//! [L_2mb]
+
+//! [L_2md]
+\since 3.0.0 or earlier
+\since 3.6.0: added `get(name)`
+\since 3.6.0: added `set(vector<string> name, vector<double> val)`
+\since 3.6.0: added `set(vector<string> name, vector<string> val)`
+\since 3.6.0: changed overload `set_start(name, val)`
+//! [L_2md]
+
+//! [L_2mg]
+\since 3.7.0
+//! [L_2mg]
+
+//! [L_2qo]
+\since unreleased
+//! [L_2qo]
+
+//! [L_5n]
+\since 3.6.0: became a method (was a data member)
+//! [L_5n]
+
+//! [L_5p]
+\since 3.6.0: became a method (was a data member)
+//! [L_5p]
+
+//! [L_5q]
+\since 3.6.0: became a method (was a data member)
+//! [L_5q]
+
+//! [L_5r]
+\since 3.6.0: became a method (was a data member)
+//! [L_5r]
+
+//! [L_5s]
+\since 3.6.0: became a method (was a data member)
+//! [L_5s]
+
+//! [L_5u]
+\since 3.6.0: became a method (was a data member)
+//! [L_5u]
+
+//! [L_63]
+\since 3.6.0
+//! [L_63]
+
+//! [L_64]
+\since 3.6.0
+//! [L_64]
+
+//! [L_66]
+\since 3.6.0
+//! [L_66]
+
+//! [L_67]
+\since 3.6.0
+//! [L_67]
+
+//! [L_68]
+\since 3.6.0
+//! [L_68]
+
+//! [L_69]
+\since 3.6.0
+//! [L_69]
+
+//! [L_6a]
+\since 3.6.0
+//! [L_6a]
+
+//! [L_6b]
+\since 3.6.0
+//! [L_6b]
+
+//! [L_6c]
+\since 3.6.0
+//! [L_6c]
+
+//! [L_6d]
+\since 3.6.0
+//! [L_6d]

@@ -536,6 +536,10 @@ S:(x0[2],p,lbx[2],ubx[2],lbg,ubg,lam_x0[2],lam_g0)->(x[2],f,g,lam_x[2],lam_g,lam
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.1.0: changed overload `nlpsol(name, solver, compiler, opts)`
+\since 3.1.0: changed overload `nlpsol(name, solver, nl, opts)`
 //! [L_21q]
 
 //! [L_1t2]
@@ -596,6 +600,8 @@ println!("{:?}", (ca::nlpsol_n_in(), ca::nlpsol_in().len()));
 (8,8)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1t2]
 
 //! [L_1t3]
@@ -656,6 +662,8 @@ println!("{:?}", (ca::nlpsol_n_out(), ca::nlpsol_out().len()));
 (6,6)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1t3]
 
 //! [L_1t4]
@@ -738,6 +746,8 @@ println!("{}", ca::nlpsol_default_in_with(3));
 Infinity
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1t4]
 
 //! [L_1t5]
@@ -808,6 +818,8 @@ println!("{:?}", (opts.iter().any(|o| o == "max_iter"), opts.iter().any(|o| o ==
 (True,True,False)
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1t5]
 
 //! [L_1t6]
@@ -870,6 +882,8 @@ println!("{:?}", (ca::nlpsol_option_type("sqpmethod", "max_iter"), ca::nlpsol_op
 ("OT_INT","OT_DICT")
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1t6]
 
 //! [L_1t7]
@@ -928,6 +942,8 @@ println!("{}", ca::nlpsol_option_info("sqpmethod", "max_iter"));
 "Maximum number of SQP iterations"
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1t7]
 
 //! [L_2pb]
@@ -989,6 +1005,8 @@ println!("{:?}", (ca::has_nlpsol("ipopt"), ca::has_nlpsol("no_such_plugin")));
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pb]
 
 //! [L_2pc]
@@ -1056,6 +1074,8 @@ println!("{}", e.message.contains("no_such_plugin"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pc]
 
 //! [L_2pd]
@@ -1114,6 +1134,8 @@ println!("{}", ca::doc_nlpsol("sqpmethod").contains("max_iter"));
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pd]
 
 //! [L_1sy]
@@ -1192,6 +1214,8 @@ println!("{:?}", ca::nlpsol_in());
 ["x0","p","lbx","ubx","lbg","ubg","lam_x0","lam_g0"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1sy]
 
 //! [L_1sz]
@@ -1261,6 +1285,8 @@ println!("{:?}", ca::nlpsol_out());
 ["x","f","g","lam_x","lam_g","lam_p"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1sz]
 
 //! [L_1t0]
@@ -1325,6 +1351,8 @@ println!("{:?}", (ca::nlpsol_in_at(0), ca::nlpsol_in_at(7), ca::nlpsol_in_at(8))
 ("x0","lam_g0","")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1t0]
 
 //! [L_1t1]
@@ -1389,4 +1417,6 @@ println!("{:?}", (ca::nlpsol_out_at(0), ca::nlpsol_out_at(5), ca::nlpsol_out_at(
 ("x","lam_p","")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1t1]

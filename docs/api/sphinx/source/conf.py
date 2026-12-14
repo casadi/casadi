@@ -395,7 +395,7 @@ def process_docstring(app, what, name, obj, options, lines):
     lines[:] = _merge_overload_groups(lines)
     if _SIGS:
         lines[:] = _lang_signatures(lines, name, what)
-    out, links = [], []
+    out, links, since = [], [], []
     first, sig_done = True, False
     for i, line in enumerate(lines):
         s = line.strip()
@@ -443,6 +443,11 @@ def process_docstring(app, what, name, obj, options, lines):
             out.append(indent + '**See also:** ' + ', '.join(
                 _xref(x.strip(), name) for x in _split_top(m.group(1)) if x.strip()))
             continue
+        m = re.match(r'^Since:\s*(.*)$', s)
+        if m:  # doxygen \since lines -> versionadded/versionchanged
+            if m.group(1) not in since:
+                since.append(m.group(1))
+            continue
         m = re.match(r'^(Doc source|Implementation|Extra doc): *(https?://\S+)?$', s)
         if m:
             links.append([m.group(1), m.group(2)])
@@ -451,6 +456,18 @@ def process_docstring(app, what, name, obj, options, lines):
             links[-1][1] = s
             continue
         out.append(line)
+    for v in since:
+        m = re.match(r'^(\S+): (.*)$', v)
+        if m and m.group(1) == 'unreleased':
+            out += ['', '.. container:: versionchanged', '', '   Changed in the next release: %s.' % m.group(2)]
+        elif m:
+            out += ['', '.. versionchanged:: %s' % m.group(1), '   %s.' % (m.group(2)[0].upper() + m.group(2)[1:])]
+        elif v == 'unreleased':
+            out += ['', '.. container:: versionadded', '', '   New in the next release.']
+        elif ' ' in v:  # "3.4.0 or earlier": versionadded takes a single version
+            out += ['', '.. container:: versionadded', '', '   New in version %s.' % v]
+        else:
+            out += ['', '.. versionadded:: %s' % v]
     if links:  # merged overload docstrings repeat the links: keep the first of each URL
         seen, uniq = set(), []
         for k, u in links:

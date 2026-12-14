@@ -564,6 +564,9 @@ VBool False
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.1.0: added `conic(name, solver, qp, opts)`
 //! [L_21n]
 
 //! [L_1ee]
@@ -652,6 +655,8 @@ println!("{:?}", ca::conic_in());
 ["h","g","a","lba","uba","lbx","ubx","x0","lam_x0","lam_a0","q","p"]
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1ee]
 
 //! [L_1ef]
@@ -717,6 +722,8 @@ println!("{:?}", ca::conic_out());
 ["x","cost","lam_a","lam_x"]
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1ef]
 
 //! [L_1eg]
@@ -781,6 +788,8 @@ println!("{:?}", (ca::conic_in_at(0), ca::conic_in_at(11), ca::conic_in_at(12)))
 ("h","p","")
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1eg]
 
 //! [L_1eh]
@@ -842,6 +851,8 @@ println!("{:?}", (ca::conic_out_at(1), ca::conic_out_at(4)));
 ("cost","")
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1eh]
 
 //! [L_1ei]
@@ -900,6 +911,8 @@ println!("{}", ca::conic_n_in());
 12
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1ei]
 
 //! [L_1ej]
@@ -958,6 +971,8 @@ println!("{}", ca::conic_n_out());
 4
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1ej]
 
 //! [L_1ek]
@@ -1020,6 +1035,8 @@ println!("{:?}", (o.contains(&"max_iter".to_string()), o.contains(&"discrete".to
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1ek]
 
 //! [L_1el]
@@ -1081,6 +1098,8 @@ println!("{:?}", (ca::conic_option_type("qrqp", "max_iter"), ca::conic_option_ty
 ("OT_INT","OT_BOOL")
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1el]
 
 //! [L_1em]
@@ -1139,6 +1158,8 @@ println!("{:?}", ca::conic_option_info("qrqp", "max_iter"));
 "Maximum number of iterations [1000]."
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1em]
 
 //! [L_2od]
@@ -1200,6 +1221,8 @@ println!("{:?}", (ca::has_conic("qrqp"), ca::has_conic("no_such_plugin")));
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2od]
 
 //! [L_2oe]
@@ -1267,6 +1290,8 @@ println!("{}", e.message.contains("no_such_plugin"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2oe]
 
 //! [L_2of]
@@ -1325,6 +1350,8 @@ println!("{}", ca::doc_conic("qrqp").contains("active-set"));
 True
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2of]
 
 //! [L_2og]
@@ -1416,4 +1443,10 @@ std::fs::remove_dir(&d).unwrap();
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2og]
+
+//! [L_2oh]
+\since 3.3.0
+//! [L_2oh]

@@ -58,6 +58,8 @@ namespace casadi {
    * Like shf_spline with fixed values, but the table values arrive as an
    * additional (non-differentiable) input: inputs are (x, C, eps).
 
+   \snippetdoc shf_spline.dox L_2qs
+
       \identifier{2qs} */
   CASADI_EXPORT Function shf_spline(const std::string& name,
     const std::vector< std::vector<double> >& grid,

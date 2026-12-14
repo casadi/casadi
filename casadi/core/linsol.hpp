@@ -65,6 +65,8 @@ namespace casadi {
   public:
     /** \brief Get type name
 
+    \snippetdoc linsol.dox L_1ki
+
         \identifier{1ki} */
     static std::string type_name() {return "Linsol";}
 
@@ -139,6 +141,8 @@ namespace casadi {
 
         Only uses the sparsity pattern of \p A. Called automatically by nfact and solve when
         needed; raises an error when the plugin fails.
+
+        \snippetdoc linsol.dox L_2pi
 
         \identifier{2pi} */
     void sfact(const DM& A) const;
@@ -238,10 +242,14 @@ namespace casadi {
 
     /** \brief Serialize an object
 
+    \snippetdoc linsol.dox L_1km
+
         \identifier{1km} */
     void serialize(SerializingStream &s) const;
 
     /** \brief Deserialize with type disambiguation
+
+    \snippetdoc linsol.dox L_1kn
 
         \identifier{1kn} */
     static Linsol deserialize(DeserializingStream& s);

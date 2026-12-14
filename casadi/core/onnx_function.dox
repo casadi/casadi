@@ -6,3 +6,19 @@ std::vector<DM> res = f(DM(...));
 \endverbatim
 \endlang
 //! [L_2j7]
+
+//! [L_2j8]
+\since 3.8.0
+//! [L_2j8]
+
+//! [L_2j9]
+\since 3.8.0
+//! [L_2j9]
+
+//! [L_2ja]
+\since 3.8.0
+//! [L_2ja]
+
+//! [L_2jb]
+\since 3.8.0
+//! [L_2jb]

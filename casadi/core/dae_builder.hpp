@@ -162,6 +162,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa time, has_t
 
+      \snippetdoc dae_builder.dox L_2bz
+
       \identifier{2bz} */
   std::vector<std::string> t_new() const {return all("t");}
 
@@ -198,6 +200,8 @@ class CASADI_EXPORT DaeBuilder
       when it gets a defining equation (`w`) or an equation for its derivative (`x`).
 
       \sa x, w, nz, eq
+
+      \snippetdoc dae_builder.dox L_2fv
 
       \identifier{2fv} */
   std::vector<std::string> z() const {return all("z");}
@@ -277,6 +281,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa p, nu, set_category
 
+      \snippetdoc dae_builder.dox L_5n
+
       \identifier{5n} */
   std::vector<std::string> u() const {return all("u");}
 
@@ -300,6 +306,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa p, cdef, set, nc
 
+      \snippetdoc dae_builder.dox L_5p
+
       \identifier{5p} */
   std::vector<std::string> c() const {return all("c");}
 
@@ -310,6 +318,8 @@ class CASADI_EXPORT DaeBuilder
       supported; a constant without one raises an error.
 
       \sa c, ddef, wdef
+
+      \snippetdoc dae_builder.dox L_5q
 
       \identifier{5q} */
   std::vector<MX> cdef() const;
@@ -323,6 +333,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa ddef, dependent_fun, nd
 
+      \snippetdoc dae_builder.dox L_5r
+
       \identifier{5r} */
   std::vector<std::string> d() const {return all("d");}
 
@@ -333,6 +345,8 @@ class CASADI_EXPORT DaeBuilder
       `outputs("ddef")`. A dependent parameter without a binding equation raises an error.
 
       \sa d, wdef, sort, eliminate
+
+      \snippetdoc dae_builder.dox L_5s
 
       \identifier{5s} */
   std::vector<MX> ddef() const;
@@ -359,6 +373,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa w, ddef, sort, eliminate
 
+      \snippetdoc dae_builder.dox L_5u
+
       \identifier{5u} */
   std::vector<MX> wdef() const;
 
@@ -380,6 +396,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa init_lhs, set_init
 
+      \snippetdoc dae_builder.dox L_2b2
+
       \identifier{2b2} */
   std::vector<MX> init_rhs() const;
 
@@ -398,6 +416,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa load_fmi_description, der
 
+      \snippetdoc dae_builder.dox L_63
+
       \identifier{63} */
   std::vector<std::string> initial_unknowns() const;
 
@@ -410,6 +430,8 @@ class CASADI_EXPORT DaeBuilder
       when `t_new()` is non-empty.
 
       \sa time, t_new
+
+      \snippetdoc dae_builder.dox L_64
 
       \identifier{64} */
   bool has_t() const;
@@ -432,6 +454,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa z
 
+      \snippetdoc dae_builder.dox L_66
+
       \identifier{66} */
   casadi_int nz() const;
 
@@ -440,6 +464,8 @@ class CASADI_EXPORT DaeBuilder
       Number of variables of category `q`, i.e. the length of `q()`.
 
       \sa q
+
+      \snippetdoc dae_builder.dox L_67
 
       \identifier{67} */
   casadi_int nq() const;
@@ -451,6 +477,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa when, transition
 
+      \snippetdoc dae_builder.dox L_2cb
+
       \identifier{2cb} */
   casadi_int nzero() const;
 
@@ -459,6 +487,8 @@ class CASADI_EXPORT DaeBuilder
       Number of output variables, i.e. the length of `y()`.
 
       \sa y
+
+      \snippetdoc dae_builder.dox L_68
 
       \identifier{68} */
   casadi_int ny() const;
@@ -469,6 +499,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa u
 
+      \snippetdoc dae_builder.dox L_69
+
       \identifier{69} */
   casadi_int nu() const;
 
@@ -477,6 +509,8 @@ class CASADI_EXPORT DaeBuilder
       Number of variables of category `p`, i.e. the length of `p()`.
 
       \sa p
+
+      \snippetdoc dae_builder.dox L_6a
 
       \identifier{6a} */
   casadi_int np() const;
@@ -487,6 +521,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa c
 
+      \snippetdoc dae_builder.dox L_6b
+
       \identifier{6b} */
   casadi_int nc() const;
 
@@ -496,6 +532,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa d
 
+      \snippetdoc dae_builder.dox L_6c
+
       \identifier{6c} */
   casadi_int nd() const;
 
@@ -504,6 +542,8 @@ class CASADI_EXPORT DaeBuilder
       Number of variables of category `w`, i.e. the length of `w()`.
 
       \sa w
+
+      \snippetdoc dae_builder.dox L_6d
 
       \identifier{6d} */
   casadi_int nw() const;
@@ -568,6 +608,8 @@ class CASADI_EXPORT DaeBuilder
       calculated parameters, `"continuous"` for floating-point variables and `"discrete"`
       for any other type (see the `"type"` option).
 
+      \snippetdoc dae_builder.dox L_2kq
+
       \identifier{2kq} */
   MX add(const std::string& name,
     const std::string& causality,
@@ -578,6 +620,8 @@ class CASADI_EXPORT DaeBuilder
       The causality defaults to `"local"`; the variability follows from the type as above,
       so a plain `add(name)` gives a continuous local variable of category `z`.
 
+      \snippetdoc dae_builder.dox L_2kr
+
       \identifier{2kr} */
   MX add(const std::string& name,
     const Dict& opts=Dict());
@@ -587,6 +631,8 @@ class CASADI_EXPORT DaeBuilder
       Registers an existing symbolic primitive instead of creating a new one. \p expr must
       be a pure symbol (`is_symbolic()`) whose name equals \p name; anything else is an
       error. The dimension attribute is not taken from the expression.
+
+      \snippetdoc dae_builder.dox L_2ks
 
       \identifier{2ks} */
   void add(const std::string& name,
@@ -816,6 +862,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa p, u
 
+      \snippetdoc dae_builder.dox L_2l4
+
       \identifier{2l4} */
   void prune(bool prune_p = true, bool prune_u = true);
 
@@ -827,6 +875,8 @@ class CASADI_EXPORT DaeBuilder
       Hold markers are not implemented and only produce a warning.
 
       \sa z, sort
+
+      \snippetdoc dae_builder.dox L_2l5
 
       \identifier{2l5} */
   void tear();
@@ -873,6 +923,8 @@ class CASADI_EXPORT DaeBuilder
       Loads the function \p name from the compiled sources or shared library behind
       \p compiler (see `external`) and stores it.
 
+      \snippetdoc dae_builder.dox L_2l8
+
       \identifier{2l8} */
   Function add_fun(const std::string& name, const Importer& compiler,
                    const Dict& opts=Dict());
@@ -882,6 +934,8 @@ class CASADI_EXPORT DaeBuilder
       True when a function with this name has been stored with `add_fun` or `gather_fun`.
 
       \sa fun, add_fun
+
+      \snippetdoc dae_builder.dox L_2l9
 
       \identifier{2l9} */
   bool has_fun(const std::string& name) const;
@@ -929,6 +983,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa symbolic, load_fmi_description
 
+      \snippetdoc dae_builder.dox L_2lc
+
       \identifier{2lc} */
   bool provides_directional_derivatives() const;
 
@@ -950,6 +1006,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa DaeBuilder, symbolic, provides_directional_derivatives
 
+      \snippetdoc dae_builder.dox L_2ld
+
       \identifier{2ld} */
   void load_fmi_description(const std::string& filename);
 
@@ -969,6 +1027,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa compile_fmu, pack_fmu, oracle
 
+      \snippetdoc dae_builder.dox L_2le
+
       \identifier{2le} */
   Dict export_fmu(const Dict& opts=Dict());
 
@@ -987,6 +1047,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa export_fmu, pack_fmu
 
+      \snippetdoc dae_builder.dox L_2iq
+
       \identifier{2iq} */
   Dict compile_fmu(const Dict& files, const Dict& opts=Dict());
 
@@ -1000,6 +1062,8 @@ class CASADI_EXPORT DaeBuilder
       \return Path of the created archive
 
       \sa export_fmu, compile_fmu
+
+      \snippetdoc dae_builder.dox L_2ir
 
       \identifier{2ir} */
   std::string pack_fmu(const Dict& files, const Dict& opts=Dict());
@@ -1026,6 +1090,8 @@ class CASADI_EXPORT DaeBuilder
       Same as the overload with options, but with the flags `sx` (expand to an SX function)
       and `lifted_calls` (account for function calls lifted into `w`, see `lift`) instead;
       neither is available for an imported FMU.
+
+      \snippetdoc dae_builder.dox L_2lg
 
       \identifier{2lg} */
   Function create(const std::string& fname,
@@ -1082,6 +1148,8 @@ class CASADI_EXPORT DaeBuilder
   /** \brief Create a function with standard integrator DAE signature, default naming
 
       The function is named `<name>_dae`.
+
+      \snippetdoc dae_builder.dox L_2c1
 
       \identifier{2c1} */
   Function create() const {return create(name() + "_dae");}
@@ -1140,6 +1208,8 @@ class CASADI_EXPORT DaeBuilder
   /** \brief Construct an event transition function, default naming
 
       The function is named `<name>_transition`.
+
+      \snippetdoc dae_builder.dox L_2lk
 
       \identifier{2lk} */
   Function transition() const {return transition(name() + "_transition");}
@@ -1207,6 +1277,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa reinit
 
+      \snippetdoc dae_builder.dox L_2lo
+
       \identifier{2lo} */
   std::vector<std::string> pre(const std::vector<std::string>& name) const;
 
@@ -1218,6 +1290,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa reinit, when
 
+      \snippetdoc dae_builder.dox L_2lp
+
       \identifier{2lp} */
   MX pre(const MX& v) const;
 
@@ -1228,6 +1302,8 @@ class CASADI_EXPORT DaeBuilder
       derivatives have one.
 
       \sa beq, eq
+
+      \snippetdoc dae_builder.dox L_2lq
 
       \identifier{2lq} */
   bool has_beq(const std::string& name) const;
@@ -1277,6 +1353,8 @@ class CASADI_EXPORT DaeBuilder
       same value. Empty for a variable without aliases, and for a symbolic instance.
 
       \sa value_reference, load_fmi_description
+
+      \snippetdoc dae_builder.dox L_2qo
 
       \identifier{2qo} */
   std::vector<std::string> aliases(const std::string& name) const;
@@ -1348,6 +1426,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa set_variability, causality
 
+      \snippetdoc dae_builder.dox L_2lx
+
       \identifier{2lx} */
   std::string variability(const std::string& name) const;
 
@@ -1373,6 +1453,8 @@ class CASADI_EXPORT DaeBuilder
       `"calculated"` (internal helper variables), or an empty string for no category.
 
       \sa categories, set_category, causality, variability
+
+      \snippetdoc dae_builder.dox L_2ly
 
       \identifier{2ly} */
   std::string category(const std::string& name) const;
@@ -1428,6 +1510,8 @@ class CASADI_EXPORT DaeBuilder
       Display unit string of a variable; empty by default. Also settable with the
       `"display_unit"` option of `add`.
 
+      \snippetdoc dae_builder.dox L_2m1
+
       \identifier{2m1} */
   std::string display_unit(const std::string& name) const;
   void set_display_unit(const std::string& name, const std::string& val);
@@ -1451,6 +1535,8 @@ class CASADI_EXPORT DaeBuilder
       flattened to a column vector.
 
       \sa numel
+
+      \snippetdoc dae_builder.dox L_2m3
 
       \identifier{2m3} */
   std::vector<casadi_int> dimension(const std::string& name) const;
@@ -1494,6 +1580,8 @@ class CASADI_EXPORT DaeBuilder
   /** \brief Get the time derivative of model variables, single variable
 
       The name of the derivative variable of a single variable, e.g. `der(x)` for `x`.
+
+      \snippetdoc dae_builder.dox L_2m5
 
       \identifier{2m5} */
   std::string der(const std::string& name) const;
@@ -1567,6 +1655,8 @@ class CASADI_EXPORT DaeBuilder
 
       \sa set, get
 
+      \snippetdoc dae_builder.dox L_2m9
+
       \identifier{2m9} */
   void reset();
 
@@ -1598,6 +1688,8 @@ class CASADI_EXPORT DaeBuilder
       imported FMU the value is obtained by evaluating the FMU.
 
       \sa set, start
+
+      \snippetdoc dae_builder.dox L_2mb
 
       \identifier{2mb} */
   GenericType get(const std::string& name) const;
@@ -1649,6 +1741,8 @@ class CASADI_EXPORT DaeBuilder
       \p val holds either one value per variable (broadcast over the elements) or one value
       per element of all variables concatenated; any other length is an error.
 
+      \snippetdoc dae_builder.dox L_2md
+
       \identifier{2md} */
   void set_start(const std::vector<std::string>& name, const std::vector<double>& val);
 
@@ -1686,6 +1780,8 @@ class CASADI_EXPORT DaeBuilder
 
       Names of the members of a category in category order; empty for an empty category,
       an unknown category name is an error. `x()`, `z()`, `u()` etc. are shorthands.
+
+      \snippetdoc dae_builder.dox L_2mg
 
       \identifier{2mg} */
   std::vector<std::string> all(const std::string& cat) const;

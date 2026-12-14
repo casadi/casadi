@@ -7,3 +7,19 @@ Function f = b.create("net");
 \endverbatim
 \endlang
 //! [L_2jd]
+
+//! [L_2je]
+\since 3.8.0
+//! [L_2je]
+
+//! [L_2jf]
+\since 3.8.0
+//! [L_2jf]
+
+//! [L_2jg]
+\since 3.8.0
+//! [L_2jg]
+
+//! [L_2jh]
+\since 3.8.0
+//! [L_2jh]

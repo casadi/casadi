@@ -193,6 +193,9 @@ println!("{}", ca::Function::type_name());
 "Function"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `type_name()`
 //! [L_1ux]
 
 //! [L_1uy]
@@ -261,6 +264,8 @@ println!("{:?}", (f.is_null(), f.name()));
 (True,"null")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1uy]
 
 //! [L_1v0]
@@ -445,6 +450,8 @@ println!("{}", e.message.contains("Function name is not valid"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1v0]
 
 //! [L_1v1]
@@ -577,6 +584,8 @@ f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction
 "SXFunction"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1v1]
 
 //! [L_1v5]
@@ -774,6 +783,8 @@ f_sx:(x[2])->(q,y[2]) SXFunction
 "SXFunction"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1v5]
 
 //! [L_2ig]
@@ -918,6 +929,8 @@ println!("{}", e.message.contains("unknown pass verb"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2ig]
 
 //! [L_1v8]
@@ -1012,6 +1025,8 @@ println!("{}", ca::Function::new("g", Vec::<ca::DM>::new(), vec![ca::DM::new(1.0
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1v8]
 
 //! [L_1v9]
@@ -1078,6 +1093,8 @@ println!("{}", ca::Function::new("f", vec![&x], vec![x.clone(), 2.0 * &x]).n_out
 2
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1v9]
 
 //! [L_1va]
@@ -1192,6 +1209,8 @@ println!("{}", e.message.contains("Available names are: [A, b]"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1va]
 
 //! [L_1vb]
@@ -1275,6 +1294,8 @@ println!("{:?}", (f.size_out(0), f.size_out("o1"), f.size1_out(0), f.size2_out(1
 ((1,3),(2,2),1,2)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vb]
 
 //! [L_1vc]
@@ -1370,6 +1391,8 @@ println!("{:?}", (f.numel_in_with(0), f.numel_in_with(1), f.numel_in()));
 (2,9,11)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vc]
 
 //! [L_1vd]
@@ -1450,6 +1473,8 @@ println!("{:?}", (f.nnz_out_with(0), f.nnz_out_with(1), f.nnz_out_with(2), f.nnz
 (2,2,0,4)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vd]
 
 //! [L_1ve]
@@ -1522,6 +1547,8 @@ println!("{:?}", (f.numel_in_with(0), f.nnz_in_with(0), f.numel_in_with("i0")));
 (9,3,9)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1ve]
 
 //! [L_1vf]
@@ -1600,6 +1627,8 @@ println!("{:?}", (f.numel_out_with(0), f.numel_out_with(1), f.numel_out()));
 (4,2,6)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vf]
 
 //! [L_1vg]
@@ -1702,6 +1731,8 @@ println!("{:?}", (f.name_in(), f.name_in_at(1), f.name_out()));
 (["x","y"],"y",["r"])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vg]
 
 //! [L_1vh]
@@ -1771,6 +1802,8 @@ println!("{:?}", ca::Function::new("f", vec![&x], vec![x.clone(), 2.0 * &x]).nam
 ["o0","o1"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vh]
 
 //! [L_1vk]
@@ -1867,6 +1900,8 @@ println!("{}", e.message.contains("could not find entry \"z\". Available names a
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vk]
 
 //! [L_2c9]
@@ -1940,6 +1975,8 @@ println!("{:?}", (f.has_in("x"), f.has_in("r"), f.has_out("r"), f.has_out("x")))
 (True,False,True,False)
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2c9]
 
 //! [L_1vm]
@@ -2041,6 +2078,8 @@ println!("{:?}", (g.default_in(1), r1, r2));
 //> (2.0, {"r": [5, 5]}, {"r": [1, 2]})
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vm]
 
 //! [L_1vn]
@@ -2111,6 +2150,8 @@ println!("{:?}", (f.max_in(0), f.min_in(0)));
 (Infinity,-Infinity)
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1vn]
 
 //! [L_1vp]
@@ -2188,6 +2229,8 @@ println!("{:?}", (f.nominal_in(0), f.nominal_out(0)));
 ([1.0,1.0],[1.0,1.0,1.0])
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_1vp]
 
 //! [L_1vr]
@@ -2288,6 +2331,8 @@ True
 1x1
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1vr]
 
 //! [L_1vt]
@@ -2403,6 +2448,8 @@ f:(x,#n)->(r) SXFunction
 jac_f:(x,#n,out_r[1x1,0nz])->(jac_r_x,#jac_r_n[1x1,0nz]) SXFunction
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1vt]
 
 //! [L_1vu]
@@ -2516,6 +2563,8 @@ nlp:(x,p[])->(f,g[0]) SXFunction
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1vu]
 
 //! [L_1vv]
@@ -2620,6 +2669,9 @@ println!("{}", f.wrap_with("g").name());
 "g"
 \enddoctest
 \endlang
+
+\since 3.1.0
+\since 3.8.0: added overload `wrap(name)`
 //! [L_1vv]
 
 //! [L_1vw]
@@ -2716,6 +2768,9 @@ println!("{}", f.wrap_as_needed_with("g", dict!{"ad_weight" => 1}).name());
 "g"
 \enddoctest
 \endlang
+
+\since 3.5.0
+\since 3.8.0: added overload `wrap_as_needed(name, opts)`
 //! [L_1vw]
 
 //! [L_1vx]
@@ -2832,6 +2887,8 @@ println!("{:?}", f.which_depends_with("x", vec!["a"], 2, None));
 //> [false]
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1vx]
 
 //! [L_1vy]
@@ -2933,6 +2990,8 @@ Number of outputs: 1
 Output 0 ("r"): 1x3
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1vy]
 
 //! [L_1w0]
@@ -3001,6 +3060,8 @@ f.print_option("verbose");
 > "verbose"          [OT_BOOL]      "Verbose evaluation -- for debugging"
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1w0]
 
 //! [L_1w1]
@@ -3071,6 +3132,8 @@ println!("{:?}", (f.has_option("live_variables"), f.has_option("ipopt")));
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_1w1]
 
 //! [L_1w2]
@@ -3145,6 +3208,8 @@ println!("{}", e.message.contains("Option 'cse' cannot be changed"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_1w2]
 
 //! [L_1w3]
@@ -3213,6 +3278,8 @@ println!("{}", f.uses_output());
 False
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1w3]
 
 //! [L_1w6]
@@ -3360,6 +3427,9 @@ jac_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz])->(jac_r_x[2],jac_r_y[2x2,2nz],jac_s
 ["jac_r_x","jac_r_y","jac_s_x","jac_s_y"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `jacobian()`
 //! [L_1w6]
 
 //! [L_1wh]
@@ -3464,6 +3534,9 @@ println!("{}", ca::evalf(&f.mapsum(vec![ca::MX::new(2.0), ca::MX::new(ca::DM::ne
 //> 12
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `mapsum(x, parallelization)`
 //! [L_1wh]
 
 //! [L_1wi]
@@ -3618,6 +3691,14 @@ println!("{}", e.message.contains("mapaccum: N must be positive"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `mapaccum(name, N, n_accum, opts)`
+\since 3.2.0: changed overload `mapaccum(string name, int n, vector<int> accum_in, vector<int> accum_out, Dict opts)`
+\since 3.2.0: changed overload `mapaccum(string name, int n, vector<string> accum_in, vector<string> accum_out, Dict opts)`
+\since 3.3.0: added overload `mapaccum(name, N, opts)`
+\since 3.4.0: added `fold(N, opts)`
+\since 3.4.0: added overload `mapaccum(N, opts)`
 //! [L_1wi]
 
 //! [L_1wk]
@@ -3721,6 +3802,11 @@ println!("{:?}", r);
 //> (12, [[1, 2, 3]])
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `map(string name, string parallelization, int n, vector<int> reduce_in, vector<int> reduce_out, Dict opts)`
+\since 3.2.0: changed overload `map(string name, string parallelization, int n, vector<string> reduce_in, vector<string> reduce_out, Dict opts)`
+\since 3.5.0: added overload `map(n, reduce_in, reduce_out, opts)`
 //! [L_1wk]
 
 //! [L_1wl]
@@ -3827,6 +3913,9 @@ println!("{}", f.slice("h", vec![0], vec![2]));
 h:(x)->(c) SXFunction
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.1.0: changed overload `slice(name, order_in, order_out, opts)`
 //! [L_1wl]
 
 //! [L_1wm]
@@ -3954,6 +4043,8 @@ sw:(i0,i1)->(o0) Switch
 sw(k, v){0}
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1wm]
 
 //! [L_1wn]
@@ -4044,6 +4135,9 @@ println!("{:?}", (&c, r0, r1));
 (c:(i0,i1)->(o0) Switch,0,9)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `conditional(name, f, opts)`
 //! [L_1wn]
 
 //! [L_1wp]
@@ -4136,6 +4230,8 @@ f:(i0,i1)->(o0) Switch
 (9,3,9)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1wp]
 
 //! [L_1wq]
@@ -4254,6 +4350,9 @@ fwd1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x,fwd_y[2])->(fwd_r[2],fwd_s) S
 fwd2_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],fwd_x[1x2],fwd_y[2x2])->(fwd_r[2x2],fwd_s[1x2]) SXFunction
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `forward(nfwd)`
 //! [L_1wq]
 
 //! [L_1wr]
@@ -4357,6 +4456,9 @@ adj1_f:(x,y[2],out_r[2x1,0nz],out_s[1x1,0nz],adj_r[2],adj_s)->(adj_x,adj_y[2]) S
 [5,[1, 1]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `reverse(nadj)`
 //! [L_1wr]
 
 //! [L_1wt]
@@ -4429,6 +4531,8 @@ println!("{:?}", (f.jac_sparsity_block(0, 1), f.jac_sparsity_block_with(0, 1, tr
 //> (4x4,2nz, 2x2,2nz, 1x4,0nz)
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_1wt]
 
 //! [L_1wx]
@@ -4521,6 +4625,8 @@ println!("{:?}", f.generate_in_read("f_in.txt"));
 std::fs::remove_file("f_in.txt").unwrap();
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1wx]
 
 //! [L_1wy]
@@ -4613,6 +4719,8 @@ std::fs::remove_file("f_out.txt").unwrap();
 [1.5,3]
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1wy]
 
 //! [L_1wz]
@@ -4700,6 +4808,8 @@ println!("{}", e.message.contains("Only matlab language supported"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1wz]
 
 //! [L_1x2]
@@ -4793,6 +4903,9 @@ println!("{:?}", (&g, r));
 (f:(x)->(y) SXFunction,0.841471)
 \enddoctest
 \endlang
+
+\since 3.4.0
+\since 3.5.0: changed overload `serialize(opts)`
 //! [L_1x2]
 
 //! [L_240]
@@ -4893,6 +5006,8 @@ std::fs::remove_file("f.casadi").unwrap();
 (f:(i0)->(o0) SXFunction,9)
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_240]
 
 //! [L_1x4]
@@ -5027,6 +5142,9 @@ println!("{:?}", (f.sx_out(), f.mx_out_with(0)));
 ([r],r)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.7.2: added `sym_in(iname)`
 //! [L_1x4]
 
 //! [L_1x6]
@@ -5144,6 +5262,8 @@ println!("{}", e.message.contains("Dimension mismatch. Expecting 3, got 2"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1x6]
 
 //! [L_1x7]
@@ -5278,6 +5398,8 @@ fromList [("x",1),("y",2)]
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1x7]
 
 //! [L_1x8]
@@ -5418,6 +5540,8 @@ println!("{}", ca::Function::new("g", vec![&x], vec![&x]).has_free());
 False
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1x8]
 
 //! [L_1xb]
@@ -5495,6 +5619,8 @@ println!("{:?}", f.free_mx());
 [p]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xb]
 
 //! [L_1xd]
@@ -5561,6 +5687,8 @@ println!("{}", ca::Function::new("f", vec![&x], vec![ca::sin(&x) + ca::sin(&x)])
 4
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xd]
 
 //! [L_1xe]
@@ -5701,6 +5829,8 @@ println!("{:?}", (f.instruction_id(3) == ca::OP_CONST, f.instruction_constant(3)
 //> (true, 1.0)
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1xe]
 
 //! [L_1xj]
@@ -5775,6 +5905,8 @@ println!("{:?}", (0..f.n_instructions()).map(|k| f.instruction_MX(k).to_string()
 //> ["input[0][0]", "sin(x)", "(2.*sin(x))", "output[0][0]"]
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1xj]
 
 //! [L_1xk]
@@ -5849,6 +5981,8 @@ println!("{}", f.instructions_sx());
 @1=nan, @2=sin(x), [@1, @2, (2.*@2), @1]
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_1xk]
 
 //! [L_1xl]
@@ -5919,6 +6053,8 @@ println!("{:?}", (f.has_spfwd(), f.has_sprev()));
 (True,True)
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_1xl]
 
 //! [L_1xm]
@@ -5989,6 +6125,8 @@ println!("{:?}", (f.sz_arg(), f.sz_res(), f.sz_iw(), f.sz_w()));
 (2,1,0,1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xm]
 
 //! [L_1xv]
@@ -6049,6 +6187,8 @@ println!("{}", ca::Function::new("f", vec![ca::SX::sym("x")], vec![ca::SX::new(0
 "f"
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xv]
 
 //! [L_1xw]
@@ -6140,6 +6280,8 @@ println!("{:?}", (f.map_with(2, "thread").is_a("Map"), f.map_with(2, "thread").i
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xw]
 
 //! [L_1xx]
@@ -6217,6 +6359,8 @@ println!("{:?}", (ca::Function::check_name("a__b"), ca::Function::check_name("ja
 (False,False,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xx]
 
 //! [L_1xy]
@@ -6296,6 +6440,8 @@ println!("{:?}", (ca::Function::fix_name("jac"), ca::Function::fix_name("ok")));
 ("jac1","ok")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_1xy]
 
 //! [L_1y0]
@@ -6396,6 +6542,8 @@ println!("{}", e.message.contains("sanity check failed"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.4.0
 //! [L_1y0]
 
 //! [L_2mk]
@@ -6480,6 +6628,8 @@ println!("{}", e.message.contains("Expected 2-by-1 but got 1-by-3"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2mk]
 
 //! [L_2mm]
@@ -6561,6 +6711,9 @@ f.release(m);
 1
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.1.0: changed overload `checkout()`
 //! [L_2mm]
 
 //! [L_26i]
@@ -6647,6 +6800,8 @@ println!("{:?}", f.cache().keys().collect::<Vec<_>>());
 //> ["jac_f"]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_26i]
 
 //! [L_1y3]
@@ -6773,6 +6928,8 @@ f:(i0)->(o0) SXFunction
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_1y3]
 
 //! [L_1y6]
@@ -6901,6 +7058,8 @@ println!("{:?}", ca::Function::new("o2", vec![&x], vec![mx * 2.0]).get_function(
 //> ["inner"]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_1y6]
 
 //! [L_2mn]
@@ -6967,6 +7126,8 @@ println!("{:?}", ca::Function::new("f", vec![&x], vec![&x]).info());
 fromList []
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2mn]
 
 //! [L_1y9]
@@ -7055,6 +7216,8 @@ Pass a direct java.nio.DoubleBuffer: set_arg(0, a).
 \lang{rust}
 Rust binds input slices per evaluation: fb.eval(&[&a, &b], &mut [&mut r]).
 \endlang
+
+\since 3.5.0
 //! [L_1yb]
 
 //! [L_1yc]
@@ -7069,6 +7232,8 @@ Pass a direct java.nio.DoubleBuffer: set_res(0, r).
 \lang{rust}
 Rust binds output slices per evaluation: fb.eval(&[&a], &mut [&mut r]).
 \endlang
+
+\since 3.5.0
 //! [L_1yc]
 
 //! [L_2mi]
@@ -7258,6 +7423,8 @@ println!("{}", e.message.contains("Cannot process \"q\" as output. Available: f,
 //> true
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2mi]
 
 //! [L_2rc]
@@ -7300,6 +7467,8 @@ println!("{:?}", (f.which_jump("x", vec!["a", "b"]), f.which_jump_with("y", vec!
 //> ([true], [false, true])
 \enddoctest
 \endlang
+
+\since unreleased
 //! [L_2rc]
 
 //! [L_1w7]
@@ -7583,6 +7752,14 @@ println!("{}", e.message.contains("Input 1 (y) has mismatching shape. Got 3-by-1
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `call(DMDict arg, DMDict res, bool always_inline, bool never_inline)`
+\since 3.2.0: changed overload `call(MXDict arg, MXDict res, bool always_inline, bool never_inline)`
+\since 3.2.0: changed overload `call(SXDict arg, SXDict res, bool always_inline, bool never_inline)`
+\since 3.2.0: changed overload `call(vector<DM> arg, vector<DM> res, bool always_inline, bool never_inline)`
+\since 3.2.0: changed overload `call(vector<MX> arg, vector<MX> res, bool always_inline, bool never_inline)`
+\since 3.2.0: changed overload `call(vector<SX> arg, vector<SX> res, bool always_inline, bool never_inline)`
 //! [L_1w7]
 
 //! [L_1wj]
@@ -7714,6 +7891,9 @@ println!("{:?}", (f.map(1).__hash__() == f.__hash__(), f.map(1).name()));
 //> (true, "f")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `map(n, parallelization)`
 //! [L_1wj]
 
 //! [L_1wo]
@@ -7847,6 +8027,8 @@ f:(i0)->(o0) MXFunction
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.2.0
 //! [L_1wo]
 
 //! [L_1ws]
@@ -7942,6 +8124,8 @@ println!("{:?}", f.jac_sparsity_with(true));
 //> [2x1, 2x2,2nz, 1x1, 1x2,0nz]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_1ws]
 
 //! [L_2rh]
@@ -7981,6 +8165,8 @@ println!("{:?}", (f.jump_sparsity(0, 0), f.jac_sparsity_block(0, 0)));
 //> (2x2,1nz, 2x2,3nz)
 \enddoctest
 \endlang
+
+\since unreleased
 //! [L_2rh]
 
 //! [L_1wu]
@@ -8108,6 +8294,9 @@ std::fs::remove_file("g.c").unwrap();
 std::fs::remove_file("g.h").unwrap();
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `generate(fname, opts)`
 //! [L_1wu]
 
 //! [L_2mj]
@@ -8204,4 +8393,273 @@ println!("{:?}", f.stats().keys().collect::<Vec<_>>());
 //> ["n_call_total", "t_proc_total", "t_wall_total"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2mj]
+
+//! [L_1uz]
+\since 3.0.0 or earlier
+//! [L_1uz]
+
+//! [L_1v2]
+\since 3.0.0 or earlier
+//! [L_1v2]
+
+//! [L_1v3]
+\since 3.3.0
+//! [L_1v3]
+
+//! [L_1v4]
+\since 3.0.0 or earlier
+//! [L_1v4]
+
+//! [L_1vi]
+\since 3.0.0 or earlier
+//! [L_1vi]
+
+//! [L_1vj]
+\since 3.0.0 or earlier
+//! [L_1vj]
+
+//! [L_1vl]
+\since 3.0.0 or earlier
+//! [L_1vl]
+
+//! [L_1vo]
+\since 3.3.0
+//! [L_1vo]
+
+//! [L_1vq]
+\since 3.6.0
+//! [L_1vq]
+
+//! [L_1vs]
+\since 3.0.0 or earlier
+//! [L_1vs]
+
+//! [L_1vz]
+\since 3.1.0
+//! [L_1vz]
+
+//! [L_1w4]
+\since 3.2.0
+\since 3.3.0: changed overload `jacobian_old(iind, oind)`
+//! [L_1w4]
+
+//! [L_1w5]
+\since 3.2.0
+\since 3.3.0: changed overload `hessian_old(iind, oind)`
+//! [L_1w5]
+
+//! [L_1w8]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `operator()(vector<SXElem*> arg, vector<SXElem*> res)`
+\since 3.2.0: changed overload `operator()(vector<bvec_t*> arg, vector<bvec_t*> res)`
+\since 3.2.0: changed overload `operator()(vector<double*> arg, vector<double*> res)`
+\since 3.3.0: added `call_gen(arg, res)`
+//! [L_1w8]
+
+//! [L_1w9]
+\since 3.0.0 or earlier
+//! [L_1w9]
+
+//! [L_1wa]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `operator()(MapArg arg, MPrRes res)`
+\since 3.2.0: changed overload `operator()(MapArg arg, MapRes res)`
+\since 3.2.0: changed overload `operator()(MapArg arg, VPrRes res)`
+\since 3.2.0: changed overload `operator()(MapArg arg, VecRes res)`
+\since 3.2.0: changed overload `operator()(VecArg arg, MPrRes res)`
+\since 3.2.0: changed overload `operator()(VecArg arg, MapRes res)`
+\since 3.2.0: changed overload `operator()(VecArg arg, VPrRes res)`
+\since 3.2.0: changed overload `operator()(VecArg arg, VecRes res)`
+//! [L_1wa]
+
+//! [L_1wb]
+\since 3.0.0 or earlier
+//! [L_1wb]
+
+//! [L_1wc]
+\since 3.0.0 or earlier
+\since 3.4.1: added overload `operator()(arg, res, iw, w)`
+//! [L_1wc]
+
+//! [L_1wd]
+\since 3.0.0 or earlier
+//! [L_1wd]
+
+//! [L_1we]
+\since 3.0.0 or earlier
+//! [L_1we]
+
+//! [L_1wf]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `rev(arg, res, iw, w, mem)`
+//! [L_1wf]
+
+//! [L_1wg]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `rev(arg, res)`
+//! [L_1wg]
+
+//! [L_1wv]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `generate(opts)`
+//! [L_1wv]
+
+//! [L_1ww]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `generate_dependencies(fname, opts)`
+//! [L_1ww]
+
+//! [L_1x0]
+\since 3.4.0
+\since 3.5.0: changed overload `serialize(stream, opts)`
+//! [L_1x0]
+
+//! [L_1x1]
+\since 3.4.0
+\since 3.5.0: changed overload `serialize(s)`
+//! [L_1x1]
+
+//! [L_1x5]
+\since 3.0.0 or earlier
+//! [L_1x5]
+
+//! [L_1x9]
+\since 3.3.0
+//! [L_1x9]
+
+//! [L_1xa]
+\since 3.0.0 or earlier
+//! [L_1xa]
+
+//! [L_1xc]
+\since 3.0.0 or earlier
+\since 3.2.0: changed overload `generate_lifted(vdef_fcn, vinit_fcn)`
+//! [L_1xc]
+
+//! [L_1xf]
+\since 3.3.0
+//! [L_1xf]
+
+//! [L_1xg]
+\since 3.3.0
+//! [L_1xg]
+
+//! [L_1xh]
+\since 3.3.0
+//! [L_1xh]
+
+//! [L_1xi]
+\since 3.3.0
+//! [L_1xi]
+
+//! [L_1xn]
+\since 3.0.0 or earlier
+//! [L_1xn]
+
+//! [L_1xo]
+\since 3.0.0 or earlier
+//! [L_1xo]
+
+//! [L_1xp]
+\since 3.0.0 or earlier
+//! [L_1xp]
+
+//! [L_1xq]
+\since 3.0.0 or earlier
+//! [L_1xq]
+
+//! [L_1xr]
+\since 3.0.0 or earlier
+//! [L_1xr]
+
+//! [L_1xs]
+\since 3.0.0 or earlier
+//! [L_1xs]
+
+//! [L_1xt]
+\since 3.0.0 or earlier
+//! [L_1xt]
+
+//! [L_1xu]
+\since 3.3.0
+//! [L_1xu]
+
+//! [L_1xz]
+\since 3.4.0
+//! [L_1xz]
+
+//! [L_1y1]
+\since 3.5.0
+//! [L_1y1]
+
+//! [L_1y2]
+\since 3.4.0
+\since 3.5.0: added overload `deserialize(s)`
+//! [L_1y2]
+
+//! [L_1y4]
+\since 3.1.0
+//! [L_1y4]
+
+//! [L_1y5]
+\since 3.1.0
+//! [L_1y5]
+
+//! [L_1y7]
+\since 3.6.0
+//! [L_1y7]
+
+//! [L_1ya]
+\since 3.5.0
+//! [L_1ya]
+
+//! [L_2b6]
+\since 3.7.0
+//! [L_2b6]
+
+//! [L_2ca]
+\since 3.7.0
+//! [L_2ca]
+
+//! [L_2dy]
+\since 3.7.1
+//! [L_2dy]
+
+//! [L_2ih]
+\since 3.8.0
+//! [L_2ih]
+
+//! [L_2ii]
+\since 3.8.0
+//! [L_2ii]
+
+//! [L_2k3]
+\since 3.8.1
+//! [L_2k3]
+
+//! [L_2k4]
+\since 3.8.1
+//! [L_2k4]
+
+//! [L_2ml]
+\since 3.6.2
+//! [L_2ml]
+
+//! [L_2rd]
+\since unreleased
+//! [L_2rd]
+
+//! [L_2re]
+\since unreleased
+//! [L_2re]
+
+//! [L_2rf]
+\since unreleased
+//! [L_2rf]
+
+//! [L_2rg]
+\since unreleased
+//! [L_2rg]

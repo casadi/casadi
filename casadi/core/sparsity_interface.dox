@@ -136,6 +136,8 @@ println!("{}", e.message.contains("Mismatching number of rows"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3e]
 
 //! [L_3f]
@@ -263,6 +265,8 @@ println!("{}", e.message.contains("vertcat dimension mismatch"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3f]
 
 //! [L_3g]
@@ -390,6 +394,8 @@ println!("{}", e.message.contains("must start at 0, be nondecreasing and end at 
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3g]
 
 //! [L_3h]
@@ -531,6 +537,8 @@ println!("{:?}", ca::horzsplit(ca::MX::sym_mat("x", 2, 0)));
 []
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3h]
 
 //! [L_277]
@@ -635,6 +643,8 @@ println!("{}", e.message.contains("must be a multiple of n"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.3
 //! [L_277]
 
 //! [L_3i]
@@ -747,6 +757,8 @@ println!("{:?}", ca::vertsplit_with(ca::DM::new(vec![vec![1.0, 2.0], vec![3.0, 4
 [[[1, 2]],[[3, 4]]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3i]
 
 //! [L_3j]
@@ -833,6 +845,8 @@ println!("{:?}", ca::offset(Vec::<ca::DM>::new()));
 [0]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3j]
 
 //! [L_3k]
@@ -975,6 +989,8 @@ println!("{:?}", ca::vertsplit(ca::MX::sym_mat("x", 0, 2)));
 []
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3k]
 
 //! [L_278]
@@ -1059,6 +1075,8 @@ println!("{}", e.message.contains("must be a multiple of n"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.3
 //! [L_278]
 
 //! [L_3l]
@@ -1168,6 +1186,8 @@ println!("{}", ca::blockcat(vec![vec![&a, &b], vec![&c, &d]]));
 horzcat(horzcat(a, b)', horzcat(c, d)')'
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3l]
 
 //! [L_3m]
@@ -1237,6 +1257,8 @@ println!("{}", ca::blockcat_with(1.0, 2.0, 3.0, 4.0));
 [3, 4]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3m]
 
 //! [L_3n]
@@ -1329,6 +1351,8 @@ println!("{:?}", ca::blocksplit_with(&x, vec![0, 1, 3], vec![0, 2, 3]));
 [7, 8]],[6, 9]]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3n]
 
 //! [L_3o]
@@ -1453,6 +1477,8 @@ println!("{}", ca::blockcat(ca::blocksplit_with(&x, 2, 2)));
 [7, 8, 9]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3o]
 
 //! [L_3p]
@@ -1569,6 +1595,8 @@ println!("{:?}", ca::dcat(Vec::<ca::Sparsity>::new()).size());
 //> (0, 0)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3p]
 
 //! [L_3q]
@@ -1638,6 +1666,8 @@ println!("{:?}", ca::diagsplit_with(&x, vec![0, 1, 2], vec![0, 2, 3]));
 [[[1, 2]],6]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3q]
 
 //! [L_3r]
@@ -1748,6 +1778,8 @@ println!("{}", e.message.contains("must be square"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3r]
 
 //! [L_3s]
@@ -1906,6 +1938,8 @@ println!("{}", e.message.contains("nonzeros outside the diagonal blocks"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3s]
 
 //! [L_3t]
@@ -1967,6 +2001,8 @@ println!("{:?}", ca::diagsplit_with(ca::DM::new(vec![vec![1.0, 2.0, 0.0, 0.0], v
 [[[1, 2]],[[7, 8]]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3t]
 
 //! [L_3u]
@@ -2042,6 +2078,8 @@ println!("{:?}", ca::vvcat(Vec::<ca::Sparsity>::new()).size());
 //> (0, 1)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3u]
 
 //! [L_3v]
@@ -2201,6 +2239,9 @@ mac(x,y,zeros(2x1))
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.8.0: changed overload `mtimes(x, y, blas)`
 //! [L_3v]
 
 //! [L_3w]
@@ -2273,6 +2314,9 @@ println!("{}", e.message.contains("must not be empty"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.8.0: changed overload `mtimes(args, blas)`
 //! [L_3w]
 
 //! [L_3x]
@@ -2397,6 +2441,9 @@ println!("{}", ca::mac(ca::MX::sym_mat("x", 2, 3), ca::MX::sym_mat("y", 3, 2), c
 mac(x,y,z)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.8.0: changed overload `mac(x, y, z, blas)`
 //! [L_3x]
 
 //! [L_3y]
@@ -2476,6 +2523,8 @@ println!("{}", ca::transpose(ca::Sparsity::lower(2)) == ca::Sparsity::upper(2));
 //> true
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3y]
 
 //! [L_3z]
@@ -2567,6 +2616,8 @@ println!("{}", ca::vec(ca::MX::sym_mat("x", 1, 3)));
 x'
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_3z]
 
 //! [L_40]
@@ -2724,6 +2775,8 @@ reshape(x)
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_40]
 
 //! [L_41]
@@ -2785,6 +2838,8 @@ println!("{}", ca::reshape(ca::DM::new(vec![1.0, 2.0, 3.0, 4.0]), 2, 2));
 //>  [2, 4]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_41]
 
 //! [L_42]
@@ -2869,6 +2924,8 @@ println!("{}", e.message.contains("Reshape mismatch"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_42]
 
 //! [L_24z]
@@ -2985,6 +3042,8 @@ nonzeros(x)
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_24z]
 
 //! [L_43]
@@ -3091,6 +3150,8 @@ println!("{}", ca::sprank(ca::DM::new_with(2, 3)));
 0
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_43]
 
 //! [L_44]
@@ -3188,6 +3249,8 @@ println!("{}", e.message.contains("Dimension error"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_44]
 
 //! [L_45]
@@ -3309,6 +3372,8 @@ println!("{}", ca::triu(ca::MX::sym_mat("x", 2, 2)));
 project(x)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_45]
 
 //! [L_46]
@@ -3413,6 +3478,8 @@ println!("{}", ca::tril_with(&x, false));
 [4, 00, 00]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_46]
 
 //! [L_47]
@@ -3543,6 +3610,8 @@ println!("{:?}", ca::kron(ca::MX::sym_mat("a", 2, 2), ca::MX::sym_mat("b", 1, 2)
 (2,4)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_47]
 
 //! [L_48]
@@ -3689,6 +3758,8 @@ vertcat(x, x, x)
 (0,6)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_48]
 
 //! [L_49]
@@ -3740,6 +3811,8 @@ println!("{}", ca::repmat_with(ca::DM::new(7.0), 1, 3));
 //> [[7, 7, 7]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_49]
 
 //! [L_4p]
@@ -3850,6 +3923,8 @@ mac(ones(1x2),x,zeros(1x3))
 [[00, 00, 00]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_4p]
 
 //! [L_4q]
@@ -3943,6 +4018,8 @@ println!("{}", ca::sum2(ca::DM::new_with(3, 3)));
 [00, 00, 00]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_4q]
 
 //! [L_2d6]
@@ -4060,4 +4137,72 @@ println!("{}", ca::sum(ca::DM::new_with(3, 0)));
 00
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2d6]
+
+//! [L_4a]
+\since 3.0.0 or earlier
+//! [L_4a]
+
+//! [L_4b]
+\since 3.0.0 or earlier
+//! [L_4b]
+
+//! [L_4c]
+\since 3.0.0 or earlier
+//! [L_4c]
+
+//! [L_4d]
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `horzcat(x, y, z, w, v)`
+//! [L_4d]
+
+//! [L_4e]
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `horzcat(x, y, z, w, v, u)`
+//! [L_4e]
+
+//! [L_4f]
+\since 3.0.0 or earlier
+//! [L_4f]
+
+//! [L_4g]
+\since 3.0.0 or earlier
+//! [L_4g]
+
+//! [L_4h]
+\since 3.0.0 or earlier
+//! [L_4h]
+
+//! [L_4i]
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `vertcat(x, y, z, w, v)`
+//! [L_4i]
+
+//! [L_4j]
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `vertcat(x, y, z, w, v, u)`
+//! [L_4j]
+
+//! [L_4k]
+\since 3.0.0 or earlier
+//! [L_4k]
+
+//! [L_4l]
+\since 3.0.0 or earlier
+//! [L_4l]
+
+//! [L_4m]
+\since 3.0.0 or earlier
+//! [L_4m]
+
+//! [L_4n]
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `diagcat(x, y, z, w, v)`
+//! [L_4n]
+
+//! [L_4o]
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `diagcat(x, y, z, w, v, u)`
+//! [L_4o]

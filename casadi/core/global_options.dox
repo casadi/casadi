@@ -4,4 +4,10 @@
 -1 = legacy but silent.  Probe with
 hasattr(casadi.GlobalOptions, "setNumpyMode").
 \endlang
+
+\since 3.8.0
 //! [L_2i1]
+
+//! [L_2i2]
+\since 3.8.0
+//! [L_2i2]

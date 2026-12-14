@@ -142,6 +142,8 @@ namespace casadi {
 
     /** \brief Get the number of rows, Octave-style syntax (same as size1())
 
+    \snippetdoc generic_matrix.dox L_1at
+
         \identifier{1at} */
     casadi_int rows() const {return size1();}
 
@@ -149,10 +151,14 @@ namespace casadi {
 
         \sa size1, size, columns
 
+        \snippetdoc generic_matrix.dox L_1au
+
         \identifier{1au} */
     casadi_int size2() const;
 
     /** \brief Get the number of columns, Octave-style syntax (same as size2())
+
+    \snippetdoc generic_matrix.dox L_1av
 
         \identifier{1av} */
     casadi_int columns() const {return size2();}
@@ -181,6 +187,8 @@ namespace casadi {
 
         \param axis 1 for the number of rows, 2 for the number of columns; any other value
         raises an error
+
+        \snippetdoc generic_matrix.dox L_1ay
 
         \identifier{1ay} */
     casadi_int size(casadi_int axis) const;
@@ -217,6 +225,8 @@ namespace casadi {
 
     /** \brief  Check if the matrix is square, i.e. size1() equals size2()
 
+    \snippetdoc generic_matrix.dox L_1b2
+
         \identifier{1b2} */
     bool is_square() const { return sparsity().is_square();}
 
@@ -234,10 +244,14 @@ namespace casadi {
 
     /** \brief  Check if the matrix is a row vector (i.e. size1()==1)
 
+    \snippetdoc generic_matrix.dox L_1b4
+
         \identifier{1b4} */
     bool is_row() const { return sparsity().is_row();}
 
     /** \brief  Check if the matrix is a column vector (i.e. size2()==1)
+
+    \snippetdoc generic_matrix.dox L_1b5
 
         \identifier{1b5} */
     bool is_column() const { return sparsity().is_column();}
@@ -260,6 +274,8 @@ namespace casadi {
         Decided on the sparsity pattern alone, see is_triu.
 
         \sa is_triu, tril, tril2symm
+
+        \snippetdoc generic_matrix.dox L_1b7
 
         \identifier{1b7} */
     bool is_tril() const { return sparsity().is_tril();}
@@ -331,6 +347,8 @@ namespace casadi {
 
     /** \brief  Get vector nonzero or slice of nonzeros
 
+    \snippetdoc generic_matrix.dox L_1bb
+
         \identifier{1bb} */
     template<typename K>
     const MatType nz(const K& k) const {
@@ -341,6 +359,8 @@ namespace casadi {
 
     /** \brief  Access vector nonzero or slice of nonzeros
 
+    \snippetdoc generic_matrix.dox L_1bc
+
         \identifier{1bc} */
     template<typename K>
     NonZeros<MatType, K> nz(const K& k) {
@@ -348,6 +368,8 @@ namespace casadi {
     }
 
     /** \brief  Get vector element or slice
+
+    \snippetdoc generic_matrix.dox L_1bd
 
         \identifier{1bd} */
     template<typename RR>
@@ -359,6 +381,8 @@ namespace casadi {
 
     /** \brief  Get Matrix element or slice
 
+    \snippetdoc generic_matrix.dox L_1be
+
         \identifier{1be} */
     template<typename RR, typename CC>
     const MatType operator()(const RR& rr, const CC& cc) const {
@@ -369,6 +393,8 @@ namespace casadi {
 
     /** \brief Access Matrix elements (one argument)
 
+    \snippetdoc generic_matrix.dox L_1bf
+
         \identifier{1bf} */
     template<typename RR>
     SubIndex<MatType, RR> operator()(const RR& rr) {
@@ -376,6 +402,8 @@ namespace casadi {
     }
 
     /** \brief Access Matrix elements (two arguments)
+
+    \snippetdoc generic_matrix.dox L_1bg
 
         \identifier{1bg} */
     template<typename RR, typename CC>
@@ -683,6 +711,8 @@ namespace casadi {
 
         \sa skew
 
+        \snippetdoc generic_matrix.dox L_1bw
+
         \identifier{1bw} */
     inline friend MatType inv_skew(const MatType &a) {
       return MatType::inv_skew(a);
@@ -987,6 +1017,8 @@ namespace casadi {
     /** \brief  Make the matrix dense and assign nonzeros to a value
 
         Like densify(x) but the structural zeros get the scalar \p val instead of zero.
+
+        \snippetdoc generic_matrix.dox L_1cg
 
         \identifier{1cg} */
     inline friend MatType densify(const MatType& x, const MatType& val) {
@@ -1314,6 +1346,8 @@ namespace casadi {
 
         \sa expm, expmsol
 
+        \snippetdoc generic_matrix.dox L_23v
+
         \identifier{23v} */
     friend inline MatType expm_const(const MatType& A, const MatType& t) {
       return MatType::expm_const(A, t);
@@ -1325,6 +1359,8 @@ namespace casadi {
         available in the build. Only defined for DM and MX (SX raises an error).
 
         \sa expm_const, expmsol, mpower
+
+        \snippetdoc generic_matrix.dox L_23w
 
         \identifier{23w} */
     friend inline MatType expm(const MatType& A) {
@@ -1517,6 +1553,8 @@ namespace casadi {
      * tr=false: per nonzero of var, tr=true: per nonzero of expr.
      * False positives are possible, false negatives not.
 
+     \snippetdoc generic_matrix.dox L_2qv
+
         \identifier{2qv} */
     inline friend std::vector<bool> which_jump(const MatType &expr, const MatType &var,
         bool tr=false) {
@@ -1526,6 +1564,8 @@ namespace casadi {
     /** \brief Can expr jump (discontinuously) in var?
      *
      * False positives are possible, false negatives not.
+
+     \snippetdoc generic_matrix.dox L_2qw
 
         \identifier{2qw} */
     inline friend bool jumps_in(const MatType &expr, const MatType &var) {
@@ -1537,6 +1577,8 @@ namespace casadi {
      * order=0: \p expr cannot jump in \p var (see jumps_in).
      * order=1: neither can its first derivative with respect to \p var, and so on.
      * False negatives are possible, false positives not.
+
+     \snippetdoc generic_matrix.dox L_2qx
 
         \identifier{2qx} */
     inline friend bool is_continuous(const MatType &expr, const MatType &var,
@@ -1989,6 +2031,8 @@ namespace casadi {
 
     /** \brief  Construct a symbolic primitive with given dimensions, as a pair (nrow, ncol)
 
+    \snippetdoc generic_matrix.dox L_1db
+
         \identifier{1db} */
     static MatType sym(const std::string& name, const std::pair<casadi_int, casadi_int> &rc) {
       return sym(name, rc.first, rc.second);
@@ -2029,6 +2073,8 @@ namespace casadi {
 
         with given sparsity. The symbol at outer index i and inner index k is named
         name_ik.
+
+        \snippetdoc generic_matrix.dox L_1df
 
         \identifier{1df} */
     static std::vector<std::vector<MatType> >

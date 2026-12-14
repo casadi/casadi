@@ -79,12 +79,16 @@ namespace casadi {
   public:
     /** \brief Get type name
 
+    \snippetdoc callback.dox L_o1
+
         \identifier{o1} */
     static std::string type_name() {return "Callback";}
 
     /** \brief Default constructor
 
         Creates a null Function; construct() must be called before use.
+
+        \snippetdoc callback.dox L_o2
 
         \identifier{o2} */
     Callback();
@@ -101,6 +105,8 @@ namespace casadi {
     /** \brief  Destructor
 
         Detaches the user object; a Function that still references it fails afterwards.
+
+        \snippetdoc callback.dox L_o4
 
         \identifier{o4} */
     virtual ~Callback();
@@ -136,6 +142,8 @@ namespace casadi {
 
         Called from construct() after init(), as the last step before the Function can be
         evaluated. The default does nothing.
+
+        \snippetdoc callback.dox L_o7
 
         \identifier{o7} */
     virtual void finalize() {}
@@ -175,12 +183,16 @@ namespace casadi {
 
         Return true to have eval_buffer() called instead of eval(). Default: false.
 
+        \snippetdoc callback.dox L_265
+
         \identifier{265} */
     virtual bool has_eval_buffer() const;
 
     /** \brief Get the number of inputs
 
         Called during construct(). Default: 1.
+
+        \snippetdoc callback.dox L_oa
 
         \identifier{oa} */
     virtual casadi_int get_n_in();
@@ -209,6 +221,8 @@ namespace casadi {
         Called during construct() for i in 0..n_out-1. Default: scalar (1-by-1 dense).
         The value returned by eval() for output i must have this shape.
 
+        \snippetdoc callback.dox L_od
+
         \identifier{od} */
     virtual Sparsity get_sparsity_out(casadi_int i);
 
@@ -225,6 +239,8 @@ namespace casadi {
     /** \brief Get the name of an output
 
         Called during construct(). Default: "o0", "o1", ...
+
+        \snippetdoc callback.dox L_of
 
         \identifier{of} */
     virtual std::string get_name_out(casadi_int i);
@@ -245,6 +261,8 @@ namespace casadi {
 
         Called when a derived function is requested by name through Function::factory;
         the default delegates to the standard factory.
+
+        \snippetdoc callback.dox L_2de
 
         \identifier{2de} */
     virtual Function get_factory(const std::string& name,
@@ -338,6 +356,8 @@ namespace casadi {
         jump-free. Without it every entry of the output is assumed to jump in every entry of the input.
 
         \sa which_jump, is_linear
+
+        \snippetdoc callback.dox L_2r7
 
         \identifier{2r7} */
     virtual bool has_jump_sparsity(casadi_int oind, casadi_int iind) const { return false; }

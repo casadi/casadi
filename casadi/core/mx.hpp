@@ -103,6 +103,8 @@ namespace casadi {
   public:
     /** \brief Get type name
 
+    \snippetdoc mx.dox L_pz
+
         \identifier{pz} */
     static std::string type_name() {return "MX";}
 
@@ -130,6 +132,8 @@ namespace casadi {
 
 #ifndef SWIG
     /** \brief Create a sparse matrix with all structural zeros
+
+    \snippetdoc mx.dox L_q2
 
         \identifier{q2} */
     explicit MX(const std::pair<casadi_int, casadi_int>& rc);
@@ -200,6 +204,8 @@ namespace casadi {
 
 #ifndef SWIG
     /** \brief  Create vector constant (also implicit type conversion)
+
+    \snippetdoc mx.dox L_q7
 
         \identifier{q7} */
     MX(const std::vector<double> &x);
@@ -274,6 +280,8 @@ namespace casadi {
 
     /** \brief Get an owning reference to the sparsity pattern
 
+    \snippetdoc mx.dox L_qd
+
         \identifier{qd} */
     Sparsity get_sparsity() const { return sparsity();}
 
@@ -285,6 +293,8 @@ namespace casadi {
         result is [x, y]. The list has nnz() entries, in column-major order.
 
         \sa x.nz[:], primitives
+
+        \snippetdoc mx.dox L_2bh
 
         \identifier{2bh} */
     std::vector<MX> get_nonzeros() const;
@@ -751,6 +761,8 @@ namespace casadi {
 
     /** \brief  Check if the node is a constant with all nonzeros 0.5 (false negatives possible)
 
+    \snippetdoc mx.dox L_2ep
+
         \identifier{2ep} */
     bool is_half() const;
 
@@ -874,6 +886,8 @@ namespace casadi {
     /** \brief Deserialize an expression from a stream, with type disambiguation
 
         Counterpart of serialize; use StringDeserializer.unpack from Python.
+
+        \snippetdoc mx.dox L_r0
 
         \identifier{r0} */
     static MX deserialize(DeserializingStream& s);
@@ -1509,6 +1523,8 @@ namespace casadi {
 
         Same as the single-expression overload; the result is one output per expression.
 
+        \snippetdoc mx.dox L_rc
+
         \identifier{rc} */
     inline friend std::vector<MX>
       matrix_expand(const std::vector<MX>& e,
@@ -1620,6 +1636,8 @@ namespace casadi {
         Experimental feature. Marks \p x as a lifted intermediate variable with initial
         guess \p x_guess, for use by lifted Newton-type methods. Evaluates to \p x.
         Both arguments must have the same sparsity pattern.
+
+        \snippetdoc mx.dox L_rd
 
         \identifier{rd} */
     inline friend MX lift(const MX& x, const MX& x_guess) {
@@ -1773,6 +1791,8 @@ namespace casadi {
 
         \sa monitor, reset_dump_count
 
+        \snippetdoc mx.dox L_2f9
+
         \identifier{2f9} */
     MX dump(const std::string& base_filename, const Dict& opts=Dict()) const;
 
@@ -1824,6 +1844,8 @@ namespace casadi {
     /** \brief Get the depth to which equalities are checked for simplifications
 
         \sa set_max_depth
+
+        \snippetdoc mx.dox L_rk
 
         \identifier{rk} */
     static casadi_int get_max_depth();
@@ -1884,6 +1906,8 @@ namespace casadi {
 #ifndef SWIG
     ///@{
     /** \brief Called from MXFunction
+
+    \snippetdoc mx.dox L_ro
 
         \identifier{ro} */
     void ad_forward(const std::vector<std::vector<MX> >& fseed,
@@ -1947,6 +1971,8 @@ namespace casadi {
   /** \brief Export expressions as .html, .dot, or .casadi_viz, defaulting to expression view.
 
    * Options are forwarded to Function::export_graph.
+
+   \snippetdoc mx.dox L_2k6
 
       \identifier{2k6} */
   ///@{

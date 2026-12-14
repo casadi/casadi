@@ -117,6 +117,8 @@ namespace casadi {
         \param opts      "symbolic" (bool, default false) and "backend" (numeric backend,
                          default "ort"); any remaining options pass through to the backend.
 
+        \snippetdoc graph_builder.dox L_2je
+
         \identifier{2je} */
     Function create(const std::string& name,
       const std::vector<std::string>& name_in,
@@ -128,15 +130,21 @@ namespace casadi {
         \param name  Name assigned to the resulting Function
         \param opts  See the full create() overload
 
+        \snippetdoc graph_builder.dox L_2jf
+
         \identifier{2jf} */
     Function create(const std::string& name, const Dict& opts = Dict()) const;
 
     /** \brief Freeze into an evaluable Function, default naming
 
+    \snippetdoc graph_builder.dox L_2jg
+
         \identifier{2jg} */
     Function create() const { return create(name() + "_graph"); }
 
     /** \brief Export to an ONNX model file
+
+    \snippetdoc graph_builder.dox L_2jh
 
         \identifier{2jh} */
     void export_onnx(const std::string& filename, const Dict& opts = Dict());

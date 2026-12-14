@@ -296,6 +296,9 @@ Linear solver LinsolLdl
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `Linsol(name, solver, sp, opts)`
 //! [L_2pe]
 
 //! [L_2pf]
@@ -357,6 +360,8 @@ println!("{:?}", (ca::Linsol::has_plugin("qr"), ca::Linsol::has_plugin("no_such_
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2pf]
 
 //! [L_2pg]
@@ -424,6 +429,8 @@ println!("{}", e.message.contains("no_such_plugin"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2pg]
 
 //! [L_2ph]
@@ -482,6 +489,8 @@ println!("{}", ca::Linsol::doc("ldl").contains("LDL"));
 True
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_2ph]
 
 //! [L_2pj]
@@ -574,6 +583,8 @@ println!("{}", l.neig(ca::DM::new(vec![vec![-1.0, 0.0], vec![0.0, 1.0]])));
 //> 1
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_2pj]
 
 //! [L_2pk]
@@ -666,6 +677,10 @@ println!("{}", e.message.contains("matching row count"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.1.0
+\since 3.2.0: changed overload `solve(DM A, DM B, bool tr)`
+\since 3.2.0: changed overload `solve(MX A, MX B, bool tr)`
 //! [L_2pk]
 
 //! [L_1kl]
@@ -736,6 +751,9 @@ println!("{}", l.rank(&a));
 //> 2
 \enddoctest
 \endlang
+
+\since 3.1.0
+\since 3.3.0: changed overload `rank(A)`
 //! [L_1kl]
 
 //! [L_2pl]
@@ -866,6 +884,8 @@ fromList []
 VInt 1
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_2pl]
 
 //! [L_2pm]
@@ -927,6 +947,8 @@ println!("{:?}", (ca::has_linsol("qr"), ca::has_linsol("no_such_plugin")));
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pm]
 
 //! [L_2pn]
@@ -994,6 +1016,8 @@ println!("{}", e.message.contains("no_such_plugin"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2pn]
 
 //! [L_2po]
@@ -1052,6 +1076,8 @@ println!("{}", ca::doc_linsol("qr").contains("QR"));
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2po]
 
 //! [L_1kk]
@@ -1145,6 +1171,9 @@ println!("{}", e.message.contains("'neig' not defined"));
 //> true
 \enddoctest
 \endlang
+
+\since 3.1.0
+\since 3.3.0: changed overload `neig(A)`
 //! [L_1kk]
 
 //! [L_2hw]
@@ -1236,4 +1265,22 @@ println!("{}", e.message.contains("'det' not defined"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.8.0
 //! [L_2hw]
+
+//! [L_1ki]
+\since 3.3.0
+//! [L_1ki]
+
+//! [L_1km]
+\since 3.5.0
+//! [L_1km]
+
+//! [L_1kn]
+\since 3.5.0
+//! [L_1kn]
+
+//! [L_2pi]
+\since 3.3.0
+//! [L_2pi]

@@ -147,4 +147,21 @@ println!("{r}");
 0.245507
 \enddoctest
 \endlang
+
+\since 3.1.0
 //! [L_21p]
+
+//! [L_1p3]
+\since 3.1.0
+\since 3.5.0: added overload `interpolant(name, solver, grid, m, opts)`
+//! [L_1p3]
+
+//! [L_1p4]
+\since 3.1.0
+\since 3.5.0: added overload `interpolant(name, solver, grid_dims, m, opts)`
+//! [L_1p4]
+
+//! [L_1p5]
+\since 3.1.0
+\since 3.5.0: added overload `interpolant(name, solver, grid_dims, values, opts)`
+//! [L_1p5]

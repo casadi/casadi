@@ -770,6 +770,8 @@ namespace casadi {
 
         Same as the list form of horzcat.
 
+        \snippetdoc sparsity_interface.dox L_4a
+
         \identifier{4a} */
     inline friend MatType horzcat(const MatType &x, const MatType &y) {
       return horzcat(std::vector<MatType>{x, y});
@@ -779,6 +781,8 @@ namespace casadi {
 
         Same as the list form of horzcat.
 
+        \snippetdoc sparsity_interface.dox L_4b
+
         \identifier{4b} */
     inline friend MatType horzcat(const MatType &x, const MatType &y, const MatType &z) {
       return horzcat(std::vector<MatType>{x, y, z});
@@ -787,6 +791,8 @@ namespace casadi {
     /** \brief Concatenate horizontally, four matrices
 
         Same as the list form of horzcat.
+
+        \snippetdoc sparsity_interface.dox L_4c
 
         \identifier{4c} */
     inline friend MatType horzcat(const MatType &x, const MatType &y, const MatType &z,
@@ -798,6 +804,8 @@ namespace casadi {
 
         Same as the list form of horzcat.
 
+        \snippetdoc sparsity_interface.dox L_4d
+
         \identifier{4d} */
     inline friend MatType horzcat(const MatType &x, const MatType &y, const MatType &z,
                                   const MatType &w, const MatType &v) {
@@ -807,6 +815,8 @@ namespace casadi {
     /** \brief Concatenate horizontally, six matrices
 
         Same as the list form of horzcat.
+
+        \snippetdoc sparsity_interface.dox L_4e
 
         \identifier{4e} */
     inline friend MatType horzcat(const MatType &x, const MatType &y, const MatType &z,
@@ -818,6 +828,8 @@ namespace casadi {
 
         Same as the list form of vertcat.
 
+        \snippetdoc sparsity_interface.dox L_4f
+
         \identifier{4f} */
     inline friend MatType vertcat(const MatType &x, const MatType &y) {
       return vertcat(std::vector<MatType>{x, y});
@@ -827,6 +839,8 @@ namespace casadi {
 
         Same as the list form of vertcat.
 
+        \snippetdoc sparsity_interface.dox L_4g
+
         \identifier{4g} */
     inline friend MatType vertcat(const MatType &x, const MatType &y, const MatType &z) {
       return vertcat(std::vector<MatType>{x, y, z});
@@ -835,6 +849,8 @@ namespace casadi {
     /** \brief Concatenate vertically, four matrices
 
         Same as the list form of vertcat.
+
+        \snippetdoc sparsity_interface.dox L_4h
 
         \identifier{4h} */
     inline friend MatType vertcat(const MatType &x, const MatType &y, const MatType &z,
@@ -846,6 +862,8 @@ namespace casadi {
 
         Same as the list form of vertcat.
 
+        \snippetdoc sparsity_interface.dox L_4i
+
         \identifier{4i} */
     inline friend MatType vertcat(const MatType &x, const MatType &y, const MatType &z,
                                   const MatType &w, const MatType &v) {
@@ -855,6 +873,8 @@ namespace casadi {
     /** \brief Concatenate vertically, six matrices
 
         Same as the list form of vertcat.
+
+        \snippetdoc sparsity_interface.dox L_4j
 
         \identifier{4j} */
     inline friend MatType vertcat(const MatType &x, const MatType &y, const MatType &z,
@@ -866,6 +886,8 @@ namespace casadi {
 
         Same as the list form of diagcat.
 
+        \snippetdoc sparsity_interface.dox L_4k
+
         \identifier{4k} */
     inline friend MatType diagcat(const MatType &x, const MatType &y) {
       return diagcat(std::vector<MatType>{x, y});
@@ -875,6 +897,8 @@ namespace casadi {
 
         Same as the list form of diagcat.
 
+        \snippetdoc sparsity_interface.dox L_4l
+
         \identifier{4l} */
     inline friend MatType diagcat(const MatType &x, const MatType &y, const MatType &z) {
       return diagcat(std::vector<MatType>{x, y, z});
@@ -883,6 +907,8 @@ namespace casadi {
     /** \brief Concatenate along diagonal, four matrices
 
         Same as the list form of diagcat.
+
+        \snippetdoc sparsity_interface.dox L_4m
 
         \identifier{4m} */
     inline friend MatType diagcat(const MatType &x, const MatType &y, const MatType &z,
@@ -894,6 +920,8 @@ namespace casadi {
 
         Same as the list form of diagcat.
 
+        \snippetdoc sparsity_interface.dox L_4n
+
         \identifier{4n} */
     inline friend MatType diagcat(const MatType &x, const MatType &y, const MatType &z,
                                   const MatType &w, const MatType &v) {
@@ -903,6 +931,8 @@ namespace casadi {
     /** \brief Concatenate along diagonal, six matrices
 
         Same as the list form of diagcat.
+
+        \snippetdoc sparsity_interface.dox L_4o
 
         \identifier{4o} */
     inline friend MatType diagcat(const MatType &x, const MatType &y, const MatType &z,

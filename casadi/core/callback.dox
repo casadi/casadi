@@ -121,6 +121,8 @@ println!("{}", g.name());
 f:(i0)->(o0) CallbackInternal
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_o3]
 
 //! [L_o6]
@@ -287,6 +289,8 @@ finalize
 after construct
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_o6]
 
 //! [L_o8]
@@ -511,6 +515,9 @@ println!("{}", e.message.contains("Shape mismatch"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `eval(arg)`
 //! [L_o8]
 
 //! [L_o9]
@@ -646,6 +653,8 @@ println!("{r}");
 [1, 4, 9]
 \enddoctest
 \endlang
+
+\since 3.5.0
 //! [L_o9]
 
 //! [L_ob]
@@ -777,6 +786,8 @@ println!("{r:?}");
 [9,-3]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_ob]
 
 //! [L_oc]
@@ -916,6 +927,8 @@ println!("{:?}", (f.sparsity_in(0), r));
 (3x3,3nz,3)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_oc]
 
 //! [L_oe]
@@ -1075,6 +1088,8 @@ f:(x,a)->(y) CallbackInternal
 fromList [("y",6)]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_oe]
 
 //! [L_og]
@@ -1252,6 +1267,8 @@ println!("{:?}", (f.jacobian().sparsity_in(1), fu.jacobian().sparsity_in(1)));
 (1x1,0nz,1x1)
 \enddoctest
 \endlang
+
+\since 3.3.0
 //! [L_og]
 
 //! [L_oh]
@@ -1531,6 +1548,9 @@ jac_f ["i0","out_o0"] ["jac_o0_i0"]
 [0, 4, 5, 0]]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: changed overload `get_jacobian(name, inames, onames, opts)`
 //! [L_oh]
 
 //! [L_oi]
@@ -1718,6 +1738,10 @@ println!("{r}");
 6
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `has_forward(nfwd)`
+\since 3.3.0: changed overload `get_forward(nfwd, name, inames, onames, opts)`
 //! [L_oi]
 
 //! [L_oj]
@@ -1905,6 +1929,10 @@ println!("{r}");
 6
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.3.0: added `has_reverse(nadj)`
+\since 3.3.0: changed overload `get_reverse(nadj, name, inames, onames, opts)`
 //! [L_oj]
 
 //! [L_ok]
@@ -2108,6 +2136,8 @@ println!("{r}");
 [00, 00, 6]]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_ok]
 
 //! [L_o0]
@@ -2802,4 +2832,46 @@ println!("{}", e.message.contains("Internal class already created"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_o5]
+
+//! [L_265]
+\since 3.5.0
+//! [L_265]
+
+//! [L_2de]
+\since 3.7.1
+//! [L_2de]
+
+//! [L_2r7]
+\since unreleased
+//! [L_2r7]
+
+//! [L_o1]
+\since 3.3.0
+//! [L_o1]
+
+//! [L_o2]
+\since 3.0.0 or earlier
+//! [L_o2]
+
+//! [L_o4]
+\since 3.0.0 or earlier
+//! [L_o4]
+
+//! [L_o7]
+\since 3.0.0 or earlier
+//! [L_o7]
+
+//! [L_oa]
+\since 3.0.0 or earlier
+//! [L_oa]
+
+//! [L_od]
+\since 3.0.0 or earlier
+//! [L_od]
+
+//! [L_of]
+\since 3.0.0 or earlier
+//! [L_of]

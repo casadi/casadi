@@ -173,6 +173,8 @@ namespace casadi {
 
     /** \brief Pattern with all structural zeros, shape given as a pair (nrow, ncol)
 
+    \snippetdoc sparsity.dox L_bb
+
         \identifier{bb} */
     explicit Sparsity(const std::pair<casadi_int, casadi_int>& rc);
 
@@ -182,6 +184,8 @@ namespace casadi {
             bool order_rows=false);
 
     /** \brief  Create from node
+
+    \snippetdoc sparsity.dox L_bc
 
         \identifier{bc} */
     static Sparsity create(SparsityInternal *node);
@@ -534,15 +538,21 @@ namespace casadi {
         In the C runtime, sparsity patterns are represented as a "const casadi_int*".
         This enables using the C runtime functions using a natural syntax.
 
+        \snippetdoc sparsity.dox L_bn
+
         \identifier{bn} */
     operator const casadi_int*() const;
 
     /** \brief Implicit or explicit type conversion to compact representation
 
+    \snippetdoc sparsity.dox L_bo
+
         \identifier{bo} */
     operator const std::vector<casadi_int>&() const;
 
     /** \brief Implicit or explicit type conversion to C representation
+
+    \snippetdoc sparsity.dox L_bp
 
         \identifier{bp} */
     operator SparsityStruct() const;
@@ -613,6 +623,8 @@ namespace casadi {
 
         \sa numel, density, nnz_upper, nnz_lower, nnz_diag
 
+        \snippetdoc sparsity.dox L_bt
+
         \identifier{bt} */
     casadi_int nnz() const;
 
@@ -635,12 +647,16 @@ namespace casadi {
 
         \sa nnz_upper, nnz_diag, get_lower, is_tril
 
+        \snippetdoc sparsity.dox L_bv
+
         \identifier{bv} */
     casadi_int nnz_lower(bool strictly=false) const;
 
     /** \brief Number of nonzeros on the main diagonal, i.e. entries (i, i)
 
         \sa nnz_upper, nnz_lower, get_diag
+
+        \snippetdoc sparsity.dox L_bw
 
         \identifier{bw} */
     casadi_int nnz_diag() const;
@@ -681,6 +697,8 @@ namespace casadi {
         \param axis 1 for the number of rows, 2 for the number of columns; any other value
                raises an error
 
+        \snippetdoc sparsity.dox L_c0
+
         \identifier{c0} */
     casadi_int size(casadi_int axis) const;
     /// @}
@@ -719,11 +737,15 @@ namespace casadi {
 
         \sa to_file
 
+        \snippetdoc sparsity.dox L_2nt
+
         \identifier{2nt} */
     static Sparsity from_file(const std::string& filename, const std::string& format_hint="");
 
 #ifndef SWIG
     /** \brief Serialize
+
+    \snippetdoc sparsity.dox L_c1
 
         \identifier{c1} */
     void serialize(std::ostream &stream) const;
@@ -744,6 +766,8 @@ namespace casadi {
 
     /** \brief Build a Sparsity from a serialized stream
 
+    \snippetdoc sparsity.dox L_c3
+
         \identifier{c3} */
     static Sparsity deserialize(std::istream& stream);
 
@@ -751,15 +775,21 @@ namespace casadi {
 
         \sa serialize
 
+        \snippetdoc sparsity.dox L_c4
+
         \identifier{c4} */
     static Sparsity deserialize(const std::string& s);
 
     /** \brief Serialize an object
 
+    \snippetdoc sparsity.dox L_c5
+
         \identifier{c5} */
     void serialize(SerializingStream& s) const;
 
     /** \brief Deserialize
+
+    \snippetdoc sparsity.dox L_c6
 
         \identifier{c6} */
     static Sparsity deserialize(DeserializingStream& s);
@@ -769,10 +799,14 @@ namespace casadi {
 
      * containing rows for all non-zero elements (see class description)
 
+     \snippetdoc sparsity.dox L_c7
+
         \identifier{c7} */
     const casadi_int* row() const;
 
     /** \brief Get a reference to the colindex of all column element (see class description)
+
+    \snippetdoc sparsity.dox L_c8
 
         \identifier{c8} */
     const casadi_int* colind() const;
@@ -799,6 +833,8 @@ namespace casadi {
 
         \sa get_row, get_ccs
 
+        \snippetdoc sparsity.dox L_ca
+
         \identifier{ca} */
     std::vector<casadi_int> get_colind() const;
 
@@ -820,6 +856,8 @@ namespace casadi {
 
         \sa colind, get_row
 
+        \snippetdoc sparsity.dox L_cc
+
         \identifier{cc} */
     casadi_int row(casadi_int el) const;
 
@@ -829,6 +867,8 @@ namespace casadi {
         format.
 
         \sa get_row, get_triplet
+
+        \snippetdoc sparsity.dox L_cd
 
         \identifier{cd} */
     std::vector<casadi_int> get_col() const;
@@ -927,6 +967,8 @@ namespace casadi {
     /** \brief Nonzero indices of the entries in the upper triangular part (row <= col)
 
         \sa get_lower, nnz_upper, triu
+
+        \snippetdoc sparsity.dox L_2nx
 
         \identifier{2nx} */
     std::vector<casadi_int> get_upper() const;
@@ -1190,6 +1232,8 @@ namespace casadi {
      * no memory allocation: <tt>z = mul(x, y)</tt> with work vector
      * Forward mode.
 
+     \snippetdoc sparsity.dox L_co
+
         \identifier{co} */
     static void mul_sparsityF(const bvec_t* x, const Sparsity& x_sp,
                               const bvec_t* y, const Sparsity& y_sp,
@@ -1202,6 +1246,8 @@ namespace casadi {
      * than OR (an inactive factor annihilates that term), so an output is active only
      * where some term has both factors active. No memory allocation; work vector w.
 
+     \snippetdoc sparsity.dox L_2in
+
         \identifier{2in} */
     static void mul_activityF(const bvec_t* x, const Sparsity& x_sp,
                               const bvec_t* y, const Sparsity& y_sp,
@@ -1212,6 +1258,8 @@ namespace casadi {
 
      * no memory allocation: <tt>z = mul(x, y)</tt> with work vector
      * Reverse mode.
+
+     \snippetdoc sparsity.dox L_cp
 
         \identifier{cp} */
     static void mul_sparsityR(bvec_t* x, const Sparsity& x_sp,
@@ -1594,6 +1642,8 @@ namespace casadi {
 
         \sa is_orthonormal_rows, is_orthonormal
 
+        \snippetdoc sparsity.dox L_24h
+
         \identifier{24h} */
     bool is_orthonormal_columns(bool allow_empty=false) const;
 
@@ -1823,6 +1873,8 @@ namespace casadi {
 #ifndef SWIG
     /** \brief Propagate sparsity through a linear solve
 
+    \snippetdoc sparsity.dox L_d9
+
         \identifier{d9} */
     void spsolve(bvec_t* X, bvec_t* B, bool tr) const;
 #endif // SWIG
@@ -2014,6 +2066,8 @@ namespace casadi {
 
         \sa spy_matlab, export_code
 
+        \snippetdoc sparsity.dox L_dh
+
         \identifier{dh} */
     void spy(std::ostream &stream=casadi::uout()) const;
 
@@ -2098,6 +2152,8 @@ namespace casadi {
 
      * entries of another sparsity pattern
 
+     \snippetdoc sparsity.dox L_dl
+
         \identifier{dl} */
     template<typename T>
     void set(T* data, const T* val_data, const Sparsity& val_sp) const;
@@ -2106,6 +2162,8 @@ namespace casadi {
 
      * of another sparsity pattern
 
+     \snippetdoc sparsity.dox L_dm
+
         \identifier{dm} */
     template<typename T>
     void add(T* data, const T* val_data, const Sparsity& val_sp) const;
@@ -2113,6 +2171,8 @@ namespace casadi {
     /** \brief Bitwise or of the nonzero entries of one sparsity pattern and the nonzero
 
      * entries of another sparsity pattern
+
+     \snippetdoc sparsity.dox L_dn
 
         \identifier{dn} */
     template<typename T>
@@ -2135,6 +2195,8 @@ namespace casadi {
   };
 
   /** \brief Hash a sparsity pattern
+
+  \snippetdoc sparsity.dox L_ds
 
       \identifier{ds} */
   CASADI_EXPORT std::size_t hash_sparsity(casadi_int nrow, casadi_int ncol,

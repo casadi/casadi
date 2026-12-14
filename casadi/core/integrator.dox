@@ -57,6 +57,8 @@ println!("{:?}", (ca::has_integrator("rk"), ca::has_integrator("no_such_plugin")
 (True,False)
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2oi]
 
 //! [L_2oj]
@@ -124,6 +126,8 @@ println!("{}", e.message.contains("no_such_plugin"));
 *** Exception: RuntimeError: ...
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2oj]
 
 //! [L_2ok]
@@ -182,6 +186,8 @@ println!("{}", ca::doc_integrator("rk").contains("Runge-Kutta"));
 True
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_2ok]
 
 //! [L_7b]
@@ -258,6 +264,8 @@ println!("{:?}", ca::integrator_in());
 ["x0","z0","p","u","adj_xf","adj_zf","adj_qf"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_7b]
 
 //! [L_7c]
@@ -334,6 +342,8 @@ println!("{:?}", ca::integrator_out());
 ["xf","zf","qf","adj_x0","adj_z0","adj_p","adj_u"]
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_7c]
 
 //! [L_7d]
@@ -398,6 +408,8 @@ println!("{:?}", (ca::integrator_in_at(0), ca::integrator_in_at(6), ca::integrat
 ("x0","adj_qf","")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_7d]
 
 //! [L_7e]
@@ -462,6 +474,8 @@ println!("{:?}", (ca::integrator_out_at(0), ca::integrator_out_at(6), ca::integr
 ("xf","adj_u","")
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_7e]
 
 //! [L_7f]
@@ -520,6 +534,8 @@ println!("{}", ca::integrator_n_in());
 7
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_7f]
 
 //! [L_7g]
@@ -578,6 +594,8 @@ println!("{}", ca::integrator_n_out());
 7
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
 //! [L_7g]
 
 //! [L_25p]
@@ -645,6 +663,8 @@ println!("{:?}", ca::dyn_in());
 ["t","x","z","p","u"]
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25p]
 
 //! [L_25q]
@@ -748,6 +768,8 @@ println!("{}", r["xf"]);
 0.367879
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25q]
 
 //! [L_25r]
@@ -809,6 +831,8 @@ println!("{:?}", (ca::dyn_in_at(1), ca::dyn_in_at(5)));
 ("x","")
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25r]
 
 //! [L_25s]
@@ -870,6 +894,8 @@ println!("{:?}", (ca::dyn_out_at(0), ca::dyn_out_at(4)));
 ("ode","")
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25s]
 
 //! [L_25t]
@@ -928,6 +954,8 @@ println!("{}", ca::dyn_n_in());
 5
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25t]
 
 //! [L_25u]
@@ -986,6 +1014,8 @@ println!("{}", ca::dyn_n_out());
 4
 \enddoctest
 \endlang
+
+\since 3.6.0
 //! [L_25u]
 
 //! [L_2b4]
@@ -1055,6 +1085,8 @@ println!("{:?}", ca::event_in());
 ["index","t","x","z","p","u"]
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2b4]
 
 //! [L_2b5]
@@ -1116,6 +1148,8 @@ println!("{:?}", ca::event_out());
 ["post_x","post_z"]
 \enddoctest
 \endlang
+
+\since 3.7.0
 //! [L_2b5]
 
 //! [L_21k]
@@ -1605,4 +1639,12 @@ F:(x0,z0[0],p,u[0],adj_xf,adj_zf[0],adj_qf)->(xf,zf[0],qf,adj_x0,adj_z0[0],adj_p
 -0.367881
 \enddoctest
 \endlang
+
+\since 3.0.0 or earlier
+\since 3.6.0: added overload `integrator(string name, string solver, Function dae, double t0, double tf, Dict opts)`
+\since 3.6.0: added overload `integrator(string name, string solver, Function dae, double t0, vector<double> tout, Dict opts)`
+\since 3.6.0: added overload `integrator(string name, string solver, MXDict dae, double t0, double tf, Dict opts)`
+\since 3.6.0: added overload `integrator(string name, string solver, MXDict dae, double t0, vector<double> tout, Dict opts)`
+\since 3.6.0: added overload `integrator(string name, string solver, SXDict dae, double t0, double tf, Dict opts)`
+\since 3.6.0: added overload `integrator(string name, string solver, SXDict dae, double t0, vector<double> tout, Dict opts)`
 //! [L_21k]

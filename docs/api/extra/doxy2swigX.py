@@ -167,7 +167,8 @@ def snippet_sources(header, line):
       dox = os.path.join(os.path.dirname(header), m.group(1))
       marker = "//! [%s]" % m.group(2)
       k = [n for n, d in enumerate(file_lines(dox), 1) if d.strip() == marker]
-      if k:
+      # blocks without \lang groups (e.g. \since) hold no examples
+      if len(k) > 1 and any("\\lang{" in d for d in file_lines(dox)[k[0]:k[1] - 1]):
         out.append((dox, k[0] + 1))
   return out
 
@@ -454,6 +455,8 @@ class Doxy2SWIG_X(Doxy2SWIG):
       self.add_text(["\n\n", "See also: " + text, "\n\n"])
     elif kind in ("author", "authors"):
       self.add_text(["\n\n", "Authors: " + text, "\n\n"])
+    elif kind == "since":
+      self.add_text(["\n\n", "Since: " + "; ".join(astext(p).strip() for p in node.getElementsByTagName("para")), "\n\n"])
     else:
       Doxy2SWIG.do_simplesect(self, node)
 

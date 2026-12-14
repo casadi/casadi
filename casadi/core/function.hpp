@@ -99,6 +99,8 @@ namespace casadi {
 
         \sa load, save
 
+        \snippetdoc function.dox L_1uz
+
         \identifier{1uz} */
     Function(const std::string& fname);
 #endif // SWIG
@@ -199,6 +201,8 @@ namespace casadi {
     ///@{
     /** \brief To resolve ambiguity on some compilers
 
+    \snippetdoc function.dox L_1v2
+
         \identifier{1v2} */
 #ifndef SWIG
     Function(const std::string& name, SXIList ex_in,
@@ -271,6 +275,8 @@ namespace casadi {
 
         \sa external
 
+        \snippetdoc function.dox L_1v3
+
         \identifier{1v3} */
     static Function jit(const std::string& name, const std::string& body,
              const std::vector<std::string>& name_in,
@@ -285,6 +291,8 @@ namespace casadi {
     ///@}
 
     /** \brief  Destructor
+
+    \snippetdoc function.dox L_1v4
 
         \identifier{1v4} */
     ~Function();
@@ -481,6 +489,8 @@ namespace casadi {
      * propagation this exploits annihilation: an inactive operand of a multiply kills
      * the product.
 
+     \snippetdoc function.dox L_2ih
+
         \identifier{2ih} */
     std::vector<bool> activity(const std::vector<bool>& arg) const;
 
@@ -538,10 +548,14 @@ namespace casadi {
 
     /** \brief Get the name of input \p ind; out of range raises an error
 
+    \snippetdoc function.dox L_1vi
+
         \identifier{1vi} */
     const std::string& name_in(casadi_int ind) const;
 
     /** \brief Get the name of output \p ind; out of range raises an error
+
+    \snippetdoc function.dox L_1vj
 
         \identifier{1vj} */
     const std::string& name_out(casadi_int ind) const;
@@ -562,6 +576,8 @@ namespace casadi {
 
         \sa index_in, has_out, name_out
 
+        \snippetdoc function.dox L_1vl
+
         \identifier{1vl} */
     casadi_int index_out(const std::string &name) const;
 
@@ -576,6 +592,8 @@ namespace casadi {
     /** \brief Check whether an output with the given name exists
 
         \sa has_in, index_out
+
+        \snippetdoc function.dox L_2ca
 
         \identifier{2ca} */
     bool has_out(const std::string &name) const;
@@ -612,6 +630,8 @@ namespace casadi {
 
         \sa max_in, default_in
 
+        \snippetdoc function.dox L_1vo
+
         \identifier{1vo} */
     double min_in(casadi_int ind) const;
 
@@ -629,6 +649,8 @@ namespace casadi {
     /** \brief Get the nominal value of each nonzero of output \p ind; all ones by default
 
         \sa nominal_in
+
+        \snippetdoc function.dox L_1vq
 
         \identifier{1vq} */
     std::vector<double> nominal_out(casadi_int ind) const;
@@ -654,6 +676,8 @@ namespace casadi {
         Results of a numerical call are DM objects with exactly this pattern.
 
         \sa sparsity_in, size_out, nnz_out
+
+        \snippetdoc function.dox L_1vs
 
         \identifier{1vs} */
     /// @{
@@ -826,6 +850,8 @@ namespace casadi {
 
         \sa print_option, has_option
 
+        \snippetdoc function.dox L_1vz
+
         \identifier{1vz} */
     void print_options(std::ostream &stream=casadi::uout()) const;
 
@@ -868,6 +894,8 @@ namespace casadi {
 
         dump_out and dump_trace
 
+        \snippetdoc function.dox L_2dy
+
         \identifier{2dy} */
     void reset_dump_count();
 
@@ -890,12 +918,16 @@ namespace casadi {
 
         all outputs; use factory with "jac:out:in" instead
 
+        \snippetdoc function.dox L_1w4
+
         \identifier{1w4} */
     Function jacobian_old(casadi_int iind, casadi_int oind) const;
 
     /** \brief [DEPRECATED] Hessian and gradient of scalar output \p oind w.r.t. input
 
         \p iind, followed by all outputs; use factory with "hess:out:in:in" instead
+
+        \snippetdoc function.dox L_1w5
 
         \identifier{1w5} */
     Function hessian_old(casadi_int iind, casadi_int oind) const;
@@ -1014,6 +1046,8 @@ namespace casadi {
     ///@{
     /** \brief Evaluate with temporary memory allocation
 
+    \snippetdoc function.dox L_1w8
+
         \identifier{1w8} */
     void operator()(std::vector<const double*> arg, std::vector<double*> res) const;
     void operator()(std::vector<const bvec_t*> arg, std::vector<bvec_t*> res) const;
@@ -1023,6 +1057,8 @@ namespace casadi {
 
     ///@{
     /** \brief Supported arguments for numerical evaluation and converters
+
+    \snippetdoc function.dox L_1w9
 
         \identifier{1w9} */
     typedef const std::vector<std::vector<double>>& VecArg;
@@ -1042,6 +1078,8 @@ namespace casadi {
 
     ///@{
     /** \brief Numerical evaluation
+
+    \snippetdoc function.dox L_1wa
 
         \identifier{1wa} */
     void operator()(VecArg arg, VecRes res) const { (*this)(buf_in(arg), buf_out(res)); }
@@ -1070,11 +1108,15 @@ namespace casadi {
 
     /** \brief Evaluate memory-less, numerically
 
+    \snippetdoc function.dox L_1wb
+
         \identifier{1wb} */
     int operator()(const double** arg, double** res,
         casadi_int* iw, double* w, int mem) const;
 
     /** \brief Evaluate numerically with checkout/release
+
+    \snippetdoc function.dox L_1wc
 
         \identifier{1wc} */
     int operator()(const double** arg, double** res,
@@ -1084,11 +1126,15 @@ namespace casadi {
 
         Same syntax as the double version, allowing use in templated code
 
+        \snippetdoc function.dox L_1wd
+
         \identifier{1wd} */
     int operator()(const SXElem** arg, SXElem** res,
         casadi_int* iw, SXElem* w, int mem=0) const;
 
     /** \brief  Propagate sparsity forward
+
+    \snippetdoc function.dox L_1we
 
         \identifier{1we} */
     int operator()(const bvec_t** arg, bvec_t** res,
@@ -1096,16 +1142,22 @@ namespace casadi {
 
     /** \brief Propagate signal activity forward (bit set = active (possibly nonzero))
 
+    \snippetdoc function.dox L_2ii
+
         \identifier{2ii} */
     int eval_activity(const bvec_t** arg, bvec_t** res,
         casadi_int* iw, bvec_t* w, int mem=0) const;
 
     /** \brief  Propagate sparsity backward
 
+    \snippetdoc function.dox L_1wf
+
         \identifier{1wf} */
     int rev(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w, int mem=0) const;
 
     /** \brief Propagate sparsity backward with temporary memory allocation
+
+    \snippetdoc function.dox L_1wg
 
         \identifier{1wg} */
     int rev(std::vector<bvec_t*> arg, std::vector<bvec_t*> res) const;
@@ -1114,11 +1166,15 @@ namespace casadi {
      *
      * arg: dependency bits, res: bits for dependencies that may jump
 
+     \snippetdoc function.dox L_2rd
+
         \identifier{2rd} */
     int jump_fwd(const bvec_t** arg, bvec_t** res,
         casadi_int* iw, bvec_t* w, int mem=0) const;
 
     /** \brief Propagate jumps forward with temporary memory allocation
+
+    \snippetdoc function.dox L_2re
 
         \identifier{2re} */
     int jump_fwd(std::vector<const bvec_t*> arg, std::vector<bvec_t*> res) const;
@@ -1127,10 +1183,14 @@ namespace casadi {
      *
      * res: dependency seeds (cleared), arg: bits for dependencies that may jump (accumulated)
 
+     \snippetdoc function.dox L_2rf
+
         \identifier{2rf} */
     int jump_rev(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w, int mem=0) const;
 
     /** \brief Propagate jumps backward with temporary memory allocation
+
+    \snippetdoc function.dox L_2rg
 
         \identifier{2rg} */
     int jump_rev(std::vector<bvec_t*> arg, std::vector<bvec_t*> res) const;
@@ -1473,6 +1533,8 @@ namespace casadi {
 
     /** \brief Generate C code into a file named after the function (name() + ".c")
 
+    \snippetdoc function.dox L_1wv
+
         \identifier{1wv} */
     std::string generate(const Dict& opts=Dict()) const;
 
@@ -1488,6 +1550,8 @@ namespace casadi {
         \param opts Code generator options, as for generate
 
         \sa generate, external
+
+        \snippetdoc function.dox L_1ww
 
         \identifier{1ww} */
     std::string generate_dependencies(const std::string& fname, const Dict& opts=Dict()) const;
@@ -1548,10 +1612,14 @@ namespace casadi {
 #ifndef SWIG
     /** \brief Serialize
 
+    \snippetdoc function.dox L_1x0
+
         \identifier{1x0} */
     void serialize(std::ostream &stream, const Dict& opts=Dict()) const;
 
     /** \brief Serialize an object
+
+    \snippetdoc function.dox L_1x1
 
         \identifier{1x1} */
     void serialize(SerializingStream &s) const;
@@ -1587,12 +1655,16 @@ namespace casadi {
      * viewer_url (string) overrides the HTML viewer ESM module URL; default is
      * https://unpkg.com/@casadi/casadi-viz@MAJOR.MINOR/dist/index.js for this CasADi version.
 
+     \snippetdoc function.dox L_2k3
+
         \identifier{2k3} */
     void export_graph(const std::string& fname, const Dict& opts=Dict()) const;
 
     /** \brief Return the .casadi_viz JSON bundle without writing a file.
 
      * Uses the same graph options as the filename overload.
+
+     \snippetdoc function.dox L_2k4
 
         \identifier{2k4} */
     std::string export_graph(const Dict& opts=Dict()) const;
@@ -1700,6 +1772,8 @@ namespace casadi {
 
         Useful as adjoint seeds or placeholders; see sx_in.
 
+        \snippetdoc function.dox L_1x5
+
         \identifier{1x5} */
     const SX sx_out(casadi_int oind) const;
     const SX sx_out(const std::string& oname) const {
@@ -1781,12 +1855,16 @@ namespace casadi {
 
         \sa has_free, free_sx, free_mx
 
+        \snippetdoc function.dox L_1x9
+
         \identifier{1x9} */
     std::vector<std::string> get_free() const;
 
     /** \brief Get the free variables of an SXFunction as SX symbols; other classes raise
 
         \sa has_free, free_mx
+
+        \snippetdoc function.dox L_1xa
 
         \identifier{1xa} */
     std::vector<SX> free_sx() const;
@@ -1804,6 +1882,8 @@ namespace casadi {
 
         Returns two functions: one defining the lifted variables and one for their
         initialization. Raises for other classes.
+
+        \snippetdoc function.dox L_1xc
 
         \identifier{1xc} */
     void generate_lifted(Function& SWIG_OUTPUT(vdef_fcn),
@@ -1842,6 +1922,8 @@ namespace casadi {
 
         \sa n_instructions, instruction_input, instruction_output
 
+        \snippetdoc function.dox L_1xf
+
         \identifier{1xf} */
     casadi_int instruction_id(casadi_int k) const;
 
@@ -1852,6 +1934,8 @@ namespace casadi {
 
         \sa instruction_output, n_instructions
 
+        \snippetdoc function.dox L_1xg
+
         \identifier{1xg} */
     std::vector<casadi_int> instruction_input(casadi_int k) const;
 
@@ -1860,6 +1944,8 @@ namespace casadi {
         Only meaningful for constant instructions; MXFunction raises.
 
         \sa instruction_id, n_instructions
+
+        \snippetdoc function.dox L_1xh
 
         \identifier{1xh} */
     double instruction_constant(casadi_int k) const;
@@ -1870,6 +1956,8 @@ namespace casadi {
         (SXFunction and MXFunction)
 
         \sa instruction_input, n_instructions
+
+        \snippetdoc function.dox L_1xi
 
         \identifier{1xi} */
     std::vector<casadi_int> instruction_output(casadi_int k) const;
@@ -1930,15 +2018,21 @@ namespace casadi {
 
         n_out)
 
+        \snippetdoc function.dox L_1xn
+
         \identifier{1xn} */
     size_t sz_res() const;
 
     /** \brief Get the length of the integer work vector needed to evaluate
 
+    \snippetdoc function.dox L_1xo
+
         \identifier{1xo} */
     size_t sz_iw() const;
 
     /** \brief Get the length of the real work vector needed to evaluate
+
+    \snippetdoc function.dox L_1xp
 
         \identifier{1xp} */
     size_t sz_w() const;
@@ -1946,10 +2040,14 @@ namespace casadi {
 #ifndef SWIG
     /** \brief Get number of temporary variables needed
 
+    \snippetdoc function.dox L_1xq
+
         \identifier{1xq} */
     void sz_work(size_t& sz_arg, size_t& sz_res, size_t& sz_iw, size_t& sz_w) const;
 
     /** \brief Set the (persistent) work vectors
+
+    \snippetdoc function.dox L_1xr
 
         \identifier{1xr} */
     void set_work(const double**& arg, double**& res,
@@ -1957,16 +2055,22 @@ namespace casadi {
 
     /** \brief Set the (temporary) work vectors
 
+    \snippetdoc function.dox L_1xs
+
         \identifier{1xs} */
     void set_temp(const double** arg, double** res,
         casadi_int* iw, double* w, int mem=0) const;
 
     /** \brief Set the (persistent and temporary) work vectors
 
+    \snippetdoc function.dox L_1xt
+
         \identifier{1xt} */
     void setup(const double** arg, double** res, casadi_int* iw, double* w, int mem=0) const;
 
     /** \brief Call using a map
+
+    \snippetdoc function.dox L_1xu
 
         \identifier{1xu} */
     template<typename M>
@@ -1974,6 +2078,8 @@ namespace casadi {
                bool always_inline, bool never_inline) const;
 
     /** \brief List merge opportunitities
+
+    \snippetdoc function.dox L_2b6
 
         \identifier{2b6} */
     void merge(const std::vector<MX>& arg,
@@ -2033,6 +2139,8 @@ namespace casadi {
 
     /** \brief Build a function from a serialization stream
 
+    \snippetdoc function.dox L_1xz
+
         \identifier{1xz} */
     static Function deserialize(std::istream& stream);
 
@@ -2056,10 +2164,14 @@ namespace casadi {
 
         \sa save, deserialize, FileDeserializer
 
+        \snippetdoc function.dox L_1y1
+
         \identifier{1y1} */
     static Function load(const std::string& filename);
 
     /** \brief Build a function from a DeserializingStream (C++ serialization API)
+
+    \snippetdoc function.dox L_1y2
 
         \identifier{1y2} */
     static Function deserialize(DeserializingStream& s);
@@ -2082,6 +2194,8 @@ namespace casadi {
 
         With \p allow_all_zero_sparse, an output without nonzeros of the right shape
         passes. Used to check derivative functions.
+
+        \snippetdoc function.dox L_2ml
 
         \identifier{2ml} */
     void assert_sparsity_out(casadi_int i, const Sparsity& sp,
@@ -2147,6 +2261,8 @@ namespace casadi {
 
         \sa has_function, find_function
 
+        \snippetdoc function.dox L_1y4
+
         \identifier{1y4} */
     Function get_function(const std::string &name) const;
 
@@ -2155,6 +2271,8 @@ namespace casadi {
         True if \p fname is among the names returned by get_function().
 
         \sa get_function
+
+        \snippetdoc function.dox L_1y5
 
         \identifier{1y5} */
     bool has_function(const std::string& fname) const;
@@ -2181,6 +2299,8 @@ namespace casadi {
         \param max_depth Maximum nesting depth, negative for no limit
 
         \sa find_functions
+
+        \snippetdoc function.dox L_1y7
 
         \identifier{1y7} */
     Function find_function(const std::string &name, casadi_int max_depth=-1) const;
@@ -2266,6 +2386,8 @@ class CASADI_EXPORT FunctionBuffer {
   int ret_;
 public:
   /** \brief Create a buffer for \p f, allocating its work vectors and a memory object
+
+  \snippetdoc function.dox L_1ya
 
       \identifier{1ya} */
   FunctionBuffer(const Function& f);
