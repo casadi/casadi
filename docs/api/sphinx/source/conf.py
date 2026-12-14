@@ -74,7 +74,7 @@ def skip_member(app, what, name, obj, skip, options):
 
 # Docstrings arrive from SWIG (signature block) + doxy2swigX (prose, provenance links).
 import re
-PROVENANCE = ('Doc source', 'Implementation', 'Extra doc')
+PROVENANCE = ('Doc source', 'Examples source', 'Implementation', 'Extra doc')
 
 
 def _split_top(text):
@@ -224,7 +224,7 @@ def _merge_overload_groups(lines):
         # Doxygen copies a shared doc onto every overload; fold identical copies (they differ
         # only in their provenance lines) into one group listing all their signatures
         key = '\n'.join(l.strip() for l in body if l.strip() and not re.match(
-            r'^(Doc source|Implementation|Extra doc):?\s*(https?://\S+)?$|^https?://\S+$', l.strip()))
+            r'^(Doc source|Examples source|Implementation|Extra doc):?\s*(https?://\S+)?$|^https?://\S+$', l.strip()))
         for g in groups:
             if g[2] == key:
                 g[0].extend(x for x in sigs if x not in g[0])
@@ -233,7 +233,7 @@ def _merge_overload_groups(lines):
             groups.append((list(sigs), body, key))
     # SWIG also prints the (first) doc in the head: a group repeating the head adds nothing
     head_key = '\n'.join(l.strip() for l in _skip_first_literal(head) if l.strip() and not re.match(
-        r'^(Doc source|Implementation|Extra doc):?\s*(https?://\S+)?$|^https?://\S+$', l.strip()))
+        r'^(Doc source|Examples source|Implementation|Extra doc):?\s*(https?://\S+)?$|^https?://\S+$', l.strip()))
     groups = [g for g in groups if g[2] != head_key]
     out = list(head)
     for sigs, body, _ in groups:
@@ -448,7 +448,7 @@ def process_docstring(app, what, name, obj, options, lines):
             if m.group(1) not in since:
                 since.append(m.group(1))
             continue
-        m = re.match(r'^(Doc source|Implementation|Extra doc): *(https?://\S+)?$', s)
+        m = re.match(r'^(Doc source|Examples source|Implementation|Extra doc): *(https?://\S+)?$', s)
         if m:
             links.append([m.group(1), m.group(2)])
             continue
