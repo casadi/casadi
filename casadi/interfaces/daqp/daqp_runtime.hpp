@@ -168,7 +168,9 @@ int casadi_daqp_solve(casadi_daqp_data<T1>* d, const double** arg, double** res,
 
   flag = setup_daqp(&d->daqp,&d->work,&(d->res.setup_time));
   if (flag<0) {
+    free_daqp_ldp(&d->work);
     d->return_status = flag;
+    d_qp->success = 0;
     return 1;
   }
 

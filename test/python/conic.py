@@ -1619,6 +1619,17 @@ class ConicTests(casadiTestCase):
       F = ca.Function("F",[p],[r["x"]])
       self.checkfunction(F,R,inputs=[0.5],digits=digits-aux_options.get("less_digits",0))
 
+  @requires_conic("daqp")
+  def test_daqp_setup_fail(self):
+    # Inconsistent equalities: setup_daqp fails after building the LDP
+    solver = ca.conic("solver", "daqp", {"h": ca.Sparsity.dense(2, 2), "a": ca.Sparsity.dense(2, 2)},
+                   {"error_on_fail": False})
+    for i in range(2):
+      solver(h=ca.DM.eye(2), g=ca.DM([1, 1]), a=ca.DM([[1, 1], [1, 1]]), lba=ca.DM([1, 2]), uba=ca.DM([1, 2]),
+             lbx=-1, ubx=1)
+      self.assertFalse(solver.stats()["success"])
+      self.assertEqual(solver.stats()["return_status"], -6)
+
   @requires_conic("osqp")
   def test_postpone_expand(self):
 
