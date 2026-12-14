@@ -46,7 +46,8 @@ enum class Type {FLOAT32, FLOAT64, INT8, UINT8, INT16, UINT16, INT32, UINT32, IN
   BOOLEAN, STRING, BINARY, ENUMERATION, CLOCK, NUMEL};
 
 /// Causality: FMI 2.0 specification, section 2.2.7 or FMI 3.0 specification, section 2.4.7.4
-enum class Causality {PARAMETER, CALCULATED_PARAMETER, INPUT, OUTPUT, LOCAL, INDEPENDENT, NUMEL};
+enum class Causality {PARAMETER, CALCULATED_PARAMETER, INPUT, OUTPUT, LOCAL, INDEPENDENT,
+  STRUCTURAL_PARAMETER, NUMEL};
 
 /// Variability: FMI 2.0 specification, section 2.2.7 or FMI 3.0 specification, section 2.4.7.4
 enum class Variability {CONSTANT, FIXED, TUNABLE, DISCRETE, CONTINUOUS, NUMEL};
@@ -148,7 +149,7 @@ struct CASADI_EXPORT Variable {
   /// Do other expressions depend on this variable
   bool dependency;
 
-  /// Dependencies
+  /// Dependencies. A single entry -1 means: all knowns.
   mutable std::vector<casadi_int> dependencies;
 
   /// Dependencies
@@ -220,6 +221,7 @@ struct CASADI_EXPORT Variable {
 class CASADI_EXPORT DaeBuilderInternal : public SharedObjectInternal {
   friend class DaeBuilder;
   friend class FmuInternal;
+  friend class Fmu3;
   friend class FmuFunction;
   friend class Variable;
 
@@ -528,6 +530,9 @@ protected:
   bool can_be_instantiated_only_once_per_process_;
   std::vector<std::string> source_files_;
 
+  // fmi-ls-dae: value reference of the parameter enabling DAE mode, -1 if none
+  casadi_int enable_dae_vr_;
+
   /// Name of instance
   std::string name_;
 
@@ -686,8 +691,15 @@ protected:
   // Read DefaultExperiment
   void import_default_experiment(const XmlNode& n);
 
-  // Read dependencies node
+  // Read dependencies node. A missing attribute gives the single entry -1: all knowns.
   std::vector<casadi_int> read_dependencies(const XmlNode& n);
+
+  // Is a list of dependencies the signal (a single entry -1) for a dependency on all knowns?
+  static bool all_knowns(const std::vector<casadi_int>& dependencies);
+
+  // Is a variable of this category a known: time, states (also quadrature states), inputs,
+  // parameters and algebraic variables
+  static bool is_known(Category c);
 
   // Read dependenciesKind node
   std::vector<DependenciesKind> read_dependencies_kind(const XmlNode& n, size_t ndep);

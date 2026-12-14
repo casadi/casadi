@@ -24,6 +24,7 @@ fmi3Instance fmi3InstantiateModelExchange(fmi3String instanceName,
   Model* m = (Model*)calloc(1, sizeof(Model));
   m->v[VR_X] = 1;
   m->v[VR_B] = 1;
+  m->d[1] = fmi3True;
   return m;
 }
 
