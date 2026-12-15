@@ -80,6 +80,11 @@ namespace casadi {
     // Get partial derivatives
     MX pd[2];
     casadi_math<MX>::der(op_, dep(0), dep(1), shared_from_this<MX>(), pd);
+    // Same operand twice: combine the partial derivatives
+    if (op_!=OP_IF_ELSE_ZERO && dep(0).get()==dep(1).get()) {
+      pd[0] += pd[1];
+      pd[1] = MX(pd[1].size1(), pd[1].size2());
+    }
 
     // Propagate forward seeds
     for (casadi_int d=0; d<fsens.size(); ++d) {
@@ -97,6 +102,11 @@ namespace casadi {
     // Get partial derivatives
     MX pd[2];
     casadi_math<MX>::der(op_, dep(0), dep(1), shared_from_this<MX>(), pd);
+    // Same operand twice: combine the partial derivatives
+    if (op_!=OP_IF_ELSE_ZERO && dep(0).get()==dep(1).get()) {
+      pd[0] += pd[1];
+      pd[1] = MX(pd[1].size1(), pd[1].size2());
+    }
 
     // Propagate adjoint seeds
     for (casadi_int d=0; d<aseed.size(); ++d) {
