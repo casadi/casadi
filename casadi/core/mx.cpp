@@ -725,7 +725,7 @@ namespace casadi {
   MX MX::mac(const MX& x, const MX& y, const MX& z, const std::string& blas) {
     if (x.is_scalar() || y.is_scalar()) {
       // Use element-wise multiplication if at least one factor scalar
-      return z + x*y;
+      return z + project(x*y, z.sparsity(), true);
     }
 
     // Check matching dimensions
@@ -735,9 +735,9 @@ namespace casadi {
 
     // Check if we can simplify the product
     if (x.is_eye()) {
-      return y + z;
+      return project(y, z.sparsity(), true) + z;
     } else if (y.is_eye()) {
-      return x + z;
+      return project(x, z.sparsity(), true) + z;
     } else if (x.is_zero() || y.is_zero()) {
       return z;
     } else if (z.is_zero() && x.is_row() && y.is_column() && x.is_dense() && y.is_dense()) {

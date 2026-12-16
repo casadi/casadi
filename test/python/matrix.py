@@ -1324,6 +1324,22 @@ class Matrixtests(casadiTestCase):
     self.checkarray(res0,res1)
 
     
+  def test_mac_identity_sparsity(self):
+    # SX reference: a symbolic t*I never takes the identity or scalar shortcut
+    x = ca.SX.sym("x", 2, 2)
+    t = ca.SX.sym("t")
+    z = ca.SX.sym("z", ca.Sparsity.lower(2))
+    a = t * ca.SX.eye(2)
+    ref = ca.Function("ref", [x, t, z], [ca.mac(a, x, z), ca.mac(x, a, z)])
+    x0 = ca.DM([[1, 3], [2, 4]])
+    z0 = ca.DM(ca.Sparsity.lower(2), [5, 6, 7])
+    for X in [ca.DM, ca.SX]:
+      x, z = X(x0), X(z0)
+      for y, r in zip([ca.mac(X.eye(2), 3*x, z), ca.mac(3*x, X.eye(2), z), ca.mac(X(3), x, z), ca.mac(x, X(3), z)],
+                      ref(x0, 3, z0)*2):
+        self.assertEqual(y.sparsity(), r.sparsity())
+        self.checkarray(ca.DM(y), r)
+
   def test_mac_simplify(self):
     n = 10
     numpy.random.seed(1)

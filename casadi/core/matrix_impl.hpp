@@ -1192,7 +1192,7 @@ namespace casadi {
                                          const std::string& blas) {
     if (x.is_scalar() || y.is_scalar()) {
       // Use element-wise multiplication if at least one factor scalar
-      return z + x*y;
+      return z + project(x*y, z.sparsity(), true);
     }
 
     // Check matching dimensions
@@ -1209,8 +1209,8 @@ namespace casadi {
                           + mtimes(x, y).dim() + " and rhs is " + z.dim() + ".");
 
     // Check if we can simplify the product
-    if (x.is_eye()) return y + z;
-    if (y.is_eye()) return x + z;
+    if (x.is_eye()) return project(y, z.sparsity(), true) + z;
+    if (y.is_eye()) return project(x, z.sparsity(), true) + z;
     if (x.is_zero() || y.is_zero()) return z;
 
     Matrix<Scalar> ret = z;

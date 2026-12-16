@@ -462,6 +462,13 @@ class ADtests(casadiTestCase):
     in1 = [x,y]
     v1 = [ca.DM([1.1,1.3]),ca.DM([[0.7,1.5],[2.1,0.9]])]
 
+    xs = self.mxinputs["column"]["sparse"][0]
+    xy = ca.vertcat(c.vec(y),y[:,0])
+    in2 = [xs,y]
+    v2 = [ca.DM(xs.sparsity(),[1.2,2.3,7,1.4]),v1[1]]
+
+    eye_x0 = x[0]*ca.DM.eye(2)
+
     w=x[:]
     w[1]*=2
 
@@ -600,6 +607,10 @@ class ADtests(casadiTestCase):
           (in1,v1,yy2[:,0],2*c.diag(x),True,"c89"),
           (in1,v1,yyy[:,0],ca.sparsify(ca.DM([[0,1],[1,0]])),True,"c89"),
           (in1,v1,y @ x,y,True,"c89"),
+          (in1,v1,ca.sum1(ca.mac(eye_x0,y,eye_x0)),ca.horzcat(c.diag(y)+1,ca.MX(2,1)),True,"c89"),
+          (in1,v1,ca.sum1(ca.mac(y,eye_x0,eye_x0)),ca.horzcat(c.diag(y)+1,ca.MX(2,1)),True,"c89"),
+          (in2,v2,xs.T @ xy,ca.project(xy.T,xs.sparsity().T),True,"c89"),
+          (in2,v2,xy.T @ xs,ca.project(xy.T,xs.sparsity().T),True,"c89"),
           (in1,v1,x.T @ y.T,y,True,"c89"),
           (in1,v1,ca.mac(y,x,ca.DM.zeros(ca.Sparsity.triplet(2,1,[1],[0]))),y[ca.Sparsity.triplet(2,2,[1,1],[0,1])],True,"c89"),
           (in1,v1,ca.mac(x.T,y.T,ca.DM.zeros(ca.Sparsity.triplet(2,1,[1],[0]).T)),y[ca.Sparsity.triplet(2,2,[1,1],[0,1])],True,"c89"),
@@ -847,6 +858,8 @@ class ADtests(casadiTestCase):
 
             # Scalarized
             if out.is_empty(): continue
+            # Hessian symmetry exploitation requires a dense input
+            if not inputs[0].is_dense(): continue
             s_i  = out.sparsity().row()[0]
             s_j  = out.sparsity().get_col()[0]
             s_k = s_i*out.size2()+s_j

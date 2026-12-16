@@ -2134,6 +2134,41 @@ class MXtests(casadiTestCase):
 
     self.checkarray(f_out[filt],g_out)
 
+  def test_mac_identity_sparsity(self):
+    # SX reference: a symbolic t*I never takes the identity or scalar shortcut
+    def cases(X):
+      x = X.sym("x", 2, 2)
+      t = X.sym("t")
+      z = X.sym("z", ca.Sparsity.lower(2))
+      a = t * ca.DM.eye(2)
+      ret = []
+      for m in [ca.mac(a, x, a), ca.mac(x, a, a)]:
+        y = ca.sum1(m)
+        ret.append(ca.Function("f", [x, t], [ca.substitute(m, t, X(1)), ca.jtimes(m, t, X(1)), ca.jacobian(y, t)]))
+      # Identity adjoint seed
+      A = X.sym("A", 2, 2)
+      L = X.sym("L", ca.Sparsity.lower(2))
+      ret.append(ca.Function("f", [A, L], [ca.jtimes(ca.mac(A, L, X.zeros(2, 2)), L, X(ca.DM.eye(2)), True)]))
+      # Scalar adjoint seed of a sparse inner product
+      r = X.sym("r", ca.Sparsity(1, 3, [0, 1, 2, 2], [0, 0]))
+      c = X.sym("c", 3, 1)
+      ret.append(ca.Function("f", [r, c], [ca.jtimes(ca.mtimes(r, c), r, X(1), True)]))
+      if X is ca.MX:
+        m = [ca.mac(X.eye(2), t*x, z), ca.mac(t*x, X.eye(2), z), ca.mac(t, x, z), ca.mac(x, t, z)]
+      else:
+        m = [ca.mac(a, x, z), ca.mac(x, a, z)]*2
+      ret.append(ca.Function("f", [x, t, z], m))
+      return ret
+
+    x0 = ca.DM([[1, 3], [2, 4]])
+    inputs = [[x0, 7], [x0, 7], [x0, ca.DM(ca.Sparsity.lower(2), [5, 6, 7])],
+              [ca.DM(ca.Sparsity(1, 3, [0, 1, 2, 2], [0, 0]), [1, 2]), ca.DM([10, 20, 30])],
+              [x0, 3, ca.DM(ca.Sparsity.lower(2), [5, 6, 7])]]
+    for f, g, inp in zip(cases(ca.MX), cases(ca.SX), inputs):
+      for i in range(f.n_out()):
+        self.assertEqual(f.sparsity_out(i), g.sparsity_out(i))
+      self.checkfunction_light(f, g, inputs=inp)
+
   def test_mul_zero_wrong(self):
     with self.assertRaises(RuntimeError):
       ca.MX.sym("X",4,5) @ ca.MX.zeros(3,2)
