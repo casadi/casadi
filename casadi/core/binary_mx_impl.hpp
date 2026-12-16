@@ -116,8 +116,8 @@ namespace casadi {
 
           // If dimension mismatch (i.e. one argument is scalar), then sum all the entries
           if (!t.is_scalar() && t.size() != dep(c).size()) {
-            if (pd[c].size()!=s.size()) pd[c] = MX(s.sparsity(), pd[c]);
-            t = dot(pd[c], s);
+            // Each seed can have a different sparsity pattern.
+            t = pd[c].size()==s.size() ? dot(pd[c], s) : dot(MX(s.sparsity(), pd[c]), s);
           }
 
           // Propagate the seeds

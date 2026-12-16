@@ -361,6 +361,12 @@ class ADtests(casadiTestCase):
               J = self.jacobians[inputtype][outputtype](*n)
               self.checkarray(J_out,J,"Jacobian\n Mode: %s\n Input: %s %s\n Output: %s %s"% (mode, inputshape, inputtype, outputshape, outputtype))
 
+  def test_MX_reverse_scalar_broadcast(self):
+    x = ca.MX.sym("x", 2)
+    b = ca.MX.sym("b")
+    J = ca.jacobian(x + b, b, {"allow_forward": False})
+    self.checkarray(ca.evalf(J), ca.DM.ones(2))
+
   def test_jacsparsityMX(self):
     n=array([1.2,2.3,7,4.6])
     for inputshape in ["column","row","matrix"]:
