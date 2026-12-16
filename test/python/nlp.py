@@ -215,6 +215,23 @@ class NLPtests(casadiTestCase):
               self.checkarray(result["x"], ca.DM(2), digits=6)
 
   @requires_nlpsol("conopt")
+  def test_conopt_jump_rows(self):
+    x = ca.SX.sym("x",3)
+    F = ca.Function("F",[x],[ca.floor(x[0])+x[1]])
+    xm = ca.MX.sym("x",3)
+    for v,g in [(x,ca.vertcat(ca.floor(x[0])+x[1]+x[2],x[0]+x[2])),
+                (x,ca.vertcat(F.call([x],False,True)[0]+x[2],x[0]+x[2])),
+                (xm,ca.vertcat(ca.floor(xm[0])+xm[1]+xm[2],xm[0]+xm[2],ca.find(ca.vertcat(xm[1]>0.5,1))))]:
+      f = (v[0]-3)**2+(v[1]-1)**2+(v[2]-0.2)**2
+      solver = ca.nlpsol("solver","conopt",{"x":v,"f":f,"g":g},{"print_time":False})
+      for solver in [solver, ca.Function.deserialize(solver.serialize())]:
+        res = solver(x0=ca.vertcat(2.7,0,0),lbg=-inf,ubg=ca.vertcat(2.5,3,inf)[:g.numel()])
+        self.assertTrue(solver.stats()["success"])
+        self.checkarray(res["x"],ca.DM([3,0.65,-0.15]),digits=6)
+        # floor(x0) must not have been taken as constant
+        self.assertLessEqual(float(ca.Function("g",[v],[g[0]])(res["x"])),2.5+1e-9)
+
+  @requires_nlpsol("conopt")
   def test_conopt_evaluation_errors(self):
     x = ca.SX.sym("x")
     p = ca.SX.sym("p")
