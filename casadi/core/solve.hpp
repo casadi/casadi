@@ -128,6 +128,9 @@ namespace casadi {
     /// Sparsity pattern for the linear system
     virtual const Sparsity& A_sp() const { return dep(1).sparsity();}
 
+    /// Is the linear system I - A instead of A?
+    virtual bool is_unity() const { return false;}
+
     /** \brief Serialize an object without type information
 
         \identifier{g4} */
@@ -332,6 +335,9 @@ namespace casadi {
 
     /// Sparsity pattern for the linear system
     const Sparsity& A_sp() const override;
+
+    /// Is the linear system I - A instead of A?
+    bool is_unity() const override { return true;}
 
     // Sparsity pattern of linear system, cached
     mutable Sparsity A_sp_;

@@ -433,6 +433,21 @@ class LinearSolverTests(casadiTestCase):
         Minv = np.linalg.inv(np.array(ca.densify(A0.T if tr else A0)))
         self.checkarray(J(A0,b_),np.kron(np.eye(2),Minv))
 
+  def test_unit_triangular_solve_derivatives(self):
+    # I-A with a strictly triangular A uses dedicated nodes
+    A_ = ca.DM([[2,-1,3],[1,4,-2],[5,1,3]])
+    b_ = ca.DM([[1,2],[3,-1],[2,4]])
+    strictly_lower = ca.tril(ca.DM.ones(3,3),False).sparsity()
+    for sp in [strictly_lower, strictly_lower.T]:
+      A = ca.MX.sym("A",sp)
+      b = ca.MX.sym("b",3,2)
+      M = ca.DM.eye(3)-A
+      for tr in [False, True]:
+        x = ca.solve(M.T if tr else M,b)
+        self.assertTrue("I - " in str(x))
+        f = ca.Function("f",[A,b],[x])
+        self.checkfunction(f,f.expand(),inputs=[ca.project(A_,sp),b_])
+
   def test_diagonal_inverse_jacobian(self):
     x = ca.MX.sym("x",2)
     y = ca.vertcat(ca.sin(x),ca.vec(ca.inv(ca.diag(x))))

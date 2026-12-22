@@ -107,7 +107,8 @@ namespace casadi {
     std::vector<casadi_int> col_offset(nfwd+1, 0);
     for (casadi_int d=0; d<nfwd; ++d) {
       const MX& B_hat = fseed[d][0];
-      const MX& A_hat = fseed[d][1];
+      // The derivative of I - A is -A_hat
+      const MX A_hat = is_unity() ? -fseed[d][1] : fseed[d][1];
       rhs[d] = Tr ? B_hat - mtimes(A_hat.T(), X) : B_hat - mtimes(A_hat, X);
       col_offset[d+1] = col_offset[d] + rhs[d].size2();
     }
@@ -156,6 +157,7 @@ namespace casadi {
       } else {
         a = -mac(X, rhs[d].T(), MX::zeros(A.sparsity()));
       }
+      if (is_unity()) a = -a;
       if (asens[d][1].is_empty(true)) {
         asens[d][1] = a;
       } else {
@@ -176,10 +178,10 @@ namespace casadi {
     // Number of right-hand-sides
     casadi_int nrhs = dep(0).size2();
 
-    // Sparsities
+    // Sparsities: linear system and nonzeros of A (cf. is_unity)
     const Sparsity& A_sp = this->A_sp();
-    const casadi_int* A_colind = A_sp.colind();
-    const casadi_int* A_row = A_sp.row();
+    const casadi_int* A_colind = dep(1).sparsity().colind();
+    const casadi_int* A_row = dep(1).sparsity().row();
     casadi_int n = A_sp.size1();
 
     // Get pointers to data
@@ -238,10 +240,10 @@ namespace casadi {
     // Number of right-hand-sides
     casadi_int nrhs = dep(0).size2();
 
-    // Sparsities
+    // Sparsities: linear system and nonzeros of A (cf. is_unity)
     const Sparsity& A_sp = this->A_sp();
-    const casadi_int* A_colind = A_sp.colind();
-    const casadi_int* A_row = A_sp.row();
+    const casadi_int* A_colind = dep(1).sparsity().colind();
+    const casadi_int* A_row = dep(1).sparsity().row();
     casadi_int n = A_sp.size1();
 
     // Get pointers to data
