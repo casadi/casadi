@@ -209,7 +209,6 @@ namespace casadi {
       ngs_.push_back(cN);
 
       N_ = nus_.size();
-      uout() << "nus" << nus_.size() << "nxs" << nxs_.size() << std::endl;
       nus_.push_back(0);
 
       if (N_>1) {
@@ -1103,15 +1102,10 @@ casadi_int i, column;
 
     ocp_interface.user_data = &user_data;
 
-    uout() << "ocp_interface" << ocp_interface.get_horizon_length << std::endl;
-
-
     FatropOcpCSolver* s = fatrop_ocp_c_create(&ocp_interface,
       casadi_c_logger_write, casadi_c_logger_flush);
 
     int ret = fatrop_ocp_c_solve(s);
-
-    uout() << "ret" << ret << std::endl;
 
     if (ret) {
       m->d_qp.success = false;
@@ -1140,8 +1134,6 @@ casadi_int i, column;
       offset_fatrop += p->nx[k];
       offset_casadi += p->nx[k]+p->nu[k];
     }
-
-    blasfeo_print_dvec(offset_casadi, const_cast<blasfeo_dvec*>(primal), 0);
 
     m->d_qp.success = true;
     m->d_qp.unified_return_status = SOLVER_RET_SUCCESS;

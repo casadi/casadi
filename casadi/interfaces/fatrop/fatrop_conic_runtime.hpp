@@ -115,10 +115,6 @@ int casadi_fatrop_conic_solve(casadi_fatrop_conic_data<T1>* d, const double** ar
     const casadi_qp_prob<T1>* p_qp = p->qp;
     casadi_qp_data<T1>* d_qp = d->qp;
 
-    for (int i=0;i<casadi_sp_nnz(p_qp->sp_a);++i) {
-      printf("a %d: %e\n", i, d_qp->a[i]);
-    }
-
     casadi_fatrop_conic_mproject(-1.0, d_qp->a, p_qp->sp_a, d->AB, p->ABsp, d->pv);
     casadi_project(d_qp->a, p_qp->sp_a, d->CD, p->CDsp, d->pv);
 
