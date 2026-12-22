@@ -2920,6 +2920,51 @@ class Functiontests(casadiTestCase):
       f = ca.Function('f',[x,y,z],[x,y,z],["x","y","z"],["a","b","c"],{"default_in": [1,2,3]})
       self.check_codegen(f,{"x":5,"z":3},main=True)
 
+  def test_factory_multiple_blocks(self):
+    # Requesting several blocks at once must match requesting them one by one
+    x_ = ca.DM([[1,2,3],[4,5,6]])
+    for X in [ca.SX,ca.MX]:
+      for shape,p_shape in [((2,1),(2,1)),((2,1),(1,2)),((1,3),(1,2)),((2,3),(1,2))]:
+        x = X.sym("x",*shape)
+        p = X.sym("p",*p_shape)
+        f = ca.Function("f",[x,p],[ca.sin(x)*p[0],ca.sumsqr(x)*p[1]*p[0]],["x","p"],["y","z"])
+        args = [x_[:shape[0],:shape[1]],ca.reshape(ca.DM([0.3,0.7]),p_shape)]
+        for blocks in [["jac:y:x","jac:y:p"],
+                       ["jac:y:x","jac:z:x"],
+                       ["jac:y:x","jac:y:p","jac:z:x","jac:z:p"],
+                       ["hess:z:x:x","hess:z:x:p"],
+                       ["hess:z:x:x","hess:z:x:p","hess:z:p:p"],
+                       ["hess:z:x:x","hess:z:x:p","hess:z:p:x","hess:z:p:p"],
+                       ["hess:z:x:p","hess:z:p:x"]]:
+          res = f.factory("F",["x","p"],blocks).call(args)
+          for b,r in zip(blocks,res):
+            self.checkarray(r,f.factory("F",["x","p"],[b])(*args))
+      # Output without nonzeros
+      for sp in [ca.Sparsity.diag(2),ca.Sparsity.lower(2)]:
+        x = X.sym("x",sp)
+        p = X.sym("p",2)
+        f = ca.Function("f",[x,p],[X(0,1)],["x","p"],["y"])
+        for opts in [{},{"compact":True}]:
+          blocks = ["jac:y:x","jac:y:p"]
+          F = f.factory("F",["x","p"],blocks,{},opts)
+          for i,b in enumerate(blocks):
+            self.assertEqual(F.size_out(i),f.factory("F",["x","p"],[b],{},opts).size_out(0))
+      # Input without columns
+      x = X.sym("x",1,2)
+      p = X.sym("p",1,0)
+      f = ca.Function("f",[x,p],[x[0]+2*x[1]],["x","p"],["y"])
+      res = f.factory("F",["x","p"],["jac:y:x","jac:y:p"])(1,0)
+      self.checkarray(res[0],ca.DM([[1,2]]))
+      self.assertEqual(res[1].size(),(1,0))
+      # Sparse input
+      x = X.sym("x",ca.Sparsity.lower(2))
+      p = X.sym("p",ca.Sparsity(1,1))
+      f = ca.Function("f",[x,p],[ca.sumsqr(x)],["x","p"],["y"])
+      res = f.factory("F",["x","p"],["hess:y:x:x","hess:y:x:p","hess:y:p:x","hess:y:p:p"])(1,0)
+      self.checkarray(res[0],ca.diag(ca.DM([2,2,0,2])))
+      for r,size in zip(res,[(4,4),(4,1),(1,4),(1,1)]):
+        self.assertEqual(r.size(),size)
+
   def test_factory_inherit_options(self):
       x = ca.MX.sym("x",5)
 
