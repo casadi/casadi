@@ -1325,6 +1325,17 @@ class ConicTests(casadiTestCase):
     print("codegen starts here")   
     self.check_codegen(solver,dict(a=A,h=H,lba=lbg,uba=ubg,g=g,lbx=lbx,ubx=ubx,x0=sol["x"],lam_a0=sol["lam_a"],lam_x0=sol["lam_x"]),std="c99",extralibs=["hpipm","blasfeo"],extra_options=fatrop_flags,digits=9)
         
+  @requires_conic("fatrop")
+  @requires_nlpsol("fatrop")
+  def test_fatrop_after_nlpsol(self):
+    # issue #3876: printed through the stream of a destroyed fatrop nlpsol
+    x = ca.MX.sym("x")
+    solver = ca.nlpsol("solver", "fatrop", {"x": x, "f": (x-5)**2})
+    solver()
+    del solver
+    solver = ca.qpsol("solver", "fatrop", {"x": x, "f": (x-5)**2})
+    self.checkarray(solver()["x"], 5, digits=7)
+
   @requires_nlpsol("ipopt")
   def test_SOCP(self):
 

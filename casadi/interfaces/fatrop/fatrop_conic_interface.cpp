@@ -23,6 +23,7 @@
  */
 
 #include "fatrop_conic_interface.hpp"
+#include "casadi/casadi_c.h"
 #include <numeric>
 #include <cstring>
 
@@ -1105,7 +1106,8 @@ casadi_int i, column;
     uout() << "ocp_interface" << ocp_interface.get_horizon_length << std::endl;
 
 
-    FatropOcpCSolver* s = fatrop_ocp_c_create(&ocp_interface, 0, 0);
+    FatropOcpCSolver* s = fatrop_ocp_c_create(&ocp_interface,
+      casadi_c_logger_write, casadi_c_logger_flush);
 
     int ret = fatrop_ocp_c_solve(s);
 
