@@ -22,6 +22,7 @@
 #
 #
 import casadi as ca
+import re
 import sys
 from numpy import inf, pi
 import casadi as c
@@ -30,7 +31,7 @@ import numpy as np
 import unittest
 from types import *
 from numpy import array
-from helpers import args, casadiTestCase, codegen_check_digits, memory_heavy, requires_conic, requires_nlpsol
+from helpers import args, capture_stdout, casadiTestCase, codegen_check_digits, memory_heavy, requires_conic, requires_nlpsol
 import itertools
 from typing import Any
 import copy
@@ -723,7 +724,58 @@ class NLPtests(casadiTestCase):
     solver = ca.nlpsol("solver","knitro",nlp,{"options_file":"my_knitro.opt"})
     with self.assertOutput(["maxit:","42"],[]):
         solver()
- 
+
+  @requires_nlpsol("knitro")
+  @requires_nlpsol("ipopt")
+  def test_knitro_structure(self):
+    # Issue #3219: linear and quadratic parts passed to Knitro as structure
+    def characteristics(out):
+      ret = {"objective": re.findall(r"Objective type:\s+(\w+)", out)[0]}
+      for k in ["linear equalities", "linear one-sided inequalities",
+                "quadratic one-sided inequalities", "gen. nonlinear one-sided inequalities"]:
+        ret[k] = int(re.findall(r"^\s+" + re.escape(k) + r":\s+(\d+)", out, re.M)[0])
+      return ret
+
+    x = ca.MX.sym("x",3)
+    p = ca.MX.sym("p")
+    f = (x[0]-p)**2+(x[1]-2)**2+0.5*x[0]*x[1]+x[2]
+    g = ca.vertcat(x[0]+2*x[1]+x[2]+1, x[0]**2+x[1]**2, ca.exp(x[2])+x[0], p*x[1])
+    nlp = {"x":x,"p":p,"f":f,"g":g}
+    solver_in = {"x0":0,"lbx":-10,"ubx":10,"lbg":[3,-inf,-inf,-1],"ubg":[3,4,5,inf]}
+
+    ipopt = ca.nlpsol("solver","ipopt",nlp,{"ipopt.tol":1e-10,"print_time":False,"ipopt.print_level":0})
+    knitro_opts = {"knitro":{"feastol":1e-10,"opttol":1e-10}}
+    for opts, ref in [({}, {"objective":"quadratic","linear equalities":1,"linear one-sided inequalities":1,
+                            "quadratic one-sided inequalities":1,"gen. nonlinear one-sided inequalities":1}),
+                      ({"detect_linear_constraints":False}, {"objective":"general","linear equalities":0,"linear one-sided inequalities":0,
+                            "quadratic one-sided inequalities":0,"gen. nonlinear one-sided inequalities":3})]:
+      solver = ca.nlpsol("solver","knitro",nlp,dict(knitro_opts,**opts))
+      for pval in [0.7, 1.3]:
+        sol_ref = ipopt(p=pval,**solver_in)
+        with capture_stdout() as out:
+          sol = solver(p=pval,**solver_in)
+        self.assertEqual(characteristics(out[0]),ref)
+        self.assertTrue(solver.stats()["success"])
+        for k in ["x","f","g","lam_x","lam_g"]:
+          self.checkarray(sol[k],sol_ref[k],k,digits=6)
+
+    # Purely linear problem: no callback at all
+    nlp = {"x":x,"f":x[0]+2*x[1]-x[2],"g":ca.vertcat(x[0]+x[1]+x[2]-1,x[0]-x[1])}
+    solver = ca.nlpsol("solver","knitro",nlp,knitro_opts)
+    with capture_stdout() as out:
+      sol = solver(lbx=0,ubx=10,lbg=[0,-inf],ubg=[0,0])
+    self.assertEqual(characteristics(out[0])["objective"],"linear")
+    self.checkarray(sol["x"],ca.DM([0,0,1]),digits=6)
+    self.checkarray(sol["f"],-1,digits=6)
+
+    # User-provided types may only be more general than detected
+    nlp = {"x":x,"f":ca.sumsqr(x),"g":ca.vertcat(x[0],ca.sin(x[1]))}
+    ca.nlpsol("solver","knitro",nlp,{"objtype":0,"contype":[2,0]})
+    with self.assertInException("objtype"):
+      ca.nlpsol("solver","knitro",nlp,{"objtype":1})
+    with self.assertInException("contype"):
+      ca.nlpsol("solver","knitro",nlp,{"contype":[1,1]})
+
   @requires_nlpsol("ipopt")
   def test_ipopt_linear_solvers(self):
 

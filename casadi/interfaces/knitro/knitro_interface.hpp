@@ -57,8 +57,14 @@ namespace casadi {
     // Inputs
     double *wlbx, *wubx, *wlbg, *wubg;
 
+    // Objective and constraints with derivatives at x=0
+    double *fg0, *gf_jg0, *hess0, *lam0;
+
     // Stats
     const char* return_status;
+
+    // Per-thread callback buffers
+    std::vector< std::vector<double> > cb_w;
 
     /// Constructor
     KnitroMemory(const KnitroInterface& self);
@@ -133,8 +139,20 @@ namespace casadi {
     // KNITRO options
     Dict opts_;
 
+    // Type of objective
+    int objtype_;
+
     // Type of constraints
     std::vector<int> contype_;
+
+    // Constraints evaluated in the callback, linear and quadratic constraints
+    std::vector<int> cb_cons_, lin_cons_, quad_cons_;
+
+    // Jacobian nonzeros of the callback constraints
+    std::vector<casadi_int> cb_jac_nz_;
+
+    // Set up index vectors from objtype_ and contype_
+    void set_knitro_prob();
 
     // Type of complementarity constraints
     std::vector<int> comp_type_;

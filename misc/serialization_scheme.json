@@ -122,7 +122,7 @@
       1
     ],
     "KnitroInterface": [
-      2
+      3
     ],
     "LapackLu": [
       1
@@ -499,8 +499,12 @@
       ]
     },
     "KnitroInterface": {
+      "KnitroInterface::objtype": [
+        3
+      ],
       "KnitroInterface::options_file": [
-        2
+        2,
+        3
       ]
     },
     "LinsolQr": {
@@ -1017,7 +1021,8 @@
     ],
     "KnitroInterface": [
       1,
-      2
+      2,
+      3
     ],
     "LapackLu": [
       1
@@ -6650,7 +6655,7 @@
           "minimum": 1,
           "name": "KnitroInterface",
           "op": "version",
-          "value": 2
+          "value": 3
         },
         {
           "name": "KnitroInterface::contype",
@@ -6716,6 +6721,27 @@
             [
               "literal",
               2
+            ]
+          ],
+          "op": "if"
+        },
+        {
+          "body": [
+            {
+              "name": "KnitroInterface::objtype",
+              "op": "field",
+              "type": "int"
+            }
+          ],
+          "condition": [
+            "greater_equal",
+            [
+              "version",
+              "KnitroInterface"
+            ],
+            [
+              "literal",
+              3
             ]
           ],
           "op": "if"

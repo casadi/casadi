@@ -76,10 +76,13 @@ namespace casadi {
         "Read options from file (solver specific)"}},
       {"detect_linear_constraints",
        {OT_BOOL,
-        "Detect type of constraints"}},
+        "Detect linear and quadratic objective and constraints"}},
+      {"objtype",
+       {OT_INT,
+        "Type of objective (KN_OBJTYPE_*), detected if omitted"}},
       {"contype",
        {OT_INTVECTOR,
-        "Type of constraint"}},
+        "Type of constraints (KN_CONTYPE_*), detected if omitted"}},
       {"complem_variables",
        {OT_INTVECTORVECTOR,
         "List of complementary constraints on simple bounds. "
@@ -93,6 +96,7 @@ namespace casadi {
     bool detect_linear_constraints = true;
     std::vector< std::vector<casadi_int> > complem_variables;
     options_file_ = "";
+    objtype_ = -2;
 
     // Read user options
     for (auto&& op : opts) {
@@ -100,6 +104,8 @@ namespace casadi {
         opts_ = op.second;
       } else if (op.first=="options_file") {
         options_file_ = op.second.to_string();
+      } else if (op.first=="objtype") {
+        objtype_ = op.second;
       } else if (op.first=="contype") {
         contype_ = op.second;
       } else if (op.first=="detect_linear_constraints") {
@@ -108,19 +114,6 @@ namespace casadi {
         complem_variables = op.second;
       }
     }
-
-    // Type of constraints, general by default
-    if (contype_.empty()) {
-      contype_.resize(ng_, KN_CONTYPE_GENERAL);
-      if (detect_linear_constraints) {
-        std::vector<bool> nl_g = oracle_.which_depends("x", {"g"}, 2, true);
-        std::vector<bool> jump_g = oracle_.which_jump("x", {"g"}, true);
-        for (casadi_int i=0;i<ng_;++i)
-          contype_[i] = nl_g[i] || jump_g[i] ? KN_CONTYPE_GENERAL : KN_CONTYPE_LINEAR;
-      }
-    }
-
-    casadi_assert_dev(contype_.size()==ng_);
 
 
     comp_type_.resize(complem_variables.size(), KN_CCTYPE_VARVAR);
@@ -144,6 +137,46 @@ namespace casadi {
                                   {"triu:hess:gamma:x:x"},
                                   {{"gamma", {"f", "g"}}});
     hesslag_sp_ = hess_l_fcn.sparsity_out(0);
+
+    // Detect linear and quadratic objective and constraints
+    int ftype = KN_OBJTYPE_GENERAL;
+    std::vector<int> gtype(ng_, KN_CONTYPE_GENERAL);
+    if (detect_linear_constraints || objtype_!=-2 || !contype_.empty()) {
+      std::vector<bool> nl = oracle_.which_depends("x", {"f", "g"}, 2, true);
+      std::vector<bool> jump = oracle_.which_jump("x", {"f", "g"}, true);
+      std::vector<bool> nl_d = gf_jg_fcn.which_depends("x", {"grad_f_x", "jac_g_x"}, 2, true);
+      // Rows with a Jacobian entry entering nonlinearly
+      std::vector<bool> nl2(1+ng_, false);
+      for (casadi_int k=0; k<nx_; ++k) if (nl_d[k]) nl2[0] = true;
+      std::vector<casadi_int> jrow = jacg_sp_.get_row();
+      for (casadi_int k=0; k<jrow.size(); ++k) if (nl_d[nx_+k]) nl2[1+jrow[k]] = true;
+      for (casadi_int i=0; i<1+ng_; ++i) {
+        int t = jump[i] || nl2[i] ? KN_CONTYPE_GENERAL :
+                nl[i] ? KN_CONTYPE_QUADRATIC : KN_CONTYPE_LINEAR;
+        if (i==0) {
+          ftype = t;
+        } else {
+          gtype[i-1] = t;
+        }
+      }
+    }
+
+    // User-provided types may only be more general than detected
+    if (objtype_==-2) objtype_ = detect_linear_constraints ? ftype : KN_OBJTYPE_GENERAL;
+    if (contype_.empty()) {
+      contype_ = detect_linear_constraints ? gtype : std::vector<int>(ng_, KN_CONTYPE_GENERAL);
+    }
+    casadi_assert(contype_.size()==ng_,
+      "Option 'contype' must have length " + str(ng_) + ".");
+    casadi_assert(objtype_==KN_OBJTYPE_GENERAL || (ftype!=KN_OBJTYPE_GENERAL
+      && objtype_>=ftype && objtype_<=KN_OBJTYPE_QUADRATIC),
+      "Option 'objtype' is inconsistent with the objective.");
+    for (casadi_int i=0; i<ng_; ++i) {
+      casadi_assert(contype_[i]==KN_CONTYPE_GENERAL || (gtype[i]!=KN_CONTYPE_GENERAL
+        && contype_[i]>=gtype[i] && contype_[i]<=KN_CONTYPE_QUADRATIC),
+        "Option 'contype' is inconsistent with constraint " + str(i) + ".");
+    }
+    set_knitro_prob();
 
     unsigned int hc = 0;
     #ifdef CASADI_WITH_THREAD
@@ -178,11 +211,55 @@ namespace casadi {
     alloc_w(nx_, true); // wubx_
     alloc_w(ng_, true); // wlbg_
     alloc_w(ng_, true); // wubg_
+    alloc_w(1+ng_, true); // fg0
+    alloc_w(nx_+jacg_sp_.nnz(), true); // gf_jg0
+    alloc_w(hesslag_sp_.nnz(), true); // hess0
+    alloc_w(ng_, true); // lam0
   }
 
+  void KnitroInterface::set_knitro_prob() {
+    cb_cons_.clear();
+    lin_cons_.clear();
+    quad_cons_.clear();
+    for (casadi_int i=0; i<ng_; ++i) {
+      if (contype_[i]==KN_CONTYPE_LINEAR) {
+        lin_cons_.push_back(i);
+      } else if (contype_[i]==KN_CONTYPE_QUADRATIC) {
+        quad_cons_.push_back(i);
+      } else {
+        cb_cons_.push_back(i);
+      }
+    }
+    cb_jac_nz_.clear();
+    std::vector<casadi_int> jrow = jacg_sp_.get_row();
+    for (casadi_int k=0; k<jrow.size(); ++k) {
+      if (contype_[jrow[k]]==KN_CONTYPE_GENERAL) cb_jac_nz_.push_back(k);
+    }
+  }
+
+namespace {
+  // Append the terms of x'*H*x/2, H upper triangular, dropping zeros
+  void append_quadratic(const Sparsity& sp, const double* h, std::vector<int>& ind1,
+      std::vector<int>& ind2, std::vector<double>& coef) {
+    const casadi_int* colind = sp.colind();
+    const casadi_int* row = sp.row();
+    for (casadi_int c=0; c<sp.size2(); ++c) {
+      for (casadi_int k=colind[c]; k<colind[c+1]; ++k) {
+        if (h[k]==0) continue;
+        ind1.push_back(row[k]);
+        ind2.push_back(c);
+        coef.push_back(row[k]==c ? 0.5*h[k] : h[k]);
+      }
+    }
+  }
+} // namespace
+
   int KnitroInterface::init_mem(void* mem) const {
-    return Nlpsol::init_mem(mem);
-    //auto m = static_cast<KnitroMemory*>(mem);
+    if (Nlpsol::init_mem(mem)) return 1;
+    auto m = static_cast<KnitroMemory*>(mem);
+    m->cb_w.resize(max_num_threads_);
+    for (auto& w : m->cb_w) w.resize(std::max(1+ng_, nx_+jacg_sp_.nnz()));
+    return 0;
 
     // Commented out since I have not found out how to change the bounds
     // Allocate KNITRO memory block
@@ -201,6 +278,10 @@ namespace casadi {
     m->wubx = w; w += nx_;
     m->wlbg = w; w += ng_;
     m->wubg = w; w += ng_;
+    m->fg0 = w; w += 1+ng_;
+    m->gf_jg0 = w; w += nx_+jacg_sp_.nnz();
+    m->hess0 = w; w += hesslag_sp_.nnz();
+    m->lam0 = w; w += ng_;
   }
 
   int casadi_KN_puts(const char * const str, void * const userParams) {
@@ -222,11 +303,14 @@ namespace casadi {
     status = KN_set_puts_callback(m->kc, casadi_KN_puts, nullptr);
     casadi_assert(status == 0, "KN_set_puts_callback failed");
 
-    // Jacobian sparsity
+    // Jacobian sparsity of the callback constraints
     std::vector<int> Jcol, Jrow;
     if (!jacg_sp_.is_null()) {
-      assign_vector(jacg_sp_.get_col(), Jcol);
-      assign_vector(jacg_sp_.get_row(), Jrow);
+      std::vector<casadi_int> col = jacg_sp_.get_col(), row = jacg_sp_.get_row();
+      for (casadi_int k : cb_jac_nz_) {
+        Jcol.push_back(col[k]);
+        Jrow.push_back(row[k]);
+      }
     }
 
     if (!options_file_.empty()) {
@@ -325,21 +409,111 @@ namespace casadi {
       get_ptr(comp_type_), get_ptr(comp_i1_), get_ptr(comp_i2_));
     casadi_assert(status==0, "KN_set_compcons failed");
 
-    // Register callback functions
-    status = KN_add_eval_callback(m->kc, true, ng_, get_ptr(gindex), &callback, &m->cb);
-    casadi_assert(status==0, "KN_add_eval_callback failed");
-
-    status = KN_set_cb_grad(m->kc, m->cb, nx_, get_ptr(xindex),
-                            Jcol.size(), get_ptr(Jrow), get_ptr(Jcol), &callback);
-    casadi_assert(status==0, "KN_set_cb_grad failed");
-
-    if (nnzH>0) {
-      status = KN_set_cb_hess(m->kc, m->cb, nnzH, get_ptr(Hrow), get_ptr(Hcol), &callback);
-      casadi_assert(status==0, "KN_set_cb_hess failed");
+    // Linear and quadratic structure, from a Taylor expansion at x=0
+    bool eval_obj = objtype_==KN_OBJTYPE_GENERAL;
+    if (!eval_obj || !lin_cons_.empty() || !quad_cons_.empty()) {
+      m->arg[0] = nullptr;
+      m->arg[1] = d_nlp->p;
+      m->res[0] = m->fg0;
+      m->res[1] = m->fg0 + 1;
+      casadi_assert(!calc_function(m, "nlp_fg"), "nlp_fg failed");
+      m->arg[0] = nullptr;
+      m->arg[1] = d_nlp->p;
+      m->res[0] = m->gf_jg0;
+      m->res[1] = m->gf_jg0 + nx_;
+      casadi_assert(!calc_function(m, "nlp_gf_jg"), "nlp_gf_jg failed");
+      const double* jac0 = m->gf_jg0 + nx_;
+      casadi_clear(m->lam0, ng_);
+      double sigma = 1;
+      m->arg[0] = nullptr;
+      m->arg[1] = d_nlp->p;
+      m->arg[2] = &sigma;
+      m->arg[3] = m->lam0;
+      m->res[0] = m->hess0;
+      // Objective
+      if (!eval_obj) {
+        status = KN_add_obj_constant(m->kc, m->fg0[0]);
+        casadi_assert(status==0, "KN_add_obj_constant failed");
+        status = KN_add_obj_linear_struct(m->kc, nx_, get_ptr(xindex), m->gf_jg0);
+        casadi_assert(status==0, "KN_add_obj_linear_struct failed");
+        if (objtype_==KN_OBJTYPE_QUADRATIC && nnzH>0) {
+          casadi_assert(!calc_function(m, "nlp_hess_l"), "nlp_hess_l failed");
+          std::vector<int> ind1, ind2;
+          std::vector<double> coef;
+          append_quadratic(hesslag_sp_, m->hess0, ind1, ind2, coef);
+          status = KN_add_obj_quadratic_struct(m->kc, coef.size(),
+            get_ptr(ind1), get_ptr(ind2), get_ptr(coef));
+          casadi_assert(status==0, "KN_add_obj_quadratic_struct failed");
+        }
+      }
+      // Constraints
+      std::vector<int> ind, ind1, ind2;
+      std::vector<double> coef;
+      for (const std::vector<int>* cons : {&lin_cons_, &quad_cons_}) {
+        for (int i : *cons) {
+          ind.push_back(i);
+          coef.push_back(m->fg0[1+i]);
+        }
+      }
+      if (!ind.empty()) {
+        status = KN_add_con_constants(m->kc, ind.size(), get_ptr(ind), get_ptr(coef));
+        casadi_assert(status==0, "KN_add_con_constants failed");
+      }
+      ind.clear();
+      coef.clear();
+      const casadi_int* colind = jacg_sp_.colind();
+      const casadi_int* row = jacg_sp_.row();
+      for (casadi_int c=0; c<nx_; ++c) {
+        for (casadi_int k=colind[c]; k<colind[c+1]; ++k) {
+          if (contype_[row[k]]==KN_CONTYPE_GENERAL) continue;
+          ind.push_back(row[k]);
+          ind1.push_back(c);
+          coef.push_back(jac0[k]);
+        }
+      }
+      if (!coef.empty()) {
+        status = KN_add_con_linear_struct(m->kc, coef.size(),
+          get_ptr(ind), get_ptr(ind1), get_ptr(coef));
+        casadi_assert(status==0, "KN_add_con_linear_struct failed");
+      }
+      ind.clear();
+      ind1.clear();
+      coef.clear();
+      sigma = 0;
+      for (int i : quad_cons_) {
+        if (nnzH==0) break;
+        m->lam0[i] = 1;
+        casadi_assert(!calc_function(m, "nlp_hess_l"), "nlp_hess_l failed");
+        m->lam0[i] = 0;
+        append_quadratic(hesslag_sp_, m->hess0, ind1, ind2, coef);
+        ind.resize(coef.size(), i);
+      }
+      if (!coef.empty()) {
+        status = KN_add_con_quadratic_struct(m->kc, coef.size(),
+          get_ptr(ind), get_ptr(ind1), get_ptr(ind2), get_ptr(coef));
+        casadi_assert(status==0, "KN_add_con_quadratic_struct failed");
+      }
     }
 
-    status = KN_set_cb_user_params(m->kc, m->cb, static_cast<void*>(m));
-    casadi_assert(status==0, "KN_set_cb_user_params failed");
+    // Register callback functions for the general objective and constraints
+    if (eval_obj || !cb_cons_.empty()) {
+      status = KN_add_eval_callback(m->kc, eval_obj, cb_cons_.size(), get_ptr(cb_cons_),
+                                    &callback, &m->cb);
+      casadi_assert(status==0, "KN_add_eval_callback failed");
+
+      status = KN_set_cb_grad(m->kc, m->cb, eval_obj ? nx_ : 0,
+                              eval_obj ? get_ptr(xindex) : nullptr,
+                              Jcol.size(), get_ptr(Jrow), get_ptr(Jcol), &callback);
+      casadi_assert(status==0, "KN_set_cb_grad failed");
+
+      if (nnzH>0) {
+        status = KN_set_cb_hess(m->kc, m->cb, nnzH, get_ptr(Hrow), get_ptr(Hcol), &callback);
+        casadi_assert(status==0, "KN_set_cb_hess failed");
+      }
+
+      status = KN_set_cb_user_params(m->kc, m->cb, static_cast<void*>(m));
+      casadi_assert(status==0, "KN_set_cb_user_params failed");
+    }
 
     // NumThreads to 1 to prevent segmentation fault
     status = KN_set_int_param_by_name(m->kc, "numthreads", 1);
@@ -404,6 +578,9 @@ namespace casadi {
       // Get thread local memory
       auto ml = m->thread_local_mem.at(thread_id);
       auto d_nlp = &m->d_nlp;
+      const KnitroInterface& self = m->self;
+      bool eval_obj = self.objtype_==KN_OBJTYPE_GENERAL;
+      double* w = get_ptr(m->cb_w.at(thread_id));
       const double *x;
       // Direct to the correct function
       switch (evalRequest->type) {
@@ -415,9 +592,11 @@ namespace casadi {
       c = evalResult->c;
       ml->arg[0] = x;
       ml->arg[1] = d_nlp->p;
-      ml->res[0] = obj;
-      ml->res[1] = c;
-      if (m->self.calc_function(m, "nlp_fg", nullptr, thread_id)) return KN_RC_EVAL_ERR;
+      ml->res[0] = w;
+      ml->res[1] = w + 1;
+      if (self.calc_function(m, "nlp_fg", nullptr, thread_id)) return KN_RC_EVAL_ERR;
+      if (eval_obj) *obj = w[0];
+      for (casadi_int j=0; j<self.cb_cons_.size(); ++j) c[j] = w[1+self.cb_cons_[j]];
       break;
       case KN_RC_EVALGA:
       double *objGrad;
@@ -427,9 +606,11 @@ namespace casadi {
       jac = evalResult->jac;
       ml->arg[0] = x;
       ml->arg[1] = d_nlp->p;
-      ml->res[0] = objGrad;
-      ml->res[1] = jac;
-      if (m->self.calc_function(m, "nlp_gf_jg", nullptr, thread_id)) return KN_RC_EVAL_ERR;
+      ml->res[0] = w;
+      ml->res[1] = w + self.nx_;
+      if (self.calc_function(m, "nlp_gf_jg", nullptr, thread_id)) return KN_RC_EVAL_ERR;
+      if (eval_obj) casadi_copy(w, self.nx_, objGrad);
+      for (casadi_int j=0; j<self.cb_jac_nz_.size(); ++j) jac[j] = w[self.nx_+self.cb_jac_nz_[j]];
       break;
       case KN_RC_EVALH_NO_F:
       case KN_RC_EVALH:
@@ -439,13 +620,16 @@ namespace casadi {
       x = evalRequest->x;
       hess = evalResult->hess;
       lambda = evalRequest->lambda;
-      sigma = *(evalRequest->sigma);
+      // Structured parts are not part of the callback
+      sigma = eval_obj ? *(evalRequest->sigma) : 0;
+      casadi_clear(w, self.ng_);
+      for (int i : self.cb_cons_) w[i] = lambda[i];
       ml->arg[0] = x;
       ml->arg[1] = d_nlp->p;
       ml->arg[2] = &sigma;
-      ml->arg[3] = lambda;
+      ml->arg[3] = w;
       ml->res[0] = hess;
-      if (m->self.calc_function(m, "nlp_hess_l", nullptr, thread_id)) {
+      if (self.calc_function(m, "nlp_hess_l", nullptr, thread_id)) {
         casadi_error("calc_hess_l failed");
       }
       break;
@@ -528,7 +712,7 @@ namespace casadi {
   }
 
   KnitroInterface::KnitroInterface(DeserializingStream& s) : Nlpsol(s) {
-    int version = s.version("KnitroInterface", 1, 2);
+    int version = s.version("KnitroInterface", 1, 3);
     s.unpack("KnitroInterface::contype", contype_);
     s.unpack("KnitroInterface::comp_type", comp_type_);
     s.unpack("KnitroInterface::comp_i1", comp_i1_);
@@ -541,11 +725,18 @@ namespace casadi {
     } else {
       options_file_ = "";
     }
+    if (version>=3) {
+      s.unpack("KnitroInterface::objtype", objtype_);
+    } else {
+      objtype_ = KN_OBJTYPE_GENERAL;
+      for (int& t : contype_) t = KN_CONTYPE_GENERAL;
+    }
+    set_knitro_prob();
   }
 
   void KnitroInterface::serialize_body(SerializingStream &s) const {
     Nlpsol::serialize_body(s);
-    s.version("KnitroInterface", 2);
+    s.version("KnitroInterface", 3);
     s.pack("KnitroInterface::contype", contype_);
     s.pack("KnitroInterface::comp_type", comp_type_);
     s.pack("KnitroInterface::comp_i1", comp_i1_);
@@ -554,6 +745,7 @@ namespace casadi {
     s.pack("KnitroInterface::jacg_sp", jacg_sp_);
     s.pack("KnitroInterface::hesslag_sp", hesslag_sp_);
     s.pack("KnitroInterface::options_file", options_file_);
+    s.pack("KnitroInterface::objtype", objtype_);
   }
 
   KnitroMemory::KnitroMemory(const KnitroInterface& self) : self(self) {
