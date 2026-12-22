@@ -5344,6 +5344,27 @@ class MXtests(casadiTestCase):
         print(r)
         self.assertTrue("@1=sin(y)" in str(r))
       
+  def test_cse_multiple_output(self):
+    # Outputs of equal multiple-output nodes must be merged, in any order
+    x = ca.MX.sym("x",2,6)
+    p = ca.MX.sym("p")
+    def split(e,order):
+      parts = ca.horzsplit(e)
+      return [parts[i] for i in order]
+    f = ca.Function("f",[x,p],[x*p,ca.MX(2,1),ca.sin(x),p],{"never_inline":True})
+    a = split(ca.cos(x),[0,1,2,3,4,5]) + split(ca.cos(x),[5,3,1,0,2,4])
+    b = [c for i in range(3) for c in f(x,ca.sin(p))[:3]]
+    y = ca.horzcat(*(a+b))
+    y_cse = ca.cse(y)
+    args = [ca.DM.rand(2,6),0.3]
+    F = ca.Function("F",[x,p],[y])
+    F_cse = ca.Function("F",[x,p],[y_cse])
+    self.checkarray(F(*args),F_cse(*args))
+    ops = [F_cse.instruction_id(k) for k in range(F_cse.n_instructions())]
+    self.assertEqual(ops.count(ca.OP_HORZSPLIT),1)
+    self.assertEqual(ops.count(ca.OP_CALL),1)
+    self.assertEqual(ops.count(ca.OP_COS),1)
+
   def test_is_slice2(self):
 
     m = 13

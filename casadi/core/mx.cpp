@@ -2714,6 +2714,10 @@ namespace casadi {
           res1.resize(it->res.size());
           it->data->eval_mx(arg1, res1);
 
+          // Outputs of a multiple-output node share their parent: reuse its cache lookup,
+          // since the cost of a lookup may grow with the number of outputs
+          MX parent, parent_cse;
+
           // Get the result
           for (casadi_int i=0; i<res1.size(); ++i) {
             casadi_int el = it->res[i]; // index of the output
@@ -2723,10 +2727,14 @@ namespace casadi {
             // Default assumption is that out_i is not an output node
             casadi_int output_node = -1;
 
-            if (out_i.is_output()) {
+            if (out_i.is_output() && out_i.dep(0).get()==parent.get()) {
+              // Parent already handled for a previous output
+              out_i = parent_cse.get_output(out_i.which_output());
+            } else if (out_i.is_output()) {
               output_node = out_i.which_output();
               // First pack/cache the parent (MultipleOutput node e.g. Call, Horzsplit)
-              out_i = out_i.dep(0);
+              parent = out_i.dep(0);
+              out_i = parent;
 
               // If we are a call node,
               if (out_i.op()==OP_CALL) {
@@ -2763,6 +2771,7 @@ namespace casadi {
               if (output_node==-1) {
                 break; // Job is done
               } else {
+                parent_cse = out_i;
                 // Recreate the output node on top of the parent
                 out_i = out_i.get_output(output_node);
                 output_node = -1;
