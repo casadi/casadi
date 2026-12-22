@@ -100,6 +100,8 @@ namespace casadi {
       } else if (op.first=="ng") {
         ngs_ = op.second;
         struct_cnt++;
+      } else if (op.first=="fatrop") {
+        opts_ = op.second;
       } else if (op.first=="structure_detection") {
         std::string v = op.second;
         if (v=="auto") {
@@ -1115,6 +1117,32 @@ casadi_int i, column;
 
     FatropOcpCSolver* s = fatrop_ocp_c_create(&ocp_interface,
       casadi_c_logger_write, casadi_c_logger_flush);
+
+    for (const auto& kv : opts_) {
+      switch (fatrop_ocp_c_option_type(kv.first.c_str())) {
+        case 0:
+          fatrop_ocp_c_set_option_double(s, kv.first.c_str(), kv.second);
+          break;
+        case 1:
+          fatrop_ocp_c_set_option_int(s, kv.first.c_str(), kv.second.to_int());
+          break;
+        case 2:
+          fatrop_ocp_c_set_option_bool(s, kv.first.c_str(), kv.second.to_bool());
+          break;
+        case 3:
+          {
+            std::string v = kv.second.to_string();
+            fatrop_ocp_c_set_option_string(s, kv.first.c_str(), v.c_str());
+          }
+          break;
+        case -1:
+          fatrop_ocp_c_destroy(s);
+          casadi_error("Fatrop option not supported: " + kv.first);
+        default:
+          fatrop_ocp_c_destroy(s);
+          casadi_error("Unknown option type.");
+      }
+    }
 
     int ret = fatrop_ocp_c_solve(s);
 

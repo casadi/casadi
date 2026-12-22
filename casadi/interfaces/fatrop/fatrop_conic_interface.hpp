@@ -221,6 +221,8 @@ namespace casadi {
     bool warm_start_;
     double inf_;
 
+    Dict opts_;
+
   };
 
 
