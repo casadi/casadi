@@ -1380,6 +1380,8 @@ class ConicTests(casadiTestCase):
     sol = solver(**bounds)
     self.checkarray(sol_ref["x"], sol["x"], digits=7)
     self.checkarray(sol_ref["f"], sol["f"], digits=6)
+    self.checkarray(sol_ref["lam_g"], sol["lam_g"], digits=6)
+    self.checkarray(sol_ref["lam_x"], sol["lam_x"], digits=6)
 
   @requires_nlpsol("ipopt")
   def test_SOCP(self):

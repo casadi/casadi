@@ -1118,6 +1118,8 @@ casadi_int i, column;
     if (ret) {
       m->d_qp.success = false;
       m->d.return_status = "failed";
+      fatrop_ocp_c_destroy(s);
+      m->fstats.at("solver").toc();
       return 0;
     }
 
@@ -1152,8 +1154,8 @@ casadi_int i, column;
     m->d_qp.unified_return_status = SOLVER_RET_SUCCESS;
     m->d.return_status = "solved";
 
-    std::vector<double> dualv(nx_+na_);
-    blasfeo_unpack_dvec(nx_+na_, const_cast<blasfeo_dvec*>(dual), 0, get_ptr(dualv), 1);
+    std::vector<double> dualv(dual->m);
+    blasfeo_unpack_dvec(dual->m, const_cast<blasfeo_dvec*>(dual), 0, get_ptr(dualv), 1);
 
     // Unpack dual solution
     offset_fatrop = 0;
@@ -1168,7 +1170,7 @@ casadi_int i, column;
     }
     // Dynamics
     for (int k=0;k<N_;++k) {
-      for (casadi_int i=0;i<p->nx[k];++i) {
+      for (casadi_int i=0;i<p->nx[k+1];++i) {
         d_qp->lam_a[AB_blocks[k].offset_r+i] = -dualv[offset_fatrop++];
       }
     }
