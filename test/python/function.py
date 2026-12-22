@@ -2775,6 +2775,15 @@ class Functiontests(casadiTestCase):
       fs = ca.Function.deserialize(f.serialize(opts))
       self.checkfunction(f,fs,inputs=[1.1, ca.vertcat(2.7,3)],hessian=False)
 
+  def test_serialize_sx_call_output(self):
+    # The derivative of a rootfinder uses its output again
+    x = ca.SX.sym("x")
+    p = ca.SX.sym("p")
+    rf = ca.rootfinder("rf","newton",{"x":x,"p":p,"g":x**2-p})
+    f = ca.Function("f",[p],[rf(1,p)**2])
+    f2 = ca.Function.deserialize(f.serialize())
+    self.checkfunction(f2,f,inputs=[4])
+
   @memory_heavy()
   def test_serialize_recursion_limit(self):
       for X in [ca.SX,ca.MX]:

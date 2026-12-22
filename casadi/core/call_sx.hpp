@@ -129,6 +129,13 @@ class CASADI_EXPORT CallSX : public SXNode {
       return ret;
     }
 
+    /// Register an existing output node, unless there is already one for this output
+    void cache_output(OutputSX* node) const {
+      SharedSXElem output;
+      output.own(node);
+      cache_.tocache_if_missing(node->oind_, output, false);
+    }
+
     /** \brief  get the reference of a dependency
 
         \identifier{28t} */
