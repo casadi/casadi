@@ -276,7 +276,8 @@ namespace casadi {
   }
 
   template<bool Tr>
-  size_t LinsolCall<Tr>::sz_w() const {
+  size_t Solve<Tr>::sz_w() const {
+    // One column of the right-hand side, used in the sparsity propagation
     return this->sparsity().size1();
   }
 
