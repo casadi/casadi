@@ -692,6 +692,46 @@ class Toolstests(casadiTestCase):
 
     self.checkarray(w["b",:,2],ca.DM([12,12]))
 
+  def _check_structure_file_io(self, numeric, save):
+    import os
+    import pickle
+    import tempfile
+
+    state = struct([entry("position", shape=2), entry("velocity", shape=2)])
+    layout = struct([entry("state", struct=state, repeat=3), entry("control", shape=(2, 2))])
+    original = layout(ca.DM(list(range(layout.size)))) if numeric else layout.struct
+    with tempfile.TemporaryDirectory() as directory:
+      filename = os.path.join(directory, "structure.pkl")
+      if save:
+        original.save(filename)
+        with open(filename, "rb") as handle:
+          restored = pickle.load(handle)
+      else:
+        with open(filename, "wb") as handle:
+          pickle.dump(original, handle, 2)
+        restored = struct_load(filename)
+
+    self.assertIs(type(restored), type(original))
+    self.assertEqual(restored.size, original.size)
+    self.assertEqual(restored.labels(), original.labels())
+    self.assertEqual(restored.canonicalIndices(), original.canonicalIndices())
+    if numeric:
+      self.checkarray(restored.cat, original.cat)
+      self.checkarray(restored["state", 2, "position"], ca.DM([8, 9]))
+      self.checkarray(restored["control"], ca.DM([[12, 14], [13, 15]]))
+
+  def test_structure_save_layout(self):
+    self._check_structure_file_io(numeric=False, save=True)
+
+  def test_structure_save_values(self):
+    self._check_structure_file_io(numeric=True, save=True)
+
+  def test_structure_load_layout(self):
+    self._check_structure_file_io(numeric=False, save=False)
+
+  def test_structure_load_values(self):
+    self._check_structure_file_io(numeric=True, save=False)
+
   def test_numpyint(self):
     state = struct_symSX(['x', 'y'])
     x = struct_symSX([entry('states', struct=state, repeat=10)])
@@ -1036,4 +1076,3 @@ class Toolstests(casadiTestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
