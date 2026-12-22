@@ -683,7 +683,6 @@ casadi_int i, column;
     FatropUserData* data = static_cast<FatropUserData*>(user_data);
     auto m = data->mem;
     const auto& solver = *data->solver;
-    casadi_assert_dev(*objective_scale==1);
 
     auto d = &m->d;
     auto p = d->prob;
@@ -697,6 +696,7 @@ casadi_int i, column;
       d->RSQ+p->RSQ_offsets[k]+p->nx[k], n, res, 0, p->nu[k]);
     blasfeo_pack_dmat(p->nx[k], p->nu[k],
       d->RSQ+p->RSQ_offsets[k]+p->nx[k]*n, n, res, p->nu[k], 0);
+    blasfeo_dgesc(n, n, *objective_scale, res, 0, 0);
 
     blasfeo_pack_dmat(1, p->nx[k], const_cast<double*>(d_qp->g+p->RSQ[k].offset_r),
       1, res, p->nu[k]+p->nx[k], p->nu[k]);
@@ -714,6 +714,7 @@ casadi_int i, column;
       1, &r, p->nu[k]);
     blasfeo_pack_dvec(p->nu[k], const_cast<double*>(d_qp->g+p->RSQ[k].offset_r+p->nx[k]),
       1, &r, 0);
+    blasfeo_dvecsc(n, *objective_scale, &r, 0);
 
     blasfeo_dgemv_n(n, n, 1.0, res, 0, 0,
       &v, 0,
@@ -872,8 +873,6 @@ casadi_int i, column;
       const fatrop_int k, void* user_data) {
     FatropUserData* data = static_cast<FatropUserData*>(user_data);
     auto m = data->mem;
-    *res = 0.0;
-    casadi_assert_dev(*objective_scale==1);
     auto d = &m->d;
     auto p = d->prob;
     casadi_qp_data<double>* d_qp = d->qp;
@@ -901,9 +900,9 @@ casadi_int i, column;
     blasfeo_pack_dvec(p->nx[k], const_cast<double*>(d_qp->g+p->RSQ[k].offset_r), 1, &r, p->nu[k]);
     blasfeo_pack_dvec(p->nu[k], const_cast<double*>(d_qp->g+p->RSQ[k].offset_r+p->nx[k]), 1, &r, 0);
 
-    blasfeo_dgemv_n(n, n, 1.0, &RSQrqtk, 0, 0,
+    blasfeo_dgemv_n(n, n, *objective_scale, &RSQrqtk, 0, 0,
       &v, 0,
-      1.0, &r, 0,
+      *objective_scale, &r, 0,
       &r, 0);
 
     blasfeo_unpack_dvec(n, &r, 0, res, 1);
@@ -925,8 +924,6 @@ casadi_int i, column;
       const fatrop_int k, void* user_data) {
     FatropUserData* data = static_cast<FatropUserData*>(user_data);
     auto m = data->mem;
-    *res = 0.0;
-    casadi_assert_dev(*objective_scale==1);
     auto d = &m->d;
     auto p = d->prob;
     casadi_qp_data<double>* d_qp = d->qp;
@@ -968,7 +965,7 @@ casadi_int i, column;
     blasfeo_free_dmat(&RSQrqtk);
     blasfeo_free_dvec(&v);
     blasfeo_free_dvec(&r);
-    *res = obj;
+    *res = *objective_scale*obj;
 
     return 0;
 
@@ -1048,13 +1045,24 @@ casadi_int i, column;
   fatrop_int full_eval_obj_grad(double objective_scale, const double* primal_data,
             const double* stageparams_p, const double* globalparams_p,
             double* grad_p, const FatropOcpCDims* s, void* user_data) {
-    return 0;
+    for (fatrop_int k=0;k<s->K;++k) {
+      const double* uk = primal_data+s->ux_offs[k];
+      eval_rq(&objective_scale, uk, uk+s->nu[k], 0, 0, grad_p+s->ux_offs[k], k, user_data);
+    }
+    return 1;
   }
 
   fatrop_int full_eval_obj(double objective_scale, const double* primal_data,
             const double* stageparams_p, const double* globalparams_p,
             double* res, const FatropOcpCDims* s, void* user_data) {
-    return 0;
+    *res = 0;
+    for (fatrop_int k=0;k<s->K;++k) {
+      const double* uk = primal_data+s->ux_offs[k];
+      double r;
+      eval_L(&objective_scale, uk, uk+s->nu[k], 0, 0, &r, k, user_data);
+      *res += r;
+    }
+    return 1;
   }
 
 
@@ -1133,6 +1141,11 @@ casadi_int i, column;
         offset_fatrop, d_qp->x+offset_casadi, 1);
       offset_fatrop += p->nx[k];
       offset_casadi += p->nx[k]+p->nu[k];
+    }
+
+    if (d_qp->f) {
+      d_qp->f[0] = casadi_dot(nx_, d_qp->g, d_qp->x)
+        + 0.5*casadi_bilin(d_qp->h, H_, d_qp->x, d_qp->x);
     }
 
     m->d_qp.success = true;

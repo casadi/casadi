@@ -1336,6 +1336,51 @@ class ConicTests(casadiTestCase):
     solver = ca.qpsol("solver", "fatrop", {"x": x, "f": (x-5)**2})
     self.checkarray(solver()["x"], 5, digits=7)
 
+  def fatrop_ocp(self):
+    nx = [2, 3, 2, 1]
+    nu = [1, 2, 1]
+    N = len(nu)
+    X = [ca.MX.sym("x%d" % k, n) for k, n in enumerate(nx)]
+    U = [ca.MX.sym("u%d" % k, n) for k, n in enumerate(nu)]
+    w = []
+    lbw = []
+    ubw = []
+    g = []
+    lbg = []
+    ubg = []
+    f = 0
+    for k in range(N):
+      A = ca.reshape(ca.sin(ca.DM(range(nx[k+1]*nx[k]))+k), nx[k+1], nx[k])
+      B = ca.reshape(ca.cos(ca.DM(range(nx[k+1]*nu[k]))+k), nx[k+1], nu[k])
+      w += [X[k], U[k]]
+      lbw += ([0.5, 0.2] if k==0 else [-2]*nx[k]) + [-1]*nu[k]
+      ubw += ([0.5, 0.2] if k==0 else [2]*nx[k]) + [1]*nu[k]
+      g += [X[k+1]-A @ X[k]-B @ U[k]-0.1*(k+1)]
+      lbg += [0]*nx[k+1]
+      ubg += [0]*nx[k+1]
+      g += [ca.sum1(X[k])-U[k][0]]
+      lbg += [-1]
+      ubg += [0.6]
+      f += ca.sumsqr(X[k])+2*ca.sumsqr(U[k])+ca.sum1(U[k])+0.1*k*X[k][0]*U[k][0]
+    w += [X[N]]
+    lbw += [-2]*nx[N]
+    ubw += [2]*nx[N]
+    g += [X[N]]
+    lbg += [0.1]
+    ubg += [inf]
+    f += ca.sumsqr(X[N])
+    return {"x": ca.vcat(w), "f": f, "g": ca.vcat(g)}, dict(lbx=lbw, ubx=ubw, lbg=lbg, ubg=ubg)
+
+  @requires_conic("fatrop")
+  @requires_conic("qpoases")
+  def test_fatrop_ocp(self):
+    prob, bounds = self.fatrop_ocp()
+    sol_ref = ca.qpsol("solver", "qpoases", prob)(**bounds)
+    solver = ca.qpsol("solver", "fatrop", prob, {"structure_detection": "auto"})
+    sol = solver(**bounds)
+    self.checkarray(sol_ref["x"], sol["x"], digits=7)
+    self.checkarray(sol_ref["f"], sol["f"], digits=6)
+
   @requires_nlpsol("ipopt")
   def test_SOCP(self):
 
