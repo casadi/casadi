@@ -417,6 +417,33 @@ class LinearSolverTests(casadiTestCase):
 
           self.checkfunction(solversx,solution,digits_sens = 7)
 
+  def test_triangular_solve_jacobian(self):
+    # Sparsity propagation must not use live variables as scratch space
+    A_ = ca.DM([[2,-1,3],[1,4,-2],[5,1,3]])
+    b_ = ca.DM([[1,2],[3,-1],[2,4]])
+    for sp in [ca.Sparsity.diag(3), ca.Sparsity.lower(3), ca.Sparsity.upper(3)]:
+      for tr in [False, True]:
+        J = {}
+        for X in [ca.SX, ca.MX]:
+          A = X.sym("A",sp)
+          b = X.sym("b",3,2)
+          x = ca.solve(A.T if tr else A,b)
+          J[X] = ca.Function("J",[A,b],[x,ca.jacobian(x,b)])
+        self.checkfunction(J[ca.MX],J[ca.SX],inputs=[ca.project(A_,sp),b_])
+
+  def test_diagonal_inverse_jacobian(self):
+    J = {}
+    Js = {}
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x",2)
+      y = ca.vertcat(ca.sin(x),ca.vec(ca.inv(ca.diag(x))))
+      J[X] = ca.Function("J",[x],[ca.densify(ca.jacobian(y,x))])
+      # Scalar
+      x = X.sym("x")
+      Js[X] = ca.Function("J",[x],[ca.jacobian(ca.inv(x),x)])
+    self.checkfunction(J[ca.MX],J[ca.SX],inputs=[ca.DM([1,2])])
+    self.checkfunction(Js[ca.MX],Js[ca.SX],inputs=[2])
+
   def test_large_sparse(self):
 
     n = 10

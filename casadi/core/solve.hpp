@@ -107,6 +107,11 @@ namespace casadi {
         \identifier{g2} */
     int sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const override;
 
+    /** \brief Get required length of w field
+
+        \identifier{gb} */
+    size_t sz_w() const override;
+
     /** \brief Get the operation
 
         \identifier{g3} */
@@ -169,11 +174,6 @@ namespace casadi {
 
     /// Evaluate the function symbolically (SX)
     int eval_sx(const SXElem** arg, SXElem** res, casadi_int* iw, SXElem* w) const override;
-
-    /** \brief Get required length of w field
-
-        \identifier{gb} */
-    size_t sz_w() const override;
 
     /** \brief Length of w the generated code needs (QR factorization buffers)
 
