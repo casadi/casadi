@@ -1156,6 +1156,40 @@ class MXtests(casadiTestCase):
     self.assertEqual(D.shape[0],4)
     self.assertEqual(D.shape[1],7)
 
+  def test_mtimes_inner_product(self):
+    self.message("issue #1114: row times column simplifies to dot")
+    x = ca.MX.sym("x",5)
+    y = ca.MX.sym("y",5)
+    z = ca.MX.sym("z")
+    A = ca.MX.sym("A",5,5)
+
+    r = ca.MX.sym("r",1,5)
+    w = ca.MX.sym("w",1,5)
+
+    self.assertTrue(ca.mtimes(x.T,x).is_op(ca.OP_DOT))
+    self.assertTrue(ca.mtimes(x.T,y).is_op(ca.OP_DOT))
+    self.assertTrue(ca.mtimes(x.T,ca.mtimes(A,y)).is_op(ca.OP_DOT))
+    self.assertTrue(ca.mtimes(r,w.T).is_op(ca.OP_DOT))
+
+    # No simplification if it would add nodes
+    self.assertTrue(ca.mtimes(r,y).is_op(ca.OP_MTIMES))
+    self.assertTrue(ca.mac(x.T,y,z).is_op(ca.OP_MTIMES))
+    self.assertTrue(ca.mtimes(x,y.T).is_op(ca.OP_MTIMES))
+    xs = ca.MX.sym("xs",ca.Sparsity.triplet(5,1,[0,2],[0,0]))
+    self.assertTrue(ca.mtimes(xs.T,y).is_op(ca.OP_MTIMES))
+
+    f = ca.Function("f",[x,y,z,A],[ca.mtimes(x.T,y),ca.mac(x.T,y,z),ca.mtimes(x.T,ca.mtimes(A,y))])
+    ca.DM.rng(1)
+    x0 = ca.DM.rand(5)
+    y0 = ca.DM.rand(5)
+    A0 = ca.DM.rand(5,5)
+    r = f(x0,y0,3,A0)
+    self.checkarray(r[0],ca.mtimes(x0.T,y0))
+    self.checkarray(r[1],ca.mtimes(x0.T,y0)+3)
+    self.checkarray(r[2],ca.mtimes([x0.T,A0,y0]))
+    self.check_codegen(f,inputs=[x0,y0,3,A0])
+    self.check_serialize(f,inputs=[x0,y0,3,A0])
+
 
 
   @memory_heavy()

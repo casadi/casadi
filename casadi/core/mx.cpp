@@ -740,9 +740,14 @@ namespace casadi {
       return x + z;
     } else if (x.is_zero() || y.is_zero()) {
       return z;
-    } else {
-      return x->get_mac(y, z, blas);
+    } else if (z.is_zero() && x.is_row() && y.is_column() && x.is_dense() && y.is_dense()) {
+      // Inner product, unless transposing created a new node
+      MX xT = x.T();
+      if (xT.getCount()>1) return dot(xT, y);
+      MX yT = y.T();
+      if (yT.getCount()>1) return dot(x, yT);
     }
+    return x->get_mac(y, z, blas);
   }
 
   MX MX::dot(const MX& x, const MX& y) {
