@@ -1336,7 +1336,7 @@ class ConicTests(casadiTestCase):
     solver = ca.qpsol("solver", "fatrop", {"x": x, "f": (x-5)**2})
     self.checkarray(solver()["x"], 5, digits=7)
 
-  def fatrop_ocp(self):
+  def fatrop_ocp(self, scale):
     nx = [2, 3, 2, 1]
     nu = [1, 2, 1]
     N = len(nu)
@@ -1355,7 +1355,7 @@ class ConicTests(casadiTestCase):
       w += [X[k], U[k]]
       lbw += ([0.5, 0.2] if k==0 else [-2]*nx[k]) + [-1]*nu[k]
       ubw += ([0.5, 0.2] if k==0 else [2]*nx[k]) + [1]*nu[k]
-      g += [X[k+1]-A @ X[k]-B @ U[k]-0.1*(k+1)]
+      g += [scale*(X[k+1]-A @ X[k]-B @ U[k]-0.1*(k+1))]
       lbg += [0]*nx[k+1]
       ubg += [0]*nx[k+1]
       g += [ca.sum1(X[k])-U[k][0]]
@@ -1374,14 +1374,15 @@ class ConicTests(casadiTestCase):
   @requires_conic("fatrop")
   @requires_conic("qpoases")
   def test_fatrop_ocp(self):
-    prob, bounds = self.fatrop_ocp()
-    sol_ref = ca.qpsol("solver", "qpoases", prob)(**bounds)
-    solver = ca.qpsol("solver", "fatrop", prob, {"structure_detection": "auto"})
-    sol = solver(**bounds)
-    self.checkarray(sol_ref["x"], sol["x"], digits=7)
-    self.checkarray(sol_ref["f"], sol["f"], digits=6)
-    self.checkarray(sol_ref["lam_g"], sol["lam_g"], digits=6)
-    self.checkarray(sol_ref["lam_x"], sol["lam_x"], digits=6)
+    for scale in [1, -3]:
+      prob, bounds = self.fatrop_ocp(scale)
+      sol_ref = ca.qpsol("solver", "qpoases", prob)(**bounds)
+      solver = ca.qpsol("solver", "fatrop", prob, {"structure_detection": "auto"})
+      sol = solver(**bounds)
+      self.checkarray(sol_ref["x"], sol["x"], digits=7)
+      self.checkarray(sol_ref["f"], sol["f"], digits=6)
+      self.checkarray(sol_ref["lam_g"], sol["lam_g"], digits=6)
+      self.checkarray(sol_ref["lam_x"], sol["lam_x"], digits=6)
 
   @requires_nlpsol("ipopt")
   def test_SOCP(self):

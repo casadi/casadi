@@ -63,6 +63,8 @@ struct casadi_fatrop_conic_prob {
   const casadi_int *AB_offsets;
   const casadi_int *CDsp;
   const casadi_int *CD_offsets;
+  const casadi_int *Isp;
+  const casadi_int *I_offsets;
   const casadi_int *RSQsp;
   const casadi_int *RSQ_offsets;
 
@@ -83,7 +85,7 @@ struct casadi_fatrop_conic_data {
   // Problem structure
   casadi_qp_data<T1>* qp;
 
-  T1 *AB, *CD, *RSQ;
+  T1 *AB, *CD, *RSQ, *I;
 
   casadi_int *a_eq, *a_ineq, *a_eq_idx, *a_ineq_idx;
   casadi_int *x_eq, *x_ineq, *x_eq_idx, *x_ineq_idx;
@@ -110,7 +112,8 @@ void casadi_fatrop_conic_setup(casadi_fatrop_conic_prob<T1>* p) {
 // SYMBOL "fatrop_ocp_c_solve"
 template<typename T1>
 int casadi_fatrop_conic_solve(casadi_fatrop_conic_data<T1>* d, const double** arg, double** res, casadi_int* iw, double* w) {
-    casadi_int k, i, start, stop;
+    casadi_int k, i, j, start, stop, n_row;
+    T1 f;
     const casadi_fatrop_conic_prob<T1>* p = d->prob;
     const casadi_qp_prob<T1>* p_qp = p->qp;
     casadi_qp_data<T1>* d_qp = d->qp;
@@ -118,7 +121,18 @@ int casadi_fatrop_conic_solve(casadi_fatrop_conic_data<T1>* d, const double** ar
     casadi_fatrop_conic_mproject(-1.0, d_qp->a, p_qp->sp_a, d->AB, p->ABsp, d->pv);
     casadi_project(d_qp->a, p_qp->sp_a, d->CD, p->CDsp, d->pv);
 
+    casadi_project(d_qp->a, p_qp->sp_a, d->I, p->Isp, d->pv);
+
     casadi_project(d_qp->h, p_qp->sp_h, d->RSQ, p->RSQsp, d->pv);
+
+    // Deal with non-unity I block
+    for (k=0;k<p->N;++k) {
+      n_row = p->nx[k+1];
+      for (i=0;i<n_row;++i) {
+        f = 1/d->I[p->I_offsets[k]+i];
+        for (j=0;j<p->nx[k]+p->nu[k];++j) d->AB[p->AB_offsets[k]+i+j*n_row] *= f;
+      }
+    }
 
     d->a_eq_idx[0] = 0;
     d->a_ineq_idx[0] = 0;
@@ -179,6 +193,7 @@ void casadi_fatrop_conic_work(const casadi_fatrop_conic_prob<T1>* p, casadi_int*
   // Persistent work vectors
   *sz_w += casadi_sp_nnz(p->ABsp); // AB
   *sz_w += casadi_sp_nnz(p->CDsp); // CD
+  *sz_w += casadi_sp_nnz(p->Isp); // I
   *sz_w += casadi_sp_nnz(p->RSQsp); // RSQ
 
   *sz_iw += p->N+2; // a_eq_idx
@@ -202,6 +217,7 @@ void casadi_fatrop_conic_set_work(casadi_fatrop_conic_data<T1>* d, const T1*** a
 
   d->AB = *w; *w += casadi_sp_nnz(p->ABsp);
   d->CD = *w; *w += casadi_sp_nnz(p->CDsp);
+  d->I = *w; *w += casadi_sp_nnz(p->Isp);
   d->RSQ = *w; *w += casadi_sp_nnz(p->RSQsp);
 
   d->a_eq_idx = *iw;   *iw += p->N+2;

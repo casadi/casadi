@@ -216,7 +216,7 @@ namespace casadi {
     };
     structure_detection structure_detection_;
 
-    std::vector<casadi_int> AB_offsets_, CD_offsets_, RSQ_offsets_;
+    std::vector<casadi_int> AB_offsets_, CD_offsets_, RSQ_offsets_, I_offsets_;
 
     bool warm_start_;
     double inf_;

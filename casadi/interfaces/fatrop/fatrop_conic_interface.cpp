@@ -236,14 +236,7 @@ namespace casadi {
       AB_blocks.push_back({offset_r,        offset_c,            nx[k+1], nx[k]+nu[k]});
       CD_blocks.push_back({offset_r+nx[k+1], offset_c,           ng[k], nx[k]+nu[k]});
       offset_c+= nx[k]+nu[k];
-      if (k+1<N_)
-        I_blocks.push_back({offset_r, offset_c, nx[k+1], nx[k+1]});
-        // TODO(jgillis) actually use these
-        // test5.py versus tesst6.py
-        //   test5 changes behaviour when piping stdout to file -> memory corruption
-        //   logs are ever so slightly different
-      else
-        I_blocks.push_back({offset_r, offset_c, nx[k+1], nx[k+1]});
+      I_blocks.push_back({offset_r, offset_c, nx[k+1], nx[k+1]});
       offset_r+= nx[k+1]+ng[k];
     }
     CD_blocks.push_back({offset_r, offset_c,           ng[N_], nx[N_]});
@@ -259,6 +252,12 @@ namespace casadi {
     for (auto e : CD_blocks) {
       offset += e.rows*e.cols;
       CD_offsets_.push_back(offset);
+    }
+    offset = 0;
+    I_offsets_.push_back(0);
+    for (auto e : I_blocks) {
+      offset += e.rows;
+      I_offsets_.push_back(offset);
     }
 
     ABsp_ = blocksparsity(na_, nx_, AB_blocks);
@@ -332,6 +331,8 @@ namespace casadi {
     p_.AB_offsets = get_ptr(AB_offsets_);
     p_.CDsp = CDsp_;
     p_.CD_offsets = get_ptr(CD_offsets_);
+    p_.Isp = Isp_;
+    p_.I_offsets = get_ptr(I_offsets_);
     p_.RSQsp = RSQsp_;
     p_.RSQ_offsets = get_ptr(RSQ_offsets_);
     p_.AB = get_ptr(AB_blocks);
@@ -495,8 +496,10 @@ namespace casadi {
       d->AB+p->AB_offsets[k], p->nx[k+1], res, p->nu[k], 0);
     blasfeo_pack_tran_dmat(p->nx[k+1], p->nu[k],
       d->AB+p->AB_offsets[k]+p->nx[k]*p->nx[k+1], p->nx[k+1], res, 0, 0);
-    blasfeo_pack_dmat(1, p->nx[k+1], const_cast<double*>(d_qp->lba+p->AB[k].offset_r),
-      1, res, p->nx[k]+p->nu[k], 0);
+    for (int i=0;i<p->nx[k+1];++i) {
+      blasfeo_dgein1(d_qp->lba[p->AB[k].offset_r+i]/d->I[p->I_offsets[k]+i],
+        res, p->nx[k]+p->nu[k], i);
+    }
 
     blasfeo_dvec v, r;
     blasfeo_allocate_dvec(p->nx[k]+p->nu[k]+1, &v);
@@ -1171,7 +1174,7 @@ casadi_int i, column;
     // Dynamics
     for (int k=0;k<N_;++k) {
       for (casadi_int i=0;i<p->nx[k+1];++i) {
-        d_qp->lam_a[AB_blocks[k].offset_r+i] = -dualv[offset_fatrop++];
+        d_qp->lam_a[AB_blocks[k].offset_r+i] = -dualv[offset_fatrop++]/d->I[p->I_offsets[k]+i];
       }
     }
     // Inequalities
