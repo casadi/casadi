@@ -2284,6 +2284,19 @@ namespace casadi {
     } else {
       ret_ = f_node_->eval(get_ptr(arg_), get_ptr(res_), get_ptr(iw_), get_ptr(w_), mem_internal_);
     }
+    // Called through a plain function pointer: report NaN and Inf in the return code
+    if (ret_ == 0 && f_node_->regularity_check_) {
+      for (casadi_int i = 0; i < f_.n_out(); ++i) {
+        if (!res_[i]) continue;
+        casadi_int nnz = f_.nnz_out(i);
+        for (casadi_int k = 0; k < nnz; ++k) {
+          if (isnan(res_[i][k]) || isinf(res_[i][k])) {
+            ret_ = 1;
+            return;
+          }
+        }
+      }
+    }
   }
   int FunctionBuffer::ret() {
     return ret_;

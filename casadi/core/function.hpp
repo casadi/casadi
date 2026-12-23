@@ -2417,7 +2417,9 @@ public:
 
       \identifier{1yc} */
   void set_res(casadi_int i, double* a, casadi_int size);
-  /// Get the return code of the last evaluation (0 on success)
+  /** \brief Get the return code of the last evaluation (0 on success)
+
+      With the option 'regularity_check', it is nonzero if an output contains NaN or Inf. */
   int ret();
   void _eval();
   void* _self() { return this; }
