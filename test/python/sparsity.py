@@ -699,6 +699,20 @@ class Sparsitytests(casadiTestCase):
       with self.assertRaisesRegex(Exception, "more entries than casadi_int can count"):
         ca.Sparsity(nrow, ncol)
 
+  def test_dims_overflow(self):
+    # Factories sized their vectors by ncol+1 and nrow*ncol before checking that these fit casadi_int
+    big = 2**63-1
+    for f in [lambda: ca.Sparsity(8, big), lambda: ca.Sparsity.dense(8, big),
+              lambda: ca.Sparsity.dense(big, 8), lambda: ca.Sparsity.diag(big),
+              lambda: ca.Sparsity.upper(big), lambda: ca.Sparsity.lower(2**32),
+              lambda: ca.Sparsity.rowcol([], [1], 4, big), lambda: ca.Sparsity.triplet(4, big, [], []),
+              lambda: ca.Sparsity.compressed([4, big, 0]), lambda: ca.reshape(ca.Sparsity(0, 0), 2**62, 4)]:
+      with self.assertRaisesRegex(Exception, "than casadi_int can count"):
+        f()
+    with self.assertRaisesRegex(Exception, "position of band"):
+      ca.Sparsity.band(4, -2**63)
+    self.assertEqual(ca.Sparsity.banded(4, -2**63).nnz(), 0)
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

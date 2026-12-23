@@ -43,6 +43,15 @@ namespace casadi {
       casadi_assert(ncol<=0 || nrow<=std::numeric_limits<casadi_int>::max()/ncol,
         "A " + str(nrow) + "-by-" + str(ncol) + " pattern has more entries than casadi_int can count");
     }
+
+    // Dimensions that a factory can size its vectors by: ncol+1 and numel() fit casadi_int
+    void assert_dims(casadi_int nrow, casadi_int ncol) {
+      casadi_assert(nrow>=0 && ncol>=0,
+        "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+      casadi_assert(ncol<std::numeric_limits<casadi_int>::max(),
+        "A pattern with " + str(ncol) + " columns has more column offsets than casadi_int can count");
+      assert_numel(nrow, ncol);
+    }
   } // namespace
 
   /// \cond INTERNAL
@@ -85,30 +94,26 @@ namespace casadi {
   }
 
   Sparsity::Sparsity(casadi_int nrow, casadi_int ncol) {
-    casadi_assert(nrow>=0 && ncol>=0,
-      "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+    assert_dims(nrow, ncol);
     std::vector<casadi_int> row, colind(ncol+1, 0);
     assign_cached(nrow, ncol, colind, row);
   }
 
   Sparsity::Sparsity(const std::pair<casadi_int, casadi_int>& rc) {
-    casadi_assert(rc.first>=0 && rc.second>=0,
-      "Dimensions must be non-negative, got " + str(rc.first) + "-by-" + str(rc.second));
+    assert_dims(rc.first, rc.second);
     std::vector<casadi_int> row, colind(rc.second+1, 0);
     assign_cached(rc.first, rc.second, colind, row);
   }
 
   Sparsity::Sparsity(casadi_int nrow, casadi_int ncol, const std::vector<casadi_int>& colind,
                      const std::vector<casadi_int>& row, bool order_rows) {
-    casadi_assert(nrow>=0 && ncol>=0,
-      "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+    assert_dims(nrow, ncol);
     assign_cached(nrow, ncol, colind, row, order_rows);
   }
 
   Sparsity::Sparsity(casadi_int nrow, casadi_int ncol,
       const casadi_int* colind, const casadi_int* row, bool order_rows) {
-    casadi_assert(nrow>=0 && ncol>=0,
-      "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+    assert_dims(nrow, ncol);
     if (colind==nullptr || colind[ncol]==nrow*ncol) {
       *this = dense(nrow, ncol);
     } else {
@@ -270,6 +275,7 @@ namespace casadi {
   }
 
   Sparsity Sparsity::reshape(const Sparsity& x, casadi_int nrow, casadi_int ncol) {
+    assert_dims(nrow, ncol);
     return x->_reshape(nrow, ncol);
   }
   /// \endcond
@@ -584,8 +590,7 @@ namespace casadi {
   }
 
   Sparsity Sparsity::diag(casadi_int nrow, casadi_int ncol) {
-    casadi_assert(nrow>=0 && ncol>=0,
-      "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+    assert_dims(nrow, ncol);
 
     // Smallest dimension
     casadi_int n = std::min(nrow, ncol);
@@ -1056,8 +1061,7 @@ namespace casadi {
   }
 
   Sparsity Sparsity::dense(casadi_int nrow, casadi_int ncol) {
-    casadi_assert(nrow>=0 && ncol>=0,
-      "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+    assert_dims(nrow, ncol);
     // Column offset
     std::vector<casadi_int> colind(ncol+1);
     for (casadi_int cc=0; cc<ncol+1; ++cc) colind[cc] = cc*nrow;
@@ -1073,6 +1077,7 @@ namespace casadi {
 
   Sparsity Sparsity::upper(casadi_int n) {
     casadi_assert(n>=0, "Sparsity::upper expects a positive integer as argument");
+    assert_dims(n, n);
     casadi_int nrow=n, ncol=n;
     std::vector<casadi_int> colind, row;
     colind.reserve(ncol+1);
@@ -1094,6 +1099,7 @@ namespace casadi {
 
   Sparsity Sparsity::lower(casadi_int n) {
     casadi_assert(n>=0, "Sparsity::lower expects a positive integer as argument");
+    assert_dims(n, n);
     casadi_int nrow=n, ncol=n;
     std::vector<casadi_int> colind, row;
     colind.reserve(ncol+1);
@@ -1115,7 +1121,8 @@ namespace casadi {
 
   Sparsity Sparsity::band(casadi_int n, casadi_int p) {
     casadi_assert(n>=0, "Sparsity::band expects a positive integer as argument");
-    casadi_assert((p<0? -p : p)<n,
+    assert_dims(n, n);
+    casadi_assert(p>-n && p<n,
                           "Sparsity::band: position of band should be smaller than size argument");
 
     casadi_int nc = n-(p<0? -p : p);
@@ -1141,6 +1148,7 @@ namespace casadi {
   Sparsity Sparsity::banded(casadi_int n, casadi_int p) {
     // This is not an efficient implementation
     Sparsity ret = Sparsity(n, n);
+    if (p<0) return ret;
     p = std::min(p, n-1);
     for (casadi_int i=-p;i<=p;++i) {
       ret = ret + Sparsity::band(n, i);
@@ -1157,6 +1165,7 @@ namespace casadi {
 
   Sparsity Sparsity::rowcol(const std::vector<casadi_int>& row, const std::vector<casadi_int>& col,
                             casadi_int nrow, casadi_int ncol) {
+    assert_dims(nrow, ncol);
     std::vector<casadi_int> all_rows, all_cols;
     all_rows.reserve(row.size()*col.size());
     all_cols.reserve(row.size()*col.size());
@@ -1175,8 +1184,7 @@ namespace casadi {
                              const std::vector<casadi_int>& col, std::vector<casadi_int>& mapping,
                              bool invert_mapping) {
     // Assert dimensions
-    casadi_assert(nrow>=0 && ncol>=0,
-      "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
+    assert_dims(nrow, ncol);
     casadi_assert(col.size()==row.size(), "inconsistent lengths");
 
     // Create the return sparsity pattern and access vectors
@@ -1374,6 +1382,7 @@ namespace casadi {
     casadi_assert_dev(v.size() >= 2);
     casadi_int nrow = v[0];
     casadi_int ncol = v[1];
+    assert_dims(nrow, ncol);
     // Dense matrix - deviation from canonical form
     if (v.size()==3 && v[2]==1) return Sparsity::dense(nrow, ncol);
     casadi_assert_dev(v.size() >= 2 + ncol+1);
@@ -1392,6 +1401,7 @@ namespace casadi {
     // Get sparsity pattern
     casadi_int nrow = v[0];
     casadi_int ncol = v[1];
+    assert_dims(nrow, ncol);
     const casadi_int *colind = v+2;
     if (colind[0]==1) {
       // Dense matrix - deviation from canonical form
