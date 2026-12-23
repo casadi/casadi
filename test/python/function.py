@@ -4094,6 +4094,18 @@ class Functiontests(casadiTestCase):
 
     self.assertEqual(buf.ret(), 0)
 
+  def test_functionbuffer_regularity_check(self):
+    x = ca.MX.sym("x")
+    f = ca.Function("f",[x],[1/x],{"regularity_check":True})
+    for x_, ret in [(2., 0), (0., 1)]:
+      arg = np.array([x_])
+      res = np.zeros(1)
+      [buf,f_eval] = f.buffer()
+      buf.set_arg(0, memoryview(arg))  # pyright: ignore[reportCallIssue,reportArgumentType]
+      buf.set_res(0, memoryview(res))  # pyright: ignore[reportCallIssue,reportArgumentType]
+      f_eval()
+      self.assertEqual(buf.ret()!=0, ret!=0)
+
   @requires_conic("osqp")
   @requiresPlugin(ca.Importer,"shell")
   def test_jit_buffer_eval(self):

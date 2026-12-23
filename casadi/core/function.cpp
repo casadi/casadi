@@ -2284,6 +2284,13 @@ namespace casadi {
     } else {
       ret_ = f_node_->eval(get_ptr(arg_), get_ptr(res_), get_ptr(iw_), get_ptr(w_), mem_internal_);
     }
+    if (ret_ || !f_node_->regularity_check_) return;
+    for (casadi_int i = 0; i < f_node_->n_out_; ++i) {
+      if (!res_[i]) continue;
+      for (casadi_int nz = 0; nz < f_node_->nnz_out(i); ++nz) {
+        if (isnan(res_[i][nz]) || isinf(res_[i][nz])) ret_ = 1;
+      }
+    }
   }
   int FunctionBuffer::ret() {
     return ret_;
