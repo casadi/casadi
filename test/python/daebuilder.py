@@ -1138,6 +1138,18 @@ class Daebuildertests(casadiTestCase):
     self.assertEqual(dae.numel('e'), 0)
     self.assertEqual(dae.start('e'), [])
 
+  def test_transition_single_event_index(self):
+    dae = ca.DaeBuilder('bb')
+    h = dae.add('h', dict(start=5))
+    v = dae.add('v', dict(start=0))
+    dae.eq(dae.der(h), v)
+    dae.eq(dae.der(v), -9.81)
+    dae.when(h < 0, [dae.reinit('v', -0.8*v)])
+    f = dae.transition('tr')
+    self.assertEqual(f.size_in(0), (1, 1))
+    self.assertEqual(f.nnz_in(0), 0)
+    self.checkarray(f(index=0, x=ca.vertcat(0, -2))["post_x"], ca.DM([0, 1.6]))
+
   @requires_modelicaparser('lacemodelica')
   def test_basemodelica_empty_array(self):
     """An array without elements is a variable without elements."""
