@@ -772,6 +772,7 @@ namespace casadi {
 
   void GenericType::serialize(SerializingStream& s) const {
     s.pack("GenericType::type", static_cast<int>(getType()));
+    if (is_null()) return;
     static_cast<const GenericTypeBase*>(get())->serialize(s);
   }
 
@@ -780,6 +781,8 @@ namespace casadi {
     s.unpack("GenericType::type", itype);
     TypeID type = static_cast<TypeID>(itype);
     switch (type) {
+      case OT_NULL:
+        return GenericType();
       case OT_STRING:
         return StringType::deserialize(s);
       case OT_DOUBLE:

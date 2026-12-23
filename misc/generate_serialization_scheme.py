@@ -667,7 +667,7 @@ def generate_layouts(root, texts, indexed, contracts, ops, readable):
         mx[str(ops[name])]='BinaryMX';sx[str(ops[name])]='BinarySX'
     generic_text=texts[root/'casadi/core/generic_type.hpp']
     names=re.findall(r'\bOT_\w+',generic_text[generic_text.index('enum TypeID'):generic_text.index('};',generic_text.index('enum TypeID'))])
-    generic={}
+    generic={str(names.index('OT_NULL')):None}
     for m in re.finditer(r'typedef\s+GenericTypeInternal<(OT_\w+),\s*([\s\S]*?)>\s+\w+Type;',texts[root/'casadi/core/generic_type.cpp']):
         generic[str(names.index(m[1]))]=normalize(m[2])
     plugins = {}
@@ -932,7 +932,7 @@ def type_programs(layouts, parents, functions, mx, sx, generic, ops, plugins):
         'IM':{'body':[field('Matrix::sparsity','Sparsity'),field('Matrix::nonzeros','std::vector<casadi_int>')]},
         'SX':{'body':[field('Matrix::sparsity','Sparsity'),field('Matrix::nonzeros','std::vector<SXElem>')]},
         'GenericType':{'body':[field('GenericType::type','int','type'),select('type',{
-            k:[field('GenericType::d',v)] for k,v in generic.items()})]},
+            k:[field('GenericType::d',v)] if v else [] for k,v in generic.items()})]},
     }
     # Expand dispatch families to their serialized layouts, without evaluating nodes.
     mx_cases={k:body(v) for k,v in mx.items()}
