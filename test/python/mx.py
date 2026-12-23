@@ -5552,6 +5552,14 @@ class MXtests(casadiTestCase):
       ca.print_operator(x+y, ["a"])
     self.assertEqual(ca.print_operator(ca.sin(x), ["a", "b"]), "sin(a)")
 
+  def test_const_div_sparse(self):
+    a = ca.sparsify(ca.DM([1,0]))
+    for v in [1,-1]:
+      for y in [ca.MX.ones(2,1), ca.MX(ca.DM([2,3]))]:
+        r = ca.evalf(ca.MX(v*a)/y)
+        self.checkarray(r, v*a/ca.evalf(y))
+        self.assertEqual(r.nnz(), 1)
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks
