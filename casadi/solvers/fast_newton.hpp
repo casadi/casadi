@@ -32,7 +32,8 @@
 /** \defgroup plugin_Rootfinder_fast_newton Title
     \par
 
-     Implements simple newton iterations to solve an implicit function.
+     Plain Newton iterations to solve an implicit function, without line search,
+     using a built-in sparse QR factorization. Supports code generation.
 
     \identifier{237} */
 

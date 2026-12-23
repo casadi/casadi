@@ -32,7 +32,8 @@
 /** \defgroup plugin_Rootfinder_newton Title
     \par
 
-     Implements simple newton iterations to solve an implicit function.
+     Newton iterations to solve an implicit function, with optional line search,
+     using the linear solver plugin given by the 'linear_solver' option.
 
     \identifier{236} */
 
