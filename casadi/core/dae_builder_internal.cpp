@@ -2991,7 +2991,7 @@ Function DaeBuilderInternal::transition(const std::string& fname, casadi_int ind
   // Check if a dummy index input needes to be included
   if (dummy_index_input) {
     // Create a function with the transition input signature
-    ret_in.insert(ret_in.begin(), MX());
+    ret_in.insert(ret_in.begin(), MX(1, 1));
     return Function(fname, ret_in, ret_out, event_in(), event_out());
   } else {
     // Create a function with the DAE function input signature

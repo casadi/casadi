@@ -1778,7 +1778,7 @@ println!("{}", e.message.contains("Mismatched dimensions"));
 (1, [MX(h)])
 >>> T = dae.transition()
 >>> T
-Function(ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
+Function(ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
 >>> T(0, 0, [-0.1, -3], [], [], [])
 (DM([-0.1, 2.4]), DM(0x1))
 >>> try:
@@ -1799,7 +1799,7 @@ True
 1
 h
 >> T = dae.transition(); disp(T)
-ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 >> [post_x, post_z] = T(0, 0, [-0.1; -3], [], [], []); disp(post_x), disp(post_z)
 [-0.1, 2.4]
 0x1
@@ -1820,7 +1820,7 @@ julia> ca.when(dae, h < 0, [ca.reinit(dae, "v", -0.8*v)])
 julia> ca.nzero(dae), ca.outputs(dae, "zero")
 (1, MX[h])
 julia> T = ca.transition(dae)
-Function(ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
+Function(ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
 julia> T(0, 0, [-0.1, -3], [], [], [])
 ([-0.1, 2.4], 0x1)
 julia> try
@@ -1844,7 +1844,7 @@ jshell> List.of(dae.nzero(), dae.outputs("zero"))
 [1, [h]]
 jshell> Function T = dae.transition();
 jshell> T
-ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 jshell> T.invoke(0, 0, new double[] {-0.1, -3}, new double[] {}, new double[] {}, new double[] {})
 [[-0.1, 2.4], 0x1]
 jshell> dae.when(ca.le(h, 0), List.of());
@@ -1864,7 +1864,7 @@ jshell> dae.when(ca.le(h, 0), List.of());
 [ 1, [ h ] ]
 > const T = dae.transition();
 > T
-ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 > T(0, 0, [-0.1, -3], [], [], [])
 [ [-0.1, 2.4], 0x1 ]
 > dae.when(ca.le(h, 0), [])
@@ -1884,7 +1884,7 @@ Uncaught Error: ...Only strict inequality...
 (1, [h])
 > var T = dae.transition();
 > T
-ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 > T.call([0, 0, new double[] { -0.1, -3 }, new double[0], new double[0], new double[0]])
 [[-0.1, 2.4], 0x1]
 > dae.when(h <= 0, new string[0]);
@@ -1904,7 +1904,7 @@ println!("{:?}", (dae.nzero(), dae.outputs("zero")));
 //> (1, [h])
 let t = dae.transition();
 println!("{t}");
-//> ball_transition:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+//> ball_transition:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 let r: (ca::DM, ca::DM) = t.eval((0.0, 0.0, vec![-0.1, -3.0], ca::DM::default(), ca::DM::default(), ca::DM::default()));
 println!("{:?}", r);
 //> ([-0.1, 2.4], 0x1)
@@ -4164,7 +4164,7 @@ println!("{}", e.message.contains("Illegal event index"));
 True
 >>> dae.when(h < 0, [dae.reinit("v", -0.8*v)])
 >>> dae.transition("tr")
-Function(tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
+Function(tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
 \enddoctest
 \endlang
 
@@ -4177,7 +4177,7 @@ Function(tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 1
 >> dae.when(h < 0, {dae.reinit('v', -0.8*v)});
 >> dae.transition('tr')
-tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 
@@ -4192,7 +4192,7 @@ julia> ca.is_null(ca.transition(dae))
 true
 julia> ca.when(dae, h < 0, [ca.reinit(dae, "v", -0.8*v)])
 julia> ca.transition(dae, "tr")
-Function(tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
+Function(tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction)
 \enddoctest
 \endlang
 
@@ -4207,7 +4207,7 @@ jshell> dae.transition().is_null()
 true
 jshell> dae.when(ca.lt(h, 0), List.of(dae.reinit("v", ca.times(-0.8, v))));
 jshell> dae.transition("tr")
-tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 
@@ -4222,7 +4222,7 @@ tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 true
 > dae.when(ca.lt(h, 0), [dae.reinit("v", ca.times(-0.8, v))]);
 > dae.transition("tr")
-tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 
@@ -4237,7 +4237,7 @@ tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 true
 > dae.when(h < 0, new[] { dae.reinit("v", -0.8*v) });
 > dae.transition("tr")
-tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 
@@ -4252,7 +4252,7 @@ println!("{}", dae.transition().is_null());
 //> true
 dae.when(ca::lt(&h, 0.0), vec![dae.reinit("v", -0.8 * &v)]);
 println!("{}", dae.transition_1("tr"));
-//> tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+//> tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 
@@ -4271,7 +4271,7 @@ True
 >>> v9 <- DaeBuilder.reinit dae "v" ((-0.8) * v)
 >>> _ <- DaeBuilder.when dae (h .< 0) [v9]
 >>> DaeBuilder.transition1 dae "tr"
-tr:(index[],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
+tr:(index[1x1,0nz],t[0],x[2],z[0],p[0],u[0])->(post_x[2],post_z[0]) MXFunction
 \enddoctest
 \endlang
 
