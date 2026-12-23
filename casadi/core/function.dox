@@ -594,7 +594,7 @@ f:(A[2x2],x[2])->(Ax[2],nrm) SXFunction
 >>> x = MX.sym("x", 2)
 >>> f = Function("f", [x], [x.T @ x, 2*x], ["x"], ["q", "y"])
 >>> f, f.n_instructions()
-(Function(f:(x[2])->(q,y[2]) MXFunction), 7)
+(Function(f:(x[2])->(q,y[2]) MXFunction), 5)
 >>> g = f.expand()
 >>> g, g.n_instructions()
 (Function(f:(x[2])->(q,y[2]) SXFunction), 10)
@@ -620,7 +620,7 @@ True
 >> f = Function('f', {x}, {x'*x, 2*x}, {'x'}, {'q', 'y'});
 >> f, f.n_instructions()
 f:(x[2])->(q,y[2]) MXFunction
-7
+5
 >> g = f.expand(); disp(g), disp(g.n_instructions())
 f:(x[2])->(q,y[2]) SXFunction
 10
@@ -643,7 +643,7 @@ julia> x = ca.MX.sym("x", 2);
 julia> f = ca.Function("f", [x], [x' * x, 2x], ["x"], ["q", "y"]);
 julia> println(f); ca.n_instructions(f)
 f:(x[2])->(q,y[2]) MXFunction
-7
+5
 julia> g = ca.expand(f);
 julia> println(g); ca.n_instructions(g)
 f:(x[2])->(q,y[2]) SXFunction
@@ -672,7 +672,7 @@ jshell> Function f = ca.Function("f", List.of(x), List.of(x.T().mtimes(x), x.tim
 jshell> f
 f:(x[2])->(q,y[2]) MXFunction
 jshell> f.n_instructions()
-7
+5
 jshell> Function g = f.expand();
 jshell> g
 f:(x[2])->(q,y[2]) SXFunction
@@ -698,7 +698,7 @@ jshell> ca.Function("h", List.of(A, x), List.of(ca.solve(A, x, "symbolicqr"))).e
 > const x = ca.MX.sym("x", 2);
 > const f = ca.Function("f", [x], [ca.mtimes(x.T, x), ca.times(2, x)], ["x"], ["q", "y"]);
 > [f, f.n_instructions()]
-[ f:(x[2])->(q,y[2]) MXFunction, 7 ]
+[ f:(x[2])->(q,y[2]) MXFunction, 5 ]
 > const g = f.expand();
 > [g, g.n_instructions()]
 [ f:(x[2])->(q,y[2]) SXFunction, 10 ]
@@ -720,7 +720,7 @@ Uncaught Error: ...eval_sx not defined...
 > MX x = MX.sym("x", 2);
 > var f = ca.Function("f", new[] { x }, new[] { ca.mtimes(x.T, x), 2*x }, new[] { "x" }, new[] { "q", "y" });
 > (f, f.n_instructions())
-(f:(x[2])->(q,y[2]) MXFunction, 7)
+(f:(x[2])->(q,y[2]) MXFunction, 5)
 > var g = f.expand();
 > (g, g.n_instructions())
 (f:(x[2])->(q,y[2]) SXFunction, 10)
@@ -742,7 +742,7 @@ CasADi.SwigException: ...eval_sx not defined...
 let x = ca::MX::sym_vec("x", 2);
 let f = ca::Function::named("f", vec![&x], vec![ca::mtimes(&x.T(), &x), 2.0 * &x], vec!["x"], vec!["q", "y"]);
 println!("{:?}", (&f, f.n_instructions()));
-//> (f:(x[2])->(q,y[2]) MXFunction, 7)
+//> (f:(x[2])->(q,y[2]) MXFunction, 5)
 let g = f.expand();
 println!("{:?}", (&g, g.n_instructions()));
 //> (f:(x[2])->(q,y[2]) SXFunction, 10)
@@ -767,7 +767,7 @@ println!("{}", ca::Function::new("h", vec![&a, &x], vec![ca::solve_with(&a, &x, 
 >>> x <- MX.symVec "x" 2
 >>> let f = Function.named "f" [x] [(C.mtimes (C.transpose x) x), (2 * x)] ["x"] ["q", "y"]
 >>> (f, (Function.nInstructions f))
-(f:(x[2])->(q,y[2]) MXFunction,7)
+(f:(x[2])->(q,y[2]) MXFunction,5)
 >>> let g = Function.expand f
 >>> (g, (Function.nInstructions g))
 (f:(x[2])->(q,y[2]) SXFunction,10)

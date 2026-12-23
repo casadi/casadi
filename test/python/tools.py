@@ -703,7 +703,7 @@ class Toolstests(casadiTestCase):
     with tempfile.TemporaryDirectory() as directory:
       filename = os.path.join(directory, "structure.pkl")
       if save:
-        original.save(filename)
+        original.save(filename)  # pyright: ignore[reportAttributeAccessIssue]
         with open(filename, "rb") as handle:
           restored = pickle.load(handle)
       else:
