@@ -719,56 +719,56 @@ println!("{}", e.message.contains("no_such_plugin"));
 //! [L_2ni]
 \lang{python}
 \doctest
->>> "newton iterations" in doc_rootfinder("newton")
+>>> "Newton iterations" in doc_rootfinder("newton")
 True
 \enddoctest
 \endlang
 
 \lang{matlab}
 \doctest
->> contains(doc_rootfinder('newton'), 'newton iterations')
+>> contains(doc_rootfinder('newton'), 'Newton iterations')
 1
 \enddoctest
 \endlang
 
 \lang{julia}
 \doctest
-julia> occursin("newton iterations", ca.doc_rootfinder("newton"))
+julia> occursin("Newton iterations", ca.doc_rootfinder("newton"))
 true
 \enddoctest
 \endlang
 
 \lang{java}
 \doctest
-jshell> ca.doc_rootfinder("newton").contains("newton iterations")
+jshell> ca.doc_rootfinder("newton").contains("Newton iterations")
 true
 \enddoctest
 \endlang
 
 \lang{javascript}
 \doctest
-> ca.doc_rootfinder("newton").includes("newton iterations")
+> ca.doc_rootfinder("newton").includes("Newton iterations")
 true
 \enddoctest
 \endlang
 
 \lang{csharp}
 \doctest
-> ca.doc_rootfinder("newton").Contains("newton iterations")
+> ca.doc_rootfinder("newton").Contains("Newton iterations")
 true
 \enddoctest
 \endlang
 
 \lang{rust}
 \doctest
-println!("{}", ca::doc_rootfinder("newton").contains("newton iterations"));
+println!("{}", ca::doc_rootfinder("newton").contains("Newton iterations"));
 //> true
 \enddoctest
 \endlang
 
 \lang{haskell}
 \doctest
->>> Data.List.isInfixOf "newton iterations" (C.docRootfinder "newton")
+>>> Data.List.isInfixOf "Newton iterations" (C.docRootfinder "newton")
 True
 \enddoctest
 \endlang
