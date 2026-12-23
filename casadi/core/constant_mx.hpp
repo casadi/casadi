@@ -945,8 +945,8 @@ namespace casadi {
       if (v_.value==2) return y->get_unary(OP_TWICE);
       break;
     case OP_DIV:
-      if (v_.value==1) return y->get_unary(OP_INV);
-      if (v_.value==-1) return -y->get_unary(OP_INV);
+      if (is_one()) return y->get_unary(OP_INV);
+      if (is_minus_one()) return -y->get_unary(OP_INV);
       break;
     case OP_POW:
       // Note: v_.value can still lead to one when a y entry is zero
