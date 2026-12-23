@@ -2386,5 +2386,16 @@ class Integrationtests(casadiTestCase):
       J = ca.Function("J", [w], [ca.jtimes(xf, w, ca.DM(ca.Sparsity.diag(3), [1, 10, 100]))])
       self.checkarray(J([0.7, -1, -1]), ca.DM([[1, 30, 300]]), plugin, digits=8)
 
+  def test_qr_tiny_jacobian_entry(self):
+    self.message("issue #4540: Newton matrix with an entry of about 1e-156, default qr linsol")
+    x = ca.SX.sym("x", 2)
+    # cvodes and rosenbrock factorize I - gamma*J, whose first column [1+gamma, -gamma*1e-156]
+    # made beta overflow in the qr linear solver (CV_TOO_MUCH_WORK, failed evaluation)
+    dae = {"x": x, "ode": ca.vertcat(-x[0], 1e-156*x[0] - x[1])}
+    for plugin in ["cvodes", "idas", "rosenbrock"]:
+      if not ca.has_integrator(plugin): continue
+      F = ca.integrator("F", plugin, dae, 0, 1)
+      self.checkarray(F(x0=ca.DM([1, 1]))["xf"], ca.DM([numpy.exp(-1)]*2), plugin, digits=5)
+
 if __name__ == '__main__':
     unittest.main()

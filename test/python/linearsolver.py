@@ -714,6 +714,31 @@ class LinearSolverTests(casadiTestCase):
     f = ca.Function("f",[x],[ca.inv(x)])
     self.checkarray(ca.Function.deserialize(f.serialize())(4),0.25)
 
+  def test_qr_column_almost_parallel_to_e1(self):
+    # issue #4540: for the column [1, e], the unscaled Householder vector has
+    # v'v = e^2, so beta = 2/(v'v) overflowed to inf for e between about
+    # 1.6e-162 and 1.05e-154 and the solution was nan
+    b = ca.DM([1, 1])
+    for e in [1e-150, 1.04e-154, 1e-155, 1e-158, 1.7e-162]:
+      A = ca.DM([[1, 0], [e, 1]])
+      x = ca.DM([1, 1 - e])
+      L = ca.Linsol("L", "qr", A.sparsity())
+      self.checkarray(L.solve(A, b), x)
+      self.checkarray(L.solve(A, b, True), ca.DM([1 - e, 1]))
+      V, R, beta, prinv, pc = ca.qr_sparse(A)
+      self.assertTrue(np.all(np.isfinite(np.array(beta))))
+      self.checkarray(ca.qr_solve(b, V, R, beta, prinv, pc), x)
+      # The same factorization with SX
+      As = ca.SX.sym("A", A.sparsity())
+      Vs, Rs, betas, prinvs, pcs = ca.qr_sparse(As)
+      f = ca.Function("f", [As], [ca.qr_solve(b, Vs, Rs, betas, prinvs, pcs)])
+      self.checkarray(f(A), x)
+      # Generated C code
+      Am = ca.MX.sym("A", A.sparsity())
+      f = ca.Function("f", [Am], [ca.solve(Am, b, "qr")])
+      self.checkarray(f(A), x)
+      self.check_codegen(f, inputs=[A])
+
 
 if __name__ == '__main__':
     unittest.main()
