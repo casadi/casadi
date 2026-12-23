@@ -103,6 +103,12 @@ namespace casadi {
     std::string get_name_out(casadi_int i) override { return f_.name_out(i);}
     /// @}
 
+    /// Does the function have free variables
+    bool has_free() const override { return f_.has_free();}
+
+    /// Print free variables
+    std::vector<std::string> get_free() const override { return f_.get_free();}
+
     /** \brief  Evaluate or propagate sparsities
 
         \identifier{h9} */

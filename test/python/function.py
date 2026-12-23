@@ -758,6 +758,13 @@ class Functiontests(casadiTestCase):
     self.checkfunction_light(fun.map(4,"thread",2),fun.map(4),inputs=[ca.hcat(X_[:4]),ca.hcat(Y_[:4]),ca.hcat(Z_[:4]),ca.hcat(V_[:4])])
     self.checkfunction_light(fun.map(4,"thread",5),fun.map(4),inputs=[ca.hcat(X_[:4]),ca.hcat(Y_[:4]),ca.hcat(Z_[:4]),ca.hcat(V_[:4])])
 
+  def test_map_free(self):
+    x = ca.MX.sym("x")
+    f = ca.Function("f",[],[x],{"allow_free":True})
+    for F in [f.map(2), f.map(2,"thread",2), f.map(2,"openmp")]:
+      self.assertTrue(F.has_free())
+      self.assertEqual(F.get_free(),["x"])
+
   def test_map_fenv(self):
     import ctypes
     import platform
