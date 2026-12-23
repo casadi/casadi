@@ -5560,6 +5560,22 @@ class MXtests(casadiTestCase):
         self.checkarray(r, v*a/ca.evalf(y))
         self.assertEqual(r.nnz(), 1)
 
+  def test_split_empty_pieces(self):
+    x = ca.MX.sym("x")
+    r = ca.vertsplit(x, [0, 0, 1])
+    self.assertEqual(r[0].shape, (0, 1))
+    self.assertTrue(r[1].is_symbolic())
+    r = ca.horzsplit(x, [0, 1, 1])
+    self.assertTrue(r[0].is_symbolic())
+    self.assertEqual(r[1].shape, (1, 0))
+    x = ca.MX.sym("x", 3, 2)
+    r = ca.vertsplit(x, [0, 1, 1, 3])
+    self.assertEqual([e.shape for e in r], [(1, 2), (0, 2), (2, 2)])
+    f = ca.Function("f", [x], r)
+    x_ = ca.DM([[1, 2], [3, 4], [5, 6]])
+    self.checkarray(f(x_)[0], x_[0, :])
+    self.checkarray(f(x_)[2], x_[1:, :])
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks

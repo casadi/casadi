@@ -1231,6 +1231,16 @@ namespace casadi {
     // Consistency check
     check_offset(offset, x.size2(), "horzsplit");
 
+    // Keep empty pieces out of the split node
+    std::vector<casadi_int> d = casadi::diff(offset);
+    std::vector<casadi_int> k = casadi::find(d);
+    if (k.size()+1 < offset.size()) {
+      std::vector<MX> ret(d.size(), MX(x.size1(), 0));
+      std::vector<MX> r = horzsplit(x, cumsum0(vector_slice(d, k)));
+      for (casadi_int i=0; i<k.size(); ++i) ret[k[i]] = r[i];
+      return ret;
+    }
+
     // Trivial return if possible
     if (offset.size()==1) {
       return std::vector<MX>(0);
@@ -1256,6 +1266,16 @@ namespace casadi {
     if (x.is_column()) {
       // Consistency check
       check_offset(offset, x.size1(), "vertsplit");
+
+      // Keep empty pieces out of the split node
+      std::vector<casadi_int> d = casadi::diff(offset);
+      std::vector<casadi_int> k = casadi::find(d);
+      if (k.size()+1 < offset.size()) {
+        std::vector<MX> ret(d.size(), MX(0, 1));
+        std::vector<MX> r = vertsplit(x, cumsum0(vector_slice(d, k)));
+        for (casadi_int i=0; i<k.size(); ++i) ret[k[i]] = r[i];
+        return ret;
+      }
 
       // Trivial return if possible
       if (offset.size()==1) {
