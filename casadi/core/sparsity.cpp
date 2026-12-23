@@ -36,6 +36,15 @@ throw CasadiException("Error in Sparsity::" FNAME " at " + CASADI_WHERE + ":\n"\
   + std::string(WHAT));
 
 namespace casadi {
+
+  namespace {
+    // numel() must fit casadi_int
+    void assert_numel(casadi_int nrow, casadi_int ncol) {
+      casadi_assert(ncol<=0 || nrow<=std::numeric_limits<casadi_int>::max()/ncol,
+        "A " + str(nrow) + "-by-" + str(ncol) + " pattern has more entries than casadi_int can count");
+    }
+  } // namespace
+
   /// \cond INTERNAL
   // Singletons
   class EmptySparsity : public Sparsity {
@@ -839,6 +848,8 @@ namespace casadi {
 
   void Sparsity::assign_cached(casadi_int nrow, casadi_int ncol,
       const casadi_int* colind, const casadi_int* row, bool order_rows) {
+    assert_numel(nrow, ncol);
+
     // Scalars and empty patterns are handled separately
     if (ncol==0 && nrow==0) {
       // If empty

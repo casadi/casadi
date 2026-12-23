@@ -690,6 +690,15 @@ class Sparsitytests(casadiTestCase):
       self.assertEqual(sp.size(), (0, 0))
       self.assertTrue(sp.is_permutation())
 
+  def test_numel_overflow(self):
+    # numel() = nrow*ncol must fit casadi_int; it used to wrap, making an empty pattern dense
+    sp = ca.Sparsity(2**62, 1)
+    self.assertEqual(sp.numel(), 2**62)
+    self.assertFalse(sp.is_dense())
+    for nrow, ncol in [(2**62, 2), (2**62, 4)]:
+      with self.assertRaisesRegex(Exception, "more entries than casadi_int can count"):
+        ca.Sparsity(nrow, ncol)
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.
