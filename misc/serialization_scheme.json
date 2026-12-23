@@ -10063,6 +10063,12 @@
           "type": "bool"
         }
       ],
+      "SolveUnity<Tr>::serialize_body": [
+        {
+          "layout": "Solve<Tr>::serialize_body",
+          "op": "call"
+        }
+      ],
       "SparseDenseKron::serialize_body": [
         {
           "layout": "Kron::serialize_body",
@@ -10886,6 +10892,94 @@
         },
         {
           "name": "Transpose::dense",
+          "op": "field",
+          "type": "bool"
+        }
+      ],
+      "TrilSolve<Tr>::serialize_body": [
+        {
+          "layout": "Solve<Tr>::serialize_body",
+          "op": "call"
+        }
+      ],
+      "TrilSolve<Tr>::serialize_type": [
+        {
+          "layout": "MXNode::serialize_type",
+          "op": "call"
+        },
+        {
+          "name": "Solve::kind",
+          "op": "field",
+          "type": "std::string"
+        },
+        {
+          "name": "Solve::Tr",
+          "op": "field",
+          "type": "bool"
+        }
+      ],
+      "TrilSolveUnity<Tr>::serialize_body": [
+        {
+          "layout": "SolveUnity<Tr>::serialize_body",
+          "op": "call"
+        }
+      ],
+      "TrilSolveUnity<Tr>::serialize_type": [
+        {
+          "layout": "MXNode::serialize_type",
+          "op": "call"
+        },
+        {
+          "name": "Solve::kind",
+          "op": "field",
+          "type": "std::string"
+        },
+        {
+          "name": "Solve::Tr",
+          "op": "field",
+          "type": "bool"
+        }
+      ],
+      "TriuSolve<Tr>::serialize_body": [
+        {
+          "layout": "Solve<Tr>::serialize_body",
+          "op": "call"
+        }
+      ],
+      "TriuSolve<Tr>::serialize_type": [
+        {
+          "layout": "MXNode::serialize_type",
+          "op": "call"
+        },
+        {
+          "name": "Solve::kind",
+          "op": "field",
+          "type": "std::string"
+        },
+        {
+          "name": "Solve::Tr",
+          "op": "field",
+          "type": "bool"
+        }
+      ],
+      "TriuSolveUnity<Tr>::serialize_body": [
+        {
+          "layout": "SolveUnity<Tr>::serialize_body",
+          "op": "call"
+        }
+      ],
+      "TriuSolveUnity<Tr>::serialize_type": [
+        {
+          "layout": "MXNode::serialize_type",
+          "op": "call"
+        },
+        {
+          "name": "Solve::kind",
+          "op": "field",
+          "type": "std::string"
+        },
+        {
+          "name": "Solve::Tr",
           "op": "field",
           "type": "bool"
         }
@@ -12857,13 +12951,74 @@
               ],
               "53": [
                 {
-                  "name": "Solve::Tr",
-                  "op": "field",
-                  "type": "bool"
-                },
-                {
-                  "layout": "LinsolCall<Tr>::serialize_body",
-                  "op": "call"
+                  "body": [
+                    {
+                      "name": "Solve::Tr",
+                      "op": "field",
+                      "type": "bool"
+                    },
+                    {
+                      "layout": "LinsolCall<Tr>::serialize_body",
+                      "op": "call"
+                    }
+                  ],
+                  "condition": [
+                    "next",
+                    [
+                      "literal",
+                      "Solve::Tr"
+                    ],
+                    [
+                      "literal",
+                      "bool"
+                    ]
+                  ],
+                  "else": [
+                    {
+                      "name": "Solve::kind",
+                      "op": "field",
+                      "type": "std::string"
+                    },
+                    {
+                      "name": "Solve::Tr",
+                      "op": "field",
+                      "type": "bool"
+                    },
+                    {
+                      "cases": {
+                        "tril": [
+                          {
+                            "layout": "TrilSolve<Tr>::serialize_body",
+                            "op": "call"
+                          }
+                        ],
+                        "tril_unity": [
+                          {
+                            "layout": "TrilSolveUnity<Tr>::serialize_body",
+                            "op": "call"
+                          }
+                        ],
+                        "triu": [
+                          {
+                            "layout": "TriuSolve<Tr>::serialize_body",
+                            "op": "call"
+                          }
+                        ],
+                        "triu_unity": [
+                          {
+                            "layout": "TriuSolveUnity<Tr>::serialize_body",
+                            "op": "call"
+                          }
+                        ]
+                      },
+                      "op": "select",
+                      "value": [
+                        "field",
+                        "Solve::kind"
+                      ]
+                    }
+                  ],
+                  "op": "if"
                 }
               ],
               "54": [

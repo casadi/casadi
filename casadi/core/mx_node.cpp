@@ -1424,7 +1424,7 @@ namespace casadi {
     {OP_LOW, Low::deserialize},
     //{OP_MAP, Map::deserialize}, Map is a function
     {OP_MTIMES, Multiplication::deserialize},
-    {OP_SOLVE, LinsolCall<false>::deserialize},
+    {OP_SOLVE, Solve<false>::deserialize},
     {OP_TRANSPOSE, Transpose::deserialize},
     {OP_DETERMINANT, Determinant::deserialize},
     {OP_INVERSE, Inverse::deserialize},

@@ -948,7 +948,15 @@ def type_programs(layouts, parents, functions, mx, sx, generic, ops, plugins):
         mx_cases[str(ops[name])]=[field(tag+'::type','char','subtype'),select('subtype',{
             str(ord('a')+i):body(stem+variant) for i,variant in enumerate(nonzeros[tag])
         })]
-    mx_cases[str(ops['OP_SOLVE'])]=[field('Solve::Tr','bool')]+body('LinsolCall<Tr>')
+    # Triangular solves write their kind before Solve::Tr; Solve::deserialize tells the
+    # formats apart by the upcoming field (debug) or a bool-valued next byte.
+    mx_cases[str(ops['OP_SOLVE'])]=[{'op':'if',
+        'condition':['next',['literal','Solve::Tr'],['literal','bool']],
+        'body':[field('Solve::Tr','bool')]+body('LinsolCall<Tr>'),
+        'else':[field('Solve::kind','std::string','subtype'), field('Solve::Tr','bool'),
+                select('subtype',{kind:body(cls) for kind,cls in [
+                    ('triu','TriuSolve<Tr>'), ('tril','TrilSolve<Tr>'),
+                    ('triu_unity','TriuSolveUnity<Tr>'), ('tril_unity','TrilSolveUnity<Tr>')]})]}]
     # These subtype tags are literal fields in serialize_type. Derive their
     # cases from those writers, including subclasses which inherit the body.
     for op, name in [('OP_TRANSPOSE','Transpose::dense'),

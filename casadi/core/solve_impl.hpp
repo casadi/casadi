@@ -328,9 +328,37 @@ namespace casadi {
 
   template<bool Tr>
   MXNode* Solve<Tr>::deserialize(DeserializingStream& s) {
+    // "Solve::kind" (a string) is only present for triangular solves.
+    // In debug mode, the descriptor tells what comes next. Otherwise, look at the first byte:
+    // 'a' or 'b' for a bool, 'e' or 'k' for the strings used here (length 4 or 10).
+    std::string kind;
     bool tr;
-    s.unpack("Solve::Tr", tr);
-    casadi_error("Not implemented");
+    if (s.debug()) {
+      std::string descr;
+      s.unpack(descr);
+      if (descr == "Solve::kind") {
+        s.unpack(kind);
+        s.unpack("Solve::Tr", tr);
+      } else {
+        casadi_assert(descr == "Solve::Tr", "Unexpected Solve descriptor: '" + descr + "'.");
+        s.unpack(tr);
+      }
+    } else {
+      const int p = s.peek_byte();
+      if (p != 'a' && p != 'b') s.unpack("Solve::kind", kind);
+      s.unpack("Solve::Tr", tr);
+    }
+    return tr ? Solve<true>::deserialize_kind(s, kind) : Solve<false>::deserialize_kind(s, kind);
+  }
+
+  template<bool Tr>
+  MXNode* Solve<Tr>::deserialize_kind(DeserializingStream& s, const std::string& kind) {
+    if (kind.empty()) return new LinsolCall<Tr>(s);
+    if (kind == "triu") return new TriuSolve<Tr>(s);
+    if (kind == "tril") return new TrilSolve<Tr>(s);
+    if (kind == "triu_unity") return new TriuSolveUnity<Tr>(s);
+    if (kind == "tril_unity") return new TrilSolveUnity<Tr>(s);
+    casadi_error("Unknown kind of solve: '" + kind + "'.");
   }
 
   template<bool Tr>
@@ -350,19 +378,14 @@ namespace casadi {
   }
 
   template<bool Tr>
-  MXNode* LinsolCall<Tr>::deserialize(DeserializingStream& s) {
-    bool tr;
-    s.unpack("Solve::Tr", tr);
-
-    if (tr) {
-      return new LinsolCall<true>(s);
-    } else {
-      return new LinsolCall<false>(s);
-    }
+  TriuSolve<Tr>::TriuSolve(const MX& r, const MX& A) : Solve<Tr>(r, A) {
   }
 
   template<bool Tr>
-  TriuSolve<Tr>::TriuSolve(const MX& r, const MX& A) : Solve<Tr>(r, A) {
+  void TriuSolve<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::kind", std::string("triu"));
+    s.pack("Solve::Tr", Tr);
   }
 
   template<bool Tr>
@@ -381,6 +404,13 @@ namespace casadi {
 
   template<bool Tr>
   TrilSolve<Tr>::TrilSolve(const MX& r, const MX& A) : Solve<Tr>(r, A) {
+  }
+
+  template<bool Tr>
+  void TrilSolve<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::kind", std::string("tril"));
+    s.pack("Solve::Tr", Tr);
   }
 
   template<bool Tr>
@@ -422,6 +452,13 @@ namespace casadi {
   }
 
   template<bool Tr>
+  void TriuSolveUnity<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::kind", std::string("triu_unity"));
+    s.pack("Solve::Tr", Tr);
+  }
+
+  template<bool Tr>
   int TriuSolveUnity<Tr>::eval(const double** arg, double** res, casadi_int* iw, double* w) const {
     if (arg[0] != res[0]) std::copy(arg[0], arg[0] + this->dep(0).nnz(), res[0]);
     casadi_triusolve(this->dep(1).sparsity(), arg[1], res[0], Tr, true, this->dep(0).size2());
@@ -439,6 +476,13 @@ namespace casadi {
   template<bool Tr>
   TrilSolveUnity<Tr>::TrilSolveUnity(const MX& r, const MX& A)
     : SolveUnity<Tr>(r, A) {
+  }
+
+  template<bool Tr>
+  void TrilSolveUnity<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::kind", std::string("tril_unity"));
+    s.pack("Solve::Tr", Tr);
   }
 
   template<bool Tr>
