@@ -55,6 +55,10 @@ namespace casadi {
     if (!SWIG_IsOK(res) || n != 1) return 0;
     PyObject* it = PyObject_CallMethod(p, (char*) "item", 0);
     if (!it) PyErr_Clear();
+    if (it && Py_TYPE(it) == Py_TYPE(p)) {
+      Py_DECREF(it);
+      return 0;
+    }
     return it;
   }
 } // namespace casadi

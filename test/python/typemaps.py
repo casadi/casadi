@@ -1508,6 +1508,11 @@ class typemaptests(casadiTestCase):
     r = np.array([-1.0, 0.0]) - ca.DM([0.1, 0.0])
     self.checkarray(r,ca.DM([-1.1,0]))
 
+  def test_longdouble(self):
+    self.checkarray(ca.DM(np.array([[1.5]], dtype=np.longdouble)), ca.DM(1.5))
+    with self.assertRaises(NotImplementedError):
+      ca.DM(np.longdouble(1.5))
+
   def test_buglonglong(self):
     x = ca.SX.sym("x")
 
