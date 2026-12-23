@@ -523,7 +523,8 @@ namespace casadi {
     SXElem ret = SXElem::create(SXNode::deserialize(s));
     // A call node must know its outputs, to avoid creating a second node for the same output
     if (ret.is_output()) {
-      ret = static_cast<const CallSX*>(ret.dep().get())->cache_output(static_cast<OutputSX*>(ret.get()));
+      ret = static_cast<const CallSX*>(ret.dep().get())->cache_output(
+        static_cast<OutputSX*>(ret.get()));
     }
     return ret;
   }
