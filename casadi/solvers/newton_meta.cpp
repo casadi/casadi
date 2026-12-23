@@ -30,8 +30,8 @@
       const std::string casadi::Newton::meta_doc=
       "\n"
 "\n"
-"\n"
-"Implements simple newton iterations to solve an implicit function.\n"
+"Newton iterations to solve an implicit function, with optional line search, \n"
+"using the linear solver plugin given by the 'linear_solver' option.\n"
 "\n"
 "Extra doc: https://github.com/casadi/casadi/wiki/L_236 \n"
 "\n"
