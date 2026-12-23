@@ -40,7 +40,8 @@ namespace casadi {
 } // namespace casadi
 }
 
-// New reference to p.item() for a size-1 numpy-like object, else 0 (no error left set)
+// New reference to p.item() for a size-1 numpy-like object, else 0 (no error left set).
+// Also 0 if item() returns the same type, as for a longdouble scalar: callers would recurse forever.
 %fragment("casadi_np_item", "header", fragment="casadi_exact_type") {
 namespace casadi {
   SWIGINTERN PyObject* np_item(PyObject* p) {
@@ -55,6 +56,10 @@ namespace casadi {
     if (!SWIG_IsOK(res) || n != 1) return 0;
     PyObject* it = PyObject_CallMethod(p, (char*) "item", 0);
     if (!it) PyErr_Clear();
+    if (it && Py_TYPE(it) == Py_TYPE(p)) {
+      Py_DECREF(it);
+      return 0;
+    }
     return it;
   }
 } // namespace casadi

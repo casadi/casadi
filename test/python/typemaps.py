@@ -1205,6 +1205,22 @@ class typemaptests(casadiTestCase):
     print(ca.SX.sym('x') + longint)
     print(longint + ca.SX.sym('x'))
 
+  def test_longdouble(self):
+    # item() of a longdouble scalar returns another longdouble scalar
+    for a in [1.5, [1.5], [[1.5]], [1.5,2], [[1.5,2],[3,4]]]:
+      a = np.array(a,dtype=np.longdouble)
+      self.checkarray(ca.DM(a),a.astype(float))
+    for a in [np.longdouble(1.5), [np.longdouble(1.5)]]:
+      try:
+        self.checkarray(ca.DM(a),1.5)
+      except (TypeError, NotImplementedError):
+        pass
+    a = np.array([np.finfo(np.longdouble).max,2])
+    if np.finfo(np.longdouble).max > np.finfo(float).max:
+      with np.errstate(over="raise"):
+        with self.assertRaises((TypeError, NotImplementedError)):
+          ca.DM(a)
+
   def test_casting_DM(self):
     self.message("casting DM")
 
