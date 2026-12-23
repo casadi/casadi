@@ -440,6 +440,25 @@ class ImplicitFunctiontests(casadiTestCase):
     self.checkarray(G(x0=1)["x"], ca.DM(ca.sqrt(2)), digits=6)
     self.assertEqual(G.stats()["return_status"], "KIN_SUCCESS")
 
+  def test_newton_nonfinite(self):
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    g = ca.vertcat(ca.sin(x+y)-0.5, x*y-1)
+    rf = ca.rootfinder("rf", "newton", {"x": ca.vertcat(x, y), "g": g},
+      {"error_on_fail": False, "show_eval_warnings": False})
+    rf(x0=[0, 0])
+    self.assertFalse(rf.stats()["success"])
+    self.assertEqual(rf.stats()["return_status"], "nonfinite")
+    rf = ca.rootfinder("rf", "newton", {"x": ca.vertcat(x, y), "g": g},
+      {"error_on_fail": True, "show_eval_warnings": False})
+    with self.assertRaises(Exception):
+      rf(x0=[0, 0])
+    # Line search backtracks from a trial point where g fails
+    g = ca.vertcat(y-5, ca.sqrt(x)-1)
+    rf = ca.rootfinder("rf", "newton", {"x": ca.vertcat(x, y), "g": g},
+      {"show_eval_warnings": False})
+    self.checkarray(rf(x0=[9, 105]), ca.DM([1, 5]), digits=6)
+
   def test_generic(self):
     a = ca.SX.sym("a")
     b = ca.SX.sym("b")
