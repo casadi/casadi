@@ -2604,12 +2604,13 @@ jobs:
       - run: conda install -y pip
         shell: bash -el {0}
       - name: Install libomp for OpenMP support on macOS
-        run: brew install libomp
+        run: conda install -y -c conda-forge llvm-openmp
+        shell: bash -el {0}
         if: contains(matrix.image, 'macos')
       - name: Set up OpenMP environment variables for macOS
         run: |
-          LIBOMP_PREFIX=$(brew --prefix libomp)
-          echo "LDFLAGS=-L${LIBOMP_PREFIX}/lib" >> $GITHUB_ENV
+          LIBOMP_PREFIX=$CONDA_PREFIX
+          echo "LDFLAGS=-L${LIBOMP_PREFIX}/lib -Wl,-rpath,${LIBOMP_PREFIX}/lib" >> $GITHUB_ENV
           echo "CPPFLAGS=-I${LIBOMP_PREFIX}/include" >> $GITHUB_ENV
         shell: bash -el {0}
         if: contains(matrix.image, 'macos')
