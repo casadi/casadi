@@ -76,6 +76,9 @@ namespace casadi {
 
     std::vector<int> h_row, h_colind, a_row, a_colind;
 
+    // Hessian sparsity with structural diagonal, needed for regularisation
+    Sparsity h_sp;
+
     // Nonzero entries
     std::vector<double> nz;
 

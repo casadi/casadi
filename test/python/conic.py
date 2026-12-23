@@ -1698,6 +1698,15 @@ class ConicTests(casadiTestCase):
       self.assertFalse(solver.stats()["success"])
       self.assertEqual(solver.stats()["return_status"], -6)
 
+  @requires_conic("qpoases")
+  def test_qpoases_sparse_missing_diagonal(self):
+    H = ca.DM.triplet([0], [0], ca.DM([1]), 2, 2)
+    A = ca.DM([[1, 1]])
+    solver = ca.conic("solver", "qpoases", {"h": H.sparsity(), "a": A.sparsity()},
+      {"sparse": True, "enableRegularisation": True, "printLevel": "none"})
+    res = solver(h=H, g=ca.DM([0, -1]), a=A, lba=1, uba=1, lbx=-10, ubx=10)
+    self.checkarray(res["x"], ca.DM([-1, 2]))
+
   @requires_conic("osqp")
   def test_postpone_expand(self):
 

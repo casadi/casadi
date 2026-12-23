@@ -305,7 +305,8 @@ namespace casadi {
 
     // Allocate work vectors
     if (sparse_) {
-      alloc_w(nnz_in(CONIC_H), true); // h
+      alloc_w((H_ + Sparsity::diag(nx_)).nnz(), true); // h
+      alloc_w(nx_); // project
       alloc_w(nnz_in(CONIC_A), true); // a
     } else {
       alloc_w(nx_*nx_, true); // h
@@ -344,8 +345,9 @@ namespace casadi {
     m->add_stat("preprocessing");
     m->add_stat("solver");
     m->add_stat("postprocessing");
-    m->h_row.resize(H_.nnz());
-    m->h_colind.resize(H_.size2()+1);
+    m->h_sp = H_ + Sparsity::diag(nx_);
+    m->h_row.resize(m->h_sp.nnz());
+    m->h_colind.resize(m->h_sp.size2()+1);
     m->a_row.resize(A_.nnz());
     m->a_colind.resize(A_.size2()+1);
 
@@ -384,12 +386,12 @@ namespace casadi {
     // Sparse or dense mode?
     if (sparse_) {
       // Get quadratic term
-      copy_vector(H_.colind(), m->h_colind);
-      copy_vector(H_.row(), m->h_row);
-      double* h=w; w += H_.nnz();
-      casadi_copy(arg[CONIC_H], H_.nnz(), h);
+      copy_vector(m->h_sp.colind(), m->h_colind);
+      copy_vector(m->h_sp.row(), m->h_row);
+      double* h=w; w += m->h_sp.nnz();
+      casadi_project(arg[CONIC_H], H_, h, m->h_sp, w);
       delete m->h;
-      m->h = new qpOASES::SymSparseMat(H_.size1(), H_.size2(),
+      m->h = new qpOASES::SymSparseMat(m->h_sp.size1(), m->h_sp.size2(),
         get_ptr(m->h_row), get_ptr(m->h_colind), h);
       m->h->createDiagInfo();
 
