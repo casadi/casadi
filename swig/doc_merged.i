@@ -136373,7 +136373,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1172
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1230-L1242 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1230-L1252 ";
 
 %feature("docstring") casadi::MX::diagsplit "
 
@@ -136382,7 +136382,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1173
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1244-L1253 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1254-L1263 ";
 
 %feature("docstring") casadi::MX::vertsplit "
 
@@ -136391,7 +136391,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1175
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1255-L1273 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1265-L1293 ";
 
 %feature("docstring") casadi::MX::blockcat "
 
@@ -136400,7 +136400,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1176
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1275-L1294 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1295-L1314 ";
 
 %feature("docstring") casadi::MX::mtimes "
 
@@ -136427,7 +136427,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1182
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1363-L1371
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1383-L1391
 
 >  MX casadi::MX::reshape(const MX &x, const Sparsity &sp)
 ------------------------------------------------------------------------
@@ -136437,7 +136437,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1182
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1363-L1371
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1383-L1391
 
 ";
 
@@ -136450,7 +136450,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1183
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1373-L1383 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1393-L1403 ";
 
 %feature("docstring") casadi::MX::kron "
 
@@ -136459,7 +136459,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1184
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2095-L2097 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2115-L2117 ";
 
 %feature("docstring") casadi::MX::kron_contract "
 
@@ -136468,7 +136468,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1185
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2099-L2101 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2119-L2121 ";
 
 %feature("docstring") casadi::MX::repmat "
 
@@ -136477,7 +136477,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1186
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2103-L2115 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2123-L2135 ";
 
 %feature("docstring") casadi::MX::linspace "
 
@@ -136486,7 +136486,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1191
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2121-L2131 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2141-L2151 ";
 
 %feature("docstring") casadi::MX::jacobian "
 
@@ -136495,7 +136495,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1192
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1934-L1944 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1954-L1964 ";
 
 %feature("docstring") casadi::MX::hessian "
 
@@ -136504,7 +136504,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1194
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1951-L1960
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1971-L1980
 
 >  MX casadi::MX::hessian(const MX &f, const MX &x, MX &g, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -136514,7 +136514,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1194
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1951-L1960
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1971-L1980
 
 ";
 
@@ -136527,7 +136527,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1196
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1963-L1991 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1983-L2011 ";
 
 %feature("docstring") casadi::MX::reverse "
 
@@ -136536,7 +136536,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1201
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1994-L2024 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2014-L2044 ";
 
 %feature("docstring") casadi::MX::which_depends "
 
@@ -136545,7 +136545,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1205
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2026-L2028 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2046-L2048 ";
 
 %feature("docstring") casadi::MX::which_jump "
 
@@ -136554,7 +136554,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1207
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2030-L2032 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2050-L2052 ";
 
 %feature("docstring") casadi::MX::jacobian_sparsity "
 
@@ -136563,7 +136563,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1208
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2034-L2036 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2054-L2056 ";
 
 %feature("docstring") casadi::MX::substitute "
 
@@ -136572,7 +136572,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1543-L1563
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1563-L1583
 
 >  std::vector< MX > casadi::MX::substitute(const std::vector< MX > &ex, const std::vector< MX > &v, const std::vector< MX > &vdef)
 ------------------------------------------------------------------------
@@ -136582,7 +136582,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1543-L1563
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1563-L1583
 
 ";
 
@@ -136595,7 +136595,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1213
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1517-L1537 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1537-L1557 ";
 
 %feature("docstring") casadi::MX::solve "
 
@@ -136604,7 +136604,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2151-L2155
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2171-L2175
 
 >  MX casadi::MX::solve(const MX &a, const MX &b, const std::string &lsolver, const Dict &dict=Dict())
 ------------------------------------------------------------------------
@@ -136614,7 +136614,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2151-L2155
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2171-L2175
 
 ";
 
@@ -136627,7 +136627,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1219
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2051-L2053 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2071-L2073 ";
 
 %feature("docstring") casadi::MX::inv_node "
 
@@ -137092,7 +137092,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1222
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2157-L2163 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2177-L2183 ";
 
 %feature("docstring") casadi::MX::expm_const "
 
@@ -137101,7 +137101,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1224
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2165-L2170 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2185-L2190 ";
 
 %feature("docstring") casadi::MX::expm "
 
@@ -137110,7 +137110,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1225
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2172-L2175 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2192-L2195 ";
 
 %feature("docstring") casadi::MX::n_nodes "
 
@@ -137119,7 +137119,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1226
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1487-L1491 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1507-L1511 ";
 
 %feature("docstring") casadi::MX::print_operator "
 
@@ -137128,7 +137128,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1227
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1511-L1515 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1531-L1535 ";
 
 %feature("docstring") casadi::MX::extract "
 
@@ -137137,7 +137137,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1228
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1754-L1925 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1774-L1945 ";
 
 %feature("docstring") casadi::MX::shared "
 
@@ -137146,7 +137146,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1230
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1927-L1932 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1947-L1952 ";
 
 %feature("docstring") casadi::MX::if_else "
 
@@ -137155,7 +137155,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1232
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1385-L1405 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1405-L1425 ";
 
 %feature("docstring") casadi::MX::conditional "
 
@@ -137164,7 +137164,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1234
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1407-L1439 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1427-L1459 ";
 
 %feature("docstring") casadi::MX::depends_on "
 
@@ -137173,7 +137173,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1236
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2183-L2199 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2203-L2219 ";
 
 %feature("docstring") casadi::MX::contains_all "
 
@@ -137182,7 +137182,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2202-L2214 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2222-L2234 ";
 
 %feature("docstring") casadi::MX::contains_any "
 
@@ -137191,7 +137191,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2216-L2232 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2236-L2252 ";
 
 %feature("docstring") casadi::MX::simplify "
 
@@ -137200,7 +137200,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1239
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1323-L1325 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1343-L1345 ";
 
 %feature("docstring") casadi::MX::transform "
 
@@ -137209,7 +137209,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1244
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1345-L1353
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1365-L1373
 
 >  std::vector< MX > casadi::MX::transform(const std::vector< MX > &x, const std::vector< std::vector< GenericType > > &passes, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -137219,7 +137219,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1244
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1345-L1353
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1365-L1373
 
 ";
 
@@ -137259,7 +137259,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1249
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1296-L1302 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1316-L1322 ";
 
 %feature("docstring") casadi::MX::norm_fro "
 
@@ -137268,7 +137268,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1250
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1304-L1306 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1324-L1326 ";
 
 %feature("docstring") casadi::MX::norm_1 "
 
@@ -137277,7 +137277,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1251
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1308-L1310 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1328-L1330 ";
 
 %feature("docstring") casadi::MX::norm_inf "
 
@@ -137286,7 +137286,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1252
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1312-L1314 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1332-L1334 ";
 
 %feature("docstring") casadi::MX::unite "
 
@@ -137295,7 +137295,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1253
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1441-L1465 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1461-L1485 ";
 
 %feature("docstring") casadi::MX::trace "
 
@@ -137304,7 +137304,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1254
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1467-L1474 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1487-L1494 ";
 
 %feature("docstring") casadi::MX::diag "
 
@@ -137313,7 +137313,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1255
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1476-L1485 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1496-L1505 ";
 
 %feature("docstring") casadi::MX::sum2 "
 
@@ -137322,7 +137322,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1256
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1493-L1495 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1513-L1515 ";
 
 %feature("docstring") casadi::MX::sum1 "
 
@@ -137331,7 +137331,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1257
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1497-L1499 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1517-L1519 ";
 
 %feature("docstring") casadi::MX::polyval "
 
@@ -137340,7 +137340,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1258
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1501-L1509 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1521-L1529 ";
 
 %feature("docstring") casadi::MX::det "
 
@@ -137349,7 +137349,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1260
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2042-L2045
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2062-L2065
 
 >  MX casadi::MX::det(const MX &x, const std::string &lsolver, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -137359,7 +137359,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1260
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2042-L2045
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2062-L2065
 
 ";
 
@@ -137372,7 +137372,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1261
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2059-L2062 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2079-L2082 ";
 
 %feature("docstring") casadi::MX::nullspace "
 
@@ -137381,7 +137381,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1262
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2177-L2181 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2197-L2201 ";
 
 %feature("docstring") casadi::MX::repsum "
 
@@ -137390,7 +137390,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1263
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2117-L2119 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2137-L2139 ";
 
 %feature("docstring") casadi::MX::densify "
 
@@ -137408,7 +137408,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1265
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3234-L3236 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3254-L3256 ";
 
 %feature("docstring") casadi::MX::_rank1 "
 
@@ -137417,7 +137417,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1266
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3238-L3240 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3258-L3260 ";
 
 %feature("docstring") casadi::MX::project "
 
@@ -137444,7 +137444,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3242-L3244 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3262-L3264 ";
 
 %feature("docstring") casadi::MX::cse "
 
@@ -137453,7 +137453,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2660-L2804 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2680-L2824 ";
 
 %feature("docstring") casadi::MX::extract_parametric "
 
@@ -137462,7 +137462,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1271
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2836-L2959 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2856-L2979 ";
 
 %feature("docstring") casadi::MX::separate_linear "
 
@@ -137471,7 +137471,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1273
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2961-L3049 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2981-L3069 ";
 
 %feature("docstring") casadi::MX::find "
 
@@ -142413,7 +142413,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1913
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3259-L3266 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3279-L3286 ";
 
 %feature("docstring") casadi::MX::ad_reverse "
 
@@ -142428,7 +142428,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1915
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3268-L3275 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3288-L3295 ";
 
 %feature("docstring") casadi::MX::get_row "
 
@@ -143625,7 +143625,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1384 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6133
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3169-L3224 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3189-L3244 ";
 
 %feature("docstring") casadi::MX::set_max_depth "
 
@@ -143882,7 +143882,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1866 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8147
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3226-L3228 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3246-L3248 ";
 
 %feature("docstring") casadi::MX::get_free "
 
@@ -144021,7 +144021,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1879 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3230-L3232 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3250-L3252 ";
 
 %feature("docstring") casadi::MX::MX "
 
@@ -149092,7 +149092,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1903 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8329
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3247-L3257 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3267-L3277 ";
 
 %feature("docstring") casadi::MX::nnz "
 
@@ -208663,7 +208663,7 @@ The text includes the plugin-specific option table.
 <lang:python>
 ::
 
-  >>> \"newton iterations\" in doc_rootfinder(\"newton\")
+  >>> \"Newton iterations\" in doc_rootfinder(\"newton\")
   True
   
 
@@ -208671,7 +208671,7 @@ The text includes the plugin-specific option table.
 <lang:matlab>
 ::
 
-  >> contains(doc_rootfinder('newton'), 'newton iterations')
+  >> contains(doc_rootfinder('newton'), 'Newton iterations')
   1
   
 
@@ -208679,7 +208679,7 @@ The text includes the plugin-specific option table.
 <lang:julia>
 ::
 
-  julia> occursin(\"newton iterations\", ca.doc_rootfinder(\"newton\"))
+  julia> occursin(\"Newton iterations\", ca.doc_rootfinder(\"newton\"))
   true
   
 
@@ -208687,7 +208687,7 @@ The text includes the plugin-specific option table.
 <lang:java>
 ::
 
-  jshell> ca.doc_rootfinder(\"newton\").contains(\"newton iterations\")
+  jshell> ca.doc_rootfinder(\"newton\").contains(\"Newton iterations\")
   true
   
 
@@ -208695,7 +208695,7 @@ The text includes the plugin-specific option table.
 <lang:javascript>
 ::
 
-  > ca.doc_rootfinder(\"newton\").includes(\"newton iterations\")
+  > ca.doc_rootfinder(\"newton\").includes(\"Newton iterations\")
   true
   
 
@@ -208703,7 +208703,7 @@ The text includes the plugin-specific option table.
 <lang:csharp>
 ::
 
-  > ca.doc_rootfinder(\"newton\").Contains(\"newton iterations\")
+  > ca.doc_rootfinder(\"newton\").Contains(\"Newton iterations\")
   true
   
 
@@ -208711,7 +208711,7 @@ The text includes the plugin-specific option table.
 <lang:rust>
 ::
 
-  println!(\"{}\", ca::doc_rootfinder(\"newton\").contains(\"newton iterations\"));
+  println!(\"{}\", ca::doc_rootfinder(\"newton\").contains(\"Newton iterations\"));
   //> true
   
 
@@ -208719,7 +208719,7 @@ The text includes the plugin-specific option table.
 <lang:haskell>
 ::
 
-  >>> Data.List.isInfixOf \"newton iterations\" (C.docRootfinder \"newton\")
+  >>> Data.List.isInfixOf \"Newton iterations\" (C.docRootfinder \"newton\")
   True
   
 
