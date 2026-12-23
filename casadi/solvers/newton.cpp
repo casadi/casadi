@@ -158,7 +158,13 @@ namespace casadi {
       m->res[0] = m->jac;
       std::copy_n(m->ires, n_out_, m->res+1);
       m->res[1+iout_] = m->f;
-      calc_function(m, "jac_g_x");
+      if (calc_function(m, "jac_g_x")) {
+        if (verbose_) casadi_message("Evaluation of jac_g_x failed.");
+        m->return_status = "nonfinite";
+        m->unified_return_status = SOLVER_RET_NAN;
+        success = false;
+        break;
+      }
 
       // Check convergence
       double abstol = 0;
