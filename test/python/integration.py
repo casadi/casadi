@@ -32,6 +32,7 @@ from types import *
 from numpy import array
 from helpers import args, casadiTestCase, hessian_old, jacobian_old, memory_heavy, requires_integrator, requires_nlpsol, slow
 import copy
+import itertools
 
 scipy_available = True
 try:
@@ -2385,6 +2386,61 @@ class Integrationtests(casadiTestCase):
       w = ca.vertcat(x0, p)
       J = ca.Function("J", [w], [ca.jtimes(xf, w, ca.DM(ca.Sparsity.diag(3), [1, 10, 100]))])
       self.checkarray(J([0.7, -1, -1]), ca.DM([[1, 30, 300]]), plugin, digits=8)
+
+  def test_third_derivatives(self):
+    self.message("Third order derivatives, all orders of forward and reverse mode")
+    x = ca.MX.sym("x")
+    w = ca.MX.sym("w")
+    p = ca.MX.sym("p")
+    for plugin in ["rk", "erk", "collocation", "cvodes"]:
+      if not ca.has_integrator(plugin): continue
+      F = ca.integrator("F", plugin, {"x": x, "p": w, "ode": w*x, "quad": w*x})
+      res = F(x0=1, p=p)
+      # xf = exp(p), qf = exp(p) - 1
+      for name in ["xf", "qf"]:
+        for modes in itertools.product([False, True], repeat=3):
+          d = res[name]
+          for reverse in modes: d = ca.jtimes(d, p, 1, reverse)
+          f = ca.Function("f", [p], [d])
+          self.checkarray(f(1.3), ca.exp(ca.DM(1.3)), "%s %s %s" % (plugin, name, modes), digits=3)
+
+    # Derivative integrators replaced by explicit expressions
+    F = ca.integrator("F", "rk", {"x": x, "p": w, "ode": w}, {"augmented_options": {"simplify": True}})
+    d = F(p=p)["xf"]**3
+    for i in range(3): d = ca.jtimes(d, p, 1, True)
+    self.checkarray(ca.Function("f", [p], [d])(1), ca.DM(6))
+
+    X = ca.MX.sym("X", 2)
+    # Options that depend on the number of forward directions
+    if ca.has_integrator("idas"):
+      F = ca.integrator("F", "idas", {"x": X, "ode": 0*X}, {"constraints": [1, 1]})
+      H = ca.hessian(ca.sum1(F(x0=X)["xf"])**3, X)[0]
+      self.assertEqual(ca.jacobian(ca.vec(H), X).shape, (4, 2))
+
+    # Several directions, output times and controls
+    W = ca.MX.sym("W")
+    U = ca.MX.sym("U")
+    dae = {"x": X, "p": W, "u": U, "quad": X[0]**2*W,
+           "ode": ca.vertcat(X[1]*W+U*X[0]**2, ca.sin(X[0])*W*X[1])}
+    v = ca.MX.sym("v", 4)
+    x0 = ca.vertcat(v[0], -0.3)
+    F = ca.integrator("F", "rk", dae, 0, [0.4, 1], {"number_of_finite_elements": 2})
+    res = F(x0=x0, p=v[1], u=v[2:].T)
+    # Reference: explicit expressions for each interval, with one and two finite elements
+    opts = {"simplify": True}
+    F1 = ca.integrator("F1", "rk", dae, 0, 0.4, dict(opts, number_of_finite_elements=1))
+    F2 = ca.integrator("F2", "rk", dae, 0.4, 1, dict(opts, number_of_finite_elements=2))
+    r1 = F1(x0=x0, p=v[1], u=v[2])
+    r2 = F2(x0=r1["xf"], p=v[1], u=v[3])
+    ref = ca.vertcat(r1["xf"], r2["xf"], r1["qf"], r1["qf"]+r2["qf"])
+    H = []
+    for e in [ca.vertcat(ca.vec(res["xf"]), ca.vec(res["qf"])), ref]:
+      y = ca.sin(e)
+      g = ca.gradient(ca.dot(ca.DM(range(1, 7)), y), v)
+      h = ca.vec(ca.jacobian(g, v, {"allow_reverse": False}))
+      f = ca.Function("f", [v], [ca.jacobian(h, v, {"allow_reverse": False})])
+      H.append(f([0.4, 0.7, 0.2, -0.1]))
+    self.checkarray(H[0], H[1], "several directions", digits=9)
 
 if __name__ == '__main__':
     unittest.main()
