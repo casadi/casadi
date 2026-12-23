@@ -2782,6 +2782,30 @@ class Functiontests(casadiTestCase):
       fs = ca.Function.deserialize(f.serialize(opts))
       self.checkfunction(f,fs,inputs=[1.1, ca.vertcat(2.7,3)],hessian=False)
 
+  def test_serialize_sx_call_output(self):
+    # The derivative of a rootfinder uses its output again
+    x = ca.SX.sym("x")
+    p = ca.SX.sym("p")
+    rf = ca.rootfinder("rf","newton",{"x":x,"p":p,"g":x**2-p})
+    f = ca.Function("f",[p],[rf(1,p)**2])
+    for opts in [{"debug":True},{}]:
+      f2 = ca.Function.deserialize(f.serialize(opts))
+      self.checkfunction(f2,f,inputs=[4])
+
+  def test_serialize_sx_call_output_live(self):
+    # Loading an output the call node already has gives that same node
+    x = ca.MX.sym("x")
+    g = ca.Function("g",[x],[ca.sin(x),ca.cos(x)],{"never_inline":True})
+    p = ca.SX.sym("p")
+    r = g.call([p],False,True)
+    s = ca.StringSerializer()
+    s.pack(r[0])
+    s.pack(r[1])
+    d = ca.StringDeserializer(s.encode())
+    e0 = d.unpack()
+    e1 = e0.dep(0).get_output(1)
+    self.assertTrue(ca.is_equal(d.unpack(),e1))
+
   @memory_heavy()
   def test_serialize_recursion_limit(self):
       for X in [ca.SX,ca.MX]:
