@@ -512,6 +512,17 @@ class Misctests(casadiTestCase):
     si = ca.FileDeserializer("foo.dat")
     print(si.unpack())
 
+  def test_serialize_none(self):
+    s = ca.StringSerializer()
+    s.pack({"foo": None})
+    s = ca.StringDeserializer(s.encode())
+    self.assertEqual(s.unpack(), {"foo": None})
+
+    x = ca.MX.sym("x")
+    f = ca.Function("f", [x], [x**2], {"jit_options": {"flags": None}})
+    g = ca.Function.deserialize(f.serialize())
+    self.checkarray(g(3), 9)
+
   def test_print_time(self):
 
 
