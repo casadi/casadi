@@ -328,9 +328,35 @@ namespace casadi {
 
   template<bool Tr>
   MXNode* Solve<Tr>::deserialize(DeserializingStream& s) {
-    bool tr;
-    s.unpack("Solve::Tr", tr);
-    casadi_error("Not implemented");
+    // LinsolCall writes bool Solve::Tr, triangular solves char Solve::type = Tr + 2*kind
+    char t;
+    if (s.debug()) {
+      std::string descr;
+      s.unpack(descr);
+      if (descr == "Solve::Tr") {
+        bool tr;
+        s.unpack(tr);
+        t = tr;
+      } else {
+        casadi_assert(descr == "Solve::type", "Unexpected Solve descriptor: '" + descr + "'.");
+        s.unpack(t);
+      }
+    } else {
+      s.unpack(t);
+    }
+    switch (t) {
+      case 0: return new LinsolCall<false>(s);
+      case 1: return new LinsolCall<true>(s);
+      case 2: return new TriuSolve<false>(s);
+      case 3: return new TriuSolve<true>(s);
+      case 4: return new TrilSolve<false>(s);
+      case 5: return new TrilSolve<true>(s);
+      case 6: return new TriuSolveUnity<false>(s);
+      case 7: return new TriuSolveUnity<true>(s);
+      case 8: return new TrilSolveUnity<false>(s);
+      case 9: return new TrilSolveUnity<true>(s);
+      default: casadi_error("Unknown Solve type " + str(static_cast<casadi_int>(t)) + ".");
+    }
   }
 
   template<bool Tr>
@@ -350,19 +376,13 @@ namespace casadi {
   }
 
   template<bool Tr>
-  MXNode* LinsolCall<Tr>::deserialize(DeserializingStream& s) {
-    bool tr;
-    s.unpack("Solve::Tr", tr);
-
-    if (tr) {
-      return new LinsolCall<true>(s);
-    } else {
-      return new LinsolCall<false>(s);
-    }
+  TriuSolve<Tr>::TriuSolve(const MX& r, const MX& A) : Solve<Tr>(r, A) {
   }
 
   template<bool Tr>
-  TriuSolve<Tr>::TriuSolve(const MX& r, const MX& A) : Solve<Tr>(r, A) {
+  void TriuSolve<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::type", static_cast<char>(2 + Tr));
   }
 
   template<bool Tr>
@@ -381,6 +401,12 @@ namespace casadi {
 
   template<bool Tr>
   TrilSolve<Tr>::TrilSolve(const MX& r, const MX& A) : Solve<Tr>(r, A) {
+  }
+
+  template<bool Tr>
+  void TrilSolve<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::type", static_cast<char>(4 + Tr));
   }
 
   template<bool Tr>
@@ -422,6 +448,12 @@ namespace casadi {
   }
 
   template<bool Tr>
+  void TriuSolveUnity<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::type", static_cast<char>(6 + Tr));
+  }
+
+  template<bool Tr>
   int TriuSolveUnity<Tr>::eval(const double** arg, double** res, casadi_int* iw, double* w) const {
     if (arg[0] != res[0]) std::copy(arg[0], arg[0] + this->dep(0).nnz(), res[0]);
     casadi_triusolve(this->dep(1).sparsity(), arg[1], res[0], Tr, true, this->dep(0).size2());
@@ -439,6 +471,12 @@ namespace casadi {
   template<bool Tr>
   TrilSolveUnity<Tr>::TrilSolveUnity(const MX& r, const MX& A)
     : SolveUnity<Tr>(r, A) {
+  }
+
+  template<bool Tr>
+  void TrilSolveUnity<Tr>::serialize_type(SerializingStream& s) const {
+    MXNode::serialize_type(s);
+    s.pack("Solve::type", static_cast<char>(8 + Tr));
   }
 
   template<bool Tr>

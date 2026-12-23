@@ -207,11 +207,6 @@ namespace casadi {
         \identifier{ge} */
     void serialize_type(SerializingStream& s) const override;
 
-    /** \brief Deserialize with type disambiguation
-
-        \identifier{gf} */
-    static MXNode* deserialize(DeserializingStream& s);
-
     /** \brief Deserializing constructor
 
         \identifier{gg} */
@@ -237,6 +232,12 @@ namespace casadi {
 
         \identifier{gj} */
     ~TriuSolve() override {}
+
+    /// Deserializing constructor
+    explicit TriuSolve(DeserializingStream& s) : Solve<Tr>(s) {}
+
+    /// Serialize type information
+    void serialize_type(SerializingStream& s) const override;
 
     /// Evaluate the function numerically
     int eval(const double** arg, double** res, casadi_int* iw, double* w) const override;
@@ -279,6 +280,12 @@ namespace casadi {
         \identifier{gn} */
     ~TrilSolve() override {}
 
+    /// Deserializing constructor
+    explicit TrilSolve(DeserializingStream& s) : Solve<Tr>(s) {}
+
+    /// Serialize type information
+    void serialize_type(SerializingStream& s) const override;
+
     /// Evaluate the function numerically
     int eval(const double** arg, double** res, casadi_int* iw, double* w) const override;
 
@@ -319,6 +326,9 @@ namespace casadi {
 
         \identifier{gr} */
     ~SolveUnity() override {}
+
+    /// Deserializing constructor
+    explicit SolveUnity(DeserializingStream& s) : Solve<Tr>(s) {}
 
     /** \brief  Modifier for linear system, before argument
 
@@ -362,6 +372,12 @@ namespace casadi {
         \identifier{gw} */
     ~TriuSolveUnity() override {}
 
+    /// Deserializing constructor
+    explicit TriuSolveUnity(DeserializingStream& s) : SolveUnity<Tr>(s) {}
+
+    /// Serialize type information
+    void serialize_type(SerializingStream& s) const override;
+
     /// Evaluate the function numerically
     int eval(const double** arg, double** res, casadi_int* iw, double* w) const override;
 
@@ -402,6 +418,12 @@ namespace casadi {
 
         \identifier{h0} */
     ~TrilSolveUnity() override {}
+
+    /// Deserializing constructor
+    explicit TrilSolveUnity(DeserializingStream& s) : SolveUnity<Tr>(s) {}
+
+    /// Serialize type information
+    void serialize_type(SerializingStream& s) const override;
 
     /// Evaluate the function numerically
     int eval(const double** arg, double** res, casadi_int* iw, double* w) const override;

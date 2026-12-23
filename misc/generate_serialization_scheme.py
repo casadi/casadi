@@ -948,7 +948,13 @@ def type_programs(layouts, parents, functions, mx, sx, generic, ops, plugins):
         mx_cases[str(ops[name])]=[field(tag+'::type','char','subtype'),select('subtype',{
             str(ord('a')+i):body(stem+variant) for i,variant in enumerate(nonzeros[tag])
         })]
-    mx_cases[str(ops['OP_SOLVE'])]=[field('Solve::Tr','bool')]+body('LinsolCall<Tr>')
+    # LinsolCall writes bool Solve::Tr, triangular solves char Solve::type = Tr + 2*kind
+    mx_cases[str(ops['OP_SOLVE'])]=[{'op':'if',
+        'condition':['next',['literal','Solve::Tr'],['literal','bool']],
+        'body':[field('Solve::Tr','bool')]+body('LinsolCall<Tr>'),
+        'else':[field('Solve::type','char','subtype'),select('subtype',{
+            str(2*k+tr):body(cls) for k,cls in enumerate(['TriuSolve<Tr>','TrilSolve<Tr>',
+                'TriuSolveUnity<Tr>','TrilSolveUnity<Tr>'],1) for tr in (0,1)})]}]
     # These subtype tags are literal fields in serialize_type. Derive their
     # cases from those writers, including subclasses which inherit the body.
     for op, name in [('OP_TRANSPOSE','Transpose::dense'),

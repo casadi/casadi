@@ -692,6 +692,28 @@ class LinearSolverTests(casadiTestCase):
     self.checkarray(res1,res2)
     self.checkarray(res1,res3)
 
+  def test_serialize_triangular_solve(self):
+    A_ = ca.DM([[2,-1,3],[1,4,-2],[5,1,3]])
+    b_ = ca.DM([[1,2],[3,-1],[2,4]])
+    b = ca.MX.sym("b",3,2)
+    strictly_lower = ca.tril(ca.DM.ones(3,3),False).sparsity()
+    for sp in [ca.Sparsity.lower(3), ca.Sparsity.upper(3), ca.Sparsity.diag(3),
+               strictly_lower, strictly_lower.T, ca.Sparsity.dense(3,3)]:
+      A = ca.MX.sym("A",sp)
+      unity = sp in [strictly_lower, strictly_lower.T]
+      M = ca.DM.eye(3)-A if unity else A
+      for tr in [False, True]:
+        x = ca.solve(M.T if tr else M,b)
+        f = ca.Function("f",[A,b],[x])
+        fs = ca.Function.deserialize(f.serialize())
+        self.assertEqual(fs.str(True),f.str(True))
+        self.checkarray(fs(ca.project(A_,sp),b_),f(ca.project(A_,sp),b_))
+        self.check_serialize(f,[ca.project(A_,sp),b_])
+    # inv of a scalar uses the same node
+    x = ca.MX.sym("x")
+    f = ca.Function("f",[x],[ca.inv(x)])
+    self.checkarray(ca.Function.deserialize(f.serialize())(4),0.25)
+
 
 if __name__ == '__main__':
     unittest.main()
