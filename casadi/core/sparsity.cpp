@@ -1146,14 +1146,18 @@ namespace casadi {
   }
 
   Sparsity Sparsity::banded(casadi_int n, casadi_int p) {
-    // This is not an efficient implementation
-    Sparsity ret = Sparsity(n, n);
-    if (p<0) return ret;
+    assert_dims(n, n);
+    if (p<0) return Sparsity(n, n);
     p = std::min(p, n-1);
-    for (casadi_int i=-p;i<=p;++i) {
-      ret = ret + Sparsity::band(n, i);
+    // Column cc holds rows cc-p to cc+p, clipped to the pattern
+    std::vector<casadi_int> colind(n+1, 0), row;
+    for (casadi_int cc=0; cc<n; ++cc) {
+      for (casadi_int rr=std::max(cc-p, casadi_int(0)); rr<=std::min(cc+p, n-1); ++rr) {
+        row.push_back(rr);
+      }
+      colind[cc+1] = row.size();
     }
-    return ret;
+    return Sparsity(n, n, colind, row);
   }
 
   Sparsity Sparsity::unit(casadi_int n, casadi_int el) {

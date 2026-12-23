@@ -713,6 +713,16 @@ class Sparsitytests(casadiTestCase):
       ca.Sparsity.band(4, -2**63)
     self.assertEqual(ca.Sparsity.banded(4, -2**63).nnz(), 0)
 
+  def test_banded_union_of_bands(self):
+    # banded(n, p) is the union of band(n, k) for k in [-p, p]; it used to be built that way, in O(n*p*nnz)
+    for n in range(6):
+      for p in range(-2, n + 2):
+        ref = ca.Sparsity(n, n)
+        for k in range(-min(p, n - 1), min(p, n - 1) + 1):
+          ref = ref + ca.Sparsity.band(n, k)
+        self.assertTrue(ca.Sparsity.banded(n, p) == ref)
+    self.assertTrue(ca.Sparsity.banded(300, 300) == ca.Sparsity.dense(300, 300))
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.
