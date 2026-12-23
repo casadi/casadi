@@ -1227,18 +1227,38 @@ namespace casadi {
     }
   }
 
+  namespace {
+    // Split, keeping empty pieces out of the split node
+    std::vector<MX> split_nonempty(const MX& x, const std::vector<casadi_int>& offset,
+                                   bool vert) {
+      std::vector<casadi_int> nz_offset;
+      for (casadi_int o : offset) {
+        if (nz_offset.empty() || o!=nz_offset.back()) nz_offset.push_back(o);
+      }
+      std::vector<MX> nz_ret;
+      if (nz_offset.size()==2) {
+        nz_ret.push_back(x);
+      } else if (nz_offset.size()>2) {
+        nz_ret = vert ? x->get_vertsplit(nz_offset) : x->get_horzsplit(nz_offset);
+      }
+      if (nz_offset.size()==offset.size()) return nz_ret;
+      std::vector<MX> ret;
+      auto it = nz_ret.begin();
+      for (casadi_int i=0; i+1<offset.size(); ++i) {
+        if (offset[i]==offset[i+1]) {
+          ret.push_back(vert ? MX(0, x.size2()) : MX(x.size1(), 0));
+        } else {
+          ret.push_back(*it++);
+        }
+      }
+      return ret;
+    }
+  } // namespace
+
   std::vector<MX> MX::horzsplit(const MX& x, const std::vector<casadi_int>& offset) {
     // Consistency check
     check_offset(offset, x.size2(), "horzsplit");
-
-    // Trivial return if possible
-    if (offset.size()==1) {
-      return std::vector<MX>(0);
-    } else if (offset.size()==2) {
-      return std::vector<MX>(1, x);
-    } else {
-      return x->get_horzsplit(offset);
-    }
+    return split_nonempty(x, offset, false);
   }
 
   std::vector<MX> MX::diagsplit(const MX& x, const std::vector<casadi_int>& offset1,
@@ -1256,15 +1276,7 @@ namespace casadi {
     if (x.is_column()) {
       // Consistency check
       check_offset(offset, x.size1(), "vertsplit");
-
-      // Trivial return if possible
-      if (offset.size()==1) {
-        return std::vector<MX>();
-      } else if (offset.size()==2) {
-        return std::vector<MX>(1, x);
-      } else {
-        return x->get_vertsplit(offset);
-      }
+      return split_nonempty(x, offset, true);
     } else {
       std::vector<MX> ret = horzsplit(x.T(), offset);
       for (auto&& e : ret) e = e.T();
