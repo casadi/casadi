@@ -683,6 +683,13 @@ class Sparsitytests(casadiTestCase):
     with self.assertRaisesRegex(Exception, "Expected a square pattern"):
       ca.Sparsity.dense(2, 3).scc()
 
+  def test_permutation_empty(self):
+    # The empty list is the permutation of zero elements; is_permutation read past an empty set
+    for invert in [False, True]:
+      sp = ca.Sparsity.permutation([], invert)
+      self.assertEqual(sp.size(), (0, 0))
+      self.assertTrue(sp.is_permutation())
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.
