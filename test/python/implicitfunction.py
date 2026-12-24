@@ -227,6 +227,20 @@ class ImplicitFunctiontests(casadiTestCase):
     self.assertAlmostEqual(solver_out[0],-2*pi,5)
 
   @requires_rootfinder("kinsol")
+  def test_kinsol_max_iter(self):
+    x = ca.MX.sym("x")
+    opts = {"error_on_fail": False, "disable_internal_warnings": True}
+    solver = ca.rootfinder("solver", "kinsol", {"x": x, "g": x**2-100}, dict(opts,max_iter=1))
+    solver(x0=1)
+    self.assertEqual(solver.stats()["return_status"],"KIN_MAXITER_REACHED")
+    # The number of iterations does not limit the length of the steps
+    solver = ca.rootfinder("solver", "kinsol", {"x": x, "g": x-100}, dict(opts,max_iter=10))
+    self.checkarray(solver(x0=1)["x"],100)
+    # The default maximum length of a step is 1 for a zero initial guess
+    solver = ca.rootfinder("solver", "kinsol", {"x": x, "g": x-100}, dict(opts,max_newton_step=1000))
+    self.checkarray(solver(x0=0)["x"],100)
+
+  @requires_rootfinder("kinsol")
   def test_kinsol_user_defined_scalar(self):
     x = ca.SX.sym("x")
     f = ca.Function("f", [x], [x**2-2])

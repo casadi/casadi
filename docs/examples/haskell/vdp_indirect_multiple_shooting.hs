@@ -107,7 +107,7 @@ main = do
   let opts = case solverName of
         "nlpsol" -> Map.fromList [("nlpsol", C.toValue "ipopt"), ("nlpsol_options", C.toValue (Map.fromList [("ipopt.hessian_approximation", "limited-memory")]))]
         "newton" -> Map.fromList [("linear_solver", C.toValue "csparse")]
-        "kinsol" -> Map.fromList [("linear_solver_type", C.toValue "user_defined"), ("linear_solver", C.toValue "csparse"), ("max_iter", C.toValue (1000 :: Int))]
+        "kinsol" -> Map.fromList [("linear_solver_type", C.toValue "user_defined"), ("linear_solver", C.toValue "csparse"), ("max_newton_step", C.toValue (1000 :: Int))]
         _ -> Map.empty
 
   -- Allocate a solver

@@ -128,7 +128,7 @@ public class vdp_indirect_multiple_shooting {
     } else if (Solver.equals("kinsol")) {
       opts.put("linear_solver_type", "user_defined");
       opts.put("linear_solver", "csparse");
-      opts.put("max_iter", 1000);
+      opts.put("max_newton_step", 1000);
     }
 
     // Allocate a solver

@@ -111,7 +111,7 @@ elif Solver=="newton":
 elif Solver=="kinsol":
     opts["linear_solver_type"] = "user_defined"
     opts["linear_solver"] = "csparse"
-    opts["max_iter"] = 1000
+    opts["max_newton_step"] = 1000
 
 # Allocate a solver
 solver = ca.rootfinder('solver', Solver, rfp, opts)

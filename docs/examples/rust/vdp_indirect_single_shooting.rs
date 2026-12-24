@@ -103,7 +103,7 @@ fn main() {
     // Allocate an implict solver
     let opts = match solver_name {
         "nlpsol" => dict! {"nlpsol" => "ipopt", "nlpsol_options" => dict! {"ipopt.hessian_approximation" => "limited-memory"}},
-        "kinsol" => dict! {"linear_solver_type" => "user_defined", "max_iter" => 1000},
+        "kinsol" => dict! {"linear_solver_type" => "user_defined", "max_newton_step" => 1000},
         _ => dict! {},
     };
     let solver = ca::rootfinder_with("solver", solver_name, &rfp, &opts);

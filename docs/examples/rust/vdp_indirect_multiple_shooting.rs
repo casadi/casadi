@@ -110,7 +110,7 @@ fn main() {
     let opts = match solver_name {
         "nlpsol" => dict! {"nlpsol" => "ipopt", "nlpsol_options" => dict! {"ipopt.hessian_approximation" => "limited-memory"}},
         "newton" => dict! {"linear_solver" => "csparse"},
-        "kinsol" => dict! {"linear_solver_type" => "user_defined", "linear_solver" => "csparse", "max_iter" => 1000},
+        "kinsol" => dict! {"linear_solver_type" => "user_defined", "linear_solver" => "csparse", "max_newton_step" => 1000},
         _ => dict! {},
     };
 
