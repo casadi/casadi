@@ -277,7 +277,8 @@ namespace casadi {
   }
 
   Sparsity Sparsity::reshape(const Sparsity& x, casadi_int nrow, casadi_int ncol) {
-    assert_dims(nrow, ncol);
+    // A negative dimension is inferred, and then at most numel()
+    assert_dims(std::max(nrow, casadi_int(0)), std::max(ncol, casadi_int(0)));
     return x->_reshape(nrow, ncol);
   }
   /// \endcond

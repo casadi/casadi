@@ -713,6 +713,17 @@ class Sparsitytests(casadiTestCase):
       ca.Sparsity.band(4, -2**63)
     self.assertEqual(ca.Sparsity.banded(4, -2**63).nnz(), 0)
 
+  def test_reshape_infer(self):
+    # A negative dimension is inferred from the other one
+    sp = ca.Sparsity.lower(3)
+    for nrow, ncol in [(-1, 1), (1, -1), (-1, 3), (9, -1)]:
+      r = ca.reshape(sp, nrow, ncol)
+      self.assertEqual(r.numel(), 9)
+      self.assertTrue(r == ca.reshape(sp, r.size1(), r.size2()))
+    self.assertEqual(ca.reshape(ca.MX.sym("x", 6), 2, -1).shape, (2, 3))
+    with self.assertRaisesRegex(Exception, "than casadi_int can count"):
+      ca.reshape(ca.Sparsity(0, 0), -1, 2**63-1)
+
   def test_banded_union_of_bands(self):
     # banded(n, p) is the union of band(n, k) for k in [-p, p]; it used to be built that way, in O(n*p*nnz)
     for n in range(6):
