@@ -482,6 +482,23 @@ class Integrationtests(casadiTestCase):
               print(integrator)
               self.check_serialize(integrator,inputs=integrator_in)
               
+  def test_quad_err_con_order(self):
+    # The error of the states is zero or round-off: the quadrature must decide on the order
+    x = ca.MX.sym("x")
+    p = ca.MX.sym("p",2)
+    for Integrator in ["cvodes","idas"]:
+      if not ca.has_integrator(Integrator): continue
+      opts = {"quad_err_con": True, "abstol": 1e-9, "reltol": 1e-9}
+      F = ca.integrator("F",Integrator,{"x":x,"ode":1,"quad":x**2},0,1,opts)
+      self.checkarray(F(x0=0)["qf"],ca.DM(1)/3,digits=7)
+      self.assertTrue(F.stats()["nsteps"]<500)
+      # The parameter sensitivities are quadratures of the backward problem
+      xx = ca.MX.sym("xx",2)
+      F = ca.integrator("F",Integrator,{"x":xx,"p":p,"ode":ca.vertcat(xx[1],p[0]/p[1])},0,1,opts)
+      P = ca.MX.sym("P",2)
+      G = ca.Function("G",[P],[ca.gradient(F(x0=0,p=P)["xf"][0],P)])
+      self.checkarray(G([3,2]),ca.DM([0.25,-0.375]),digits=7)
+
   @memory_heavy()
   def test_multipoint(self):
   

@@ -5672,10 +5672,10 @@ static int IDAQuadTestError(IDAMem IDA_mem, realtype ck,
     }
     terr_km1 = kk * (*err_km1);
 
-    /* Has an order decrease already been decided in IDATestError? */
-    if (knew != kk) check_for_reduction = FALSE;
-
     if (check_for_reduction) {
+
+      /* The decision taken in IDATestError did not use these larger errors */
+      knew = kk;
 
       if ( kk > 2 ) {
 
