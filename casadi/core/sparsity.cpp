@@ -41,7 +41,8 @@ namespace casadi {
     // numel() must fit casadi_int
     void assert_numel(casadi_int nrow, casadi_int ncol) {
       casadi_assert(ncol<=0 || nrow<=std::numeric_limits<casadi_int>::max()/ncol,
-        "A " + str(nrow) + "-by-" + str(ncol) + " pattern has more entries than casadi_int can count");
+        "A " + str(nrow) + "-by-" + str(ncol)
+        + " pattern has more entries than casadi_int can count");
     }
 
     // Dimensions that a factory can size its vectors by: ncol+1 and numel() fit casadi_int
@@ -49,10 +50,11 @@ namespace casadi {
       casadi_assert(nrow>=0 && ncol>=0,
         "Dimensions must be non-negative, got " + str(nrow) + "-by-" + str(ncol));
       casadi_assert(ncol<std::numeric_limits<casadi_int>::max(),
-        "A pattern with " + str(ncol) + " columns has more column offsets than casadi_int can count");
+        "A pattern with " + str(ncol)
+        + " columns has more column offsets than casadi_int can count");
       assert_numel(nrow, ncol);
     }
-  } // namespace
+}  // namespace
 
   /// \cond INTERNAL
   // Singletons
