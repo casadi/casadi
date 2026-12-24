@@ -108,6 +108,11 @@ namespace casadi {
 
     // Loop over dimensions
     for (casadi_int k=0;k<n_dims;++k) {
+      if (degree_[k]==0) {
+        // Piecewise constant
+        parts.push_back(MX::zeros(m_, 1));
+        continue;
+      }
       std::vector< std::vector<double> > knots;
       std::vector< casadi_int> degree;
       T dC = derivative_coeff(k, knots_unflat, degree_, coeffs_dims_, coeffs, knots, degree);
