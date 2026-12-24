@@ -2353,6 +2353,36 @@ class NLPtests(casadiTestCase):
       solver = ca.nlpsol("solver","ipopt",nlp,{"detect_simple_bounds":True})
       self.checkfunction_light(solver,solver_ref,inputs=solver.convert_in(dict(lbg=-inf,ubg=-1.5)))
 
+  def test_simple_bounds_detect_infinite(self):
+    # An infinite bound must not make the other bound nan, or drop it (#4547)
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x",2)
+      p = X.sym("p")
+      for a, cases in [(1, [(1, [-inf,0], [0.5,inf])]),
+                       (p, [(2, [-inf,0], [0.25,inf]), (-1, [-0.5,-inf], [inf,0])])]:
+        g = ca.vertcat(a*x[0]-0.5, a*x[1])
+        [gi,lbx,ubx,lam_f,lam_b] = ca.detect_simple_bounds(x,p,g,X(ca.DM([-inf,0])),X(ca.DM([0,inf])))
+        self.assertEqual(gi,[])
+        F = ca.Function("F",[p],[lbx,ubx])
+        for p0, lbx_ref, ubx_ref in cases:
+          [lbx0,ubx0] = F(p0)
+          self.checkarray(lbx0,ca.DM(lbx_ref))
+          self.checkarray(ubx0,ca.DM(ubx_ref))
+          self.assertFalse(np.any(np.isnan(lam_f(ca.DM([1,-1]),p0)[1])))
+          self.assertFalse(np.any(np.isnan(lam_b(ca.DM.zeros(0,1),ca.DM([1,-1]),p0))))
+
+    # The report: Opti does not fold the coefficient of x to a constant
+    opti = ca.Opti()
+    x = opti.variable()
+    y = opti.variable()
+    opti.subject_to(opti.bounded(0, x*y-1, inf))
+    opti.subject_to(opti.bounded(0, x+y**2, inf))
+    opti.subject_to(opti.bounded(-inf, x-0.5, 0))
+    [gi,lbx,ubx,lam_f,lam_b] = ca.detect_simple_bounds(opti.x,opti.p,opti.g,opti.lbg,opti.ubg)
+    self.assertEqual(gi,[0,1])
+    self.checkarray(ca.evalf(lbx),ca.DM([-inf,-inf]))
+    self.checkarray(ca.evalf(ubx),ca.DM([0.5,inf]))
+
   @requires_nlpsol("bonmin")
   def test_bonmin_jump_constraint_not_linear(self):
     x = ca.SX.sym("x")
