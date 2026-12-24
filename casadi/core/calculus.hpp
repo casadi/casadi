@@ -518,11 +518,9 @@ namespace casadi {
   template<>      struct F0XChecker<OP_ASIN>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_FLOOR>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_CEIL>{ static const bool check=true;};
-  template<>      struct F0XChecker<OP_FMOD>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_REMAINDER>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_FABS>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_SIGN>{ static const bool check=true;};
-  template<>      struct F0XChecker<OP_COPYSIGN>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_ERF>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_SINH>{ static const bool check=true;};
   template<>      struct F0XChecker<OP_TANH>{ static const bool check=true;};

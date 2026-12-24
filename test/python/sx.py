@@ -1266,6 +1266,18 @@ class SXtests(casadiTestCase):
       with self.assertRaises(RuntimeError):
         d = x / c
 
+  def test_fmod_and_copysign_with_zero_first_argument(self):
+    for symbolic in (ca.SX, ca.MX):
+      y = symbolic.sym("y")
+      f = ca.Function("f", [y], [ca.fmod(0, y), ca.copysign(0, y)])
+      for value in (0.0, -0.0, np.nan, 2.0, -2.0):
+        with self.subTest(symbolic=symbolic.__name__, value=value):
+          remainder, signed_zero = (float(result) for result in f(value))
+          with np.errstate(invalid="ignore"):
+            np.testing.assert_equal(remainder, np.fmod(0.0, value))
+          self.assertEqual(signed_zero, 0.0)
+          self.assertEqual(np.signbit(signed_zero), np.signbit(value))
+
   def test_copysign_derivatives(self):
     def check(x, y):
       z = ca.copysign(x,y)
