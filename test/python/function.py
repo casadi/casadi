@@ -2164,6 +2164,36 @@ class Functiontests(casadiTestCase):
       self.check_codegen(f,inputs=[2])
       self.check_codegen(F,inputs=[3,c])
 
+  def test_bspline_degree_zero(self):
+    # Evaluation exactly at an interior knot
+    knots = [0,0,0.25,0.5,0.75,1,1]
+    coeffs = [1,2,4,3,5]
+    x = ca.MX.sym("x")
+    y = ca.bspline(x,ca.DM(coeffs),[knots],[1],1)
+    J = ca.Function("J",[x],[ca.jacobian(y,x)])
+    H = ca.Function("H",[x],[ca.hessian(y,x)[0]])
+    g = ca.Function("g",[x],[ca.bspline(x,ca.DM(coeffs[:4]),[[0,0.25,0.5,0.75,1]],[0],1)])
+    points = [0,0.1,0.25,0.3,0.5,0.6,0.75,0.9,1]
+    for xe,slope,value in zip(points,[4,4,8,8,-4,-4,8,8,8],[1,1,2,2,4,4,3,3,3]):
+      self.checkarray(J(xe),slope)
+      self.checkarray(H(xe),0)
+      self.checkarray(g(xe),value)
+    D = ca.bspline_dual(points,[[0,0.25,0.5,0.75,1]],[0])
+    self.checkarray(ca.mtimes(D,ca.DM(coeffs[:4])),ca.DM([1,1,2,2,4,4,3,3,3]))
+    self.check_codegen(J,inputs=[0.5])
+
+    # The degrees are not the same in each direction
+    knots = [[0]*7+[0.5]+[1]*7,[0,0.5,1]]
+    C = ca.DM(range(16))
+    for degree,k in [([2,0],[[0,0,0,0.5,1,1,1],knots[1]]),([6,0],knots)]:
+      for xe in [0.1,0.5,0.7]:
+        ref = [ca.bspline_dual([xe],[k[i]],[degree[i]]) for i in range(2)]
+        ref = ca.kron(ref[1],ref[0])
+        self.checkarray(ca.bspline_dual([xe,xe],k,degree),ref)
+        c = C[:ref.numel()]
+        y = ca.bspline(ca.vertcat(x,x),c,k,degree,1)
+        self.checkarray(ca.Function("f",[x],[y])(xe),ca.mtimes(ref,c))
+
   def test_parametric_bspline(self):
     knots = [[0,0,0,0,0.2,0.5,0.8,1,1,1,1],[0,0,0,0.1,0.5,0.9,1,1,1]]
     x=ca.MX.sym("x",2)

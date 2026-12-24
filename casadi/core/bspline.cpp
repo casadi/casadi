@@ -72,11 +72,11 @@ namespace casadi {
 
   size_t BSplineCommon::n_w(const std::vector<casadi_int>& degree) {
     casadi_int n_dims = degree.size();
-    casadi_int sz = 0;
-    for (casadi_int k=0;k<n_dims-1;++k) {
-      sz += degree[k]+1; // boor
+    casadi_int sz = 0, start = 0;
+    for (casadi_int k=0;k<n_dims;++k) {
+      sz = std::max(sz, start+2*degree[k]+1); // boor
+      start += degree[k]+1;
     }
-    sz += 2*degree[n_dims-1]+1;
     sz += n_dims+1;
     return sz;
   }
