@@ -308,14 +308,19 @@ namespace casadi {
     if (!GlobalOptions::simplification_on_the_fly)
       return MXNode::_get_binary(op, y, scX, scY, unique_x, unique_y);
 
+    // A scalar operand is repeated to keep the dimensions of the result
     switch (op_) {
     case OP_ADD:
-      if (op==OP_SUB && MX::is_equal(y, dep(0), maxDepth())) return dep(1);
-      if (op==OP_SUB && MX::is_equal(y, dep(1), maxDepth())) return dep(0);
+      if (op==OP_SUB && MX::is_equal(y, dep(0), maxDepth()))
+        return ScY ? repmat(dep(1), size()) : dep(1);
+      if (op==OP_SUB && MX::is_equal(y, dep(1), maxDepth()))
+        return ScX ? repmat(dep(0), size()) : dep(0);
       break;
     case OP_SUB:
-      if (op==OP_SUB && MX::is_equal(y, dep(0), maxDepth())) return -dep(1);
-      if (op==OP_ADD && MX::is_equal(y, dep(1), maxDepth())) return dep(0);
+      if (op==OP_SUB && MX::is_equal(y, dep(0), maxDepth()))
+        return ScY ? -repmat(dep(1), size()) : -dep(1);
+      if (op==OP_ADD && MX::is_equal(y, dep(1), maxDepth()))
+        return ScX ? repmat(dep(0), size()) : dep(0);
       break;
     default: break; // no rule
     }
