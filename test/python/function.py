@@ -2191,6 +2191,37 @@ class Functiontests(casadiTestCase):
     self.check_codegen(F_pk,inputs=[ca.vertcat(0.3,0.4)],std="c99")
 
 
+  def test_parametric_bspline_coefficient_derivatives(self):
+    np.random.seed(0)
+    for knots,degree,m in [([[0,0,0,0,0.3,0.6,1,1,1,1]],[3],1),
+                           ([[0,0,0,0.4,0.4,1,1,1]],[2],2),
+                           ([[0,0,0,0.3,1,1,1],[0,0,0.6,1,1]],[2,1],2)]:
+      n = [len(k)-d-1 for k,d in zip(knots,degree)]
+      x = ca.MX.sym("x",len(knots))
+      C = ca.MX.sym("C",m*int(np.prod(n)))
+      data = np.random.random(C.numel())
+      f = ca.Function("f",[x,C],[ca.bspline(x,C,knots,degree,m)])
+      g = ca.Function("g",[x,C],[ca.bspline(x,C,knots,degree,m,{"inline":True})])
+      for opts in [{"allow_forward":False},{"allow_reverse":False}]:
+        J = f.factory("J",["i0","i1"],["jac:o0:i1"],{},opts)
+        for x0 in [-0.2,0,0.25,0.4,0.7,1,1.2]:
+          inputs = [ca.repmat(ca.DM(x0),len(knots)),data]
+          # The spline is linear in its coefficients
+          self.checkarray(ca.mtimes(J(*inputs),ca.DM(data)),f(*inputs))
+      inputs = [ca.repmat(ca.DM(0.45),len(knots)),data]
+      self.checkfunction(f,g,inputs=inputs,hessian=False)
+      self.check_codegen(J,inputs=inputs,std="c99")
+      self.check_serialize(J,inputs=inputs)
+
+  def test_bspline_interpolant_value_derivatives(self):
+    grid = [0,0.2,0.5,0.7,1]
+    values = [1,3,2,4,0]
+    f = ca.interpolant("f","bspline",[grid],1)
+    g = ca.interpolant("g","bspline",[grid],1,{"inline":True})
+    self.checkfunction(f,g,inputs=[0.4,values],hessian=False)
+    J = f.factory("J",["x","c"],["jac:f:c"])
+    self.checkarray(ca.mtimes(J(0.4,values),ca.DM(values)),f(0.4,values))
+
   def test_parametric_bspline_sparse_coefficients(self):
     knots = [[0,0,0,0,1,1,1,1]]
     x = ca.MX.sym("x")
