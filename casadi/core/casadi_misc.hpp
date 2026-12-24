@@ -427,14 +427,22 @@ private:
   std::vector<T> cumsum0(const std::vector<T> &values);
 #endif //SWIG
 
+#ifndef SWIG
+  /// Checks if array does not contain NaN or Inf
+  template<typename T>
+  bool is_regular(const T* v, casadi_int n) {
+    for (casadi_int k=0; k<n; ++k) {
+      if (v[k]!=v[k] || v[k]==std::numeric_limits<T>::infinity() ||
+          v[k]==-std::numeric_limits<T>::infinity()) return false;
+    }
+    return true;
+  }
+#endif //SWIG
+
   /// Checks if array does not contain NaN or Inf
   template<typename T>
   bool is_regular(const std::vector<T> &v) {
-    for (auto&& vk : v) {
-      if (vk!=vk || vk==std::numeric_limits<T>::infinity() ||
-          vk==-std::numeric_limits<T>::infinity()) return false;
-    }
-    return true;
+    return is_regular(get_ptr(v), v.size());
   }
 
   // Create a temporary file

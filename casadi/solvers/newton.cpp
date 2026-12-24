@@ -182,6 +182,15 @@ namespace casadi {
       linsol_.nfact(m->jac, mem_linsol);
       linsol_.solve(m->jac, m->f, 1, false, mem_linsol);
 
+      // Fail on a non-finite step, e.g. from a singular Jacobian
+      if (!is_regular(m->f, n_)) {
+        if (verbose_) casadi_message("Non-finite Newton step.");
+        m->return_status = "nonfinite";
+        m->unified_return_status = SOLVER_RET_NAN;
+        success = false;
+        break;
+      }
+
       // Check convergence again
       double abstolStep=0;
       if (std::numeric_limits<double>::infinity() != abstolStep_) {

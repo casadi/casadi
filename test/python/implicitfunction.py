@@ -457,7 +457,7 @@ class ImplicitFunctiontests(casadiTestCase):
     g = ca.vertcat(y-5, ca.sqrt(x)-1)
     rf = ca.rootfinder("rf", "newton", {"x": ca.vertcat(x, y), "g": g},
       {"show_eval_warnings": False})
-    self.checkarray(rf(x0=[9, 105]), ca.DM([1, 5]), digits=6)
+    self.checkarray(rf(x0=[9, 105])["x"], ca.DM([1, 5]), digits=6)
 
   def test_generic(self):
     a = ca.SX.sym("a")
