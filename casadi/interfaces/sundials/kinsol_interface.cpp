@@ -280,8 +280,13 @@ namespace casadi {
     // Get the initial guess
     casadi_copy(m->iarg[iin_], nnz_in(iin_), NV_DATA_S(m->u));
 
+    // Reset the residual monitoring, KINSOL keeps its state from the previous call
+    int flag = KINSetResMonConstValue(m->mem, 0);
+    casadi_assert_dev(flag==KIN_SUCCESS);
+    KINMem(m->mem)->kin_update_fnorm_sub = FALSE;
+
     // Solve the nonlinear system of equations
-    int flag = KINSol(m->mem, m->u, strategy_, u_scale_, f_scale_);
+    flag = KINSol(m->mem, m->u, strategy_, u_scale_, f_scale_);
     char* flagname = KINGetReturnFlagName(flag);
     m->return_status = flagname;
     free(flagname);  // NOLINT
