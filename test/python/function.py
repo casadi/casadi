@@ -2157,17 +2157,26 @@ class Functiontests(casadiTestCase):
     # issue #3643: evaluation exactly at a repeated interior knot
     import scipy.interpolate
     np.random.seed(0)
-    for degree, knots in [(3, [0,0,0,0,1,1,2,3,3,3,4,4,4,4]), (2, [0,0,0,1,1,2,2,3,3,3])]:
+    for degree, knots in [(3, [0,0,0,0,1,1,2,3,3,3,4,4,4,4]), (2, [0,0,0,1,1,2,2,3,3,3]),
+                          (1, [0,0,1,2,3,3]), (0, [0,1,1,2,3])]:
       n = len(knots)-degree-1
       c = np.random.random(n)
       ref = scipy.interpolate.BSpline(np.array(knots,dtype=float), c, degree)
       x = ca.MX.sym("x")
       C = ca.MX.sym("C",n)
-      f = ca.Function('f',[x],[ca.bspline(x,ca.DM(c),[knots],[degree],1)])
+      y = ca.bspline(x,ca.DM(c),[knots],[degree],1)
+      f = ca.Function('f',[x],[y])
       F = ca.Function('F',[x,C],[ca.bspline(x,C,[knots],[degree],1)])
+      J = ca.Function('J',[x],[ca.jacobian(y,x)])
+      H = ca.Function('H',[x],[ca.hessian(y,x)[0]])
       for xe in np.arange(0,knots[-1]+0.25,0.5):
         self.checkarray(f(xe), ref(xe), digits=12)
         self.checkarray(F(xe,c), ref(xe), digits=12)
+        self.checkarray(J(xe), ref(xe,1) if degree>0 else 0, digits=12)
+        self.checkarray(H(xe), ref(xe,2) if degree>1 else 0, digits=12)
+        # Degrees differ per direction
+        D = ca.bspline_dual([xe,xe],[knots,[0,1,2,3]],[degree,0])
+        self.checkarray(D, ca.kron(ca.bspline_dual([xe],[[0,1,2,3]],[0]), ca.bspline_dual([xe],[knots],[degree])))
       self.check_codegen(f,inputs=[2])
       self.check_codegen(F,inputs=[3,c])
 
