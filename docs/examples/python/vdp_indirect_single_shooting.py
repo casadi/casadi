@@ -105,7 +105,7 @@ if Solver=='nlpsol':
     opts['nlpsol_options'] = {'ipopt.hessian_approximation':'limited-memory'}
 elif Solver=='kinsol':
     opts['linear_solver_type'] = 'user_defined'
-    opts['max_iter'] = 1000
+    opts['max_newton_step'] = 1000
 solver = ca.rootfinder('solver', Solver, rfp, opts)
 
 # Solve the problem
