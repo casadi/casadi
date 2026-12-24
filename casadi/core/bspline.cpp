@@ -221,13 +221,14 @@ namespace casadi {
   static casadi_int knot_size(const std::vector<double>& k) { return k.size(); }
   static casadi_int knot_size(const MX& k) { return k.size1(); }
 
+  // Helper: for each column of x, get the coefficients in use and the basis functions
   template<typename K>
-  MX do_inline(const MX& x,
+  void inline_basis(const MX& x,
                 const std::vector<K>& knots,
-                const MX& coeffs,
                 casadi_int m,
                 const std::vector<casadi_int>& degree,
-                const std::vector<casadi_int>& lookup_mode) {
+                const std::vector<casadi_int>& lookup_mode,
+                std::vector<MX>& nz, std::vector<MX>& basis) {
 
     casadi_int batch_x = x.size2();
 
@@ -260,12 +261,10 @@ namespace casadi {
       core = vec(repmat(core, 1, n)+repmat(strides[i]*DM(range(n)).T(), core.size1(), 1));
     }
 
-    std::vector<MX> res;
-
     for (casadi_int k=0;k<batch_x;++k) {
 
-      // Flattened subtensor of coefficients
-      MX c = reshape(coeffs(start(k)+core), m, -1);
+      // Location of the subtensor of coefficients
+      nz.push_back(start(k)+core);
 
       // Compute outer product of De Boor vectors
       MX boor = 1;
@@ -273,9 +272,22 @@ namespace casadi {
         boor = vec(mtimes(boor, boors[i][k].T()));
       }
 
-      res.push_back(mtimes(c, boor));
+      basis.push_back(boor);
     }
+  }
 
+  template<typename K>
+  MX do_inline(const MX& x,
+                const std::vector<K>& knots,
+                const MX& coeffs,
+                casadi_int m,
+                const std::vector<casadi_int>& degree,
+                const std::vector<casadi_int>& lookup_mode) {
+    std::vector<MX> nz, basis, res;
+    inline_basis(x, knots, m, degree, lookup_mode, nz, basis);
+    for (casadi_int k=0;k<nz.size();++k) {
+      res.push_back(mtimes(reshape(coeffs(nz[k]), m, -1), basis[k]));
+    }
     return horzcat(res);
   }
 
@@ -449,6 +461,36 @@ namespace casadi {
     MX JT = jac_cached().T();
     for (casadi_int d=0; d<aseed.size(); ++d) {
       asens[d][0] += mtimes(JT, aseed[d][0]);
+    }
+  }
+
+  void BSplineParametric::ad_forward(const std::vector<std::vector<MX> >& fseed,
+                          std::vector<std::vector<MX> >& fsens) const {
+    BSplineCommon::ad_forward(fseed, fsens);
+    // The spline is linear in its coefficients
+    for (casadi_int d=0; d<fsens.size(); ++d) {
+      if (fseed[d][1].is_zero()) continue;
+      fsens[d][0] += dep(0)->get_bspline(fseed[d][1], knots_, offset_, degree_, m_, lookup_mode_);
+    }
+  }
+
+  void BSplineParametric::ad_reverse(const std::vector<std::vector<MX> >& aseed,
+                          std::vector<std::vector<MX> >& asens) const {
+    BSplineCommon::ad_reverse(aseed, asens);
+    // Distribute the seeds over the coefficients in use
+    std::vector< std::vector<double> > knots;
+    std::vector<MX> x = vertsplit(dep(0));
+    MX inside = 1;
+    for (casadi_int k=0; k<degree_.size(); ++k) {
+      knots.emplace_back(knots_.begin()+offset_[k], knots_.begin()+offset_[k+1]);
+      inside = logic_and(inside, logic_and(x[k]>=knots[k].front(), x[k]<=knots[k].back()));
+    }
+    std::vector<MX> nz, basis;
+    inline_basis(dep(0), knots, m_, degree_, lookup_mode_, nz, basis);
+    for (casadi_int d=0; d<aseed.size(); ++d) {
+      // The spline is zero outside its knots
+      MX s = if_else_zero(inside, densify(vec(mtimes(aseed[d][0], basis[0].T()))));
+      asens[d][1] += s->get_nzadd(MX::zeros(dep(1).sparsity()), nz[0]);
     }
   }
 
