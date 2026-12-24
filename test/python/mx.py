@@ -1905,6 +1905,20 @@ class MXtests(casadiTestCase):
       self.assertTrue(ca.is_equal(w[1],b))
       self.assertTrue(ca.is_equal(w[2],c))
 
+  def test_simplify_scalar_operand_dimensions(self):
+    for shape in [(3,1),(1,3),(2,3)]:
+      f = {}
+      for X in [ca.MX,ca.SX]:
+        x = X.sym("x",*shape)
+        y = X.sym("y",*shape)
+        s = X.sym("s")
+        e = [r for c in [0.25,s] for r in [(x-c)-x,(x+c)-x,(c+x)-x,(c-x)+x]]
+        e.append(ca.substitute((x+s)-y,y,x))
+        f[X] = ca.Function("f",[x,s],e)
+      for i in range(f[ca.MX].n_out()):
+        self.assertEqual(f[ca.MX].sparsity_out(i),f[ca.SX].sparsity_out(i))
+      self.checkfunction_light(f[ca.MX],f[ca.SX],inputs=[ca.reshape(ca.DM(range(6))[:shape[0]*shape[1]],*shape),0.25])
+
   def test_simplifications(self):
     for X in [ca.SX,ca.MX]:
         a = X.sym("a")
