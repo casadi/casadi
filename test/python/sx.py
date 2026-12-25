@@ -1202,6 +1202,31 @@ class SXtests(casadiTestCase):
 
     self.checkarray(h_out[0].nonzeros(),H.nonzeros())
 
+  def test_hessian_edge_pushing(self):
+    # The colouring fallback rejects a sparse argument, so a pass also means edge pushing ran
+    x = ca.SX.sym("x", ca.Sparsity.lower(2))
+    y = ca.SX.sym("y")
+    a, b, c = x.nz[0], x.nz[1], x.nz[2]
+    v = a*b + c
+    s = 0.5*ca.tanh(v)  # in (-1, 1)
+    p = 2 + b*b
+    es = [y*(a*b), (a*b)/(y + p), p**c + p**3, ca.atan2(v, v), ca.atan2(a, p), ca.hypot(a, p*c),
+          ca.if_else(y > 0, a*b, c), ca.if_else(y, a**3, c), ca.if_else(a > 0, ca.sqrt(a)*b, 0)]
+    es += [ca.fmin(a*b, c), ca.fmax(a*b, c), ca.fmod(v, p), ca.remainder(v, p), ca.copysign(v, a)*v,
+           ca.logic_and(a > b, b < c)*v, ca.logic_or(a >= b, b != c)*v, ca.logic_not(a == b)*v]
+    es += [f(v)*v for f in [ca.floor, ca.ceil, ca.sign]]
+    es += [f(v) for f in [ca.sin, ca.cos, ca.exp, ca.expm1, ca.sinh, ca.cosh, ca.tanh, ca.atan,
+                          ca.asinh, ca.erf, ca.fabs, lambda e: e*e, lambda e: -e, lambda e: 2*e]]
+    es += [f(s) for f in [ca.tan, ca.asin, ca.acos, ca.atanh, ca.erfinv]]
+    es += [f(p) for f in [ca.log, ca.log1p, ca.sqrt, lambda e: 1/e, lambda e: ca.acosh(1 + e)]]
+    for e in es:
+      H = ca.Function("L", [x, y], [e]).factory("H", ["i0", "i1"], ["hess:o0:i0:i0"])
+      H_ref = ca.Function("H_ref", [x, y], [ca.jacobian(ca.gradient(e, x), x)])
+      for a0 in [-1.1, 1.1]:
+        x0 = ca.DM(x.sparsity(), [a0, 0.7, 1.9])
+        for y0 in [-0.3, 0, 2]:
+          self.checkarray(H(x0, y0), H_ref(x0, y0))
+
   def test_mxnulloutput(self):
      a = ca.SX(5,0)
      b = ca.SX.sym("x",2)
