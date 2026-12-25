@@ -434,6 +434,21 @@ class ImplicitFunctiontests(casadiTestCase):
     
     
   @requires_rootfinder("kinsol")
+  def test_kinsol_independent_calls(self):
+    x = ca.MX.sym("x")
+    p = ca.MX.sym("p")
+    opts = {"error_on_fail": False, "disable_internal_warnings": True}
+    for g in [x**3-p, ca.exp(x)-p]:
+      for strategy in ["none", "linesearch"]:
+        opts["strategy"] = strategy
+        shared = ca.rootfinder("shared", "kinsol", {"x": x, "p": p, "g": g}, opts)
+        for k in range(10, 200):
+          fresh = ca.rootfinder("fresh", "kinsol", {"x": x, "p": p, "g": g}, opts)
+          # Same result, no matter what was solved before
+          self.assertEqual(float(shared(x0=1,p=k/10)["x"]),float(fresh(x0=1,p=k/10)["x"]))
+          self.assertEqual(shared.stats()["return_status"],fresh.stats()["return_status"])
+
+  @requires_rootfinder("kinsol")
   def test_kinsol_return_status(self):
     x = ca.SX.sym("x")
     G = ca.rootfinder("G", "kinsol", {"x": x, "g": x**2-2})
