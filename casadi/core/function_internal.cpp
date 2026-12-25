@@ -1226,6 +1226,12 @@ namespace casadi {
     return f;
   }
 
+  std::vector<double> FunctionInternal::all_default_in() const {
+    std::vector<double> ret(n_in_);
+    for (casadi_int i=0; i<n_in_; ++i) ret[i] = get_default_in(i);
+    return ret;
+  }
+
   Function FunctionInternal::wrap_as_needed(const Dict& opts) const {
     return wrap_as_needed("wrap_" + name_, opts);
   }
@@ -1241,6 +1247,8 @@ namespace casadi {
       my_opts["ad_weight_sp"] = sp_weight();
     if (my_opts.find("max_num_dir")==my_opts.end())
       my_opts["max_num_dir"] = max_num_dir_;
+    if (my_opts.find("default_in")==my_opts.end())
+      my_opts["default_in"] = all_default_in();
     // Wrap the function
     std::vector<MX> arg = mx_in();
     std::vector<MX> res = self()(arg);
@@ -1262,6 +1270,7 @@ namespace casadi {
       opts["max_num_dir"] = max_num_dir_;
       opts["is_diff_in"] = is_diff_in_;
       opts["is_diff_out"] = is_diff_out_;
+      opts["default_in"] = all_default_in();
       // Wrap the function
       std::vector<MX> arg = mx_in();
       std::vector<MX> res = self()(arg);
