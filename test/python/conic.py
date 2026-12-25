@@ -1552,6 +1552,18 @@ class ConicTests(casadiTestCase):
     self.assertTrue(solver.stats()["success"])
     self.checkarray(res["x"],ca.DM([2./3,4./3]),digits=6)
 
+  @requires_conic("ipqp")
+  def test_ipqp_serialize(self):
+    H = ca.DM([[1,-1],[-1,2]]); A = ca.DM([[1,1],[-1,2],[2,1]])
+    solver_in = dict(h=H,g=ca.DM([-2,-6]),a=A,lbx=0,ubx=ca.inf,lba=-ca.inf,uba=ca.DM([2,2,3]))
+    options = {"print_iter":False,"print_header":False,"print_info":False,"error_on_fail":False}
+    for opts in [{},{"linear_solver":"qr","linear_solver_options":{"eps":1e-10}},{"max_iter":2}]:
+      solver = ca.conic("solver","ipqp",{"h":H.sparsity(),"a":A.sparsity()},{**options,**opts})
+      self.check_serialize(solver,solver_in)
+      solver2 = ca.Function.deserialize(solver.serialize())
+      solver(**solver_in); solver2(**solver_in)
+      self.assertEqual(solver2.stats()["return_status"],solver.stats()["return_status"])
+
   @requires_conic("qrqp")
   def test_qrqp_iter_count(self):
     H = ca.DM([[1,-1],[-1,2]]); A = ca.DM([[1,1],[-1,2],[2,1]])
