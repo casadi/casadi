@@ -339,6 +339,14 @@ Integrator : public OracleFunction, public PluginInterface<Integrator> {
       \identifier{261} */
   template<typename MatType> Function get_forward_dae(const std::string& name) const;
   Function augmented_dae() const;
+
+  /// Forward sensitivities of an adjoint, written as adjoints of forward sensitivities
+  Function adj_of_fwd() const;
+
+  /// Derivative of adj_of_fwd, with the signature of a derivative of this function
+  Function wrap_derivative(const Function& d, const std::string& name,
+    const std::vector<std::string>& inames, const std::vector<std::string>& onames,
+    const Dict& opts) const;
   ///@}
 
   /// Helper function: Vector has only zeros?

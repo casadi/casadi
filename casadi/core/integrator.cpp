@@ -1584,11 +1584,126 @@ int Integrator::sp_reverse(bvec_t** arg, bvec_t** res,
   return 0;
 }
 
+Function Integrator::adj_of_fwd() const {
+  // Integrator for the DAE f augmented with one forward sensitivity, without adjoints.
+  // Plugins may have expanded options of this integrator to nfwd_ directions, so take the
+  // options of the integrator it was derived from, which has the same oracle.
+  const Integrator* orig = derivative_of_.is_null() ? nullptr :
+    dynamic_cast<const Integrator*>(derivative_of_.get());
+  if (orig == nullptr || orig->nfwd_ > 0) orig = this;
+  Dict aug_opts = orig->getDerivativeOptions(true);
+  for (auto&& i : augmented_options_) aug_opts[i.first] = i.second;
+  aug_opts["derivative_of"] = self();
+  aug_opts["nfwd"] = 1;
+  aug_opts["nadj"] = 0;
+  aug_opts.erase("simplify");  // no support for nfwd > 0
+  Function fwd_int = integrator("fsens1_" + name_, plugin_name(), oracle_, t0_, tout_, aug_opts);
+  Function adj_int = fwd_int.reverse(nadj_);
+
+  // Number of blocks: nondifferentiated and one for each forward direction
+  casadi_int nb = 1 + nfwd_;
+
+  // Columns of the inputs, ordered by grid point, block and column of the block
+  std::vector<MX> ret_in;
+  std::vector<std::vector<MX>> c(INTEGRATOR_NUM_IN);
+  for (casadi_int i = 0; i < INTEGRATOR_NUM_IN; ++i) {
+    ret_in.push_back(MX::sym(integrator_in(i), sparsity_in(i)));
+    if (ret_in[i].numel() > 0) c[i] = horzsplit(ret_in[i]);
+  }
+
+  // Columns of the outputs, in the same order
+  std::vector<std::vector<MX>> r(INTEGRATOR_NUM_OUT);
+  for (casadi_int i = 0; i < INTEGRATOR_NUM_OUT; ++i) {
+    if (numel_out(i) > 0) r[i].resize(size2_out(i));
+  }
+
+  for (casadi_int d = 1; d < nb; ++d) {
+    // Forward problem in direction d
+    std::vector<MX> arg(INTEGRATOR_NUM_IN);
+    for (casadi_int i = 0; i < INTEGRATOR_NUM_IN; ++i) {
+      arg[i] = MX(fwd_int.size_in(i));
+      if (i >= INTEGRATOR_ADJ_XF || c[i].empty()) continue;
+      std::vector<MX> v;
+      for (casadi_int k = 0; k < n_grid_in(i); ++k) {
+        v.push_back(c[i].at(k * nb));
+        v.push_back(c[i].at(k * nb + d));
+      }
+      arg[i] = reshape(horzcat(v), fwd_int.size_in(i));
+    }
+    std::vector<MX> res = fwd_int(arg);
+    for (casadi_int i = 0; i < INTEGRATOR_ADJ_X0; ++i) {
+      if (r[i].empty()) continue;
+      std::vector<MX> v = horzsplit(reshape(res[i], size1_out(i), 2 * n_grid_out(i)));
+      for (casadi_int k = 0; k < n_grid_out(i); ++k) {
+        r[i].at(k * nb) = v.at(2 * k);
+        r[i].at(k * nb + d) = v.at(2 * k + 1);
+      }
+    }
+    // In the adjoint of [f, fwd:f], the multiplier of f is fwd:adj and that of fwd:f is adj
+    arg.insert(arg.end(), res.begin(), res.end());
+    for (casadi_int j = 0; j < INTEGRATOR_NUM_OUT; ++j) {
+      std::vector<MX> v;
+      casadi_int i = INTEGRATOR_ADJ_XF + j;
+      if (j < INTEGRATOR_ADJ_X0 && !c[i].empty()) {
+        for (casadi_int a = 0; a < nadj_; ++a) {
+          for (casadi_int k = 0; k < n_grid_in(i); ++k) {
+            v.push_back(c[i].at((k * nb + d) * nadj_ + a));
+            v.push_back(c[i].at(k * nb * nadj_ + a));
+          }
+        }
+      }
+      std::pair<casadi_int, casadi_int> sz = adj_int.size_in(arg.size());
+      arg.push_back(v.empty() ? MX(sz) : reshape(horzcat(v), sz));
+    }
+    res = adj_int(arg);
+    for (casadi_int j = 0; j < INTEGRATOR_ADJ_XF; ++j) {
+      casadi_int i = adjmap_out(j);
+      if (r[i].empty()) continue;
+      casadi_int n_grid = n_grid_out(i);
+      std::vector<MX> v = horzsplit(reshape(res[j], size1_out(i), 2 * nadj_ * n_grid));
+      for (casadi_int a = 0; a < nadj_; ++a) {
+        for (casadi_int k = 0; k < n_grid; ++k) {
+          r[i].at((k * nb + d) * nadj_ + a) = v.at(2 * (a * n_grid + k));
+          r[i].at(k * nb * nadj_ + a) = v.at(2 * (a * n_grid + k) + 1);
+        }
+      }
+    }
+  }
+
+  // Collect outputs
+  std::vector<MX> ret_out;
+  for (casadi_int i = 0; i < INTEGRATOR_NUM_OUT; ++i) {
+    ret_out.push_back(r[i].empty() ? MX(size_out(i)) : horzcat(r[i]));
+  }
+  return Function(name_, ret_in, ret_out, integrator_in(), integrator_out());
+}
+
+Function Integrator::wrap_derivative(const Function& d, const std::string& name,
+    const std::vector<std::string>& inames, const std::vector<std::string>& onames,
+    const Dict& opts) const {
+  std::vector<MX> arg;
+  for (casadi_int i = 0; i < d.n_in(); ++i) {
+    // Nondifferentiated outputs are unused
+    bool is_out = i >= INTEGRATOR_NUM_IN && i < INTEGRATOR_NUM_IN + INTEGRATOR_NUM_OUT;
+    arg.push_back(MX::sym(d.name_in(i), is_out ? Sparsity(d.size_in(i)) : d.sparsity_in(i)));
+  }
+  Dict options = opts;
+  options["allow_duplicate_io_names"] = true;
+  // The wrapper calls a non-codegenable integrator, which jits its own dependencies
+  options["jit"] = false;
+  return Function(name, arg, d(arg), inames, onames, options);
+}
+
 Function Integrator::get_forward(casadi_int nfwd, const std::string& name,
     const std::vector<std::string>& inames,
     const std::vector<std::string>& onames,
     const Dict& opts) const {
   if (verbose_) casadi_message(name_ + "::get_forward");
+
+  // Forward sensitivities of an adjoint: differentiate an equivalent function instead
+  if (nfwd_ > 0 && nrx_ > 0) {
+    return wrap_derivative(adj_of_fwd().forward(nfwd), name, inames, onames, opts);
+  }
 
   // Integrator options
   Dict aug_opts = getDerivativeOptions(true);
@@ -1702,6 +1817,11 @@ Function Integrator::get_reverse(casadi_int nadj, const std::string& name,
     const std::vector<std::string>& onames,
     const Dict& opts) const {
   if (verbose_) casadi_message(name_ + "::get_reverse");
+
+  // Forward sensitivities of an adjoint: differentiate an equivalent function instead
+  if (nfwd_ > 0 && nrx_ > 0) {
+    return wrap_derivative(adj_of_fwd().reverse(nadj), name, inames, onames, opts);
+  }
 
   // Events not implemented by all plugins
   casadi_assert(has_reverse(nadj), "Event support not implemented for Integrator::get_reverse");
