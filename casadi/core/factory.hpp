@@ -357,14 +357,20 @@ namespace casadi {
           // Sort blocks
           std::sort(all_x.begin(), all_x.end());
           std::sort(all_f.begin(), all_f.end());
-          // Collect components
+          // Collect components, vectorized to match the rows and columns of the Jacobian
           std::vector<MatType> x(all_x.size()), f(all_f.size());
-          for (size_t i = 0; i < x.size(); ++i) x[i] = in_.at(all_x[i]);
-          for (size_t i = 0; i < f.size(); ++i) f[i] = out_.at(all_f[i]);
+          for (size_t i = 0; i < x.size(); ++i) x[i] = vec(in_.at(all_x[i]));
+          for (size_t i = 0; i < f.size(); ++i) f[i] = vec(out_.at(all_f[i]));
           // Calculate Jacobian of all outputs with respect to all inputs
-          MatType J = MatType::jacobian(veccat(f), veccat(x), opts);
+          MatType J = MatType::jacobian(vertcat(f), vertcat(x), opts);
           // Split Jacobian into blocks
-          std::vector<std::vector<MatType>> J_all = blocksplit(J, offset(f), offset(x));
+          std::vector<casadi_int> offset_f = offset(f), offset_x = offset(x);
+          if (J.size1() != offset_f.back() || J.size2() != offset_x.back()) {
+            // Trivially empty Jacobian with option compact: one row or column per nonzero
+            for (size_t i = 0; i < f.size(); ++i) offset_f[i + 1] = offset_f[i] + f[i].nnz();
+            for (size_t i = 0; i < x.size(); ++i) offset_x[i + 1] = offset_x[i] + x[i].nnz();
+          }
+          std::vector<std::vector<MatType>> J_all = blocksplit(J, offset_f, offset_x);
           // Save blocks
           for (size_t i = 0; i < all_f.size(); ++i) {
             for (size_t j = 0; j < all_x.size(); ++j) {
@@ -467,10 +473,12 @@ namespace casadi {
           std::sort(all_x2.begin(), all_x2.end());
           // Symmetric extended Hessian?
           bool symmetric = all_x1 == all_x2;
-          // Collect components
+          // Remove duplicates, present if both a block and its mirror block are requested
+          all_x1.erase(std::unique(all_x1.begin(), all_x1.end()), all_x1.end());
+          // Collect components, vectorized to match the rows and columns of the Hessian
           std::vector<MatType> x1(all_x1.size()), x2(all_x2.size());
-          for (size_t i = 0; i < x1.size(); ++i) x1[i] = in_.at(all_x1[i]);
-          for (size_t i = 0; i < x2.size(); ++i) x2[i] = in_.at(all_x2[i]);
+          for (size_t i = 0; i < x1.size(); ++i) x1[i] = vec(in_.at(all_x1[i]));
+          for (size_t i = 0; i < x2.size(); ++i) x2[i] = vec(in_.at(all_x2[i]));
           // Calculate extended Hessian
           MatType H;
           if (symmetric) {
