@@ -3702,6 +3702,17 @@ class MXtests(casadiTestCase):
        self.checkarray(o, np.linalg.inv(np.array(Av)))
 
 
+  def test_cumsum_sparse(self):
+    # The first row and column do not have all the nonzeros of the result
+    A = ca.DM(ca.Sparsity.triplet(3,3,[1,0,2],[0,1,2]),[5,7,2])
+    x = ca.MX.sym("x",A.sparsity())
+    for axis in [0,1]:
+      f = ca.Function('f',[x],[ca.cumsum(x,axis)])
+      self.checkarray(f(A),np.cumsum(np.array(A),axis))
+      self.checkfunction(f,f.expand(),inputs=[A])
+      self.check_codegen(f,inputs=[A])
+      self.check_serialize(f,inputs=[A])
+
   def test_interp1d(self):
     v = [7,3,4,-3]
     vs = ca.MX.sym("x",4,1)
