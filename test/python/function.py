@@ -1315,6 +1315,20 @@ class Functiontests(casadiTestCase):
       self.checkarray(F(x0),xref)
 
 
+  def test_bspline_sparse_x(self):
+    # The evaluation read past the nonzeros of a sparse x
+    x = ca.MX.sym("x", ca.Sparsity.triplet(2, 1, [1], [0]))
+    knots = [[0, 0, 0, 0.5, 1, 1, 1]]*2
+    coeffs = ca.DM([i**1.5 for i in range(16)])
+    c = ca.MX.sym("c", 16)
+    for C in [coeffs, c]:
+      y = ca.bspline(x, C, knots, [2, 2], 1)
+      ref = ca.bspline(ca.densify(x), C, knots, [2, 2], 1)
+      f = ca.Function("f", [x, c], [y, ca.jacobian(y, x)])
+      g = ca.Function("g", [x, c], [ref, ca.jacobian(ref, x)])
+      for a, b in zip(f(0.3, coeffs), g(0.3, coeffs)):
+        self.checkarray(a, b, digits=12)
+
   @skip(not scipy_interpolate)
   def test_2d_bspline(self):
     import scipy.interpolate
