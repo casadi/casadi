@@ -2135,6 +2135,17 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.check("function_hierarchy_deep",
                ca.Function("func_a", [z], [func_b(z) * 2]).wrap(), [ca.DM(0.5)])
 
+  def test_function_same_name(self):
+    self.message("ONNX calls of different functions with the same name")
+    x = ca.MX.sym("x", 2)
+    opts = {"never_inline": True}
+    g1 = ca.Function("g", [x], [2*x], opts)
+    g2 = ca.Function("g", [x], [x + 10], opts)
+    self.check("same_name", ca.Function("f", [x], [g1(x) - g2(x) + g1(3*x)]), [ca.DM([1.0, 2.0])])
+    # A function that calls another one of the same name
+    g3 = ca.Function("g", [x], [g1(x) + 1], opts)
+    self.check("same_name_nested", ca.Function("f", [x], [g3(x) * g2(x)]), [ca.DM([1.0, 2.0])])
+
   def test_vertcat(self):
     self.message("ONNX vertcat as input and as output")
     x = ca.MX.sym("x")

@@ -867,15 +867,23 @@ namespace casadi {
                                    const std::vector<casadi_int>& o,
                                    std::map<casadi_int, std::string>& work_to_onnx,
                                    const std::string& out_prefix) {
-    std::string func_name = called_func.name();
     std::string domain = "casadi";
 
+    // Different functions may have the same name: number the next ones
+    std::string func_name = called_func.name();
+    auto it = exported_functions_.find(func_name);
+    for (casadi_int k = 1; it != exported_functions_.end() && !(it->second == called_func); ++k) {
+      func_name = called_func.name() + "_" + std::to_string(k);
+      it = exported_functions_.find(func_name);
+    }
+
     // Export the called function as a local FunctionProto the first time we see it
-    if (!exported_functions_.count(func_name)) {
-      onnx::FunctionProto* func_proto = function_to_function_proto(called_func, domain);
+    if (it == exported_functions_.end()) {
+      // Take the name first, as called_func may itself call a function of the same name
+      exported_functions_[func_name] = called_func;
+      onnx::FunctionProto* func_proto = function_to_function_proto(called_func, func_name, domain);
       *model_.add_functions() = *func_proto;
       delete func_proto;
-      exported_functions_.insert(func_name);
     }
 
     onnx::NodeProto* call_node = container->add_node();
@@ -891,12 +899,13 @@ namespace casadi {
 
   onnx::FunctionProto* Onnx::function_to_function_proto(
       const Function& f,
+      const std::string& name,
       const std::string& domain) {
 
     // Create a new FunctionProto (guarded so a casadi_assert/error mid-build frees it)
     std::unique_ptr<onnx::FunctionProto> func_guard(new onnx::FunctionProto());
     onnx::FunctionProto* func = func_guard.get();
-    func->set_name(f.name());
+    func->set_name(name);
     func->set_domain(domain);
 
     // Add opset imports for the function (required by ONNX Runtime)

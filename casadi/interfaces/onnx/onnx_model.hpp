@@ -121,8 +121,8 @@ namespace casadi {
     /// Whether a model has been loaded
     bool has_model_ = false;
 
-    /// Track which functions have been exported as FunctionProto
-    std::set<std::string> exported_functions_;
+    /// Functions exported as FunctionProto, by the name given to them in the model
+    std::map<std::string, Function> exported_functions_;
 
     /// Real type for exported tensors: "double" (default) or "float"
     std::string casadi_real_ = "double";
@@ -230,10 +230,12 @@ namespace casadi {
         functions. Recursively handles nested function calls.
 
         \param f The CasADi Function to convert
+        \param name The name of the FunctionProto
         \param domain The ONNX domain for this function (e.g., "casadi")
         \return Pointer to created FunctionProto */
     onnx::FunctionProto* function_to_function_proto(
         const Function& f,
+        const std::string& name,
         const std::string& domain);
 
     /** \brief Check if Function is an if_else function
