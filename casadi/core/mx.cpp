@@ -711,7 +711,8 @@ namespace casadi {
   MX MX::cumsum(const MX &x, casadi_int axis) {
     if (axis==-1) axis = x.is_row();
     MX r = axis==0 ? x.T() : x;
-    Sparsity sl = r(Slice(), 0).sparsity();
+    // Any column can add nonzeros to the running sum: use the union of all columns
+    Sparsity sl = Sparsity::sum2(r.sparsity());
     MX acc = MX::sym("acc", sl);
     MX u = MX::sym("u", sl);
 
