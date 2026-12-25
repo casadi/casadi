@@ -125,6 +125,9 @@ namespace casadi {
     // Maximum number of iterations
     casadi_int max_iter_;
 
+    // Maximum scaled length of a Newton step
+    double max_newton_step_;
+
     // Print information about iterations
     casadi_int print_level_;
 

@@ -72,6 +72,7 @@ namespace casadi {
     exact_jac_ = true;
     disable_internal_warnings_ = false;
     max_iter_ = 0;
+    max_newton_step_ = 0;
     print_level_ = 0;
     maxl_ = 0;
     upper_bandwidth_ = -1;
@@ -91,6 +92,10 @@ namespace casadi {
      {{"max_iter",
        {OT_INT,
         "Maximum number of Newton iterations. Putting 0 sets the default value of KinSol."}},
+      {"max_newton_step",
+       {OT_DOUBLE,
+        "Maximum scaled length of a Newton step. Putting 0 sets the default value of KinSol: "
+        "1000 times the scaled norm of the initial guess. Values below 1 are raised to 1."}},
       {"print_level",
        {OT_INT,
         "Verbosity level"}},
@@ -161,6 +166,8 @@ namespace casadi {
         disable_internal_warnings_ = op.second;
       } else if (op.first=="max_iter") {
         max_iter_ = op.second;
+      } else if (op.first=="max_newton_step") {
+        max_newton_step_ = op.second;
       } else if (op.first=="print_level") {
         print_level_ = op.second;
       } else if (op.first=="linear_solver_type") {
@@ -753,7 +760,11 @@ namespace casadi {
     casadi_assert_dev(flag==KIN_SUCCESS);
 
     // Setting maximum number of Newton iterations
-    flag = KINSetMaxNewtonStep(m->mem, max_iter_);
+    flag = KINSetNumMaxIters(m->mem, max_iter_);
+    casadi_assert_dev(flag==KIN_SUCCESS);
+
+    // Setting maximum length of a Newton step
+    flag = KINSetMaxNewtonStep(m->mem, max_newton_step_);
     casadi_assert_dev(flag==KIN_SUCCESS);
 
     // Set constraints

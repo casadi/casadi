@@ -114,7 +114,7 @@ elseif Solver == "newton"
 elseif Solver == "kinsol"
     opts["linear_solver_type"] = "user_defined"
     opts["linear_solver"] = "csparse"
-    opts["max_iter"] = 1000
+    opts["max_newton_step"] = 1000
 end
 
 # Allocate a solver

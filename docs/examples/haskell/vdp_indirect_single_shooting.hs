@@ -102,7 +102,7 @@ main = do
   -- Allocate an implict solver
   let opts = case solverName of
         "nlpsol" -> Map.fromList [("nlpsol", C.toValue "ipopt"), ("nlpsol_options", C.toValue (Map.fromList [("ipopt.hessian_approximation", "limited-memory")]))]
-        "kinsol" -> Map.fromList [("linear_solver_type", C.toValue "user_defined"), ("max_iter", C.toValue (1000 :: Int))]
+        "kinsol" -> Map.fromList [("linear_solver_type", C.toValue "user_defined"), ("max_newton_step", C.toValue (1000 :: Int))]
         _ -> Map.empty
       solver = C.rootfinderWith "solver" solverName rfp opts
 

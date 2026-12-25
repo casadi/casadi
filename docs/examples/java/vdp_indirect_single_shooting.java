@@ -119,7 +119,7 @@ public class vdp_indirect_single_shooting {
       opts.put("nlpsol_options", Map.of("ipopt.hessian_approximation", "limited-memory"));
     } else if (Solver.equals("kinsol")) {
       opts.put("linear_solver_type", "user_defined");
-      opts.put("max_iter", 1000);
+      opts.put("max_newton_step", 1000);
     }
     Function solver = ca.rootfinder("solver", Solver, rfp, opts);
 
