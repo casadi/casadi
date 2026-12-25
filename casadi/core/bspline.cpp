@@ -165,7 +165,8 @@ namespace casadi {
           const std::vector<casadi_int>& lookup_mode) :
           BSplineCommon(knots, offset, degree, m, lookup_mode), coeffs_(coeffs) {
     casadi_assert_dev(x.numel()==degree.size());
-    set_dep(x);
+    // The evaluation kernel reads all elements of x.
+    set_dep(densify(x));
     set_sparsity(Sparsity::dense(m, 1));
   }
 
@@ -178,8 +179,8 @@ namespace casadi {
           const std::vector<casadi_int>& lookup_mode) :
           BSplineCommon(knots, offset, degree, m, lookup_mode) {
     casadi_assert_dev(x.size1()==degree.size());
-    // The evaluation kernel indexes the full coefficient grid.
-    set_dep(x, densify(coeffs));
+    // The evaluation kernel reads all elements of x and the full coefficient grid.
+    set_dep(densify(x), densify(coeffs));
     set_sparsity(Sparsity::dense(m, 1));
   }
 
