@@ -3498,6 +3498,23 @@ class MXtests(casadiTestCase):
         self.checkfunction(f,fr,inputs=[0])
         self.check_codegen(f,inputs=[0])
 
+  def test_einstein_repeated_index(self):
+    A = ca.MX.sym("A",3,3)
+    b = ca.MX.sym("b",3)
+    A0 = ca.DM.rand(3,3)
+    b0 = ca.DM.rand(3)
+    As = ca.SX.sym("A",3,3)
+    bs = ca.SX.sym("b",3)
+    # A_ii b_j, A_ij b_i and the matrix with the diagonal A_ii b_i
+    for expr, ref in [
+        (ca.einstein(ca.vec(A), b, [3, 3], [3], [3], [-1, -1], [-2], [-2]), ca.trace(As)*bs),
+        (ca.einstein(ca.vec(A), b, [3, 3], [3], [3], [-1, -2], [-1], [-2]), ca.mtimes(As.T, bs)),
+        (ca.einstein(ca.diag(A), b, [3], [3], [3, 3], [-1], [-1], [-1, -1]),
+         ca.vec(ca.densify(ca.diag(ca.diag(As)*bs))))]:
+      f = ca.Function("f", [A, b], [expr])
+      g = ca.Function("g", [As, bs], [ref])
+      self.checkfunction(f, g, inputs=[A0, b0])
+
   @memory_heavy()
   def test_einstein(self):
         dim_b = [3, 3]
