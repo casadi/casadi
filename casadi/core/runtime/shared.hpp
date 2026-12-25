@@ -140,7 +140,7 @@ casadi_int einstein_process(const T& A, const T& B, const T& C,
     casadi_int cumprod = 1;
     for (casadi_int j=0;j<a.size();++j) {
       if (a[j]<0) {
-        strides_a[1+lu[-a[j]]] = cumprod;
+        strides_a[1+lu[-a[j]]] += cumprod;
       } else {
         strides_a[0]+=a[j]*cumprod;
       }
@@ -149,7 +149,7 @@ casadi_int einstein_process(const T& A, const T& B, const T& C,
     cumprod = 1;
     for (casadi_int j=0;j<b.size();++j) {
       if (b[j]<0) {
-        strides_b[1+lu[-b[j]]] = cumprod;
+        strides_b[1+lu[-b[j]]] += cumprod;
       } else {
         strides_b[0]+=b[j]*cumprod;
       }
@@ -158,7 +158,7 @@ casadi_int einstein_process(const T& A, const T& B, const T& C,
     cumprod = 1;
     for (casadi_int j=0;j<c.size();++j) {
       if (c[j]<0) {
-        strides_c[1+lu[-c[j]]] = cumprod;
+        strides_c[1+lu[-c[j]]] += cumprod;
       } else {
         strides_c[0]+=c[j]*cumprod;
       }
