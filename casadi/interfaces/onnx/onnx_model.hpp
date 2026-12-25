@@ -505,6 +505,11 @@ namespace casadi {
   void add_int_constant(onnx::GraphProto* graph, const std::string& name,
                         const std::vector<casadi_int>& data, std::vector<casadi_int> dims = {});
 
+  /** \brief Reshape a value to the CasADi dimensions dims, in column-major order */
+  void emit_colmajor_reshape(AddNodeFn add_node, const std::string& data,
+                             const std::vector<casadi_int>& dims, const std::string& output,
+                             const std::string& uniq);
+
   /** \brief Create binary operation ONNX node (callback-based) */
   onnx::NodeProto* create_binary_node(
       AddNodeFn add_node,
