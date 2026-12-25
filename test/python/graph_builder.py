@@ -2080,6 +2080,25 @@ class GraphBuilderSymbolicTests(casadiTestCase):
         if os.path.exists(fn):
           os.remove(fn)
 
+  def test_joined_output(self):
+    self.message("ONNX outputs that join pieces and are then reshaped or transposed")
+    x, y = ca.MX.sym("x", 2), ca.MX.sym("y", 2)
+    A = ca.MX.sym("A", 2, 3)
+    r = ca.MX.sym("r", 1, 2)
+    xy = [(ca.DM([1, 2]), ca.DM([3, 4]))]
+    av = [ca.DM([[1, 2, 3], [4, 5, 6]])]
+    self.check("joined_transpose", ca.Function("f", [x, y], [ca.vertcat(x, y).T]), xy)
+    self.check("joined_vec", ca.Function("f", [A], [ca.vec(ca.horzcat(A, 2*A))]), av)
+    self.check("joined_reshape", ca.Function("f", [A], [ca.reshape(ca.horzcat(A, 2*A), 3, 4)]), av)
+    # Pieces with the width or the height of the output
+    self.check("joined_full_width", ca.Function("f", [A], [ca.reshape(ca.horzcat(A, 2*A), 4, 3)]), av)
+    self.check("joined_full_height",
+               ca.Function("f", [r], [ca.reshape(ca.diagcat(r, 2*r), 1, 8)]), [ca.DM([[1, 2]])])
+    # Nested and sparse pieces
+    self.check("joined_nested", ca.Function("f", [x, y], [ca.horzcat(ca.diagcat(x, y), ca.vertcat(y, x))]), xy)
+    self.check("joined_sparse", ca.Function("f", [x, y], [ca.vec(ca.horzcat(ca.diag(x), ca.diag(y)))]), xy)
+    self.check("joined_diagcat", ca.Function("f", [x, y], [ca.reshape(ca.diagcat(ca.diag(x), y), 2, 6)]), xy)
+
   def _roundtrip_numeric(self, name, f, inputs):
     fn = "test_%s.onnx" % name
     try:

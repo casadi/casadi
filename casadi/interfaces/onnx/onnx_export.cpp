@@ -183,7 +183,8 @@ namespace casadi {
                   ". The CasADi Function contains operations that cannot be exported to ONNX.");
     }
 
-    // Reassemble multi-segment outputs pseudo-dense. The block structure is one of:
+    // Reassemble multi-segment outputs pseudo-dense. The block structure is one of the following,
+    // recognized from the dimensions and the sparsity patterns:
     //  - horzcat (all blocks full-height, size1==R): columns concatenated -> a single ONNX Concat.
     //    Transpose-rep: CasADi horzcat (axis 1) is ONNX axis 0 (matches OP_HORZCAT dispatch).
     //  - vertcat (all blocks full-width, size2==C): rows concatenated -> a single ONNX Concat on
@@ -191,6 +192,8 @@ namespace casadi {
     //    (matches OP_VERTCAT).
     //  - diagcat (neither, genuine block-diagonal): Pad each DENSE block to (R,C) at its
     //    offset, Sum.
+    //  - anything else (e.g. a concatenation that is reshaped or transposed, or nested ones): the
+    //    segments hold the nonzeros of the output in order, so they are joined as one long column.
     // The assembly imports as a DENSE block; when the output pattern is non-dense, restore it
     // natively from the seed (no overlay) by routing the assembly through a temp.
     auto seg_add_node = [graph]() -> onnx::NodeProto* { return graph->add_node(); };
@@ -199,18 +202,23 @@ namespace casadi {
       const auto& segments = kv.second;  // offset -> onnx_name, sorted by offset
       const auto& seg_sp = output_segment_sparsity[output_idx];
       casadi_int R = f.size1_out(output_idx), C = f.size2_out(output_idx);
+      Sparsity out_sp = f.sparsity_out(output_idx);
 
       std::vector<std::string> names;
+      std::vector<Sparsity> sps;
       std::vector<casadi_int> brs, bcs;
-      bool all_full_height = true, all_full_width = true;
+      bool all_full_height = true, all_full_width = true, all_dense = out_sp.is_dense();
+      casadi_int nrow = 0, ncol = 0;
       for (const auto& seg : segments) {
         const Sparsity& sp = seg_sp.at(seg.first);
         names.push_back(seg.second);
+        sps.push_back(sp);
         brs.push_back(sp.size1()); bcs.push_back(sp.size2());
+        nrow += sp.size1(); ncol += sp.size2();
+        if (!sp.is_dense()) all_dense = false;
         if (sp.size1() != R) all_full_height = false;  // not horzcat
         if (sp.size2() != C) all_full_width = false;   // not vertcat
       }
-      Sparsity out_sp = f.sparsity_out(output_idx);
       std::string oname = onnx_output_name(f, output_idx);
       std::string uniq = "oseg" + std::to_string(output_idx);
 
@@ -226,7 +234,7 @@ namespace casadi {
         }
       };
 
-      if (all_full_height) {
+      if (all_full_height && ncol == C && (all_dense || horzcat(sps) == out_sp)) {
         // horzcat -> ONNX Concat axis 0
         finish([&](const std::string& dst) {
           onnx::NodeProto* cc = seg_add_node();
@@ -235,7 +243,7 @@ namespace casadi {
           cc->add_output(dst);
           add_int_attribute(cc, "axis", 0);
         });
-      } else if (all_full_width) {
+      } else if (all_full_width && C == 1 && nrow == R && (all_dense || vertcat(sps) == out_sp)) {
         // vertcat -> ONNX Concat axis 1
         finish([&](const std::string& dst) {
           onnx::NodeProto* cc = seg_add_node();
@@ -244,7 +252,7 @@ namespace casadi {
           cc->add_output(dst);
           add_int_attribute(cc, "axis", 1);
         });
-      } else {
+      } else if (nrow == R && ncol == C && diagcat(sps) == out_sp) {
         // genuine block-diagonal (diagcat) -> Pad each block to (R,C) at its offset, then Sum
         std::vector<casadi_int> row_off, col_off;
         casadi_int ro = 0, co = 0;
@@ -255,6 +263,31 @@ namespace casadi {
         finish([&](const std::string& dst) {
           emit_blockdiag(seg_add_node, names, row_off, col_off, brs, bcs, R, C, dst, uniq);
         });
+      } else {
+        // Join the segments as one column, then move its nonzeros to the output pattern
+        std::string joined = uniq + "_joined";
+        std::vector<std::string> cols;
+        for (size_t b = 0; b < names.size(); ++b) {
+          sps[b] = reshape(sps[b], sps[b].numel(), 1);
+          std::string col = names[b];
+          if (bcs[b] != 1) {
+            col = uniq + "_col" + std::to_string(b);
+            emit_colmajor_reshape(seg_add_node, names[b], {sps[b].size1(), 1}, col, col);
+          }
+          cols.push_back(col);
+        }
+        onnx::NodeProto* cc = seg_add_node();
+        cc->set_op_type("Concat");
+        for (const auto& c : cols) cc->add_input(c);
+        cc->add_output(joined);
+        add_int_attribute(cc, "axis", 1);
+        Sparsity sp_joined = vertcat(sps);
+        if (sp_joined.is_dense() && out_sp.is_dense()) {
+          emit_colmajor_reshape(seg_add_node, joined, {R, C}, oname, uniq + "_rs");
+        } else {
+          emit_nonzero_remap(seg_add_node, joined, sp_joined, out_sp, range(out_sp.nnz()),
+                             uniq, oname);
+        }
       }
     }
 
