@@ -4384,6 +4384,18 @@ class MXtests(casadiTestCase):
         with self.assertInException("Parametric slicing only supported for dense matrices"):
           ASs[ks]
 
+  def test_paramslice_reverse(self):
+    A = ca.MX.sym("A",4,6)
+    k = ca.MX.sym("k",2)
+    A0 = ca.DM.rand(4,6)
+    for r in [slice(1,3), slice(1,4,2), slice(None)]:
+      c = ca.DM.rand(len(range(4)[r]),2)
+      ref = np.zeros((4,6))
+      ref[r,2:4] = c
+      f = ca.Function("f",[A,k],[ca.gradient(ca.dot(c,A[r,k]),A)])
+      self.checkarray(f(A0,[2,3]),ref)
+      self.check_codegen(f,inputs=[A0,ca.DM([2,3])])
+
   def test_mapping(self):
     A = ca.MX.sym("A",4,4)
     i = ca.DM([[0,3],[1,2]])
