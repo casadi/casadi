@@ -1209,8 +1209,8 @@ namespace casadi {
                           + mtimes(x, y).dim() + " and rhs is " + z.dim() + ".");
 
     // Check if we can simplify the product
-    if (x.is_eye()) return y + z;
-    if (y.is_eye()) return x + z;
+    if (x.is_eye() && y.sparsity()==z.sparsity()) return y + z;
+    if (y.is_eye() && x.sparsity()==z.sparsity()) return x + z;
     if (x.is_zero() || y.is_zero()) return z;
 
     Matrix<Scalar> ret = z;

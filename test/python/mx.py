@@ -2134,6 +2134,20 @@ class MXtests(casadiTestCase):
 
     self.checkarray(f_out[filt],g_out)
 
+  def test_mac_identity_sparsity(self):
+    x = ca.MX.sym("x", 2, 2)
+    t = ca.MX.sym("t")
+    a = t * ca.DM.eye(2)
+    for m in [ca.mac(a, x, a), ca.mac(x, a, a)]:
+      y = ca.sum1(m)
+      sub = ca.substitute(m, t, ca.MX(1))
+      f = ca.Function("f", [x, t], [ca.sum1(sub), ca.jacobian(y, t), ca.jtimes(y, t, 1)])
+      val, jac, fwd = f(ca.DM([[1, 3], [2, 4]]), 1)
+      self.checkarray(val, ca.DM([[2, 5]]))
+      self.checkarray(jac, ca.DM([2, 5]))
+      self.checkarray(fwd, val)
+      self.assertEqual(sub.sparsity(), a.sparsity())
+
   def test_mul_zero_wrong(self):
     with self.assertRaises(RuntimeError):
       ca.MX.sym("X",4,5) @ ca.MX.zeros(3,2)

@@ -1324,6 +1324,15 @@ class Matrixtests(casadiTestCase):
     self.checkarray(res0,res1)
 
     
+  def test_mac_identity_sparsity(self):
+    for X in [ca.DM, ca.SX]:
+      x = X([[1, 3], [2, 4]])
+      I = X.eye(2)
+      z = X(ca.Sparsity.lower(2), [5, 6, 7])
+      for y in [ca.mac(I, x, z), ca.mac(x, I, z)]:
+        self.assertEqual(y.sparsity(), z.sparsity())
+        self.checkarray(ca.DM(y), ca.DM([[6, 0], [8, 11]]))
+
   def test_mac_simplify(self):
     n = 10
     numpy.random.seed(1)

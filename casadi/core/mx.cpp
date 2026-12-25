@@ -735,9 +735,9 @@ namespace casadi {
 
     // Check if we can simplify the product
     if (x.is_eye()) {
-      return y + z;
+      return project(y, z.sparsity()) + z;
     } else if (y.is_eye()) {
-      return x + z;
+      return project(x, z.sparsity()) + z;
     } else if (x.is_zero() || y.is_zero()) {
       return z;
     } else if (z.is_zero() && x.is_row() && y.is_column() && x.is_dense() && y.is_dense()) {
