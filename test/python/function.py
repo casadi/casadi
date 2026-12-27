@@ -4437,6 +4437,25 @@ class Functiontests(casadiTestCase):
         # wrapper function should not have it's own reference counting
         self.assertEqual(n_matches,1)
 
+  @requires_conic('osqp')
+  def test_memful_reacquire(self):
+    if not args.run_slow: return
+    c = ca.conic("conic","osqp",{"a":ca.Sparsity.dense(1,2),"h":ca.Sparsity.dense(2,2)},{"osqp.verbose":False})
+    g = ca.MX.sym("g",2)
+    inputs = {"h": ca.DM([[1,0.2],[0.2,1]]),"g":g,"a":ca.horzcat(1,1),"lba":-1,"uba":1}
+    f = ca.Function('memful_reacquire',[g],[c(**inputs)['x']])
+    f.generate('memful_reacquire.c')
+    extra_options = ["-Wno-endif-labels","-Wno-unused-variable","-Wno-strict-prototypes"]
+    if os.name == 'nt':
+      extra_options = []
+    [F,libname] = self.compile_external("memful_reacquire","memful_reacquire.c",std="c99",extra_options=extra_options,extralibs=["osqp"])
+    # Library stays loaded while the reference count of the generated code drops to zero
+    lib = ca.Importer(libname, "dll")
+    for i in range(3):
+      self.checkarray(F(ca.vertcat(1,2)),f(ca.vertcat(1,2)))
+      del F
+      F = ca.external("memful_reacquire", lib)
+
   @memory_heavy()
   def test_codegen_thread_safe(self):
   

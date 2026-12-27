@@ -2699,6 +2699,7 @@ namespace casadi {
         g << "while (" << mem_counter << ">0) {\n";
         g << free_mem << "(--" << mem_counter << ");\n";
         g << "}\n";
+        g << g.shorthand(name + "_unused_stack_counter") << " = -1;\n";
       }
       if (g.thread_safe()) {
         Function F = shared_from_this<Function>();
