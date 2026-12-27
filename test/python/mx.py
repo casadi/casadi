@@ -3055,6 +3055,14 @@ class MXtests(casadiTestCase):
     a = ca.DM([[1,2],[3,4],[5,6]])
     self.checkarray(ca.repmat(a,2,3),ca.kron(ca.DM.ones(2,3),a))
 
+  def test_repmat_empty_dims_overflow(self):
+    # An empty repmat multiplied the dimensions unchecked: 4 copies of 2**62 rows wrapped to 0
+    x = ca.MX.sym("x", ca.Sparsity(2**62, 1))
+    with self.assertRaisesRegex(Exception, "than casadi_int can count"):
+      ca.repmat(x, 4, 0)
+    self.assertEqual(ca.repmat(x, 1, 0).size(), (2**62, 0))
+    self.assertEqual(ca.repmat(x, 0, 3).size(), (0, 3))
+
   def test_transpose_bug(self):
 
     A = [[-26.9091,00,00,1,00,00,00,00,00,00,00,00,00,00,00],
