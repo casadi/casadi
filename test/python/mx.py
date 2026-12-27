@@ -1178,6 +1178,11 @@ class MXtests(casadiTestCase):
     xs = ca.MX.sym("xs",ca.Sparsity.triplet(5,1,[0,2],[0,0]))
     self.assertTrue(ca.mtimes(xs.T,y).is_op(ca.OP_MTIMES))
 
+    # An empty accumulator selects no entries; SX reference
+    xsx = ca.SX.sym("x",5)
+    ysx = ca.SX.sym("y",5)
+    self.assertEqual(ca.mac(x.T,y,ca.MX(1,1)).sparsity(),ca.mac(xsx.T,ysx,ca.SX(1,1)).sparsity())
+
     f = ca.Function("f",[x,y,z,A],[ca.mtimes(x.T,y),ca.mac(x.T,y,z),ca.mtimes(x.T,ca.mtimes(A,y))])
     ca.DM.rng(1)
     x0 = ca.DM.rand(5)

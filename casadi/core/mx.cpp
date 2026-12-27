@@ -740,7 +740,8 @@ namespace casadi {
       return project(x, z.sparsity(), true) + z;
     } else if (x.is_zero() || y.is_zero()) {
       return z;
-    } else if (z.is_zero() && x.is_row() && y.is_column() && x.is_dense() && y.is_dense()) {
+    } else if (z.is_dense() && z.is_zero()
+               && x.is_row() && y.is_column() && x.is_dense() && y.is_dense()) {
       // Inner product, unless transposing created a new node
       MX xT = x.T();
       if (xT.getCount()>1) return dot(xT, y);
