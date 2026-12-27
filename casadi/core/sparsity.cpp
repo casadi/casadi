@@ -54,6 +54,20 @@ namespace casadi {
         + " columns has more column offsets than casadi_int can count");
       assert_numel(nrow, ncol);
     }
+
+    // A dimension a+b, which must fit casadi_int
+    casadi_int add_dims(casadi_int a, casadi_int b) {
+      casadi_assert(b<=std::numeric_limits<casadi_int>::max()-a,
+        "A dimension " + str(a) + "+" + str(b) + " is larger than casadi_int can count");
+      return a+b;
+    }
+
+    // A dimension a*b, which must fit casadi_int
+    casadi_int mul_dims(casadi_int a, casadi_int b) {
+      casadi_assert(b<=0 || a<=std::numeric_limits<casadi_int>::max()/b,
+        "A dimension " + str(a) + "*" + str(b) + " is larger than casadi_int can count");
+      return a*b;
+    }
 }  // namespace
 
   /// \cond INTERNAL
@@ -1493,7 +1507,7 @@ namespace casadi {
       }
 
       // Update offset
-      ret_ncol += sp_ncol;
+      ret_ncol = add_dims(ret_ncol, sp_ncol);
     }
     return Sparsity::triplet(ret_nrow, ret_ncol, ret_row, ret_col);
   }
@@ -1503,14 +1517,16 @@ namespace casadi {
     casadi_int b_ncol = b.size2();
     casadi_int a_nrow = a.size1();
     casadi_int b_nrow = b.size1();
-    if (a.is_dense() && b.is_dense()) return Sparsity::dense(a_nrow*b_nrow, a_ncol*b_ncol);
+    casadi_int r_nrow = mul_dims(a_nrow, b_nrow), r_ncol = mul_dims(a_ncol, b_ncol);
+    assert_dims(r_nrow, r_ncol);
+    if (a.is_dense() && b.is_dense()) return Sparsity::dense(r_nrow, r_ncol);
 
     const casadi_int* a_colind = a.colind();
     const casadi_int* a_row = a.row();
     const casadi_int* b_colind = b.colind();
     const casadi_int* b_row = b.row();
 
-    std::vector<casadi_int> r_colind(a_ncol*b_ncol+1, 0);
+    std::vector<casadi_int> r_colind(r_ncol+1, 0);
     std::vector<casadi_int> r_row(a.nnz()*b.nnz());
 
     casadi_int* r_colind_ptr = get_ptr(r_colind);
@@ -1539,7 +1555,7 @@ namespace casadi {
         r_colind_ptr[j] = r_colind_ptr[j-1] + (b_stop-b_start)*(a_stop-a_start);
       }
     }
-    return Sparsity(a_nrow*b_nrow, a_ncol*b_ncol, r_colind, r_row);
+    return Sparsity(r_nrow, r_ncol, r_colind, r_row);
   }
 
   Sparsity Sparsity::kron_contract(const Sparsity& sp_m, const Sparsity& sp_x, bool inner) {
@@ -1636,7 +1652,7 @@ namespace casadi {
       }
 
       // Update offset
-      ret_nrow += sp_nrow;
+      ret_nrow = add_dims(ret_nrow, sp_nrow);
     }
     return Sparsity::triplet(ret_nrow, ret_ncol, ret_row, ret_col);
   }
@@ -1660,8 +1676,8 @@ namespace casadi {
       for (casadi_int k=0; k<sz; ++k) {
         row.push_back(row_[k]+m);
       }
-      n+= v[i].size2();
-      m+= v[i].size1();
+      n = add_dims(n, v[i].size2());
+      m = add_dims(m, v[i].size1());
       nz+= v[i].nnz();
     }
 

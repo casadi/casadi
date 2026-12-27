@@ -724,6 +724,18 @@ class Sparsitytests(casadiTestCase):
     with self.assertRaisesRegex(Exception, "than casadi_int can count"):
       ca.reshape(ca.Sparsity(0, 0), -1, 2**63-1)
 
+  def test_concat_dims_overflow(self):
+    # Summed and multiplied dimensions wrapped, e.g. vertcat of four 2**62-by-1 patterns was 0-by-1
+    big = ca.Sparsity(2**62, 1)
+    for f in [lambda: ca.vertcat(big, big, big, big), lambda: ca.diagcat(big, big, big, big),
+              lambda: ca.repmat(big, 4, 1), lambda: ca.kron(big, ca.Sparsity(4, 1)),
+              lambda: ca.kron(ca.Sparsity(4, 1), big),
+              lambda: ca.kron(ca.Sparsity(2**40, 1), ca.Sparsity(2**40, 1))]:
+      with self.assertRaisesRegex(Exception, "than casadi_int can count"):
+        f()
+    self.assertEqual(ca.vertcat(big, ca.Sparsity(2**62-1, 1)).size1(), 2**63-1)
+    self.assertEqual(ca.kron(ca.Sparsity(2**31, 1), ca.Sparsity(2**31, 1)).size1(), 2**62)
+
   def test_banded_union_of_bands(self):
     # banded(n, p) is the union of band(n, k) for k in [-p, p]; it used to be built that way, in O(n*p*nnz)
     for n in range(6):
