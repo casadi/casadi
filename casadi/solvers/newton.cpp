@@ -152,18 +152,20 @@ namespace casadi {
       // Start a new iteration
       m->iter++;
 
-      // Use x to evaluate g and J
-      std::copy_n(m->iarg, n_in_, m->arg);
-      m->arg[iin_] = m->x;
-      m->res[0] = m->jac;
-      std::copy_n(m->ires, n_out_, m->res+1);
-      m->res[1+iout_] = m->f;
-      if (calc_function(m, "jac_g_x")) {
-        if (verbose_) casadi_message("Evaluation of jac_g_x failed.");
-        m->return_status = "nonfinite";
-        m->unified_return_status = SOLVER_RET_NAN;
-        success = false;
-        break;
+      // Use x to evaluate g and J (line search evaluates them at accepted points)
+      if (!line_search_ || m->iter==1) {
+        std::copy_n(m->iarg, n_in_, m->arg);
+        m->arg[iin_] = m->x;
+        m->res[0] = m->jac;
+        std::copy_n(m->ires, n_out_, m->res+1);
+        m->res[1+iout_] = m->f;
+        if (calc_function(m, "jac_g_x")) {
+          if (verbose_) casadi_message("Evaluation of jac_g_x failed.");
+          m->return_status = "nonfinite";
+          m->unified_return_status = SOLVER_RET_NAN;
+          success = false;
+          break;
+        }
       }
 
       // Check convergence
@@ -207,18 +209,26 @@ namespace casadi {
       if (line_search_) {
         std::copy_n(m->iarg, n_in_, m->arg);
         m->arg[iin_] = m->x_trial;
-        std::copy_n(m->ires, n_out_, m->res);
-        m->res[iout_] = m->f_trial;
         while (1) {
           // Xtrial = Xk - alpha*J^(-1) F
           std::copy_n(m->x, n_, m->x_trial);
           casadi_axpy(n_, -alpha, m->f, m->x_trial);
+          std::copy_n(m->ires, n_out_, m->res);
+          m->res[iout_] = m->f_trial;
           int flag = calc_function(m, "g");
 
           double abstol_trial = casadi_norm_inf(n_, m->f_trial);
           if (!flag && abstol_trial<=(1-alpha/2)*abstol) {
-            std::copy_n(m->x_trial, n_, m->x);
-            break;
+            // Accept if J is regular at the trial point too
+            m->res[0] = m->jac;
+            std::copy_n(m->ires, n_out_, m->res+1);
+            m->res[1+iout_] = m->f_trial;
+            if (!calc_function(m, "jac_g_x")) {
+              std::copy_n(m->x_trial, n_, m->x);
+              std::copy_n(m->f_trial, n_, m->f);
+              break;
+            }
+            if (verbose_) casadi_message("Evaluation of jac_g_x failed at trial point.");
           }
           if (alpha*abstolStep <= abstolStep_) {
             if (verbose_) casadi_message("Linesearch did not find a descent step "

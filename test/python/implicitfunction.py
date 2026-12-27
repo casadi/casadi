@@ -488,6 +488,14 @@ class ImplicitFunctiontests(casadiTestCase):
       {"show_eval_warnings": False})
     self.checkarray(rf(x0=[9, 105])["x"], ca.DM([1, 5]), digits=6)
 
+  def test_newton_jac_nonfinite_trial(self):
+    x = ca.MX.sym("x")
+    # The full step lands at x<0, where g is regular but its Jacobian is NaN
+    g = ca.atan(x-0.2) + 1e-3*ca.sqrt(ca.fmax(x, 0))
+    f = ca.Function("f", [x], [g])
+    rf = ca.rootfinder("rf", "newton", f, {"show_eval_warnings": False})
+    self.checkarray(f(rf(1)), ca.DM(0), digits=10)
+
   def test_generic(self):
     a = ca.SX.sym("a")
     b = ca.SX.sym("b")
