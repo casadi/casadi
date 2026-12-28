@@ -1744,6 +1744,7 @@ class ConicTests(casadiTestCase):
     solver = ca.conic("solver", "osqp", qp, {"osqp": {"verbose": False}, "error_on_fail": False})
     solver(**dict(arg, lba=[1, -ca.inf], uba=[ca.inf, -10]))
     self.assertEqual(solver.stats()["return_status"], "primal infeasible")
+    self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_INFEASIBLE")
     if args.run_slow:
       opts = ["-Wno-unused-variable", "-Wno-strict-prototypes"] if os.name != 'nt' else []
       self.check_codegen(solver, arg, std="c99", extralibs=["osqp"], extra_options=opts, digits=8)

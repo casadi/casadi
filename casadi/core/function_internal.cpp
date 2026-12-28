@@ -4361,6 +4361,8 @@ namespace casadi {
       case SOLVER_RET_LIMITED:  return "SOLVER_RET_LIMITED";
       case SOLVER_RET_NAN:  return "SOLVER_RET_NAN";
       case SOLVER_RET_SUCCESS:  return "SOLVER_RET_SUCCESS";
+      case SOLVER_RET_INFEASIBLE:  return "SOLVER_RET_INFEASIBLE";
+      case SOLVER_RET_EXCEPTION:  return "SOLVER_RET_EXCEPTION";
       default: return "SOLVER_RET_UNKNOWN";
     }
   }
