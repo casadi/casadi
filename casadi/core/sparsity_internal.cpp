@@ -2457,7 +2457,8 @@ namespace casadi {
     const casadi_int* y_colind = y.colind();
     const casadi_int* y_row = y.row();
     // Make sure dimensions are consistent
-    if (size1!=y_size1 || size2!=n*y_size2) return false;
+    if (size1!=y_size1 || n<0) return false;
+    if (y_size2==0 ? size2!=0 : (size2%y_size2!=0 || size2/y_size2!=n)) return false;
     // Make sure number of nonzeros are consistent
     casadi_int nnz = colind[size2], y_nnz = y_colind[y_size2];
     if (nnz!=n*y_nnz) return false;

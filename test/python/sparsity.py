@@ -837,6 +837,14 @@ class Sparsitytests(casadiTestCase):
       self.assertTrue(ca.Sparsity.compressed(sp.compress()) == sp)
       self.assertTrue(ca.Sparsity.compressed(sp.compress(False)) == sp)
 
+  def test_is_stacked_overflow(self):
+    # n times the number of columns of y overflowed
+    self.assertFalse(ca.Sparsity(1, 0).is_stacked(ca.Sparsity.dense(1, 4), 2**62))
+    self.assertFalse(ca.Sparsity(1, 0).is_stacked(ca.Sparsity(1, 4), 2**62))
+    self.assertTrue(ca.Sparsity.dense(2, 4).is_stacked(ca.Sparsity.dense(2, 2), 2))
+    self.assertTrue(ca.Sparsity(2, 0).is_stacked(ca.Sparsity(2, 0), 5))
+    self.assertTrue(ca.Sparsity(2, 0).is_stacked(ca.Sparsity.dense(2, 3), 0))
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.
