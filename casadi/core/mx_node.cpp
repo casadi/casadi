@@ -829,7 +829,7 @@ namespace casadi {
   }
 
   MX MXNode::get_nzadd(const MX& y, const Slice& inner, const MX& outer) const {
-    if (outer.is_empty() || outer.is_empty() || is_zero()) {
+    if (inner.is_empty() || outer.is_empty() || is_zero()) {
       return y;
     } else {
       return SetNonzerosParam<true>::create(y, shared_from_this<MX>(), inner, outer);
