@@ -5992,6 +5992,26 @@ class MXtests(casadiTestCase):
     Lsp = ca.Sparsity.triplet(3, 3, [1, 2, 2], [0, 0, 1])
     self.check_triangular_solve([(Lsp, True), (Lsp.T, True)])
 
+  def test_diagsplit_ad(self):
+    self.message("diagsplit derivatives and diagcat round trip against SX")
+    numpy.random.seed(3)
+    fs = []
+    sp = ca.diagcat(ca.DM.ones(2, 3), ca.DM.ones(3, 2)).sparsity()
+    xv = ca.DM(sp, numpy.random.rand(sp.nnz()))
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", sp)
+      parts = ca.diagsplit(ca.sin(x), [0, 2, 5], [0, 3, 5])
+      fs.append(ca.Function("f", [x], [p * 2 for p in parts] + [ca.diagcat(*parts)]))
+    self.checkfunction(fs[1], fs[0], inputs=[xv])
+    x = ca.MX.sym("x", sp)
+    p = ca.diagsplit(x, [0, 2, 5], [0, 3, 5])
+    self.assertTrue(ca.is_equal(ca.diagcat(*p), x))
+    self.assertFalse(ca.is_equal(ca.diagcat(p[1], p[0]), x))
+    self.assertFalse(ca.is_equal(ca.diagcat(p[0]), x))
+    info = p[0].dep().info()
+    self.assertEqual(info["offset"], [0, 6, 12])
+    self.assertEqual([info["output"].size_out(i) for i in range(2)], [(2, 3), (3, 2)])
+
   def test_setnonzeros_kinds(self):
     self.message("nonzero assignment nodes: sparsity propagation, display and cse against SX")
     for r, c in [(slice(1, 3), slice(0, 5, 2)), (slice(None), slice(1, 3)), ([0, 3, 1], slice(0, 4))]:

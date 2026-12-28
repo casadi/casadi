@@ -122,6 +122,9 @@ namespace casadi {
     /// Create a vertical concatenation node (vectors only)
     MX get_vertcat(const std::vector<MX>& x) const override { return dep()->get_vertcat(x);}
 
+    /// Create a diagonal concatenation node
+    MX get_diagcat(const std::vector<MX>& x) const override { return dep()->get_diagcat(x);}
+
     /** Obtain information about node */
     Dict info() const override { return {{"oind", oind_}}; }
 
