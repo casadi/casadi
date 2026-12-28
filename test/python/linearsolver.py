@@ -431,6 +431,22 @@ class LinearSolverTests(casadiTestCase):
           J[X] = ca.Function("J",[A,b],[x,ca.jacobian(x,b)])
         self.checkfunction(J[ca.MX],J[ca.SX],inputs=[ca.project(A_,sp),b_])
 
+  def test_unit_triangular_solve_sparsity(self):
+    # I-A with a strictly triangular A uses dedicated nodes
+    strictly_lower = ca.tril(ca.DM.ones(3,3),False).sparsity()
+    for sp in [strictly_lower, strictly_lower.T]:
+      A = ca.MX.sym("A",sp)
+      b = ca.MX.sym("b",3,2)
+      M = ca.DM.eye(3)-A
+      for tr in [False, True]:
+        x = ca.solve(M.T if tr else M,b)
+        self.assertTrue("I - " in str(x))
+        f = ca.Function("f",[A,b],[x,ca.sum1(ca.sum2(x))])
+        fsx = f.expand()
+        for i in range(2):
+          for j in range(2):
+            self.check_sparsity(f.jac_sparsity(i,j),fsx.jac_sparsity(i,j))
+
   def test_diagonal_inverse_jacobian(self):
     J = {}
     Js = {}

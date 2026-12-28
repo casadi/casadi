@@ -176,10 +176,10 @@ namespace casadi {
     // Number of right-hand-sides
     casadi_int nrhs = dep(0).size2();
 
-    // Sparsities
+    // Sparsities of the linear system and of A
     const Sparsity& A_sp = this->A_sp();
-    const casadi_int* A_colind = A_sp.colind();
-    const casadi_int* A_row = A_sp.row();
+    const casadi_int* A_colind = dep(1).sparsity().colind();
+    const casadi_int* A_row = dep(1).sparsity().row();
     casadi_int n = A_sp.size1();
 
     // Get pointers to data
@@ -238,10 +238,10 @@ namespace casadi {
     // Number of right-hand-sides
     casadi_int nrhs = dep(0).size2();
 
-    // Sparsities
+    // Sparsities of the linear system and of A
     const Sparsity& A_sp = this->A_sp();
-    const casadi_int* A_colind = A_sp.colind();
-    const casadi_int* A_row = A_sp.row();
+    const casadi_int* A_colind = dep(1).sparsity().colind();
+    const casadi_int* A_row = dep(1).sparsity().row();
     casadi_int n = A_sp.size1();
 
     // Get pointers to data
