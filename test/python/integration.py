@@ -2406,7 +2406,7 @@ class Integrationtests(casadiTestCase):
 
   @memory_heavy()
   def test_sparsity_adjoint_seeds(self):
-    self.message("Sparsity of adjoint integrators, against finite differences")
+    self.message("Sparsity of adjoint and forward-over-adjoint integrators, against finite differences")
     x = ca.SX.sym("x", 3)
     z = ca.SX.sym("z")
     p = ca.SX.sym("p", 2)
@@ -2418,7 +2418,7 @@ class Integrationtests(casadiTestCase):
     numpy.random.seed(1)
     for plugin, dae in daes:
       F = ca.integrator("F", plugin, dae, 0, [0.5, 1])
-      for G in [F.reverse(1)]:
+      for G in [F.reverse(1), F.reverse(1).forward(1)]:
         arg = [ca.MX.sym("a%d" % i, G.sparsity_in(i)) for i in range(G.n_in())]
         r = ca.veccat(*G(*arg))
         sp = []
@@ -2446,7 +2446,8 @@ class Integrationtests(casadiTestCase):
             J[:, j] = (ev(v0 + e) - f0) / 1e-6
         missing = numpy.logical_and(numpy.abs(J) > 1e-5, sp[0] == 0)
         self.assertEqual(missing.sum(), 0, plugin + " " + G.name())
-        # Jacobian by AD, which relies on the sparsity pattern
+        # Jacobian by AD, which relies on the sparsity pattern; third order: cf. issue #4560
+        if G.name().startswith("fwd"): continue
         JA = ca.Function("JA", arg, [ca.jacobian(r, ca.veccat(*arg))])
         parts, k = [], 0
         for a, n in zip(arg, sizes):
