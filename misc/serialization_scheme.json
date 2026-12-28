@@ -152,7 +152,8 @@
       1
     ],
     "Newton": [
-      1
+      1,
+      2
     ],
     "Nlpsol": [
       6
@@ -1052,7 +1053,8 @@
       1
     ],
     "Newton": [
-      1
+      1,
+      2
     ],
     "Nlpsol": [
       1,
@@ -3415,7 +3417,7 @@
         {
           "name": "Newton",
           "op": "version",
-          "value": 1
+          "value": 2
         },
         {
           "name": "Newton::max_iter",
@@ -3462,6 +3464,25 @@
             "element": "casadi_int",
             "name": "std::vector"
           }
+        },
+        {
+          "name": "Newton::line_search",
+          "op": "field",
+          "type": "bool"
+        },
+        {
+          "body": [
+            {
+              "name": "Newton::g",
+              "op": "field",
+              "type": "Function"
+            }
+          ],
+          "condition": [
+            "field",
+            "Newton::line_search"
+          ],
+          "op": "if"
         }
       ],
       "FatropConicInterface::serialize_body": [
@@ -7572,6 +7593,7 @@
           "op": "call"
         },
         {
+          "minimum": 1,
           "name": "Newton",
           "op": "version",
           "value": 1
