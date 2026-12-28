@@ -1474,6 +1474,19 @@ class Matrixtests(casadiTestCase):
       with self.assertRaisesRegex(Exception, "Dimensions must be non-negative"):
         X.eye(-1)
 
+  def test_set_nz_structural_zero(self):
+    # A structural-zero scalar writes 0 to every selected nonzero, as it does for a single index
+    for X in [ca.DM, ca.SX]:
+      a = X([1, 2, 3])
+      a.nz[[0, 2]] = X(1, 1)
+      b = X([1, 2, 3])
+      for k in [0, 2]:
+        b.nz[k] = X(1, 1)
+      self.assertEqual(a.sparsity(), b.sparsity())
+      self.checkarray(ca.evalf(a), ca.evalf(b))
+      with self.assertInException("in_range"):
+        a.nz[[0, 5]] = X(1, 1)
+
   def test_horzsplit_n(self):
     self.assertTrue(len(ca.horzsplit_n(ca.DM.rand(1,6),2))==2)
     self.assertTrue(len(ca.vertsplit_n(ca.DM.rand(6),2))==2)

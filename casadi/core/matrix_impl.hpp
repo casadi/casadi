@@ -464,7 +464,6 @@ namespace casadi {
     if (kk.sparsity() != m.sparsity()) {
       if (m.is_scalar()) {
         // m scalar means "set all"
-        if (!m.is_dense()) return; // Nothing to set
         return set_nz(Matrix<Scalar>(kk.sparsity(), m), ind1, kk);
       } else if (kk.size() == m.size()) {
         // Project sparsity if needed
