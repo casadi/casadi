@@ -3063,6 +3063,19 @@ class MXtests(casadiTestCase):
     self.assertEqual(ca.repmat(x, 1, 0).size(), (2**62, 0))
     self.assertEqual(ca.repmat(x, 0, 3).size(), (0, 3))
 
+  def test_concat_empty_dims_overflow(self):
+    # Concatenating empty matrices summed the dimensions unchecked: 3 copies of 2**63-2 rows wrapped
+    n = 2**63-2
+    for X in [ca.SX, ca.MX]:
+      with self.assertRaises(Exception):
+        ca.vertcat(X(n, 0), X(n, 0), X(n, 0))
+      with self.assertRaises(Exception):
+        ca.horzcat(X(0, n), X(0, n), X(0, n))
+      with self.assertRaises(Exception):
+        ca.repmat(X(n, 0), 3, 1)
+      self.assertEqual(ca.vertcat(X(5, 0), X(5, 0)).size(), (10, 0))
+      self.assertEqual(ca.horzcat(X(0, 5), X(0, 5)).size(), (0, 10))
+
   def test_transpose_bug(self):
 
     A = [[-26.9091,00,00,1,00,00,00,00,00,00,00,00,00,00,00],

@@ -1165,6 +1165,8 @@ namespace casadi {
         casadi_int s = 0;
         casadi_int nrow = 0;
         for (casadi_int i=0;i<ret.size();++i) {
+          casadi_assert(ret[i].size2()<=std::numeric_limits<casadi_int>::max()-s,
+            "horzcat: the number of columns is larger than casadi_int can count");
           s+= ret[i].size2();
           casadi_assert_dev(nrow==0 || nrow==ret[i].size1());
           nrow = ret[i].size1();
@@ -1211,6 +1213,8 @@ namespace casadi {
         casadi_int s = 0;
         casadi_int ncol = 0;
         for (casadi_int i=0;i<ret.size();++i) {
+          casadi_assert(ret[i].size1()<=std::numeric_limits<casadi_int>::max()-s,
+            "vertcat: the number of rows is larger than casadi_int can count");
           s+= ret[i].size1();
           casadi_assert_dev(ncol==0 || ret[i].size2()==ncol);
           ncol = ret[i].size2();
