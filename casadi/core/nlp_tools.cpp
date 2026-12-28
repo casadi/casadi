@@ -77,11 +77,12 @@ void detect_simple_bounds_gen(const T& x, const T& p,
     T lb_pre = (lbg(sgi)-f1)*f2_inv;
     T ub_pre = (ubg(sgi)-f1)*f2_inv;
 
+    // Swap the bounds where f2 is negative. Select rather than multiply by
+    // 0 or 1, since an infinite bound times 0 is nan.
     T pos_f2 = f2>=0;
-    T neg_f2 = !pos_f2;
 
-    T lb = lb_pre*pos_f2+ub_pre*neg_f2;
-    T ub = ub_pre*pos_f2+lb_pre*neg_f2;
+    T lb = if_else(pos_f2, lb_pre, ub_pre);
+    T ub = if_else(pos_f2, ub_pre, lb_pre);
 
 
 
