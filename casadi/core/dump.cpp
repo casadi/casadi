@@ -76,6 +76,16 @@ namespace casadi {
     return 0;
   }
 
+  void Dump::ad_forward(const std::vector<std::vector<MX> >& fseed,
+                        std::vector<std::vector<MX> >& fsens) const {
+    for (casadi_int d=0; d<fsens.size(); ++d) fsens[d][0] = fseed[d][0];
+  }
+
+  void Dump::ad_reverse(const std::vector<std::vector<MX> >& aseed,
+                        std::vector<std::vector<MX> >& asens) const {
+    for (casadi_int d=0; d<aseed.size(); ++d) asens[d][0] += aseed[d][0];
+  }
+
   int Dump::eval(const double** arg, double** res, casadi_int* iw, double* w) const {
     // Build filename with counter
     std::stringstream ss;

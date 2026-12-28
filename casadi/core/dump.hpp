@@ -64,6 +64,14 @@ namespace casadi {
     /// Evaluate the function symbolically (SX)
     int eval_sx(const SXElem** arg, SXElem** res, casadi_int* iw, SXElem* w) const override;
 
+    /// Calculate forward mode directional derivatives
+    void ad_forward(const std::vector<std::vector<MX> >& fseed,
+                         std::vector<std::vector<MX> >& fsens) const override;
+
+    /// Calculate reverse mode directional derivatives
+    void ad_reverse(const std::vector<std::vector<MX> >& aseed,
+                         std::vector<std::vector<MX> >& asens) const override;
+
     /** \brief Evaluate the MX node on a const/linear/nonlinear partition
 
         \identifier{2fc} */

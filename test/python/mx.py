@@ -5951,6 +5951,22 @@ class MXtests(casadiTestCase):
     self.assertTrue(ca.MX(2, 0).dump("e").is_empty())
     shutil.rmtree(d)
 
+  def test_dump_ad(self):
+    self.message("derivatives pass through dump nodes")
+    import shutil
+    d = "dump_ad_dir"
+    os.makedirs(d, exist_ok=True)
+    x = ca.MX.sym("x", 2)
+    yb = ca.MX.sym("yb", 2)
+    for e in [ca.sin(x), ca.sin(x).dump("v", {"dir": d})]:
+      F = ca.Function("F", [x, yb], [ca.jacobian(e * x[0], x), ca.reverse([e], [x], [[yb]])[0][0]])
+      if not e.is_op(ca.OP_DUMP):
+        ref = F([0.3, 0.4], [1, 2])
+      else:
+        for a, b in zip(ref, F([0.3, 0.4], [1, 2])):
+          self.checkarray(a, b)
+    shutil.rmtree(d)
+
   def check_triangular_solve(self, cases):
     n = 3
     numpy.random.seed(1)
