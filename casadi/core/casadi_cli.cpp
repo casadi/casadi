@@ -35,14 +35,12 @@ int eval_dump(const std::string& name) {
     f.change_option("dump_in", false);
     f.change_option("dump_out", false);
 
-    // Helper to format filenames 
-    std::stringstream ss;
-    ss << std::setfill('0') << std::setw(6);
-
     std::vector<DM> inputs;
     // Loop over all inputs
     for (int i=0;i<1000000;++i) {
-        ss << i;
+        // Helper to format filenames
+        std::stringstream ss;
+        ss << std::setfill('0') << std::setw(6) << i;
         try {
             inputs = f.generate_in(name+"."+ss.str()+ ".in.txt");
         } catch (CasadiException& ex) {
@@ -58,7 +56,6 @@ int eval_dump(const std::string& name) {
         std::vector<DM> res = f(inputs);
         // Generate output file
         f.generate_out(name+"."+ss.str()+ ".out.txt", res);
-        ss.clear();
     }
     return 0;
 }

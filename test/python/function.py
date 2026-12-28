@@ -7284,5 +7284,30 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
       with self.assertInException("'%s' not defined for CallbackInternal" % msg):
         f(Bare((flag,)))
 
+  def test_casadi_cli_eval_dump(self):
+    import subprocess
+    cli = shutil.which("casadi-cli")
+    if cli is None:
+      cli = os.path.join(ca.GlobalOptions.getCasadiPath(), "..", "bin", "casadi-cli")
+    if not os.path.exists(cli): return
+    self.message("casadi-cli eval_dump re-evaluates dumped calls")
+    x = ca.MX.sym("x", 2)
+    f = ca.Function("fcli", [x], [ca.sin(x)], {"dump": True, "dump_in": True, "dump_out": True})
+    inputs = [ca.DM([1, 2]), ca.DM([3, 4]), ca.DM([5, 6])]
+    for a in inputs: f(a)
+    for k in range(len(inputs)): os.remove("fcli.%06d.out.txt" % k)
+    env = dict(os.environ)
+    env["LD_LIBRARY_PATH"] = ca.GlobalOptions.getCasadiPath() + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+    out = subprocess.run([cli, "eval_dump", "fcli"], capture_output=True, text=True, env=env)
+    self.assertEqual(out.returncode, 0, out.stderr)
+    for k, a in enumerate(inputs):
+      self.checkarray(f.generate_out("fcli.%06d.out.txt" % k)[0], ca.sin(a))
+    for e in glob.glob("fcli.*"): os.remove(e)
+    for args, msg in [([], "Must provide a command"), (["foo"], "foo"), (["eval_dump"], "Name is missing"),
+                      (["eval_dump", "nonexistent"], "nonexistent.casadi")]:
+      out = subprocess.run([cli] + args, capture_output=True, text=True, env=env)
+      self.assertEqual(out.returncode, 1)
+      self.assertIn(msg, out.stderr)
+
 if __name__ == '__main__':
     unittest.main()   
