@@ -1170,6 +1170,20 @@ class Daebuildertests(casadiTestCase):
         dae = ca.DaeBuilder("cstr", folder)
       self.assertEqual(dae.x(), ["cost", "cstr.T", "cstr.c"])
       self.assertEqual(dae.u(), ["u"])
+      # Dependent parameters from their binding equations
+      d = dae.dependent_fun("d", [], ["d"])()["d"]
+      self.checkarray(d[dae.d().index("cstr.F0")], 0.1/60, digits=12)
+      f = dae.create("f", ["x", "u", "d"], ["ode"])
+      x = ca.SX.sym("x", 3)
+      u = ca.SX.sym("u")
+      T, c = x[1], x[2]
+      F0, c0, V, k0, EdivR, T0 = 0.1/60, 1000, 100, 1.2e9, 8750, 350
+      dH, rho, Cp, U, r = -5e4, 1000, 239, 915.6, 0.219
+      rate = k0*c*ca.exp(-EdivR/T)
+      ode = ca.vertcat(F0*(T0-T)/V - dH/(rho*Cp)*rate + 2*U/(r*rho*Cp)*(u-T), F0*(c0-c)/V - rate)
+      f_ref = ca.Function("f_ref", [x, u], [ode])
+      test_point = [ca.DM([0, 330, 900]), 290]
+      self.checkarray(f(*test_point, d)[1:], f_ref(*test_point), digits=8)
 
   def test_fmux_expressions(self):
     # Expressions of a symbolic FMUX model description, against SX

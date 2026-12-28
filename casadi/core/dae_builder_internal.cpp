@@ -4509,7 +4509,8 @@ void DaeBuilderInternal::import_binding_equations(const XmlNode& eqs) {
         var.bind = assign(var.name, val).index;
       }
       // Add to list of dependent parameters
-      indices(Category::D).push_back(var.index);
+      categorize(var.index, Category::NUMEL);
+      categorize(var.index, Category::D);
     } catch (std::exception& e) {
       casadi_error("Failed to read " + eq_name + ":" + str(e.what()));
     }
