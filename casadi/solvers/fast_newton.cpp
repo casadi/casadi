@@ -124,19 +124,22 @@ namespace casadi {
     // Get the initial guess
     casadi_copy(m->iarg[iin_], n_, d->x);
 
-    for (m->iter=0; m->iter<max_iter_; ++m->iter) {
-       /* (re)calculate f and J */
-       // Use x to evaluate J
-       for (casadi_int i=0;i<n_in_;++i) m->arg[i] = m->iarg[i];
-       m->arg[iin_] = d->x;
-       for (casadi_int i=0;i<n_out_;++i) m->res[i+1] = m->ires[i];
-       m->res[0] = d->jac_g_x;
-       m->res[1+iout_] = d->g;
-       jac_g_x_(m->arg, m->res, m->iw, m->w);
-
-       m->return_status = casadi_newton(d);
-       if (m->return_status) break;
+    // Reverse communication loop
+    while (casadi_newton(d)) {
+      switch (d->task) {
+      case CASADI_NEWTON_EVAL_JAC:
+        // Use z to evaluate J
+        for (casadi_int i=0;i<n_in_;++i) m->arg[i] = m->iarg[i];
+        m->arg[iin_] = d->z;
+        for (casadi_int i=0;i<n_out_;++i) m->res[i+1] = m->ires[i];
+        m->res[0] = d->jac_g_x;
+        m->res[1+iout_] = d->r;
+        jac_g_x_(m->arg, m->res, m->iw, m->w);
+        break;
+      }
     }
+    m->iter = d->iter;
+    m->return_status = d->status;
     // Get the solution
     casadi_copy(d->x, n_, m->ires[iout_]);
 
@@ -153,6 +156,7 @@ namespace casadi {
     g.local("d", "struct casadi_newton_data");
 
     g << "p.n = " << n_ << ";\n";
+    g << "p.max_iter = " << max_iter_ << ";\n";
     g << "p.abstol = " << abstol_ << ";\n";
     g << "p.abstol_step = " << abstolStep_ << ";\n";
     g << "p.sp_a = " + g.sparsity(sp_jac_)+ ";\n";
@@ -166,22 +170,23 @@ namespace casadi {
     g.comment("Get the initial guess");
     g << g.copy(g.arg(iin_), n_, "d.x") << "\n";
 
-    g.local("iter", "casadi_int");
-    g << "for (iter=0; iter<" + str(max_iter_) + "; ++iter) {\n";
-
-    g.comment("(re)calculate f and J");
-    // Use x to evaluate J
+    g.comment("Reverse communication loop");
+    g << "while (casadi_newton(&d)) {\n";
+    g << "switch (d.task) {\n";
+    g << "case CASADI_NEWTON_EVAL_JAC:\n";
+    g.comment("Use z to evaluate J");
     for (casadi_int i=0;i<n_in_;++i) {
-      g << g.arg(i+n_in_) << " = " << (i==iin_? "d.x" : g.arg(i)) << ";\n";
+      g << g.arg(i+n_in_) << " = " << (i==iin_? "d.z" : g.arg(i)) << ";\n";
     }
     g << g.res(n_out_) + " = d.jac_g_x;\n";
     for (casadi_int i=0;i<n_out_;++i) {
-      g << g.res(i+n_out_+1) + " = " << (i==iout_? "d.g" : g.res(i)) << ";\n";
+      g << g.res(i+n_out_+1) + " = " << (i==iout_? "d.r" : g.res(i)) << ";\n";
     }
     std::string flag = g(get_function("jac_g_x"),
       "arg+" + str(n_in_), "res+" + str(n_out_), "iw", "w");
     g << "if (" << flag << ") return 1;\n";
-    g << "if (casadi_newton(&d)) break;\n";
+    g << "break;\n";
+    g << "}\n";
     g << "}\n";
 
     // Get the solution
@@ -238,6 +243,7 @@ namespace casadi {
 
   void FastNewton::set_newton_prob() {
     p_.n = n_;
+    p_.max_iter = max_iter_;
     p_.abstol = abstol_;
     p_.abstol_step = abstolStep_;
     p_.sp_a = sp_jac_;
