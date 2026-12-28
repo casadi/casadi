@@ -1141,6 +1141,26 @@ class Daebuildertests(casadiTestCase):
     )
     print(dae.export_fmu())
 
+  def test_prune(self):
+    # Unused parameters and controls are dropped, used ones kept
+    for prune_p, prune_u in [(True, True), (True, False), (False, True)]:
+      dae = ca.DaeBuilder("m")
+      x = dae.add("x", "local", "continuous")
+      u1 = dae.add("u1", "input")
+      dae.add("u2", "input")
+      p1 = dae.add("p1", "parameter", "tunable")
+      dae.add("p2", "parameter", "tunable")
+      dae.eq(dae.der(x), -p1*x + u1)
+      dae.prune(prune_p, prune_u)
+      self.assertEqual(dae.p(), ["p1"] if prune_p else ["p1", "p2"])
+      self.assertEqual(dae.u(), ["u1"] if prune_u else ["u1", "u2"])
+    f = dae.create("f", ["x", "u", "p"], ["ode"])
+    xs = ca.SX.sym("x")
+    us = ca.SX.sym("u")
+    ps = ca.SX.sym("p", 2)
+    f_ref = ca.Function("f_ref", [xs, us, ps], [-ps[0]*xs + us])
+    self.checkfunction_light(f, f_ref, inputs=[1.3, 0.7, ca.DM([2, 5])])
+
   def test_fmux_expressions(self):
     # Expressions of a symbolic FMUX model description, against SX
     import tempfile

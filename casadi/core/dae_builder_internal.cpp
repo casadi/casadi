@@ -1864,7 +1864,7 @@ void DaeBuilderInternal::prune(bool prune_p, bool prune_u) {
     }
   }
   // Create a function
-  Function f("prune_fcn", f_in, f_out, f_in_name, f_out_name);
+  Function f("prune_fcn", f_in, f_out, f_in_name, f_out_name, Dict{{"allow_free", true}});
   // Mark which variables are free
   std::vector<bool> free_variables(n_variables(), false);
   for (const std::string& s : f.get_free()) {
@@ -1876,7 +1876,7 @@ void DaeBuilderInternal::prune(bool prune_p, bool prune_u) {
   if (prune_p) {
     size_t np = 0;
     for (size_t i = 0; i < size(Category::P); ++i) {
-      if (!free_variables.at(indices(Category::P).at(i))) {
+      if (free_variables.at(indices(Category::P).at(i))) {
         indices(Category::P).at(np++) = indices(Category::P).at(i);
       }
     }
@@ -1887,7 +1887,7 @@ void DaeBuilderInternal::prune(bool prune_p, bool prune_u) {
     size_t nu = 0;
     std::vector<size_t>& u = indices(Category::U);
     for (size_t i = 0; i < u.size(); ++i) {
-      if (!free_variables.at(u.at(i))) u.at(nu++) = u.at(i);
+      if (free_variables.at(u.at(i))) u.at(nu++) = u.at(i);
     }
     u.resize(nu);
   }
