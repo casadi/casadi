@@ -108,7 +108,9 @@ namespace casadi {
     for (casadi_int d=0; d<nfwd; ++d) {
       const MX& B_hat = fseed[d][0];
       const MX& A_hat = fseed[d][1];
-      rhs[d] = Tr ? B_hat - mtimes(A_hat.T(), X) : B_hat - mtimes(A_hat, X);
+      MX AX = Tr ? mtimes(A_hat.T(), X) : mtimes(A_hat, X);
+      // The derivative of I - A is -A_hat
+      rhs[d] = is_unity() ? B_hat + AX : B_hat - AX;
       col_offset[d+1] = col_offset[d] + rhs[d].size2();
     }
     rhs = horzsplit(solve(A, horzcat(rhs), Tr), col_offset);
@@ -156,6 +158,7 @@ namespace casadi {
       } else {
         a = -mac(X, rhs[d].T(), MX::zeros(A.sparsity()));
       }
+      if (is_unity()) a = -a;
       if (asens[d][1].is_empty(true)) {
         asens[d][1] = a;
       } else {

@@ -447,6 +447,21 @@ class LinearSolverTests(casadiTestCase):
           for j in range(2):
             self.check_sparsity(f.jac_sparsity(i,j),fsx.jac_sparsity(i,j))
 
+  def test_unit_triangular_solve_derivatives(self):
+    # The derivative of I-A is -A_hat
+    A_ = ca.DM([[2,-1,3],[1,4,-2],[5,1,3]])
+    b_ = ca.DM([[1,2],[3,-1],[2,4]])
+    strictly_lower = ca.tril(ca.DM.ones(3,3),False).sparsity()
+    for sp in [strictly_lower, strictly_lower.T]:
+      A = ca.MX.sym("A",sp)
+      b = ca.MX.sym("b",3,2)
+      M = ca.DM.eye(3)-A
+      for tr in [False, True]:
+        x = ca.solve(M.T if tr else M,b)
+        self.assertTrue("I - " in str(x))
+        f = ca.Function("f",[A,b],[x])
+        self.checkfunction(f,f.expand(),inputs=[ca.project(A_,sp),b_])
+
   def test_diagonal_inverse_jacobian(self):
     J = {}
     Js = {}
