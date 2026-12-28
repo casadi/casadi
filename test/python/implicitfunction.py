@@ -272,6 +272,44 @@ class ImplicitFunctiontests(casadiTestCase):
           self.checkarray(f(result, parameters), ca.DM.zeros(2), digits=8)
           self.assertTrue(solver.stats()["success"])
 
+  @requires_rootfinder("kinsol")
+  def test_kinsol_linear_solvers(self):
+    self.message("kinsol: banded and iterative linear solvers")
+    n = 5
+    x = ca.SX.sym("x", n)
+    p = ca.SX.sym("p", n)
+    xe = ca.vertcat(0, x, 0)
+    g = ca.vertcat(*[x[i]**3 + 2*x[i] - 0.5*(xe[i] + xe[i+2]) - p[i] for i in range(n)])
+    f = ca.Function("f", [x, p], [g])
+    ref = ca.rootfinder("ref", "newton", f, {"abstol": 1e-12})
+    p0 = ca.DM([1, 2, 3, 2, 1])
+    x_ref = ref(0, p0)
+    q = ca.MX.sym("q", n)
+    J = lambda F, v: ca.Function("J", [q], [ca.jacobian(F(0, q), q)])(v)
+    J_ref = J(ref, p0)
+    configs = [{"linear_solver_type": "banded", "upper_bandwidth": 1, "lower_bandwidth": 1}]
+    for it in ["gmres", "bcgstab", "tfqmr"]:
+      for prec in [False, True]:
+        configs.append({"linear_solver_type": "iterative", "iterative_solver": it,
+                        "use_preconditioner": prec, "max_krylov": 10})
+    for config in configs:
+      for exact in [True, False]:
+        opts = dict(config, exact_jacobian=exact, abstol=1e-12, max_iter=100,
+                    strategy="linesearch", disable_internal_warnings=True)
+        solver = ca.rootfinder("solver", "kinsol", f, opts)
+        self.checkarray(solver(0, p0), x_ref, digits=8)
+        self.assertTrue(solver.stats()["success"])
+        # Sensitivities go through the same linear solver
+        self.checkarray(J(solver, p0), J_ref, digits=7)
+    with self.assertInException("Unknown sparse solver"):
+      ca.rootfinder("solver", "kinsol", f, {"linear_solver_type": "iterative", "iterative_solver": "foo"})
+    with self.assertInException("Unknown linear solver"):
+      ca.rootfinder("solver", "kinsol", f, {"linear_solver_type": "foo"})
+    solver = ca.rootfinder("solver", "kinsol", f, {"print_level": 1, "max_iter": 2})
+    with self.assertInAnyOutput("KINSol"):
+      solver(0, p0)
+    self.assertFalse(solver.stats()["success"])
+
   def test_newton_options(self):
     self.message("newton: options, line search failure, rootfinder helpers")
     x = ca.SX.sym("x")

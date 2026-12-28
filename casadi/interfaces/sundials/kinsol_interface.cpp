@@ -246,6 +246,10 @@ namespace casadi {
       if (exact_jac_) {
         get_jtimes();
       }
+      if (use_preconditioner_) {
+        // For storing Jacobian nonzeros
+        alloc_w(sp_jac_.nnz(), true);
+      }
     } else if (linear_solver_type=="user_defined") {
       linear_solver_type_ = USER_DEFINED;
 
