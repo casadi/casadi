@@ -486,7 +486,9 @@ namespace casadi {
     std::istream& s = *s_ptr_;
     long d;
     if (binary_) {
-      s.read(reinterpret_cast<char *>(&d), 4);
+      int32_t i;
+      s.read(reinterpret_cast<char *>(&i), 4);
+      d = i;
     } else {
       s >> d;
     }

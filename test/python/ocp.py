@@ -1034,6 +1034,59 @@ class OCPtests(casadiTestCase):
       else: r.append(("i", int(w)))
     return r
 
+  def test_nl_import(self):
+    self.message("AMPL .nl import (NlpBuilder)")
+    import tempfile
+    x0v, x1v = 0.3, 0.6
+    un = [(13, numpy.floor), (14, numpy.ceil), (15, numpy.abs), (16, numpy.negative), (34, numpy.logical_not),
+          (37, numpy.tanh), (38, numpy.tan), (39, numpy.sqrt), (40, numpy.sinh), (41, numpy.sin), (42, numpy.log10),
+          (43, numpy.log), (44, numpy.exp), (45, numpy.cosh), (46, numpy.cos), (49, numpy.arctan), (51, numpy.arcsin),
+          (53, numpy.arccos)]
+    bi = [(0, numpy.add), (1, numpy.subtract), (2, numpy.multiply), (3, numpy.divide), (5, numpy.power),
+          (20, numpy.logical_or), (21, numpy.logical_and), (22, numpy.less), (23, numpy.less_equal),
+          (24, numpy.equal), (28, numpy.greater_equal), (29, numpy.greater), (30, numpy.not_equal),
+          (48, numpy.arctan2)]
+    body = ""
+    g_ref = []
+    for k, (i, f) in enumerate(un):
+      body += "C %d o %d v 0 " % (k, i)
+      g_ref.append(f(x0v))
+    for k, (i, f) in enumerate(bi):
+      body += "C %d o %d v 0 v 1 " % (len(un) + k, i)
+      g_ref.append(f(x0v, x1v))
+    n_con = len(un) + len(bi) + 1
+    # Defined variable v2 = 2*x0 + 0.5*x1 + sin(x0); n-ary sum and short/long constants
+    body += "V 2 2 0 0 2.0 1 0.5 o 41 v 0 "
+    body += "C %d o 54 4 v 2 s-3 l7 n 1.25 " % (n_con - 1)
+    g_ref.append(2 * x0v + 0.5 * x1v + numpy.sin(x0v) - 3 + 7 + 1.25)
+    # Objective (x0-1)^2 with a linear part, minimized; Jacobian linear part on constraint 0
+    body += "O 0 0 o 5 o 1 v 0 n 1.0 n 2.0 G 0 2 0 3.0 1 -1.0 J 0 1 1 0.5 "
+    f_ref = (x0v - 1) ** 2 + 3 * x0v - x1v
+    g_ref[0] += 0.5 * x1v
+    # Bounds of all kinds on the constraints and both kinds on the variables
+    bnd = ["#0 -1.0 4.0", "#1 2.0", "#2 -3.0", "#3", "#4 1.5"]
+    body += "r " + " ".join(bnd[k % 5] for k in range(n_con)) + " "
+    body += "b #0 -2.0 2.0 #4 0.5 "
+    body += "x 2 0 0.5 1 0.25 d 1 2 3.0 k 1 2 "
+    for binary in [False, True]:
+      with tempfile.TemporaryDirectory() as folder:
+        fn = os.path.join(folder, "a.nl")
+        self.nl_write(fn, self.nl_tokens(body), 2, n_con, 1, binary=binary)
+        nl = ca.NlpBuilder()
+        nl.import_nl(fn, {"verbose": True})
+      self.assertEqual(str(nl), "#x=2, #g=%d" % n_con)
+      F = ca.Function("F", [ca.vertcat(*nl.x)], [nl.f, ca.vertcat(*nl.g)])
+      f, g = F([x0v, x1v])
+      self.checkarray(f, f_ref)
+      self.checkarray(g, ca.DM(g_ref))
+      self.checkarray(ca.DM(nl.g_lb), ca.DM([[-1, -inf, -3, -inf, 1.5][k % 5] for k in range(n_con)]))
+      self.checkarray(ca.DM(nl.g_ub), ca.DM([[4, 2, inf, inf, 1.5][k % 5] for k in range(n_con)]))
+      self.checkarray(ca.DM(nl.x_lb), ca.DM([-2, 0.5]))
+      self.checkarray(ca.DM(nl.x_ub), ca.DM([2, 0.5]))
+      self.checkarray(ca.DM(nl.x_init), ca.DM([0.5, 0.25]))
+      self.checkarray(ca.DM(nl.lambda_init)[2], 3)
+      self.assertEqual(nl.discrete, [False, False])
+
   @requires_nlpsol("ipopt")
   def test_nl_import_solve(self):
     self.message("nlpsol from an imported .nl file")
