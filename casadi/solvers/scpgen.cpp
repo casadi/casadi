@@ -529,9 +529,10 @@ namespace casadi {
     if (codegen_) {
       // Name of temporary file
       std::string cname = temporary_file("tmp_casadi_scpgen", ".c");
+      std::string dir = cname.substr(0, cname.find_last_of("/\\") + 1);
 
       // Codegen the functions
-      CodeGenerator gen(cname);
+      CodeGenerator gen(cname.substr(dir.size()));
       gen.add(res_fcn);
       gen.add(mat_fcn);
       gen.add(vec_fcn);
@@ -541,8 +542,7 @@ namespace casadi {
       if (verbose_) {
         uout() << "Generating \"" << cname << "\""  << std::endl;
       }
-      std::string name = cname.substr(0, cname.find_first_of('.'));
-      gen.generate();
+      gen.generate(dir);
 
       // Compile and run
       if (verbose_) {

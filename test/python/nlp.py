@@ -335,7 +335,12 @@ class NLPtests(casadiTestCase):
     arg = dict(x0=0, lbx=-1, ubx=1, lbg=-0.1, ubg=0.1)
     ref = ca.nlpsol("solver", "ipopt", nlp, {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"})(**arg)
     qpsol_options = {"print_iter": False, "print_header": False, "error_on_fail": False}
-    for opts in [{}, {"max_iter_ls": 3}, {"print_x": [0, 1], "name_x": ["a", "b", "c"]}, {"verbose": True}]:
+    variants = [{}, {"max_iter_ls": 3}, {"print_x": [0, 1], "name_x": ["a", "b", "c"]}, {"verbose": True},
+                {"c1": 1e-3, "beta": 0.5, "lbfgs_memory": 5, "tol_pr": 1e-10, "tol_du": 1e-10, "tol_reg": 1e-11,
+                 "reg_threshold": 1e-8, "tol_pr_step": 1e-8, "merit_memsize": 2, "merit_start": 1e-9,
+                 "hessian_approximation": "exact", "print_header": False}]
+    if args.run_slow: variants.append({"codegen": True, "compiler": "shell"})
+    for opts in variants:
       solver = ca.nlpsol("solver", "scpgen", nlp, dict(opts, qpsol="qrqp", qpsol_options=qpsol_options, print_time=False))
       sol = solver(**arg)
       self.checkarray(sol["x"], ref["x"], digits=6)
@@ -346,6 +351,17 @@ class NLPtests(casadiTestCase):
     solver(**arg)
     self.assertEqual(solver.stats()["return_status"], "Maximum_Iterations_Exceeded")
     self.assertFalse(solver.stats()["success"])
+    x = ca.MX.sym("x", 2)
+    opts = {"qpsol": "qrqp", "qpsol_options": qpsol_options, "print_time": False}
+    solver = ca.nlpsol("solver", "scpgen", {"x": x, "f": x[0]**2-x[1]**2+x[1]**4, "g": x[0]+x[1]}, opts)
+    with self.assertInAnyOutput("Hessian indefinite in the search direction"):
+      sol = solver(x0=[0.5, 0.1], lbg=-1, ubg=1)
+    self.checkarray(sol["x"], ca.DM.zeros(2), digits=6)
+    solver = ca.nlpsol("solver", "scpgen", {"x": x, "f": ca.sqrt(x[0])+x[1]**2, "g": x[0]+x[1]}, opts)
+    with self.assertInAnyOutput("nan detected"):
+      solver(x0=[-1, 1], lbg=-1, ubg=1)
+    self.assertEqual(solver.stats()["return_status"], "Non_Regular_Sensitivities")
+    self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_NAN")
 
   @memory_heavy()
   def test_nonregular_point(self):
