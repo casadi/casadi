@@ -322,6 +322,31 @@ class NLPtests(casadiTestCase):
     with self.assertInException("error_on_fail is incompatible with elastic mode"):
       ca.nlpsol("solver", "sqpmethod", nlp, dict(opts, qpsol_options={"error_on_fail": True}))
 
+  @requires_nlpsol("scpgen")
+  @requires_nlpsol("ipopt")
+  def test_scpgen(self):
+    u = ca.MX.sym("u", 3)
+    xk = ca.MX(1.0)
+    J = 0
+    for k in range(3):
+      xk = xk*xk*0.5+u[k]
+      J += (xk-0.3)**2 + u[k]**2
+    nlp = {"x": u, "f": J, "g": xk}
+    arg = dict(x0=0, lbx=-1, ubx=1, lbg=-0.1, ubg=0.1)
+    ref = ca.nlpsol("solver", "ipopt", nlp, {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"})(**arg)
+    qpsol_options = {"print_iter": False, "print_header": False, "error_on_fail": False}
+    for opts in [{}, {"max_iter_ls": 3}, {"print_x": [0, 1], "name_x": ["a", "b", "c"]}, {"verbose": True}]:
+      solver = ca.nlpsol("solver", "scpgen", nlp, dict(opts, qpsol="qrqp", qpsol_options=qpsol_options, print_time=False))
+      sol = solver(**arg)
+      self.checkarray(sol["x"], ref["x"], digits=6)
+      self.checkarray(sol["f"], ref["f"], digits=6)
+      self.assertEqual(solver.stats()["return_status"], "Solve_Succeeded")
+      self.assertTrue(solver.stats()["success"])
+    solver = ca.nlpsol("solver", "scpgen", nlp, {"max_iter": 1, "qpsol": "qrqp", "qpsol_options": qpsol_options})
+    solver(**arg)
+    self.assertEqual(solver.stats()["return_status"], "Maximum_Iterations_Exceeded")
+    self.assertFalse(solver.stats()["success"])
+
   @memory_heavy()
   def test_nonregular_point(self):
     x=ca.SX.sym("x")

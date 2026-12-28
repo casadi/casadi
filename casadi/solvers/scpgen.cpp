@@ -812,6 +812,7 @@ namespace casadi {
 
     // Reset iteration message
     m->iteration_note = nullptr;
+    m->return_status = "Unknown";
 
     // MAIN OPTIMIZATION LOOP
     while (true) {
@@ -841,18 +842,24 @@ namespace casadi {
       if (converged) {
         uout() << std::endl << "casadi::SCPgen: Convergence achieved after "
                   << m->iter_count << " iterations." << std::endl;
+        m->return_status = "Solve_Succeeded";
+        m->success = true;
         break;
       }
 
       if (m->iter_count >= max_iter_) {
         uout() << std::endl;
         uout() << "casadi::SCPgen: Maximum number of iterations reached." << std::endl;
+        m->return_status = "Maximum_Iterations_Exceeded";
+        m->unified_return_status = SOLVER_RET_LIMITED;
         break;
       }
 
       // Check if not-a-number
       if (d_nlp->objective!=d_nlp->objective || m->pr_step != m->pr_step || pr_inf != pr_inf) {
         uout() << "casadi::SCPgen: Aborted, nan detected" << std::endl;
+        m->return_status = "Non_Regular_Sensitivities";
+        m->unified_return_status = SOLVER_RET_NAN;
         break;
       }
 
@@ -1314,6 +1321,7 @@ namespace casadi {
     stats["t_solve_qp"] = m->t_solve_qp;
     stats["t_mainloop"] = m->t_mainloop;
     stats["iter_count"] = m->iter_count;
+    stats["return_status"] = m->return_status;
     return stats;
   }
 

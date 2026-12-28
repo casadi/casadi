@@ -74,6 +74,8 @@ namespace casadi {
     double t_eval_mat, t_eval_res, t_eval_vec, t_eval_exp, t_solve_qp, t_mainloop;
     // Current iteration
     casadi_int iter_count;
+    // Return status
+    const char* return_status;
   };
 
   /**  \brief \pluginbrief{Nlpsol,scpgen}
