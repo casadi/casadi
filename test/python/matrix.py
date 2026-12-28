@@ -1487,6 +1487,18 @@ class Matrixtests(casadiTestCase):
       with self.assertInException("in_range"):
         a.nz[[0, 5]] = X(1, 1)
 
+  def test_index_near_max(self):
+    m = 2**63 - 1
+    for X in [ca.DM, ca.SX, ca.MX]:
+      a = X([1, 2, 3])
+      for k in [m, m - 1, [m], [m - 1]]:
+        with self.assertRaises(RuntimeError):
+          a.nz[k]
+        with self.assertRaises(RuntimeError):
+          a[k]
+        with self.assertRaises(RuntimeError):
+          a.nz[k] = 7
+
   def test_horzsplit_n(self):
     self.assertTrue(len(ca.horzsplit_n(ca.DM.rand(1,6),2))==2)
     self.assertTrue(len(ca.vertsplit_n(ca.DM.rand(6),2))==2)

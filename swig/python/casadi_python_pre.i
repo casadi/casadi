@@ -661,7 +661,9 @@ SWIG_Python_AppendOutput_Tuple(PyObject* result, PyObject* obj, int is_void) {
         if (i == -1 && PyErr_Occurred()) return casadi_ok(false);
         if (m) {
           m->start = i;
-          m->stop = m->start+1;
+          // An index near the end marker stays out of bounds
+          m->stop = i < std::numeric_limits<casadi_int>::max()-1 ? i+1
+              : std::numeric_limits<casadi_int>::max()-1;
           if (m->stop==0) m->stop = std::numeric_limits<casadi_int>::max();
         }
         return true;

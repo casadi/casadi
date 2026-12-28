@@ -32,12 +32,16 @@ namespace casadi {
   Slice::Slice() : start(0), stop(std::numeric_limits<casadi_int>::max()), step(1) {
   }
 
-  Slice::Slice(casadi_int i, bool ind1) : start(i-ind1), stop(i-ind1+1), step(1) {
+  Slice::Slice(casadi_int i, bool ind1) : start(i-ind1), stop(i-ind1), step(1) {
     casadi_assert(!(ind1 && i<=0),
                           "Matlab is 1-based, but requested index " +
                           str(i) +  ". Note that negative slices are"
                           " disabled in the Matlab interface. "
                           "Possibly you may want to use 'end'.");
+    // stop must not reach the end marker
+    casadi_assert(start < std::numeric_limits<casadi_int>::max()-1,
+                  "Index " + str(i) + " out of bounds");
+    stop++;
     if (i==-1) stop = std::numeric_limits<casadi_int>::max();
   }
 
@@ -157,6 +161,8 @@ namespace casadi {
       r.step = 1;
     } else if (v.size()==1) {
       r.start = v.front()-ind1;
+      casadi_assert(r.start < std::numeric_limits<casadi_int>::max()-1,
+                    "Index " + str(v.front()) + " out of bounds");
       r.stop = r.start + 1;
       r.step = 1;
     } else {
