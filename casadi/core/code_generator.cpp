@@ -1922,6 +1922,7 @@ namespace casadi {
       add_auxiliary(AUX_AXPY);
       add_auxiliary(AUX_NORM_INF);
       add_auxiliary(AUX_QR);
+      add_auxiliary(AUX_ISFINITE);
       this->auxiliaries << sanitize_source(casadi_newton_str, inst);
       break;
     case AUX_MAX_VIOL:

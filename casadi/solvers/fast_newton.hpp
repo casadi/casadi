@@ -32,7 +32,7 @@
 /** \defgroup plugin_Rootfinder_fast_newton Title
     \par
 
-     Plain Newton iterations to solve an implicit function, without line search,
+     Newton iterations to solve an implicit function, with a backtracking line search,
      using a built-in sparse QR factorization. Supports code generation.
 
     \identifier{237} */
@@ -137,6 +137,12 @@ namespace casadi {
 
     /// Reference to jacobian function
     Function jac_g_x_;
+
+    /// Use line search
+    bool line_search_;
+
+    /// Residual, for line search
+    Function g_;
 
     /// Data for qr
     Sparsity sp_v_;

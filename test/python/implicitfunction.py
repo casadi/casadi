@@ -496,6 +496,33 @@ class ImplicitFunctiontests(casadiTestCase):
     rf = ca.rootfinder("rf", "newton", f, {"show_eval_warnings": False})
     self.checkarray(f(rf(1)), ca.DM(0), digits=10)
 
+  def test_fast_newton_line_search(self):
+    v = ca.MX.sym("v", 2)
+    x, y = ca.vertsplit(v)
+    # Singular Jacobian at the initial guess
+    f = ca.Function("f", [v], [ca.vertcat(ca.sin(x+y)-0.5, x*y-1)])
+    for line_search in [True, False]:
+      rf = ca.rootfinder("rf", "fast_newton", f, {"line_search": line_search, "error_on_fail": False})
+      rf([0, 0])
+      self.assertFalse(rf.stats()["success"])
+      self.assertEqual(rf.stats()["return_status"], "nonfinite")
+    # Full step leaves the domain of sqrt
+    f = ca.Function("f", [v], [ca.vertcat(y-5, ca.sqrt(x)-1)])
+    rf = ca.rootfinder("rf", "fast_newton", f, {"line_search": False, "error_on_fail": False})
+    rf([9, 105])
+    self.assertEqual(rf.stats()["return_status"], "nonfinite")
+    # Line search backtracks from it
+    rf = ca.rootfinder("rf", "fast_newton", f)
+    self.checkarray(rf([9, 105]), ca.DM([1, 5]), digits=10)
+    self.check_serialize(rf, inputs=[ca.DM([9, 105])])
+    self.check_codegen(rf, inputs=[ca.DM([9, 105])])
+    # The full step lands at x<0, where g is regular but its Jacobian is NaN
+    x = ca.MX.sym("x")
+    f = ca.Function("f", [x], [ca.atan(x-0.2) + 1e-3*ca.sqrt(ca.fmax(x, 0))])
+    rf = ca.rootfinder("rf", "fast_newton", f, {"show_eval_warnings": False})
+    self.checkarray(f(rf(1)), ca.DM(0), digits=10)
+    self.check_codegen(rf, inputs=[ca.DM(1)])
+
   def test_generic(self):
     a = ca.SX.sym("a")
     b = ca.SX.sym("b")
