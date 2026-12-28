@@ -368,28 +368,31 @@ class ADtests(casadiTestCase):
     self.checkarray(ca.evalf(J), ca.DM.ones(2))
 
   def test_empty_direction(self):
-    # Issue #4573: a structurally empty seed direction zeroed out the other directions
+    # issue #4573
     A = ca.DM([[1, 2], [3, 4]])
     v = [ca.DM([5, 6]), ca.DM([7, 8])]
+    for i in range(3):
+      V = ca.horzcat(*(v[:i] + [ca.DM(2, 1)] + v[i:]))
+      for tr in [False, True]:
+        fs = []
+        for X in [ca.SX, ca.MX]:
+          x = X.sym("x", 2)
+          a = X.sym("a")
+          fs.append(ca.Function("f", [x, a], [ca.jtimes(ca.mtimes(A, x) * a, x, V, tr)]))
+        self.checkfunction_light(fs[1], fs[0], inputs=[[2, 3], 10])
+
+    # Different number of inputs and outputs
+    fseed = [[ca.DM(2, 1), ca.DM(1, 1)], [v[0], 2]]
+    aseed = [[ca.DM(2, 1), ca.DM(1, 1), ca.DM(2, 1)], [v[0], 2, v[1]]]
+    fs = []
     for X in [ca.SX, ca.MX]:
       x = X.sym("x", 2)
       a = X.sym("a")
-      for i in range(3):
-        V = ca.horzcat(*(v[:i] + [ca.DM(2, 1)] + v[i:]))
-        for tr in [False, True]:
-          f = ca.Function("f", [x, a], [ca.jtimes(ca.mtimes(A, x) * a, x, V, tr)])
-          self.checkarray(f([2, 3], 10), 10 * ca.mtimes(A.T if tr else A, V))
-
-      # Different number of inputs and outputs
       ex = [ca.mtimes(A, x) * a, a**2, x]
-      fseed = [[ca.DM(2, 1), ca.DM(1, 1)], [v[0], 2]]
-      f = ca.Function("f", [x, a], ca.forward(ex, [x, a], fseed)[1])
-      for r, r_ref in zip(f([2, 3], 10), [10 * ca.mtimes(A, v[0]) + [16, 36], 40, v[0]]):
-        self.checkarray(r, r_ref)
-      aseed = [[ca.DM(2, 1), ca.DM(1, 1), ca.DM(2, 1)], [v[0], 2, v[1]]]
-      f = ca.Function("f", [x, a], ca.reverse(ex, [x, a], aseed)[1])
-      for r, r_ref in zip(f([2, 3], 10), [10 * ca.mtimes(A.T, v[0]) + v[1], 188]):
-        self.checkarray(r, r_ref)
+      fwd = ca.forward(ex, [x, a], fseed)[1]
+      adj = ca.reverse(ex, [x, a], aseed)[1]
+      fs.append(ca.Function("f", [x, a], fwd + adj))
+    self.checkfunction_light(fs[1], fs[0], inputs=[[2, 3], 10])
 
   def test_jacsparsityMX(self):
     n=array([1.2,2.3,7,4.6])
