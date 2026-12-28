@@ -2509,7 +2509,7 @@ class NLPtests(casadiTestCase):
     # different a, b
 
 
-    g = [
+    for g in [[
       (1.1,  x[0]*x[1], 2),
       (-11,  x[4], 2), # 4 H
       (-10,  x[0], 10),
@@ -2521,71 +2521,84 @@ class NLPtests(casadiTestCase):
       (-4,  x[2], 40),
       (2,  x[1], 2), # 1 LH
       (-4,  x[0], 4), # 0 L
-      (-4,  x[1], 9)] # 1 H
+      (-4,  x[1], 9)], # 1 H
+      [
+      (1.1,  x[0]*x[1], 2),
+      (-10,  x[4]+1, 3), # 4 H
+      (-10,  x[0], 10),
+      (-4,  -2*x[0], 10), # 0 H
+      (-2,  0.5*x[0], 2), # 0 L
+      (1.1,  x[4]*x[1], 2),
+      (-inf,  -3*x[4], 0), # 4 L
+      (-6,  -2*x[2], -6), # 2 LH
+      (-4,  x[2], 40),
+      (2,  x[1], 2), # 1 LH
+      (-4,  x[0], 4), # 0 L
+      (-9,  -x[1], 4)]]: # 1 H
 
-    [lbg,g,ubg]= zip(*g)
+      [lbg,g,ubg]= zip(*g)
 
-    lbg = ca.vcat(lbg)
-    ubg = ca.vcat(ubg)
-    g = ca.vcat(g)
+      lbg = ca.vcat(lbg)
+      ubg = ca.vcat(ubg)
+      g = ca.vcat(g)
     
-    def merge(a,b):
-        a = dict(a)
-        a.update(b)
-        return a
+      def merge(a,b):
+          a = dict(a)
+          a.update(b)
+          return a
         
 
-    nlp = {"x":x,"p":p,"g":g,"f":ca.sumsqr(x-p)}
+      nlp = {"x":x,"p":p,"g":g,"f":ca.sumsqr(x-p)}
     
-    print_level = 0
+      print_level = 0
     
-    with self.assertOutput(["Total number of inequality constraints...............:        2"],[]):
-        ca.nlpsol("solver","ipopt",nlp,{"detect_simple_bounds": True})(x0=0,lbg=lbg,ubg=ubg)
-    with self.assertOutput(["Total number of inequality constraints...............:       10"],[]):
-        ca.nlpsol("solver","ipopt",nlp,{"detect_simple_bounds": False})(x0=0,lbg=lbg,ubg=ubg)
+      with self.assertOutput(["Total number of inequality constraints...............:        2"],[]):
+          ca.nlpsol("solver","ipopt",nlp,{"detect_simple_bounds": True})(x0=0,lbg=lbg,ubg=ubg)
+      with self.assertOutput(["Total number of inequality constraints...............:       10"],[]):
+          ca.nlpsol("solver","ipopt",nlp,{"detect_simple_bounds": False})(x0=0,lbg=lbg,ubg=ubg)
     
     
-    options = {"detect_simple_bounds": True,"ipopt.print_level":print_level,"print_time":False,"ipopt.tol":1e-12,"ipopt.fixed_variable_treatment":"relax_bounds","ipopt.bound_relax_factor":1e-12}
-    solver = ca.nlpsol("solver","ipopt",nlp,options)
-    options_nominal = {"detect_simple_bounds": False,"ipopt.print_level":print_level,"print_time":False,"ipopt.tol":1e-12,"ipopt.bound_relax_factor":1e-12}
-    solver_nominal = ca.nlpsol("solver","ipopt",nlp,options_nominal)
-    w_options = {"ipopt.warm_start_init_point":'yes',
-                'ipopt.warm_start_bound_push':1e-16,
-                "ipopt.bound_push":1e-16,
-                "ipopt.warm_start_mult_bound_push": 1e-16,
-                "ipopt.tol":1e-7}
-    wsolver = ca.nlpsol("solver","ipopt",nlp,merge(options,w_options))
-    wsolver_nominal = ca.nlpsol("solver","ipopt",nlp,merge(options_nominal,w_options))
+      options = {"detect_simple_bounds": True,"ipopt.print_level":print_level,"print_time":False,"ipopt.tol":1e-12,"ipopt.fixed_variable_treatment":"relax_bounds","ipopt.bound_relax_factor":1e-12}
+      solver = ca.nlpsol("solver","ipopt",nlp,options)
+      options_nominal = {"detect_simple_bounds": False,"ipopt.print_level":print_level,"print_time":False,"ipopt.tol":1e-12,"ipopt.bound_relax_factor":1e-12}
+      solver_nominal = ca.nlpsol("solver","ipopt",nlp,options_nominal)
+      w_options = {"ipopt.warm_start_init_point":'yes',
+                  'ipopt.warm_start_bound_push':1e-16,
+                  "ipopt.bound_push":1e-16,
+                  "ipopt.warm_start_mult_bound_push": 1e-16,
+                  "ipopt.tol":1e-7}
+      wsolver = ca.nlpsol("solver","ipopt",nlp,merge(options,w_options))
+      wsolver_nominal = ca.nlpsol("solver","ipopt",nlp,merge(options_nominal,w_options))
     
-    I = ca.densify(ca.DM.eye(5))
+      I = ca.densify(ca.DM.eye(5))
     
-    for lbx,ubx in [(-ca.DM.inf(5),ca.DM.inf(5)),(-3*ca.DM.ones(5),3*ca.DM.ones(5)),(-4*ca.DM.ones(5),4*ca.DM.ones(5))]:
+      for lbx,ubx in [(-ca.DM.inf(5),ca.DM.inf(5)),(-3*ca.DM.ones(5),3*ca.DM.ones(5)),(-4*ca.DM.ones(5),4*ca.DM.ones(5))]:
     
-        for i in range(5):
-            for sign in [-1,1]:
-                x_target = I[:,i]*sign*20
+          for i in range(5):
+              for sign in [-1,1]:
+                  x_target = I[:,i]*sign*20
                 
-                out = solver(p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
-                out_nominal = solver_nominal(p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
+                  out = solver(p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
+                  out_nominal = solver_nominal(p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
 
-                if float(lbx[0])==-np.inf:
-                    self.checkarray(out["lam_x"],ca.DM([0]*5))
+                  if float(lbx[0])==-np.inf:
+                      self.checkarray(out["lam_x"],ca.DM([0]*5))
 
-                # Are the solutions equivalent
-                self.checkarray(out["x"],out_nominal["x"],digits=8)
-                self.checkarray(out["g"],out_nominal["g"],digits=8)
+                  # Are the solutions equivalent
+                  self.checkarray(out["x"],out_nominal["x"],digits=8)
+                  self.checkarray(out["g"],out_nominal["g"],digits=8)
                 
-                # Can the compact output serve as zero-shot soluton of compact?
-                wsolver(x0=out["x"],lam_x0=out["lam_x"],lam_g0=out["lam_g"],p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
-                self.assertEqual(wsolver.stats()['iter_count'],0)
+                  # Can the compact output serve as zero-shot soluton of compact?
+                  wsolver(x0=out["x"],lam_x0=out["lam_x"],lam_g0=out["lam_g"],p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
+                  self.assertEqual(wsolver.stats()['iter_count'],0)
                 
-                # Can the compact output serve as zero-shot soluton of nominal?
-                wsolver_nominal(x0=out["x"],lam_x0=out["lam_x"],lam_g0=out["lam_g"],p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
-                self.assertEqual(wsolver_nominal.stats()['iter_count'],0)
+                  # Can the compact output serve as zero-shot soluton of nominal?
+                  wsolver_nominal(x0=out["x"],lam_x0=out["lam_x"],lam_g0=out["lam_g"],p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
+                  self.assertEqual(wsolver_nominal.stats()['iter_count'],0)
                 
-                # Can the nominal output serve as zero-shot solution of compact?
-                wsolver(x0=out_nominal["x"],lam_x0=out_nominal["lam_x"],lam_g0=out_nominal["lam_g"],p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
-                self.assertEqual(wsolver.stats()['iter_count'],0)
+                  # Can the nominal output serve as zero-shot solution of compact?
+                  wsolver(x0=out_nominal["x"],lam_x0=out_nominal["lam_x"],lam_g0=out_nominal["lam_g"],p=x_target,lbg=lbg,ubg=ubg,lbx=lbx,ubx=ubx)
+                  self.assertEqual(wsolver.stats()['iter_count'],0)
  
   def test_derivative(self):
     x = ca.MX.sym("x",3)

@@ -206,21 +206,22 @@ int casadi_nlpsol_detect_bounds_before(casadi_nlpsol_data<T1>* d_nlp) {
       casadi_int j = p_bounds->target_x[k];
       lb += d_nlp->z[j];
       ub += d_nlp->z[j];
+      T1 lam_j = d_nlp->lam_g0 ? d_bounds->a[k]*d_nlp->lam_g0[i] : 0;
 
       if (lb==d_nlp->lbz[j]) {
-        if (d_nlp->lam_g0) d_bounds->lam_xl[j] += (d_nlp->lam_g0[i]<0)*d_nlp->lam_g0[i];
+        if (d_nlp->lam_g0) d_bounds->lam_xl[j] += (lam_j<0)*lam_j;
       } else if (lb>d_nlp->lbz[j]) {
         d_nlp->lbz[j] = lb;
         d_bounds->target_l[j] = nx+i;
-        if (d_nlp->lam_g0) d_bounds->lam_xl[j] = (d_nlp->lam_g0[i]<0)*d_nlp->lam_g0[i];
+        if (d_nlp->lam_g0) d_bounds->lam_xl[j] = (lam_j<0)*lam_j;
       }
 
       if (ub==d_nlp->ubz[j]) {
-        if (d_nlp->lam_g0) d_bounds->lam_xu[j] += (d_nlp->lam_g0[i]>0)*d_nlp->lam_g0[i];
+        if (d_nlp->lam_g0) d_bounds->lam_xu[j] += (lam_j>0)*lam_j;
       } else if (ub<d_nlp->ubz[j]) {
         d_nlp->ubz[j] = ub;
         d_bounds->target_u[j] = nx+i;
-        if (d_nlp->lam_g0) d_bounds->lam_xu[j] = (d_nlp->lam_g0[i]>0)*d_nlp->lam_g0[i];
+        if (d_nlp->lam_g0) d_bounds->lam_xu[j] = (lam_j>0)*lam_j;
       }
 
       k++;
