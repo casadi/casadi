@@ -1025,22 +1025,31 @@ namespace casadi {
     // Return expressions
     std::vector<MatType> ret_in, ret_out;
     std::vector<std::string> ret_in_name, ret_out_name;
+    std::vector<double> ret_default_in;
+    std::vector<bool> ret_is_diff_in, ret_is_diff_out;
 
     // Reorder inputs
     for (casadi_int k : order_in) {
       ret_in.push_back(in_.at(k));
       ret_in_name.push_back(name_in_.at(k));
+      ret_default_in.push_back(get_default_in(k));
+      ret_is_diff_in.push_back(is_diff_in_.at(k));
     }
 
     // Reorder outputs
     for (casadi_int k : order_out) {
       ret_out.push_back(out_.at(k));
       ret_out_name.push_back(name_out_.at(k));
+      ret_is_diff_out.push_back(is_diff_out_.at(k));
     }
 
     // Assemble function
+    Dict ret_opts = generate_options("wrap");
+    ret_opts["default_in"] = ret_default_in;
+    ret_opts["is_diff_in"] = ret_is_diff_in;
+    ret_opts["is_diff_out"] = ret_is_diff_out;
     return Function(name, ret_in, ret_out,
-                    ret_in_name, ret_out_name, opts);
+                    ret_in_name, ret_out_name, combine(opts, ret_opts));
   }
 
   template<typename DerivedType, typename MatType, typename NodeType>

@@ -3732,6 +3732,22 @@ class Functiontests(casadiTestCase):
         for G in [D,D.expand(),D.wrap()]:
           self.assertEqual([G.default_in(i) for i in range(G.n_in())],ref)
 
+  def test_default_in_map_mapaccum(self):
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    f = ca.Function("f",[x,y],[2*x,y],{"default_in":[3,-ca.inf],"is_diff_in":[True,False]})
+    default_in = [f.default_in(i) for i in range(f.n_in())]
+    for F in [f.mapaccum(3),f.mapaccum("F",12),f.mapaccum("F",3,{"base":-1}),f.fold(3),
+              f.mapaccum("F",3,[1],[1]),f.map(3,"unroll"),f.map(3,"inline"),
+              f.map("F","serial",3,[0],[]),f.map(5,"serial",2)]:
+      self.assertEqual([F.default_in(i) for i in range(F.n_in())],default_in)
+      self.assertEqual(F.is_diff_in(),f.is_diff_in())
+    F = f.slice("F",[1,0],[0,1])
+    self.assertEqual([F.default_in(i) for i in range(F.n_in())],default_in[::-1])
+    self.assertEqual(F.is_diff_in(),f.is_diff_in()[::-1])
+    # Options given by the user are kept
+    self.assertEqual(f.mapaccum("F",3,{"default_in":[1,2]}).default_in(0),1)
+
   def test_eval_shapes(self):
     x = ca.MX.sym("x",ca.Sparsity.lower(3))
     y = ca.MX.sym("y",3,1)

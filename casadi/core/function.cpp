@@ -685,7 +685,8 @@ namespace casadi {
     std::vector<MX> base_in = base.mx_in();
     std::vector<MX> out = base(base_in);
     out[0] = out[0](Slice(), range((N-1)*size2_out(0), N*size2_out(0))); // NOLINT
-    return Function("fold_"+name(), base_in, out, name_in(), name_out(), opts);
+    return Function("fold_"+name(), base_in, out, name_in(), name_out(),
+      combine(opts, (*this)->generate_options("wrap")));
   }
   Function Function::mapaccum(casadi_int N, const Dict& opts) const {
     return mapaccum("mapaccum_"+name(), N, opts);
@@ -765,7 +766,8 @@ namespace casadi {
     // Construct return
     for (casadi_int i=0; i<n_in; ++i) arg[i] = horzcat(varg[i]);
     for (casadi_int i=0; i<n_out; ++i) res[i] = horzcat(vres[i]);
-    return Function(name, arg, res, name_in(), name_out(), opts);
+    return Function(name, arg, res, name_in(), name_out(),
+                    combine(opts, (*this)->generate_options("wrap")));
   }
 
   Function Function::mapaccum(const std::string& name, casadi_int n,
@@ -836,7 +838,7 @@ namespace casadi {
       res[i] = repsum(res[i], 1, n);
     }
     // Construct return
-    return Function(name, arg, res, name_in(), name_out());
+    return Function(name, arg, res, name_in(), name_out(), (*this)->generate_options("wrap"));
   }
 
   Function Function::map(const std::string& name, const std::string& parallelization, casadi_int n,
@@ -875,7 +877,8 @@ namespace casadi {
       for (casadi_int i=0;i<n_out();++i) {
         ret_out[i] = horzsplit(ret_out[i], {0, n*size2_out(i), ret_out[i].size2()})[0];
       }
-      return Function("helper", ret_in, ret_out, name_in(), name_out());
+      return Function("helper", ret_in, ret_out, name_in(), name_out(),
+                      (*this)->generate_options("wrap"));
     }
   }
 
@@ -910,7 +913,8 @@ namespace casadi {
         res[i] = horzcat(tmp);
       }
       // Construct function
-      return Function(name() + "_" + str(n), arg, res, name_in(), name_out());
+      return Function(name() + "_" + str(n), arg, res, name_in(), name_out(),
+        (*this)->generate_options("wrap"));
     } else {
       // Generate/retrieve potentially cached map
       return (*this)->map(n, parallelization);
