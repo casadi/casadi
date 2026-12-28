@@ -2500,6 +2500,13 @@ class SXtests(casadiTestCase):
     x = ca.SX.sym("x")
     self.assertFalse(ca.floor(x).is_smooth())
 
+  def test_erfinv_accuracy(self):
+    self.message("erfinv is accurate and odd on every branch")
+    import math
+    for xv in [-0.99, -0.9, -0.5, 0.0, 0.5, 0.9, 0.99]:
+      self.checkarray(xv, math.erf(float(ca.erfinv(ca.DM(xv)))), digits=10)
+      self.checkarray(-ca.erfinv(ca.DM(xv)), ca.erfinv(ca.DM(-xv)), digits=14)
+
   def test_poly_roots_trailing_zero(self):
     self.message("poly_roots deflates a zero root of a high-order polynomial")
     c = [1, -10, 35, -50, 24, 0]
