@@ -26,6 +26,9 @@ import casadi as c
 import numpy
 from numpy import random, array, linalg, matrix, zeros, ones
 import unittest
+import os
+import re
+from casadi.tools import capture_stdout
 from types import *
 from helpers import FunctionPool, casadiTestCase, hessian_old, jacobian_old, known_bug, memory_heavy, platform_arch, requires, skip, swig4, systemswig
 import casadi as ca
@@ -2385,6 +2388,308 @@ class SXtests(casadiTestCase):
       self.assertTrue(ca.SX(v).is_integer())
       self.assertEqual(float(ca.evalf(ca.SX(v))), v)
 
+  def test_extract_shared_sx(self):
+    self.message("SX extract/shared, checked by substituting back")
+    x = ca.SX.sym("x", 2)
+    a = ca.sin(x[0]) * x[1]
+    b = ca.exp(a) + x[0]
+    ex = [a * ca.cos(a) + b, b * b + ca.SX(3) * a, ca.vertcat(x[1], ca.SX(2))]
+    ref = ca.Function("f", [x], ex)
+    xv = [0.3, 0.7]
+    for opts, name0 in [({}, "v_0"), ({"prefix": "p", "suffix": "q", "offset": 3}, "p3q")]:
+      e, v, vdef = ca.extract(ex, opts)
+      self.assertEqual(v[0].name(), name0)
+      self.assertEqual(len(v), 2)
+      for k, d in enumerate(vdef):
+        self.assertFalse(ca.depends_on(d, ca.vertcat(*v[k:])))
+      vv = []
+      for d in vdef:
+        vv.append(ca.Function("w", [x] + v, [d])(xv, *(vv + [0] * (len(v) - len(vv)))))
+      f = ca.Function("f", [x] + v, e)
+      for k in range(len(ex)):
+        self.checkarray(ref(xv)[k], f(xv, *vv)[k])
+    for opts, msg in [({"foo": 1}, "No such option: foo"), ({"lift_shared": False}, "Not implemented"),
+                      ({"lift_calls": True}, "Not implemented")]:
+      with self.assertRaisesRegex(Exception, msg):
+        ca.extract(ex, opts)
+    e, v, vdef = ca.shared(ex, "w_", "_s")
+    self.assertEqual([e.name() for e in v], ["w_0_s", "w_1_s"])
+
+  def test_substitute_inplace_sx(self):
+    self.message("SX substitute_inplace against substitute")
+    x = ca.SX.sym("x")
+    v = [ca.SX.sym("v1"), ca.SX.sym("v2", 2)]
+    vdef = [ca.sin(x), ca.vertcat(v[0] * x, ca.cos(v[0]))]
+    ex = [v[1][0] + v[1][1] * v[0], ca.SX(4) + x]
+    xv = 0.4
+    v1 = numpy.sin(xv)
+    v2 = numpy.array([v1 * xv, numpy.cos(v1)])
+    for rev in [False, True]:
+      vd, e = ca.substitute_inplace(v, vdef, ex, rev)
+      if not rev:
+        self.assertFalse(ca.depends_on(ca.vertcat(*(vd + e)), ca.vertcat(*v)))
+      f = ca.Function("f", [x] + v, vd + e)
+      r = f(xv, v1, v2)
+      self.checkarray(v1, r[0])
+      self.checkarray(v2, r[1])
+      self.checkarray(v2[0] + v2[1] * v1, r[2])
+      self.checkarray(4 + xv, r[3])
+    self.assertEqual(ca.substitute_inplace([], [], ex, False), ([], ex))
+    with self.assertRaisesRegex(Exception, "not symbolic"):
+      ca.substitute_inplace([2 * x], [x], ex, False)
+    with self.assertRaisesRegex(Exception, "sparsity patterns"):
+      ca.substitute_inplace([x], [ca.vertcat(x, x)], ex, False)
+
+  def test_sx_scalar_queries(self):
+    self.message("SX scalar node queries")
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    self.assertTrue(x.is_leaf())
+    self.assertFalse((x + y).is_leaf())
+    self.assertTrue((x + y).is_commutative())
+    self.assertFalse((x - y).is_commutative())
+    self.assertEqual((x * y).op(), ca.OP_MUL)
+    self.assertTrue((x * y).is_op(ca.OP_MUL))
+    self.assertFalse((x * y).is_op(ca.OP_ADD))
+    self.assertEqual(ca.print_operator(x * y, ["a", "b"]), "(a*b)")
+    self.assertEqual(ca.print_operator(ca.sin(x), ["a"]), "sin(a)")
+    with self.assertRaisesRegex(Exception, "Not a unary or binary operator"):
+      ca.print_operator(x, [])
+    with self.assertRaisesRegex(Exception, "Wrong number of arguments"):
+      ca.print_operator(x * y, ["a"])
+    old = ca.SX.get_max_depth()
+    ca.SX.set_max_depth(3)
+    self.assertEqual(ca.SX.get_max_depth(), 3)
+    ca.SX.set_max_depth(old)
+    self.checkarray(ca.DM([1, 2]), ca.SX(ca.DM([1, 2])).info()["function"]()["o0"])
+    with self.assertRaisesRegex(Exception, "Not implemented"):
+      x.to_file("x.txt")
+    for f in [ca.forward, ca.reverse]:
+      with self.assertRaisesRegex(Exception, "No such option: foo"):
+        f([ca.sin(x)], [x], [[y]], {"foo": True})
+      r = f([ca.sin(x)], [x], [[y]], {"always_inline": True, "never_inline": False})[0][0]
+      self.checkarray(numpy.cos(0.3) * 2, ca.Function("f", [x, y], [r])(0.3, 2))
+      with self.assertRaisesRegex(Exception, r"\(SX\) not defined for SXFunction"):
+        f([ca.sin(x)], [x], [[y]], {"always_inline": False, "never_inline": True})
+
+  def test_unary_derivatives_numpy(self):
+    self.message("hyperbolic/erf derivatives and erfinv branches against numpy")
+    import math
+    for fun, ref, dref, xv in [
+        (ca.sinh, numpy.sinh, numpy.cosh, 0.4), (ca.cosh, numpy.cosh, numpy.sinh, 0.4),
+        (ca.tanh, numpy.tanh, lambda x: 1 - numpy.tanh(x)**2, 0.4),
+        (ca.asinh, numpy.arcsinh, lambda x: 1 / numpy.sqrt(1 + x * x), 0.4),
+        (ca.acosh, numpy.arccosh, lambda x: 1 / numpy.sqrt(x * x - 1), 1.4),
+        (ca.atanh, numpy.arctanh, lambda x: 1 / (1 - x * x), 0.4),
+        (ca.erf, numpy.vectorize(math.erf), lambda x: 2 / numpy.sqrt(numpy.pi) * numpy.exp(-x * x), 0.4),
+        (ca.erfinv, None, None, 0.4)]:
+      for X in [ca.SX, ca.MX]:
+        x = X.sym("x")
+        f = ca.Function("f", [x], [fun(x), ca.jacobian(fun(x), x)])
+        if X is ca.SX: self.assertTrue(fun(x).is_smooth())
+        v, d = f(xv)
+        if ref is None:
+          self.checkarray(xv, math.erf(float(v)))
+          self.checkarray(numpy.sqrt(numpy.pi) / 2 * numpy.exp(float(v)**2), d)
+        else:
+          self.checkarray(ref(xv), v)
+          self.checkarray(dref(xv), d)
+      self.checkarray(ca.DM(ref(xv) if ref else float(ca.erfinv(xv))), fun(ca.DM(xv)))
+    self.checkarray(ca.DM([numpy.inf, -numpy.inf]), ca.erfinv(ca.DM([1, -1])))
+    self.assertTrue(numpy.all(numpy.isnan(numpy.array(ca.erfinv(ca.DM([1.5, -1.5]))))))
+    x = ca.SX.sym("x")
+    self.assertFalse(ca.floor(x).is_smooth())
+
+  def test_poly_roots_trailing_zero(self):
+    self.message("poly_roots deflates a zero root of a high-order polynomial")
+    c = [1, -10, 35, -50, 24, 0]
+    r = numpy.sort(numpy.array(ca.evalf(ca.poly_roots(ca.SX(c)))).ravel())
+    self.checkarray(numpy.sort(numpy.real(numpy.roots(c))), r, digits=8)
+
+
+
+  def test_generic_matrix_helpers(self):
+    self.message("GenericMatrix helpers for SX, MX and DM against numpy")
+    A = numpy.array([[2.0, 1], [0.5, 3]])
+    for X in [ca.SX, ca.MX]:
+      xs = X.sym("x", 2, 3, 4)
+      self.assertEqual(len(xs), 4)
+      for k, e in enumerate(xs):
+        self.assertEqual(e.shape, (2, 3))
+        self.assertTrue(ca.symvar(e)[0].name().startswith("x%d" % k))
+      xr = X.sym("y", 2, 1, 2, 3)
+      self.assertEqual([len(r) for r in xr], [2, 2, 2])
+      for k in range(3):
+        for j in range(2):
+          self.assertTrue(ca.symvar(xr[k][j])[0].name().startswith("y_%d%d" % (k, j)))
+      a = X.sym("a", 2, 2)
+      for N in [-1, 0, 1, 2, 3, 5]:
+        ref = numpy.linalg.matrix_power(A, N)
+        self.checkarray(ref, ca.Function("f", [a], [ca.mpower(a, N)])(A))
+      with self.assertRaisesRegex(Exception, "integer powers"):
+        ca.mpower(a, 1.5)
+      v = X.sym("v", 3)
+      t = X.sym("t")
+      vv = numpy.array([1.0, -2, 0.5])
+      Sref = numpy.block([[0.7 * numpy.eye(3), vv[:, None]], [vv[None, :], numpy.array([[0.7]])]])
+      for vin in [v, v.T]:
+        self.checkarray(Sref, ca.Function("f", [v, t], [ca.soc(vin, t)])(vv, 0.7))
+      with self.assertRaisesRegex(Exception, "y needs to be scalar"):
+        ca.soc(v, v)
+      with self.assertRaisesRegex(Exception, "x needs to be a vector"):
+        ca.soc(a, t)
+      with self.assertRaisesRegex(Exception, "only defined for scalar outputs"):
+        ca.gradient(v, t)
+      with self.assertRaisesRegex(Exception, "only defined for scalar inputs"):
+        ca.tangent(t, v)
+      f = ca.sin(v) * t
+      for x0, x0v in [(0.2, numpy.full(3, 0.2)), (X(ca.DM([0.1, 0.2, 0.3])), numpy.array([0.1, 0.2, 0.3]))]:
+        L = ca.Function("L", [v, t], [ca.linearize(f, v, x0)])
+        self.checkarray(numpy.sin(x0v) * 2 + numpy.cos(x0v) * 2 * vv, L(vv, 2))
+      with self.assertRaisesRegex(Exception, "Dimension mismatch in 'linearize'"):
+        ca.linearize(f, v, X(ca.DM([1, 2])))
+      with self.assertRaisesRegex(Exception, "Mode must be 'floor', 'ceil' or 'linear'"):
+        ca.interp1d([0, 1, 2], X(ca.DM([0, 1, 2])), [0.5], "cubic")
+    M = numpy.array([[1.0, 4, 9], [2, 3, 7]])
+    for X in [ca.DM, ca.SX, ca.MX]:
+      for x, axis, ref in [(M, 1, numpy.diff(M, axis=1)), (M, 0, numpy.diff(M, axis=0)),
+                           (M[:, :1], 1, numpy.zeros((2, 0))), (M[:1, :], 0, numpy.zeros((0, 3)))]:
+        self.checkarray(ref, ca.evalf(ca.diff(X(x), 1, axis)))
+
+
+  def test_sx_node_errors(self):
+    self.message("SX node methods that only some node classes define")
+    x = ca.SX.sym("x")
+    e = ca.sin(x)
+    for f, msg in [(lambda: e.name(), "'name' not defined for"), (lambda: x.dep(0), "'dep' not defined for"),
+                   (lambda: e.which_function(), "'which_function' not defined for class"),
+                   (lambda: e.which_output(), "'which_output' not defined for class"),
+                   (lambda: e.get_output(1), "Output index out of bounds")]:
+      with self.assertRaisesRegex(Exception, msg):
+        f()
+    self.assertTrue(ca.is_equal(e.get_output(0), e))
+    with self.assertRaisesRegex(Exception, "must be binary"):
+      x.is_commutative()
+
+
+  def test_binary_derivatives_numpy(self):
+    self.message("derivatives of fmod, remainder, comparisons and logic against numpy")
+    xv, yv = 7.3, 2.1
+    for fun, dref in [(ca.fmod, [1, -numpy.trunc(xv / yv)]), (ca.remainder, [1, -numpy.round(xv / yv)]),
+                      (lambda a, b: a == b, [0, 0]), (lambda a, b: a != b, [0, 0]),
+                      (ca.logic_and, [0, 0]), (ca.logic_or, [0, 0]),
+                      (lambda a, b: ca.logic_not(a) + 0 * b, [0, 0])]:
+      for X in [ca.SX, ca.MX]:
+        x = X.sym("x")
+        y = X.sym("y")
+        e = fun(x, y)
+        J = ca.Function("J", [x, y], [ca.jacobian(e, ca.vertcat(x, y))])(xv, yv)
+        self.checkarray(ca.DM(dref).T, ca.densify(J))
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x")
+      p = X.sym("p")
+      with capture_stdout():
+        J = ca.Function("J", [x, p], [ca.jacobian(x.printme(p), ca.vertcat(x, p))])(2, 3)
+      self.checkarray(ca.DM([[1, 0]]), ca.densify(J))
+      for expr, ref in [(ca.fmax(p, 3) + x, [ca.fmax(p, 3), x, 0]), (ca.fmax(x, p), [0, 0, ca.fmax(x, p)])]:
+        res = ca.separate_linear(expr, x, p)
+        f = ca.Function("f", [x, p], res)
+        g = ca.Function("g", [x, p], ref)
+        for a, b in zip(f(0.5, 2), g(0.5, 2)):
+          self.checkarray(b, a)
+
+  def test_expand_combine_terms(self):
+    self.message("expand into a weighted sum and term-combining transforms")
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    e = x*3 + (x - y)*4 + x - 5 + ca.sin(y)
+    w, t = ca.expand(e)
+    coeff = {}
+    for wi, ti in zip(ca.evalf(w).nonzeros(), t.nonzeros()):
+      key = str(ti)
+      coeff[key] = coeff.get(key, 0) + wi
+    self.assertEqual(coeff, {"x": 8, "y": -4, "1": -5, "sin(y)": 1})
+    ref = ca.Function("ref", [x, y], [e])
+    for s in [ca.simplify(e), ca.transform(e, {"combine_terms": True}),
+              ca.transform([e], [["simplify", "combine_terms"]])[0],
+              ref.transform({"combine_terms": True})(x, y)]:
+      self.assertTrue(ca.depends_on(s, x))
+      self.checkarray(ref(0.3, 0.7), ca.Function("f", [x, y], [s])(0.3, 0.7))
+    e2 = x*3 + (x + y)*4 - y*4
+    self.assertFalse(ca.depends_on(ca.simplify(e2), y))
+    self.assertTrue(ca.n_nodes(ca.simplify(e2)) < ca.n_nodes(e2))
+    X = ca.MX.sym("x")
+    e = X*2 + ca.sin(X)
+    for s in [ca.simplify(e), ca.transform(e, {"combine_terms": True}),
+              ca.transform([e], [["simplify", "combine_terms"]])[0]]:
+      self.checkarray(ca.Function("f", [X], [e])(0.4), ca.Function("f", [X], [s])(0.4))
+    with self.assertInException("only allowed in the dict-only form"):
+      ca.transform(x, [["simplify"]], {"cse": True})
+    with self.assertInException("no such option"):
+      ca.transform(X, {"foo": True})
+    with self.assertInException("expand requires a scalar"):
+      ca.expand(ca.SX.sym("z", 2))
+
+  def test_simplify_ref_count_calls(self):
+    self.message("SX ref_count simplification through call nodes and free variables")
+    a = ca.MX.sym("a")
+    b = ca.MX.sym("b")
+    g = ca.Function("g", [a, b], [a*b, a+b], {"never_inline": True})
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    p = ca.SX.sym("p")
+    r1, r2 = g(ca.sin(x), y)
+    e = [r1*r2 + p*x, ca.cos(r1) + (x + 0) * 1]
+    ref = ca.Function("ref", [x, y, p], e)
+    f = ca.Function("f", [x, y], e, {"allow_free": True})
+    for passes in [[["simplify", "ref_count"]], [["simplify", "const_folding"]],
+                   [["simplify", 0, "ref_count", "const_folding"]]]:
+      h = f.transform(passes)
+      self.assertTrue(ca.is_equal(h.free_sx()[0], p))
+      self.assertTrue(h.n_instructions() <= f.n_instructions())
+      t = ca.Function("t", [x, y, p], h.call([x, y], True, False))
+      for u, v in zip(ref(0.3, 0.7, 2), t(0.3, 0.7, 2)):
+        self.checkarray(u, v)
+
+  def test_dot_operation_names(self):
+    self.message("operation names in DOT graph export")
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    un = {"sin": ca.sin, "cos": ca.cos, "tan": ca.tan, "asin": ca.asin, "acos": ca.acos, "atan": ca.atan,
+          "sinh": ca.sinh, "cosh": ca.cosh, "tanh": ca.tanh, "asinh": ca.asinh, "acosh": ca.acosh,
+          "atanh": ca.atanh, "exp": ca.exp, "log": ca.log, "sqrt": ca.sqrt, "fabs": ca.fabs,
+          "floor": ca.floor, "ceil": ca.ceil, "sign": ca.sign, "erf": ca.erf, "erfinv": ca.erfinv,
+          "log1p": ca.log1p, "expm1": ca.expm1, "not": ca.logic_not}
+    bi = {"atan2": ca.atan2, "fmin": ca.fmin, "fmax": ca.fmax, "fmod": ca.fmod, "remainder": ca.remainder,
+          "copysign": ca.copysign, "hypot": ca.hypot, "pow": lambda a, b: a**b, "lt": lambda a, b: a < b,
+          "le": lambda a, b: a <= b, "eq": lambda a, b: a == b, "ne": lambda a, b: a != b,
+          "and": ca.logic_and, "or": ca.logic_or, "if_else_zero": lambda a, b: ca.if_else(a, b, 0)}
+    f = ca.Function("f", [x, y], [g(x) for g in un.values()] + [g(x, y) for g in bi.values()])
+    f.export_graph("dot_names.dot")
+    with open("dot_names.dot") as fh:
+      labels = set(re.findall(r'label="([^"]*)"', fh.read()))
+    os.remove("dot_names.dot")
+    self.assertTrue(set(un) | set(bi) <= labels)
+
+  def test_extract_parametric_lists(self):
+    self.message("extract_parametric of lists of expressions and parameters")
+    x = ca.SX.sym("x", 2)
+    p = ca.SX.sym("p")
+    q = ca.SX.sym("q")
+    e = [x*ca.sin(p), ca.reshape(ca.vertcat(x, x)*ca.cos(q), 2, 2)]
+    for expr, par, npar in [(e, p, 1), (e, [p, q], 2), (e[0], [p, q], 1)]:
+      expr_ret, symbols, parametric = ca.extract_parametric(expr, par)
+      self.assertEqual(len(symbols), npar)
+      expr_ret = expr_ret if isinstance(expr_ret, list) else [expr_ret]
+      for er in expr_ret:
+        self.assertFalse(ca.depends_on(er, ca.vertcat(*([par] if isinstance(par, ca.SX) else par))))
+      rec = ca.substitute(expr_ret, symbols, parametric)
+      ref = ca.Function("ref", [x, p, q], expr if isinstance(expr, list) else [expr])
+      f = ca.Function("f", [x, p, q], rec)
+      for a, b in zip(ref.call([ca.DM([1, 2]), 0.3, 0.5]), f.call([ca.DM([1, 2]), 0.3, 0.5])):
+        self.checkarray(a, b)
+    self.checkarray(ca.DM([[4, 6], [12, 14]]), ca.repsum(ca.DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 1, 2))
+    self.checkarray(ca.DM([[6, 8, 10, 12]]), ca.repsum(ca.DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 2, 1))
 
 if __name__ == '__main__':
     unittest.main()

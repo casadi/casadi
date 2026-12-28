@@ -26,6 +26,8 @@ import numpy as np
 import casadi as c
 import numpy
 import unittest
+import os
+from casadi.tools import capture_stdout
 from types import *
 from numpy import array
 from helpers import casadiTestCase, jacobian_old, memory_heavy, systemswig
@@ -758,6 +760,317 @@ class Sparsitytests(casadiTestCase):
     with self.assertRaises(TypeError):
       _ = sp + 3  # expect-error: reportOperatorIssue
 
+  def test_erase(self):
+    self.message("erase with negative and unsorted indices")
+    sp0 = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0, 2], [0, 0, 2, 3, 3])
+    A = numpy.array(ca.DM(sp0, 1))
+    for rr, lin in [([2, 0], [2, 0]), ([-1, 1], [11, 1]), ([0, 2, 6, 9, 11], [0, 2, 6, 9, 11])]:
+      sp = ca.Sparsity(sp0)
+      mapping = sp.erase(rr)
+      ref = A.copy()
+      for k in lin: ref[k % 3, k // 3] = 0
+      self.checkarray(ref, numpy.array(ca.DM(sp, 1)), "erase")
+      self.assertEqual(mapping, [k for k, (r, c) in enumerate(zip(sp0.row(), sp0.get_col())) if ref[r, c]])
+    for rr, cc, rref, cref in [([-1], [0, -1], [2], [0, 3]), ([2, 0], [3, 0], [0, 2], [0, 3])]:
+      sp = ca.Sparsity(sp0)
+      sp.erase(rr, cc)
+      ref = A.copy()
+      for r in rref:
+        for c in cref: ref[r, c] = 0
+      self.checkarray(ref, numpy.array(ca.DM(sp, 1)), "erase")
+    sp = ca.Sparsity(0, 3)
+    self.assertEqual(sp.erase([]), [])
+    with self.assertRaisesRegex(Exception, "Out of bounds"):
+      ca.Sparsity(sp0).erase([12])
+
+  def test_get_nz_block(self):
+    self.message("get_nz(rr, cc) and sub with negative indices")
+    sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0, 2], [0, 0, 2, 3, 3])
+    rr, cc = [2, 0, 1], [3, 0, 1]
+    ref = []
+    for c in cc:
+      for r in rr:
+        ref.append(sp.get_nz(r, c))
+    self.assertEqual(sp.get_nz(rr, cc), ref)
+    self.assertTrue(-1 in ref)
+    s, mapping = sp.sub([-1, 0, 5], ca.Sparsity.dense(3, 1))
+    s1, mapping1 = sp.sub([11, 0, 5], ca.Sparsity.dense(3, 1))
+    self.assertTrue(s == s1)
+    self.assertEqual(mapping, mapping1)
+
+  def test_append(self):
+    self.message("append and appendColumns")
+    a = ca.Sparsity.triplet(3, 1, [0, 2], [0, 0])
+    b = ca.Sparsity.triplet(2, 1, [1], [0])
+    M = ca.Sparsity.triplet(2, 2, [0, 1], [1, 0])
+    for x, y in [(a, b), (b, a), (a, ca.Sparsity(0, 0)), (ca.Sparsity(0, 0), a), (a, ca.Sparsity(0, 1)),
+                 (ca.Sparsity(0, 1), b), (M, ca.Sparsity.dense(1, 2)), (M, M)]:
+      s = ca.Sparsity(x)
+      s.append(y)
+      ref = y if x.numel() == 0 and x.size2() == 0 else ca.vertcat(x, y) if y.size2() else x
+      self.assertTrue(s == ref)
+    with self.assertRaisesRegex(Exception, "column"):
+      ca.Sparsity(a).append(M)
+    for x, y in [(M, M), (a, a), (M, ca.Sparsity(0, 0)), (ca.Sparsity(0, 0), M), (M, ca.Sparsity(2, 0)),
+                 (ca.Sparsity(2, 0), M)]:
+      s = ca.Sparsity(x)
+      s.appendColumns(y)
+      ref = y if x.numel() == 0 and x.size1() == 0 else ca.horzcat(x, y) if y.size1() else x
+      self.assertTrue(s == ref)
+    with self.assertRaisesRegex(Exception, "row"):
+      ca.Sparsity(a).appendColumns(M)
+
+  def test_enlarge_negative(self):
+    self.message("enlargeRows/enlargeColumns with negative indices")
+    sp0 = ca.Sparsity.triplet(2, 2, [0, 1], [1, 0])
+    for nrow, rr, rref in [(4, [1, -1], [1, 3]), (4, [-3, 3], [1, 3])]:
+      sp = ca.Sparsity(sp0)
+      sp.enlargeRows(nrow, rr)
+      ref = numpy.zeros((nrow, 2))
+      ref[rref, :] = numpy.array(ca.DM(sp0, 1))
+      self.checkarray(ref, numpy.array(ca.DM(sp, 1)), "enlargeRows")
+    for ncol, cc, cref in [(5, [0, -1], [0, 4]), (5, [-5, 4], [0, 4])]:
+      sp = ca.Sparsity(sp0)
+      sp.enlargeColumns(ncol, cc)
+      ref = numpy.zeros((2, ncol))
+      ref[:, cref] = numpy.array(ca.DM(sp0, 1))
+      self.checkarray(ref, numpy.array(ca.DM(sp, 1)), "enlargeColumns")
+
+  def test_misc_queries(self):
+    self.message("assorted Sparsity queries")
+    sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0, 2], [0, 0, 2, 3, 3])
+    A = numpy.array(ca.DM(sp, 1))
+    d, mapping = sp.makeDense()
+    self.assertTrue(d.is_dense() and d.shape == sp.shape)
+    self.assertEqual(mapping, [r + 3 * c for r, c in zip(sp.row(), sp.get_col())])
+    self.assertTrue(sp.rowsSequential())
+    self.assertTrue(sp.rowsSequential(False))
+    s = ca.Sparsity(sp)
+    mapping = list(range(sp.nnz()))
+    mapping = s.removeDuplicates(mapping)
+    self.assertTrue(s == sp)
+    self.assertEqual(mapping, list(range(sp.nnz())))
+    self.assertTrue(sp.is_transpose(sp.T))
+    self.assertFalse(sp.is_transpose(sp))
+    self.assertEqual(sp.size(1), 3)
+    self.assertEqual(sp.size(2), 4)
+    with self.assertRaisesRegex(Exception, "Axis must be 1 or 2"):
+      sp.size(3)
+    self.assertEqual(sp.rows(), 3)
+    self.assertEqual(sp.columns(), 4)
+    with self.assertRaisesRegex(Exception, "out of range"):
+      sp.row(5)
+    with self.assertRaisesRegex(Exception, "out of range"):
+      sp.colind(5)
+    info = sp.info()
+    self.assertEqual(info["colind"], sp.colind())
+    self.assertEqual(info["row"], sp.row())
+    self.assertEqual((info["nrow"], info["ncol"]), (3, 4))
+    self.assertEqual(ca.Sparsity().info(), {})
+    self.assertTrue(sp.is_equal(3, 4, sp.colind(), sp.row()))
+    self.assertFalse(sp.is_equal(3, 4, [0, 1, 1, 2, 4], [0, 1, 0, 2]))
+    u = ca.Sparsity.unit(4, 2)
+    self.checkarray(numpy.array([[0], [0], [1], [0]]), numpy.array(ca.DM(u, 1)), "unit")
+    S = ca.Sparsity.triplet(4, 4, [0, 1, 2, 0, 3, 1], [0, 1, 2, 2, 0, 3])
+    B = numpy.array(ca.DM(S, 1))
+    self.assertEqual(S.bw_upper(), max(c - r for r, c in zip(*numpy.nonzero(B))))
+    self.assertEqual(S.bw_lower(), max(r - c for r, c in zip(*numpy.nonzero(B))))
+    self.assertEqual(S.get_upper(), [k for k, (r, c) in enumerate(zip(S.row(), S.get_col())) if r <= c])
+    y = ca.Sparsity.triplet(3, 4, [0, 1, 2, 0], [0, 1, 2, 2])
+    for f0x, fx0, ref in [(False, False, sp + y), (True, True, sp * y), (True, False, sp), (False, True, y)]:
+      self.assertTrue(sp.combine(y, f0x, fx0) == ref)
+
+  def test_etree(self):
+    self.message("elimination tree against a dense reference")
+    S = ca.Sparsity.triplet(5, 5, [0, 1, 3, 2, 4, 3, 4, 0, 4], [0, 1, 1, 2, 2, 3, 3, 3, 4])
+    S = S + S.T
+    for ata in [False, True]:
+      M = numpy.array(ca.DM(S, 1))
+      if ata: M = M.T @ M
+      # parent[j] = min{i > j : L[i, j] != 0} of the symbolic Cholesky factor
+      n = 5
+      L = numpy.tril(M) != 0
+      for j in range(n):
+        for i in range(j + 1, n):
+          if L[i, j]:
+            for k in range(i + 1, n):
+              if L[k, j]: L[k, i] = True
+      parent = [next((i for i in range(j + 1, n) if L[i, j]), -1) for j in range(n)]
+      self.assertEqual(S.etree(ata), parent)
+
+  def test_star_coloring_new(self):
+    self.message("star_coloring_new recovers every nonzero of a symmetric matrix")
+    numpy.random.seed(1)
+    for sp in [ca.Sparsity.banded(6, 1), ca.Sparsity.diag(4), ca.Sparsity.dense(3, 3),
+               ca.Sparsity.triplet(5, 5, [0, 1, 2, 3, 4, 0, 4, 1, 3], [0, 1, 2, 3, 4, 4, 0, 3, 1])]:
+      H = numpy.array(ca.DM(sp, 1)) * numpy.random.rand(*sp.shape)
+      H = H + H.T
+      for opts in [{}, {"new_algo": True}, {"largest_first": False}]:
+        coloring, which = sp.star_coloring_new(opts)
+        HS = H @ numpy.array(ca.DM(coloring, 1))
+        rows, cols = sp.row(), sp.get_col()
+        k_of = {(r, c): k for k, (r, c) in enumerate(zip(rows, cols))}
+        for k, (r, c) in enumerate(zip(rows, cols)):
+          if which[k] >= 0:
+            self.checkarray(H[r, c], HS[r, which[k]], "star_coloring_new")
+          else:
+            kt = k_of[(c, r)]
+            self.checkarray(H[c, r], HS[c, which[kt]], "star_coloring_new")
+    rng = numpy.random.RandomState(5)
+    pats = []
+    for k in range(20):
+      M = rng.rand(10, 10) < 0.25
+      M = M | M.T | numpy.eye(10, dtype=bool)
+      r, c = numpy.nonzero(M)
+      pats.append(ca.Sparsity.triplet(10, 10, list(map(int, r)), list(map(int, c))))
+    for sp in pats:
+      H = numpy.array(ca.DM(sp, 1)) * rng.rand(10, 10)
+      H = H + H.T
+      for opts in [{"new_algo": True}, {"new_algo": True, "largest_first": False}, {}]:
+        coloring, which = sp.star_coloring_new(opts)
+        HS = H @ numpy.array(ca.DM(coloring, 1))
+        rows, cols = sp.row(), sp.get_col()
+        k_of = {(r, c): k for k, (r, c) in enumerate(zip(rows, cols))}
+        for k, (r, c) in enumerate(zip(rows, cols)):
+          kk, rr = (k, r) if which[k] >= 0 else (k_of[(c, r)], c)
+          self.checkarray(H[r, c], HS[rr, which[kk]], "star_coloring_new")
+    with capture_stdout() as out:
+      ca.Sparsity.diag(3).star_coloring_new({"foo": 1})
+    self.assertTrue("Unknown option 'foo' for star_coloring_new" in out[1] or "Unknown option 'foo'" in out[0])
+    with self.assertRaisesRegex(Exception, "Expected symmetric matrix"):
+      ca.Sparsity.dense(2, 3).star_coloring_new()
+    S = ca.Sparsity.dense(3, 3).uni_coloring(ca.Sparsity.dense(3, 3))
+    self.assertEqual(S.size2(), 3)
+    self.assertEqual(ca.Sparsity.diag(5).largest_first(), [0, 1, 2, 3, 4])
+
+  def test_export_code(self):
+    self.message("matlab export of a pattern")
+    sp = ca.Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1])
+    with capture_stdout() as out:
+      sp.export_code("matlab", {"name": "B", "indent_level": 1, "nonzeros": ["5", "6", "7"]})
+    s = out[0]
+    self.assertEqual(s, "  B_m = 3;\n  B_n = 2;\n  B_j = [1, 1, 2];\n  B_i = [1, 3, 2];\n"
+                        "  B_v = [5, 6, 7];\n  B = sparse(B_i, B_j, B_v, B_m, B_n);\n")
+    with capture_stdout() as out:
+      sp.export_code("matlab", {"as_matrix": False, "inline": False})
+    s = out[0]
+    self.assertEqual(s, "sp_m = 3;\nsp_n = 2;\nsp_j = [1, 1, 2];\nsp_i = [1, 3, 2];\nsp_v = ones(size(sp_i));\n")
+    for opts, msg in [({"foo": 1}, "Unknown option 'foo'"), ({"inline": True}, "Inline not supported")]:
+      with self.assertRaisesRegex(Exception, msg):
+        sp.export_code("matlab", opts)
+    with self.assertRaisesRegex(Exception, "Only matlab"):
+      sp.export_code("python")
+    sp.spy_matlab("spy_test.m")
+    with open("spy_test.m") as f:
+      lines = f.read()
+    self.assertTrue("A = sparse(A_i, A_j, A_v, A_m, A_n);" in lines)
+    self.assertTrue(lines.rstrip().endswith("spy(A);"))
+    os.remove("spy_test.m")
+
+  def test_to_file(self):
+    self.message("MatrixMarket round trip")
+    sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
+    sp.to_file("sp_test.mtx")
+    self.assertTrue(ca.Sparsity.from_file("sp_test.mtx") == sp)
+    os.remove("sp_test.mtx")
+    with self.assertRaisesRegex(Exception, "format"):
+      sp.to_file("sp_test.foo")
+
+
+
+  def test_misc_queries2(self):
+    self.message("unsorted get_nz, column-only pmult, is_reshape, verbose disp")
+    sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
+    lin = [9, 0, 7, 2, 5]
+    ref = [sp.get_nz(k % 3, k // 3) for k in lin]
+    self.assertEqual(sp.get_nz(lin), ref)
+    p = [2, 0, 3, 1]
+    A = numpy.array(ca.DM(sp, 1))
+    self.checkarray(A[:, numpy.argsort(p)], numpy.array(ca.DM(sp.pmult(p, False, True, False), 1)))
+    self.checkarray(A[:, p], numpy.array(ca.DM(sp.pmult(p, False, True, True), 1)))
+    for y, ref in [(ca.Sparsity.triplet(6, 2, [0, 2, 1, 3], [0, 0, 1, 1]), True),
+                   (ca.Sparsity.triplet(6, 2, [0, 2, 1, 5], [0, 0, 1, 1]), False),
+                   (ca.Sparsity.triplet(2, 6, [0, 0, 1, 1], [0, 1, 3, 4]), True),
+                   (ca.Sparsity.triplet(2, 6, [0, 0, 1, 1], [0, 1, 3, 5]), False)]:
+      self.assertEqual(sp.is_reshape(y), ref)
+      self.assertEqual(sp.is_reshape(y), ca.reshape(ca.DM(sp, 1), y.size1(), y.size2()).sparsity() == y)
+    s = sp.str(True)
+    self.assertTrue("colind: [0, 2, 2, 3, 4]" in s)
+    self.assertTrue("row:    [0, 2, 1, 0]" in s)
+
+  def test_amd_btf_random(self):
+    self.message("amd and btf on larger random patterns")
+    numpy.random.seed(1)
+    for n, dens in [(30, 0.1), (60, 0.05), (100, 0.2), (200, 0.02), (50, 0.5)]:
+      A = numpy.random.rand(n, n) < dens
+      S = ca.sparsify(ca.DM(A + A.T + numpy.eye(n))).sparsity()
+      self.assertEqual(sorted(S.amd()), list(range(n)))
+    for m in [5, 12, 20]:
+      T = 4*numpy.eye(m) - numpy.eye(m, k=1) - numpy.eye(m, k=-1)
+      L = numpy.kron(numpy.eye(m), T) - numpy.kron(numpy.eye(m, k=1) + numpy.eye(m, k=-1), numpy.eye(m))
+      S = ca.sparsify(ca.DM(L)).sparsity()
+      p = S.amd()
+      self.assertEqual(sorted(p), list(range(m*m)))
+      Lp, _ = S.ldl(True)
+      Ln, _ = S.ldl(False)
+      self.assertTrue(Lp.nnz() < Ln.nnz())
+      self.assertEqual(Lp.nnz(), S.sub(p, p)[0].ldl(False)[0].nnz())
+    n = 40
+    A = numpy.eye(n)
+    A[[0, 5], :] = 1
+    A[:, [0, 5]] = 1
+    p = ca.sparsify(ca.DM(A)).sparsity().amd()
+    self.assertEqual(sorted(p[-2:]), [0, 5])
+    for n in [10, 30]:
+      for k in range(20):
+        A = (numpy.random.rand(n, n) < 0.15) + numpy.eye(n)
+        A = A[numpy.random.permutation(n), :]
+        S = ca.sparsify(ca.DM(A)).sparsity()
+        nb, rowperm, colperm, rowblock, colblock, _, _ = S.btf()
+        self.assertEqual(rowblock, colblock)
+        blk = numpy.zeros(n, dtype=int)
+        for b in range(nb):
+          blk[rowblock[b]:rowblock[b+1]] = b
+        P = A[rowperm, :][:, colperm]
+        for i, j in zip(*numpy.nonzero(P)):
+          self.assertTrue(blk[i] >= blk[j])
+        self.assertTrue(all(P[i, i] for i in range(n)))
+
+  def test_misc_queries3(self):
+    self.message("combine, uni_coloring default transpose, permutation_vector, hash_sparsity")
+    a = ca.Sparsity.triplet(3, 3, [0, 1, 2, 0], [0, 1, 1, 2])
+    b = ca.Sparsity.triplet(3, 3, [0, 2, 2], [0, 1, 2])
+    self.assertTrue(a.combine(b, True, True) == a * b)
+    self.assertTrue(a.combine(b, False, False) == a + b)
+    self.assertTrue(a.combine(b, True, False) == a)
+    self.assertTrue(a.combine(b, False, True) == b)
+    for s in [a, b, ca.Sparsity.banded(5, 1), ca.Sparsity.dense(3, 4)]:
+      c = s.uni_coloring()
+      self.assertTrue(c == s.uni_coloring(s.T))
+      S = numpy.array(ca.DM(s, 1))
+      for k in range(c.size2()):
+        cols = c.row()[c.colind()[k]:c.colind()[k+1]]
+        self.assertTrue(numpy.all(S[:, cols].sum(axis=1) <= 1))
+      self.assertEqual(ca.hash_sparsity(s.size1(), s.size2(), s.colind(), s.row()), s.hash())
+    p = [2, 0, 3, 1]
+    P = ca.Sparsity.permutation(p)
+    self.assertEqual(P.permutation_vector(True), P.row())
+    self.assertEqual(P.permutation_vector(), p)
+    with self.assertRaisesRegex(Exception, "non-permutation"):
+      a.permutation_vector()
+    with self.assertRaisesRegex(Exception, "not recognised"):
+      ca.Sparsity.from_file("sp_test.mtx", "foo")
+
+  def test_is_stacked(self):
+    self.message("is_stacked against repmat")
+    y = ca.Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1])
+    z = ca.Sparsity.triplet(3, 2, [0, 1, 1], [0, 0, 1])
+    for n in [1, 2, 3]:
+      self.assertTrue(ca.repmat(y, 1, n).is_stacked(y, n))
+      self.assertTrue(ca.repmat(ca.Sparsity.dense(3, 2), 1, n).is_stacked(ca.Sparsity.dense(3, 2), n))
+      for x in [ca.horzcat(*([y]*(n-1) + [z])), ca.horzcat(*([z] + [y]*(n-1))), ca.repmat(y, 1, n+1),
+                ca.repmat(y, 2, n), ca.horzcat(*[y]*(n-1) + [ca.Sparsity.triplet(3, 2, [0, 1, 2], [0, 1, 1])])]:
+        self.assertFalse(x.is_stacked(y, n))
 
 if __name__ == '__main__':
     unittest.main()

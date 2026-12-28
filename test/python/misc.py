@@ -777,5 +777,34 @@ class Misctests(casadiTestCase):
     self.checkfunction_light(f,f2,inputs=[3])
     
     
+  def test_dple_interface(self):
+    self.message("Dple: scheme helpers and argument checks")
+    self.assertEqual(ca.dple_in(), ["a", "v"])
+    self.assertEqual(ca.dple_out(), ["p"])
+    self.assertEqual((ca.dple_n_in(), ca.dple_n_out()), (2, 1))
+    self.assertEqual(ca.dple_in(2), "")
+    self.assertEqual(ca.dple_out(1), "")
+    A = ca.MX.sym("A", 2, 2)
+    V = ca.MX.sym("V", 2, 2)
+    with self.assertInException("sizes of A vector (1) and V vector (2) must match"):
+      ca.dplesol([A], [V, V], "slicot")
+    with self.assertInException("sizes of A vector (1) and V vector (2) must match"):
+      ca.dplesol([ca.DM.eye(2)], [ca.DM.eye(2)]*2, "slicot")
+    with self.assertInException("casadi_dple_foo"):
+      ca.load_dple("foo")
+    if not ca.has_dple("slicot"):
+      for f in [lambda: ca.dplesol(A, V, "slicot"), lambda: ca.dplesol([A], [V], "slicot"),
+                lambda: ca.dplesol([ca.DM.eye(2)], [ca.DM.eye(2)], "slicot")]:
+        with self.assertInException("Plugin 'slicot' is not found"):
+          f()
+
+  def test_filesystem_plugin(self):
+    if not ca.has_filesystem("ghc"): return
+    self.message("Filesystem plugin helpers")
+    ca.load_filesystem("ghc")
+    self.assertIn("Extra doc", ca.doc_filesystem("ghc"))
+    with self.assertInException("casadi_filesystem_foo"):
+      ca.load_filesystem("foo")
+
 if __name__ == '__main__':
     unittest.main()

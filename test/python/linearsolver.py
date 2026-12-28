@@ -28,8 +28,9 @@ import numpy
 import unittest
 import warnings
 from types import *
-from helpers import casadiTestCase, jacobian_old, memory_heavy
+from helpers import casadiTestCase, jacobian_old, memory_heavy, requires_linsol
 import random
+from casadi.tools import capture_stdout
 try:
     from typing import Callable  # referenced in type-comments below
 except ImportError:
@@ -771,6 +772,93 @@ class LinearSolverTests(casadiTestCase):
     x = ca.MX.sym("x")
     f = ca.Function("f",[x],[ca.inv(x)])
     self.checkarray(ca.Function.deserialize(f.serialize())(4),0.25)
+
+  @requires_linsol("lapacklu")
+  def test_linsol_options(self):
+    A = ca.DM([[4, 1, 0, 0.1], [1, -3, 0.5, 0], [0, 0.5, 2, 0], [0.1, 0, 0, -1]])
+    B = ca.DM(np.arange(8).reshape(4, 2))
+    solver = ca.Linsol("solver", "ldl", A.sparsity())
+    solver.sfact(A)
+    solver.nfact(A)
+    self.assertEqual(solver.neig(A), 2)
+    self.assertEqual(solver.rank(A), 4)
+    for opts in [{"verbose": True}, {}]:
+      with capture_stdout():
+        self.checkarray(ca.Linsol("solver", "csparse", A.sparsity(), opts).solve(A, B), ca.solve(A, B))
+    S = ca.DM([[1, 2], [2, 4]])
+    for opts in [{}, {"verbose": True}]:
+      with self.assertInException("factorization failed, check if Jacobian is singular"):
+        ca.Linsol("solver", "csparse", S.sparsity(), opts).solve(S, ca.DM([1, 1]))
+    S = ca.DM(ca.Sparsity.dense(2, 2), [1, 1, 0, 0])
+    with self.assertInException("the matrix was found to be structurally rank deficient"):
+      ca.Linsol("solver", "csparse", S.sparsity()).solve(S, ca.DM([1, 1]))
+    with capture_stdout():
+      with self.assertInException("Sparsity of the linear system"):
+        ca.Linsol("solver", "csparse", S.sparsity(), {"verbose": True}).solve(S, ca.DM([1, 1]))
+    for v, msg in [(np.nan, "Nonzero 1 is not-a-number"), (ca.inf, "Nonzero 1 is infinite")]:
+      with self.assertInException(msg):
+        ca.Linsol("solver", "csparse", S.sparsity()).solve(ca.DM(S.sparsity(), [1, v, 2, 3]), ca.DM([1, 1]))
+    for tr in [False, True]:
+      self.checkarray(ca.Linsol("solver", "lapacklu", A.sparsity(), {"equilibration": False}).solve(A, B, tr), ca.solve(A.T if tr else A, B))
+    Z = ca.DM([[1, 2], [0, 0]])
+    with capture_stdout():
+      with self.assertInException("1-th row (zero-based) is exactly zero"):
+        ca.Linsol("solver", "lapacklu", Z.sparsity()).solve(Z, ca.DM([1, 1]))
+      with self.assertInException("'nfact' failed"):
+        ca.Linsol("solver", "lapacklu", Z.sparsity(), {"allow_equilibration_failure": True}).solve(Z, ca.DM([1, 1]))
+
+  def test_linsol_unsupported(self):
+    self.message("Linsol base class fallbacks")
+    A = ca.DM([[4, 1], [1, 3]])
+    x = ca.MX.sym("x", 2)
+    for Solver, options, req in lsolvers:
+      if Solver in ["ma27", "mumps"]: continue
+      solver = ca.Linsol("solver", Solver, A.sparsity(), dict(options, record_time=True))
+      cls = solver.str().split()[-1]
+      self.assertEqual(solver.str(), "Linear solver " + cls)
+      self.assertEqual(solver.str(True), "Linear solver " + cls + "\n")
+      if Solver != "ldl":
+        solver.nfact(A)
+        for f in [solver.neig, solver.rank]:
+          with self.assertInException("not defined for " + cls):
+            f(A)
+      if Solver not in ["qr", "csparse"]:
+        with self.assertInException("'det' not defined for " + cls):
+          solver.det(A)
+      self.checkarray(solver.solve(A, ca.DM([1, 2])), ca.solve(A, ca.DM([1, 2])))
+      self.assertEqual(solver.stats()["n_call_solve"], 1)
+      if Solver in ["csparse", "csparsecholesky", "lapacklu", "lapackqr", "symbolicqr"]:
+        cg = ca.CodeGenerator("cg")
+        cg.add(ca.Function("f", [x], [solver.solve(ca.MX(A), x)]))
+        self.assertTrue(("#error " + cls + " does not support code generation") in cg.dump())
+    S = ca.DM([[1, 2], [2, 4]])
+    with self.assertInAnyOutput("Linear combination of columns:\n[-0.894427, 0.447214]"):
+      ca.Linsol("solver", "qr", S.sparsity(), {"verbose": True}).solve(S, ca.DM([1, 1]))
+    solver = ca.Linsol("solver", "ldl", A.sparsity())
+    for M, neig, rank in [(ca.DM([[1, 2], [2, 1]]), 1, 2), (ca.DM([[1, 1], [1, 1]]), 0, 1)]:
+      solver.nfact(M)
+      self.assertEqual(solver.neig(M), neig)
+      self.assertEqual(solver.rank(M), rank)
+
+  @requires_linsol("lapackqr")
+  def test_linsol_codegen_det(self):
+    self.message("Linsol determinant and code generation")
+    A = ca.DM([[4, 1, 0], [1, -3, 2], [0.5, 0, 2]])
+    a = ca.MX.sym("a", A.sparsity())
+    b = ca.MX.sym("b", 3)
+    for Solver, opts in [("qr", {"eps": 1e-14}), ("csparse", {}), ("lsqr", {}), ("lapackqr", {"max_nrhs": 2})]:
+      solver = ca.Linsol("solver", Solver, A.sparsity(), opts)
+      if Solver in ["qr", "csparse"]:
+        self.checkarray(solver.det(A), ca.det(A))
+      self.checkarray(solver.solve(A, ca.DM([[1, 2], [3, 4], [5, 6]])), ca.solve(A, ca.DM([[1, 2], [3, 4], [5, 6]])))
+      if Solver in ["qr", "lsqr"]:
+        outs = [solver.solve(a, b), solver.solve(a, b, True)]
+        if Solver == "qr": outs.append(solver.det(a))
+        f = ca.Function("f", [a, b], outs)
+        self.checkarray(f(A, ca.DM([1, 2, 3]))[0], ca.solve(A, ca.DM([1, 2, 3])))
+        self.checkarray(f(A, ca.DM([1, 2, 3]))[1], ca.solve(A.T, ca.DM([1, 2, 3])))
+        if Solver == "qr": self.checkarray(f(A, ca.DM([1, 2, 3]))[2], ca.det(A))
+        self.check_codegen(f, inputs=[A, ca.DM([1, 2, 3])], digits=10)
 
 
 if __name__ == '__main__':

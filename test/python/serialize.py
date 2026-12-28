@@ -151,5 +151,22 @@ class SerializeTests(casadiTestCase):
            
   
   
+  def test_resource(self):
+    self.message("Resource: directory resources")
+    r = ca.Resource("../data")
+    self.assertEqual(str(r), 'DirResource("../data")')
+    self.assertEqual(r.path(), "../data")
+    self.assertEqual(r.class_name(), "DirResource")
+    self.assertEqual(str(ca.Resource("")), 'DirResource("")')
+    r.change_option("serialize_mode", "embed")
+    r.change_option("serialize_mode", "link")
+    with self.assertInException("Invalid serialization mode: foo. Pick 'link' or 'embed'."):
+      r.change_option("serialize_mode", "foo")
+    with self.assertInException("Option 'foo' does not exist"):
+      r.change_option("foo", 1)
+    if ca.has_filesystem("ghc") and not ca.has_archiver("libzip"):
+      with self.assertInException("manually unzip it into a directory"):
+        ca.Resource("../data/vdp.fmu")
+
 if __name__ == '__main__':
     unittest.main()

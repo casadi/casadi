@@ -236,6 +236,92 @@ class NLPtests(casadiTestCase):
           self.assertEqual(stats["unified_return_status"],
                            "SOLVER_RET_SUCCESS" if value == 1 else "SOLVER_RET_NAN")
 
+  @requires_nlpsol("qrsqp")
+  @requires_nlpsol("ipopt")
+  def test_qrsqp(self):
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    nlp = {"x": ca.vertcat(x, y), "f": (1-x)**2+100*(y-x**2)**2, "g": x**2+y**2}
+    arg = dict(x0=[0.5, 0.5], lbg=0, ubg=1)
+    ref = ca.nlpsol("solver", "ipopt", nlp, {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"})(**arg)
+    qpsol_options = {"print_iter": False, "print_header": False, "error_on_fail": False}
+    for opts in [{}, {"hessian_approximation": "limited-memory", "max_iter": 100}, {"regularize": True},
+                 {"max_iter_ls": 0}, {"print_header": False, "print_iteration": False},
+                 {"min_iter": 3, "c1": 1e-3, "beta": 0.5, "merit_memory": 2, "tol_pr": 1e-10, "tol_du": 1e-10,
+                  "min_step_size": 1e-14},
+                 {"hessian_approximation": "limited-memory", "max_iter": 100, "lbfgs_memory": 5}]:
+      solver = ca.nlpsol("solver", "qrsqp", nlp, dict(opts, qpsol_options=qpsol_options, print_time=False))
+      sol = solver(**arg)
+      self.checkarray(sol["x"], ref["x"], digits=5)
+      self.checkarray(sol["f"], ref["f"], digits=5)
+      self.assertEqual(solver.stats()["return_status"], "Solve_Succeeded")
+    solver = ca.nlpsol("solver", "qrsqp", nlp, {"max_iter": 2, "qpsol_options": qpsol_options, "print_time": False})
+    solver(**arg)
+    self.assertEqual(solver.stats()["return_status"], "Maximum_Iterations_Exceeded")
+    self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_LIMITED")
+    solver = ca.nlpsol("solver", "qrsqp", nlp, {"min_step_size": 1e-1, "qpsol_options": qpsol_options, "print_time": False})
+    with self.assertInAnyOutput("Search direction becomes too small"):
+      solver(**arg)
+    self.assertEqual(solver.stats()["return_status"], "Search_Direction_Becomes_Too_Small")
+    class StopCallback(ca.Callback):
+      def __init__(self):
+        ca.Callback.__init__(self)
+        self.construct("stop", {})
+      def get_n_in(self): return ca.nlpsol_n_out()
+      def get_n_out(self): return 1
+      def get_sparsity_in(self, i):
+        return ca.Sparsity.dense(2 if ca.nlpsol_out(i) in ["x", "lam_x"] else 1 if ca.nlpsol_out(i) in ["f", "g", "lam_g"] else 0, 1)
+      def eval(self, arg):
+        return [1]
+    callback = StopCallback()
+    solver = ca.nlpsol("solver", "qrsqp", nlp, {"iteration_callback": callback, "qpsol_options": qpsol_options, "print_time": False})
+    with self.assertInAnyOutput("Aborted by callback"):
+      solver(**arg)
+    self.assertEqual(solver.stats()["return_status"], "User_Requested_Stop")
+    x = ca.MX.sym("x", 2)
+    solver = ca.nlpsol("solver", "qrsqp", {"x": x, "f": x[0]**2-x[1]**2+x[1]**4, "g": x[0]+x[1]},
+      {"qpsol_options": qpsol_options, "print_time": False})
+    with self.assertInAnyOutput("Indefinite Hessian detected"):
+      solver(x0=[0.5, 0.1], lbg=-1, ubg=1)
+
+  @requires_nlpsol("ipopt")
+  def test_sqpmethod_options(self):
+    self.message("sqpmethod option variants")
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    nlp = {"x": ca.vertcat(x, y), "f": (1-x)**2+100*(y-x**2)**2, "g": x**2+y**2}
+    arg = dict(x0=[0.5, 0.5], lbg=0, ubg=1)
+    ref = ca.nlpsol("solver", "ipopt", nlp, {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"})(**arg)
+    xy = ca.vertcat(x, y)
+    jac_fg = ca.Function("jac_fg", [xy, ca.MX.sym("p", 0)],
+      [nlp["f"], ca.gradient(nlp["f"], xy).T, nlp["g"], ca.jacobian(nlp["g"], xy)])
+    qpsol_options = {"print_iter": False, "print_header": False, "error_on_fail": False}
+    lm = {"hessian_approximation": "limited-memory", "max_iter": 200, "tol_du": 1e-10}
+    for opts in [{"min_iter": 3, "c1": 1e-3, "beta": 0.5, "merit_memory": 2, "max_iter_eig": 100},
+                 dict(lm, lbfgs_memory=3, bound_consistency=True), dict(lm, print_header=True), {"jac_fg": jac_fg},
+                 {"elastic_mode": True, "gamma_0": 10, "gamma_1_min": 1e-3, "max_iter": 200}]:
+      with capture_stdout() as out:
+        solver = ca.nlpsol("solver", "sqpmethod", nlp, dict({"print_header": False}, qpsol="qrqp", qpsol_options=qpsol_options, print_time=False, **opts))
+        sol = solver(**arg)
+      self.assertEqual("limited memory BFGS" in out[0], opts.get("print_header", False))
+      self.checkarray(sol["x"], ref["x"], digits=5)
+      self.checkarray(sol["f"], ref["f"], digits=5)
+      self.assertEqual(solver.stats()["return_status"], "Solve_Succeeded")
+      if "min_iter" in opts: self.assertTrue(solver.stats()["iter_count"] >= 3)
+      if "lbfgs_memory" in opts: self.check_codegen(solver, arg, std="c99", digits=5)
+    import importlib
+    _, _, x, f, g, lbg, ubg, lbx, ubx, x0 = importlib.import_module("hock_schittkowski.hs017").hs017()
+    solver = ca.nlpsol("solver", "sqpmethod", {"x": x, "f": f, "g": g}, {"elastic_mode": True, "gamma_max": 1,
+      "gamma_0": 0.5, "init_feasible": True, "qpsol": "qrqp", "convexify_strategy": "regularize",
+      "qpsol_options": qpsol_options, "print_time": False, "print_iteration": False, "print_header": False})
+    with self.assertInException("Gamma became larger than gamma_max"):
+      solver(x0=x0, lbx=lbx, ubx=ubx, lbg=lbg, ubg=ubg)
+    opts = {"elastic_mode": True, "qpsol": "qrqp", "print_time": False, "print_iteration": False, "print_header": False}
+    solver = ca.nlpsol("solver", "sqpmethod", nlp, dict(opts, qpsol_options={"print_iter": False, "print_header": False}))
+    self.checkarray(solver(**arg)["x"], ref["x"], digits=5)
+    with self.assertInException("error_on_fail is incompatible with elastic mode"):
+      ca.nlpsol("solver", "sqpmethod", nlp, dict(opts, qpsol_options={"error_on_fail": True}))
+
   @memory_heavy()
   def test_nonregular_point(self):
     x=ca.SX.sym("x")
@@ -794,6 +880,181 @@ class NLPtests(casadiTestCase):
       self.assertAlmostEqual(solver_out["x"][0],x_r[0],digits,str(solver))
       self.assertAlmostEqual(solver_out["x"][1],x_r[1],digits,str(solver))
       print(mysolver.stats())
+
+  @requires_nlpsol("ipopt")
+  def test_ipopt_interface_options(self):
+    x = ca.SX.sym("x", 2)
+    p = ca.SX.sym("p")
+    f = (1-x[0])**2 + p*(x[1]-x[0]**2)**2
+    g = ca.vertcat(x[0]**2+x[1]**2, x[0]+x[1])
+    nlp = {"x": x, "p": p, "f": f, "g": g}
+    arg = dict(x0=[0.5, 0.5], p=100, lbg=[0, -10], ubg=[1, 10], lbx=[-2, -2], ubx=[2, 0.5])
+    base = {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"}
+    ref = ca.nlpsol("solver", "ipopt", nlp, base)(**arg)
+    lam_f = ca.SX.sym("lam_f")
+    lam_g = ca.SX.sym("lam_g", 2)
+    hess_lag = ca.Function("hess_lag", [x, p, lam_f, lam_g], [ca.triu(ca.hessian(lam_f*f + ca.dot(lam_g, g), x)[0])])
+    jac_g = ca.Function("jac_g", [x, p], [g, ca.jacobian(g, x)])
+    grad_f = ca.Function("grad_f", [x, p], [f, ca.gradient(f, x)])
+    lbfgs = {"ipopt.hessian_approximation": "limited-memory"}
+    for opts, clip, digits in [
+        ({"var_string_md": {"idx_names": ["a", "b"]}, "var_integer_md": {"foo": [1, 2]}, "var_numeric_md": {"bar": [1.0, 2.0]},
+          "con_string_md": {"idx_names": ["c", "d"]}, "con_integer_md": {"foo": [1, 2]}, "con_numeric_md": {"bar": [1.0, 2.0]}}, False, 10),
+        ({"hess_lag": hess_lag, "jac_g": jac_g, "grad_f": grad_f}, False, 10),
+        ({"convexify_strategy": "eigen-clip", "convexify_margin": 1e-6, "max_iter_eig": 100}, False, 10),
+        ({"clip_inactive_lam": True}, True, 10),
+        ({"clip_inactive_lam": True, "inactive_lam_strategy": "abstol", "inactive_lam_value": 1e-4}, True, 10),
+        (dict(lbfgs, pass_nonlinear_variables=True), False, 7),
+        (dict(lbfgs, pass_nonlinear_variables=True, nonlinear_variables=[True, True]), False, 7),
+        ({"ipopt.resto": {"max_iter": 100}}, False, 10)]:
+      solver = ca.nlpsol("solver", "ipopt", nlp, dict(base, **opts))
+      for s in [solver, ca.Function.deserialize(solver.serialize())]:
+        sol = s(**arg)
+        self.checkarray(sol["x"], ref["x"], digits=digits)
+        self.checkarray(sol["lam_x"][1], ref["lam_x"][1], digits=digits)
+        if clip:
+          self.checkarray(sol["lam_g"], ca.DM.zeros(2))
+          self.checkarray(sol["lam_x"][0], 0)
+    with self.assertInException("inactive_lam_strategy 'foo' unknown"):
+      ca.nlpsol("solver", "ipopt", nlp, dict(base, clip_inactive_lam=True, inactive_lam_strategy="foo"))(**arg)
+    with self.assertInException("Wrong length (1) for 'nonlinear_variables'"):
+      ca.nlpsol("solver", "ipopt", nlp, dict(base, nonlinear_variables=[True]))
+    with self.assertInException("No such IPOPT option: foo"):
+      ca.nlpsol("solver", "ipopt", nlp, dict(base, **{"ipopt.foo": 1}))(**arg)
+
+  @requires_nlpsol("ipopt")
+  def test_ipopt_return_status(self):
+    self.message("ipopt return status")
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    base = {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"}
+    rosen = {"x": ca.vertcat(x, y), "f": (1-x)**2+100*(y-x**2)**2, "g": x**2+y**2}
+    rarg = dict(lbg=0, ubg=1)
+    for nlp, opts, arg, status, unified in [
+        ({"x": x, "f": -x}, {}, {}, "Diverging_Iterates", "SOLVER_RET_UNKNOWN"),
+        ({"x": x, "f": x, "g": ca.vertcat(x, 2*x)}, {}, dict(lbg=[0, 1], ubg=[0, 1]), "Not_Enough_Degrees_Of_Freedom", "SOLVER_RET_UNKNOWN"),
+        ({"x": x, "f": ca.log(x)}, {}, dict(x0=-1), "Invalid_Number_Detected", "SOLVER_RET_UNKNOWN"),
+        ({"x": x, "f": x**2, "g": x**2}, {}, dict(lbg=-2, ubg=-1), "Infeasible_Problem_Detected", "SOLVER_RET_UNKNOWN"),
+        (rosen, {"ipopt.max_cpu_time": 1e-9}, rarg, "Maximum_CpuTime_Exceeded", "SOLVER_RET_LIMITED"),
+        (rosen, {"ipopt.max_wall_time": 1e-9}, rarg, "Maximum_WallTime_Exceeded", "SOLVER_RET_LIMITED"),
+        (rosen, {"ipopt.tol": 1e-30, "ipopt.acceptable_tol": 1e-1, "ipopt.acceptable_iter": 1, "clip_inactive_lam": True},
+         rarg, "Solved_To_Acceptable_Level", "SOLVER_RET_SUCCESS")]:
+      # Windows measures CPU time in ~15ms ticks: a short solve may take zero
+      if os.name == "nt" and status == "Maximum_CpuTime_Exceeded": continue
+      solver = ca.nlpsol("solver", "ipopt", nlp, dict(base, **opts))
+      with capture_stdout():
+        solver(**arg)
+      self.assertEqual(solver.stats()["return_status"], status)
+      self.assertEqual(solver.stats()["unified_return_status"], unified)
+    with self.assertInAnyOutput("There are 2 variables and 1 constraints"):
+      sol = ca.nlpsol("solver", "ipopt", rosen, dict(base, verbose=True, **{"ipopt.hessian_approximation": "limited-memory"}))(**rarg)
+    ref = ca.nlpsol("solver", "ipopt", rosen, base)(**rarg)
+    self.checkarray(sol["x"], ref["x"], digits=6)
+    old = os.environ.get("IPOPT_DEFAULT_LINEAR_SOLVER")
+    try:
+      os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"] = "mumps"
+      self.checkarray(ca.nlpsol("solver", "ipopt", rosen, base)(**rarg)["x"], ref["x"])
+      # The plugin's C runtime may not see os.environ changes on Windows
+      if os.name != "nt":
+        os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"] = "foo"
+        with capture_stdout():
+          with self.assertInException("Corrupted IPOPT_DEFAULT_LINEAR_SOLVER"):
+            ca.nlpsol("solver", "ipopt", rosen, base)(**rarg)
+    finally:
+      if old is None:
+        del os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"]
+      else:
+        os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"] = old
+
+  @requires_nlpsol("ipopt")
+  def test_ipopt_codegen_options(self):
+    self.message("ipopt code generation of options")
+    x = ca.MX.sym("x", 2)
+    nlp = {"x": x, "f": ca.sumsqr(x-3), "g": x[0]+x[1]}
+    arg = {"x0": [0, 0], "lbx": [-10, -10], "ubx": [0.2, 10], "lbg": -10, "ubg": 1}
+    opts = {"print_time": False, "error_on_fail": False, "ipopt": {"tol": 1e-10, "print_level": 0, "max_iter": 100,
+            "mu_strategy": "adaptive", "resto": {"max_iter": 100}}}
+    solver = ca.nlpsol("solver", "ipopt", nlp, opts)
+    self.checkarray(solver(**arg)["x"], ca.DM([0.2, 0.8]), digits=7)
+    if args.run_slow:
+      self.check_codegen(solver, arg, std="c99", extralibs=["ipopt"], digits=8)
+    old = os.environ.get("IPOPT_DEFAULT_LINEAR_SOLVER")
+    try:
+      os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"] = "mumps"
+      cg = ca.CodeGenerator("cg")
+      cg.add(ca.nlpsol("solver", "ipopt", nlp, opts))
+      self.assertTrue('AddIpoptStrOption(d->ipopt, "linear_solver","mumps")' in cg.dump())
+    finally:
+      if old is None:
+        del os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"]
+      else:
+        os.environ["IPOPT_DEFAULT_LINEAR_SOLVER"] = old
+    self.assertTrue('AddIpoptIntOption(d->ipopt, "resto.max_iter",100)' in cg.dump())
+    self.assertTrue('AddIpoptStrOption(d->ipopt, "mu_strategy","adaptive")' in cg.dump())
+
+  @requires_nlpsol("ipopt")
+  def test_nlpsol_options(self):
+    self.assertEqual(ca.nlpsol_in(), ["x0", "p", "lbx", "ubx", "lbg", "ubg", "lam_x0", "lam_g0"])
+    self.assertEqual(ca.nlpsol_out(), ["x", "f", "g", "lam_x", "lam_g", "lam_p"])
+    self.assertEqual(ca.nlpsol_default_in(), [0, 0, -inf, inf, -inf, inf, 0, 0])
+    self.assertEqual(ca.nlpsol_option_type("ipopt", "max_iter_eig"), "OT_DOUBLE")
+    self.assertTrue("max_iter_eig" in ca.nlpsol_options("ipopt"))
+    self.assertTrue("eigenvalue" in ca.nlpsol_option_info("ipopt", "max_iter_eig"))
+    x = ca.MX.sym("x", 2)
+    p = ca.MX.sym("p")
+    nlp = {"x": x, "p": p, "f": (x[0]-p)**2+x[1]**2, "g": x[0]+x[1]}
+    base = {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"}
+    arg = dict(x0=[3, 3], p=1, lbx=[-5, 0.5], ubx=[5, 5], lbg=-10, ubg=10)
+    ref = ca.nlpsol("solver", "ipopt", nlp, base)(**arg)
+    for opts in [{"bound_consistency": True}, {"calc_multipliers": True}, {"min_lam": 1e-3},
+                 {"sens_linsol": "qr", "sens_linsol_options": {}, "sens_force_equality": True},
+                 {"no_nlp_grad": True, "calc_lam_p": False, "calc_lam_x": False, "calc_f": False, "calc_g": False}]:
+      sol = ca.nlpsol("solver", "ipopt", nlp, dict(base, **opts))(**arg)
+      for k in ["x", "f", "g", "lam_x", "lam_g"]:
+        self.checkarray(sol[k], ref[k], digits=7)
+    F = ca.Function("nlp", [x, p], [nlp["f"], nlp["g"]], ["x", "p"], ["f", "g"])
+    self.checkarray(ca.nlpsol("solver", "ipopt", F, base)(**arg)["x"], ref["x"], digits=8)
+    if args.run_slow:
+      cg = ca.CodeGenerator("nlp.c")
+      cg.add(F)
+      cg.add(F.jacobian())
+      _, libname = self.compile_external("nlp", cg.generate())
+      sol = ca.nlpsol("solver", "ipopt", libname, dict(base, **{"ipopt.hessian_approximation": "limited-memory"}))(**arg)
+      self.checkarray(sol["x"], ref["x"], digits=8)
+    for opts in [{"oracle_options": {"cse": True}}, {"iteration_callback_step": 2, "eval_errors_fatal": True}]:
+      solver = ca.nlpsol("solver", "ipopt", nlp, dict(base, **opts))
+      self.checkarray(solver(**arg)["x"], ref["x"], digits=8)
+    self.assertTrue(solver.is_a("Nlpsol"))
+    self.assertTrue(solver.is_a("FunctionInternal"))
+    self.assertFalse(solver.is_a("FunctionInternal", False))
+    sol = ca.nlpsol("solver", "ipopt", nlp, dict(base, bound_consistency=True))(**dict(arg, lbx=[-inf, 0.5], ubx=[inf, 5]))
+    self.checkarray(sol["lam_x"][0], 0)
+    self.checkarray(sol["x"], ref["x"], digits=7)
+    with self.assertInException("No such field: foo"):
+      ca.nlpsol("solver", "ipopt", dict(nlp, foo=x), base)
+    q = ca.MX.sym("q")
+    with self.assertInException("since [q] are free"):
+      ca.nlpsol("solver", "ipopt", ca.Function("nlp", [x, p], [nlp["f"]+q, nlp["g"]], ["x", "p"], ["f", "g"], {"allow_free": True}), base)
+    with self.assertInException("the NLP function must have inputs (x, p) and outputs (f, g)"):
+      ca.nlpsol("solver", "ipopt", ca.Function("nlp", [x, p], [nlp["f"], nlp["g"]]), base)
+    with self.assertInException("Options 'no_nlp_grad' and 'calc_lam_p' inconsistent"):
+      ca.nlpsol("solver", "ipopt", nlp, dict(base, no_nlp_grad=True))
+    with self.assertInException("\"discrete\" option has wrong length"):
+      ca.nlpsol("solver", "ipopt", nlp, dict(base, discrete=[True]))
+    with self.assertInException("Discrete variables require a solver with integer support"):
+      ca.nlpsol("solver", "ipopt", nlp, dict(base, discrete=[True, False]))
+    solver = ca.nlpsol("solver", "ipopt", nlp, dict(base, warn_initial_bounds=True))
+    with self.assertOutput(["minimize f(x;p) subject to lbx<=x<=ubx"], []):
+      solver.disp(True)
+    with self.assertInAnyOutput("The initial guess does not satisfy LBX and UBX"):
+      solver(**dict(arg, x0=[10, 3]))
+    with self.assertInAnyOutput("NLP is overconstrained"):
+      solver(x0=[1, 1], p=1, lbx=[1, 1], ubx=[1, 1], lbg=2, ubg=2)
+    for bad, msg in [(dict(lbx=[1, 0], ubx=[0, 1]), "LBX[0] <= UBX[0] was violated"),
+                     (dict(lbg=1, ubg=0), "LBG[0] <= UBG[0] was violated"),
+                     (dict(lbx=inf), "LBX[0] <= UBX[0] was violated")]:
+      with self.assertInException(msg):
+        solver(**dict(arg, **bad))
 
   @requires_nlpsol("ipopt")
   def test_ipopt_stats_per_call(self):
@@ -2618,7 +2879,27 @@ class NLPtests(casadiTestCase):
     f = ca.Function('f',[p],[res["x"]])
     f_ref = ca.Function('f_ref',[p],[ca.arcsin(p)])
     self.checkfunction(f,f_ref,inputs=[ca.vertcat(0.1,0.2,0.3)])
-    
+
+  @requires_conic("qrqp")
+  def test_sqpmethod_elastic_soc(self):
+    import importlib
+    for name, ela, so in [("hs015", True, True), ("hs017", True, False), ("hs061", True, True),
+                          ("hs071", False, True), ("hs009", True, True)]:
+      x_opt, f_opt, x, f, g, lbg, ubg, lbx, ubx, x0 = getattr(importlib.import_module("hock_schittkowski."+name), name)()
+      opts = {"init_feasible": True, "elastic_mode": ela, "qpsol": "qrqp", "second_order_corrections": so,
+              "convexify_strategy": "regularize", "max_iter": 200, "gamma_max": 1e41,
+              "qpsol_options": {"error_on_fail": False, "print_iter": False, "print_header": False}, "print_time": False}
+      solver = ca.nlpsol("solver", "sqpmethod", {"x": x, "f": f, "g": g}, opts)
+      arg = dict(x0=x0, lbx=lbx, ubx=ubx, lbg=lbg, ubg=ubg)
+      with capture_stdout() as out:
+        sol = solver(**arg)
+      self.assertEqual("Elastic mode QP" in out[0], name in ["hs015", "hs017", "hs061"])
+      self.assertEqual(" - SOC" in out[0], so)
+      self.assertEqual(solver.stats()["return_status"], "Solve_Succeeded")
+      self.checkarray(sol["f"], f_opt, digits=5)
+      self.check_codegen(solver, arg, std="c99",
+                         extra_options=["-Wno-maybe-uninitialized"] if os.name != 'nt' else [], digits=8)
+
   def test_hock_schittkowski(self):
     return
     import importlib
@@ -2714,6 +2995,32 @@ class NLPtests(casadiTestCase):
       solver_in["ubg"]=[10]
       with self.assertInAnyOutput("Cuckoo"):
         solver_out = solver(**solver_in)
+
+  @requires_nlpsol("ipopt")
+  def test_ipopt_eval_exceptions(self):
+    self.message("ipopt with throwing oracle functions")
+    x = ca.MX.sym("x", 2)
+    p = ca.MX.sym("p", 0)
+    lam_f = ca.MX.sym("lam_f")
+    lam_g = ca.MX.sym("lam_g")
+    x_fail = x.attachAssert(x[0]!=x[0], "Cuckoo")
+    f = ca.sum1((x-1)**4)
+    g = ca.sumsqr(x)
+    nlp = {"x": x, "f": f, "g": g}
+    fail = lambda e: ca.substitute(e, x, x_fail)
+    custom = {"grad_f": ca.Function("grad_f", [x, p], [f, fail(ca.gradient(f, x))]),
+              "jac_g": ca.Function("jac_g", [x, p], [g, fail(ca.jacobian(g, x))]),
+              "hess_lag": ca.Function("hess_lag", [x, p, lam_f, lam_g], [fail(ca.triu(ca.hessian(lam_f*f, x)[0]))])}
+    for opts in [{k: v} for k, v in custom.items()] + [{"nlp": None}]:
+      if "nlp" in opts:
+        opts = {}
+        problem = dict(nlp, f=fail(f))
+      else:
+        problem = nlp
+      solver = ca.nlpsol("solver", "ipopt", problem, dict(opts, print_time=False, **{"ipopt.print_level": 0, "ipopt.sb": "yes"}))
+      with self.assertInAnyOutput("Cuckoo"):
+        solver(lbg=-10, ubg=10)
+      self.assertFalse(solver.stats()["success"])
 
   def test_unsolved_stats(self):
     x=ca.MX.sym("x")

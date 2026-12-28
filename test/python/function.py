@@ -1983,6 +1983,38 @@ class Functiontests(casadiTestCase):
       self.checkfunction(F,Fsx,inputs = [i,A,B])
       self.check_codegen(F,inputs=[i,A,B])
 
+    self.assertEqual(str(F), "test:(i0,i1[2x2,3nz],i2[2x2])->(o0[2x2],o1[2x2,3nz]) Switch")
+    with capture_stdout() as out:
+      F.disp(True)
+    self.assertIn("[f, f], f", out[0])
+    Fd = ca.Function.deserialize(F.serialize())
+    for i in range(-1, 3):
+      for a, b in zip(Fd(i, A, B), F(i, A, B)):
+        self.checkarray(a, b)
+    info = F.info()
+    self.assertEqual(len(info["f"]), 2)
+    self.assertEqual(info["f_def"].name(), "f")
+
+    # if_else: a single case
+    G = ca.Function.if_else("g", f2, f3)
+    with capture_stdout() as out:
+      G.disp(True)
+    self.assertIn("f, f", out[0])
+    for i in [0, 1]:
+      self.checkfunction(G, G.expand(), inputs=[i, A, B])
+      self.check_codegen(G, inputs=[i, A, B])
+
+    # Single function: false branch returns zeros
+    C = ca.Function.conditional("c", f1)
+    self.checkarray(C(0, A, B)[0], 0*A)
+    self.checkarray(C(1, A, B)[0], f1(A, B)[0])
+
+    # Null cases: signature from the remaining functions
+    for H in [ca.Function.conditional("h", [ca.Function(), f2], f3), ca.Function.conditional("h", [ca.Function()], f3)]:
+      self.assertEqual(H.n_in(), 3)
+      self.assertEqual(H.n_out(), 2)
+      self.checkarray(H(5, A, B)[0], f3(A, B)[0])
+
   def test_max_num_dir(self):
     x = ca.MX.sym("x",10)
 
@@ -3255,6 +3287,28 @@ class Functiontests(casadiTestCase):
         
         ca.GlobalOptions.setTempWorkDir("./")
 
+  @requiresPlugin(ca.Importer,"shell")
+  def test_external_derivatives(self):
+    self.message("external: Jacobian and forward/reverse derivatives found in the library")
+    x = ca.MX.sym("x", 2)
+    p = ca.MX.sym("p")
+    f = ca.Function("fext", [x, p], [ca.sin(x)*p, ca.sumsqr(x)], ["x", "p"], ["r", "s"])
+    cg = ca.CodeGenerator("fext_lib.c")
+    for e in [f, f.jacobian(), f.forward(1), f.reverse(1), f.reverse(2)]:
+      cg.add(e)
+    cg.generate()
+    F = ca.external("fext", ca.Importer("fext_lib.c", "shell"))
+    inputs = [ca.DM([0.3, 0.7]), ca.DM(2)]
+    for G, Gref in [(F.jacobian(), f.jacobian()), (F.forward(1), f.forward(1)), (F.reverse(1), f.reverse(1)),
+                    (F.reverse(2), f.reverse(2)), (F.reverse(3), f.reverse(3))]:
+      args = inputs + [ca.DM.rand(Gref.sparsity_in(i)) for i in range(2, Gref.n_in())]
+      for a, b in zip(G.call(args), Gref.call(args)):
+        self.checkarray(a, b)
+    for G in [F.jacobian(), F.forward(1), F.reverse(1), F.reverse(2)]:
+      self.assertEqual(G.class_name(), "External")
+    self.assertNotEqual(F.reverse(3).class_name(), "External")
+    os.remove("fext_lib.c")
+
   def test_custom_jacobian(self):
     x = ca.MX.sym("x")
     p = ca.MX.sym("p")
@@ -3324,13 +3378,17 @@ class Functiontests(casadiTestCase):
       ins = [ca.sparsify(ca.DM([[1, 0, 0], [2, 4, 0], [7, 8, 9]])), ca.DM([[1, 3], [4, 5]])]
       f(*ins)
 
-      self.check_codegen(f, inputs=ins, std="c99", main=True,
-                         opts={"dump_dir_suffix": "_codegen"})
+      for thread_safe in [False, True]:
+        self.check_codegen(f, inputs=ins, std="c99", main=True,
+                           opts={"dump_dir_suffix": "_codegen", "thread_safe": thread_safe},
+                           definitions=["CASADI_THREAD_TYPE=CASADI_THREAD_TYPE_WINDOWS"]
+                           if thread_safe and os.name == 'nt' else None)
 
-      for name in ["f.000000.in.txt", "f.000000.in.x.mtx", "f.000000.in.z.mtx",
-                    "f.000000.out.a.mtx", "f.000000.out.c.mtx", "f.000000.out.txt"]:
-        self.file_equal(os.path.join("dump_fn", name),
-                        os.path.join("dump_fn_codegen", name))
+        for name in ["f.000000.in.txt", "f.000000.in.x.mtx", "f.000000.in.z.mtx",
+                      "f.000000.out.a.mtx", "f.000000.out.c.mtx", "f.000000.out.txt"]:
+          self.file_equal(os.path.join("dump_fn", name),
+                          os.path.join("dump_fn_codegen", name))
+        shutil.rmtree("dump_fn_codegen")
 
       for d in ["dump_fn", "dump_fn_codegen"]:
         if os.path.exists(d):
@@ -5159,6 +5217,29 @@ class Functiontests(casadiTestCase):
       F = ca.Function("F",[x,y],[f.map(2)(ca.repmat(x,1,2),y)[0]],["x","y"],["g"])
       self.assertEqual(F.which_jump("x",["g"],True),[True,False,False]*2)
 
+      # Through a map with reduced inputs and outputs
+      xx = X.sym("xx",2,2)
+      Gref = ca.Function("G",[xx,y],[f(xx[:,0],y)[0]+f(xx[:,1],y)[0],ca.horzcat(f(xx[:,0],y)[1],f(xx[:,1],y)[1])])
+      for M in [f.map("M","serial",2,[1],[0]), f.map(2,[False,True],[True,False])]:
+        r = M(xx,y)
+        G = ca.Function("G",[xx,y],[r[0],r[1]])
+        for i in range(2):
+          for j in range(2):
+            self.assertEqual(G.jump_sparsity(i,j),Gref.jump_sparsity(i,j))
+            self.assertEqual(M.jump_sparsity(i,j),Gref.jump_sparsity(i,j))
+        for v in [xx, y]:
+          for tr in [False, True]:
+            self.assertEqual(ca.which_jump(ca.vertcat(*[ca.vec(e) for e in M(xx,y)]),v,tr),
+                             ca.which_jump(ca.vertcat(*[ca.vec(e) for e in Gref(xx,y)]),v,tr))
+      M = f.map(2,[False,True],[True,False])
+      MS = M.get_function(M.get_function()[0])
+      self.assertEqual(MS.class_name(),"MapSum")
+      self.assertEqual(MS.get_function(),["f"])
+      self.assertEqual(MS.get_function("f").name(),"f")
+      with self.assertInException('No function "g" in'):
+        MS.get_function("g")
+      self.assertIn("f",[e.name() for e in M.find_functions()])
+
     # Callback: dense unless declared
     class Fun(ca.Callback):
       def __init__(self, declared):
@@ -5181,6 +5262,8 @@ class Functiontests(casadiTestCase):
       cb = Fun(declared)
       for i, v in enumerate([a, b]):
         self.assertEqual(ca.which_jump(ca.vertcat(*cb(a,b)),v,True),ref[i])
+        ref_in = ca.densify(ca.sum1(ca.vertcat(*[ca.DM(cb.jump_sparsity(o,i),1) for o in range(2)])))
+        self.assertEqual(ca.which_jump(ca.vertcat(*cb(a,b)),v,False),[e>0 for e in ref_in.nonzeros()])
       self.assertEqual(ca.jumps_in(ca.vertcat(*cb(a,b)),a),any(ref[0]))
       for (oind, iind), sp in declared.items():
         self.assertTrue(cb.jump_sparsity(oind,iind)==sp)
@@ -5733,7 +5816,54 @@ class Functiontests(casadiTestCase):
             for a in points_u:
                 self.checkfunction_light(F_lu,F_lu2,inputs=[ca.vcat(a),data_u])
 
-  @skip("simde" not in ca.CasadiMeta.feature_list())
+  def test_blazing_spline_structure(self):
+    self.message("blazing_spline: signature, derivatives, serialization and cse merge")
+    def knots_expand(k): return [k[0]]*3 + k + [k[-1]]*3
+    knots_orig = [[0, 0.2, 0.5, 1], [0, 0.4, 1], [0, 1], [0, 0.5, 1], [0, 1]]
+    opts = {"pedantic_mode_order": "ignore", "pedantic_mode_size": "ignore"}
+    def dump(f):
+      cg = ca.CodeGenerator("dump")
+      cg.add(f)
+      return cg.dump()
+    for N in [1, 2, 3, 4, 5]:
+      knots = [knots_expand(k) for k in knots_orig[:N]]
+      dims = [len(k) for k in knots]
+      nc = int(np.prod([len(k)-4 for k in knots]))
+      for knots_arg, extra, names in [(knots, {"precompute_coeff": False}, ["x", "C"]),
+                                      (knots, {"precompute_coeff": True}, ["x", "C"]),
+                                      (dims, {"precompute_coeff": False}, ["x", "C", "knots"]),
+                                      (dims, {"precompute_coeff": True}, ["x", "C", "knots"]),
+                                      (dims, {"precompute_coeff": False, "precompute_grid": True},
+                                       ["x", "C", "knots"])]:
+        for m in [1, 2]:
+          if N > 2 and m > 1: continue
+          if N > 3 and extra["precompute_coeff"]:
+            with self.assertInException("only supports up to 3D"):
+              ca.blazing_spline("F", knots_arg, dict(opts, m=m, **extra))
+            continue
+          F = ca.blazing_spline("F", knots_arg, dict(opts, m=m, **extra))
+          self.assertEqual(F.name_in(), names)
+          self.assertEqual(F.name_out(), ["f"])
+          self.assertEqual(F.size_in(1), (m*nc, 1))
+          self.assertEqual(F.size_out(0), (m, 1))
+          x = ca.MX.sym("x", N)
+          args = [x] + [ca.MX.sym(F.name_in(i), F.sparsity_in(i)) for i in range(1, F.n_in())]
+          y = F(*args)
+          J = ca.jacobian(y, x)
+          H = ca.jacobian(J, x)
+          self.assertEqual(J.sparsity(), ca.Sparsity.dense(m, N))
+          self.assertEqual(H.sparsity(), ca.Sparsity.dense(N*m, N))
+          F2 = ca.Function.deserialize(F.serialize())
+          self.assertEqual(F2.name_in(), names)
+          self.assertEqual(dump(F2), dump(F))
+          # cse lets one second-order call provide all derivative levels
+          G = ca.Function("G", args, ca.cse([y, J, H]))
+          calls = [G.instruction_MX(k) for k in range(G.n_instructions()) if G.instruction_MX(k).is_call()]
+          calls = [e for e in calls if e.which_function().class_name() == "BlazingSplineFunction"]
+          self.assertEqual(len(calls), 1)
+          self.assertEqual(calls[0].which_function().n_out(), 3)
+          self.assertIn("casadi_blazing_%dd_boor_eval" % N, dump(G))
+
   def test_blazing_spline_lookup_mode_derivative(self):
     # lookup_mode must reach the derivative functions: Jacobian, Hessian and
     # forward-sensitivity code only call the '<name>_der' children.
@@ -5827,7 +5957,6 @@ class Functiontests(casadiTestCase):
                                    inputs=[ca.vcat(points[0]), data])
           self.check_codegen(F_test, inputs=[ca.vcat(points[-1]), data], std="c99")
 
-  @skip("simde" not in ca.CasadiMeta.feature_list())
   def test_blazing_spline_pedantic(self):
     # The pedantic checks fire in BlazingSplineFunction::init() based purely
     # on knot counts; they don't require evaluation or JIT. We pass plain
@@ -6551,6 +6680,477 @@ class Functiontests(casadiTestCase):
     Hf = ca.Function("H", [x, lam, sig], [H])
     self.assertEqual(len(Hf.get_function()), 0)                   # no embedded call nodes remain
     self.assertEqual(H.nnz(), 2)                                  # diagonal (objective) only
+
+  def test_xfunction_jacobian_options(self):
+    self.message("XFunction: duplicate io names and jacobian options")
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", 2)
+      with self.assertInException("Duplicate IO name: a."):
+        ca.Function("f", [x], [x], ["a"], ["a"])
+      f = ca.Function("f", [x], [x], ["a"], ["a"], {"allow_duplicate_io_names": True})
+      self.assertEqual(f.name_out(), ["a"])
+      e = ca.vertcat(ca.sin(x[0])*x[1], x[0]**2)
+      J = ca.Function("J", [x], [ca.jacobian(e, x)])
+      for opts in [{"allow_forward": False}, {"allow_reverse": False}, {"verbose": False}]:
+        Jo = ca.Function("Jo", [x], [ca.jacobian(e, x, opts)])
+        self.checkarray(Jo(ca.DM([0.3, 0.7])), J(ca.DM([0.3, 0.7])))
+      with self.assertInException("No such Jacobian option: foo"):
+        ca.jacobian(e, x, {"foo": 1})
+      z = X.sym("z", 0)
+      self.assertEqual(ca.jacobian(e, z).shape, (2, 0))
+      self.assertEqual(ca.jacobian(X(0, 1), x).shape, (0, 2))
+
+  def test_function_internal_defaults(self):
+    self.message("FunctionInternal defaults for functions that are not XFunctions")
+    x = ca.MX.sym("x", 2)
+    y = ca.MX.sym("y")
+    f = ca.Function("f", [x, y], [ca.sin(x)*y, y**2], ["x", "y"], ["r", "s"])
+    F = f.map(3)
+    self.assertEqual(F.class_name(), "Map")
+    with self.assertInException("'export_code' not defined for Map"):
+      F.export_code("matlab")
+    with self.assertInException("'oracle' not defined for Map"):
+      F.oracle()
+    with self.assertInException("simplify passes not supported for Map"):
+      F.transform([["simplify", "ref_count"]])
+    self.assertEqual(F.transform([["simplify"]]).class_name(), "Map")
+    S = F.slice("S", [1, 0], [1])
+    self.assertEqual(S.name_in(), ["y", "x"])
+    args = [ca.DM.rand(F.sparsity_in(i)) for i in range(2)]
+    self.checkarray(S(args[1], args[0]), F(*args)[1])
+    n = 200
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", n)
+      e = ca.vertcat(x[1:]*x[:-1], x[0]*ca.sum1(x))
+      fv = ca.Function("fv", [x], [e], {"verbose": True})
+      xs = ca.SX.sym("x", n)
+      es = ca.vertcat(xs[1:]*xs[:-1], xs[0]*ca.sum1(xs))
+      with self.assertInAnyOutput("Formed Jacobian sparsity pattern"):
+        self.assertTrue(fv.jac_sparsity(0, 0) == ca.jacobian(es, xs).sparsity())
+    with self.assertInException("'generate_dependencies' not defined for Map"):
+      F.generate_dependencies("deps.c")
+    xs = ca.SX.sym("x", 2)
+    fs = ca.Function("fs", [xs], [ca.sin(xs)*xs[0]])
+    args = [ca.DM([0.3, 0.7]), ca.DM([0.1, 0.2]), ca.DM([1, -1])]
+    for opts in [{"enable_forward": False}, {"enable_reverse": False}]:
+      fo = ca.Function("fo", [xs], [ca.sin(xs)*xs[0]], opts)
+      self.checkarray(fo.forward(1)(*args), fs.forward(1)(*args))
+      self.checkarray(fo.reverse(1)(*args), fs.reverse(1)(*args))
+    fn = ca.Function("fn", [xs], [ca.sin(xs)], {"enable_forward": False, "enable_reverse": False,
+                                                "enable_jacobian": False, "enable_fd": False})
+    for d in [lambda: fn.forward(1), lambda: fn.reverse(1)]:
+      with self.assertInException("Derivatives cannot be calculated for fn"):
+        d()
+    xp = ca.MX.sym("x", 2)
+    fp = ca.Function("fp", [xp], [2*xp, xp[0]], {"print_out": True, "never_inline": True})
+    g = ca.Function("g", [xp], [fp(xp)[0]])
+    with capture_stdout() as out:
+      self.checkarray(g(ca.DM([1, 2])), ca.DM([2, 4]))
+    self.assertIn("Output 1 (o1): NULL", out[0])
+    with self.assertInAnyOutput('Deprecated option "gather_stats"'):
+      ca.Function("g", [x], [x], {"gather_stats": True})
+
+  def test_function_api(self):
+    self.message("Function introspection and conversion API")
+    x = ca.MX.sym("x", 2)
+    y = ca.MX.sym("y")
+    f = ca.Function("f", [x, y], [ca.sin(x)*y, y**2], ["x", "y"], ["r", "s"])
+    fs = f.expand()
+    J = f.jacobian()
+    self.assertEqual(list(f.cache().keys()), ["jac_f"])
+    self.assertEqual(f.cache()["jac_f"].name(), J.name())
+    self.assertTrue(f.has_in("y") and not f.has_in("r"))
+    self.assertTrue(f.has_out("s") and not f.has_out("x"))
+    with capture_stdout() as out:
+      f.print_dimensions()
+    self.assertIn('Input 0 ("x"): 2x1', out[0])
+    self.assertIn('Output 1 ("s"): 1x1', out[0])
+    with capture_stdout() as out:
+      f.print_options()
+    self.assertIn('"error_on_fail"', out[0])
+    with capture_stdout() as out:
+      f.print_option("max_io")
+    self.assertIn("max_io", out[0])
+
+    # Deprecated factory-based derivative helpers
+    self.assertEqual(f.jacobian_old(0, 0).name_out(), ["jac_r_x", "r", "s"])
+    H = f.hessian_old(0, 1)
+    self.assertEqual(H.name_out(), ["hess_s_x_x", "grad_s_x", "r", "s"])
+    self.checkarray(H(1, 2)[1], ca.DM.zeros(2))
+
+    for n, ref in [("a.b", "a_b"), ("", "unnamed"), ("1abc", "a1abc"), ("a__b", "a_b"), ("null", "null1"),
+                   ("jac", "jac1"), ("ok_name", "ok_name"), ("a  b!c", "a_b_c")]:
+      self.assertEqual(ca.Function.fix_name(n), ref)
+      self.assertTrue(ca.Function.check_name(ca.Function.fix_name(n)))
+
+    self.assertEqual(f.min_in(0), -inf)
+    self.assertEqual(f.max_in(0), inf)
+    self.assertEqual(f.nominal_out(0), [1.0, 1.0])
+    self.assertEqual(f.numel_in(), 3)
+    self.assertFalse(f.uses_output())
+    self.assertTrue(f.has_spfwd() and f.has_sprev())
+
+    # Symbolic in/outputs of either kind
+    self.assertEqual(str(fs.sx_in(0)), "[x_0, x_1]")
+    for g in [f, fs]:
+      self.assertEqual([str(e) for e in g.sx_out()], ["[r_0, r_1]", "s"])
+      self.assertEqual(str(g.sx_out(1)), "s")
+      self.assertEqual([str(e) for e in g.mx_out()], ["r", "s"])
+      self.assertEqual(str(g.mx_out(0)), "r")
+
+    # Conversion between list and dict, missing entries get defaults
+    xs = ca.SX.sym("x", 2)
+    for X, Y, g in [(x, y, f), (xs, ca.SX.sym("y"), fs)]:
+      d = g.convert_in([X, Y])
+      self.assertEqual(sorted(d.keys()), ["x", "y"])
+      self.assertTrue(ca.is_equal(d["y"], Y))
+      l = g.convert_in({"x": X})
+      self.assertTrue(ca.is_equal(l[0], X))
+      self.checkarray(ca.evalf(l[1]), 0)
+      d = g.convert_out([X, Y])
+      self.assertTrue(ca.is_equal(d["s"], Y))
+      l = g.convert_out({"s": Y})
+      self.assertTrue(ca.is_equal(l[1], Y))
+      self.assertTrue(np.isnan(float(ca.evalf(l[0]))))
+
+    self.assertEqual(str(f.instruction_MX(3)), "(sin(x)*y)")
+    for k in range(fs.n_instructions()):
+      if fs.instruction_id(k) == ca.OP_CONST:
+        self.assertEqual(fs.instruction_constant(k), 2)
+    w = f.wrap_as_needed("w", {})
+    self.checkarray(w(1, 2)[0], f(1, 2)[0])
+
+    # Error paths of the Function API
+    m = f.map(3)
+    for name, call, msg in [
+        ("n_instructions", lambda: m.n_instructions(), "'n_instructions' not defined for Map"),
+        ("instruction_id", lambda: m.instruction_id(0), "'instruction_id' not defined for Map"),
+        ("instruction_input", lambda: m.instruction_input(0), "'instruction_input' not defined"),
+        ("instruction_constant", lambda: m.instruction_constant(0), "'instruction_constant' not defined"),
+        ("instruction_output", lambda: m.instruction_output(0), "'instruction_output' not defined"),
+        ("instruction_MX", lambda: m.instruction_MX(0), "'instruction_MX' not defined"),
+        ("instructions_sx", lambda: m.instructions_sx(), "'instructions_sx' not defined"),
+        ("n_nodes", lambda: m.n_nodes(), "'n_nodes' not defined"),
+        ("free_mx", lambda: m.free_mx(), "'free_mx' only defined for 'MXFunction'"),
+        ("free_sx", lambda: m.free_sx(), "'free_sx' only defined for 'SXFunction'"),
+        ("oracle", lambda: m.oracle(), "'oracle' not defined for Map"),
+        ("export_code", lambda: m.export_code("matlab"), "'export_code' not defined for Map"),
+        ("generate_lifted", lambda: m.generate_lifted(), "'generate_lifted' only defined for 'MXFunction'"),
+        ("index_in", lambda: f.index_in("q"), "Function::index_in"),
+        ("index_out", lambda: f.index_out("q"), "Function::index_out"),
+        ("name_in", lambda: f.name_in(5), "Function::name_in"),
+        ("name_out", lambda: f.name_out(5), "Function::name_out"),
+        ("sparsity_in", lambda: f.sparsity_in(5), "Function::sparsity_in"),
+        ("sparsity_in", lambda: f.sparsity_in("q"), "Function::sparsity_in"),
+        ("sparsity_out", lambda: f.sparsity_out(5), "Function::sparsity_out"),
+        ("sparsity_out", lambda: f.sparsity_out("q"), "Function::sparsity_out"),
+        ("is_diff_in", lambda: f.is_diff_in(5), "Function::is_diff_in"),
+        ("is_diff_out", lambda: f.is_diff_out(5), "Function::is_diff_out"),
+        ("jac_sparsity", lambda: f.jac_sparsity(5, 0), "Function::jac_sparsity"),
+        ("jump_sparsity", lambda: f.jump_sparsity(5, 0), "Function::jump_sparsity"),
+        ("which_jump", lambda: f.which_jump("q", ["r"]), "Function::which_jump"),
+        ("which_depends", lambda: f.which_depends("q", ["r"]), "Function::which_depends"),
+        ("sx_in", lambda: f.sx_in(5), "Function::sx_in"),
+        ("sx_out", lambda: f.sx_out(5), "Function::sx_out"),
+        ("get_function", lambda: f.get_function("q"), "No such function 'q'"),
+        ("get_function", lambda: fs.get_function("q"), "No such function 'q'"),
+        ("find_function", lambda: f.find_function("q"), "'q' not found"),
+        ("slice", lambda: f.slice("s", [5], [0]), "Function::slice"),
+        ("stats", lambda: ca.Function("g", [x], [2*x]).stats(), "first evaluate it numerically"),
+        ("stats", lambda: ca.Function("g", [x], [2*x]).stats(5), "not yet numerically evaluated"),
+        ("change_option", lambda: f.change_option("foo", 1), "Option 'foo' does not exist"),
+        ("change_option", lambda: f.change_option("max_io", 1), "Option 'max_io' cannot be changed"),
+        ("call", lambda: f.call({"q": 1}), "Function::call"),
+        ("call", lambda: f.call({"q": x}), "Function::call"),
+        ("call", lambda: fs.call({"q": xs}), "Function::call"),
+        ("mapsum", lambda: f.mapsum([x]), "Function::mapsum"),
+        ("conditional", lambda: ca.Function.conditional("c", [f], m), "Function::conditional"),
+        ("if_else", lambda: ca.Function.if_else("c", f, m), "Function::if_else"),
+        ("bspline", lambda: ca.Function.bspline("b", [[0, 0, 1, 1]], [1, 2], [1, 1]), "Degree list length")]:
+      with self.assertInException(msg):
+        call()
+
+    # change_option on options that can be changed after construction
+    g = ca.Function("g", [x], [2*x])
+    for k, v in [("print_in", True), ("print_out", True), ("print_canonical", True), ("ad_weight", 0.5),
+                 ("ad_weight_sp", 0.5), ("dump", False), ("dump_in", False), ("dump_out", False),
+                 ("dump_dir", "."), ("dump_format", "txt"), ("verbose", False), ("regularity_check", True)]:
+      g.change_option(k, v)
+    with capture_stdout() as out:
+      g(3)
+    self.assertIn("Input 0 (i0): 2x1: [3.0000000000000000e+00, 3.0000000000000000e+00]", out[0])
+    self.assertIn("Output 0 (o0): 2x1: [6.0000000000000000e+00, 6.0000000000000000e+00]", out[0])
+
+  def compile_syntax_only(self, fname, includes=[], definitions=[]):
+    import subprocess
+    inc = [ca.GlobalOptions.getCasadiIncludePath()] + includes
+    cmd = ["gcc", "-fsyntax-only", "-Wall", "-Werror", "-Wno-unused-parameter", "-Wno-unused-function",
+           "-Wno-unused-variable", "-Wno-unknown-pragmas", fname] + ["-I" + e for e in inc] + ["-D" + d for d in definitions]
+    out = subprocess.run(cmd, capture_output=True, text=True)
+    self.assertEqual(out.returncode, 0, out.stderr)
+
+  def test_codegen_pool_double(self):
+    self.message("codegen: named constant pools, overridable through get_pool_double")
+    import ctypes
+    x = ca.MX.sym("x")
+    c = ca.MX(ca.DM([1, 2, 3]), "foo")
+    d = ca.MX(ca.DM(5), "bar")
+    f = ca.Function("fpool", [x], [x*c+d, d*c])
+    self.checkarray(f(2)[0], ca.DM([7, 9, 11]))
+    ret = self.check_codegen(f, inputs=[2])
+    if not ret: return
+    F = ret["F"]
+    # The pool getter is prefixed by the generated file's name
+    prefix = os.path.splitext(os.path.basename(ret["libname"]))[0]
+    get_pool = getattr(ctypes.CDLL(ret["libname"]), prefix + "_get_pool_double")
+    get_pool.restype = ctypes.POINTER(ctypes.c_double)
+    self.assertFalse(get_pool(b"baz"))
+    get_pool(b"foo")[1] = 20
+    get_pool(b"bar")[0] = 1
+    self.checkarray(F(2)[0], ca.DM([3, 41, 7]))
+    self.checkarray(F(2)[1], ca.DM([1, 20, 3]))
+
+  def test_codegen_options(self):
+    self.message("CodeGenerator options")
+    x = ca.MX.sym("x", 2)
+    y = ca.MX.sym("y")
+    f = ca.Function("f", [x, y], [ca.log1p(x)*y, ca.expm1(y)], ["x", "y"], ["r", "s"])
+    g = ca.Function("g", [x], [ca.vertcat(x, 3.5, ca.DM.ones(6)*x[0])])
+    inputs = [ca.DM([0.3, 0.7]), 0.2]
+    self.check_codegen(f, inputs=inputs)
+    opts = {"mex": True, "with_header": True, "with_import": True, "with_export": True, "unroll_args": True,
+            "verbose": False, "static_aux": True, "inline_aux": False, "casadi_int": "long long int",
+            "indent": 4, "max_declarations_per_line": 2, "max_initializer_elements_per_line": 3,
+            "infinity": "INFINITY", "nan": "NAN", "real_min": "1e-300", "include_math": True}
+    # mex helpers are unused unless MATLAB_MEX_FILE is defined
+    self.check_codegen(f, inputs=inputs, opts=dict(opts),
+                       extra_options=["-Wno-unused-function", "-Wno-unused-const-variable"]
+                       if os.name != 'nt' else [])
+
+    for funs in [[f], [f, g]]:
+      cg = ca.CodeGenerator("cg_opts", opts)
+      for e in funs: cg.add(e)
+      cg.generate()
+      with open("cg_opts.c") as fh: code = fh.read()
+      with open("cg_opts.h") as fh: header = fh.read()
+      self.assertIn("CASADI_SYMBOL_IMPORT", header)
+      self.assertIn("int f_unrolled(const casadi_real* x, const casadi_real* y, casadi_real* r, casadi_real* s", code)
+      self.assertIn("void mexFunction(", code)
+      self.assertIn("mex_f(resc, resv, argc, argv)" if len(funs)==1 else "/* name error */", code)
+      self.assertIn("Possible values: " + " ".join("'%s'" % e.name() for e in funs), code)
+      self.assertIn("#define casadi_int long long int", code)
+      self.assertIn("    ", code)
+      if len(funs)==2:
+        ret = self.compile_external("f", "cg_opts.c", extra_options=["-Wno-unused-function", "-Wno-unused-const-variable"]
+                                    if os.name != 'nt' else [])
+        if ret: self.checkarray(ret[0](*inputs)[0], f(*inputs)[0])
+      # The mex variant needs MATLAB's libraries to link: syntax check only
+      matlab = shutil.which("matlab")
+      if matlab and os.name != 'nt':
+        root = os.path.dirname(os.path.dirname(os.path.realpath(matlab)))
+        self.compile_syntax_only("cg_opts.c", [os.path.join(root, "extern", "include")], ["MATLAB_MEX_FILE"])
+
+    # Simulink S-function wrapper
+    cg = ca.CodeGenerator("cg_sfun", {"with_sfunction": True})
+    cg.add(f)
+    cg.generate()
+    with open("sfun_f.c") as fh: sfun = fh.read()
+    self.assertIn("#define S_FUNCTION_NAME sfun_f", sfun)
+    self.assertIn('#include "cg_sfun.h"', sfun)
+    self.assertIn("ssSetNumInputPorts(S, 2)", sfun)
+    matlab = shutil.which("matlab")
+    if matlab and os.name != 'nt':
+      root = os.path.dirname(os.path.dirname(os.path.realpath(matlab)))
+      self.compile_syntax_only("sfun_f.c", [os.path.join(root, d) for d in ["extern/include", "simulink/include"]],
+                               ["MATLAB_MEX_FILE"])
+
+    for e in ["cg_opts.c", "cg_opts.h", "cg_sfun.c", "cg_sfun.h", "sfun_f.c"]: os.remove(e)
+
+    for o, msg in [({"foo": 1}, "Unrecognized option: foo"),
+                   ({"with_mem": True}, "'with_mem' and 'force_canonical=false'"),
+                   ({"max_declarations_per_line": -1}, "max_declarations_per_line must be >=0"),
+                   ({"max_initializer_elements_per_line": -1}, "max_initializer_elements_per_line must be >=0")]:
+      with self.assertInException(msg):
+        ca.CodeGenerator("cg_err", o)
+    with self.assertInException("Unknown option 'foo'"):
+      ca.CodeGenerator("cg_err").add(f, {"foo": 1})
+    for t in ["float", "mytype"]:
+      cg = ca.CodeGenerator("cg_custom", {"casadi_real": t})
+      cg.add(g)
+      self.assertIn("#define casadi_real " + t, cg.dump())
+
+  def test_function_options(self):
+    self.message("Function construction/evaluation options")
+    x = ca.MX.sym("x", 2)
+    y = ca.MX.sym("y")
+    z = ca.MX.sym("z")
+    with capture_stdout() as out:
+      ca.Function("f", [x, y, z], [x, y, z], {"max_io": 2})
+    self.assertIn("Function f has many inputs (3 > max_io (=2))", out[1])
+    self.assertIn("Function f has many outputs (3 > max_io (=2))", out[1])
+    g = ca.Function("g", [x], [x])
+    with capture_stdout() as out:
+      ca.Function("f", [x], [x], {"cache": {"foo": g}})
+    self.assertIn("Cannot add 'foo' a.k.a. 'g' to cache", out[1])
+
+    for X in [x, ca.SX.sym("x", 2)]:
+      f = ca.Function("f", [X], [1/X], {"regularity_check": True})
+      self.checkarray(f(ca.DM([1, 2])), ca.DM([1, 0.5]))
+      with self.assertInException("inf detected for output o0 at (row 1, col 0)"):
+        f(ca.DM([1, 0]))
+
+    f = ca.Function("fdump", [x], [2*x], {"dump_out": True, "dump_in": True, "verbose": True, "dump_dir": "."})
+    with capture_stdout() as out:
+      f(3)
+    self.assertIn("dump_out for fdump -> " + os.path.join(".", "fdump.000000.out.txt"), out[0])
+    self.checkarray(ca.DM.from_file("fdump.000000.out.o0.mtx"), ca.DM([6, 6]))
+    for e in glob.glob("fdump.000000.*"): os.remove(e)
+
+  def test_xfunction_internals(self):
+    self.message("MXFunction/SXFunction: lifting, embedded functions, instruction printing, free variables")
+    x = ca.MX.sym("x", 2)
+    p = ca.MX.sym("p")
+    f = ca.Function("f", [x, p], [ca.sin(x**2)*p, x[0]])
+    vdef, vinit = f.generate_lifted()
+    self.assertEqual(vdef.n_in(), 2)
+    self.assertEqual(vinit.n_out(), 0)
+    for a, b in zip(vdef(ca.DM([1, 2]), 2), f(ca.DM([1, 2]), 2)):
+      self.checkarray(a, b)
+
+    xs = ca.SX.sym("x", 2)
+    fs = ca.Function("fs", [xs], [ca.sin(xs)], {"never_inline": True})
+    for g, n in [(ca.Function("g", [x], [f(x, 1)[0]]), "f"), (ca.Function("gs", [xs], [fs(xs)*2]), "fs")]:
+      self.assertEqual(g.get_function(), [n])
+      self.assertEqual(g.get_function(n).name(), n)
+
+    h = ca.Function("h", [x], [x+1], {"print_instructions": True})
+    with capture_stdout() as out:
+      h(3)
+    self.assertIn("h:2: @0 = (@0+@1) outputs:\n0: [4, 4]", out[0])
+    for h in [ca.Function("h", [x], [x+1]), ca.Function("h", [x], [x+1]).expand()]:
+      h.change_option("print_instructions", True)
+      with capture_stdout() as out:
+        h(4)
+      self.assertIn("outputs:\n0: 5", out[0].replace("[5, 5]", "5"))
+    with capture_stdout() as out:
+      ca.Function("h", [x], [x+1, x+1], {"live_variables": False, "verbose": True})
+    self.assertIn("Live variables disabled.", out[0])
+    with capture_stdout() as out:
+      ca.Function("h", [xs], [xs+1, xs+1], {"live_variables": False, "verbose": True})
+    self.assertIn("Live variables disabled.", out[0])
+
+    for X in [x, xs]:
+      q = type(X).sym("q")
+      hf = ca.Function("hf", [X], [X+q], {"allow_free": True})
+      with self.assertInException("Code generation of 'hf' is not possible since variables [q] are free"):
+        hf.generate("hf.c")
+    with self.assertInException("since variables [q] are free"):
+      ca.Function("hf", [xs], [xs+ca.SX.sym("q")], {"allow_free": True})(3)
+    # Free SX variables in symbolic evaluation and in the printed algorithm
+    q = ca.SX.sym("q")
+    hf = ca.Function("hf", [xs], [xs*q+1], {"allow_free": True})
+    self.assertIn("@1 = q;", hf.str(True))
+    x2 = ca.SX.sym("x2", 2)
+    self.assertTrue(ca.is_equal(hf(x2), x2*q+1, 2))
+
+  @requiresPlugin(ca.Importer, "shell")
+  def test_shell_compiler_options(self):
+    if os.name == 'nt' or sys.platform == 'darwin': return
+    self.message("shell compiler options")
+    x = ca.MX.sym("x", 2)
+    f = ca.Function("fshell", [x], [ca.sin(x)])
+    f.generate("fshell.c")
+    inc = 'inc dir "q"\\'
+    opts = {"compiler": "gcc", "linker": "gcc", "compiler_setup": "-fPIC -c", "linker_setup": "-shared",
+            "compiler_output_flag": "-o ", "linker_output_flag": "-o ", "compiler_include_flag": "-I",
+            "include_dirs": [inc], "extra_suffixes": [".extra"], "name": "tmp_shell_opts", "temp_suffix": False,
+            "cleanup": True, "verbose": True}
+    with capture_stdout() as out:
+      imp = ca.Importer("fshell.c", "shell", opts)
+    self.assertIn('"-Iinc dir \\"q\\"\\\\"', out[0])
+    self.assertTrue(imp.library().endswith("tmp_shell_opts.so"))
+    F = ca.external("fshell", imp)
+    self.checkarray(F(ca.DM([1, 2])), ca.sin(ca.DM([1, 2])))
+    del F, imp
+    self.assertFalse(os.path.exists("tmp_shell_opts.so"))
+    with self.assertInException("Compilation failed"):
+      ca.Importer("fshell.c", "shell", {"compiler": "false"})
+    with self.assertInException("Linking failed"):
+      ca.Importer("fshell.c", "shell", {"linker": "false"})
+    os.remove("fshell.c")
+
+  @requires_nlpsol("ipopt")
+  def test_oracle_function_monitor(self):
+    self.message("OracleFunction: monitor and evaluation warnings")
+    x = ca.MX.sym("x")
+    opts = {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"}
+    nlp = {"x": x, "f": (x-1)**2, "g": x}
+    with capture_stdout() as out:
+      S = ca.nlpsol("S", "ipopt", nlp, dict(opts, monitor=["nlp_f", "nlp_g"]))
+      r = S(x0=0.5, lbg=-10, ubg=10)
+    self.checkarray(r["x"], 1, digits=6)
+    self.assertIn("nlp_g input nonzeros:\n 0 (x): [0.5]\n 1 (p): 0", out[0])
+    self.assertIn("nlp_f output nonzeros:\n 0 (f): [0.25]", out[0])
+    nlp = {"x": x, "f": ca.sqrt(x)}
+    with capture_stdout() as out:
+      ca.nlpsol("S", "ipopt", nlp, dict(opts, show_eval_warnings=True))(x0=-1)
+    self.assertIn("S:nlp_grad_f failed: NaN detected for output grad_f_x, at (row 0, col 0).", out[1])
+
+  def test_monitor(self):
+    self.message("MX monitor node")
+    x = ca.MX.sym("x", 2)
+    f = ca.Function("f", [x], [ca.sin(x).monitor("foo")**2])
+    x0 = ca.DM([1, 2])
+    ref = ca.sin(x0)**2
+    for g in [f, ca.Function.deserialize(f.serialize())]:
+      with capture_stdout() as out:
+        self.checkarray(g(x0), ref)
+      self.assertIn("foo:\n2x1: [8.4147098480789650e-01, 9.0929742682568171e-01]", out[0])
+    with capture_stdout() as out:
+      self.checkarray(f.expand()(x0), ref)
+    self.assertEqual(out[0], "")
+    self.assertEqual(f.jac_sparsity(0, 0), ca.Sparsity.diag(2))
+    J = ca.Function("J", [x], [ca.jacobian(f(x), x), ca.gradient(ca.sum1(f(x)), x)])
+    with capture_stdout() as out:
+      r = J(x0)
+    self.checkarray(r[0], ca.diag(ca.sin(2*x0)))
+    self.checkarray(r[1], ca.sin(2*x0))
+    self.assertIn("fwd(0) of foo:", out[0])
+    self.assertIn("adj(0) of foo:", out[0])
+    y = x.monitor("bar")
+    self.assertEqual(str(y), "monitor(x, bar)")
+    h = ca.Function("h", [x], [y, 2*x, ca.sum1(y)])
+    self.assertEqual(h.jac_sparsity(2, 0), ca.Sparsity.dense(1, 2))
+    self.assertEqual(h.expand().jac_sparsity(0, 0), ca.Sparsity.diag(2))
+    z = ca.MX.sym("z", 400)
+    k = ca.Function("k", [z], [ca.sum1(z[::2].monitor("baz"))])
+    self.assertEqual(k.jac_sparsity(0, 0), ca.Sparsity.triplet(1, 400, [0]*200, list(range(0, 400, 2))))
+    with capture_stdout() as out:
+      r = h.call([x], True, False)
+      self.checkarray(ca.evalf(ca.substitute(r[0], x, x0)), x0)
+    self.check_codegen(h, inputs=[x0])
+
+  def test_callback_defaults(self):
+    self.message("Callback: default implementations")
+    class Bare(ca.Callback):
+      def __init__(self, flags=(), twice=False):
+        ca.Callback.__init__(self)
+        self.flags = flags
+        self.construct("bare", {})
+        if twice: self.construct("bare2", {})
+      def has_jacobian(self): return "jac" in self.flags
+      def has_forward(self, nfwd): return "fwd" in self.flags
+      def has_reverse(self, nadj): return "adj" in self.flags
+    with self.assertInException("Internal class already created"):
+      Bare(twice=True)
+    with self.assertInException("'eval_dm' not defined for CallbackInternal"):
+      Bare()(3)
+    self.assertFalse(Bare().uses_output())
+    for flag, f, msg in [("jac", lambda b: b.jacobian(), "get_jacobian"),
+                         ("fwd", lambda b: b.forward(1), "get_forward"),
+                         ("adj", lambda b: b.reverse(1), "get_reverse")]:
+      with self.assertInException("'%s' not defined for CallbackInternal" % msg):
+        f(Bare((flag,)))
 
 if __name__ == '__main__':
     unittest.main()   

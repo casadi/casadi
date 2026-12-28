@@ -1592,5 +1592,155 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
             
             self.checkarray(dual_opti, dual_all)
     
+    @requires_nlpsol("ipopt")
+    def test_debug_interface(self):
+        self.message("Opti debug interface on a solved problem")
+        opti = ca.Opti()
+        x = opti.variable(2)
+        y = opti.variable()
+        z = opti.variable()
+        p = opti.parameter()
+        q = ca.vertcat(*[opti.parameter() for i in range(8)])
+        opti.set_value(p, 3)
+        opti.minimize((x[0]-1)**2 + (x[1]-2)**2 + y**2)
+        c_simple = x[0] <= 0.5
+        c_general = x[1] + y >= p
+        c_range = 0 <= (x <= 4)
+        opti.subject_to(c_simple)
+        opti.subject_to(c_general, 10, {"meta": {"tag": "general"}})
+        opti.subject_to(c_range, ca.DM([1, 2]))
+        opti.set_linear_scale(y, 2, 1)
+        opti.update_user_dict(c_general, {"extra": 1})
+        self.assertEqual(opti.user_dict(c_general)["tag"], "general")
+        self.assertEqual(opti.user_dict(c_general)["extra"], 1)
+        with self.assertInException("Unknown option: foo"):
+            opti.subject_to(x[0] >= -10, 1, {"foo": 1})
+        opti.solver("ipopt", {"detect_simple_bounds": True, "print_time": False, "ipopt.print_level": 0})
+        sol = opti.solve()
+
+        # Reference: x0 = 0.5 at its bound, x1 + y = 3 with x1-2 = y
+        self.checkarray(sol.value(x), ca.DM([0.5, 2.5]), digits=6)
+        self.checkarray(sol.value(y), 0.5, digits=6)
+
+        d = sol.opti.debug
+        d.assert_baked()
+        d.assert_solved()
+        # Constraint 0 became a bound on x[0], constraint 1 stays as g[0]
+        self.assertEqual(d.g_index_reduce_g(0), -1)
+        self.assertEqual(d.g_index_reduce_x(0), 0)
+        self.assertEqual(d.g_index_reduce_g(1), 0)
+        self.assertEqual(d.g_index_unreduce_g(0), 1)
+        self.assertTrue(ca.is_equal(d.g_lookup(1), c_general))
+        self.assertTrue(ca.is_equal(d.g_lookup(3), c_range))
+        self.assertTrue(ca.is_equal(d.x_lookup(1), x))
+        self.assertTrue(ca.is_equal(d.x_lookup(2), y))
+        self.assertTrue("At nonzero 1." in d.x_describe(1))
+        self.assertTrue("At nonzero 1, part 0." in d.g_describe(3))
+        self.assertTrue(d.describe(c_general).startswith("Opti constraint of shape 1x1"))
+        self.assertTrue(d.describe(ca.MX(3)).startswith("Constant"))
+        self.assertTrue(d.describe(ca.sum1(q)).endswith("..."))
+        self.assertTrue("General expression, dependent on 2 symbols" in d.describe(x[0] * y))
+        with self.assertInAnyOutput("Unknown option 'foo'"):
+            d.describe(x, 0, {"foo": 1, "max_stacktrace_depth": 1})
+        with self.assertInException("Opti symbol is not used in Solver"):
+            d.assert_active_symbol(z)
+        d.assert_active_symbol(x)
+
+        # Show all constraints: a negative tolerance counts everything as violated
+        with self.assertOutput(["reduced to bound on x[0]", "reduced to g[0]", "(scaled)"], []):
+            d.show_infeasibilities(-1)
+        with self.assertOutput([], ["reduced to"]):
+            d.show_infeasibilities(1)
+
+        # Split solve: prepare, evaluate the solver on the stored arguments, store the result
+        a = d.copy().debug
+        a.solve_prepare()
+        res = a.solve_actual(a.arg())
+        a.res(res)
+        self.checkarray(a.value(x), sol.value(x), digits=6)
+        self.checkarray(res["x"], d.res()["x"], digits=6)
+
+    def test_error_wrapping(self):
+        self.message("Opti errors name the failing method")
+        other = ca.Opti()
+        xo = other.variable()
+        opti = ca.Opti()
+        x = opti.variable()
+        opti.minimize(x**2)
+        d = opti.debug
+        unknown = "belonging to a different instance of Opti"
+        unsolved = "you have not solved the Opti stack yet"
+        unbaked = "you have not baked the Opti stack yet"
+        a = ca.MX.sym("a")
+        f_unknown = ca.Function("foo", [a], [a * 2])
+        cases = [("variable", lambda: opti.variable(2, 2, "foo"), "Unknown attribute 'foo'"),
+                 ("parameter", lambda: opti.parameter(2, 2, "foo"), "Unknown attribute 'foo'"),
+                 ("parameter", lambda: opti.parameter(ca.Sparsity.dense(2), "foo"), 'attribute=="full"'),
+                 ("parameter", lambda: opti.parameter(ca.MX.sym("s"), "foo"), 'attribute=="full"'),
+                 ("minimize", lambda: opti.minimize(ca.vertcat(x, x)), "Objective must be scalar"),
+                 ("subject_to", lambda: opti.subject_to(x), "Constraint type unknown"),
+                 ("subject_to", lambda: opti.subject_to([x >= 0, x]), "Constraint type unknown"),
+                 ("subject_to", lambda: opti.subject_to([x >= 0], {"foo": 1}), "Unknown option: foo"),
+                 ("set_domain", lambda: opti.set_domain(xo, "integer"), unknown),
+                 ("set_initial", lambda: opti.set_initial(xo, 3), unknown),
+                 ("set_initial", lambda: opti.set_initial([x >= 3]), "is_op(OP_EQ)"),
+                 ("set_value", lambda: opti.set_value(xo, 3), unknown),
+                 ("set_value", lambda: opti.set_value([x == 3]), "You cannot set a value for a variable"),
+                 ("set_domain", lambda: opti.set_domain(x, "foo"), "Unknown domain 'foo'"),
+                 ("set_linear_scale", lambda: opti.set_linear_scale(xo, 3), unknown),
+                 ("value", lambda: opti.value(xo), unknown),
+                 ("dual", lambda: opti.dual(x >= 0), "Constraint not present in Opti stack"),
+                 ("scale_helper", lambda: opti.scale_helper(f_unknown), "Unknown helper function 'foo'"),
+                 ("stats", lambda: opti.stats(), unsolved),
+                 ("update_user_dict", lambda: opti.update_user_dict(xo, {"a": 1}), unknown),
+                 ("user_dict", lambda: opti.user_dict(xo), unknown),
+                 ("to_function", lambda: opti.to_function("f", [x], [x]), "!solver_name_.empty()"),
+                 ("is_parametric", lambda: d.is_parametric(xo), unknown),
+                 ("symvar", lambda: d.symvar(xo), unknown),
+                 ("symvar", lambda: d.symvar(xo, ca.OPTI_VAR), unknown),
+                 ("canon_expr", lambda: d.canon_expr(xo >= 0), unknown),
+                 ("get_meta", lambda: d.get_meta(xo), unknown),
+                 ("get_meta_con", lambda: d.get_meta_con(x >= 0), "Constraint not present in Opti stack"),
+                 ("assert_active_symbol", lambda: d.assert_active_symbol(x), unbaked),
+                 ("assert_baked", lambda: d.assert_baked(), unbaked),
+                 ("assert_solved", lambda: d.assert_solved(), unsolved),
+                 ("assert_empty", lambda: d.assert_empty(), "f_.is_empty()"),
+                 ("x_lookup", lambda: d.x_lookup(100), "Index 100 out of range for 1 decision variables"),
+                 ("g_lookup", lambda: d.g_lookup(100), "Index 100 out of range for 0 constraints"),
+                 ("g_index_reduce_g", lambda: d.g_index_reduce_g(0), unsolved),
+                 ("g_index_reduce_x", lambda: d.g_index_reduce_x(0), unsolved),
+                 ("g_index_unreduce_g", lambda: d.g_index_unreduce_g(0), unsolved),
+                 ("show_infeasibilities", lambda: d.show_infeasibilities(), unsolved),
+                 ("solve_prepare", lambda: d.solve_prepare(), "!is_null()"),
+                 ("res", lambda: d.res({}), "map::at")]
+        for name, fun, msg in cases:
+            with self.assertInException("Error in Opti::" + name + " "):
+                fun()
+            with self.assertInException(msg):
+                fun()
+        with self.assertInException("Unknown dictionary entry: 'c'"):
+            opti.to_function("f", {"a": x, "c": 2 * x}, ["a"], ["b"])
+
+    @requires_nlpsol("ipopt")
+    def test_to_function_dict(self):
+        opti = ca.Opti()
+        x = opti.variable()
+        p = opti.parameter()
+        opti.minimize((x - p)**2)
+        opti.solver("ipopt", {"print_time": False, "ipopt.print_level": 0})
+        f = opti.to_function("f", {"p": p, "y": 2 * x}, ["p"], ["y"])
+        self.assertEqual(f.name_in(), ["p"])
+        self.assertEqual(f.name_out(), ["y"])
+        self.checkarray(f(p=3)["y"], 6, digits=6)
+        opti.set_value(p, 1)
+        sol = opti.solve()
+        self.checkarray(sol.value(ca.SX(3)), 3)
+        with self.assertInException("Opti works with MX: cannot evaluate SX expression q"):
+            sol.value(ca.SX.sym("q"))
+        self.assertTrue("CasADi solver was called: Solve_Succeeded" in str(sol))
+        opti.update_user_dict([x, p], {"tag": 1})
+        self.assertEqual(opti.user_dict(x)["tag"], 1)
+        self.assertEqual(opti.user_dict(p)["tag"], 1)
+
 if __name__ == '__main__':
     unittest.main()

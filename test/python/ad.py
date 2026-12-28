@@ -940,5 +940,20 @@ class ADtests(casadiTestCase):
             
             assert J0==J1
 
+  def test_transposed_seeds(self):
+    self.message("forward/reverse with seeds transposed with respect to the arguments")
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", 2)
+      e = ca.vertcat(ca.sin(x[0])*x[1], x[0]**2)
+      v = X.sym("v", 2)
+      w = X.sym("w", 2)
+      ref = ca.Function("ref", [x, v, w], [ca.jtimes(e, x, v), ca.jtimes(e, x, w, True)])
+      fsens = ca.forward([e], [x], [[v.T]])[0][0]
+      asens = ca.reverse([e], [x], [[w.T]])[0][0]
+      f = ca.Function("f", [x, v, w], [fsens, asens])
+      args = [ca.DM([0.3, 0.7]), ca.DM([1, 2]), ca.DM([3, -1])]
+      for a, b in zip(f.call(args), ref.call(args)):
+        self.checkarray(ca.vec(a), ca.vec(b))
+
 if __name__ == '__main__':
     unittest.main()

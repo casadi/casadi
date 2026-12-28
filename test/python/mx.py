@@ -5688,5 +5688,371 @@ class MXtests(casadiTestCase):
       ca.DM.set_precision(6)
       ca.DM.set_scientific(False)
 
+  def test_assign_shapes(self):
+    self.message("MX assignment with row-vector indices, transposed and sparse rhs, against SX")
+    numpy.random.seed(0)
+    cases = [
+      lambda X, m: X.__setitem__((ca.DM([[0, 2]]), [0, 1]), m[:2, :2]),
+      lambda X, m: X.__setitem__(([0, 2], ca.DM([[0, 1]])), m[:2, :2]),
+      lambda X, m: X.__setitem__(([0, 2], 1), m[0, :2]),
+      lambda X, m: X.__setitem__(ca.DM(ca.Sparsity.lower(2), [0, 1, 4]), m[:2, :2]),
+      lambda X, m: X.__setitem__([0, 1, 2], m[0, :]),
+      lambda X, m: X.__setitem__([0, 4], type(m)(1, 1)),
+      lambda X, m: X.__setitem__(([0, 1], [1, 2]), ca.diag(m[:2, 0])),
+      lambda X, m: X.nz.__setitem__(slice(0, 2), m[:2, 0]),
+      lambda X, m: X.nz.__setitem__(ca.DM(ca.Sparsity.lower(2), [0, 1, 4]), ca.triu(m[:2, :2])),
+      lambda X, m: X.nz.__setitem__([0, 1, 2], m[0, :]),
+      lambda X, m: X.nz.__setitem__([-1, 0], m[:2, 0]),
+      lambda X, m: X.nz.__setitem__(ca.DM([[0, 1]]), m[0, :2]),
+      lambda X, m: X.nz.__setitem__([], type(m)(1, 1)),
+      lambda X, m: X.nz.__setitem__(ca.DM(ca.Sparsity.dense(3, 3), list(range(9))), X),
+    ]
+    xv = numpy.random.rand(3, 3)
+    mv = numpy.random.rand(3, 3)
+    for i, case in enumerate(cases):
+      res = []
+      for T in [ca.SX, ca.MX]:
+        x = T.sym("x", 3, 3)
+        m = T.sym("m", 3, 3)
+        X = T(x)
+        case(X, m)
+        res.append(ca.Function("f", [x, m], [X])(xv, mv))
+      self.checkarray(res[0], res[1], "case %d" % i)
+    for T in [ca.SX, ca.MX]:
+      X = T.sym("x", 3, 3)
+      with self.assertRaisesRegex(Exception, "Dimension mismatch"):
+        X[[0, 1], [0, 1]] = T.sym("m", 3, 1)
+      with self.assertRaisesRegex(Exception, "Dimension mismatch"):
+        X[ca.DM([0, 1, 2])] = T.sym("m", 2, 2)
+      with self.assertRaisesRegex(Exception, "Dimension mismatch"):
+        X.nz[ca.DM([0, 1, 2, 3])] = T.sym("m", 2, 2)
+
+  def test_erase_mx(self):
+    self.message("MX.erase against SX.erase")
+    xv = numpy.random.rand(3, 3)
+    for args in [([0, 4, 8],), ([0, 2], [1])]:
+      res = []
+      for T in [ca.SX, ca.MX]:
+        x = T.sym("x", 3, 3)
+        X = T(x)
+        X.erase(*args)
+        res.append(ca.Function("f", [x], [X])(xv))
+        self.assertEqual(X.nnz(), 6 if len(args) == 1 else 7)
+      self.checkarray(res[0], res[1])
+
+  def test_mx_queries(self):
+    self.message("MX node queries")
+    s = ca.MX.sym("s")
+    y = ca.MX.sym("y", 2, 2)
+    c = ca.MX(ca.DM([1, 2]), "c")
+    self.assertTrue(c.is_constant())
+    self.checkarray(ca.DM([1, 2]), ca.evalf(c))
+    for n in [ca.MX.nan(2, 3), ca.MX.nan((2, 3))]:
+      self.assertEqual(n.shape, (2, 3))
+      self.assertTrue(numpy.all(numpy.isnan(numpy.array(ca.evalf(n)))))
+    self.assertFalse(s.is_call())
+    r = ca.Function("f", [s], [ca.sin(s)], {"never_inline": True})(2 * s)
+    self.assertTrue(r.is_output() and r.dep(0).is_call())
+    self.assertTrue(ca.mtimes(y, y).is_multiplication())
+    self.assertFalse((y + y).is_multiplication())
+    self.assertTrue(ca.norm_2(y).is_norm())
+    self.assertFalse(ca.sin(y).is_norm())
+    self.assertTrue((s + 2 * s).is_binary())
+    self.assertFalse(ca.sin(s).is_binary())
+    self.assertTrue(ca.sin(s).is_unary())
+    self.assertTrue(y.T.is_transpose())
+    self.assertFalse(y.is_transpose())
+    self.assertTrue((s + 2 * s).is_commutative())
+    self.assertFalse((s - ca.sin(s)).is_commutative())
+    self.assertTrue(ca.sin(s).is_commutative())
+    with self.assertRaisesRegex(Exception, "must be binary or unary operation"):
+      s.is_commutative()
+    self.assertEqual(s.n_out(), 1)
+    self.assertEqual(ca.Function("f", [s], [s, ca.sin(s)], {"never_inline": True})(2 * s)[0].dep().n_out(), 2)
+    self.assertEqual(ca.sin(s).info(), {})
+    with self.assertRaisesRegex(Exception, "not a dump node"):
+      s.reset_dump_count()
+    with self.assertRaisesRegex(Exception, "Not implemented"):
+      ca.inv_minor(y)
+    yv = numpy.array([[2, 1], [1, 3]])
+    with self.assertRaisesRegex(Exception, "'eval' not defined"):
+      ca.Function("f", [y], [ca.inv_node(y)])(yv)
+    # inlining rewrites the placeholder via inv(); derivatives come from the node itself
+    for e, ref in [(ca.inv_node(y), numpy.linalg.inv(yv)),
+                   (ca.jacobian(ca.inv_node(y), y), ca.Function("r", [y], [ca.jacobian(ca.inv(y), y)])(yv)),
+                   (ca.jacobian(ca.inv_node(y), y, {"symmetric": False}).T, None)]:
+      g = ca.Function("g", [y], [e])
+      y2 = ca.MX.sym("y2", 2, 2)
+      ei = g.call([y2], True, False)[0]
+      if ref is None:
+        ref = ca.Function("r", [y], [ca.jacobian(ca.inv(y), y).T])(yv)
+      self.checkarray(ref, ca.Function("f", [y2], [ei])(yv))
+    yb = ca.MX.sym("yb", 2, 2)
+    rs = ca.reverse([ca.inv_node(y)], [y], [[yb]])[0][0]
+    rr = ca.reverse([ca.inv(y)], [y], [[yb]])[0][0]
+    ybv = numpy.array([[1, -1], [0.5, 2]])
+    self.checkarray(ca.Function("r", [y, yb], [rr])(yv, ybv),
+                    ca.Function("f", [y2, yb], [ca.Function("g", [y, yb], [rs]).call([y2, yb], True, False)[0]])(yv, ybv))
+    for e, ref in [(ca.mrdivide(y.T, y), yv.T @ numpy.linalg.inv(yv)),
+                   (ca.mldivide(y, y.T), numpy.linalg.solve(yv, yv.T)),
+                   (ca.mrdivide(y, 2), yv / 2), (ca.mldivide(2, y), yv / 2)]:
+      self.checkarray(ref, ca.Function("f", [y], [e])(yv))
+    A = ca.DM([[1, 2, 3]])
+    N = ca.evalf(ca.nullspace(ca.MX(A)))
+    self.checkarray(ca.DM.zeros(1, 2), ca.mtimes(A, N), digits=12)
+    self.assertEqual(N.shape, (3, 2))
+    for f in [lambda: ca.stop_diff(s, 3), lambda: ca.stop_diff(s, s, 3)]:
+      with self.assertRaisesRegex(Exception, "order must be 1 or 2, got 3"):
+        f()
+    old = ca.MX.get_max_depth()
+    ca.MX.set_max_depth(3)
+    self.assertEqual(ca.MX.get_max_depth(), 3)
+    ca.MX.set_max_depth(old)
+
+  def test_conditional_mx(self):
+    self.message("MX conditional with and without short-circuiting")
+    s = ca.MX.sym("s")
+    y = ca.MX.sym("y", 2, 2)
+    yv = numpy.array([[1, 2], [3, 4]])
+    for sc in [False, True]:
+      f = ca.Function("f", [s, y], [ca.conditional(s, [y, 2 * ca.sin(y)], 3 * y, sc)])
+      for k, ref in [(0, yv), (1, 2 * numpy.sin(yv)), (2, 3 * yv), (-1, 3 * yv)]:
+        self.checkarray(ref, f(k, yv))
+
+  def test_extract_shared_mx(self):
+    self.message("MX extract/shared options, checked by substituting back")
+    s = ca.MX.sym("s")
+    a = ca.sin(s)
+    g = ca.Function("g", [s], [a], {"never_inline": True})
+    ex = [a * ca.cos(a) + a, g(2 * s) * g(3 * s)]
+    ref = ca.Function("f", [s], ex)
+    for opts, names in [({"prefix": "p", "suffix": "q", "offset": 3}, ["p3q"]),
+                        ({"lift_calls": True, "lift_shared": False}, ["v_0", "v_1", "v_2", "v_3"])]:
+      e, v, vdef = ca.extract(ex, opts)
+      self.assertEqual([e.name() for e in v], names)
+      vv = []
+      for d in vdef:
+        vv.append(ca.Function("w", [s] + v, [d])(0.3, *(vv + [0] * (len(v) - len(vv)))))
+      f = ca.Function("f", [s] + v, e)
+      for k in range(2):
+        self.checkarray(ref(0.3)[k], f(0.3, *vv)[k])
+    with self.assertRaisesRegex(Exception, "No such option: foo"):
+      ca.extract([a], {"foo": 1})
+    e, v, vdef = ca.shared(ex, "v_", "_s")
+    self.assertEqual(v[0].name(), "v_0_s")
+    f = ca.Function("f", [s] + v, e)
+    self.checkarray(ref(0.3)[0], f(0.3, *[ca.Function("w", [s], [d])(0.3) for d in vdef])[0])
+
+  def test_forward_reverse_opts(self):
+    self.message("forward/reverse option handling")
+    s = ca.MX.sym("s")
+    t = ca.MX.sym("t")
+    g = ca.Function("g", [s], [ca.sin(s)])
+    for opts in [{}, {"always_inline": False, "never_inline": True}, {"always_inline": False}]:
+      fs = ca.forward([g(s)], [s], [[t]], opts)[0][0]
+      rs = ca.reverse([g(s)], [s], [[t]], opts)[0][0]
+      for e in [fs, rs]:
+        self.checkarray(ca.cos(0.3) * 2, ca.Function("f", [s, t], [e])(0.3, 2))
+    for f in [ca.forward, ca.reverse]:
+      with self.assertRaisesRegex(Exception, "No such option: foo"):
+        f([g(s)], [s], [[t]], {"foo": True})
+    self.checkarray(ca.DM(2 * (0.3 + 1)),
+      ca.Function("f", [s], [ca.graph_substitute(2 * s, [s], [s + 1])])(0.3))
+
+  def test_constant_pool_file(self):
+    self.message("MX constants from a named pool and from a file")
+    s = ca.MX.sym("s")
+    for n in [1, 3, 9]:
+      v = numpy.arange(1, n + 1, dtype=float)
+      fname = "constant_file_%d.txt" % n
+      with open(fname, "w") as fh:
+        fh.write(" ".join(str(e) for e in v))
+      for c, desc, err in [(ca.MX(ca.DM(v), "pool%d" % n), "constant_pool('pool%d')" % n, "ConstantPool"),
+                           (ca.MX(ca.Sparsity.dense(n, 1), fname), "from_file('%s')" % fname, "ConstantFile")]:
+        self.assertTrue(str(c).startswith(desc))
+        f = ca.Function("f", [s], [c + s])
+        self.checkarray(2 + v, f(2))
+        self.checkarray(2 + v, ca.Function.deserialize(f.serialize())(2))
+        self.check_codegen(f, inputs=[2])
+        if n == 1:
+          with self.assertRaisesRegex(Exception, "Not defined for " + err):
+            float(c)
+      os.remove(fname)
+    with self.assertRaisesRegex(Exception, "eval_sx not supported"):
+      ca.Function("f", [s], [ca.MX(ca.DM([1, 2]), "p") + s]).expand()
+    with open("constant_file_short.txt", "w") as fh:
+      fh.write("1 2 3")
+    with self.assertRaisesRegex(Exception, "Expected 4 doubles"):
+      ca.MX(ca.Sparsity.dense(4, 1), "constant_file_short.txt")
+    os.remove("constant_file_short.txt")
+    with self.assertRaisesRegex(Exception, "Cannot open file 'no_such_file.txt'"):
+      ca.MX(ca.Sparsity.dense(4, 1), "no_such_file.txt")
+
+  def test_mx_node_errors(self):
+    self.message("MX node methods that only some node classes define")
+    e = ca.sin(ca.MX.sym("x", 2))
+    for f, name in [(e.has_duplicates, "has_duplicates"), (e.reset_input, "reset_input"), (e.name, "name"),
+                    (e.which_function, "which_function"), (e.which_output, "which_output"),
+                    (e.mapping, "mapping"), (lambda: float(e[0]), "to_double")]:
+      with self.assertRaisesRegex(Exception, "'%s' not defined for class" % name):
+        f()
+    self.assertTrue(ca.MX(-1).is_minus_one())
+    self.assertTrue(ca.MX(ca.DM([-1, -1])).is_minus_one())
+    self.assertFalse(ca.MX(ca.DM([-1, 1])).is_minus_one())
+
+
+  def test_setnonzeros_inline_sparse(self):
+    self.message("inlining nonzero assignments with sparser arguments")
+    numpy.random.seed(2)
+    x = ca.MX.sym("x", 3, 3)
+    w = ca.MX.sym("w", 4)
+    exprs = []
+    for idx in [[0, 4, 5, 8], [0, 1, 2, 3], [0, 1, 3, 4], [8, 4, 0, 1]]:
+      X = ca.MX(x)
+      X.nz[idx] = w
+      exprs.append(X)
+      exprs.append(ca.gradient(ca.sumsqr(x.nz[idx] * w), x))
+      exprs.append(ca.gradient(ca.dot(x.nz[idx], w), x) + x)
+    F = ca.Function("F", [x, w], exprs)
+    wv = numpy.random.rand(4)
+    for sp in [ca.Sparsity.lower(3), ca.Sparsity.diag(3), ca.Sparsity(3, 3)]:
+      xs = ca.MX.sym("xs", sp)
+      G = ca.Function("G", [xs, w], F.call([xs, w], True, False))
+      xv = ca.DM(sp, numpy.random.rand(sp.nnz()))
+      for a, b in zip(F(ca.densify(xv), wv), G(xv, wv)):
+        self.checkarray(a, b)
+
+  def test_dump_transformations(self):
+    self.message("dump nodes survive inlining, expansion, sparsity propagation and serialization")
+    import shutil
+    d = "dump_transform_dir"
+    os.makedirs(d, exist_ok=True)
+    x = ca.MX.sym("x", 2)
+    y = ca.sin(x).dump("v", {"dir": d, "format": "mtx", "verbose": True})
+    f = ca.Function("f", [x], [y * 2])
+    with capture_stdout() as out:
+      self.checkarray(2 * numpy.sin([1, 2]), f([1, 2]))
+    self.assertTrue("dump -> " + d in out[0])
+    self.checkarray(ca.DM(numpy.sin([1, 2])), ca.DM.from_file(os.path.join(d, "v.000000.mtx")))
+    y.reset_dump_count()
+    f([3, 4])
+    self.checkarray(ca.DM(numpy.sin([3, 4])), ca.DM.from_file(os.path.join(d, "v.000000.mtx")))
+    x2 = ca.MX.sym("x2", 2)
+    g = ca.Function("g", [x2], f.call([x2], True, False))
+    self.assertTrue("dump(" in str(g.call([x2], True, False)[0]))
+    self.checkarray(f([0.3, 0.4]), g([0.3, 0.4]))
+    self.checkarray(f([0.3, 0.4]), f.expand()([0.3, 0.4]))
+    self.assertTrue(f.sparsity_jac(0, 0) == ca.Sparsity.diag(2))
+    self.assertTrue(ca.Function("g", [x], [ca.dot(y, y)]).sparsity_jac(0, 0) == ca.Sparsity.dense(1, 2))
+    fs = ca.Function.deserialize(f.serialize())
+    self.checkarray(f([0.5, 0.6]), fs([0.5, 0.6]))
+    with self.assertRaisesRegex(Exception, "Unknown option 'foo' for dump"):
+      x.dump("v", {"foo": 1})
+    self.assertTrue(ca.MX(2, 0).dump("e").is_empty())
+    shutil.rmtree(d)
+
+  def check_triangular_solve(self, cases):
+    n = 3
+    numpy.random.seed(1)
+    for sp, unity in cases:
+      fs = []
+      for X in [ca.SX, ca.MX]:
+        A = X.sym("A", sp)
+        b = X.sym("b", n, 2)
+        M = ca.DM.eye(n) - A if unity else A
+        fs.append(ca.Function("f", [A, b], [ca.solve(M, b), ca.solve(M.T, b)]))
+      Av = ca.DM(sp, numpy.random.rand(sp.nnz()) + (0 if unity else 2))
+      bv = numpy.random.rand(n, 2)
+      self.checkfunction(fs[1], fs[0], inputs=[Av, bv])
+      self.checkfunction(fs[1].expand(), fs[0], inputs=[Av, bv])
+      self.check_codegen(fs[1], inputs=[Av, bv])
+
+  def test_triangular_solve(self):
+    self.message("triangular solves against SX")
+    self.check_triangular_solve([(ca.Sparsity.lower(3), False), (ca.Sparsity.upper(3), False)])
+
+  def test_triangular_solve_unity(self):
+    self.message("triangular solves with an implicit unit diagonal, I - L, against SX")
+    Lsp = ca.Sparsity.triplet(3, 3, [1, 2, 2], [0, 0, 1])
+    self.check_triangular_solve([(Lsp, True), (Lsp.T, True)])
+
+  def test_setnonzeros_kinds(self):
+    self.message("nonzero assignment nodes: sparsity propagation, display and cse against SX")
+    for r, c in [(slice(1, 3), slice(0, 5, 2)), (slice(None), slice(1, 3)), ([0, 3, 1], slice(0, 4))]:
+      for add in [False, True]:
+        outs = []
+        for X in [ca.MX, ca.SX]:
+          A = X.sym("A", 4, 5)
+          v = X.sym("v", len(range(4)[r]) if isinstance(r, slice) else len(r), len(range(5)[c]))
+          Y = X(A)
+          if add:
+            Y[r, c] += ca.sin(v)
+          else:
+            Y[r, c] = ca.sin(v)
+          Z = X(A)
+          if add:
+            Z[r, c] += ca.sin(v)
+          else:
+            Z[r, c] = ca.sin(v)
+          e = ca.vertcat(Y, Z)
+          if X is ca.MX:
+            self.assertTrue("=" in str(Y))
+            self.assertTrue(ca.cse(e).n_primitives() >= 1)
+            self.assertTrue(ca.Function("f", [A, v], [ca.cse(e)]).n_nodes() < ca.Function("f", [A, v], [e]).n_nodes())
+          for w in [0, 1]:
+            f = ca.Function("f", [A, v], [e], {"ad_weight_sp": w})
+            outs.append([f.jac_sparsity(0, k) for k in range(2)])
+        outs = [outs[0], outs[2], outs[1], outs[3]]
+        for a, b in zip(outs[0] + outs[2], outs[1] + outs[3]):
+          self.assertTrue(a == b)
+
+  def test_bspline_inline_options(self):
+    self.message("MX bspline inline option, symbolic re-evaluation and plugin registry")
+    self.assertTrue(ca.has_interpolant("linear"))
+    ca.load_interpolant("linear")
+    self.assertTrue(len(ca.doc_interpolant("linear")) > 0)
+    x = ca.MX.sym("x")
+    C = ca.MX.sym("C", 6)
+    knots = [[0, 0, 0, 0, 0.3, 0.6, 1, 1, 1, 1]]
+    cv = ca.DM([1, 3, -2, 4, 0.5, 2])
+    ref = ca.Function("ref", [x], [ca.bspline(x, cv, knots, [3], 1, {})])
+    for coeffs, args in [(cv, []), (C, [C])]:
+      for opts in [{"inline": True}, {"inline": False, "lookup_mode": ["linear"]}]:
+        e = ca.bspline(x, coeffs, knots, [3], 1, opts)
+        f = ca.Function("f", [x] + args, [e])
+        g = ca.Function("g", [x] + args, f.call([x] + args, True, False))
+        for xv in [0.1, 0.45, 0.9]:
+          self.checkarray(ref(xv), f(xv, *([cv] if args else [])))
+          self.checkarray(ref(xv), g(xv, *([cv] if args else [])))
+      with self.assertInException("Unknown option 'foo'"):
+        ca.bspline(x, coeffs, knots, [3], 1, {"foo": 1})
+
+  def test_simplify_passes_free_and_null(self):
+    self.message("MX simplify passes with free parameters, null arguments and constant reordering")
+    x = ca.MX.sym("x")
+    p = ca.MX.sym("p")
+    e = ca.MX(5)*(ca.MX(3)*ca.sin(x))
+    self.assertEqual(str(ca.transform(e, [["simplify", "const_folding"]])), "(15*sin(x))")
+    f = ca.Function("f", [x], [x*p + ca.MX(5)*(ca.MX(3)*x)], {"allow_free": True})
+    ref = ca.Function("ref", [x, p], [x*p + 15*x])
+    for passes in [[["simplify", "const_folding"]], [["simplify", "ref_count"]],
+                   [["simplify", "const_folding", "ref_count"]]]:
+      g = f.transform(passes)
+      self.assertTrue(ca.is_equal(g.free_mx()[0], p))
+      r = ca.Function("r", [x, p], g.call([x], True, False))
+      self.checkarray(ref(2, 3), r(2, 3))
+    z = ca.MX.sym("z", 0, 1)
+    g2 = ca.Function("g2", [x, z], [x*3])
+    h = ca.Function("h", [x], [g2(x, ca.MX(0, 1)) * 2 + 1])
+    for passes in [[["simplify", "const_folding"]], [["simplify", "ref_count"]]]:
+      self.checkarray(h(2), h.transform(passes)(2))
+    for fun, msg in [(lambda: ca.extract_parametric(x, p, {"foo": 1}), "No such option: foo"),
+                     (lambda: ca.unite(ca.MX.sym("a", ca.Sparsity.diag(2)), ca.MX.sym("b", ca.Sparsity.diag(2))),
+                      "Pattern intersection not empty"),
+                     (lambda: ca.hessian(ca.MX.sym("y", 2), x), "only defined for scalar outputs"),
+                     (lambda: ca.project(ca.MX.sym("y", 2), ca.Sparsity.dense(3)), "Cannot project 2x1 to 3x1")]:
+      with self.assertInException(msg):
+        fun()
+
 if __name__ == '__main__':
     unittest.main()

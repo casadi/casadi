@@ -1009,6 +1009,75 @@ class OCPtests(casadiTestCase):
         self.assertEqual(solver.stats()["success"],success)
         self.assertEqual(solver.stats()["iter_count"],fresh.stats()["iter_count"])
         
+
+  def nl_write(self, fn, tokens, n_var, n_con, n_obj, binary=False, nl=None, disc=(0, 0, 0, 0, 0)):
+    # Write an AMPL .nl file from typed tokens: ('c', char), ('i', int), ('d', double), ('s', short), ('l', long)
+    import struct
+    if nl is None: nl = (n_var, n_var, n_var)
+    hdr = ["%s3 1 1 0" % ("b" if binary else "g"), " %d %d %d 0 0" % (n_var, n_con, n_obj), " 0 0", " 0 0",
+           " %d %d %d" % nl, " 0 0 0 1", " %d %d %d %d %d" % disc, " 0 0", " 0 0", " 0 0 0 0 0"]
+    with open(fn, "wb") as f:
+      f.write(("\n".join(hdr) + "\n").encode())
+      for t, v in tokens:
+        if binary:
+          f.write(v.encode() if t == "c" else struct.pack({"i": "i", "d": "d", "s": "h", "l": "i"}[t], v))
+        else:
+          f.write((str(v) + "\n").encode())
+
+  def nl_tokens(self, s):
+    # Tokens from a compact text form: 'C'/'#3' -> char, '3' -> int, '2.5' -> double, 's3'/'l3' -> short/long constant
+    r = []
+    for w in s.split():
+      if w[0].isalpha() and len(w) > 1 and w[0] in "sl": r += [("c", w[0]), (w[0], int(w[1:]))]
+      elif w[0].isalpha() or w[0] == "#": r.append(("c", w.lstrip("#")))
+      elif "." in w or "e" in w: r.append(("d", float(w)))
+      else: r.append(("i", int(w)))
+    return r
+
+  @requires_nlpsol("ipopt")
+  def test_nl_import_solve(self):
+    self.message("nlpsol from an imported .nl file")
+    import tempfile
+    # max -(x0-1)^2-(x1-2)^2 s.t. x0+x1 <= 2
+    body = "O 0 1 o 16 o 0 o 5 o 1 v 0 n 1.0 n 2.0 o 5 o 1 v 1 n 2.0 n 2.0 C 0 o 0 v 0 v 1 r #1 2.0 b #3 #3"
+    with tempfile.TemporaryDirectory() as folder:
+      fn = os.path.join(folder, "a.nl")
+      self.nl_write(fn, self.nl_tokens(body), 2, 1, 1)
+      nl = ca.NlpBuilder()
+      nl.import_nl(fn)
+    solver = ca.nlpsol("solver", "ipopt", nl, {"print_time": False, "ipopt.print_level": 0})
+    sol = solver(lbx=nl.x_lb, ubx=nl.x_ub, lbg=nl.g_lb, ubg=nl.g_ub, x0=nl.x_init)
+    x = ca.SX.sym("x", 2)
+    ref = ca.nlpsol("ref", "ipopt", {"x": x, "f": (x[0]-1)**2+(x[1]-2)**2, "g": x[0]+x[1]},
+                    {"print_time": False, "ipopt.print_level": 0})
+    sol_ref = ref(lbg=-inf, ubg=2)
+    self.checkarray(sol["x"], sol_ref["x"], digits=7)
+    self.checkarray(sol["f"], sol_ref["f"], digits=7)
+
+  def test_nl_import_errors(self):
+    self.message("AMPL .nl import: unsupported content")
+    import tempfile
+    cases = [("F 0", "Imported function description unsupported"),
+             ("S 0", "Suffix values unsupported"),
+             ("L 0", "Logical constraint expression unsupported"),
+             ("Q 0", "Unknown .nl segment"),
+             ("C 0 o 4 v 0 v 0", "Unknown binary operation: 4"),
+             ("C 0 o 47 v 0", "Unknown unary operation: 47"),
+             ("C 0 o 11 1 v 0", "Unknown n-ary operation: 11"),
+             ("C 0 o 64", "Piecewise linear terms not supported"),
+             ("C 0 o 35", "If-then-else expressions not supported"),
+             ("C 0 o 99", "Unknown operation: 99"),
+             ("C 0 #y", "Unknown instruction: y"),
+             ("r #5 0 0", "Complementary constraints unsupported"),
+             ("r #7", "Illegal constraint type"),
+             ("b #7", "Illegal variable bound type"),
+             ("V 2 1 0 1 1.0 n 0.0", "Circular dependencies not supported")]
+    with tempfile.TemporaryDirectory() as folder:
+      fn = os.path.join(folder, "a.nl")
+      for body, msg in cases:
+        self.nl_write(fn, self.nl_tokens(body), 1, 1, 0)
+        with self.assertInException(msg):
+          ca.NlpBuilder().import_nl(fn)
   
 if __name__ == '__main__':
     unittest.main()

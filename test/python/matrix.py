@@ -31,7 +31,10 @@ from numpy import eye, linalg, arange, matrix
 import unittest
 from types import *
 from numpy import array
-from helpers import casadiTestCase, check_matrix, jacobian_old, skip, systemswig
+from helpers import casadiTestCase, check_matrix, jacobian_old, requires_linsol, skip, systemswig
+from casadi.tools import capture_stdout
+import re
+import os
 import numpy
 from itertools import *
 
@@ -1480,6 +1483,210 @@ class Matrixtests(casadiTestCase):
        ca.horzsplit_n(ca.DM.rand(1,5),2)
     with self.assertRaises(Exception):
        ca.vertsplit_n(ca.DM.rand(5),2)
-       
+
+  def test_dm_symbolic_api_errors(self):
+    self.message("symbolic-only API raises for DM")
+    x = ca.DM([[1, 2], [3, 4]])
+    s = ca.DM(3)
+    for name, f in [
+        ("is_leaf", lambda: s.is_leaf()), ("is_commutative", lambda: s.is_commutative()),
+        ("op", lambda: s.op()), ("is_op", lambda: s.is_op(0)),
+        ("has_duplicates", lambda: s.has_duplicates()), ("reset_input", lambda: s.reset_input()),
+        ("element_hash", lambda: s.element_hash()), ("get_output", lambda: s.get_output(0)),
+        ("which_function", lambda: s.which_function()), ("which_output", lambda: s.which_output()),
+        ("name", lambda: s.name()), ("dep", lambda: s.dep(0)), ("n_dep", lambda: s.n_dep()),
+        ("set_max_depth", lambda: ca.DM.set_max_depth(2)), ("get_max_depth", lambda: ca.DM.get_max_depth()),
+        ("jacobian", lambda: ca.jacobian(x, x)), ("hessian", lambda: ca.hessian(s, s)),
+        ("substitute", lambda: ca.substitute(x, x, x)), ("substitute", lambda: ca.substitute([x], [x], [x])),
+        ("depends_on", lambda: ca.depends_on(x, x)), ("symvar", lambda: ca.symvar(x)),
+        ("taylor", lambda: ca.taylor(x, x)), ("mtaylor", lambda: ca.mtaylor(x, x, x)),
+        ("mtaylor", lambda: ca.mtaylor(x, x, x, 1, [1])),
+        ("n_nodes", lambda: ca.n_nodes(x)), ("print_operator", lambda: ca.print_operator(x, ["a"])),
+        ("poly_coeff", lambda: ca.poly_coeff(x, x)), ("poly_roots", lambda: ca.poly_roots(ca.DM([1, 2, 1]))),
+        ("eig_symbolic", lambda: ca.eig_symbolic(x)), ("which_depends", lambda: ca.which_depends(x, x)),
+        ("jacobian_sparsity", lambda: ca.jacobian_sparsity(x, x)), ("sym", lambda: ca.DM.sym("x")),
+        ("gauss_quadrature", lambda: ca.gauss_quadrature(x, x, 0, 1)),
+        ("extract_parametric", lambda: ca.extract_parametric(x, x)),
+        ("separate_linear", lambda: ca.separate_linear(x, x, x)),
+        ("forward", lambda: ca.forward([x], [x], [[x]])), ("reverse", lambda: ca.reverse([x], [x], [[x]])),
+        ("extract", lambda: ca.extract([x])), ("shared", lambda: ca.shared([x])),
+        ("which_jump", lambda: ca.which_jump(x, x)), ("pw_const", lambda: ca.pw_const(s, x, x)),
+        ("pw_lin", lambda: ca.pw_lin(s, x, x)), ("expand", lambda: ca.expand(x)),
+        ("get_input", lambda: ca.DM.get_input(ca.Function("f", [], []))),
+        ("transform", lambda: ca.transform(x)), ("transform", lambda: ca.transform(x, [["simplify"]])),
+        ("transform", lambda: ca.transform([x])), ("transform", lambda: ca.transform([x], [["simplify"]])),
+        ("substitute_inplace", lambda: ca.substitute_inplace([x], [x], [x])),
+        ("contains_all", lambda: ca.contains_all([x], [x])), ("contains_any", lambda: ca.contains_any([x], [x]))]:
+      with self.assertRaisesRegex(Exception, "'%s' not defined for DM" % name):
+        f()
+    self.assertTrue(s.is_smooth())
+    self.assertFalse(s.is_symbolic())
+    self.assertFalse(s.is_valid_input())
+    for f in [s.is_call, s.is_output, s.has_output]:
+      self.assertFalse(f())
+    for f in [x.is_call, x.is_output, x.has_output]:
+      with self.assertRaisesRegex(Exception, "only defined for scalar expressions"):
+        f()
+    self.checkarray(x, ca.simplify(x))
+
+  def test_dm_misc_api(self):
+    self.message("assorted DM methods against numpy")
+    x = ca.DM([[1, 2], [3, 4]])
+    X = numpy.array(x)
+    self.checkarray(numpy.linalg.solve(X, X.T), ca.mldivide(x, x.T))
+    self.checkarray(X.T @ numpy.linalg.inv(X), ca.mrdivide(x.T, x))
+    self.checkarray(X / 2, ca.mrdivide(x, 2))
+    self.checkarray(X / 2, ca.mldivide(2, x))
+    self.checkarray(X + 2 * numpy.outer([1, 1], [1, 0]), ca.rank1(x, 2, ca.DM([1, 1]), ca.DM([1, 0])))
+    self.checkarray(numpy.full((2, 3), numpy.inf), ca.DM.inf((2, 3)))
+    self.assertTrue(numpy.all(numpy.isnan(numpy.array(ca.DM.nan((2, 3))))))
+    self.assertEqual(ca.DM.rand((2, 3)).shape, (2, 3))
+    r = ca.DM.rand(ca.Sparsity.lower(3))
+    self.assertTrue(r.sparsity() == ca.Sparsity.lower(3))
+    self.checkarray(ca.DM([[0, 1], [2, 0]]), ca.DM.triplet([0, 1], [1, 0], ca.DM([1, 2]), (2, 2)))
+    y = ca.DM(x)
+    y.resize(3, 3)
+    self.checkarray(ca.DM([[1, 2, 0], [3, 4, 0], [0, 0, 0]]), y)
+    y = ca.DM(x)
+    y.enlarge(3, 3, [0, 2], [0, 2])
+    self.checkarray(ca.DM([[1, 0, 2], [0, 0, 0], [3, 0, 4]]), y)
+    y = ca.DM(x)
+    y.reserve(10)
+    y.reserve(10, 3)
+    y.clear()
+    self.assertEqual(y.shape, (0, 0))
+    self.assertEqual(x.print_split(), (["1", "3", "2", "4"], []))
+    with capture_stdout() as out:
+      ca.DM(3).print_scalar()
+      x[:, 0].print_vector()
+      x.print_sparse()
+    self.assertEqual(out[0], "3[1, 3]sparse: 2-by-2, 4 nnz\n (0, 0) -> 1\n (1, 0) -> 3\n (0, 1) -> 2\n (1, 1) -> 4")
+    with self.assertRaisesRegex(Exception, "Not a scalar"):
+      x.print_scalar()
+    self.checkarray(2 * X, ca.conditional(ca.DM(1), [x, 2 * x], 3 * x))
+    self.checkarray(3 * X, ca.conditional(ca.DM(5), [x, 2 * x], 3 * x))
+    with self.assertRaisesRegex(Exception, "scalar"):
+      ca.conditional(x, [x], x)
+    with self.assertRaisesRegex(Exception, "Short-circuiting .conditional. not supported"):
+      ca.conditional(ca.DM(1), [x], x, True)
+
+  def test_dm_sparse_ops(self):
+    self.message("DM/SX reductions and structural ops on sparse arguments against numpy")
+    D = ca.DM(ca.Sparsity.diag(2), 2)
+    B = ca.DM([[1, 2], [3, 4]])
+    Bn = numpy.array(B)
+    x = ca.SX.sym("x", 2)
+    for M, a, b in [(ca.DM([1, 1]), 1, 1), (ca.DM([0, 1]), 0, 1), (ca.DM([0, 0]), 0, 0), (ca.DM(ca.Sparsity.diag(2)), 0, 0)]:
+      self.checkarray(ca.DM(a), ca.logic_all(M))
+      self.checkarray(ca.DM(b), ca.logic_any(M))
+    f = ca.Function("f", [x], [ca.logic_all(x), ca.logic_any(x)])
+    for v, a, b in [([1, 1], 1, 1), ([0, 1], 0, 1), ([0, 0], 0, 0)]:
+      self.checkarray(ca.DM([a, b]), ca.vertcat(*f(v)))
+    self.checkarray(numpy.sum(numpy.array(D) * Bn), ca.dot(D, B))
+    self.checkarray(numpy.sum(numpy.array(D) * Bn), ca.evalf(ca.dot(ca.SX(D), ca.SX(B))))
+    self.checkarray(numpy.max(numpy.abs(Bn)), ca.norm_inf(B))
+    self.checkarray(5, ca.norm_2(ca.DM([3, 4])))
+    with self.assertRaisesRegex(Exception, "2-norms currently only supported for vectors"):
+      ca.norm_2(B)
+    for A in [ca.DM([[1, 2, 3], [4, 5, 7]]), ca.DM([[1, 2], [3, 4], [5, 7]])]:
+      self.checkarray(numpy.linalg.pinv(numpy.array(A)), ca.pinv(A))
+      self.checkarray(numpy.linalg.pinv(numpy.array(A)), ca.evalf(ca.pinv(ca.SX(A))))
+    self.assertTrue(ca.is_equal(ca.SX(ca.Sparsity.diag(2), 1), ca.SX(ca.DM.eye(2)), 1))
+    self.assertTrue(ca.is_equal(ca.DM(ca.Sparsity.diag(2), 1), ca.DM.eye(2)))
+    P = ca.project(B, ca.Sparsity.diag(2), True)
+    self.assertTrue(P.sparsity() == ca.Sparsity.diag(2))
+    self.checkarray(numpy.diag(numpy.diag(Bn)), P)
+    self.checkarray(Bn.reshape(4, 1, order="F"), ca.reshape(B, ca.Sparsity.dense(4, 1)))
+    self.checkarray(numpy.cumsum(Bn, 0), ca.cumsum(B, 0))
+    self.checkarray(numpy.cumsum(Bn, 1), ca.cumsum(B, 1))
+    U = ca.unite(ca.DM(ca.Sparsity.diag(2), 1), ca.DM(ca.Sparsity.triplet(2, 2, [1], [0]), 5))
+    self.checkarray(numpy.array([[1, 0], [5, 1]]), U)
+    self.assertEqual(U.nnz(), 3)
+    for p in [[1, 2, 0], [1, 2, 1]]:
+      R = ca.polyval(ca.DM(p), D)
+      self.checkarray(numpy.polyval(p, numpy.array(D)), R)
+      self.assertEqual(R.nnz(), 2 if p[-1] == 0 else 4)
+    self.assertEqual(ca.diagcat().shape, (0, 0))
+    self.checkarray(numpy.array([[0, 0], [0, 0], [1, 2]]), ca.diagcat(ca.DM(2, 0), ca.DM([1, 2]).T))
+    self.checkarray(B, ca.simplify(B))
+
+  @requires_linsol("lapackqr")
+  def test_dm_linsol_variants(self):
+    self.message("DM inv/pinv/det with an explicit linear solver")
+    A = ca.DM([[2, 1], [1, 3]])
+    An = numpy.array(A)
+    B = ca.DM([[1, 2, 3], [4, 5, 7]])
+    Bn = numpy.array(B)
+    for ls in ["qr", "ldl", "csparse", "lapackqr"]:
+      self.checkarray(numpy.linalg.inv(An), ca.inv(A, ls, {}))
+      if ls in ["qr", "csparse"]:
+        self.checkarray(numpy.linalg.det(An), ca.det(A, ls, {}))
+      self.checkarray(numpy.linalg.pinv(Bn), ca.pinv(B, ls, {}))
+      self.checkarray(numpy.linalg.pinv(Bn.T), ca.pinv(B.T, ls, {}))
+    for a, b in zip(ca.cse([A, B]), [A, B]):
+      self.checkarray(b, a)
+
+  def test_blas_registry(self):
+    self.message("BLAS plugin registry queries")
+    self.assertTrue(ca.has_blas("reference"))
+    self.assertFalse(ca.has_blas("no_such_blas"))
+    self.assertTrue(len(ca.doc_blas("reference")) > 0)
+    self.assertEqual(ca.GlobalOptions.getDefaultBlas(), "reference")
+    ca.load_blas("reference")
+
+
+  def test_matrix_printing(self):
+    self.message("printing of large, sparse and scientific matrices")
+    D = ca.DM(numpy.arange(1600.0).reshape(40, 40))
+    rows = str(D).strip().split("\n")
+    self.assertEqual(len(rows), 7)
+    self.assertEqual(rows[3].strip(), "...,")
+    self.assertTrue(rows[0].startswith("[[0, 1, 2, ..., 37, 38, 39],"))
+    self.assertTrue(rows[-1].endswith("1597, 1598, 1599]]"))
+    S = ca.DM(ca.Sparsity.diag(1100), numpy.arange(1100.0))
+    s = str(S)
+    self.assertTrue("\n ...\n" in s)
+    self.assertTrue("(1099, 1099) -> 1099" in s)
+    self.assertEqual(s.count("->"), 6)
+    with capture_stdout() as out:
+      ca.DM(ca.Sparsity(2, 3)).print_sparse()
+    self.assertEqual(out[0], "all zero sparse: 2-by-3")
+    try:
+      ca.DM.set_scientific(True)
+      with capture_stdout() as out:
+        ca.DM(ca.Sparsity.diag(2), [1.5, 2]).print_sparse()
+      self.assertEqual(out[0], "sparse: 2-by-2, 2 nnz\n (0, 0) -> 1.500000e+00\n (1, 1) -> 2.000000e+00")
+    finally:
+      ca.DM.set_scientific(False)
+    D = ca.DM([[1, 2], [3, 4]])
+    self.checkarray(D, +D)
+    with self.assertRaisesRegex(Exception, "Only allowed for scalars and vectors"):
+      ca.DM(ca.Sparsity.dense(2, 2), ca.DM([[1, 2], [3, 4]]))
+    self.checkarray(ca.DM([1, 0, 2]), ca.DM(ca.Sparsity.dense(3, 1), ca.sparsify(ca.DM([1, 0, 2]))))
+    for X in [ca.DM, ca.SX]:
+      a = X(numpy.array([[1.0, 2, 3, 4], [5, 6, 7, 8]]))
+      b = X(numpy.array([[1.0], [2]]))
+      self.checkarray(numpy.array(ca.evalf(a)) + numpy.array([[1.0], [2]]), ca.evalf(a + b))
+      self.checkarray(numpy.array(ca.evalf(a)) * numpy.array([[1.0], [2]]), ca.evalf(b * a))
+      self.assertEqual((X(0, 4) + X(0, 2)).shape, (0, 4))
+      self.assertEqual((X(0, 2) + X(0, 4)).shape, (0, 4))
+
+  def test_qr_ldl_solve(self):
+    self.message("sparse QR and LDL factor/solve against numpy")
+    A = numpy.array([[4.0, 1, 0, 0], [1, 3, 0.5, 0], [0, 0.5, 2, 1], [0, 0, 1, 5]])
+    b = numpy.array([[1.0, 2], [3, 4], [5, 6], [7, 8]])
+    for X in [ca.DM, ca.SX]:
+      As = ca.sparsify(X(A))
+      V, R, beta, prinv, pc = ca.qr_sparse(As)
+      for tr in [False, True]:
+        x = ca.evalf(ca.qr_solve(X(b), V, R, beta, prinv, pc, tr))
+        self.checkarray(numpy.linalg.solve(A.T if tr else A, b), x)
+      with self.assertRaisesRegex(Exception, "'beta' has wrong dimension"):
+        ca.qr_solve(X(b), V, R, X(beta)[:2], prinv, pc)
+      D, LT, p = ca.ldl(As)
+      self.checkarray(numpy.linalg.solve(A, b), ca.evalf(ca.ldl_solve(X(b), D, LT, p)))
+      with self.assertRaisesRegex(Exception, "'p' has wrong dimension"):
+        ca.ldl_solve(X(b), D, LT, p[:2])
+
 if __name__ == '__main__':
     unittest.main()

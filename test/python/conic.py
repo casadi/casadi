@@ -27,7 +27,8 @@ import numpy
 import unittest
 from types import *
 from typing import Any, Dict
-from helpers import args, casadiTestCase, jacobian_old, memory_heavy, requires_conic, requires_nlpsol
+from helpers import args, casadiTestCase, jacobian_old, memory_heavy, requires_conic, requires_linsol, requires_nlpsol
+from casadi.tools import capture_stdout
 import os
 import platform
 
@@ -1066,6 +1067,61 @@ class ConicTests(casadiTestCase):
     
     
 
+  @requires_conic("qpoases")
+  @requires_conic("qrqp")
+  def test_qpoases_options(self):
+    H = ca.DM([[4,1,0],[1,2,0.5],[0,0.5,3]])
+    A = ca.DM([[1,1,1],[1,-1,0]])
+    qp = {"h": H.sparsity(), "a": A.sparsity()}
+    arg = dict(h=H, a=A, g=ca.DM([1,-2,0.5]), lba=[-1,-ca.inf], uba=[0.5,0.2], lbx=-2, ubx=[2,0.3,2])
+    ref = ca.conic("solver", "qrqp", qp, {"print_iter": False, "print_header": False})(**arg)
+    all_opts = {"enableFarBounds": True, "enableFlippingBounds": True, "enableRegularisation": True,
+      "enableFullLITests": True, "enableNZCTests": True, "enableDriftCorrection": 1,
+      "enableCholeskyRefactorisation": 1, "enableEqualities": True, "terminationTolerance": 1e-12,
+      "boundTolerance": 1e-10, "boundRelaxation": 1e4, "epsNum": -1e-15, "epsDen": 1e-15,
+      "maxPrimalJump": 1e8, "maxDualJump": 1e8, "initialRamping": 0.5, "finalRamping": 1.0,
+      "initialFarBounds": 1e6, "growFarBounds": 1e3, "initialStatusBounds": "lower", "epsFlipping": 1e-15,
+      "numRegularisationSteps": 1, "epsRegularisation": 1e-15, "numRefinementSteps": 1, "epsIterRef": 1e-14,
+      "epsLITests": 1e-12, "epsNZCTests": 3e-11, "enableInertiaCorrection": True, "enableRamping": True,
+      "nWSR": 100, "CPUtime": 10.0}
+    variants = [{}, {"sparse": True}, {"schur": True, "linsol_plugin": "ldl"}, all_opts]
+    variants += [{"hessian_type": h} for h in ["unknown", "posdef", "semidef", "indef"]]
+    variants += [{"initialStatusBounds": s} for s in ["inactive"]]
+    variants += [{"printLevel": p} for p in ["tabular", "low", "medium", "high", "debug_iter"]]
+    for opts in variants:
+      solver = ca.conic("solver", "qpoases", qp, dict({"printLevel": "none"}, **opts))
+      with capture_stdout():
+        for i in range(2):
+          sol = solver(**arg)
+          self.checkarray(sol["x"], ref["x"], digits=10)
+          self.checkarray(sol["lam_a"], ref["lam_a"], digits=10)
+          self.checkarray(sol["lam_x"], ref["lam_x"], digits=10)
+      self.assertEqual(solver.stats()["return_status"], "Successful return.")
+      solver = ca.Function.deserialize(solver.serialize())
+      self.checkarray(solver(**arg)["x"], ref["x"], digits=10)
+    solver = ca.conic("solver", "qpoases", qp, {"printLevel": "none", "nWSR": 1, "error_on_fail": False})
+    solver(**arg)
+    self.assertFalse(solver.stats()["success"])
+    self.assertEqual(solver.stats()["return_status"], "Maximum number of working set recalculations performed.")
+    with self.assertInException("Unknown Hessian type"):
+      ca.conic("solver", "qpoases", qp, {"hessian_type": "foo"})
+    with self.assertInException("No such qpOASES::SubjectToStatus"):
+      ca.conic("solver", "qpoases", qp, {"initialStatusBounds": "foo"})
+    for st in ["infeasible_lower", "infeasible_upper", "undefined"]:
+      solver = ca.conic("solver", "qpoases", qp, {"initialStatusBounds": st, "printLevel": "none", "error_on_fail": False})
+      solver = ca.Function.deserialize(solver.serialize())
+      solver(**arg)
+      self.assertFalse(solver.stats()["success"])
+    with self.assertInException("With no linear constraints, qpOASES fails in sparse mode"):
+      ca.conic("solver", "qpoases", {"h": H.sparsity()}, {"sparse": True})
+    for H, ht in [(ca.DM.zeros(3, 3), "zero"), (ca.DM.eye(3), "identity")]:
+      qp = {"h": H.sparsity(), "a": A.sparsity()}
+      arg["h"] = H
+      ref = ca.conic("solver", "ipqp", qp, {"print_iter": False, "print_header": False, "print_info": False})(**arg)
+      for opts in [{}, {"max_schur": 10, "schur": True}]:
+        sol = ca.conic("solver", "qpoases", qp, dict(opts, hessian_type=ht, printLevel="none"))(**arg)
+        self.checkarray(sol["x"], ref["x"], digits=7)
+
   @requires_conic("hpipm")
   @requires_conic("qpoases")
   def test_hpipm(self):
@@ -1610,7 +1666,82 @@ class ConicTests(casadiTestCase):
     
     solver_qp = solver.find_function("solver_qp")
     self.assertTrue(solver_qp.is_a("SXFunction"))
-    
+
+  @requires_conic("ipqp")
+  @requires_conic("qrqp")
+  @requires_linsol("lapacklu")
+  def test_ipqp_options(self):
+    H = ca.DM([[4,1,0],[1,2,0.5],[0,0.5,3]])
+    A = ca.DM([[1,1,1],[1,-1,0]])
+    qp = {"h": H.sparsity(), "a": A.sparsity()}
+    arg = dict(h=H, a=A, g=ca.DM([1,-2,0.5]), lba=[-1,-ca.inf], uba=[0.5,0.2], lbx=-2, ubx=[2,0.3,2])
+    ref = ca.conic("solver", "qrqp", qp, {"print_iter": False, "print_header": False})(**arg)
+    quiet = {"print_iter": False, "print_header": False, "print_info": False}
+    for opts in [{"print_iter": True, "print_header": True, "print_info": True},
+                 dict(quiet, max_iter=100),
+                 dict(quiet, linear_solver="qr", linear_solver_options={}),
+                 dict(quiet, linear_solver="lapacklu"), dict(quiet, verbose=True)]:
+      solver = ca.conic("solver", "ipqp", qp, opts)
+      with capture_stdout():
+        for s in [solver]:
+          sol = s(**arg)
+          self.checkarray(sol["x"], ref["x"], digits=8)
+          self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
+          self.checkarray(sol["lam_x"], ref["lam_x"], digits=8)
+          self.assertEqual(s.stats()["return_status"], "success")
+    solver = ca.conic("solver", "ipqp", qp, dict(quiet, max_iter=2, error_on_fail=False))
+    solver(**arg)
+    self.assertEqual(solver.stats()["return_status"], "Maximum number of iterations reached")
+    self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_LIMITED")
+
+  def test_ipqp_bound_types(self):
+    self.message("ipqp with fixed, free and equality bounds")
+    H = ca.DM([[4,1,0],[1,2,0.5],[0,0.5,3]])
+    A = ca.DM([[1,1,1],[1,-1,0],[0,1,2]])
+    qp = {"h": H.sparsity(), "a": A.sparsity()}
+    quiet = {"print_iter": False, "print_header": False, "print_info": False}
+    base = dict(h=H, a=A, g=ca.DM([1,-2,0.5]), lba=[-1,-ca.inf,-ca.inf], uba=[0.5,0.2,ca.inf], lbx=-2, ubx=[2,0.3,2])
+    for arg, opts in [(dict(base, lbx=[-2,0.1,-2], ubx=[2,0.1,2]), {}),
+                      (dict(base, lbx=[-ca.inf,-2,-2], ubx=[ca.inf,0.3,2]), {}),
+                      (dict(base, lba=[0.5,-ca.inf,-1], uba=[0.5,0.2,1]), {"linear_solver": "qr"}),
+                      (dict(base, x0=[1.9,-1.9,0.5], lbx=-2, ubx=2), {})]:
+      ref = ca.conic("solver", "qrqp", qp, quiet)(**arg)
+      solver = ca.conic("solver", "ipqp", qp, dict(quiet, **opts))
+      sol = solver(**arg)
+      self.assertEqual(solver.stats()["return_status"], "success")
+      self.checkarray(sol["x"], ref["x"], digits=8)
+      self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
+      self.checkarray(sol["lam_x"], ref["lam_x"], digits=8)
+
+  @requires_conic("osqp")
+  @requires_conic("qrqp")
+  def test_osqp_options(self):
+    H = ca.DM([[4,1,0],[1,2,0.5],[0,0.5,3]])
+    A = ca.DM([[1,1,1],[1,-1,0]])
+    qp = {"h": H.sparsity(), "a": A.sparsity()}
+    arg = dict(h=H, a=A, g=ca.DM([1,-2,0.5]), lba=[-1,-ca.inf], uba=[0.5,0.2], lbx=-2, ubx=[2,0.3,2])
+    ref = ca.conic("solver", "qrqp", qp, {"print_iter": False, "print_header": False})(**arg)
+    solver = ca.conic("solver", "osqp", qp, {"warm_start_primal": True, "warm_start_dual": False,
+      "osqp": {"rho": 0.1, "sigma": 1e-6, "scaling": 10, "adaptive_rho": True, "adaptive_rho_interval": 0,
+               "adaptive_rho_tolerance": 5, "max_iter": 10000, "eps_abs": 1e-9, "eps_rel": 1e-9, "eps_prim_inf": 1e-4,
+               "eps_dual_inf": 1e-4, "alpha": 1.6, "delta": 1e-6, "polish": True, "polish_refine_iter": 3,
+               "verbose": False, "scaled_termination": False, "check_termination": 25}})
+    sol = solver(**arg)
+    self.checkarray(sol["x"], ref["x"], digits=8)
+    self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
+    self.assertEqual(solver.stats()["return_status"], "solved")
+    self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+    solver = ca.conic("solver", "osqp", qp, {"osqp": {"verbose": False}, "error_on_fail": False})
+    solver(**dict(arg, lba=[1, -ca.inf], uba=[ca.inf, -10]))
+    self.assertEqual(solver.stats()["return_status"], "primal infeasible")
+    if args.run_slow:
+      opts = ["-Wno-unused-variable", "-Wno-strict-prototypes"] if os.name != 'nt' else []
+      self.check_codegen(solver, arg, std="c99", extralibs=["osqp"], extra_options=opts, digits=8)
+    with self.assertInException("OSQP's warm_start option is impure"):
+      ca.conic("solver", "osqp", qp, {"osqp": {"warm_start": True}})
+    with self.assertInException("Not recognised"):
+      ca.conic("solver", "osqp", qp, {"osqp": {"foo": True}})
+
   @requires_conic("ipqp")
   def test_ipqp_status_init(self):
     # More constraints than variables: uninitialized status and an undersized KKT iw
@@ -1621,6 +1752,69 @@ class ConicTests(casadiTestCase):
     self.checkarray(res["x"],ca.DM([2./3,4./3]),digits=6)
 
   @requires_conic("qrqp")
+  def test_conic_api(self):
+    self.message("conic free functions and QP structure checks")
+    self.assertTrue("active-set" in ca.doc_conic("qrqp"))
+    self.assertEqual(ca.conic_in(), ["h", "g", "a", "lba", "uba", "lbx", "ubx", "x0", "lam_x0", "lam_a0", "q", "p"])
+    self.assertEqual(ca.conic_out(), ["x", "cost", "lam_a", "lam_x"])
+    self.assertEqual(ca.conic_n_in(), 12)
+    self.assertEqual(ca.conic_n_out(), 4)
+    self.assertTrue("max_iter" in ca.conic_options("qrqp"))
+    self.assertEqual(ca.conic_option_type("qrqp", "max_iter"), "OT_INT")
+    self.assertTrue("iterations" in ca.conic_option_info("qrqp", "max_iter"))
+    solver = ca.conic("solver", "qrqp", {"h": ca.Sparsity.dense(1, 1)}, {"print_header": False, "print_iter": False,
+      "solver_version_check": False, "sens_min_lam": 1e-9, "sens_force_equality": True, "sens_linsol": "qr", "sens_linsol_options": {}})
+    self.assertEqual(solver.sparsity_in("a").shape, (0, 1))
+    sol = solver(h=2, g=-2)
+    self.checkarray(sol["x"], 1)
+    self.checkarray(sol["cost"], -1)
+    with self.assertInException("generateNativeCode not defined for class Qrqp"):
+      ca.conic_debug(solver, "conic_debug.txt")
+    os.remove("conic_debug.txt")
+    with self.assertInException("Unrecognized field in QP structure: foo"):
+      ca.conic("solver", "qrqp", {"h": ca.Sparsity.dense(1, 1), "foo": ca.Sparsity.dense(1, 1)})
+    x = ca.MX.sym("x")
+    with self.assertInException("No such field: foo"):
+      ca.qpsol("solver", "qrqp", {"x": x, "f": x**2, "foo": x})
+
+  @requires_conic("highs")
+  def test_highs_milp_codegen(self):
+    self.message("highs MILP code generation")
+    A = ca.DM([[1, 1], [1, -1]])
+    qp = {"a": A.sparsity()}
+    arg = dict(g=ca.DM([-1, -2]), a=A, lba=-ca.inf, uba=[3.5, 1.5], lbx=0, ubx=10)
+    solver = ca.conic("solver", "highs", qp, {"discrete": [True, False], "error_on_fail": False,
+      "highs": {"output_flag": False}})
+    sol = solver(**arg)
+    self.checkarray(sol["x"], ca.DM([0, 3.5]), digits=8)
+    if args.run_slow:
+      self.check_codegen(solver, arg, std="c99", extralibs=["highs"],
+        extra_options=["-Wno-unused-function"] if os.name != 'nt' else [], digits=8)
+
+  def test_qrqp_options(self):
+    self.message("qrqp options and linear combination printing")
+    H = ca.DM.zeros(3, 3)
+    A = ca.DM.zeros(0, 3)
+    qp = {"h": H.sparsity(), "a": A.sparsity()}
+    arg = dict(h=H, g=ca.DM([1, -1, 2]), a=A, lbx=-1, ubx=ca.DM([1, 2, 3]))
+    opts = {"print_lincomb": True, "print_iter": False, "print_header": False,
+            "constr_viol_tol": 1e-9, "dual_inf_tol": 1e-9, "min_lam": 1e-12}
+    solver = ca.conic("solver", "qrqp", qp, opts)
+    with self.assertInAnyOutput("lincomb: 0"):
+      sol = solver(**arg)
+    self.checkarray(sol["x"], ca.DM([-1, 2, -1]))
+    self.checkarray(sol["lam_x"], ca.DM([-1, 1, -2]))
+    if args.run_slow:
+      self.check_codegen(solver, arg, std="c99", opts={})
+    H = ca.DM([[2, 1], [1, 3]])
+    qp = {"h": H.sparsity()}
+    solver = ca.conic("solver", "qrqp", qp, {"print_iter": False, "print_header": False})
+    arg = dict(h=H, g=ca.DM([1, -1]), lbx=[-ca.inf, -1], ubx=[1, ca.inf])
+    ref = solver(**arg)
+    sol = solver(**dict(arg, lam_x0=[-1, 1]))
+    self.checkarray(sol["x"], ref["x"])
+    self.checkarray(sol["lam_x"], ref["lam_x"])
+
   def test_qrqp_iter_count(self):
     H = ca.DM([[1,-1],[-1,2]]); A = ca.DM([[1,1],[-1,2],[2,1]])
     solver = ca.conic("solver","qrqp",{"h":H.sparsity(),"a":A.sparsity()},{"print_iter":False,"print_header":False,"print_info":False})

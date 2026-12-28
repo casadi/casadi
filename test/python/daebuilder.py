@@ -47,6 +47,26 @@ except Exception:
 
 class Daebuildertests(casadiTestCase):
 
+  def fmu_source(self, fmu_file):
+    # The .fmu itself if it can be unzipped by CasADi, else an extracted copy
+    if ca.has_archiver("libzip"): return fmu_file
+    import tempfile, zipfile, shutil
+    folder = tempfile.mkdtemp()
+    self.addCleanup(shutil.rmtree, folder, True)
+    with zipfile.ZipFile(fmu_file, 'r') as zip_ref: zip_ref.extractall(folder)
+    return folder
+
+  def fmu_pack(self, dae, files, path):
+    # pack_fmu if CasADi can zip, else move the files into an FMU folder
+    if ca.has_archiver("libzip"): return dae.pack_fmu(files, {"path": path})
+    import tempfile, shutil
+    folder = tempfile.mkdtemp()
+    self.addCleanup(shutil.rmtree, folder, True)
+    for local, arc in files.items():
+      os.makedirs(os.path.dirname(os.path.join(folder, arc)), exist_ok=True)
+      shutil.move(local, os.path.join(folder, arc))
+    return folder
+
   def test_reference_fmus(self):
     if "ghc-filesystem" not in ca.CasadiMeta.feature_list(): return
     for name in ["VanDerPol2","VanDerPol3"]:
@@ -54,7 +74,7 @@ class Daebuildertests(casadiTestCase):
         if not os.path.exists(fmu_file):
             print("Skipping test_reference_fmus, resource not available")
             return
-        dae = ca.DaeBuilder("car",fmu_file)
+        dae = ca.DaeBuilder("car",self.fmu_source(fmu_file))
         dae.disp(True)
         x0 = ca.SX.sym('x0')
         x1 = ca.SX.sym('x1')
@@ -138,9 +158,8 @@ class Daebuildertests(casadiTestCase):
   def test_fmu_export_compile_pack_roundtrip(self):
     # Roundtrip the three packaging steps: export_fmu -> compile_fmu -> pack_fmu, then
     # load the produced .fmu back and check it evaluates like the symbolic model.
-    feats = ca.CasadiMeta.feature_list()
-    if "ghc-filesystem" not in feats or "libzip" not in feats:
-        print("Skipping roundtrip: ghc-filesystem/libzip not available")
+    if "ghc-filesystem" not in ca.CasadiMeta.feature_list():
+        print("Skipping roundtrip: ghc-filesystem not available")
         return
     fmi_headers = "../../external_packages/FMI-Standard-3.0/headers"
     if not os.path.exists(os.path.join(fmi_headers, "fmi3Functions.h")):
@@ -167,7 +186,7 @@ class Daebuildertests(casadiTestCase):
                 os.remove(local)
         print("Skipping roundtrip: C compilation unavailable:", e)
         return
-    fmu_file = dae.pack_fmu(files, {"path": "vdp_roundtrip.fmu"})
+    fmu_file = self.fmu_pack(dae, files, "vdp_roundtrip.fmu")
     self.assertTrue(os.path.exists(fmu_file))
     # pack_fmu removes the loose files it zipped
     self.assertFalse(os.path.exists("vdp.c"))
@@ -185,7 +204,7 @@ class Daebuildertests(casadiTestCase):
     f = None
     dae2 = None
     gc.collect()
-    if os.path.exists(fmu_file):
+    if os.path.isfile(fmu_file):
         os.remove(fmu_file)
 
   def test_fmi_discrete_start(self):
@@ -315,9 +334,8 @@ class Daebuildertests(casadiTestCase):
   @memory_heavy() # FMU has a memleak
   def test_fmu_boolean(self):
     # Boolean parameters of an FMI 3.0 FMU: passed to the FMU before initialization, and read back
-    feats = ca.CasadiMeta.feature_list()
-    if "ghc-filesystem" not in feats or "libzip" not in feats:
-        print("Skipping test_fmu_boolean: ghc-filesystem/libzip not available")
+    if "ghc-filesystem" not in ca.CasadiMeta.feature_list():
+        print("Skipping test_fmu_boolean: ghc-filesystem not available")
         return
     fmi_headers = os.path.abspath("../../external_packages/FMI-Standard-3.0/headers")
     src = "../data/fmu_boolean/"
@@ -333,7 +351,7 @@ class Daebuildertests(casadiTestCase):
             if os.path.exists(local): os.remove(local)
         print("Skipping test_fmu_boolean: C compilation unavailable:", e)
         return
-    fmu_file = ca.DaeBuilder("booleans").pack_fmu(files, {"path": "booleans.fmu"})
+    fmu_file = self.fmu_pack(ca.DaeBuilder("booleans"), files, "booleans.fmu")
 
     # der(x) = (b ? 2 : 1)*u + (c ? 10 : 0) + 100*d[1] + 200*d[2] + 400*d[3], with the start
     # values b = true, c = false, d = {false, true, false}
@@ -354,7 +372,7 @@ class Daebuildertests(casadiTestCase):
     f = None
     dae = None
     gc.collect()
-    if os.path.exists(fmu_file):
+    if os.path.isfile(fmu_file):
         os.remove(fmu_file)
 
   def test_fmi2_independent_var_order(self):
@@ -505,15 +523,17 @@ class Daebuildertests(casadiTestCase):
         return
     unzipped_name = "VanDerPol2"
     unzipped_path = os.path.join(os.getcwd(), unzipped_name)
-    unzipped_count = None
+    unzipped_new = None
     for serialize_mode in ["link","embed"]:
-        for use_zip in [True]:#,False]:
+        for use_zip in [ca.has_archiver("libzip") or "ghc-filesystem" not in ca.CasadiMeta.feature_list()]:
             if use_zip:
                 if "ghc-filesystem" in ca.CasadiMeta.feature_list():
-                    unzipped_count = len(glob.glob(unzipped_name+"*.unzipped"))
+                    # Track this unzip dir: other tests' dirs may linger (Windows DLL locks)
+                    unzipped_before = set(glob.glob(unzipped_name+"*.unzipped"))
                     dae = ca.DaeBuilder("cstr",fmu_file,{"resource_serialize_mode": serialize_mode})
                     # Unzip dir is there
-                    self.assertEqual(len(glob.glob(unzipped_name+"*.unzipped")),unzipped_count+1)
+                    unzipped_new = set(glob.glob(unzipped_name+"*.unzipped")) - unzipped_before
+                    self.assertEqual(len(unzipped_new),1)
                 else:
                     with self.assertInException("passing fmu files to DaeBuilder is unsupported"):
                         dae = ca.DaeBuilder("cstr",fmu_file)
@@ -557,9 +577,9 @@ class Daebuildertests(casadiTestCase):
             
             f = None
             gc.collect()
-            if unzipped_count is not None:
+            if unzipped_new is not None:
                 # Unzip dir is gone
-                self.assertEqual(len(glob.glob(unzipped_name+"*.unzipped")),unzipped_count)
+                self.assertFalse(unzipped_new & set(glob.glob(unzipped_name+"*.unzipped")))
   
   @requires_rootfinder("kinsol")
   @requires_rootfinder("newton")
@@ -576,7 +596,7 @@ class Daebuildertests(casadiTestCase):
         if not os.path.exists(fmu_file):
             print("Skipping test_fmu_demo, resource not available")
             return
-        dae = ca.DaeBuilder('vdp', fmu_file)
+        dae = ca.DaeBuilder('vdp', self.fmu_source(fmu_file))
         dae.disp(True)
 
         print('FMU ({}) provides directional derivatives: {}'.format(fmu_file, dae.provides_directional_derivative()))
@@ -970,7 +990,7 @@ class Daebuildertests(casadiTestCase):
         if not os.path.exists(fmu_file):
             print("Skipping test_fmu_demo, resource not available")
             return
-        dae = ca.DaeBuilder('vdp', fmu_file)
+        dae = ca.DaeBuilder('vdp', self.fmu_source(fmu_file))
         dae.get("x1")
         dae.disp(True)
 
@@ -979,7 +999,7 @@ class Daebuildertests(casadiTestCase):
         if not os.path.exists(fmu_file):
             print("Skipping test_fmu_demo, resource not available")
             return
-        dae = ca.DaeBuilder('vdp', fmu_file)
+        dae = ca.DaeBuilder('vdp', self.fmu_source(fmu_file))
         dae.get("x1")
         dae.disp(True)
         
@@ -1120,6 +1140,534 @@ class Daebuildertests(casadiTestCase):
         ca.vertcat(c1_val,x0_val,ca.sin(x1_val),z0_val)
     )
     print(dae.export_fmu())
+
+  def test_fmux_expressions(self):
+    # Expressions of a symbolic FMUX model description, against SX
+    import tempfile
+    def qn(name):
+      return "".join('<exp:QualifiedNamePart name="%s"/>' % p for p in name.split("."))
+    def ident(name): return "<exp:Identifier>%s</exp:Identifier>" % qn(name)
+    def op(name, *args): return "<exp:%s>%s</exp:%s>" % (name, "".join(args), name)
+    def lit(kind, v): return "<exp:%s>%s</exp:%s>" % (kind, v, kind)
+    def var(name, causality="internal", category=None, xn=None):
+      s = '<ScalarVariable name="%s" valueReference="0" variability="continuous" causality="%s">' % (name, causality)
+      s += '<Real start="0"/><QualifiedName>%s</QualifiedName>' % qn(xn or name)
+      if category: s += "<VariableCategory>%s</VariableCategory>" % category
+      return s + "</ScalarVariable>"
+    def load(rhs):
+      vars_ = [var("a.u", "input")]
+      eqs = ""
+      for i, e in enumerate(rhs):
+        vars_ += [var("x%d" % i), var("der(x%d)" % i, category="derivative", xn="x%d" % i)]
+        eqs += "<equ:Equation>%s</equ:Equation>" % op("Sub", op("Der", ident("x%d" % i)), e)
+      md = ('<?xml version="1.0" encoding="UTF-8"?>\n<fmiModelDescription fmiVersion="1.0" modelName="m" guid="{0}">'
+            '<ModelVariables>%s</ModelVariables><equ:DynamicEquations>%s</equ:DynamicEquations></fmiModelDescription>'
+            % ("".join(vars_), eqs))
+      with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "modelDescription.xml"), "w") as f: f.write(md)
+        return ca.DaeBuilder("m", folder)
+    u, t = ident("a.u"), op("Time")
+    u_ = ca.SX.sym("u")
+    t_ = ca.SX.sym("t")
+    cases = [(op("Add", u, t), u_ + t_), (op("Acos", u), ca.acos(u_)), (op("Asin", u), ca.asin(u_)),
+             (op("Atan", u), ca.atan(u_)), (op("Cos", u), ca.cos(u_)), (op("Div", u, t), u_ / t_),
+             (op("Exp", u), ca.exp(u_)), (op("Log", u), ca.log(u_)),
+             (op("Not", op("LogLt", u, t)), ca.logic_not(u_ < t_)),
+             (op("LogLeq", u, t), u_ <= t_), (op("LogGeq", u, t), u_ >= t_), (op("LogGt", u, t), u_ > t_),
+             (op("Max", u, t), ca.fmax(u_, t_)), (op("Min", u, t), ca.fmin(u_, t_)), (op("Mul", u, t), u_ * t_),
+             (op("Neg", u), -u_), (op("Pow", u, lit("IntegerLiteral", 3)), u_**3), (op("Pre", u), u_),
+             (lit("RealLiteral", 1.5), ca.SX(1.5)), (lit("BooleanLiteral", 1), ca.SX(1)),
+             (lit("Instant", 2.5), ca.SX(2.5)), (op("Sin", u), ca.sin(u_)), (op("Sqrt", u), ca.sqrt(u_)),
+             (op("Sub", u, t), u_ - t_), (op("Tan", u), ca.tan(u_)), (op("TimedVariable", u), u_),
+             (op("NoEvent", op("LogLt", u, t), u, t), ca.if_else(u_ < t_, u_, t_)),
+             ("<fun:If><fun:Condition>%s</fun:Condition><fun:Statements>%s</fun:Statements>"
+              "<fun:Else>%s</fun:Else></fun:If>" % (op("LogGt", u, t), u, t), ca.if_else(u_ > t_, u_, t_))]
+    dae = load([e for e, _ in cases])
+    self.assertEqual(dae.u(), ["a.u"])
+    f = dae.create("f", ["t", "x", "u"], ["ode"])
+    f_ref = ca.Function("f_ref", [t_, u_], [ca.vertcat(*[r for _, r in cases])])
+    for tv, uv in [(0.7, 0.3), (0.2, 0.6)]:
+      self.checkarray(f(tv, 0, uv), f_ref(tv, uv), digits=12)
+    for rhs, msg in [(lit("StringLiteral", "hello"), "hello"), (op("Foo", u), "Unknown node: Foo"),
+                     ("<fun:Foo/>", "expression is supposed to")]:
+      with self.assertInException(msg):
+        load([rhs])
+
+  def test_export_import_alg(self):
+    # A DAE with algebraic equations through export_fmu and its serialized oracle
+    dae = ca.DaeBuilder("dalg")
+    x = dae.add("x", "local", "continuous", {"start": 1})
+    z = dae.add("z", "local", "continuous")
+    u = dae.add("u", "input")
+    w = dae.add("w", "local", "continuous")
+    dae.eq(w, ca.sin(x))
+    dae.eq(dae.der(x), -z + w)
+    dae.eq(0, z - x**2 - u)
+    files = dae.export_fmu()
+    for local in files.keys():
+      if local.endswith(".c") or local.endswith(".h"): os.remove(local)
+    files = {k: v for k, v in files.items() if os.path.exists(k)}
+    path = self.fmu_pack(dae, files, "dalg.fmu")
+    dae2 = ca.DaeBuilder("dalg", self.fmu_source(path) if path.endswith(".fmu") else path)
+    f = dae.create("f", ["x", "z", "u"], ["ode", "alg"])
+    f2 = dae2.create("f", ["x", "z", "u"], ["ode", "alg"])
+    for v in [[0.3, 0.2, 0.1], [1.1, -0.4, 2]]:
+      for r, r2 in zip(f(*v), f2(*v)):
+        self.checkarray(r, r2, digits=12)
+    dae2 = None
+    gc.collect()
+    if os.path.isfile(path): os.remove(path)
+
+  def test_lifted_calls(self):
+    # Derivatives with function calls lifted into w match those of the unlifted calls
+    a = ca.MX.sym("a")
+    b = ca.MX.sym("b")
+    g = ca.Function("g", [a, b], [ca.sin(a) * b, a**2 * b, a + 3])
+    dae = ca.DaeBuilder("m")
+    x = dae.add("x", "local", "continuous")
+    u = dae.add("u", "input")
+    r = g(x * u, 2.)
+    dae.eq(dae.der(x), r[0] + r[1] * u)
+    dae.add_lc("l", ["ode", "wdef"])
+    dae.lift(True, True)
+    self.assertEqual(len(dae.w()), 5)
+    s_in = ["x", "u", "w", "lam_ode", "lam_wdef"]
+    s_out = ["jac_wdef_w", "hess_l_w_w", "jac_ode_w", "jac_wdef_x", "hess_l_x_w"]
+    f_lifted = dae.create("f_lifted", s_in, s_out, False, True)
+    f_ref = dae.create("f_ref", s_in, s_out, False, False)
+    args = [0.3, 0.7, ca.DM([0.1, 0.2, 0.3, 0.4, 0.5]), 1.3, ca.DM([-1, -0.5, 0.7, 0.5, 1])]
+    for name, r_lifted, r_ref in zip(s_out, f_lifted(*args), f_ref(*args)):
+      self.checkarray(r_lifted, r_ref, name, digits=12)
+    with self.assertInException("Lifted calls cannot be used if dependent variables are eliminated"):
+      dae.create("f", ["x", "u"], ["ode"], False, True)
+
+  def test_set_category_variability(self):
+    # Moving variables between categories, directly or via their variability
+    dae = ca.DaeBuilder("m")
+    x = dae.add("x", "local", "continuous")
+    dae.add("q", "local", "continuous")
+    dae.add("t2", "local", "continuous")
+    u = dae.add("u", "input")
+    dae.eq(dae.der(x), -x + u)
+    dae.eq(dae.der(dae.var("q")), x)
+    dae.eq(dae.der(dae.var("t2")), 1)
+    st = lambda n: (dae.category(n), dae.causality(n), dae.variability(n))
+    for cat, ref in [("c", ("c", "parameter", "fixed")), ("p", ("p", "parameter", "tunable")),
+                     ("u", ("u", "input", "continuous")), ("p", ("p", "parameter", "tunable")),
+                     ("c", ("c", "parameter", "fixed")), ("u", ("u", "input", "continuous"))]:
+      dae.set_category("u", cat)
+      self.assertEqual(st("u"), ref)
+    for var, ref in [("fixed", "c"), ("tunable", "p"), ("continuous", "u")]:
+      dae.set_variability("u", var)
+      self.assertEqual(dae.category("u"), ref)
+    for cat in ["u", "p", "c"]:
+      dae.set_category("u", cat)
+      with self.assertInException("The variability of u, which is of"):
+        dae.set_variability("u", "discrete")
+    for n, cat in [("q", "q"), ("q", "x"), ("q", "q"), ("t2", "t"), ("q", "t"), ("t2", "x"), ("q", "")]:
+      dae.set_category(n, cat)
+      self.assertEqual(dae.category(n), cat)
+      if (n, cat) == ("q", "t"):
+        # The previous time variable, not in any right-hand-side, has no category anymore
+        self.assertEqual(dae.category("t2"), "")
+    self.assertEqual(dae.all("t"), [])
+    with self.assertInException("Cannot change category of x from 'x' to 'q'"):
+      dae.set_category("x", "q")
+    with self.assertInException("Cannot change variability of x, which is of category 'x'"):
+      dae.set_variability("x", "discrete")
+
+  def test_eq_forms(self):
+    # Broadcasting, sparse sides and derivatives in right-hand-sides
+    dae = ca.DaeBuilder("m")
+    X = dae.add("X", "local", "continuous", {"dimension": [2]})
+    u = dae.add("u", "input")
+    y = dae.add("y", "local", "continuous")
+    s = dae.add("s", "local", "continuous")
+    dae.eq(dae.der(X), -u)
+    dae.eq(y, dae.der(s) + u)
+    self.assertEqual(dae.x(), ["X", "s"])
+    self.assertEqual(dae.z(), ["der_s"])
+    f = dae.create("f", ["x", "z", "u"], ["ode"])
+    self.checkarray(f([1, 2, 3], 0.5, 2), ca.DM([-2, -2, 0.5]))
+    with self.assertInException("Mismatched dimensions: 2 vs 3"):
+      dae.eq(dae.der(X), ca.MX.ones(3))
+    with self.assertInException("Left-hand-side must be a column vector"):
+      dae.eq(ca.MX.ones(1, 2), 1)
+    with self.assertInException("No such option: foo"):
+      dae.eq(y, 1, {"foo": 1})
+    # An explicit equation followed by an ODE for the same variable
+    dae = ca.DaeBuilder("m")
+    x = dae.add("x", "local", "continuous")
+    dae.eq(x, 3)
+    dae.eq(dae.der(x), -x)
+    self.assertEqual(dae.x(), ["x"])
+    f = dae.create("f", ["x"], ["ode", "alg"])
+    self.checkarray(f(1)[0], -1)
+    self.checkarray(f(1)[1], -2)
+    # Structurally zero sides
+    dae = ca.DaeBuilder("m")
+    v = dae.add("v", "local", "continuous", {"dimension": [3]})
+    dae.eq(dae.der(v), ca.MX(ca.Sparsity(3, 1)))
+    dae.eq(ca.MX(ca.Sparsity(1, 1)), v[0])
+    f = dae.create("f", ["x"], ["ode", "alg"])
+    self.checkarray(f([1, 2, 3])[0], ca.DM.zeros(3))
+    self.checkarray(f([1, 2, 3])[1], -1)
+
+  def test_sort_eliminate(self):
+    # Dependent variables defined out of order, scalar and vector-valued
+    for opts in [{}, {"dimension": [2]}]:
+      dae = ca.DaeBuilder("m")
+      x = dae.add("x", "local", "continuous", opts)
+      u = dae.add("u", "input")
+      w2 = dae.add("w2", "local", "continuous", opts)
+      w1 = dae.add("w1", "local", "continuous", opts)
+      q = dae.add("q", "local", "continuous")
+      dae.eq(w2, 2 * w1)
+      dae.eq(w1, x + u)
+      dae.eq(dae.der(x), -w2)
+      dae.eq(dae.der(q), u)
+      self.assertEqual(dae.w(), ["w2", "w1", "der(x)", "der(q)"])
+      dae.sort("w")
+      self.assertEqual(dae.w(), ["w1", "w2", "der(x)", "der(q)"])
+      f_ref = dae.create("f_ref", ["x", "u"], ["ode"])
+      dae.eliminate("w")
+      self.assertEqual(dae.w(), [])
+      f = dae.create("f", ["x", "q", "u"], ["ode"])
+      self.checkarray(f(1, 0, 2)[:-1], f_ref(1, 2)[:-1])
+      self.checkarray(f(1, 0, 2)[-1], 2)
+      # Time derivative of an expression, with der(x) now eliminated
+      F = ca.Function("F", [x, u], [dae.der(3 * x + x * x)])
+      self.checkarray(F(1, 2), ca.DM.ones(x.size1()) * (3 + 2 * 1) * -2 * (1 + 2))
+      for fun, msg in [(dae.sort, "Sorting not supported for category x"),
+                       (dae.eliminate, "Elimination not supported for category x")]:
+        with self.assertInException(msg):
+          fun("x")
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmu_derivative_options(self):
+    # Jacobians and Hessians of the reference FMUs with the FmuFunction options
+    x0 = ca.SX.sym("x0")
+    x1 = ca.SX.sym("x1")
+    x = ca.vertcat(x0, x1)
+    lam = ca.SX.sym("lam", 2)
+    ode = ca.vertcat(x1, (1 - x0 * x0) * x1 - x0)
+    J_ref = ca.Function("J_ref", [x], [ca.jacobian(ode, x)])
+    H_ref = ca.Function("H_ref", [x, lam], [ca.hessian(ca.dot(lam, ode), x)[0]])
+    pt = ca.DM([1.1, 1.3])
+    lv = ca.DM([0.7, -0.4])
+    fd = {"uses_directional_derivatives": False}
+    for name in ["VanDerPol2", "VanDerPol3"]:
+      fmu_file = "../data/" + name + ".fmu"
+      if not os.path.exists(fmu_file):
+        print("Skipping test_fmu_derivative_options, resource not available")
+        return
+      dae = ca.DaeBuilder("vdp", self.fmu_source(fmu_file))
+      import tempfile, shutil
+      tmp = tempfile.mkdtemp()
+      self.addCleanup(shutil.rmtree, tmp, True)
+      val_file = os.path.join(tmp, "val.txt")
+      cases = [({}, 6), (dict(fd, fd_method="central"), 3), (dict(fd, fd_method="smoothing"), 3),
+               ({"validate_forward": True, "validate_ad_file": val_file}, 6), ({"validate_hessian": True}, 6),
+               ({"make_symmetric": False}, 6), ({"new_jacobian": False, "new_hessian": False, "new_forward": False}, 6),
+               ({"hessian_coloring": False}, 6), ({"parallelization": "thread"}, 6), ({"print_progress": True}, 6),
+               ({"step": 1e-5, "fd_flip": True}, 5)]
+      if name == "VanDerPol2":
+        # One-sided differences: for FMI 3 the diagonal Hessian entries are off by a factor 1.5
+        cases += [(fd, 3), (dict(fd, fd_method="backward"), 3), ({"enable_ad": False}, 3)]
+      for opts, digits in cases:
+        f = dae.create("f", ["x"], ["ode"], opts)
+        self.checkarray(f.jacobian()(pt, 0), J_ref(pt), str(opts), digits=digits)
+        H = dae.create("h", ["x", "adj_ode"], ["jac_adj_x_x"], opts)
+        self.checkarray(ca.densify(H(pt, lv)), H_ref(pt, lv), str(opts), digits=digits)
+      self.assertTrue(os.path.exists(val_file))
+      with self.assertInException("Inconsistent options"):
+        dae.create("f", ["x"], ["ode"], dict(fd, validate_forward=True))
+
+  def test_transition(self):
+    self.message("DaeBuilder: transition functions of when equations")
+    dae = ca.DaeBuilder("ball")
+    self.assertTrue(dae.transition("tr").is_null())
+    h = dae.add("h")
+    v = dae.add("v")
+    dae.eq(dae.der(h), v)
+    dae.eq(dae.der(v), -9.81)
+    dae.when(h < 0, [dae.reinit("v", -0.8 * v)])
+    # A single event: dummy index input
+    f = dae.transition("tr")
+    self.assertEqual(f.name_in(), ["index", "t", "x", "z", "p", "u"])
+    self.checkarray(f(0, 0, [-0.1, -3], 0, 0, 0)[0], ca.DM([-0.1, 2.4]))
+    dae.when(v < -10, [dae.reinit("h", 5)])
+    # Several events: switch over the event index
+    f = dae.transition("tr")
+    for i, ref in [(0, [-0.1, 2.4]), (1, [5, -3])]:
+      self.checkarray(f(i, 0, [-0.1, -3], 0, 0, 0)[0], ca.DM(ref))
+      fi = dae.transition("tr", i)
+      self.assertEqual(fi.name_in(), ["t", "x", "z", "p", "u"])
+      self.checkarray(fi(0, [-0.1, -3], 0, 0, 0)[0], ca.DM(ref))
+
+  def test_reorder(self):
+    self.message("DaeBuilder: reorder, initial and when equations in disp")
+    dae = ca.DaeBuilder("m")
+    a = dae.add("a")
+    b = dae.add("b")
+    c = dae.add("c")
+    dae.eq(dae.der(a), b)
+    dae.eq(dae.der(b), -a)
+    dae.eq(dae.der(c), a)
+    dae.reorder("x", ["c", "a", "b"])
+    self.assertEqual(dae.x(), ["c", "a", "b"])
+    self.checkarray(dae.create("f", ["x"], ["ode"])([1, 2, 3]), ca.DM([2, 3, -2]))
+    with self.assertInException("Cannot reorder x: 2 elements provided for 3 components"):
+      dae.reorder("x", ["c", "a"])
+    with self.assertInException("Cannot reorder x: b is missing"):
+      dae.reorder("x", ["c", "a", "a"])
+    dae.set_init("a", 2 * b)
+    self.assertEqual([str(e) for e in dae.init_lhs()], ["a"])
+    self.assertTrue(ca.is_equal(dae.init_rhs()[0], 2 * b, 1))
+    dae.when(a < 0, [dae.reinit("b", 0)])
+    with self.assertOutput(["Initial equations:", "a := (2.*b)", "When equations:", "b := 0"], []):
+      dae.disp(True)
+
+  def test_set_get_reset(self):
+    self.message("DaeBuilder: string values, reset and functions of dependent variables")
+    dae = ca.DaeBuilder("m")
+    dae.add("s", "local", {"type": "String"})
+    dae.add("t", "local", {"type": "String"})
+    x = dae.add("x")
+    w = dae.add("w")
+    dae.eq(w, 2 * x)
+    dae.eq(dae.der(x), w)
+    dae.set("s", "foo")
+    self.assertEqual(dae.get("s"), "foo")
+    dae.set(["s", "t"], ["a", "b"])
+    dae.set("x", 3.)
+    self.assertEqual(dae.get(["s", "t", "x"]), ["a", "b", 3])
+    dae.reset()
+    r = dae.get(["s", "x"])
+    self.assertEqual(r[0], "")
+    self.assertFalse(ca.DM(r[1]).is_regular())
+    with self.assertInException("Dimension mismatch"):
+      dae.set(["s"], ["a", "b"])
+    g = dae.add_fun("g", ["x"], ["w"])
+    self.checkarray(g(3), 6)
+    self.assertTrue(dae.has_fun("g"))
+    self.assertFalse(dae.has_fun("h"))
+    self.assertEqual(dae.fun("g").name(), "g")
+    with self.assertInException("Cannot find dependent 'x'"):
+      dae.add_fun("h", ["x"], ["x"])
+    with self.assertInException("No such function: 'h'"):
+      dae.fun("h")
+
+  def test_accessors(self):
+    self.message("DaeBuilder: sizes, variable meta data, default experiment and set_all")
+    dae = ca.DaeBuilder("m")
+    dae.add("t", "independent")
+    x = dae.add("x")
+    q = dae.add("q")
+    z = dae.add("z")
+    u = dae.add("u", "input")
+    dae.add("p", "parameter", "tunable")
+    dae.add("c", "parameter", "fixed")
+    y = dae.add("y", "output")
+    w = dae.add("w")
+    dae.eq(w, x * u)
+    dae.eq(dae.der(x), w)
+    dae.eq(dae.der(q), x**2)
+    dae.eq(0, z - x)
+    dae.eq(y, x + z)
+    dae.when(x < 0, [dae.reinit("x", 1)])
+    sizes = [dae.nx(), dae.nz(), dae.nq(), dae.nzero(), dae.ny(), dae.nu(), dae.np(), dae.nc(), dae.nd(), dae.nw()]
+    self.assertEqual(sizes, [2, 1, 0, 1, 1, 1, 1, 1, 0, 4])
+    self.assertTrue(dae.has_t())
+    self.assertTrue(dae.symbolic())
+    self.assertEqual(dae.der(), ["der(x)", "der(q)"])
+    self.assertEqual(dae.der(["x", "q"]), ["der(x)", "der(q)"])
+    self.assertEqual(dae.initial_unknowns(), [])
+    self.assertEqual(dae.all()[:9], ["t", "x", "q", "z", "u", "p", "c", "y", "w"])
+    self.assertEqual(dae.ddef(), [])
+    self.assertEqual([str(e) for e in dae.wdef()], ["(x*u)", "w", "sq(x)", "(x+z)"])
+    self.assertEqual(str(dae.beq("w")), "(x*u)")
+    self.assertEqual(str(dae.der(ca.vertcat(x, q))), "vertcat(der(x), der(q))")
+    self.assertEqual(str(dae.der(2 * x)), "(2.*der(x))")
+    with self.assertOutputs([], ["DaeBuilder::pre has not been implemented"]):
+      self.assertEqual(dae.pre(["x"]), ["x"])
+      self.assertEqual(str(dae.pre(x)), "x")
+    dae.sanity_check()
+    # Variable meta data
+    dae.set_value_reference("x", 42)
+    dae.set_description("x", "state")
+    dae.set_unit("x", "m")
+    dae.set_display_unit("x", "mm")
+    self.assertEqual([dae.value_reference("x"), dae.description("x"), dae.unit("x"), dae.display_unit("x")],
+                     [42, "state", "m", "mm"])
+    self.assertEqual([dae.type("x"), dae.type("x", 2), dae.dimension("x"), dae.categories("x")],
+                     ["Float64", "real", [1], ["x"]])
+    dae.set_type("u", "Int32")
+    self.assertEqual([dae.type("u"), dae.type("u", 2)], ["Int32", "integer"])
+    self.assertEqual(dae.initial("y"), "calculated")
+    dae.set_initial("y", "exact")
+    self.assertEqual(dae.initial("y"), "exact")
+    dae.set_min(["q"], [1])
+    dae.set_max("q", 3)
+    dae.set_max(["q"], [4])
+    dae.set_nominal("q", 5)
+    dae.set_nominal(["q"], [6])
+    dae.set_start("q", [7])
+    dae.set_start(["q"], [8])
+    self.assertEqual([dae.min("q"), dae.max(["q"]), dae.nominal("q"), dae.start(["q"])], [1, [4], 6, [8]])
+    # Default experiment
+    for a in ["start_time", "stop_time", "tolerance", "step_size"]:
+      self.assertFalse(ca.DM(getattr(dae, a)()).is_regular())
+      getattr(dae, "set_" + a)(0.5)
+      self.assertEqual(getattr(dae, a)(), 0.5)
+    # Change category contents
+    dae.set_all("y", ["x"])
+    self.assertEqual(dae.y(), ["x"])
+    dae.set_all("p", [])
+    self.assertEqual(dae.c(), ["c", "p"])
+    dae.set_all("x", ["x"])
+    self.assertEqual(dae.x(), ["x"])
+    for v, msg in [("u", "Duplicate names"), ("ode", "Setting category 'ode' not supported"),
+                   ("w", "Cannot automatically remove 'w' from category 'w'")]:
+      with self.assertInException(msg):
+        dae.set_all(v, ["u", "u"] if v == "u" else [])
+    self.assertEqual(dae.fun(), [])
+
+  def test_attributes(self):
+    self.message("DaeBuilder: attributes of scalar and vector-valued variables")
+    dae = ca.DaeBuilder("m")
+    v = dae.add("v", "local", "continuous", {"dimension": [3]})
+    s = dae.add("s", "local", "continuous")
+    dae.set_attribute("start", "v", 2.0)
+    self.assertEqual(dae.attribute("start", ["v"]), [2, 2, 2])
+    dae.set_attribute("start", ["v", "s"], [1, 2, 3, 4])
+    self.assertEqual(dae.attribute("start", ["v", "s"]), [1, 2, 3, 4])
+    self.assertEqual(dae.attribute("start", "s"), 4)
+    dae.set_attribute("value", ["v"], [5, 6, 7])
+    self.assertEqual(dae.attribute("value", ["v"]), [5, 6, 7])
+    dae.set_attribute("value", "v", 1.0)
+    self.assertEqual(dae.attribute("value", ["v"]), [1, 1, 1])
+    dae.set_attribute("min", ["v", "s"], [-1, -2])
+    self.assertEqual(dae.attribute("min", ["s"]), [-2])
+    dae.set_attribute("max", "s", 3.0)
+    dae.set_attribute("nominal", "s", 5.0)
+    self.assertEqual([dae.attribute(a, "s") for a in ["max", "nominal"]], [3, 5])
+    for fun, msg in [(lambda: dae.attribute("min", ["v"]), "Variable v is not scalar"),
+                     (lambda: dae.attribute("min", "v"), "Variable v is not scalar"),
+                     (lambda: dae.set_attribute("min", ["v", "s"], [1, 2, 3]),
+                      "Argument is of length 3, expected number of elements (2) or number of variables (2)"),
+                     (lambda: dae.attribute("stringvalue", "s"), "Cannot handle: stringvalue"),
+                     (lambda: dae.attribute("stringvalue", ["s"]), "Cannot handle: stringvalue"),
+                     (lambda: dae.set_attribute("stringvalue", "s", 1.0), "Cannot handle: stringvalue")]:
+      with self.assertInException(msg):
+        fun()
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmu_derivative_options2(self):
+    self.message("FmuFunction: seeds, adjoints, validation reports, io schemes and change_option")
+    x0 = ca.SX.sym("x0")
+    x1 = ca.SX.sym("x1")
+    x = ca.vertcat(x0, x1)
+    lam = ca.SX.sym("lam", 2)
+    ode = ca.vertcat(x1, (1 - x0 * x0) * x1 - x0)
+    J_ref = ca.Function("J_ref", [x], [ca.jacobian(ode, x)])
+    H_ref = ca.Function("H_ref", [x, lam], [ca.hessian(ca.dot(lam, ode), x)[0]])
+    pt = ca.DM([1.1, 1.3])
+    lv = ca.DM([0.7, -0.4])
+    import tempfile, shutil
+    tmp = tempfile.mkdtemp()
+    self.addCleanup(shutil.rmtree, tmp, True)
+    for name in ["VanDerPol2", "VanDerPol3"]:
+      fmu_file = "../data/" + name + ".fmu"
+      if not os.path.exists(fmu_file):
+        print("Skipping test_fmu_derivative_options2, resource not available")
+        return
+      dae = ca.DaeBuilder("vdp", self.fmu_source(fmu_file))
+      fmi3 = name == "VanDerPol3"
+      cases = [{"nfwd": 2, "nadj": 2}, {"asymmetric_hessian_coloring": True},
+               {"enable_forward_jacobian": True}, {"parallelization": "serial"}]
+      if fmi3:
+        cases += [{"uses_adjoint_derivatives": True}, {"enable_adjoint_hessian": True},
+                  {"enable_adjoint_jacobian": True}]
+      else:
+        for opts, msg in [({"uses_adjoint_derivatives": True}, "FMU does not provide support for adjoint derivatives"),
+                          ({"enable_adjoint_jacobian": True}, "Inconsistent options")]:
+          with self.assertInException(msg):
+            dae.create("f", ["x"], ["ode"], opts)
+      for opts in cases:
+        f = dae.create("f", ["x"], ["ode"], opts)
+        self.checkarray(f.jacobian()(pt, 0), J_ref(pt), str(opts), digits=6)
+        self.checkarray(f.reverse(1)(pt, 0, lv), ca.mtimes(J_ref(pt).T, lv), str(opts), digits=6)
+        H = dae.create("h", ["x", "adj_ode"], ["jac_adj_x_x"], opts)
+        self.checkarray(ca.densify(H(pt, lv)), H_ref(pt, lv), str(opts), digits=6)
+      if not fmi3:
+        with self.assertInException("Adjoint derivatives not supported for Fmu2"):
+          dae.create("h", ["x", "adj_ode"], ["jac_adj_x_x"], {"enable_adjoint_hessian": True})(pt, lv)
+      # Deprecated option names
+      for old, new in [("validate_ad", "validate_forward"), ("check_hessian", "validate_hessian")]:
+        with self.assertOutputs([], ["Option '%s' has been renamed '%s'" % (old, new)]):
+          dae.create("f", ["x"], ["ode"], {old: True})
+      # AD vs FD discrepancies, as warnings or to a file (new points: the FMU caches evaluations)
+      opts = {"validate_forward": True, "reltol": 1e-30, "abstol": 0}
+      with self.assertOutputs([], ["Inconsistent derivatives of der(x1) w.r.t. x0", "Values for step size"]):
+        dae.create("f", ["x", "adj_ode"], ["jac_adj_x_x"], opts)(ca.DM([1.2, 0.9]), lv)
+      val_file = os.path.join(tmp, name + "_val.txt")
+      dae.create("f", ["x", "adj_ode"], ["jac_adj_x_x"], dict(opts, validate_ad_file=val_file))(ca.DM([1.3, 0.8]), lv)
+      with open(val_file) as vf:
+        self.assertTrue(vf.read().startswith("Output Input Value Nominal Min Max AD FD Step Offset Stencil\nder("))
+      # Jacobian, forward and adjoint io schemes
+      g = dae.create("g", ["x"], ["jac_ode_x", "ode"])
+      Jg, og = g(pt)
+      self.checkarray(Jg, J_ref(pt))
+      self.checkarray(og, ca.DM([1.3, -1.373]), digits=12)
+      g = dae.create("g", ["x", "fwd_x"], ["fwd_ode"])
+      self.checkarray(g(pt, lv), ca.mtimes(J_ref(pt), lv), digits=6)
+      g = dae.create("g", ["x", "adj_ode"], ["jac_adj_x_x", "jac_adj_x_adj_ode"])
+      self.checkarray(ca.densify(g(pt, lv)[0]), H_ref(pt, lv), digits=6)
+      self.checkarray(ca.densify(g(pt, lv)[1]), J_ref(pt).T, digits=6)
+      for n_in, n_out, msg in [(["x"], ["foo"], "Unsupported output: 'foo'"),
+                               (["foo"], ["ode"], "Unsupported input: 'foo'"),
+                               (["x"], ["jac_foo_x"], "Unsupported output: 'foo'")]:
+        with self.assertInException(msg):
+          dae.create("g", n_in, n_out)
+      # Options changed after construction
+      f = dae.create("f", ["x"], ["ode"])
+      for o, v in [("print_progress", True), ("step", 1e-5), ("fd_method", "central"),
+                   ("uses_directional_derivatives", False), ("enable_forward_jacobian", True),
+                   ("fd_flip", True), ("make_symmetric", False)]:
+        f.change_option(o, v)
+      with self.assertOutput(["Jacobian calculation, thread 1/1: Seeding variable 2/2"], []):
+        self.checkarray(f.jacobian()(pt, 0), J_ref(pt), digits=6)
+      with self.assertInException("Can only change Hessian coloring if both colorings are available"):
+        f.change_option("hessian_coloring", False)
+      for o in ["uses_adjoint_derivatives", "enable_adjoint_hessian"]:
+        if fmi3:
+          f.change_option(o, True)
+        else:
+          with self.assertInException("FMU does not provide support for adjoint derivatives"):
+            f.change_option(o, True)
+
+  @memory_heavy() # FMU has a memleak
+  def test_fmu_parameters(self):
+    self.message("FMU: parameter values passed before initialization, get and aux")
+    x0 = ca.SX.sym("x0")
+    x1 = ca.SX.sym("x1")
+    mu = ca.SX.sym("mu")
+    x = ca.vertcat(x0, x1)
+    f_ref = ca.Function("f_ref", [x, mu], [ca.vertcat(x1, mu * (1 - x0 * x0) * x1 - x0)])
+    pt = ca.DM([1.1, 1.3])
+    for name in ["VanDerPol2", "VanDerPol3"]:
+      fmu_file = "../data/" + name + ".fmu"
+      if not os.path.exists(fmu_file):
+        print("Skipping test_fmu_parameters, resource not available")
+        return
+      dae = ca.DaeBuilder("vdp", self.fmu_source(fmu_file))
+      self.assertEqual(dae.get(["x0", "x1", "mu"]), [2, 0, 1])
+      dae.set("mu", 2.0)
+      self.checkarray(dae.create("f", ["x"], ["ode"])(pt), f_ref(pt, 2), digits=12)
+      self.assertEqual(dae.get(["mu", "x0"]), [2, 2])
+      stats = dae.create("f", ["x"], ["ode"], {"aux": ["mu", "der(x0)"]}).stats()
+      self.assertEqual(stats["aux"], {"mu": 2, "der(x0)": 0})
 
   def test_has_beq(self):
     dae = ca.DaeBuilder('m')

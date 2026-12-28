@@ -30,6 +30,8 @@ import sys
 from numpy import double, int32, ones, matrix, zeros
 import unittest
 import math
+import re
+from casadi.tools import capture_stdout
 from types import *
 from helpers import casadiTestCase, check_matrix, requires_nlpsol, swig4, systemswig
 from looseversion import LooseVersion
@@ -1591,6 +1593,44 @@ class typemaptests(casadiTestCase):
       self.checkarray(_eval(np.all(M([1, 1, 1]))), ca.DM(1))
       self.checkarray(_eval(np.any(M([0, 0, 1]))), ca.DM(1))
       self.checkarray(_eval(np.all(M([1, 0, 1]))), ca.DM(0))
+
+  def test_generictype_serialize(self):
+    self.message("every GenericType kind survives a Dict serialization round trip")
+    x = ca.SX.sym("x")
+    f = ca.Function("f", [x], [2 * x])
+    g = ca.Function("g", [x], [3 * x])
+    for v in [True, [True, False], [[1, 2], [3]], [[1.5, 2], [3]], [["a", "b"], ["c"]],
+              [{"a": 1}, {"b": 2}], [1, "a"], [[1, "a"], [2]], {"a": [1, 2]}, ["a", "b"],
+              [1.5, 2], [1, 2], [], [[]], 3, 2.5, "s"]:
+      s = ca.StringSerializer()
+      s.pack({"k": v})
+      r = ca.StringDeserializer(s.encode()).unpack()
+      self.assertEqual(r, {"k": v})
+    for v in [f, [f, g]]:
+      s = ca.StringSerializer()
+      s.pack({"k": v})
+      r = ca.StringDeserializer(s.encode()).unpack()["k"]
+      for a, b in zip(r if isinstance(r, list) else [r], v if isinstance(v, list) else [v]):
+        self.assertEqual(a.name(), b.name())
+        self.checkarray(a(1.5), b(1.5))
+
+  def test_option_types(self):
+    self.message("option type descriptions")
+    x = ca.SX.sym("x")
+    seen = set()
+    for f in [ca.Function("f", [x], [x]), ca.integrator("I", "cvodes", {"x": x, "ode": -x}),
+              ca.Function("f", [x], [x]).map(3, "thread", 2),
+              ca.rootfinder("R", "newton", ca.Function("g", [x], [x])),
+              ca.interpolant("L", "linear", [[0, 1, 2]], [0, 1, 2])]:
+      with capture_stdout() as out:
+        f.print_options()
+      seen.update(re.findall(r"\[(OT_\w+)\]", out[0]))
+    self.assertTrue({"OT_BOOL", "OT_INT", "OT_DOUBLE", "OT_STRING", "OT_DICT", "OT_FUNCTION", "OT_INTVECTOR",
+                     "OT_BOOLVECTOR", "OT_DOUBLEVECTOR", "OT_STRINGVECTOR", "OT_VECTORVECTOR",
+                     "OT_VOIDPTR"} <= seen)
+    with capture_stdout() as out:
+      ca.Function("f", [x], [x]).print_option("foo")
+    self.assertEqual(out[0], '  "foo" does not exist.')
 
 if __name__ == '__main__':
     unittest.main()

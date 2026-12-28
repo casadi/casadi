@@ -2404,5 +2404,81 @@ class Integrationtests(casadiTestCase):
       J = ca.Function("J", [w], [ca.jtimes(xf, w, ca.DM(ca.Sparsity.diag(3), [1, 10, 100]))])
       self.checkarray(J([0.7, -1, -1]), ca.DM([[1, 30, 300]]), plugin, digits=8)
 
+  @memory_heavy()
+  def test_legacy_time_options(self):
+    self.message("Deprecated t0, tf, grid and output_t0 options")
+    x = ca.SX.sym("x")
+    p = ca.SX.sym("p")
+    dae = {"x": x, "p": p, "ode": -p * x}
+    rk = {"number_of_finite_elements": 100}
+    for opts, ref in [({"t0": 0.5, "tf": 2}, [numpy.exp(-1.5)]),
+                      ({"grid": [0, 1, 2]}, [numpy.exp(-1), numpy.exp(-2)]),
+                      ({"grid": [0, 1, 2], "output_t0": True}, [1, numpy.exp(-1), numpy.exp(-2)])]:
+      F = ca.integrator("F", "rk", dae, dict(rk, **opts))
+      self.checkarray(F(x0=1, p=1)["xf"], ca.DM(ref).T, str(opts), digits=8)
+    F = ca.integrator("F", "rk", dae, 0, 2.0, rk)
+    self.checkarray(F(x0=1, p=1)["xf"], numpy.exp(-2), digits=8)
+    F = ca.integrator("F", "rk", dae, dict(rk, print_stats=True))
+    self.checkarray(F(x0=1, p=1)["xf"], numpy.exp(-1), digits=8)
+    self.assertTrue("Runge-Kutta" in ca.doc_integrator("rk"))
+    self.assertEqual(ca.event_in(), ["index", "t", "x", "z", "p", "u"])
+    self.assertEqual(ca.event_out(), ["post_x", "post_z"])
+    self.assertEqual([ca.dyn_out(i) for i in range(ca.dyn_n_out())], ca.dyn_out())
+    self.assertEqual(ca.dyn_n_in(), len(ca.dyn_in()))
+    with self.assertInException("DAE has wrong number of inputs"):
+      y = ca.MX.sym("y")
+      q = ca.MX.sym("q")
+      ca.integrator("F", "rk", ca.Function("f", [y, q], [y * q], ["x", "p"], ["ode"]))
+
+  @memory_heavy()
+  def test_sundials_options(self):
+    self.message("cvodes/idas: Krylov solvers and other options, forward and adjoint")
+    x = ca.MX.sym("x", 2)
+    z = ca.MX.sym("z")
+    p = ca.MX.sym("p")
+    daes = {"cvodes": {"x": x, "p": p, "ode": ca.vertcat(x[1], -p*x[0]), "quad": x[0]**2},
+            "idas": {"x": x, "z": z, "p": p, "ode": ca.vertcat(x[1], -p*z), "alg": z - x[0], "quad": z**2}}
+    extra = {"cvodes": [{"linear_multistep_method": "adams", "nonlinear_solver_iteration": "functional"},
+                        {"always_recalculate_jacobian": True, "min_step_size": 1e-14}],
+             "idas": []}
+    tol = {"abstol": 1e-10, "reltol": 1e-10}
+    x0 = ca.MX.sym("x0", 2)
+    pp = ca.MX.sym("pp")
+    w = ca.vertcat(x0, pp)
+    seed = ca.DM([1, 0.5, 2])
+    for plugin, dae in daes.items():
+      if not ca.has_integrator(plugin): continue
+      def derivs(F):
+        r = F(x0=x0, p=pp)
+        out = ca.vertcat(r["xf"], r["qf"])
+        return ca.Function("D", [w], [out, ca.jtimes(out, w, seed), ca.jtimes(out, w, ca.DM([1, 2, 3]), True)])
+      ref = derivs(ca.integrator("ref", plugin, dae, 0, 1, tol))([1, 0, 1])
+      # Analytic: x = [cos t, -sin t], q = t/2 + sin(2t)/4
+      self.checkarray(ref[0], ca.DM([numpy.cos(1), -numpy.sin(1), 0.5 + numpy.sin(2)/4]), digits=7)
+      configs = [{"newton_scheme": ns, "use_preconditioner": prec}
+                 for ns in ["gmres", "bcgstab", "tfqmr"] for prec in [False, True]
+                 if plugin == "cvodes" or ns != "tfqmr" or prec]  # IDACalcIC fails, cf. test_jac
+      configs.append({"newton_scheme": "gmres", "max_krylov": 5})
+      configs += [{"interpolation_type": "polynomial", "scale_abstol": True, "max_multistep_order": 3,
+                   "max_order": 3, "nonlin_conv_coeff": 0.05, "second_order_correction": False,
+                   "max_num_steps": 100000, "disable_internal_warnings": True,
+                   "linear_solver": "csparse", "linear_solver_options": {}}]
+      configs += extra[plugin]
+      for config in configs:
+        F = ca.integrator("F", plugin, dae, 0, 1, dict(tol, **config))
+        res = derivs(F)([1, 0, 1])
+        for r, rr in zip(res, ref):
+          self.checkarray(r, rr, str(config), digits=6)
+      F = ca.integrator("F", plugin, dae, 0, 1, dict(tol, print_stats=True))
+      with self.assertOutput(["FORWARD INTEGRATION", "BACKWARD INTEGRATION"], []):
+        derivs(F)([1, 0, 1])
+      for opt, msg in [("newton_scheme", "Unknown Newton scheme"), ("interpolation_type", "Unknown interpolation type")]:
+        with self.assertInException(msg):
+          ca.integrator("F", plugin, dae, 0, 1, {opt: "foo"})
+    for opt, msg in [("linear_multistep_method", "Unknown linear multistep method"),
+                     ("nonlinear_solver_iteration", "Unknown nonlinear solver iteration")]:
+      with self.assertInException(msg):
+        ca.integrator("F", "cvodes", daes["cvodes"], 0, 1, {opt: "foo"})
+
 if __name__ == '__main__':
     unittest.main()

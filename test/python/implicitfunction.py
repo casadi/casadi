@@ -272,6 +272,43 @@ class ImplicitFunctiontests(casadiTestCase):
           self.checkarray(f(result, parameters), ca.DM.zeros(2), digits=8)
           self.assertTrue(solver.stats()["success"])
 
+  def test_newton_options(self):
+    self.message("newton: options, line search failure, rootfinder helpers")
+    x = ca.SX.sym("x")
+    p = ca.SX.sym("p")
+    g = x**3 - p
+    for opts in [{"line_search": False}, {"line_search": True}, {"abstol": 1e-14, "abstolStep": 1e-14, "max_iter": 100}]:
+      for print_iteration in [False, True]:
+        solver = ca.rootfinder("solver", "newton", {"x": x, "p": p, "g": g}, dict(opts, print_iteration=print_iteration))
+        if print_iteration:
+          with self.assertOutput(["iter", "res"], []):
+            r = solver(1, 2)
+        else:
+          r = solver(1, 2)
+        self.checkarray(r, 2**(1./3), digits=8)
+    # Jacobian provided by the user
+    jac = ca.Function("jac_g", [x, p], [ca.jacobian(g, x), g])
+    solver = ca.rootfinder("solver", "newton", {"x": x, "p": p, "g": g}, {"jacobian_function": jac})
+    self.checkarray(solver(1, 2), 2**(1./3), digits=8)
+    # Wrong-sign Jacobian: the line search cannot find a descent step
+    jac = ca.Function("jac_g", [x, p], [-1, x - p])
+    solver = ca.rootfinder("solver", "newton", {"x": x, "p": p, "g": x - p},
+                           {"jacobian_function": jac, "verbose": True, "error_on_fail": False})
+    with self.assertInAnyOutput("Linesearch did not find a descent step"):
+      solver(0.5, 2)
+    self.assertFalse(solver.stats()["success"])
+    with self.assertInException("No such field: foo"):
+      ca.rootfinder("solver", "newton", {"x": x, "foo": p, "g": g})
+    self.assertEqual(ca.rootfinder_in(), ["x0", "p"])
+    self.assertEqual(ca.rootfinder_out(), ["x"])
+    self.assertEqual([ca.rootfinder_in(i) for i in range(ca.rootfinder_n_in())], ca.rootfinder_in())
+    self.assertEqual([ca.rootfinder_out(i) for i in range(ca.rootfinder_n_out())], ca.rootfinder_out())
+    self.assertTrue(ca.has_rootfinder("newton"))
+    self.assertTrue("line_search" in ca.rootfinder_options("newton"))
+    self.assertEqual(ca.rootfinder_option_type("newton", "line_search"), "OT_BOOL")
+    self.assertTrue(len(ca.rootfinder_option_info("newton", "line_search")) > 0)
+    self.assertTrue(len(ca.doc_rootfinder("newton")) > 0)
+
   def test_constraints(self):
     for Solver, options, features in solvers:
       if 'kinsol' in str(Solver): continue
