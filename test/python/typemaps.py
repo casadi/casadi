@@ -1216,7 +1216,8 @@ class typemaptests(casadiTestCase):
       except (TypeError, NotImplementedError):
         pass
     a = np.array([np.finfo(np.longdouble).max,2])
-    if np.finfo(np.longdouble).max > np.finfo(float).max:
+    # numpy < 1.24 does not report floating point errors in casts
+    if np.finfo(np.longdouble).max > np.finfo(float).max and LooseVersion(np.__version__) >= LooseVersion("1.24"):
       with np.errstate(over="raise"):
         with self.assertRaises((TypeError, NotImplementedError)):
           ca.DM(a)
