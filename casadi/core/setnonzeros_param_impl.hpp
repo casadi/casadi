@@ -376,7 +376,7 @@ namespace casadi {
     for (casadi_int k=0; k<nnz; ++k) {
       // Get index
       casadi_int ind = static_cast<casadi_int>(*nz++);
-      for (casadi_int j=0;j<inner_.stop;j+= inner_.step) {
+      for (casadi_int j=inner_.start;j<inner_.stop;j+= inner_.step) {
         casadi_int index = ind+j;
         if (Add) {
           if (index>=0 && index<max_ind) odata[index] += *idata;

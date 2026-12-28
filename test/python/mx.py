@@ -6012,6 +6012,72 @@ class MXtests(casadiTestCase):
     self.assertEqual(info["offset"], [0, 6, 12])
     self.assertEqual([info["output"].size_out(i) for i in range(2)], [(2, 3), (3, 2)])
 
+  def test_paramslice_ad(self):
+    self.message("derivatives through parametric slicing, against constant slicing")
+    N, M = 4, 6
+    numpy.random.seed(4)
+    Av = ca.DM(numpy.random.rand(N, M))
+    A = ca.MX.sym("A", N, M)
+    W = ca.MX.sym("W", N, M)
+    for r, c in [(slice(1, 3), slice(0, M, 2)), (1, slice(1, 3)), (slice(0, N, 2), 2)]:
+      rv = list(range(N))[r] if isinstance(r, slice) else [r]
+      cv = list(range(M))[c] if isinstance(c, slice) else [c]
+      rs = ca.MX.sym("r", len(rv))
+      cs = ca.MX.sym("c", len(cv))
+      for rr, cc in [(rs, c), (r, cs), (rs, cs)]:
+        for e_par, e_ref in [(A[rr, cc], A[r, c]), (ca.vec(A)[ca.vec(rr if isinstance(rr, ca.MX) else ca.DM(rv))], None)]:
+          if e_ref is None:
+            e_ref = ca.vec(A)[rv]
+          seed = ca.MX.sym("s", e_par.sparsity())
+          outs = []
+          for e in [e_par, e_ref]:
+            f = ca.Function("f", [A, W, rs, cs, seed],
+                            [ca.sin(e), ca.jacobian(ca.sin(e), A), ca.jtimes(ca.sin(e), A, W),
+                             ca.jtimes(ca.sin(e), A, seed, True)])
+            outs.append(f(Av, Av * 2, rv, cv, ca.reshape(ca.DM(numpy.arange(1.0, e.numel() + 1)), e.shape)))
+          for a, b in zip(*outs):
+            self.checkarray(b, a)
+    for kk in [slice(1, 3), slice(0, 2 * N, 3)]:
+      kv = list(range(N * M))[kk]
+      ks = ca.MX.sym("k", len(kv))
+      v = ca.MX.sym("v", len(kv))
+      outs = []
+      for k in [ks, kv]:
+        X = ca.MX(A)
+        X.nz[k] = ca.sin(v)
+        Y = ca.MX(A)
+        Y.nz[k] = ca.MX(len(kv), 1) + 2 * v
+        f = ca.Function("f", [A, v, ks], [X, ca.jacobian(X, v), ca.jacobian(X, A), Y])
+        outs.append(f(Av, numpy.arange(1, len(kv) + 1), kv))
+      for a, b in zip(*outs):
+        self.checkarray(b, a)
+
+  def test_paramslice_ad2(self):
+    self.message("second-order derivatives through parametric slicing, against constant slicing")
+    N, M = 4, 6
+    numpy.random.seed(4)
+    Av = ca.DM(numpy.random.rand(N, M))
+    A = ca.MX.sym("A", N, M)
+    W = ca.MX.sym("W", N, M)
+    for r, c in [(slice(1, 3), slice(0, M, 2)), (1, slice(1, 3)), (slice(0, N, 2), 2)]:
+      rv = list(range(N))[r] if isinstance(r, slice) else [r]
+      cv = list(range(M))[c] if isinstance(c, slice) else [c]
+      rs = ca.MX.sym("r", len(rv))
+      cs = ca.MX.sym("c", len(cv))
+      for rr, cc in [(rs, c), (r, cs), (rs, cs)]:
+        outs = []
+        for a, b in [(rr, cc), (r, c)]:
+          e = ca.sin(A[a, b])
+          seed = ca.MX.sym("s", e.sparsity())
+          g = ca.jtimes(e, A, seed, True)
+          f = ca.Function("f", [A, W, rs, cs, seed],
+                          [ca.jacobian(g, A), ca.jacobian(g, seed), ca.jtimes(g, A, W),
+                           ca.jtimes(g, seed, ca.MX.ones(seed.sparsity())), ca.jtimes(g, A, W, True),
+                           ca.jtimes(g, seed, W, True)])
+          outs.append(f(Av, Av * 3, rv, cv, 2 * ca.DM.ones(e.sparsity())))
+        for a, b in zip(*outs):
+          self.checkarray(b, a)
+
   def test_setnonzeros_kinds(self):
     self.message("nonzero assignment nodes: sparsity propagation, display and cse against SX")
     for r, c in [(slice(1, 3), slice(0, 5, 2)), (slice(None), slice(1, 3)), ([0, 3, 1], slice(0, 4))]:
