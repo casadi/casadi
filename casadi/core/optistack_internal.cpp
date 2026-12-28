@@ -1051,7 +1051,7 @@ MetaCon OptiNode::canon_expr(const MX& expr, const DM& linear_scale) const {
   con.original = expr;
   casadi_assert(linear_scale.is_scalar() || linear_scale.size()==expr.size(),
     "Linear scale must have the same size as the expression. "
-    "You got linear_scale " + con.linear_scale.dim() + " while " + expr.dim() + " is expected.");
+    "You got linear_scale " + linear_scale.dim() + " while " + expr.dim() + " is expected.");
   con.linear_scale = linear_scale;
 
   if (c.is_op(OP_LE) || c.is_op(OP_LT)) { // Inequalities

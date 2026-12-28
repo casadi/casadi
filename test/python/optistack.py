@@ -1592,6 +1592,12 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
             
             self.checkarray(dual_opti, dual_all)
     
+    def test_linear_scale_size_error(self):
+        opti = ca.Opti()
+        x = opti.variable(2)
+        with self.assertInException("You got linear_scale 3x1 while 2x1 is expected"):
+            opti.subject_to(x >= 0, ca.DM([1, 2, 3]))
+
     @requires_nlpsol("ipopt")
     def test_debug_interface(self):
         self.message("Opti debug interface on a solved problem")
