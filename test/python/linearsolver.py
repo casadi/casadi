@@ -816,6 +816,11 @@ class LinearSolverTests(casadiTestCase):
       with self.assertInException("'nfact' failed"):
         ca.Linsol("solver", "lapacklu", Z.sparsity(), {"allow_equilibration_failure": True}).solve(Z, ca.DM([1, 1]))
 
+  def test_csparse_det(self):
+    for M in [[[0, 1], [1, 0]], [[1, 2], [3, 4]], [[0, 2, 1], [1, 0, 0], [0, 1, 3]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]]]:
+      A = ca.sparsify(ca.DM(M))
+      self.checkarray(ca.Linsol("solver", "csparse", A.sparsity()).det(A), ca.det(ca.DM(M)))
+
   def test_csparsecholesky(self):
     ca.load_linsol("csparsecholesky")
     for n in [1, 3, 6]:

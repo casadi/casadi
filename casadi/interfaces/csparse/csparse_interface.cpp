@@ -30,6 +30,27 @@
 /// \cond INTERNAL
 namespace casadi {
 
+namespace {
+  // Determinant of a permutation matrix: +1 or -1 (identity if p is null)
+  template<typename I>
+  double perm_det(const I* p, casadi_int n) {
+    if (p==nullptr) return 1;
+    double ret = 1;
+    std::vector<bool> visited(n, false);
+    for (casadi_int i=0; i<n; ++i) {
+      if (visited[i]) continue;
+      // An even cycle length flips the sign
+      casadi_int len = 0;
+      for (casadi_int j=i; !visited[j]; j=p[j]) {
+        visited[j] = true;
+        len++;
+      }
+      if (len % 2 == 0) ret = -ret;
+    }
+    return ret;
+  }
+} // namespace
+
   extern "C"
   int CASADI_LINSOL_CSPARSE_EXPORT
   casadi_register_linsol_csparse(LinsolInternal::Plugin* plugin) {
@@ -190,7 +211,7 @@ namespace casadi {
      * the product of the diagonal elements of U.
      * 
      * Note: CSparse permutes A as follows:
-     *   A = P^-1*L*U*Q with det(P^-1)*det(Q)=1.
+     *   A = P^-1*L*U*Q with det(P^-1)*det(Q)=+-1.
      * 
      */
 
@@ -212,7 +233,7 @@ namespace casadi {
       }
     }
 
-    return detL*detU;
+    return detL*detU*perm_det(m->N->pinv, m->A.n)*perm_det(m->S->q, m->A.n);
   }
 
 } // namespace casadi
