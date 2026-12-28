@@ -407,7 +407,7 @@ namespace casadi {
           project(gradient(ex, arg, opts), arg.sparsity()), true);
       } else {
         casadi_assert(ex.is_scalar(), "Can only take gradient of scalar expression.");
-        add_output("grad:" + oname_[b.f] + ":" + iname_[b.x], MatType(1, arg.numel()), false);
+        add_output("grad:" + oname_[b.f] + ":" + iname_[b.x], MatType(arg.size()), false);
       }
     }
   }

@@ -3068,6 +3068,23 @@ class Functiontests(casadiTestCase):
           ref = f.factory("F", ins, [o])
           self.checkarray(F.call(args)[i], ref.call(args)[0])
 
+  def test_factory_nondiff(self):
+    self.message("factory: non-differentiable inputs and outputs")
+    x = ca.MX.sym("x", 2)
+    p = ca.MX.sym("p", 2)
+    f = ca.Function("f", [x, p], [ca.sin(x)*p, ca.dot(x, x)*p[0]], ["x", "p"], ["y", "z"],
+                    {"is_diff_in": [True, False], "is_diff_out": [True, False]})
+    F = f.factory("F", ["x", "p", "fwd:p", "adj:z"], ["grad:z:p", "grad:z:x", "hess:z:x:p", "jac:z:p", "fwd:z", "adj:p"])
+    # Structurally zero, but with the shape of the differentiable counterparts
+    self.assertEqual(F.size_out(0), (2, 1))
+    self.assertEqual(F.size_out(1), (2, 1))
+    for i in range(F.n_out()):
+      self.assertEqual(F.nnz_out(i), 0)
+    self.assertEqual(F.size_out(2), (2, 2))
+    self.assertEqual(F.size_out(3), (1, 2))
+    with self.assertInException("Can only take gradient of scalar expression"):
+      f.factory("F", ["x", "p"], ["grad:y:p"])
+
   def test_factory_inherit_options(self):
       x = ca.MX.sym("x",5)
 
