@@ -224,7 +224,7 @@ OptiSol Opti::solve_limited() {
   try {
     return (*this)->solve(true);
   } catch(std::exception& e) {
-    THROW_ERROR("solve", e.what());
+    THROW_ERROR("solve_limited", e.what());
   }
 }
 
@@ -321,7 +321,7 @@ casadi_int Opti::np() const {
   try {
     return (*this)->np();
   } catch(std::exception& e) {
-    THROW_ERROR("nx", e.what());
+    THROW_ERROR("np", e.what());
   }
 }
 

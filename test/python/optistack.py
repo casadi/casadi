@@ -1718,7 +1718,9 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
                  ("g_index_unreduce_g", lambda: d.g_index_unreduce_g(0), unsolved),
                  ("show_infeasibilities", lambda: d.show_infeasibilities(), unsolved),
                  ("solve_prepare", lambda: d.solve_prepare(), "!is_null()"),
-                 ("res", lambda: d.res({}), "map::at")]
+                 ("res", lambda: d.res({}), "map::at"),
+                 ("solve", lambda: opti.solve(), "!solver_name_.empty()"),
+                 ("solve_limited", lambda: opti.solve_limited(), "!solver_name_.empty()")]
         for name, fun, msg in cases:
             with self.assertInException("Error in Opti::" + name + " "):
                 fun()
