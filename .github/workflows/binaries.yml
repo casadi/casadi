@@ -1169,7 +1169,7 @@ jobs:
           path: casadi-osx-arm64-haskell.zip
           retention-days: 5
 
-  # GHC 9.10.3, the compiler of Ubuntu 26.04 LTS (apt in its container; ghcup on macOS)
+  # GHC 9.10.3, the compiler of Ubuntu 26.04 LTS (apt in its container; Homebrew ghc@9.10 on macOS)
   test-haskell:
     if: ${{ !cancelled() && (needs.haskell-dockcross.result == 'success' || needs.haskell-osx.result == 'success') }}
     needs: [haskell-dockcross,haskell-osx]
@@ -1189,7 +1189,9 @@ jobs:
     steps:
       - run: apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ghc zip unzip python3 git ca-certificates
         if: matrix.container != ''
-      - run: ghcup install ghc 9.10.3 --set
+      - run: |
+          brew install ghc@9.10
+          echo "$(brew --prefix ghc@9.10)/bin" >> $GITHUB_PATH
         if: matrix.container == ''
       - uses: actions/checkout@v6.0.2
       - uses: actions/download-artifact@v8.0.1
