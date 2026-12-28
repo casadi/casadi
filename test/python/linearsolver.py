@@ -30,6 +30,7 @@ import warnings
 from types import *
 from helpers import casadiTestCase, jacobian_old, memory_heavy, requires_linsol
 import random
+import re
 from casadi.tools import capture_stdout
 try:
     from typing import Callable  # referenced in type-comments below
@@ -820,6 +821,29 @@ class LinearSolverTests(casadiTestCase):
     for M in [[[0, 1], [1, 0]], [[1, 2], [3, 4]], [[0, 2, 1], [1, 0, 0], [0, 1, 3]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]]]:
       A = ca.sparsify(ca.DM(M))
       self.checkarray(ca.Linsol("solver", "csparse", A.sparsity()).det(A), ca.det(ca.DM(M)))
+
+  def test_ldl_preordering(self):
+    n = 6
+    A = ca.DM.eye(n)*5
+    A[0, :] = 1
+    A[:, 0] = 1
+    A[0, 0] = 10
+    A = ca.sparsify(A)
+    b = ca.DM.ones(n)
+    Am = ca.MX.sym("A", A.sparsity())
+    x = ca.MX.sym("x", n)
+    nnz_lt = []
+    for opts in [{}, {"preordering": False}, {"incomplete": True}, {"incomplete": True, "preordering": False}]:
+      f = ca.Function("f", [Am, x], [ca.solve(Am, x, "ldl", opts)])
+      g = ca.CodeGenerator("f")
+      g.add(f)
+      nnz_lt.append(int(re.findall(r"casadi_real lt\[(\d+)\]", g.dump())[0]))
+      if opts != {"incomplete": True, "preordering": False}:
+        self.checkarray(f(A, b), ca.solve(A, b))
+    # Arrowhead matrix: fill-in unless the dense row/column is ordered last
+    self.assertEqual(nnz_lt, [5, 15, 5, 5])
+    # Incomplete factorization without preordering drops the fill-in
+    self.assertTrue(float(ca.norm_inf(f(A, b) - ca.solve(A, b))) > 1e-3)
 
   def test_csparsecholesky(self):
     ca.load_linsol("csparsecholesky")

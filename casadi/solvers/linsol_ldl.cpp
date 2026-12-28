@@ -77,7 +77,7 @@ namespace casadi {
     for (auto&& op : opts) {
       if (op.first=="incomplete") {
         incomplete_ = op.second;
-      } else if (op.first=="amd") {
+      } else if (op.first=="preordering") {
         amd_ = op.second;
       }
     }
