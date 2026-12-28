@@ -2339,6 +2339,31 @@ class NLPtests(casadiTestCase):
               
               self.checkfunction_light(solver,solver_ref,inputs=solver.convert_in(dict(lbg=lbg,ubg=ubg)))
 
+  @requires_conic("ipqp")
+  def test_simple_bounds_multipliers(self):
+    opts = {"print_iter":False,"print_header":False}
+    lbg = ca.DM([-1,-4,-inf,-10])
+    ubg = ca.DM([2,3,1,10])
+    for X in [ca.SX,ca.MX]:
+      x = X.sym("x",2)
+      p = X.sym("p")
+      for c in [1,-0.5,p,-0.5*p]:
+        g = ca.vertcat(c*x[0]+1,-2*x[0],0.5*x[1]-1,x[0]+x[1])
+        [gi,lbx,ubx,lam_f,lam_b] = ca.detect_simple_bounds(x,p,g,X(lbg),X(ubg))
+        self.assertEqual(gi,[3])
+        [lbx,ubx] = ca.Function("bounds",[p],[lbx,ubx])(1)
+        for t in [[-10,10],[10,-10],[10,10],[-10,-10]]:
+          f = ca.sumsqr(x-ca.DM(t))
+          solver_ref = ca.qpsol("solver","ipqp",{"x":x,"p":p,"f":f,"g":g},opts)
+          solver = ca.qpsol("solver","ipqp",{"x":x,"p":p,"f":f,"g":g[gi]},opts)
+          res_ref = solver_ref(p=1,lbg=lbg,ubg=ubg)
+          res = solver(p=1,lbx=lbx,ubx=ubx,lbg=lbg[gi],ubg=ubg[gi])
+          self.checkarray(res["x"],res_ref["x"],digits=8)
+          [lam_sg,lam_x] = lam_f(res_ref["lam_g"],1)
+          self.checkarray(lam_sg,res["lam_g"],digits=8)
+          self.checkarray(lam_x,res["lam_x"],digits=8)
+          self.checkarray(lam_b(res["lam_g"],res["lam_x"],1),res_ref["lam_g"],digits=8)
+
   @requires_nlpsol("ipopt")
   def test_simple_bounds_jump(self):
     for X in [ca.SX,ca.MX]:

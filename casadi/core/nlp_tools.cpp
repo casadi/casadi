@@ -178,7 +178,7 @@ void detect_simple_bounds_gen(const T& x, const T& p,
 
     // Compute lam_x from lam_g
     for (casadi_int i=0;i<n_groups;++i) {
-      T l = lam_sg_forward(sgsi_groups[i]); // NOLINT(cppcoreguidelines-slicing)
+      T l = lam_sg_forward(sgsi_groups[i])*f2(sgsi_groups[i]); // NOLINT(cppcoreguidelines-slicing)
       T lt = (l<0);
       T gt = !lt;
       lam_x_forward(sxi_groups[i]) += l*(lt*lcomp[i]+gt*ucomp[i]);
@@ -192,7 +192,8 @@ void detect_simple_bounds_gen(const T& x, const T& p,
     T lam_xu = l*gt/count_ub(sxi_ref);
 
     for (casadi_int i=0;i<n_groups;++i) {
-      lam_g_backward(sgi_groups[i]) = lam_xl(xsub[i])*lcomp[i]+lam_xu(xsub[i])*ucomp[i];
+      lam_g_backward(sgi_groups[i]) =
+        (lam_xl(xsub[i])*lcomp[i]+lam_xu(xsub[i])*ucomp[i])/f2(sgsi_groups[i]);
     }
 
     // Construct Functions for mappings
