@@ -81,9 +81,9 @@ namespace casadi {
   };
 
   Dict MXFunction::generate_options(const std::string& target) const {
+    if (target=="wrap") return FunctionInternal::generate_options(target);
     Dict opts = FunctionInternal::generate_options(target);
     opts["dump_trace"] = dump_trace_;
-    if (target=="clone") opts["default_in"] = default_in_;
     opts["live_variables"] = live_variables_;
     opts["print_instructions"] = print_instructions_;
     return opts;

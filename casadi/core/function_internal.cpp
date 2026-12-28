@@ -394,6 +394,16 @@ namespace casadi {
   }
 
   Dict FunctionInternal::generate_options(const std::string& target) const {
+    if (target=="wrap") {
+      Dict opts;
+      opts["ad_weight"] = ad_weight();
+      opts["ad_weight_sp"] = sp_weight();
+      opts["max_num_dir"] = max_num_dir_;
+      opts["is_diff_in"] = is_diff_in_;
+      opts["is_diff_out"] = is_diff_out_;
+      opts["default_in"] = all_default_in();
+      return opts;
+    }
     Dict opts = ProtoFunction::generate_options(target);
     opts["jac_penalty"] = jac_penalty_;
     opts["user_data"] = user_data_;
@@ -422,6 +432,7 @@ namespace casadi {
       opts["der_options"] = der_options_;
       opts["derivative_of"] = derivative_of_;
     }
+    if (target=="clone") opts["default_in"] = all_default_in();
     opts["fd_options"] = fd_options_;
     opts["fd_method"] = fd_method_;
     opts["print_in"] = print_in_;
@@ -1226,6 +1237,12 @@ namespace casadi {
     return f;
   }
 
+  std::vector<double> FunctionInternal::all_default_in() const {
+    std::vector<double> ret(n_in_);
+    for (casadi_int i=0; i<n_in_; ++i) ret[i] = get_default_in(i);
+    return ret;
+  }
+
   Function FunctionInternal::wrap_as_needed(const Dict& opts) const {
     return wrap_as_needed("wrap_" + name_, opts);
   }
@@ -1233,14 +1250,8 @@ namespace casadi {
   Function FunctionInternal::wrap_as_needed(const std::string& name, const Dict& opts) const {
     if (opts.empty() && name==name_) return shared_from_this<Function>();
     // Options
-    Dict my_opts = opts;
+    Dict my_opts = combine(opts, generate_options("wrap"));
     my_opts["derivative_of"] = derivative_of_;
-    if (my_opts.find("ad_weight")==my_opts.end())
-      my_opts["ad_weight"] = ad_weight();
-    if (my_opts.find("ad_weight_sp")==my_opts.end())
-      my_opts["ad_weight_sp"] = sp_weight();
-    if (my_opts.find("max_num_dir")==my_opts.end())
-      my_opts["max_num_dir"] = max_num_dir_;
     // Wrap the function
     std::vector<MX> arg = mx_in();
     std::vector<MX> res = self()(arg);
@@ -1255,13 +1266,8 @@ namespace casadi {
     Function f;
     if (!incache(name, f)) {
       // Options
-      Dict opts;
+      Dict opts = generate_options("wrap");
       opts["derivative_of"] = derivative_of_;
-      opts["ad_weight"] = ad_weight();
-      opts["ad_weight_sp"] = sp_weight();
-      opts["max_num_dir"] = max_num_dir_;
-      opts["is_diff_in"] = is_diff_in_;
-      opts["is_diff_out"] = is_diff_out_;
       // Wrap the function
       std::vector<MX> arg = mx_in();
       std::vector<MX> res = self()(arg);

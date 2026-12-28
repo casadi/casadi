@@ -1111,6 +1111,9 @@ namespace casadi {
       return 0;
     }
 
+    /// Get the default values of all inputs
+    std::vector<double> all_default_in() const;
+
     /** \brief Get largest input value
 
         \identifier{mm} */

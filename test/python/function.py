@@ -3707,6 +3707,19 @@ class Functiontests(casadiTestCase):
                      or line.startswith("Output")]
       self.assertEqual(vm_lines,cg_lines)
 
+  def test_default_in_expand_wrap(self):
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    f = ca.Function("f",[x,y],[2*x,y],{"default_in":[3,-ca.inf]})
+    solver = ca.nlpsol("solver","sqpmethod",{"x":x,"p":y,"f":(x-y)**2},{"qpsol":"qrqp"})
+    for F in [f,f.map(2),solver]:
+      default_in = [F.default_in(i) for i in range(F.n_in())]
+      for G in [F.expand(),F.expand("G"),F.wrap(),F.wrap_as_needed({"always_inline":True})]:
+        self.assertEqual([G.default_in(i) for i in range(G.n_in())],default_in)
+    # Options given by the user are kept
+    self.assertEqual(f.expand("G",{"default_in":[1,2]}).default_in(0),1)
+    self.assertEqual(f.wrap_as_needed({"default_in":[1,2]}).default_in(0),1)
+
   def test_eval_shapes(self):
     x = ca.MX.sym("x",ca.Sparsity.lower(3))
     y = ca.MX.sym("y",3,1)
@@ -4099,7 +4112,7 @@ class Functiontests(casadiTestCase):
     LUT_param = ca.interpolant('name','linear',[N,M],2, {"lookup_mode": ["exact","linear"]})
 
     only_fd = {"enable_fd": True, "enable_forward": False, "enable_reverse": False}
-    options = {"ad_weight_sp":-1}  # type: dict
+    options = {"ad_weight_sp":-1, "is_diff_in": [True, True, True]}  # type: dict
     options.update(only_fd)
     options["forward_options"] = only_fd
     options["reverse_options"] = only_fd
