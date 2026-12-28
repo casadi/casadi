@@ -748,6 +748,17 @@ class Sparsitytests(casadiTestCase):
         self.assertTrue(ca.Sparsity.banded(n, p) == ref)
     self.assertTrue(ca.Sparsity.banded(300, 300) == ca.Sparsity.dense(300, 300))
 
+  def test_singleton_storage_checked(self):
+    # 0-by-0 and 1-by-1 patterns skipped the storage checks, so a 1-by-1 with row 5 was a dense scalar
+    for args in [(0, 0, [2], [3, 8]), (1, 1, [0, 1], [5]), (1, 1, [3, 1], [0]), (1, 1, [0, 1], [-1])]:
+      with self.assertRaises(Exception):
+        ca.Sparsity(*args)
+    with self.assertRaises(Exception):
+      ca.Sparsity.compressed([0, 0, 2, 3, 8])
+    self.assertTrue(ca.Sparsity(1, 1, [0, 1], [0]) == ca.Sparsity.dense(1, 1))
+    self.assertTrue(ca.Sparsity(1, 1, [0, 0], []) == ca.Sparsity(1, 1))
+    self.assertTrue(ca.Sparsity(0, 0, [0], []) == ca.Sparsity(0, 0))
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

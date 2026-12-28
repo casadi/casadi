@@ -872,23 +872,6 @@ namespace casadi {
       const casadi_int* colind, const casadi_int* row, bool order_rows) {
     assert_numel(nrow, ncol);
 
-    // Scalars and empty patterns are handled separately
-    if (ncol==0 && nrow==0) {
-      // If empty
-      *this = getEmpty();
-      return;
-    } else if (ncol==1 && nrow==1) {
-      if (colind[ncol]==0) {
-        // If sparse scalar
-        *this = getScalarSparse();
-        return;
-      } else {
-        // If dense scalar
-        *this = getScalar();
-        return;
-      }
-    }
-
     // Make sure colind starts with zero
     casadi_assert(colind[0]==0,
                   "Compressed Column Storage is not sane. "
@@ -915,6 +898,23 @@ namespace casadi {
         // Check if ordered
         if (r<=last_r) rows_ordered = false;
         last_r = r;
+      }
+    }
+
+    // Scalars and empty patterns are handled separately
+    if (ncol==0 && nrow==0) {
+      // If empty
+      *this = getEmpty();
+      return;
+    } else if (ncol==1 && nrow==1) {
+      if (colind[ncol]==0) {
+        // If sparse scalar
+        *this = getScalarSparse();
+        return;
+      } else {
+        // If dense scalar
+        *this = getScalar();
+        return;
       }
     }
 
