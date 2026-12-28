@@ -1688,5 +1688,43 @@ class Matrixtests(casadiTestCase):
       with self.assertRaisesRegex(Exception, "'p' has wrong dimension"):
         ca.ldl_solve(X(b), D, LT, p[:2])
 
+  def test_dm_export_code(self):
+    self.message("matlab export of DM values")
+    def export(x, opts):
+      with capture_stdout() as out:
+        x.export_code("matlab", opts)
+      return out[0]
+    def nz(s, name):
+      line = s[s.index(name + "_nz = "):]
+      line = line[:line.index(";")]
+      if "ones(" in line:
+        m = re.match(r".*ones\(1, (\d+)\)\*(\S+)", line)
+        assert m is not None
+        n, v = m.groups()
+        return [float(v)] * int(n)
+      return [float(e) for e in line.split("[")[1].split("]")[0].replace("...", " ").split()]
+    self.assertEqual(export(ca.DM(0.5), {"name": "a", "indent_level": 1}),
+                     "  a = 5.0000000000000000e-01;\n")
+    A = ca.DM([[1, 2], [3, 4]])
+    s = export(A, {})
+    self.assertEqual(nz(s, "m"), [1, 3, 2, 4])
+    self.assertTrue(s.endswith("m = reshape(m_nz, 2, 2);\n"))
+    s = export(ca.DM.ones(3, 2) * 7, {"name": "c"})
+    self.assertEqual(nz(s, "c"), [7.0] * 6)
+    v = ca.DM(numpy.arange(25.0))
+    self.assertEqual(nz(export(v, {"name": "v"}), "v"), list(numpy.arange(25.0)))
+    S = ca.DM(ca.Sparsity.lower(2), [1, 0, 3])
+    s = export(S, {"name": "S", "indent_level": 2, "spoof_zero": True})
+    self.assertEqual(nz(s, "S"), [1, 1e-200, 3])
+    for l in s.strip("\n").split("\n"):
+      self.assertTrue(l.startswith("    "), l)
+    self.assertTrue("S = sparse(S_i, S_j, S_nz, 2, 2);" in s)
+    self.assertTrue("S_i = [1, 2, 2];" in s and "S_j = [1, 1, 2];" in s)
+    for opts, msg in [({"foo": 1}, "Unknown option 'foo'"), ({"inline": True}, "Inline not supported")]:
+      with self.assertRaisesRegex(Exception, msg):
+        export(A, opts)
+    with self.assertRaisesRegex(Exception, "Only matlab"):
+      A.export_code("python")
+
 if __name__ == '__main__':
     unittest.main()

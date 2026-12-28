@@ -199,7 +199,7 @@ namespace casadi {
       opts["as_matrix"] = false;
       opts["indent_level"] = indent_level;
       opts["name"] = name;
-      opts["indent_level"] = opt_inline;
+      opts["inline"] = opt_inline;
       sparsity().export_code(lang, stream, opts);
       stream << indent << name << " = sparse(" << name << "_i, " << name << "_j, ";
       stream << name << "_nz, ";
