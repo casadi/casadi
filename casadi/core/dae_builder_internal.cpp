@@ -1906,8 +1906,7 @@ void DaeBuilderInternal::tear() {
   for (size_t k = 0; k < size(Category::Z); ++k) {
     if (!iv_set.count(variable(Category::Z, k).name)) {
       // Non-iteration variable: Keep
-      indices(Category::Z).at(k) = indices(Category::Z).at(sz);
-      sz++;
+      indices(Category::Z).at(sz++) = indices(Category::Z).at(k);
     }
   }
   indices(Category::Z).resize(sz);
@@ -1916,7 +1915,7 @@ void DaeBuilderInternal::tear() {
   for (size_t k = 0; k < size(Category::U); ++k) {
     if (!iv_set.count(variable(Category::U, k).name)) {
       // Non-iteration variable: Keep
-      indices(Category::U).at(k) = indices(Category::U).at(sz++);
+      indices(Category::U).at(sz++) = indices(Category::U).at(k);
     }
   }
   indices(Category::U).resize(sz);

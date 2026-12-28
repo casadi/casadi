@@ -1418,6 +1418,38 @@ class Daebuildertests(casadiTestCase):
     self.checkarray(f([1, 2, 3])[0], ca.DM.zeros(3))
     self.checkarray(f([1, 2, 3])[1], -1)
 
+  def test_tear(self):
+    # Iteration variables from the res__<iv> naming convention move to the end of z
+    dae = ca.DaeBuilder("m")
+    a = dae.add("a", "local", "continuous")
+    b = dae.add("b", "local", "continuous")
+    c = dae.add("c", "local", "continuous")
+    for n in ["u1", "u2", "u3"]: dae.add(n, "input")
+    dae.eq(0, a - 1)
+    dae.eq(0, c - 2)
+    dae.eq(dae.add("res__b", "local", "continuous"), b - 3)
+    dae.eq(dae.add("res__u2", "local", "continuous"), dae.var("u2") - 4)
+    dae.eq(dae.add("res__foo", "local", "continuous"), 0)
+    self.assertEqual(dae.z(), ["a", "b", "c"])
+    with self.assertInAnyOutput("Cannot process residual variable: res__foo"):
+      dae.tear()
+    self.assertEqual(dae.z(), ["a", "c", "b", "u2"])
+    self.assertEqual(dae.u(), ["u1", "u3"])
+    # Hold markers: unknown ones are skipped, known ones are not supported
+    dae = ca.DaeBuilder("m")
+    a = dae.add("a", "local", "continuous")
+    b = dae.add("b", "local", "continuous")
+    for n in ["hr", "hi"]: dae.add(n, "parameter", "fixed")
+    dae.eq(0, a - 1)
+    dae.eq(dae.add("res__b__hr__hi", "local", "continuous"), b - 3)
+    for n in ["res__a__foo", "res__a__hr__foo"]:
+      dae.eq(dae.add(n, "local", "continuous"), 0)
+    with self.assertOutputs([], ["Cannot process residual variable: res__a__foo",
+                                 "Cannot process residual variable: res__a__hr__foo",
+                                 "Failed to evaluate hold variables"]):
+      dae.tear()
+    self.assertEqual(dae.z(), ["a", "b"])
+
   def test_sort_eliminate(self):
     # Dependent variables defined out of order, scalar and vector-valued
     for opts in [{}, {"dimension": [2]}]:
