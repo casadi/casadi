@@ -199,7 +199,7 @@ void casadi_feasiblesqpmethod_set_work(casadi_feasiblesqpmethod_data<T1>* d,
   d->lbdz_feas = *w; *w += nx + ng;
   d->ubdz_feas = *w; *w += nx + ng;
   // x tmp for QPs
-  d->z_tmp = *w; *w += sz_anderson_memory*nx+ng;
+  d->z_tmp = *w; *w += nx+ng;
   // trust-region scale vector
   d->tr_scale_vector = *w; *w += nx;
   d->tr_mask = *iw; *iw += nx;

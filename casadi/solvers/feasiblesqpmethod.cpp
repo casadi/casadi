@@ -346,6 +346,8 @@ namespace casadi {
         max_inner_iter_ = op.second;
       }
     }
+    if (use_anderson_ && sz_anderson_memory_==0) sz_anderson_memory_ = 1;
+    casadi_assert(sz_anderson_memory_<=1, "Anderson memory larger than 1 not implemented");
 
     // Use exact Hessian?
     exact_hessian_ = hessian_approximation =="exact";
