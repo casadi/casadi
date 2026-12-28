@@ -261,7 +261,7 @@ Sparsity GenericExternal::get_jac_sparsity(casadi_int oind, casadi_int iind,
     return Sparsity::compressed(get_jac_sparsity_(ind));
   } else if (compiler_.has_meta("JAC_" + name_ + "_SPARSITY_OUT", ind)) {
     return Sparsity::compressed(
-      compiler_.meta_vector<casadi_int>("jac_" + name_ + "_SPARSITY_OUT", ind));
+      compiler_.meta_vector<casadi_int>("JAC_" + name_ + "_SPARSITY_OUT", ind));
   } else {
     // Fall back to base class
     return FunctionInternal::get_jac_sparsity(oind, iind, symmetric);

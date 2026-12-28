@@ -7046,6 +7046,71 @@ class Functiontests(casadiTestCase):
       cg.add(g)
       self.assertIn("#define casadi_real " + t, cg.dump())
 
+  @requiresPlugin(ca.Importer, "shell")
+  def test_external_meta(self):
+    self.message("external with CASADIMETA/CASADIEXTERNAL annotated C source")
+    src = r"""#define casadi_real double
+#define casadi_int long long int
+#ifdef _WIN32
+#define EXPORT __declspec(dllexport)
+#else
+#define EXPORT
+#endif
+/*CASADIMETA
+# comment line
+:myfun_N_IN 2
+:myfun_N_OUT 1
+:myfun_NAME_IN[0] x
+:myfun_NAME_IN[1] y
+:myfun_NAME_OUT[0] r
+:myfun_SPARSITY_IN[0] 2 1 0 2 0 1
+:myfun_SPARSITY_IN[1] 1 1 0 1 0
+:myfun_SPARSITY_OUT[0] 2 1 0 2 0 1
+:myfun_WORK 2 1 0 0
+:JAC_myfun_SPARSITY_OUT[0] 2 2 0 1 2 0 1
+:myfun_NOTE first \
+second
+*/
+/*CASADIEXTERNAL myfun inline=1 */
+EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, casadi_real* w, int mem) {
+  res[0][0] = arg[0][0]*arg[1][0];
+  res[0][1] = arg[0][1]*arg[1][0];
+  /*CASADIEXTERNAL*/
+  return 0;
+}
+"""
+    with open("meta_ext.c", "w", newline="\n") as fh: fh.write(src)
+    imp = ca.Importer("meta_ext.c", "shell")
+    self.assertTrue(imp.has_meta("myfun_NOTE"))
+    self.assertEqual(imp.get_meta("myfun_NOTE"), "first \nsecond")
+    self.assertTrue(imp.inlined("myfun"))
+    self.assertEqual(imp.body("myfun"), "  res[0][0] = arg[0][0]*arg[1][0];\n  res[0][1] = arg[0][1]*arg[1][0];\n")
+    with self.assertInException("No such command: foo"):
+      imp.get_meta("foo")
+    F = ca.external("myfun", imp)
+    self.assertEqual(F.name_in(), ["x", "y"])
+    self.assertEqual(F.name_out(), ["r"])
+    self.assertEqual(F.sparsity_in(1), ca.Sparsity.dense(1, 1))
+    self.assertEqual(F.jac_sparsity(0, 0), ca.Sparsity.diag(2))
+    x = ca.MX.sym("x", 2)
+    y = ca.MX.sym("y")
+    ref = ca.Function("ref", [x, y], [x*y])
+    self.checkfunction_light(F, ref, inputs=[ca.DM([1, 2]), 3])
+    self.check_codegen(F, inputs=[ca.DM([1, 2]), 3])
+    os.remove("meta_ext.c")
+
+    for body, msg in [("/*CASADIMETA\n:a 1\n", "End-of-file reached while searching for \"*/\""),
+                      ("/*CASADIMETA\na 1\n*/\n", "Syntax error"),
+                      ("/*CASADIMETA\n:a 1\n:a 2\n*/\n", "Duplicate entry: \"a\""),
+                      ("/*CASADIMETA\n:a 1\\", "Failed to read \"a\""),
+                      ("/*CASADIEXTERNAL g inline=1 */\nint g() {\n", "searching for \"/*CASADIEXTERNAL\""),
+                      ("/*CASADIEXTERNAL g inline=0 */\nint g() {\n/*CASADIEXTERNAL*/\n}\n" * 2,
+                       "Duplicate symbol: \"g\"")]:
+      with open("meta_err.c", "w") as fh: fh.write(body)
+      with self.assertInException(msg):
+        ca.Importer("meta_err.c", "none")
+    os.remove("meta_err.c")
+
   def test_function_options(self):
     self.message("Function construction/evaluation options")
     x = ca.MX.sym("x", 2)
