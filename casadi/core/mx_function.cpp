@@ -1051,7 +1051,7 @@ namespace casadi {
                 fsens[d][i] = MX(size_out(i));
               }
             } else {
-              fseed_purged.push_back(fsens[d]);
+              fseed_purged.push_back(fseed[d]);
               index_purged.push_back(d);
             }
           }
@@ -1212,7 +1212,7 @@ namespace casadi {
                 asens[d][i] = MX(size_in(i));
               }
             } else {
-              aseed_purged.push_back(asens[d]);
+              aseed_purged.push_back(aseed[d]);
               index_purged.push_back(d);
             }
           }
