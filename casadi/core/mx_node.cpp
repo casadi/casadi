@@ -985,7 +985,6 @@ namespace casadi {
         if (MXNode::is_equal(y.get(), this, maxDepth())) return MX::zeros(sparsity());
         break;
       case OP_DIV:
-        if (y->is_zero()) return MX::nan(sparsity());
         if (MXNode::is_equal(y.get(), this, maxDepth())) return MX::ones(sparsity());
         break;
       case OP_EQ:
