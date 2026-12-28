@@ -1179,7 +1179,7 @@ class typemaptests(casadiTestCase):
     b = np.array([0.738,0.39,0.99])
     ca.DM(ca.Sparsity(4,3,[0,2,2,3],[1,2,1]),[0.738,0.39,0.99])
     ca.DM(ca.Sparsity(4,3,(0,2,2,3),[1,2,1]),[0.738,0.39,0.99])
-    ca.DM(ca.Sparsity(4,3,list(a),[1,2,1]),[0.738,0.39,0.99])
+    ca.DM(ca.Sparsity(4,3,list(a),[1,2,1]),[0.738,0.39,0.99])  # pyright: ignore[reportArgumentType]
     ca.DM(ca.Sparsity(4,3,a,[1,2,1]),[0.738,0.39,0.99])
     ca.DM(ca.Sparsity(4,3,[0,2,2,3],[1,2,1]),(0.738,0.39,0.99))
     ca.DM(ca.Sparsity(4,3,[0,2,2,3],[1,2,1]),list(b))

@@ -234,7 +234,7 @@ class ADtests(casadiTestCase):
           for outputtype in ["dense","sparse"]:
             self.message("eval_sx on MX. Input %s %s, Output %s %s" % (inputtype,inputshape,outputtype,outputshape) )
             f=ca.Function("f", self.mxinputs[inputshape][inputtype],self.mxoutputs[outputshape][outputtype](self.mxinputs[inputshape][inputtype][0]))
-            f_in = [array(0)]*f.n_in();f_in[0]=n
+            f_in = [n]+[array(0)]*(f.n_in()-1)
             f_out = f.call(f_in)
             r = f_out[0]
             J = self.jacobians[inputtype][outputtype](*n)
@@ -253,20 +253,20 @@ class ADtests(casadiTestCase):
 
             fe = ca.Function("fe", [y], [res])
 
-            fe_in = [array(0)]*fe.n_in();fe_in[0]=n
+            fe_in = [n]+[array(0)]*(fe.n_in()-1)
             fe_out = fe.call(fe_in)
 
             self.checkarray(r,fe_out[0])
 
             for sens,seed in zip(fwdsens,fseeds):
               fe = ca.Function("fe", [y],[sens])
-              fe_in = [array(0)]*fe.n_in();fe_in[0]=n
+              fe_in = [n]+[array(0)]*(fe.n_in()-1)
               fe_out = fe.call(fe_in)
               self.checkarray(c.vec(fe_out[0].T),J @ c.vec(seed.T),"AD")
 
             for sens,seed in zip(adjsens,aseeds):
               fe = ca.Function("fe", [y],[sens])
-              fe_in = [array(0)]*fe.n_in();fe_in[0]=n
+              fe_in = [n]+[array(0)]*(fe.n_in()-1)
               fe_out = fe.call(fe_in)
               self.checkarray(c.vec(fe_out[0].T),J.T @ c.vec(seed.T),"AD")
 

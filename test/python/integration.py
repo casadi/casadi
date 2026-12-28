@@ -1527,6 +1527,7 @@ class Integrationtests(casadiTestCase):
       
           rms = np.sqrt(np.mean(error**2,axis=1))
           print("rms error", rms)
+          assert max_rms is not None
           self.assertTrue(np.all(rms<=max_rms))
 
   def test_IDACalcIC_u(self):

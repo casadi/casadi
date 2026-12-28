@@ -2978,7 +2978,7 @@ class NLPtests(casadiTestCase):
         if "|> 0 : " in l:
             r.append(float(l.split(":")[1]))
     print(r)
-    spread = np.max(r)-np.min(r)
+    spread = max(r)-min(r)
     print(spread)
     self.assertTrue(spread>0)
     self.assertTrue(spread<1e-4)
