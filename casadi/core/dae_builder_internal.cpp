@@ -3921,7 +3921,7 @@ void DaeBuilderInternal::import_model_variables(const XmlNode& modvars) {
       std::string variable_category = vnode["VariableCategory"].text;
       if (variable_category == "derivative") {
         // Create a new derivative variable
-        std::string x_name = vnode["QualifiedName"][0].attribute<std::string>("name");
+        std::string x_name = qualified_name(vnode["QualifiedName"]);
         fmi1_der.push_back(std::make_pair(x_name, name));
       }
     }

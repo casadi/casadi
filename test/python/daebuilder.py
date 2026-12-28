@@ -1161,6 +1161,16 @@ class Daebuildertests(casadiTestCase):
     f_ref = ca.Function("f_ref", [xs, us, ps], [-ps[0]*xs + us])
     self.checkfunction_light(f, f_ref, inputs=[1.3, 0.7, ca.DM([2, 5])])
 
+  def test_fmux_cstr(self):
+    # Symbolic FMUX (JModelica) model description with hierarchical names
+    import tempfile, shutil
+    for fn in ["cstr.xml", "cstr_old.xml"]:
+      with tempfile.TemporaryDirectory() as folder:
+        shutil.copy("../../docs/examples/xml_files/" + fn, os.path.join(folder, "modelDescription.xml"))
+        dae = ca.DaeBuilder("cstr", folder)
+      self.assertEqual(dae.x(), ["cost", "cstr.T", "cstr.c"])
+      self.assertEqual(dae.u(), ["u"])
+
   def test_fmux_expressions(self):
     # Expressions of a symbolic FMUX model description, against SX
     import tempfile
