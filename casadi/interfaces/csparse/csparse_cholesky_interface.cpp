@@ -130,18 +130,12 @@ namespace casadi {
     casadi_assert_dev(m->L!=nullptr);
 
     double *t = &m->temp.front();
+    // A is symmetric: tr makes no difference
     for (casadi_int k=0; k<nrhs; ++k) {
-      if (tr) {
-        cs_pvec(m->S->q, x, t, m->A.n) ;   // t = P1\b
-        cs_ltsolve(m->L->L, t) ;               // t = L\t
-        cs_lsolve(m->L->L, t) ;              // t = U\t
-        cs_pvec(m->L->pinv, t, x, m->A.n) ;      // x = P2\t
-      } else {
-        cs_ipvec(m->L->pinv, x, t, m->A.n) ;   // t = P1\b
-        cs_lsolve(m->L->L, t) ;               // t = L\t
-        cs_ltsolve(m->L->L, t) ;              // t = U\t
-        cs_ipvec(m->S->q, t, x, m->A.n) ;      // x = P2\t
-      }
+      cs_ipvec(m->L->pinv, x, t, m->A.n) ;   // t = P1\b
+      cs_lsolve(m->L->L, t) ;               // t = L\t
+      cs_ltsolve(m->L->L, t) ;              // t = U\t
+      cs_ipvec(m->S->q, t, x, m->A.n) ;      // x = P2\t
       x += this->ncol();
     }
     return 0;

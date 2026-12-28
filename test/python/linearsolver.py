@@ -807,6 +807,18 @@ class LinearSolverTests(casadiTestCase):
       with self.assertInException("'nfact' failed"):
         ca.Linsol("solver", "lapacklu", Z.sparsity(), {"allow_equilibration_failure": True}).solve(Z, ca.DM([1, 1]))
 
+  def test_csparsecholesky(self):
+    ca.load_linsol("csparsecholesky")
+    for n in [1, 3, 6]:
+      M = np.random.RandomState(n).rand(n, n)
+      A = ca.DM(M @ M.T + n*np.eye(n))
+      if n>1: A[0, n-1] = 0; A[n-1, 0] = 0
+      A = ca.sparsify(A)
+      B = ca.DM(np.arange(2*n).reshape(n, 2))
+      solver = ca.Linsol("solver", "csparsecholesky", A.sparsity())
+      for tr in [False, True]:
+        self.checkarray(solver.solve(A, B, tr), ca.solve(A, B))
+
   def test_linsol_unsupported(self):
     self.message("Linsol base class fallbacks")
     A = ca.DM([[4, 1], [1, 3]])
