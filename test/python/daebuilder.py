@@ -1161,6 +1161,67 @@ class Daebuildertests(casadiTestCase):
     f_ref = ca.Function("f_ref", [xs, us, ps], [-ps[0]*xs + us])
     self.checkfunction_light(f, f_ref, inputs=[1.3, 0.7, ca.DM([2, 5])])
 
+  def test_error_wrapping(self):
+    # Errors name the DaeBuilder method that failed
+    d = ca.DaeBuilder("m")
+    x = d.add("x", "local", "continuous")
+    u = d.add("u", "input")
+    d.eq(d.der(x), -x + u)
+    a = ca.MX.sym("a")
+    unknown = 'No such variable: "foo"'
+    enum = "No such enum: 'foo'"
+    cases = [("inputs", lambda: d.inputs("foo"), enum), ("outputs", lambda: d.outputs("foo"), enum),
+             ("time", lambda: d.time(), "No explicit time variable"),
+             ("load_fmi_description", lambda: d.load_fmi_description("nonexistent/md.xml"), "Could not open file"),
+             ("provides_directional_derivatives", lambda: d.provides_directional_derivatives(), "only applies to imported standard FMUs"),
+             ("export_fmu", lambda: d.export_fmu({"foo": 1}), "No such option: foo"),
+             ("all", lambda: d.all("foo"), enum), ("set_all", lambda: d.set_all("foo", ["x"]), enum),
+             ("reorder", lambda: d.reorder("x", ["foo"]), unknown),
+             ("add", lambda: d.add("y", "local", "foo"), enum),
+             ("add", lambda: d.add("y", "foo"), enum), ("add", lambda: d.add("y", "foo", {}), enum),
+             ("add", lambda: d.add("y", {"foo": 1}), "No such option: foo"),
+             ("add", lambda: d.add("y", "local", "continuous", a, {}), "Name must match expression"),
+             ("eq", lambda: d.eq(a, 1), 'No such variable: "a"'), ("when", lambda: d.when(x > 0, ["foo"]), unknown),
+             ("assign", lambda: d.assign("foo", 1), unknown), ("reinit", lambda: d.reinit("foo", 1), unknown),
+             ("set_init", lambda: d.set_init("foo", 1), unknown), ("var", lambda: d.var("foo"), unknown),
+             ("der", lambda: d.der("foo"), unknown), ("der", lambda: d.der("u"), "No derivative expression for u"),
+             ("der", lambda: d.der(["foo"]), unknown), ("der", lambda: d.der(a), 'No such variable: "a"'),
+             ("has_beq", lambda: d.has_beq("foo"), unknown), ("eliminate", lambda: d.eliminate("foo"), enum),
+             ("sort", lambda: d.sort("foo"), enum), ("causality", lambda: d.causality("foo"), unknown),
+             ("categories", lambda: d.categories("foo"), unknown), ("set_causality", lambda: d.set_causality("x", "foo"), enum),
+             ("variability", lambda: d.variability("foo"), unknown), ("set_variability", lambda: d.set_variability("x", "foo"), enum),
+             ("category", lambda: d.category("foo"), unknown), ("set_category", lambda: d.set_category("x", "foo"), enum),
+             ("add_lc", lambda: d.add_lc("lc", ["foo"]), enum),
+             ("create", lambda: d.create("f", ["foo"], ["ode"]), 'Cannot process "foo" as input'),
+             ("add_fun", lambda: d.add_fun("g", ["a"], ["a*2"], {}), 'No such variable: "a"'),
+             ("fun", lambda: d.fun("foo"), "No such function: 'foo'"),
+             ("transition", lambda: d.transition("t", 0), "Illegal event index"),
+             ("attribute", lambda: d.attribute("foo", "x"), enum), ("attribute", lambda: d.attribute("foo", ["x"]), enum),
+             ("set_attribute", lambda: d.set_attribute("foo", "x", 1), enum),
+             ("set_attribute", lambda: d.set_attribute("foo", ["x"], [1]), enum)]
+    for attr in ["min", "max", "nominal", "start"]:
+      cases += [(attr, lambda attr=attr: getattr(d, attr)("foo"), unknown),
+                (attr, lambda attr=attr: getattr(d, attr)(["foo"]), unknown),
+                ("set_" + attr, lambda attr=attr: getattr(d, "set_" + attr)("foo", 1), unknown),
+                ("set_" + attr, lambda attr=attr: getattr(d, "set_" + attr)(["foo"], [1]), unknown)]
+    cases += [("set_start", lambda: d.set_start("foo", [1, 2]), unknown),
+              ("set", lambda: d.set("foo", 1), unknown), ("set", lambda: d.set("foo", "a"), unknown),
+              ("set", lambda: d.set(["foo"], [1]), unknown), ("set", lambda: d.set(["foo"], ["a"]), unknown),
+              ("get", lambda: d.get("foo"), unknown), ("get", lambda: d.get(["foo"]), unknown),
+              ("jac_sparsity", lambda: d.jac_sparsity(["foo"], ["x"]), unknown),
+              ("compile_fmu", lambda: d.compile_fmu({"nonexistent.c": "sources/nonexistent.c"}), ""),
+              ("pack_fmu", lambda: d.pack_fmu({"nonexistent.c": "sources/nonexistent.c"}), ""),
+              ("oracle", lambda: d.oracle(True, True, True), "Incompatible options")]
+    for name, fun, msg in cases:
+      with self.assertInException("Error in DaeBuilder::" + name + " for 'm'"):
+        fun()
+      with self.assertInException(msg):
+        fun()
+    g = ca.Function("g", [a], [2 * a])
+    d.add_fun(g)
+    with self.assertInException("Function 'g' already exists"):
+      d.add_fun(g)
+
   def test_fmux_cstr(self):
     # Symbolic FMUX (JModelica) model description with hierarchical names
     import tempfile, shutil

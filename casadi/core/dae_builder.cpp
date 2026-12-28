@@ -1066,7 +1066,7 @@ void DaeBuilder::set_nominal(const std::vector<std::string>& name, const std::ve
   try {
     (*this)->set_attribute(Attribute::NOMINAL, name, val);
   } catch (std::exception& e) {
-    THROW_ERROR("set_mininal", e.what());
+    THROW_ERROR("set_nominal", e.what());
   }
 }
 
