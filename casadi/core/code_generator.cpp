@@ -2095,12 +2095,13 @@ namespace casadi {
           inst);
       break;
     case AUX_ISINF:
+      add_include("float.h");
       this->auxiliaries << sanitize_source(
           "// SYMBOL \"isinf\"\n"
           "casadi_real casadi_isinf(casadi_real x) {\n"
           "/* Pre-c99 compatibility */\n"
           "#if __STDC_VERSION__ < 199901L\n"
-          "  return x== INFINITY || x==-INFINITY;\n"
+          "  return x==x && (x>DBL_MAX || x<-DBL_MAX);\n"
           "#else\n"
           "  return isinf(x);\n"
           "#endif\n"
@@ -2108,12 +2109,13 @@ namespace casadi {
           inst);
       break;
     case AUX_ISFINITE:
+      add_include("float.h");
       this->auxiliaries << sanitize_source(
           "// SYMBOL \"isfinite\"\n"
           "casadi_real casadi_isfinite(casadi_real x) {\n"
           "/* Pre-c99 compatibility */\n"
           "#if __STDC_VERSION__ < 199901L\n"
-          "  return x==x && x!=INFINITY && x!=-INFINITY;\n"
+          "  return x==x && x<=DBL_MAX && x>=-DBL_MAX;\n"
           "#else\n"
           "  return isfinite(x);\n"
           "#endif\n"
