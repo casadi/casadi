@@ -1107,6 +1107,27 @@ class OCPtests(casadiTestCase):
     self.checkarray(sol["x"], sol_ref["x"], digits=7)
     self.checkarray(sol["f"], sol_ref["f"], digits=7)
 
+  def test_nl_import_header(self):
+    self.message("AMPL .nl import: header variants")
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+      fn = os.path.join(folder, "a.nl")
+      # No objective: a feasibility problem
+      self.nl_write(fn, self.nl_tokens("C 0 v 0"), 1, 1, 0)
+      nl = ca.NlpBuilder()
+      nl.import_nl(fn)
+      self.checkarray(ca.evalf(nl.f), 0)
+      # Discrete variables in all classes
+      self.nl_write(fn, [], 10, 0, 0, nl=(5, 7, 3), disc=(1, 1, 1, 1, 1))
+      nl.import_nl(fn)
+      self.assertEqual(nl.discrete, [False, False, True, False, True, False, True, False, True, True])
+      # Neither text nor binary
+      with open(fn, "w") as f: f.write("x\n" * 10)
+      with self.assertInException("File could not be read"):
+        nl.import_nl(fn)
+      with self.assertInException("Unknown option"):
+        nl.import_nl(fn, {"foo": 1})
+
   def test_nl_import_errors(self):
     self.message("AMPL .nl import: unsupported content")
     import tempfile

@@ -110,6 +110,7 @@ namespace casadi {
 
     // Allocate f and c
     nlp_.f = 0;
+    sign_ = 1;
     nlp_.g.resize(n_con_, 0);
 
     // Allocate bounds for x and primal initial guess
