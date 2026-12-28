@@ -145,7 +145,8 @@ namespace casadi {
 
     // Check/set default inputs
     if (default_in_.empty()) {
-      default_in_.resize(n_in_, 0);
+      default_in_.resize(n_in_);
+      for (casadi_int i=0; i<n_in_; ++i) default_in_[i] = FunctionInternal::get_default_in(i);
     } else {
       casadi_assert(default_in_.size()==n_in_,
                             "Option 'default_in' has incorrect length");

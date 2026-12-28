@@ -1237,6 +1237,14 @@ namespace casadi {
     return f;
   }
 
+  double FunctionInternal::get_default_in(casadi_int ind) const {
+    if (!derivative_of_.is_null() && ind<derivative_of_.n_in()) {
+      return derivative_of_.default_in(ind);
+    } else {
+      return 0;
+    }
+  }
+
   std::vector<double> FunctionInternal::all_default_in() const {
     std::vector<double> ret(n_in_);
     for (casadi_int i=0; i<n_in_; ++i) ret[i] = get_default_in(i);

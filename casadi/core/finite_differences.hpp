@@ -93,11 +93,6 @@ public:
   Sparsity get_sparsity_out(casadi_int i) override;
   /// @}
 
-  /** \brief Get default input value
-
-      \identifier{1ua} */
-  double get_default_in(casadi_int ind) const override;
-
   ///@{
   /** \brief Number of function inputs and outputs
 

@@ -217,14 +217,6 @@ Sparsity FiniteDiff::get_sparsity_out(casadi_int i) {
   return repmat(derivative_of_.sparsity_out(i), 1, n_);
 }
 
-double FiniteDiff::get_default_in(casadi_int ind) const {
-  if (ind<derivative_of_.n_in()) {
-    return derivative_of_.default_in(ind);
-  } else {
-    return 0;
-  }
-}
-
 size_t FiniteDiff::get_n_in() {
   return derivative_of_.n_in() + derivative_of_.n_out() + derivative_of_.n_in();
 }

@@ -3720,6 +3720,18 @@ class Functiontests(casadiTestCase):
     self.assertEqual(f.expand("G",{"default_in":[1,2]}).default_in(0),1)
     self.assertEqual(f.wrap_as_needed({"default_in":[1,2]}).default_in(0),1)
 
+  def test_default_in_derivatives(self):
+    x = ca.MX.sym("x")
+    y = ca.MX.sym("y")
+    f = ca.Function("f",[x,y],[2*x,y],{"default_in":[3,-ca.inf]})
+    solver = ca.nlpsol("solver","sqpmethod",{"x":x,"p":y,"f":(x-y)**2},{"qpsol":"qrqp"})
+    for F in [f,f.expand(),f.map(2),solver]:
+      default_in = [F.default_in(i) for i in range(F.n_in())]
+      for D in [F.forward(1),F.reverse(1),F.jacobian()]:
+        ref = default_in+[0]*(D.n_in()-F.n_in())
+        for G in [D,D.expand(),D.wrap()]:
+          self.assertEqual([G.default_in(i) for i in range(G.n_in())],ref)
+
   def test_eval_shapes(self):
     x = ca.MX.sym("x",ca.Sparsity.lower(3))
     y = ca.MX.sym("y",3,1)

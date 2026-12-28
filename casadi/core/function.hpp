@@ -602,7 +602,9 @@ namespace casadi {
 
         When calling with a dict (or keyword arguments), every input that is not given is
         filled with this scalar, broadcast to the input shape. For functions built from
-        expressions it is 0 unless option "default_in" was set at construction. Solvers
+        expressions it is 0 unless option "default_in" was set at construction. Derivative
+        functions (forward, reverse, jacobian) take the defaults of the original inputs
+        and 0 for the other inputs. Solvers
         define their own: nlpsol uses -inf for lbx and lbg, inf for ubx and ubg, 0 for the
         rest.
 

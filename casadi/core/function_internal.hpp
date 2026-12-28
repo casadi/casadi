@@ -1107,9 +1107,7 @@ namespace casadi {
     /** \brief Get default input value
 
         \identifier{ml} */
-    virtual double get_default_in(casadi_int ind) const {
-      return 0;
-    }
+    virtual double get_default_in(casadi_int ind) const;
 
     /// Get the default values of all inputs
     std::vector<double> all_default_in() const;
