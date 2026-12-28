@@ -2075,7 +2075,7 @@ namespace casadi {
       // Is it a col that can be deleted
       bool deletable_col = ie!=cc.end() && *ie==i;
       if (deletable_col) {
-        ie++;
+        while (ie!=cc.end() && *ie==i) ie++;
 
         // Rows to be erased
         std::vector<casadi_int>::const_iterator je = rr.begin();

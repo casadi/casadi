@@ -794,6 +794,17 @@ class Sparsitytests(casadiTestCase):
         for (i, j) in e:
           self.assertTrue(count[(i, color[j])] == 1 or count[(j, color[i])] == 1)
 
+  def test_erase_repeated_columns(self):
+    # A repeated column index made erase(rr, cc) skip the columns after it
+    sp = ca.Sparsity.dense(3, 3)
+    for rr, cc in [([0, 2], [0, 0, 1]), ([2, 0, 2], [1, 0, 1, 0]), ([0, 0, 2], [-3, 1, 1])]:
+      a = ca.Sparsity(sp)
+      m = a.erase(rr, cc)
+      b = ca.Sparsity(sp)
+      mb = b.erase(sorted(set(i % 3 for i in rr)), sorted(set(j % 3 for j in cc)))
+      self.assertTrue(a == b)
+      self.assertEqual(list(m), list(mb))
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.
