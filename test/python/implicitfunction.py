@@ -451,7 +451,7 @@ class ImplicitFunctiontests(casadiTestCase):
   def test_kinsol_independent_calls(self):
     x = ca.MX.sym("x")
     p = ca.MX.sym("p")
-    opts = {"error_on_fail": False, "disable_internal_warnings": True}
+    opts = {"error_on_fail": False, "disable_internal_warnings": True, "strategy": "none"}
     for g in [x**3-p, ca.exp(x)-p]:
       for strategy in ["none", "linesearch"]:
         opts["strategy"] = strategy
