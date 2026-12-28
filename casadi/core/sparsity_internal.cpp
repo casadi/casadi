@@ -3093,7 +3093,7 @@ namespace casadi {
         casadi_int j = row[j_el];
         if (i<j) {
           star[j_el] = k;
-          star[Tmapping[j]] = k;
+          star[Tmapping[j_el]] = k;
           k++;
         }
       }

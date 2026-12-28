@@ -772,6 +772,28 @@ class Sparsitytests(casadiTestCase):
       sp = ca.Sparsity.triplet(n, n, list(r), list(c))
       self.assertEqual(sorted(sp.amd()), list(range(n)))
 
+  def test_star_coloring_recovery(self):
+    # star_coloring2 indexed the transpose mapping by row instead of by nonzero
+    rng = random.Random(1)
+    for k in range(1000):
+      n = rng.randint(1, 12)
+      d = rng.random()
+      e = set((i, j) for i in range(n) for j in range(n) if rng.random() < d)
+      e |= set((j, i) for (i, j) in e)
+      if not e: continue
+      r, c = zip(*sorted(e))
+      sp = ca.Sparsity.triplet(n, n, list(r), list(c))
+      for coloring in [sp.star_coloring(0), sp.star_coloring(1), sp.star_coloring2(0), sp.star_coloring2(1)]:
+        cr, cc = coloring.get_triplet()
+        color = dict(zip(cr, cc))
+        self.assertEqual(sorted(color), list(range(n)))
+        count = {}
+        for (i, j) in e:
+          count[(i, color[j])] = count.get((i, color[j]), 0) + 1
+        # Each nonzero is alone in its row among the columns of its color, or its transpose is
+        for (i, j) in e:
+          self.assertTrue(count[(i, color[j])] == 1 or count[(j, color[i])] == 1)
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.
