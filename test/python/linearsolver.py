@@ -773,6 +773,15 @@ class LinearSolverTests(casadiTestCase):
     f = ca.Function("f",[x],[ca.inv(x)])
     self.checkarray(ca.Function.deserialize(f.serialize())(4),0.25)
 
+  def test_tridiag(self):
+    ca.load_linsol("tridiag")
+    for n in [1, 2, 3, 6]:
+      A = ca.sparsify(ca.DM(np.diag(4.0+np.arange(n)) + np.diag(np.linspace(0.5, 1, n-1), 1) + np.diag(np.linspace(-1, 0.3, n-1), -1)))
+      B = ca.DM(np.arange(2*n).reshape(n, 2))
+      solver = ca.Linsol("solver", "tridiag", A.sparsity())
+      for tr in [False, True]:
+        self.checkarray(solver.solve(A, B, tr), ca.solve(A.T if tr else A, B))
+
   @requires_linsol("lapacklu")
   def test_linsol_options(self):
     A = ca.DM([[4, 1, 0, 0.1], [1, -3, 0.5, 0], [0, 0.5, 2, 0], [0.1, 0, 0, -1]])
