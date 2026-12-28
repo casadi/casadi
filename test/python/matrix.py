@@ -1726,5 +1726,28 @@ class Matrixtests(casadiTestCase):
     with self.assertRaisesRegex(Exception, "Only matlab"):
       A.export_code("python")
 
+  def test_linsol_api(self):
+    self.message("Linsol factorization API with projected arguments")
+    A = ca.DM([[4, 1, 0], [1, 3, 1], [0, 1, -2]])
+    An = numpy.array(A)
+    S = ca.Sparsity.dense(3, 3)
+    sol = ca.Linsol("s", "ldl", S)
+    self.assertEqual(sol.plugin_name(), "ldl")
+    self.assertTrue(len(ca.Linsol.doc("ldl")) > 0)
+    self.assertEqual(ca.doc_linsol("ldl"), ca.Linsol.doc("ldl"))
+    As = ca.sparsify(A)
+    sol.sfact(As)
+    sol.nfact(As)
+    ev = numpy.linalg.eigvalsh(An)
+    self.assertEqual(sol.neig(As), int(numpy.sum(ev < 0)))
+    self.assertEqual(sol.rank(As), numpy.linalg.matrix_rank(An))
+    self.checkarray(numpy.linalg.solve(An, [1, 2, 3]), sol.solve(As, ca.DM([1, 2, 3])))
+    with self.assertRaisesRegex(Exception, "Linear system saved to 'LinsolQr_t_debug.m'"):
+      t = ca.Linsol("t", "qr", S, {"regularity_check": True})
+      t.nfact(ca.DM.zeros(3, 3))
+    with open("LinsolQr_t_debug.m") as f:
+      self.assertTrue("A = sparse(A_i, A_j, A_v, A_m, A_n);" in f.read())
+    os.remove("LinsolQr_t_debug.m")
+
 if __name__ == '__main__':
     unittest.main()

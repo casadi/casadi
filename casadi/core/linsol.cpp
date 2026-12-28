@@ -77,6 +77,7 @@ namespace casadi {
 
     // Quick return if possible
     if (A.size1()==0) return densify(B);
+    if (A.sparsity()!=sparsity()) return solve(project(A, sparsity()), B, tr);
 
     scoped_checkout<Linsol> mem(*this);
     auto *m = static_cast<LinsolMemory*>((*this)->memory(mem));
