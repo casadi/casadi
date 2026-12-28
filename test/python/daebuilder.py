@@ -1918,6 +1918,21 @@ class Daebuildertests(casadiTestCase):
     self.checkarray(ca.evalf(i_init), ca.DM(3.0), 'i = 3')
 
 
+  def test_sort_reversed_dependencies(self):
+    # sort returned early when each variable depended only on later ones
+    dae = ca.DaeBuilder('d')
+    x = dae.add('x', 'input')
+    w0 = dae.add('w0', 'local')
+    w1 = dae.add('w1', 'local')
+    w2 = dae.add('w2', 'local')
+    dae.eq(w0, w1 + 1)
+    dae.eq(w1, w2 * 3)
+    dae.eq(w2, 2 * x)
+    dae.sort('w')
+    self.assertEqual(dae.w(), ['w2', 'w1', 'w0'])
+    dae.sort('w')
+    self.assertEqual(dae.w(), ['w2', 'w1', 'w0'])
+
   @unittest.skipUnless(have_onnx and have_graph_onnx, "needs onnx and the ONNX symbolic import")
   def test_onnx_array_variables(self):
     """An FMU folder with an ONNX graph (fmi-ls-onnx-serialization) and array variables:
