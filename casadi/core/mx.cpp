@@ -2151,17 +2151,17 @@ namespace casadi {
   }
 
   MX MX::solve(const MX& a, const MX& b) {
-    if (a.is_triu()) {
+    if (a.sparsity().is_orthonormal()) {
+      // A is orthonormal -> inv(A)==A.T
+      MX nz = sparsity_cast(a, Sparsity::dense(a.nnz()));
+      const Sparsity& Q = a.sparsity();
+      return mtimes(MX(Q, 1/nz).T(), b);
+    } else if (a.is_triu()) {
       // A is upper triangular
       return a->get_solve_triu(b, false);
     } else if (a.is_tril()) {
       // A is lower triangular
       return a->get_solve_tril(b, false);
-    } else if (a.sparsity().is_orthonormal()) {
-      // A is orthonormal -> inv(A)==A.T
-      MX nz = sparsity_cast(a, Sparsity::dense(a.nnz()));
-      const Sparsity& Q = a.sparsity();
-      return mtimes(MX(Q, 1/nz).T(), b);
     } else {
       // Fall-back to QR factorization
       return solve(a, b, "qr");

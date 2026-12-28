@@ -1323,6 +1323,19 @@ class Matrixtests(casadiTestCase):
     res1 = fs[1](x0)
     self.checkarray(res0,res1)
 
+
+  def test_diagonal_solve(self):
+    # Diagonal and scalar systems need no solve node
+    b_ = ca.DM([[1,2],[3,-1],[2,4]])
+    for sp in [ca.Sparsity.dense(1,1), ca.Sparsity.diag(3)]:
+      fs = []
+      for X in [ca.SX,ca.MX]:
+        x = X.sym("x",sp)
+        b = X.sym("b",sp.size1(),2)
+        fs.append(ca.Function("f",[x,b],[ca.solve(x,b),ca.densify(ca.inv(x))]))
+      f = fs[1]
+      self.assertFalse(any(f.instruction_id(k)==ca.OP_SOLVE for k in range(f.n_instructions())))
+      self.checkfunction(fs[1],fs[0],inputs=[ca.DM(sp,[2,-3,4][:sp.nnz()]),b_[:sp.size1(),:]])
     
   def test_mac_identity_sparsity(self):
     # SX reference: a symbolic t*I never takes the identity or scalar shortcut
