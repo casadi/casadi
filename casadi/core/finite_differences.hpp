@@ -230,7 +230,7 @@ public:
   /** \brief Get absolute tolerance
 
       \identifier{1uk} */
-  double get_abstol() const override { return h_;}
+  double get_abstol() const override { return std::fabs(h_);}
 
   ///@{
   /** \brief Second order derivatives

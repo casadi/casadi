@@ -6464,6 +6464,43 @@ class Functiontests(casadiTestCase):
         if not adaptive:
           self.check_codegen(restored, inputs=values, std="c99", digits=10)
 
+  def test_finite_diff_options(self):
+    self.message("finite differences: options, nested derivatives, adaptive codegen")
+    x = ca.MX.sym("x", 2)
+    y = ca.sin(x)*x[0]
+    ref = ca.Function("ref", [x], [y])
+    x0 = ca.DM([0.3, 0.7])
+    for method in ["forward", "backward", "central", "smoothing"]:
+      opts = {"enable_fd": True, "enable_forward": False, "enable_reverse": False, "fd_method": method}
+      f = ca.Function("f", [x], [y], opts)
+      if method in ["forward", "backward"]:
+        with self.assertInException("Perturbation size refinement requires an error estimate"):
+          ca.Function("f", [x], [y], dict(opts, fd_options={"h_iter": 1})).forward(1)
+      with capture_stdout() as out:
+        ca.Function("f", [x], [y], dict(opts, verbose=True)).forward(1)
+      self.assertIn("with 2 inputs, 2 outputs and 1 directional derivatives", out[0])
+      with self.assertInException("Unknown 'fd_method': foo"):
+        ca.Function("f", [x], [y], dict(opts, fd_method="foo")).forward(1)
+      # Second order forward derivatives by nested finite differences
+      F2 = f.forward(1).forward(1)
+      R1 = ref.forward(1)
+      R2 = R1.forward(1)
+      v1, v2 = ca.DM([1, 0]), ca.DM([0, 1])
+      y0 = ref(x0)
+      y1 = R1(x0, y0, v1)
+      inputs = [x0, y0, v1, y1, v2, R1(x0, y0, v2), ca.DM.zeros(2)]
+      r = F2.call(inputs)[0]
+      self.assertTrue(r.is_regular())
+      # Nested one-sided differences are too inaccurate to compare
+      if method in ["central", "smoothing"]:
+        self.checkarray(r, R2.call(inputs)[0], digits=4)
+      if method in ["central", "smoothing"]:
+        fa = ca.Function("f", [x], [y], dict(opts, fd_options={"h_iter": 2, "h_min": 1e-6, "h_max": 1e-2, "u_aim": 50.}))
+        J = fa.jacobian()
+        Jr = ca.Function("Jr", [x], [ca.jacobian(y, x)])
+        self.checkarray(ca.densify(J(x0, 0)), ca.densify(Jr(x0)), digits=6)
+        self.check_codegen(J, inputs=[x0, 0], std="c99", digits=10)
+
   def test_is_diff_fd(self):
 
     ca.DM.set_precision(16)
