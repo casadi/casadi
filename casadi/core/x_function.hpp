@@ -1168,11 +1168,8 @@ namespace casadi {
               "|| isa(c+e,'casadi.DM')" << std::endl;
     stream << "    y = if_else(c, e, 0);" << std::endl;
     stream << "  else" << std::endl;
-    stream << "    if c" << std::endl;
-    stream << "        y = x;" << std::endl;
-    stream << "    else" << std::endl;
-    stream << "        y = 0;" << std::endl;
-    stream << "    end" << std::endl;
+    stream << "    y = e + 0*c;" << std::endl;
+    stream << "    y(~(c + 0*e)) = 0;" << std::endl;
     stream << "  end" << std::endl;
     stream << "end" << std::endl;
 

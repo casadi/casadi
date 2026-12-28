@@ -6681,6 +6681,73 @@ class Functiontests(casadiTestCase):
     self.assertEqual(len(Hf.get_function()), 0)                   # no embedded call nodes remain
     self.assertEqual(H.nnz(), 2)                                  # diagonal (objective) only
 
+  def run_exported_matlab(self, f, inputs):
+    # Evaluate an export_code('matlab') file with octave; returns the dense outputs
+    import subprocess
+    f.export_code("matlab", f.name() + ".m")
+    lines = ["format long"]
+    for k, a in enumerate(inputs):
+      a = ca.DM(a)
+      r, c = a.sparsity().get_triplet()
+      lines.append("a{%d} = sparse([%s], [%s], [%s], %d, %d);" % (k+1,
+        " ".join(str(e+1) for e in r), " ".join(str(e+1) for e in c),
+        " ".join("%.17g" % e for e in a.nonzeros()), a.size1(), a.size2()))
+    lines.append("[r{1:%d}] = %s(a{:});" % (f.n_out(), f.name()))
+    lines.append("for k=1:%d, disp(sprintf('%%.17g ', full(r{k}))); end" % f.n_out())
+    with open(f.name() + "_driver.m", "w") as fh:
+      fh.write("\n".join(lines) + "\n")
+    out = subprocess.run(["octave", "--no-gui", "--no-window-system", "-q", f.name() + "_driver.m"],
+                         capture_output=True, text=True)
+    os.remove(f.name() + ".m")
+    os.remove(f.name() + "_driver.m")
+    rows = [l for l in out.stdout.split("\n") if l.strip()]
+    self.assertEqual(len(rows), f.n_out(), out.stdout + out.stderr)
+    return [ca.DM([float(e) for e in l.split()]) for l in rows]
+
+  @skip(shutil.which("octave") is None)
+  def test_export_code_matlab(self):
+    self.message("export_code('matlab'), evaluated with octave")
+    n = 4
+    x = ca.MX.sym("x", n, n)
+    y = ca.MX.sym("y", ca.Sparsity.lower(n))
+    z = ca.MX.sym("z", n)
+    z2 = ca.MX.sym("z2", n)
+    w = ca.sin(ca.mtimes(x*3, y))/ca.DM(np.arange(1, n*n+1).reshape(n, n))
+    w[0:2] = y[0]
+    g = [w, ca.norm_fro(w), ca.fabs(w), ca.mtimes(z.T, z), ca.dot(z, z2), ca.bilin(x, z, z2),
+         ca.rank1(x, 0.3, z, z2), 1/x, x**2, z*z, 2*z, x*z2[0], z/z2, z/z2[1], z**z2, ca.constpow(z, 3),
+         ca.norm_1(z), ca.norm_2(z),
+         ca.logic_not(z > 0.5), ca.logic_or(z > 0.5, z2 > 0.5), ca.logic_and(z > 0.5, z2 > 0.5), z != z2,
+         ca.if_else(z[0] > 0.5, z2, 0), ca.if_else(z > 1.5, z2, 0), ca.det(x),
+         ca.project(x, ca.Sparsity.upper(n)), ca.reshape(x, 2, 8), x[[1, 0, 3], :], x[::2], x[1:3, 1:3]]
+    for X in [x, y]:
+      g += [ca.vec(ca.vertcat(X, X)), ca.vertcat(X[2, :], X[1, :], X[0:3, :])+3, ca.vertsplit(X, 2)[1],
+            ca.horzsplit(X, 2)[1], ca.vertsplit(ca.vec(X), 2)[1], ca.diagcat(X, 2*X), ca.horzcat(X, X.T),
+            ca.sin(ca.diagcat(X, 2*X)), ca.sin(ca.horzsplit(X, 2)[1])]
+    xs = [x, y, z, z2]
+    f_mx = ca.Function("f_mx_exported", xs, g)
+    f_sx = f_mx.expand("f_sx_exported")
+    # fmax/fmin are printed in C syntax: MX-only
+    # Reverse mode of a solve introduces a transposed solve node
+    adj_solve = ca.jtimes(ca.solve(x, z), z, z2, True)
+    f_lin = ca.Function("f_lin_exported", xs, [ca.inv_node(x), ca.solve(x, z), ca.solve(x.T, z),
+                                               ca.norm_inf(z), ca.mmin(z), ca.mmax(z), adj_solve])
+    f_lin_ref = ca.Function("f_lin_ref", xs, [ca.inv(x), ca.solve(x, z), ca.solve(x.T, z),
+                                               ca.norm_inf(z), ca.mmin(z), ca.mmax(z), ca.solve(x.T, z2)])
+    np.random.seed(1)
+    x0 = [ca.DM(e.sparsity(), np.random.rand(e.nnz())+1) for e in xs]
+    for f, f_ref in [(f_mx, f_mx), (f_sx, f_mx), (f_lin, f_lin_ref)]:
+      res = self.run_exported_matlab(f, x0)
+      ref = f_ref.call(x0)
+      for i in range(f.n_out()):
+        self.checkarray(ca.vec(ca.densify(ref[i])), res[i], f.name() + ":" + f.name_out(i), digits=10)
+
+    with self.assertInException("Only matlab"):
+      f_mx.export_code("python")
+    p = ca.MX.sym("p")
+    with self.assertInException("without free variables"):
+      ca.Function("f", [x], [x+p], {"allow_free": True}).export_code("matlab")
+
   def test_xfunction_jacobian_options(self):
     self.message("XFunction: duplicate io names and jacobian options")
     for X in [ca.SX, ca.MX]:
