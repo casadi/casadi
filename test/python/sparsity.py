@@ -759,6 +759,19 @@ class Sparsitytests(casadiTestCase):
     self.assertTrue(ca.Sparsity(1, 1, [0, 0], []) == ca.Sparsity(1, 1))
     self.assertTrue(ca.Sparsity(0, 0, [0], []) == ca.Sparsity(0, 0))
 
+  def test_amd_permutation(self):
+    # amd wrote past its workspace: it had no room for the elements it creates
+    rng = random.Random(1)
+    for k in range(200):
+      n = rng.randint(1, 10)
+      d = rng.random()
+      e = set((i, j) for i in range(n) for j in range(n) if rng.random() < d)
+      e |= set((j, i) for (i, j) in e)
+      if not e: continue
+      r, c = zip(*sorted(e))
+      sp = ca.Sparsity.triplet(n, n, list(r), list(c))
+      self.assertEqual(sorted(sp.amd()), list(range(n)))
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

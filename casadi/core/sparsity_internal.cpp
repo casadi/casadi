@@ -707,7 +707,7 @@ namespace casadi {
     // Flip
     #define FLIP(i) (-(i)-2)
     // Elbow room
-    //casadi_int t = nnz + nnz/5 + 2*n;
+    row.resize(nnz + nnz/5 + 2*n);
     // Initialize quotient graph
     for (casadi_int k = 0; k<n; ++k) len[k] = colind[k+1] - colind[k];
     len[n] = 0;
