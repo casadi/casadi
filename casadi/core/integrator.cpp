@@ -1162,6 +1162,7 @@ int Integrator::sp_forward(const bvec_t** arg, bvec_t** res,
   const bvec_t* p = arg[INTEGRATOR_P];
   const bvec_t* u = arg[INTEGRATOR_U];
   const bvec_t* adj_xf = arg[INTEGRATOR_ADJ_XF];
+  const bvec_t* adj_zf = arg[INTEGRATOR_ADJ_ZF];
   const bvec_t* adj_qf = arg[INTEGRATOR_ADJ_QF];
   arg += n_in_;
 
@@ -1170,6 +1171,7 @@ int Integrator::sp_forward(const bvec_t** arg, bvec_t** res,
   if (!is_diff_in_[INTEGRATOR_P]) p = nullptr;
   if (!is_diff_in_[INTEGRATOR_U]) u = nullptr;
   if (!is_diff_in_[INTEGRATOR_ADJ_XF]) adj_xf = nullptr;
+  if (!is_diff_in_[INTEGRATOR_ADJ_ZF]) adj_zf = nullptr;
   if (!is_diff_in_[INTEGRATOR_ADJ_QF]) adj_qf = nullptr;
 
   // Outputs
@@ -1236,6 +1238,7 @@ int Integrator::sp_forward(const bvec_t** arg, bvec_t** res,
 
     // Take adj_xf, rp, adj_u past the last grid point
     if (adj_xf) adj_xf += nrx_ * nt();
+    if (adj_zf) adj_zf += nrz_ * nt();
     if (adj_qf) adj_qf += nrp_ * nt();
     if (adj_u) adj_u += nuq_ * nt();
 
@@ -1243,6 +1246,7 @@ int Integrator::sp_forward(const bvec_t** arg, bvec_t** res,
     for (casadi_int k = nt(); k-- > 0; ) {
       // Shift time
       if (adj_xf) adj_xf -= nrx_;
+      if (adj_zf) adj_zf -= nrz_;
       if (adj_qf) adj_qf -= nrp_;
       if (adj_u) adj_u -= nuq_;
       if (u) u -= nu_;
@@ -1258,6 +1262,10 @@ int Integrator::sp_forward(const bvec_t** arg, bvec_t** res,
 
       // "Solve" in order to resolve interdependencies (cf. Rootfinder)
       std::copy_n(adj_x, nrx_ + nrz_, w);
+      // Add impulse from adj_zf
+      if (adj_zf) {
+        for (casadi_int i = 0; i < nrz_; ++i) w[nrx_ + i] |= adj_zf[i];
+      }
       std::fill_n(adj_x, nrx_ + nrz_, 0);
       sp_jac_rdae_.spsolve(adj_x, w, false);
 
@@ -1440,6 +1448,7 @@ int Integrator::sp_reverse(bvec_t** arg, bvec_t** res,
   bvec_t* p = arg[INTEGRATOR_P];
   bvec_t* u = arg[INTEGRATOR_U];
   bvec_t* adj_xf = arg[INTEGRATOR_ADJ_XF];
+  bvec_t* adj_zf = arg[INTEGRATOR_ADJ_ZF];
   bvec_t* adj_qf = arg[INTEGRATOR_ADJ_QF];
   arg += n_in_;
 
@@ -1448,6 +1457,7 @@ int Integrator::sp_reverse(bvec_t** arg, bvec_t** res,
   if (!is_diff_in_[INTEGRATOR_P]) p = nullptr;
   if (!is_diff_in_[INTEGRATOR_U]) u = nullptr;
   if (!is_diff_in_[INTEGRATOR_ADJ_XF]) adj_xf = nullptr;
+  if (!is_diff_in_[INTEGRATOR_ADJ_ZF]) adj_zf = nullptr;
   if (!is_diff_in_[INTEGRATOR_ADJ_QF]) adj_qf = nullptr;
 
   // Outputs
@@ -1494,12 +1504,6 @@ int Integrator::sp_reverse(bvec_t** arg, bvec_t** res,
       // Restore adj_p0: See note below
       if (adj_p0) std::copy_n(adj_p, nrq_, adj_p0);
 
-      // Add impulse from adj_xf
-      if (adj_xf) {
-        for (casadi_int i = 0; i < nrx_; ++i) adj_x[i] |= adj_xf[i];
-        std::fill_n(adj_xf, nrx_, 0);
-      }
-
       // Get dependencies from backward quadratures
       if ((nrq_ > 0 && adj_p0) || (nuq_ > 0 && adj_u)) {
         if (bquad_sp_reverse(&m, tmp1, tmp1 + nx_, p, u, adj_x, adj_z, adj_qf, adj_p0, adj_u))
@@ -1511,6 +1515,11 @@ int Integrator::sp_reverse(bvec_t** arg, bvec_t** res,
       sp_jac_rdae_.spsolve(w, adj_x, true);
       std::copy_n(w, nrx_ + nrz_, adj_x);
 
+      // Dependency on impulse from adj_zf
+      if (adj_zf) {
+        for (casadi_int i = 0; i < nrz_; ++i) adj_zf[i] |= adj_z[i];
+      }
+
       // Direct dependency tmp2 -> adj_x
       std::copy_n(adj_x, nrx_, tmp2);
 
@@ -1521,8 +1530,14 @@ int Integrator::sp_reverse(bvec_t** arg, bvec_t** res,
       std::copy_n(tmp2, nrx_, adj_x);
       std::fill_n(adj_z, nrz_, 0);
 
+      // Dependency on impulse from adj_xf
+      if (adj_xf) {
+        for (casadi_int i = 0; i < nrx_; ++i) adj_xf[i] |= adj_x[i];
+      }
+
       // Shift time
       if (adj_xf) adj_xf += nrx_;
+      if (adj_zf) adj_zf += nrz_;
       if (adj_qf) adj_qf += nrp_;
       if (adj_u) adj_u += nuq_;
       if (u) u += nu_;

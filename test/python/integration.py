@@ -2405,6 +2405,59 @@ class Integrationtests(casadiTestCase):
       self.checkarray(J([0.7, -1, -1]), ca.DM([[1, 30, 300]]), plugin, digits=8)
 
   @memory_heavy()
+  def test_sparsity_adjoint_seeds(self):
+    self.message("Sparsity of adjoint integrators, against finite differences")
+    x = ca.SX.sym("x", 3)
+    z = ca.SX.sym("z")
+    p = ca.SX.sym("p", 2)
+    u = ca.SX.sym("u")
+    quad = ca.vertcat(x[0] * p[1], x[2]**2)
+    daes = [("collocation", {"x": x, "z": z, "p": p, "u": u, "ode": ca.vertcat(x[1], -p[0] * x[0] + z, u * x[2]),
+                             "alg": z - x[0]**2, "quad": quad}),
+            ("rk", {"x": x, "p": p, "u": u, "ode": ca.vertcat(x[1], -p[0] * x[0] + x[0]**2, u * x[2]), "quad": quad})]
+    numpy.random.seed(1)
+    for plugin, dae in daes:
+      F = ca.integrator("F", plugin, dae, 0, [0.5, 1])
+      for G in [F.reverse(1)]:
+        arg = [ca.MX.sym("a%d" % i, G.sparsity_in(i)) for i in range(G.n_in())]
+        r = ca.veccat(*G(*arg))
+        sp = []
+        for w in [0, 1]:
+          H = ca.Function("H", arg, [r], {"ad_weight_sp": w})
+          sp.append(numpy.array(ca.DM(ca.horzcat(*[H.jac_sparsity(0, i) for i in range(H.n_in())]), 1)))
+        self.assertTrue((sp[0] == sp[1]).all())
+        # Finite differences w.r.t. all differentiable inputs
+        H = ca.Function("H", arg, [r])
+        sizes = [e.numel() for e in arg]
+        def ev(v):
+          parts, k = [], 0
+          for a, n in zip(arg, sizes):
+            parts.append(ca.reshape(ca.DM(v[k:k + n]), a.size1(), a.size2()))
+            k += n
+          return numpy.array(H(*parts)).ravel()
+        v0 = numpy.random.rand(sum(sizes))
+        f0 = ev(v0)
+        J = numpy.zeros((f0.size, v0.size))
+        for i in range(len(arg)):
+          if G.name_in(i).startswith("out_"): continue
+          for j in range(sum(sizes[:i]), sum(sizes[:i + 1])):
+            e = numpy.zeros(v0.size)
+            e[j] = 1e-6
+            J[:, j] = (ev(v0 + e) - f0) / 1e-6
+        missing = numpy.logical_and(numpy.abs(J) > 1e-5, sp[0] == 0)
+        self.assertEqual(missing.sum(), 0, plugin + " " + G.name())
+        # Jacobian by AD, which relies on the sparsity pattern
+        JA = ca.Function("JA", arg, [ca.jacobian(r, ca.veccat(*arg))])
+        parts, k = [], 0
+        for a, n in zip(arg, sizes):
+          parts.append(ca.reshape(ca.DM(v0[k:k + n]), a.size1(), a.size2()))
+          k += n
+        Jad = numpy.array(JA(*parts))
+        cols = [j for i in range(len(arg)) if not G.name_in(i).startswith("out_")
+                for j in range(sum(sizes[:i]), sum(sizes[:i + 1]))]
+        self.checkarray(Jad[:, cols], J[:, cols], plugin + " " + G.name(), digits=4)
+
+  @memory_heavy()
   def test_legacy_time_options(self):
     self.message("Deprecated t0, tf, grid and output_t0 options")
     x = ca.SX.sym("x")
