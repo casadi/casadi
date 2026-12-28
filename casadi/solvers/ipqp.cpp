@@ -65,12 +65,24 @@ namespace casadi {
      {{"max_iter",
        {OT_INT,
         "Maximum number of iterations [1000]."}},
+      {"pr_tol",
+       {OT_DOUBLE,
+        "Primal tolerance [1e-8]."}},
+      {"du_tol",
+       {OT_DOUBLE,
+        "Dual tolerance [1e-8]."}},
+      {"co_tol",
+       {OT_DOUBLE,
+        "Complementarity tolerance [1e-8]."}},
+      {"mu_tol",
+       {OT_DOUBLE,
+        "Relative complementarity tolerance [1e-8]."}},
       {"constr_viol_tol",
        {OT_DOUBLE,
-        "Constraint violation tolerance [1e-8]."}},
+        "Constraint violation tolerance [1e-8]. Alias for pr_tol."}},
       {"dual_inf_tol",
        {OT_DOUBLE,
-        "Dual feasibility violation tolerance [1e-8]"}},
+        "Dual feasibility violation tolerance [1e-8]. Alias for du_tol."}},
       {"print_header",
        {OT_BOOL,
         "Print header [true]."}},
@@ -108,9 +120,9 @@ namespace casadi {
     for (auto&& op : opts) {
       if (op.first=="max_iter") {
         p_.max_iter = op.second;
-      } else if (op.first=="pr_tol") {
+      } else if (op.first=="pr_tol" || op.first=="constr_viol_tol") {
         p_.pr_tol = op.second;
-      } else if (op.first=="du_tol") {
+      } else if (op.first=="du_tol" || op.first=="dual_inf_tol") {
         p_.du_tol = op.second;
       } else if (op.first=="co_tol") {
         p_.co_tol = op.second;

@@ -1678,7 +1678,7 @@ class ConicTests(casadiTestCase):
     ref = ca.conic("solver", "qrqp", qp, {"print_iter": False, "print_header": False})(**arg)
     quiet = {"print_iter": False, "print_header": False, "print_info": False}
     for opts in [{"print_iter": True, "print_header": True, "print_info": True},
-                 dict(quiet, max_iter=100),
+                 dict(quiet, max_iter=100, pr_tol=1e-10, du_tol=1e-10, co_tol=1e-10, mu_tol=1e-10),
                  dict(quiet, linear_solver="qr", linear_solver_options={}),
                  dict(quiet, linear_solver="lapacklu"), dict(quiet, verbose=True)]:
       solver = ca.conic("solver", "ipqp", qp, opts)
@@ -1689,6 +1689,15 @@ class ConicTests(casadiTestCase):
           self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
           self.checkarray(sol["lam_x"], ref["lam_x"], digits=8)
           self.assertEqual(s.stats()["return_status"], "success")
+    iters = []
+    for tols in [{}, {"co_tol": 1e-1, "mu_tol": 1e-1}, {"co_tol": 1e-1, "mu_tol": 1e-1, "pr_tol": 1e-1, "du_tol": 1e-1},
+                 {"co_tol": 1e-1, "mu_tol": 1e-1, "constr_viol_tol": 1e-1, "dual_inf_tol": 1e-1}]:
+      solver = ca.conic("solver", "ipqp", qp, dict(quiet, **tols))
+      solver(**arg)
+      self.assertTrue(solver.stats()["success"])
+      iters.append(solver.stats()["iter_count"])
+    self.assertTrue(iters[1] > iters[2])
+    self.assertEqual(iters[2], iters[3])
     solver = ca.conic("solver", "ipqp", qp, dict(quiet, max_iter=2, error_on_fail=False))
     solver(**arg)
     self.assertEqual(solver.stats()["return_status"], "Maximum number of iterations reached")
