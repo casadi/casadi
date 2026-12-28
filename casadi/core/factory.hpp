@@ -74,6 +74,9 @@ namespace casadi {
     // Hessian blocks
     std::vector<HBlock> hess_;
 
+    // Derived outputs requested so far
+    std::set<std::string> requested_;
+
     // Read a Jacobian or gradient block
     Block block(const std::string& s1, const std::string& s) const;
 
@@ -207,6 +210,13 @@ namespace casadi {
     // Quick return if already available
     if (has_out(s)) return s;
 
+    // Replace colons with underscore
+    std::string ret = s;
+    replace(ret.begin(), ret.end(), ':', '_');
+
+    // Quick return if already requested
+    if (!requested_.insert(s).second) return ret;
+
     // Get prefix
     casadi_assert(has_prefix(s), "Cannot process \"" + s + "\" as output."
       " Available: " + join(oname()) + ".");
@@ -226,10 +236,6 @@ namespace casadi {
       // Assume attribute
       request_output(ss.second);
     }
-
-    // Replace colons with underscore
-    std::string ret = s;
-    replace(ret.begin(), ret.end(), ':', '_');
     return ret;
   }
 

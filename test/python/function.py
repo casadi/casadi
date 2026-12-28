@@ -3049,6 +3049,25 @@ class Functiontests(casadiTestCase):
       self.assertEqual(F.n_instructions() if X is ca.SX else F.n_nodes(),
                        G.n_instructions() if X is ca.SX else G.n_nodes())
 
+  def test_factory_repeated_output(self):
+    self.message("factory: the same derivative requested more than once")
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", 2)
+      p = X.sym("p", 2)
+      f = ca.Function("f", [x, p], [ca.sin(x)*p, ca.dot(x, x)*p[0]], ["x", "p"], ["y", "z"])
+      inputs = [ca.DM([0.3, 0.7]), ca.DM([2, 3])]
+      for ins, outs in [(["x", "p"], ["jac:y:x", "transpose:jac:y:x"]),
+                        (["x", "p"], ["grad:z:x", "densify:grad:z:x"]),
+                        (["x", "p", "fwd:x"], ["fwd:y", "transpose:fwd:y"]),
+                        (["x", "p", "adj:y"], ["adj:x", "transpose:adj:x"]),
+                        (["x", "p"], ["triu:hess:z:x:x", "tril:hess:z:x:x"]),
+                        (["x", "p"], ["hess:z:x:x", "withdiag:hess:z:x:x"])]:
+        F = f.factory("F", ins, outs)
+        args = inputs + [ca.DM([1, -1])]*(len(ins)-2)
+        for i, o in enumerate(outs):
+          ref = f.factory("F", ins, [o])
+          self.checkarray(F.call(args)[i], ref.call(args)[0])
+
   def test_factory_inherit_options(self):
       x = ca.MX.sym("x",5)
 
