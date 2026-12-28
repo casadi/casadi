@@ -129,7 +129,7 @@ namespace casadi {
       }
 
       // Equilibrate the matrix if scaling was successful
-      if (info!=0)
+      if (info==0)
         dlaqge_(&ncol, &nrow, get_ptr(m->mat), &ncol, get_ptr(m->r), get_ptr(m->c),
                 &colcnd, &rowcnd, &amax, &m->equed
                 CASADI_LAPACK_CHARLEN_1);

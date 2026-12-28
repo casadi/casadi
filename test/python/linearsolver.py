@@ -817,6 +817,21 @@ class LinearSolverTests(casadiTestCase):
       with self.assertInException("'nfact' failed"):
         ca.Linsol("solver", "lapacklu", Z.sparsity(), {"allow_equilibration_failure": True}).solve(Z, ca.DM([1, 1]))
 
+  @requires_linsol("lapacklu")
+  def test_lapacklu_equilibration(self):
+    self.message("lapacklu row/column equilibration")
+    A = ca.DM([[1, 1e20], [1, 1]])
+    solver = ca.Linsol("solver", "lapacklu", A.sparsity())
+    self.checkarray(solver.solve(A, ca.DM([1e20, 2])), ca.DM([1, 1]))
+    self.checkarray(solver.solve(A, ca.DM([2, 1e20+1]), True), ca.DM([1, 1]))
+    B = ca.DM([[1, 2], [3, 4]])
+    for A in [ca.DM([[1e-8, 2e-8], [3e8, 1e8]]), ca.DM([[1, 1e-10], [1, 3e-10]])]:
+      for tr in [False, True]:
+        X = solver.solve(A, B, tr)
+        # Backward error: X is O(1e8) here, so an absolute residual check is platform-dependent
+        R = ca.mtimes(A.T if tr else A, X) - B
+        self.assertLess(float(ca.norm_inf(R) / (ca.norm_inf(A) * ca.norm_inf(X))), 1e-14)
+
   def test_csparse_det(self):
     for M in [[[0, 1], [1, 0]], [[1, 2], [3, 4]], [[0, 2, 1], [1, 0, 0], [0, 1, 3]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]]]:
       A = ca.sparsify(ca.DM(M))
