@@ -827,6 +827,9 @@ class LinearSolverTests(casadiTestCase):
       solver = ca.Linsol("solver", "csparsecholesky", A.sparsity())
       for tr in [False, True]:
         self.checkarray(solver.solve(A, B, tr), ca.solve(A, B))
+    solver = ca.Linsol("solver", "csparsecholesky", ca.Sparsity.dense(2, 2))
+    with self.assertInException("'nfact' failed"):
+      solver.solve(ca.DM([[1, 2], [2, 1]]), ca.DM([1, 1]))
 
   def test_linsol_unsupported(self):
     self.message("Linsol base class fallbacks")

@@ -119,7 +119,8 @@ namespace casadi {
 
     if (m->L) cs_nfree(m->L);
     m->L = cs_chol(&m->A, m->S) ;                 // numeric Cholesky factorization
-    casadi_assert_dev(m->L!=nullptr);
+    // Not positive definite
+    if (m->L==nullptr) return 1;
     return 0;
   }
 
