@@ -1929,6 +1929,16 @@ class MXtests(casadiTestCase):
       self.assertEqual(f[ca.MX].sparsity_out(i),f[ca.SX].sparsity_out(i))
     self.checkfunction_light(f[ca.MX],f[ca.SX],inputs=[ca.DM(sp,[0.8,-0.6])])
 
+  def test_simplify_scalar_sparse_operand(self):
+    sp = ca.Sparsity.triplet(3,1,[0,2],[0,0])
+    f = {}
+    for X in [ca.MX,ca.SX]:
+      s = X.sym("s")
+      f[X] = ca.Function("f",[s],[s**X(3,1),s**X(ca.DM(sp,0))])
+    for i in range(f[ca.MX].n_out()):
+      self.assertEqual(f[ca.MX].sparsity_out(i),f[ca.SX].sparsity_out(i))
+    self.checkfunction_light(f[ca.MX],f[ca.SX],inputs=[2])
+
   def test_simplifications(self):
     for X in [ca.SX,ca.MX]:
         a = X.sym("a")

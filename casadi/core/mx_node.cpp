@@ -905,9 +905,16 @@ namespace casadi {
     if (sparsity().is_scalar(false)) {
       if (nnz()==0) {
         if (operation_checker<F0XChecker>(op)) return MX::zeros(Sparsity(y.size()));
-        return to_matrix(MX(0)->_get_binary(op, y, true, false, unique_x, unique_y), y.sparsity());
+        return MX(0)->get_binary(op, y, unique_x, unique_y);
       } else {
-        return to_matrix(_get_binary(op, y, true, false, unique_x, unique_y), y.sparsity());
+        MX r = _get_binary(op, y, true, false, unique_x, unique_y);
+        if (r.size()!=y.size() && !(y.is_dense() || operation_checker<FX0Checker>(op) ||
+            (is_zero() && operation_checker<F00Checker>(op)))) {
+          // A scalar result must also fill the structural zeros of y
+          return to_matrix(_get_binary(op, densify(y), true, false, unique_x, unique_y),
+            Sparsity::dense(y.size()));
+        }
+        return to_matrix(r, y.sparsity());
       }
     } else if (y.is_scalar()) {
       if (y.nnz()==0) {
