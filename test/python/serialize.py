@@ -148,7 +148,71 @@ class SerializeTests(casadiTestCase):
             f_ref = pickle.loads(serialized)
             
         self.checkarray(ca.evalf(ca.jacobian(f_ref.b,f_ref.a)),1)
-           
+
+  def test_typed_unpack(self):
+    self.message("Serializer: typed unpack of every serialization type")
+    x = ca.MX.sym("x", 2)
+    xs = ca.SX.sym("x", 2)
+    f = ca.Function("f", [x], [2*x])
+    ls = ca.Linsol("ls", "qr", ca.Sparsity.dense(2, 2))
+    cases = [("sparsity", ca.Sparsity.lower(3)), ("dm", ca.DM([1, 2])), ("linsol", ls), ("function", f),
+             ("generictype", {"a": 3}), ("int", 5), ("double", 2.5), ("string", "foo"), ("mx", x), ("sx", xs),
+             ("sparsity_vector", [ca.Sparsity.dense(2), ca.Sparsity.diag(2)]), ("dm_vector", [ca.DM(1), ca.DM([3, 4])]),
+             ("function_vector", [f, f]), ("generictype_vector", [{"a": 1}, {"b": "c"}]),
+             ("double_vector", [1.5, 2.5]), ("string_vector", ["a", "b"]), ("mx_vector", [x, 2*x]),
+             ("sx_vector", [xs, 2*xs])]
+    ss = ca.StringSerializer()
+    for _, o in cases:
+      ss.pack(o)
+    ds = ca.StringDeserializer(ss.encode())
+    for t, o in cases:
+      r = getattr(ds, "unpack_" + t)()
+      self.assertEqual(str(r), str(o))
+
+    # Temporaries packed one after another must not alias
+    ss = ca.StringSerializer()
+    for i in range(5):
+      ss.pack({"a": i})
+      ss.pack(ca.Sparsity.dense(i+1))
+    ds = ca.StringDeserializer(ss.encode())
+    for i in range(5):
+      self.assertEqual(ds.unpack(), {"a": i})
+      self.assertEqual(ds.unpack().size1(), i+1)
+
+    # A type mismatch names both types
+    for t, o in cases:
+      ss = ca.StringSerializer()
+      ss.pack(o)
+      ds = ca.StringDeserializer(ss.encode())
+      wrong = "dm" if t != "dm" else "sparsity"
+      with self.assertInException("Expected to find a '%s', but encountered a '%s' instead." % (wrong, t)):
+        getattr(ds, "unpack_" + wrong)()
+
+    # Messages over a connected serializer/deserializer pair
+    ss = ca.StringSerializer()
+    ss.pack(x)
+    ds = ca.StringDeserializer(ss.encode())
+    ss.connect(ds)
+    ds.connect(ss)
+    x1 = ds.unpack()
+    ss.pack(ca.sin(x))
+    ds.decode(ss.encode())
+    self.assertEqual(str(ds.unpack()), "sin(x)")
+    ss.reset()
+    ds.reset()
+
+    with self.assertInException("Unknown option: 'foo'"):
+      ca.StringSerializer({"foo": 1})
+    with self.assertInException("Could not open 'nonexist.bin'"):
+      ca.FileDeserializer("nonexist.bin")
+    ss = ca.StringSerializer()
+    ss.pack(1)
+    ss.pack(2)
+    ds = ca.StringDeserializer(ss.encode())
+    ds.unpack()
+    with self.assertInException("current string not fully consumed yet"):
+      ds.decode("abc")
+
   
   
   def test_resource(self):

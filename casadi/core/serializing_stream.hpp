@@ -230,6 +230,7 @@ namespace casadi {
     /// Constructor
     SerializingStream(std::ostream& out);
     SerializingStream(std::ostream& out, const Dict& opts);
+    SerializingStream(const SerializingStream&) = delete;
 
     // @{
     /** \brief Serializes an object to the output stream
@@ -320,6 +321,8 @@ namespace casadi {
         e.serialize(*this);
         casadi_int r = shared_map_.size();
         shared_map_[e.get()] = r;
+        // Keep alive: a freed node's address may be reused by a later object
+        owned_.emplace_back(e.get());
         if (nodes_) nodes_->emplace_back(e.get());
       } else {
         pack("Shared::flag", 'r'); // reference
@@ -329,6 +332,8 @@ namespace casadi {
 
     /// Mapping from shared pointers to running counter
     std::unordered_map<void*, casadi_int> shared_map_;
+    /// Nodes referenced by shared_map_
+    std::vector<UniversalNodeOwner> owned_;
     std::vector<UniversalNodeOwner>* nodes_ = nullptr;
     /// Output stream
     std::ostream& out;

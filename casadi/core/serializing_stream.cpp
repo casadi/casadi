@@ -449,6 +449,7 @@ namespace casadi {
 
   void SerializingStream::reset() {
     shared_map_.clear();
+    owned_.clear();
   }
 
   void DeserializingStream::reset() {
