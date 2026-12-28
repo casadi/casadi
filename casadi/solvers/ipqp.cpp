@@ -267,6 +267,7 @@ namespace casadi {
     s.unpack("Ipqp::du_tol", p_.du_tol);
     s.unpack("Ipqp::co_tol", p_.co_tol);
     s.unpack("Ipqp::mu_tol", p_.mu_tol);
+    linsol_ = Linsol("linsol", linear_solver_, kkt_, linear_solver_options_);
   }
 
   void Ipqp::serialize_body(SerializingStream &s) const {

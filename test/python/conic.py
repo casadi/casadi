@@ -1683,7 +1683,7 @@ class ConicTests(casadiTestCase):
                  dict(quiet, linear_solver="lapacklu"), dict(quiet, verbose=True)]:
       solver = ca.conic("solver", "ipqp", qp, opts)
       with capture_stdout():
-        for s in [solver]:
+        for s in [solver, ca.Function.deserialize(solver.serialize())]:
           sol = s(**arg)
           self.checkarray(sol["x"], ref["x"], digits=8)
           self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
