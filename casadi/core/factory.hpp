@@ -679,7 +679,7 @@ namespace casadi {
   size_t Factory<MatType>::imap(const std::string& s) const {
     auto iind = imap_.find(s);
     casadi_assert(iind != imap_.end(),
-      "Cannot process \"" + s + "\" as input. Available: " + join(oname()) + ".");
+      "Cannot process \"" + s + "\" as input. Available: " + join(iname()) + ".");
     return iind->second;
   }
 

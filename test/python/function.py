@@ -3085,6 +3085,33 @@ class Functiontests(casadiTestCase):
     with self.assertInException("Can only take gradient of scalar expression"):
       f.factory("F", ["x", "p"], ["grad:y:p"])
 
+  def test_factory_errors(self):
+    self.message("factory: attributes and errors")
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", 2)
+      p = X.sym("p", 2)
+      f = ca.Function("f", [x, p], [ca.sin(x)*p, ca.dot(x, x)*p[0]], ["x", "p"], ["y", "z"])
+      xs = ca.SX.sym("x", 2)
+      ps = ca.SX.sym("p", 2)
+      y = ca.sin(xs)*ps
+      H = ca.hessian(ca.dot(xs, xs)*ps[0], xs)[0]
+      J = ca.jacobian(y, xs)
+      ref = ca.Function("ref", [xs, ps], [y.T, ca.triu(H), ca.tril(H), ca.densify(y), J + ca.DM.eye(2)*0, H])
+      with self.assertInAnyOutput("Attribute 'sym' has been deprecated"):
+        F = f.factory("F", ["x", "p"], ["transpose:y", "triu:hess:z:x:x", "tril:hess:z:x:x", "densify:y",
+                                        "withdiag:jac:y:x", "sym:hess:z:x:x"])
+      self.assertEqual(F.sparsity_out(4), J.sparsity() + ca.Sparsity.diag(2))
+      self.checkfunction_light(F, ref, inputs=[ca.DM([0.3, 0.7]), ca.DM([2, 3])])
+      for ins, outs, msg in [(["x", "p"], ["foo:y"], 'Cannot process attribute "foo"'),
+                             (["x", "p"], ["w"], 'Cannot process "w" as output. Available: y,z.'),
+                             (["w"], ["y"], 'Cannot process "w" as input. Available: x,p,lam:y,lam:z.'),
+                             (["x", "fwd:w"], ["fwd:y"], 'Cannot process "w" as input. Available: x,p,lam:y,lam:z.'),
+                             (["x", "p"], ["jac:y:w"], 'Cannot process "w" as input. Available: x,p,lam:y,lam:z.'),
+                             (["x", "p"], ["jac:w:x"], 'Cannot process "w" as output. Available: y,z.'),
+                             (["x", "p"], ["hess:y:x:x"], "Can only take Hessian of scalar expression")]:
+        with self.assertInException(msg):
+          f.factory("F", ins, outs)
+
   def test_factory_inherit_options(self):
       x = ca.MX.sym("x",5)
 
