@@ -2148,6 +2148,8 @@ namespace casadi {
     for (bool c : {false, true}) {
       if (jac_sparsity_[c].empty()) jac_sparsity_[c].resize(n_in_ * n_out_);
     }
+    casadi_assert(oind >= 0 && oind < n_out_, "Output index " + str(oind) + " out of range");
+    casadi_assert(iind >= 0 && iind < n_in_, "Input index " + str(iind) + " out of range");
     // Flat index
     casadi_int ind = iind + oind * n_in_;
     // Reference to the block

@@ -6671,6 +6671,21 @@ class Functiontests(casadiTestCase):
     self.assertTrue(g.has_function("f"))
     self.assertFalse(g.has_function("h"))
 
+  def test_jac_sparsity_index_range(self):
+    # Out-of-range blocks raise, also once the pattern cache is filled
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", 2)
+      y = X.sym("y")
+      f = ca.Function("f", [x, y], [x*y, ca.sin(x), y])
+      for c in [False, True]:
+        for o in range(3):
+          for i in range(2):
+            f.jac_sparsity(o, i, c)
+      for o, i in [(0, 2), (1, 3), (0, 5), (3, 0), (2, 2), (-1, 0), (0, -1)]:
+        for c in [False, True]:
+          with self.assertInException("out of range"):
+            f.jac_sparsity(o, i, c)
+
   def test_string_ctor_hidden(self):
     with self.assertRaises(TypeError if systemswig else NotImplementedError):
       ca.Function("f")  # expect-error: reportArgumentType
