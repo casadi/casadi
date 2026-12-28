@@ -1693,6 +1693,7 @@ class ConicTests(casadiTestCase):
     solver(**arg)
     self.assertEqual(solver.stats()["return_status"], "Maximum number of iterations reached")
     self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_LIMITED")
+    self.assertEqual(solver.stats()["iter_count"], 2)
 
   def test_ipqp_bound_types(self):
     self.message("ipqp with fixed, free and equality bounds")

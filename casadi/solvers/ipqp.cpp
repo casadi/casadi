@@ -217,6 +217,7 @@ namespace casadi {
     }
     // Release linear solver instance
     linsol_.release(linsol_mem);
+    m->d_qp.iter_count = d.iter;
     // Read return status
     m->return_status = casadi_ipqp_return_status(d.status);
     if (d.status == IPQP_MAX_ITER)
