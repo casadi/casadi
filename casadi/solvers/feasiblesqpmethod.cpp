@@ -1438,15 +1438,6 @@ void Feasiblesqpmethod::codegen_declarations(CodeGenerator& g) const {
     g.init_local("m_p", g.arg(NLPSOL_P));
     g.local("m_f", "casadi_real");
     g.local("m_f_feas", "casadi_real");
-    g.copy_default(g.arg(NLPSOL_X0), nx_, "d_nlp.z", "0", false);
-    g.copy_default(g.arg(NLPSOL_LAM_X0), nx_, "d_nlp.lam", "0", false);
-    g.copy_default(g.arg(NLPSOL_LAM_G0), ng_, "d_nlp.lam+"+str(nx_), "0", false);
-    g.copy_default(g.arg(NLPSOL_LBX), nx_, "d_nlp.lbz", "-casadi_inf", false);
-    g.copy_default(g.arg(NLPSOL_UBX), nx_, "d_nlp.ubz", "casadi_inf", false);
-    g.copy_default(g.arg(NLPSOL_LBG), ng_, "d_nlp.lbz+"+str(nx_),
-      "-casadi_inf", false);
-    g.copy_default("d_nlp.ubg", ng_, "d_nlp.ubz+"+str(nx_),
-      "casadi_inf", false);
     casadi_assert(exact_hessian_, "Codegen implemented for exact Hessian only.", false);
 
     // auto m = static_cast<FeasiblesqpmethodMemory*>(mem);
@@ -1937,15 +1928,13 @@ void Feasiblesqpmethod::codegen_declarations(CodeGenerator& g) const {
     g.comment("Close the loop optimization problem");
     g << "}\n";
 
-    if (bound_consistency_) {
-      g << g.bound_consistency(nx_+ng_, "d_nlp.z", "d_nlp.lam", "d_nlp.lbz", "d_nlp.ubz") << ";\n";
-    }
-    g.copy_check("d_nlp.z", nx_, g.res(NLPSOL_X), false, true);
-    g.copy_check("d_nlp.z+" + str(nx_), ng_, g.res(NLPSOL_G), false, true);
-    g.copy_check("d_nlp.lam", nx_, g.res(NLPSOL_LAM_X), false, true);
-    g.copy_check("d_nlp.lam+"+str(nx_), ng_, g.res(NLPSOL_LAM_G), false, true);
-    g.copy_check("d_nlp.lam_p", np_, g.res(NLPSOL_LAM_P), false, true);
-    g.copy_check("&m_f", 1, g.res(NLPSOL_F), false, true);
+    g << "d_nlp.objective = m_f;\n";
+    // Nlpsol::codegen_body_exit expects an oracle-like d
+    g << "{\n";
+    g << "struct casadi_oracle_data* d = &d_oracle;\n";
+    g << "d->arg = m_arg; d->res = m_res; d->iw = m_iw; d->w = m_w;\n";
+    codegen_body_exit(g);
+    g << "}\n";
   }
 
 
@@ -2042,7 +2031,7 @@ void Feasiblesqpmethod::codegen_declarations(CodeGenerator& g) const {
   cg << cg.copy("d.dx", nx_, "d.dx_feas") << "\n";
 
   // casadi_copy(d->dlam, nx_ + ng_, d->dlam_feas);
-  cg << cg.copy("d.dlam", nx_, "d.dlam_feas") << "\n";
+  cg << cg.copy("d.dlam", nx_+ng_, "d.dlam_feas") << "\n";
 
   // Why do we do this at the moment??
   // casadi_copy(d->dlam, nx_+ng_, d->z_tmp);

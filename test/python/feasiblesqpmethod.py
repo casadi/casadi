@@ -287,5 +287,26 @@ class Feasiblesqpmethod(casadiTestCase):
     res = solver(**arg)
     self.checkarray(ref["x"], res["x"], digits=6)
 
+  def test_codegen_serialize(self):
+    self.message("feasiblesqpmethod codegen and serialization")
+    x = ca.SX.sym("x", 2)
+    p = ca.SX.sym("p")
+    nlp = {"x": x, "p": p, "f": (x[0]-p)**2+(x[1]-2)**2+0.5*x[0]*x[1], "g": ca.sumsqr(x)}
+    solver_in = {"x0": [0.5,0.5], "p": 2, "lbg": 0, "ubg": 1}
+    ref = ipopt_reference(nlp, **solver_in)
+    for extra in [{}, {"tr_scale_vector": [1, 0], "print_status": False}]:
+      opts = {"qpsol": "qrqp", "qpsol_options": qpsol_options, "print_time": False,
+              "print_header": False, "print_iteration": False}
+      opts.update(extra)
+      solver = ca.nlpsol("solver", "feasiblesqpmethod", nlp, opts)
+      res = solver(**solver_in)
+      for k in ["x", "f", "g", "lam_g", "lam_p"]:
+        self.checkarray(ref[k], res[k], k, digits=6)
+      self.check_serialize(solver, solver_in)
+      self.check_codegen(solver, solver_in, std="c99")
+    solver = ca.nlpsol("solver", "feasiblesqpmethod", nlp, dict(opts, hessian_approximation="limited-memory"))
+    with self.assertInException("Codegen implemented for exact Hessian only"):
+      solver.generate("f.c")
+
 if __name__ == '__main__':
     unittest.main()
