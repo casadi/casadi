@@ -743,6 +743,19 @@ namespace casadi {
                             std::vector<casadi_int>& pstack,
                             const std::vector<casadi_int>& pinv,
                             std::vector<bool>& marked) const {
+    casadi_int n = size2();
+    casadi_assert(is_square(), "dfs: expected a square pattern, but got " + dim() + ".");
+    casadi_assert(j>=0 && j<n, "dfs: start node " + str(j) + " out of range [0, " + str(n) + ").");
+    casadi_assert(xi.size()>=n && pstack.size()>=n && marked.size()>=n,
+      "dfs: xi, pstack and marked must have at least " + str(n) + " entries.");
+    casadi_assert(pinv.empty() || pinv.size()>=n,
+      "dfs: pinv must be empty or have " + str(n) + " entries.");
+    for (casadi_int k : pinv) casadi_assert(k<n, "dfs: pinv entry " + str(k) + " out of range.");
+    // Every node not yet marked may be written below top
+    casadi_int unmarked = 0;
+    for (casadi_int k=0; k<n; ++k) if (!marked[k]) unmarked++;
+    casadi_assert(top<=xi.size() && top>=unmarked,
+      "dfs: top " + str(top) + " out of range [" + str(unmarked) + ", " + str(xi.size()) + "].");
     return (*this)->dfs(j, top, xi, pstack, pinv, marked);
   }
 

@@ -814,6 +814,17 @@ class Sparsitytests(casadiTestCase):
           sp.pmult(p, True, True, invert)
     self.assertTrue(sp.pmult([2, 0, 1], True, True, True) == sp.sub([2, 0, 1], [2, 0, 1])[0])
 
+  def test_dfs_arguments(self):
+    # dfs wrote outside xi for a start node or a stack top out of range
+    sp = ca.Sparsity.lower(3)
+    for j, top, n in [(-1, 3, 3), (3, 3, 3), (0, 0, 3), (0, 30, 3), (0, 3, 1)]:
+      with self.assertRaises(RuntimeError):
+        sp.dfs(j, top, [0] * n, [0] * n, [], [False] * n)
+    top, xi, pstack, marked = sp.dfs(0, 3, [0] * 3, [0] * 3, [], [False] * 3)
+    self.assertEqual(top, 0)
+    self.assertEqual(sorted(xi[top:]), [0, 1, 2])
+    self.assertEqual(list(marked), [True] * 3)
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

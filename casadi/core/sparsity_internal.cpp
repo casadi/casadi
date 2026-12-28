@@ -627,7 +627,7 @@ namespace casadi {
 
       // node i is the start of a component in p
       r[nb--] = top;
-      top = AT.dfs(i, top, p, pstack, tmp, marked);
+      top = AT->dfs(i, top, p, pstack, tmp, marked);
     }
 
     // first block starts at zero; shift r up
