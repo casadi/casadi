@@ -6480,6 +6480,7 @@
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_iter</td><td>OT_INT</td><td>Maximum number of Newton iterations. Putting 0 sets the default value of KinSol.</td><td>casadi::KinsolInterface</td></tr>
 <tr><td>max_krylov</td><td>OT_INT</td><td>Maximum Krylov space dimension</td><td>casadi::KinsolInterface</td></tr>
+<tr><td>max_newton_step</td><td>OT_DOUBLE</td><td>Maximum scaled length of a Newton step. Putting 0 sets the default value of KinSol: 1000 times the scaled norm of the initial guess. Values below 1 are raised to 1.</td><td>casadi::KinsolInterface</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>monitor</td><td>OT_STRINGVECTOR</td><td>Set of user problem functions to be monitored</td><td>casadi::OracleFunction</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>
@@ -6521,6 +6522,7 @@
 <tr><td>lower_bandwidth</td><td>OT_INT</td><td>Lower bandwidth for banded linear solvers</td></tr>
 <tr><td>max_iter</td><td>OT_INT</td><td>Maximum number of Newton iterations. Putting 0 sets the default value of KinSol.</td></tr>
 <tr><td>max_krylov</td><td>OT_INT</td><td>Maximum Krylov space dimension</td></tr>
+<tr><td>max_newton_step</td><td>OT_DOUBLE</td><td>Maximum scaled length of a Newton step. Putting 0 sets the default value of KinSol: 1000 times the scaled norm of the initial guess. Values below 1 are raised to 1.</td></tr>
 <tr><td>pretype</td><td>OT_STRING</td><td>Type of preconditioner</td></tr>
 <tr><td>print_level</td><td>OT_INT</td><td>Verbosity level</td></tr>
 <tr><td>strategy</td><td>OT_STRING</td><td>Globalization strategy</td></tr>
@@ -6588,6 +6590,7 @@
 <tr><td>max_io</td><td>OT_INT</td><td>Acceptable number of inputs and outputs. Warn if exceeded.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>max_iter</td><td>OT_INT</td><td>Maximum number of Newton iterations. Putting 0 sets the default value of KinSol.</td><td>casadi::KinsolInterface</td></tr>
 <tr><td>max_krylov</td><td>OT_INT</td><td>Maximum Krylov space dimension</td><td>casadi::KinsolInterface</td></tr>
+<tr><td>max_newton_step</td><td>OT_DOUBLE</td><td>Maximum scaled length of a Newton step. Putting 0 sets the default value of KinSol: 1000 times the scaled norm of the initial guess. Values below 1 are raised to 1.</td><td>casadi::KinsolInterface</td></tr>
 <tr><td>max_num_dir</td><td>OT_INT</td><td>Specify the maximum number of directions for derivative functions. Overrules the builtin optimized_num_dir.</td><td>casadi::FunctionInternal</td></tr>
 <tr><td>monitor</td><td>OT_STRINGVECTOR</td><td>Set of user problem functions to be monitored</td><td>casadi::OracleFunction</td></tr>
 <tr><td>never_inline</td><td>OT_BOOL</td><td>Forbid inlining.</td><td>casadi::FunctionInternal</td></tr>

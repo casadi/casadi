@@ -136319,7 +136319,7 @@ Functions called by friend functions defined for GenericExpression
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1162
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L888-L890 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L889-L891 ";
 
 %feature("docstring") casadi::MX::mmin "
 
@@ -136328,7 +136328,7 @@ Functions called by friend functions defined for GenericExpression
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1163
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L892-L894 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L893-L895 ";
 
 %feature("docstring") casadi::MX::mmax "
 
@@ -136337,7 +136337,7 @@ Functions called by friend functions defined for GenericExpression
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1164
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L896-L898 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L897-L899 ";
 
 %feature("docstring") casadi::MX::horzcat "
 
@@ -136346,7 +136346,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1169
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1144-L1178 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1145-L1179 ";
 
 %feature("docstring") casadi::MX::diagcat "
 
@@ -136355,7 +136355,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1170
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1180-L1188 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1181-L1189 ";
 
 %feature("docstring") casadi::MX::vertcat "
 
@@ -136364,7 +136364,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1171
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1190-L1229 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1191-L1230 ";
 
 %feature("docstring") casadi::MX::horzsplit "
 
@@ -136373,7 +136373,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1172
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1231-L1253 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1232-L1254 ";
 
 %feature("docstring") casadi::MX::diagsplit "
 
@@ -136382,7 +136382,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1173
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1255-L1264 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1256-L1265 ";
 
 %feature("docstring") casadi::MX::vertsplit "
 
@@ -136391,7 +136391,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1175
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1266-L1294 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1267-L1295 ";
 
 %feature("docstring") casadi::MX::blockcat "
 
@@ -136400,7 +136400,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1176
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1296-L1315 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1297-L1316 ";
 
 %feature("docstring") casadi::MX::mtimes "
 
@@ -136418,7 +136418,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1179
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L725-L752 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L726-L753 ";
 
 %feature("docstring") casadi::MX::reshape "
 
@@ -136427,7 +136427,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1182
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1384-L1392
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1385-L1393
 
 >  MX casadi::MX::reshape(const MX &x, const Sparsity &sp)
 ------------------------------------------------------------------------
@@ -136437,7 +136437,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1182
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1384-L1392
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1385-L1393
 
 ";
 
@@ -136450,7 +136450,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1183
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1394-L1404 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1395-L1405 ";
 
 %feature("docstring") casadi::MX::kron "
 
@@ -136459,7 +136459,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1184
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2116-L2118 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2117-L2119 ";
 
 %feature("docstring") casadi::MX::kron_contract "
 
@@ -136468,7 +136468,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1185
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2120-L2122 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2121-L2123 ";
 
 %feature("docstring") casadi::MX::repmat "
 
@@ -136477,7 +136477,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1186
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2124-L2136 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2125-L2135 ";
 
 %feature("docstring") casadi::MX::linspace "
 
@@ -136486,7 +136486,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1191
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2142-L2152 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2141-L2151 ";
 
 %feature("docstring") casadi::MX::jacobian "
 
@@ -136495,7 +136495,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1192
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1955-L1965 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1956-L1966 ";
 
 %feature("docstring") casadi::MX::hessian "
 
@@ -136504,7 +136504,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1194
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1972-L1981
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1973-L1982
 
 >  MX casadi::MX::hessian(const MX &f, const MX &x, MX &g, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -136514,7 +136514,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1194
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1972-L1981
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1973-L1982
 
 ";
 
@@ -136527,7 +136527,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1196
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1984-L2012 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1985-L2013 ";
 
 %feature("docstring") casadi::MX::reverse "
 
@@ -136536,7 +136536,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1201
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2015-L2045 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2016-L2046 ";
 
 %feature("docstring") casadi::MX::which_depends "
 
@@ -136545,7 +136545,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1205
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2047-L2049 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2048-L2050 ";
 
 %feature("docstring") casadi::MX::which_jump "
 
@@ -136554,7 +136554,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1207
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2051-L2053 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2052-L2054 ";
 
 %feature("docstring") casadi::MX::jacobian_sparsity "
 
@@ -136563,7 +136563,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1208
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2055-L2057 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2056-L2058 ";
 
 %feature("docstring") casadi::MX::substitute "
 
@@ -136572,7 +136572,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1564-L1584
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1565-L1585
 
 >  std::vector< MX > casadi::MX::substitute(const std::vector< MX > &ex, const std::vector< MX > &v, const std::vector< MX > &vdef)
 ------------------------------------------------------------------------
@@ -136582,7 +136582,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1564-L1584
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1565-L1585
 
 ";
 
@@ -136595,7 +136595,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1213
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1538-L1558 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1539-L1559 ";
 
 %feature("docstring") casadi::MX::solve "
 
@@ -136604,7 +136604,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2172-L2176
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2171-L2175
 
 >  MX casadi::MX::solve(const MX &a, const MX &b, const std::string &lsolver, const Dict &dict=Dict())
 ------------------------------------------------------------------------
@@ -136614,7 +136614,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2172-L2176
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2171-L2175
 
 ";
 
@@ -136627,7 +136627,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1219
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2072-L2074 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2073-L2075 ";
 
 %feature("docstring") casadi::MX::inv_node "
 
@@ -136986,7 +136986,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L375 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1309
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1112-L1118
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1113-L1119
 
 >  MX casadi::MX::inv() const
 ------------------------------------------------------------------------
@@ -137079,7 +137079,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L375 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1309
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1112-L1118
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1113-L1119
 
 ";
 
@@ -137092,7 +137092,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1222
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2178-L2184 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2177-L2183 ";
 
 %feature("docstring") casadi::MX::expm_const "
 
@@ -137101,7 +137101,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1224
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2186-L2191 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2185-L2190 ";
 
 %feature("docstring") casadi::MX::expm "
 
@@ -137110,7 +137110,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1225
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2193-L2196 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2192-L2195 ";
 
 %feature("docstring") casadi::MX::n_nodes "
 
@@ -137119,7 +137119,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1226
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1508-L1512 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1509-L1513 ";
 
 %feature("docstring") casadi::MX::print_operator "
 
@@ -137128,7 +137128,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1227
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1532-L1536 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1533-L1537 ";
 
 %feature("docstring") casadi::MX::extract "
 
@@ -137137,7 +137137,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1228
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1775-L1946 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1776-L1947 ";
 
 %feature("docstring") casadi::MX::shared "
 
@@ -137146,7 +137146,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1230
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1948-L1953 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1949-L1954 ";
 
 %feature("docstring") casadi::MX::if_else "
 
@@ -137155,7 +137155,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1232
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1406-L1426 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1407-L1427 ";
 
 %feature("docstring") casadi::MX::conditional "
 
@@ -137164,7 +137164,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1234
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1428-L1460 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1429-L1461 ";
 
 %feature("docstring") casadi::MX::depends_on "
 
@@ -137173,7 +137173,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1236
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2204-L2220 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2203-L2219 ";
 
 %feature("docstring") casadi::MX::contains_all "
 
@@ -137182,7 +137182,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2223-L2235 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2222-L2234 ";
 
 %feature("docstring") casadi::MX::contains_any "
 
@@ -137191,7 +137191,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2237-L2253 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2236-L2252 ";
 
 %feature("docstring") casadi::MX::simplify "
 
@@ -137200,7 +137200,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1239
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1344-L1346 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1345-L1347 ";
 
 %feature("docstring") casadi::MX::transform "
 
@@ -137209,7 +137209,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1244
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1366-L1374
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1367-L1375
 
 >  std::vector< MX > casadi::MX::transform(const std::vector< MX > &x, const std::vector< std::vector< GenericType > > &passes, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -137219,7 +137219,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1244
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1366-L1374
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1367-L1375
 
 ";
 
@@ -137232,7 +137232,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1246
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L754-L756 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L755-L757 ";
 
 %feature("docstring") casadi::MX::mrdivide "
 
@@ -137241,7 +137241,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1247
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L792-L795 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L793-L796 ";
 
 %feature("docstring") casadi::MX::mldivide "
 
@@ -137250,7 +137250,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1248
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L797-L800 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L798-L801 ";
 
 %feature("docstring") casadi::MX::norm_2 "
 
@@ -137259,7 +137259,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1249
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1317-L1323 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1318-L1324 ";
 
 %feature("docstring") casadi::MX::norm_fro "
 
@@ -137268,7 +137268,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1250
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1325-L1327 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1326-L1328 ";
 
 %feature("docstring") casadi::MX::norm_1 "
 
@@ -137277,7 +137277,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1251
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1329-L1331 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1330-L1332 ";
 
 %feature("docstring") casadi::MX::norm_inf "
 
@@ -137286,7 +137286,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1252
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1333-L1335 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1334-L1336 ";
 
 %feature("docstring") casadi::MX::unite "
 
@@ -137295,7 +137295,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1253
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1462-L1486 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1463-L1487 ";
 
 %feature("docstring") casadi::MX::trace "
 
@@ -137304,7 +137304,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1254
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1488-L1495 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1489-L1496 ";
 
 %feature("docstring") casadi::MX::diag "
 
@@ -137313,7 +137313,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1255
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1497-L1506 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1498-L1507 ";
 
 %feature("docstring") casadi::MX::sum2 "
 
@@ -137322,7 +137322,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1256
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1514-L1516 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1515-L1517 ";
 
 %feature("docstring") casadi::MX::sum1 "
 
@@ -137331,7 +137331,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1257
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1518-L1520 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1519-L1521 ";
 
 %feature("docstring") casadi::MX::polyval "
 
@@ -137340,7 +137340,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1258
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1522-L1530 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1523-L1531 ";
 
 %feature("docstring") casadi::MX::det "
 
@@ -137349,7 +137349,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1260
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2063-L2066
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2064-L2067
 
 >  MX casadi::MX::det(const MX &x, const std::string &lsolver, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -137359,7 +137359,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1260
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2063-L2066
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2064-L2067
 
 ";
 
@@ -137372,7 +137372,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1261
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2080-L2083 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2081-L2084 ";
 
 %feature("docstring") casadi::MX::nullspace "
 
@@ -137381,7 +137381,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1262
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2198-L2202 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2197-L2201 ";
 
 %feature("docstring") casadi::MX::repsum "
 
@@ -137390,7 +137390,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1263
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2138-L2140 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2137-L2139 ";
 
 %feature("docstring") casadi::MX::densify "
 
@@ -137399,7 +137399,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1264
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L946-L957 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L947-L958 ";
 
 %feature("docstring") casadi::MX::_bilin "
 
@@ -137408,7 +137408,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1265
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3255-L3257 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3254-L3256 ";
 
 %feature("docstring") casadi::MX::_rank1 "
 
@@ -137417,7 +137417,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1266
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3259-L3261 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3258-L3260 ";
 
 %feature("docstring") casadi::MX::project "
 
@@ -137426,7 +137426,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1267
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L929-L944 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L930-L945 ";
 
 %feature("docstring") casadi::MX::cumsum "
 
@@ -137435,7 +137435,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1268
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L711-L723 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L711-L724 ";
 
 %feature("docstring") casadi::MX::_logsumexp "
 
@@ -137444,7 +137444,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3263-L3265 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3262-L3264 ";
 
 %feature("docstring") casadi::MX::cse "
 
@@ -137453,7 +137453,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2681-L2825 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2680-L2824 ";
 
 %feature("docstring") casadi::MX::extract_parametric "
 
@@ -137462,7 +137462,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1271
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2857-L2980 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2856-L2979 ";
 
 %feature("docstring") casadi::MX::separate_linear "
 
@@ -137471,7 +137471,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1273
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2982-L3070 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2981-L3069 ";
 
 %feature("docstring") casadi::MX::find "
 
@@ -141051,7 +141051,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L681 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3414
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1009-L1015
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1010-L1016
 
 >  std::vector< DM > casadi::MX::split_primitives(const DM &x) const
 ------------------------------------------------------------------------
@@ -141193,7 +141193,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L681 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3414
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1009-L1015
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1010-L1016
 
 ";
 
@@ -141343,7 +141343,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L698 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3521
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1033-L1039
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1034-L1040
 
 >  DM casadi::MX::join_primitives(const std::vector< DM > &v) const
 ------------------------------------------------------------------------
@@ -141490,7 +141490,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L698 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3521
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1033-L1039
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1034-L1040
 
 ";
 
@@ -142413,7 +142413,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1913
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3280-L3287 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3279-L3286 ";
 
 %feature("docstring") casadi::MX::ad_reverse "
 
@@ -142428,7 +142428,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1915
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3289-L3296 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3288-L3295 ";
 
 %feature("docstring") casadi::MX::get_row "
 
@@ -143213,7 +143213,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1400 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6256
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L758-L760
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L759-L761
 
 >  MX casadi::MX::printme(const MX &b) const
 ------------------------------------------------------------------------
@@ -143323,7 +143323,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1400 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6256
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L758-L760
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L759-L761
 
 ";
 
@@ -143359,7 +143359,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_r0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L893
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L884-L886 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L885-L887 ";
 
 %feature("docstring") casadi::MX::eye "
 
@@ -143625,7 +143625,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1384 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6133
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3190-L3245 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3189-L3244 ";
 
 %feature("docstring") casadi::MX::set_max_depth "
 
@@ -143759,7 +143759,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1842 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8041
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L961-L963 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L962-L964 ";
 
 %feature("docstring") casadi::MX::get_max_depth "
 
@@ -143778,7 +143778,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_rk
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1851
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L965-L967 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L966-L968 ";
 
 %feature("docstring") casadi::MX::test_cast "
 
@@ -143787,7 +143787,7 @@ Check if a SharedObjectInternal pointer refers to an MX node (C++ only).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1854
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1124-L1126 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1125-L1127 ";
 
 %feature("docstring") casadi::MX::get_input "
 
@@ -143882,7 +143882,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1866 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8147
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3247-L3249 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3246-L3248 ";
 
 %feature("docstring") casadi::MX::get_free "
 
@@ -144021,7 +144021,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1879 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3251-L3253 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3250-L3252 ";
 
 %feature("docstring") casadi::MX::MX "
 
@@ -144706,7 +144706,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L405 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1374
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L802-L804 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L803-L805 ";
 
 %feature("docstring") casadi::MX::n_out "
 
@@ -144822,7 +144822,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L418 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1473
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L921-L923 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L922-L924 ";
 
 %feature("docstring") casadi::MX::get_output "
 
@@ -144955,7 +144955,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L431 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1564
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L925-L927 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L926-L928 ";
 
 %feature("docstring") casadi::MX::n_dep "
 
@@ -145076,7 +145076,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L444 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L806-L808 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L807-L809 ";
 
 %feature("docstring") casadi::MX::name "
 
@@ -145198,7 +145198,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L456 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L1764
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L810-L812 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L811-L813 ";
 
 %feature("docstring") casadi::MX::is_symbolic "
 
@@ -145311,7 +145311,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L493 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L814-L816 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L815-L817 ";
 
 %feature("docstring") casadi::MX::is_constant "
 
@@ -145418,7 +145418,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L506 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2138
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L818-L820 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L819-L821 ";
 
 %feature("docstring") casadi::MX::is_integer "
 
@@ -145501,7 +145501,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L515 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2218
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1103-L1105 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1104-L1106 ";
 
 %feature("docstring") casadi::MX::is_doubled "
 
@@ -145597,7 +145597,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L525 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2281
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1107-L1110 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1108-L1111 ";
 
 %feature("docstring") casadi::MX::is_call "
 
@@ -145722,7 +145722,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L539 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2356
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L822-L824 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L823-L825 ";
 
 %feature("docstring") casadi::MX::which_function "
 
@@ -145868,7 +145868,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L551 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2455
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L826-L828 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L827-L829 ";
 
 %feature("docstring") casadi::MX::is_output "
 
@@ -145994,7 +145994,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L563 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2576
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L830-L832 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L831-L833 ";
 
 %feature("docstring") casadi::MX::has_output "
 
@@ -146103,7 +146103,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L575 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2677
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L834-L836 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L835-L837 ";
 
 %feature("docstring") casadi::MX::which_output "
 
@@ -146209,7 +146209,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L586 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2762
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L838-L840 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L839-L841 ";
 
 %feature("docstring") casadi::MX::is_op "
 
@@ -146326,7 +146326,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L597 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2845
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L842-L844 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L843-L845 ";
 
 %feature("docstring") casadi::MX::is_multiplication "
 
@@ -146416,7 +146416,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L606 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L2935
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L846-L848 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L847-L849 ";
 
 %feature("docstring") casadi::MX::is_commutative "
 
@@ -146514,7 +146514,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L617 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3005
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L900-L905 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L901-L906 ";
 
 %feature("docstring") casadi::MX::is_norm "
 
@@ -146603,7 +146603,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L624 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3079
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L850-L852 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L851-L853 ";
 
 %feature("docstring") casadi::MX::is_valid_input "
 
@@ -146723,7 +146723,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L638 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3150
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L977-L979 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L978-L980 ";
 
 %feature("docstring") casadi::MX::n_primitives "
 
@@ -146822,7 +146822,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L650 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3243
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L981-L983 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L982-L984 ";
 
 %feature("docstring") casadi::MX::primitives "
 
@@ -146945,7 +146945,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L663 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3317
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L985-L991 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L986-L992 ";
 
 %feature("docstring") casadi::MX::is_eye "
 
@@ -147029,7 +147029,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L732 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3712
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1051-L1053 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1052-L1054 ";
 
 %feature("docstring") casadi::MX::is_zero "
 
@@ -147139,7 +147139,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L743 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3774
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1055-L1061 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1056-L1062 ";
 
 %feature("docstring") casadi::MX::is_one "
 
@@ -147224,7 +147224,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L753 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3862
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1063-L1065 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1064-L1066 ";
 
 %feature("docstring") casadi::MX::is_minus_one "
 
@@ -147306,7 +147306,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L760 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3925
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1067-L1069 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1068-L1070 ";
 
 %feature("docstring") casadi::MX::is_half "
 
@@ -147322,7 +147322,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ep
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L767
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1071-L1073 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1072-L1074 ";
 
 %feature("docstring") casadi::MX::is_value "
 
@@ -147424,7 +147424,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L777 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L3988
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1075-L1077 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1076-L1078 ";
 
 %feature("docstring") casadi::MX::is_inf "
 
@@ -147509,7 +147509,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L786 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4069
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1095-L1097 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1096-L1098 ";
 
 %feature("docstring") casadi::MX::is_minus_inf "
 
@@ -147590,7 +147590,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L793 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4131
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1099-L1101 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1100-L1102 ";
 
 %feature("docstring") casadi::MX::is_transpose "
 
@@ -147686,7 +147686,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L805 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4193
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1083-L1085 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1084-L1086 ";
 
 %feature("docstring") casadi::MX::is_regular "
 
@@ -147798,7 +147798,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L814 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4264
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1087-L1093 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1088-L1094 ";
 
 %feature("docstring") casadi::MX::is_binary "
 
@@ -147904,7 +147904,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L827 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4356
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L864-L866 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L865-L867 ";
 
 %feature("docstring") casadi::MX::is_nonnegative "
 
@@ -148014,7 +148014,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L837 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4436
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1079-L1081 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1080-L1082 ";
 
 %feature("docstring") casadi::MX::is_unary "
 
@@ -148115,7 +148115,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L849 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4525
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L868-L870 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L869-L871 ";
 
 %feature("docstring") casadi::MX::op "
 
@@ -148229,7 +148229,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L862 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4601
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L872-L874 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L873-L875 ";
 
 %feature("docstring") casadi::MX::info "
 
@@ -148327,7 +148327,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L872 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4688
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L876-L878 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L877-L879 ";
 
 %feature("docstring") casadi::MX::serialize "
 
@@ -148432,7 +148432,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L884 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L4766
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L880-L882 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L881-L883 ";
 
 %feature("docstring") casadi::MX::attachAssert "
 
@@ -148588,7 +148588,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1766 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7664
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L762-L767 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L763-L768 ";
 
 %feature("docstring") casadi::MX::monitor "
 
@@ -148691,7 +148691,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1779 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7793
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L769-L771 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L770-L772 ";
 
 %feature("docstring") casadi::MX::dump "
 
@@ -148720,7 +148720,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2f9
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1797
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L773-L775 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L774-L776 ";
 
 %feature("docstring") casadi::MX::reset_dump_count "
 
@@ -148729,7 +148729,7 @@ Reset the file counter of a dump node; raises an error on any other node.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1800
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L777-L780 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L778-L781 ";
 
 %feature("docstring") casadi::MX::T "
 
@@ -148830,7 +148830,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1813 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7870
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1120-L1122 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1121-L1123 ";
 
 %feature("docstring") casadi::MX::mapping "
 
@@ -148952,7 +148952,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1826 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7945
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L907-L909 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L908-L910 ";
 
 %feature("docstring") casadi::MX::eval_mx "
 
@@ -149092,7 +149092,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1903 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8329
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3268-L3278 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3267-L3277 ";
 
 %feature("docstring") casadi::MX::nnz "
 
@@ -167809,7 +167809,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2no
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L512
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L477-L480
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L491-L494
 
 >  bool casadi::Sparsity::is_equal(casadi_int nrow, casadi_int ncol, const casadi_int *colind, const casadi_int *row) const
 ------------------------------------------------------------------------
@@ -167942,7 +167942,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2no
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L512
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L477-L480
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L491-L494
 
 ";
 
@@ -168051,7 +168051,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L571
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1792
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L140-L142
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L154-L156
 ";
 
 %feature("docstring") casadi::Sparsity::rows "
@@ -168073,7 +168073,7 @@ Number of columns.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L577
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L144-L146
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L158-L160
 ";
 
 %feature("docstring") casadi::Sparsity::columns "
@@ -168181,7 +168181,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1868
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L148-L150
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L162-L164
 ";
 
 %feature("docstring") casadi::Sparsity::density "
@@ -168286,7 +168286,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L603
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1940
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L152-L160
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L166-L174
 ";
 
 %feature("docstring") casadi::Sparsity::is_empty "
@@ -168415,7 +168415,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L617
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2018
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L162-L164
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L176-L178
 ";
 
 %feature("docstring") casadi::Sparsity::nnz "
@@ -168438,7 +168438,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_bt
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L629
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L166-L168
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L180-L182
 ";
 
 %feature("docstring") casadi::Sparsity::nnz_upper "
@@ -168605,7 +168605,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L642
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2116
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L378-L380
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L392-L394
 ";
 
 %feature("docstring") casadi::Sparsity::nnz_lower "
@@ -168631,7 +168631,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_bv
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L653
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L374-L376
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L388-L390
 ";
 
 %feature("docstring") casadi::Sparsity::nnz_diag "
@@ -168651,7 +168651,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_bw
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L662
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L382-L384
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L396-L398
 ";
 
 %feature("docstring") casadi::Sparsity::bw_upper "
@@ -168775,7 +168775,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L673
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2251
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1450-L1452
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1464-L1466
 ";
 
 %feature("docstring") casadi::Sparsity::bw_lower "
@@ -168895,7 +168895,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L684
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2349
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1454-L1456
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1468-L1470
 ";
 
 %feature("docstring") casadi::Sparsity::size "
@@ -168916,7 +168916,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_c0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L703
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L174-L180
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L188-L194
 
 >  casadi_int casadi::Sparsity::size(casadi_int axis) const
 ------------------------------------------------------------------------
@@ -168937,7 +168937,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_c0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L703
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L174-L180
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L188-L194
 
 ";
 
@@ -169098,7 +169098,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1150
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L426-L429
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L440-L443
 
 >  Sparsity casadi::Sparsity::combine(const Sparsity &y, bool f0x_is_zero, bool function0_is_zero) const
 ------------------------------------------------------------------------
@@ -169256,7 +169256,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1150
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L426-L429
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L440-L443
 
 ";
 
@@ -169396,7 +169396,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1167
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4285
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L435-L437
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L449-L451
 
 >  Sparsity casadi::Sparsity::unite(const Sparsity &y) const
 ------------------------------------------------------------------------
@@ -169533,7 +169533,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1167
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4285
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L435-L437
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L449-L451
 
 ";
 
@@ -169650,7 +169650,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cn
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1187
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L444-L446
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L458-L460
 
 >  Sparsity casadi::Sparsity::intersect(const Sparsity &y) const
 ------------------------------------------------------------------------
@@ -169764,7 +169764,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cn
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1187
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L444-L446
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L458-L460
 
 ";
 
@@ -170310,7 +170310,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L253
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L463
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1166-L1171
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1180-L1185
 ";
 
 %feature("docstring") casadi::Sparsity::diag "
@@ -170800,7 +170800,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L380
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L950
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1341-L1345
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1355-L1359
 
 >  Sparsity casadi::Sparsity::triplet(casadi_int nrow, casadi_int ncol, const std::vector< casadi_int > &row, const std::vector< casadi_int > &col)
 ------------------------------------------------------------------------
@@ -171011,7 +171011,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L380
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L950
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1341-L1345
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1355-L1359
 
 ";
 
@@ -171178,7 +171178,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L421
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1405-L1428
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1419-L1442
 
 >  Sparsity casadi::Sparsity::compressed(const casadi_int *v, bool order_rows=false)
 ------------------------------------------------------------------------
@@ -171342,7 +171342,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L421
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1405-L1428
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1419-L1442
 
 ";
 
@@ -171356,7 +171356,7 @@ format.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L183
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L116-L126
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L130-L140
 
 >  casadi::Sparsity::Sparsity(casadi_int nrow, casadi_int ncol, const casadi_int *colind, const casadi_int *row, bool order_rows=false)
 ------------------------------------------------------------------------
@@ -171367,7 +171367,7 @@ format.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L183
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L116-L126
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L130-L140
 
 ";
 
@@ -171506,7 +171506,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L455
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1378
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1441-L1448
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1455-L1462
 ";
 
 %feature("docstring") casadi::Sparsity::get_diag "
@@ -171677,7 +171677,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L472
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9488
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L642-L644
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L656-L658
 ";
 
 %feature("docstring") casadi::Sparsity::compress "
@@ -171824,7 +171824,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L486
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1482
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1367-L1374
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1381-L1388
 ";
 
 %feature("docstring") casadi::Sparsity::is_stacked "
@@ -171941,7 +171941,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L533
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1704
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L464-L466
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L478-L480
 ";
 
 %feature("docstring") casadi::Sparsity::info "
@@ -172059,7 +172059,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L715
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2015-L2018
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2031-L2034
 ";
 
 %feature("docstring") casadi::Sparsity::to_file "
@@ -172236,7 +172236,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L731
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2611
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2040-L2057
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2056-L2073
 ";
 
 %feature("docstring") casadi::Sparsity::serialize "
@@ -172256,7 +172256,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_c5
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L788
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2123-L2129
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2139-L2145
 
 >  void casadi::Sparsity::serialize(SerializingStream &s) const
 ------------------------------------------------------------------------
@@ -172276,7 +172276,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_c5
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L788
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2123-L2129
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2139-L2145
 
 ";
 
@@ -172304,7 +172304,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L862
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L190-L196
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L204-L210
 
 >  casadi_int casadi::Sparsity::row(casadi_int el) const
 ------------------------------------------------------------------------
@@ -172329,7 +172329,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L862
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L190-L196
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L204-L210
 
 ";
 
@@ -172455,7 +172455,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L851
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9623
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L198-L204
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L212-L218
 
 >  casadi_int casadi::Sparsity::colind(casadi_int cc) const
 ------------------------------------------------------------------------
@@ -172578,7 +172578,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L851
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9623
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L198-L204
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L212-L218
 
 ";
 
@@ -172752,7 +172752,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L826
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2832
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L394-L396
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L408-L410
 ";
 
 %feature("docstring") casadi::Sparsity::get_colind "
@@ -172776,7 +172776,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ca
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L839
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L386-L388
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L400-L402
 ";
 
 %feature("docstring") casadi::Sparsity::get_col "
@@ -172799,7 +172799,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cd
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L874
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L390-L392
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L404-L406
 ";
 
 %feature("docstring") casadi::Sparsity::resize "
@@ -172961,7 +172961,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L891
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L2974
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L206-L210
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L220-L224
 ";
 
 %feature("docstring") casadi::Sparsity::add_nz "
@@ -173108,7 +173108,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L905
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3101
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L212-L257
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L226-L271
 ";
 
 %feature("docstring") casadi::Sparsity::get_nz "
@@ -173228,7 +173228,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L956
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3453
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L778-L783
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L792-L797
 
 >  void casadi::Sparsity::get_nz(std::vector< casadi_int > &indices) const
 ------------------------------------------------------------------------
@@ -173348,7 +173348,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L956
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3453
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L778-L783
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L792-L797
 
 ";
 
@@ -173447,7 +173447,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L929
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3315
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L259-L261
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L273-L275
 ";
 
 %feature("docstring") casadi::Sparsity::get_lower "
@@ -173561,7 +173561,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L965
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3544
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1041-L1043
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1055-L1057
 ";
 
 %feature("docstring") casadi::Sparsity::get_upper "
@@ -173581,7 +173581,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2nx
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L974
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1045-L1047
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1059-L1061
 ";
 
 %feature("docstring") casadi::Sparsity::get_ccs "
@@ -173683,7 +173683,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L983
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3634
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L398-L401
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L412-L415
 ";
 
 %feature("docstring") casadi::Sparsity::get_crs "
@@ -173789,7 +173789,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L997
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3712
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L403-L405
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L417-L419
 ";
 
 %feature("docstring") casadi::Sparsity::get_triplet "
@@ -173894,7 +173894,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1009
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3790
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L407-L410
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L421-L424
 ";
 
 %feature("docstring") casadi::Sparsity::sub "
@@ -174072,7 +174072,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1053
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9875
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L351-L354
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L365-L368
 
 >  Sparsity casadi::Sparsity::sub(const std::vector< casadi_int > &rr, const Sparsity &sp, std::vector< casadi_int > &mapping, bool ind1=false) const
 ------------------------------------------------------------------------
@@ -174250,7 +174250,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1053
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9875
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L351-L354
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L365-L368
 
 ";
 
@@ -174413,7 +174413,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1066
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L3868
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L416-L418
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L430-L432
 ";
 
 %feature("docstring") casadi::Sparsity::transpose "
@@ -174524,7 +174524,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1081
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10012
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L412-L414
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L426-L428
 ";
 
 %feature("docstring") casadi::Sparsity::is_transpose "
@@ -174640,7 +174640,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1091
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4001
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L832-L834
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L846-L848
 ";
 
 %feature("docstring") casadi::Sparsity::is_reshape "
@@ -174759,7 +174759,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1103
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4093
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L836-L838
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L850-L852
 ";
 
 %feature("docstring") casadi::Sparsity::is_compactible "
@@ -174891,7 +174891,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1119
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4185
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L840-L843
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L854-L857
 ";
 
 %feature("docstring") casadi::Sparsity::is_subset "
@@ -175027,7 +175027,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1201
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4482
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L448-L450
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L462-L464
 ";
 
 %feature("docstring") casadi::Sparsity::sparsity_cast_mod "
@@ -175151,7 +175151,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1215
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4590
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1978-L2013
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1994-L2029
 ";
 
 %feature("docstring") casadi::Sparsity::pattern_inverse "
@@ -175268,7 +175268,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1227
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4685
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L491-L493
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L505-L507
 ";
 
 %feature("docstring") casadi::Sparsity::enlarge "
@@ -175418,7 +175418,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1345
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4775
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L569-L573
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L583-L587
 ";
 
 %feature("docstring") casadi::Sparsity::enlargeRows "
@@ -175532,7 +175532,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1362
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4886
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L585-L593
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L599-L607
 ";
 
 %feature("docstring") casadi::Sparsity::enlargeColumns "
@@ -175638,7 +175638,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1377
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L4968
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L575-L583
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L589-L597
 ";
 
 %feature("docstring") casadi::Sparsity::makeDense "
@@ -175744,7 +175744,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1389
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10207
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L612-L614
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L626-L628
 ";
 
 %feature("docstring") casadi::Sparsity::erase "
@@ -175895,7 +175895,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1427
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10380
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L368-L372
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L382-L386
 
 >  std::vector< casadi_int > casadi::Sparsity::erase(const std::vector< casadi_int > &rr, bool ind1=false)
 ------------------------------------------------------------------------
@@ -176046,7 +176046,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1427
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10380
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L368-L372
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L382-L386
 
 ";
 
@@ -176190,7 +176190,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1440
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5042
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L495-L522
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L509-L536
 ";
 
 %feature("docstring") casadi::Sparsity::appendColumns "
@@ -176302,7 +176302,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1452
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5156
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L524-L547
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L538-L561
 ";
 
 %feature("docstring") casadi::Sparsity::is_scalar "
@@ -176411,7 +176411,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1464
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10494
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L291-L293
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L305-L307
 ";
 
 %feature("docstring") casadi::Sparsity::is_dense "
@@ -176534,7 +176534,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1476
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5240
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L295-L297
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L309-L311
 ";
 
 %feature("docstring") casadi::Sparsity::is_row "
@@ -176638,7 +176638,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1487
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5336
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L303-L305
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L317-L319
 ";
 
 %feature("docstring") casadi::Sparsity::is_column "
@@ -176740,7 +176740,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1496
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5414
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L307-L309
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L321-L323
 ";
 
 %feature("docstring") casadi::Sparsity::is_vector "
@@ -176862,7 +176862,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1507
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5492
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L311-L313
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L325-L327
 ";
 
 %feature("docstring") casadi::Sparsity::is_diag "
@@ -176989,7 +176989,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1519
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5588
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L299-L301
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L313-L315
 ";
 
 %feature("docstring") casadi::Sparsity::is_square "
@@ -177087,7 +177087,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1526
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5686
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L315-L317
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L329-L331
 ";
 
 %feature("docstring") casadi::Sparsity::is_symmetric "
@@ -177195,7 +177195,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1538
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5764
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L339-L341
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L353-L355
 ";
 
 %feature("docstring") casadi::Sparsity::is_triu "
@@ -177328,7 +177328,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1551
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5844
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L347-L349
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L361-L363
 ";
 
 %feature("docstring") casadi::Sparsity::is_tril "
@@ -177459,7 +177459,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1562
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L5943
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L343-L345
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L357-L359
 ";
 
 %feature("docstring") casadi::Sparsity::is_singular "
@@ -177591,7 +177591,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1575
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6042
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1361-L1365
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1375-L1379
 ";
 
 %feature("docstring") casadi::Sparsity::is_permutation "
@@ -177713,7 +177713,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1587
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6146
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L319-L321
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L333-L335
 ";
 
 %feature("docstring") casadi::Sparsity::is_selection "
@@ -177865,7 +177865,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1603
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10574
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L323-L325
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L337-L339
 ";
 
 %feature("docstring") casadi::Sparsity::is_orthonormal "
@@ -178026,7 +178026,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1618
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6240
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L327-L329
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L341-L343
 ";
 
 %feature("docstring") casadi::Sparsity::is_orthonormal_rows "
@@ -178148,7 +178148,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1633
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L331-L333
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L345-L347
 ";
 
 %feature("docstring") casadi::Sparsity::is_orthonormal_columns "
@@ -178177,7 +178177,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_24h
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1648
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L335-L337
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L349-L351
 ";
 
 %feature("docstring") casadi::Sparsity::rowsSequential "
@@ -178285,7 +178285,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1662
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6455
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L760-L762
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L774-L776
 ";
 
 %feature("docstring") casadi::Sparsity::removeDuplicates "
@@ -178392,7 +178392,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1677
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6531
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L764-L766
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L778-L780
 ";
 
 %feature("docstring") casadi::Sparsity::etree "
@@ -178505,7 +178505,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1718
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6606
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L646-L650
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L660-L664
 ";
 
 %feature("docstring") casadi::Sparsity::ldl "
@@ -178685,7 +178685,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1740
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6685
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L652-L682
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L666-L696
 ";
 
 %feature("docstring") casadi::Sparsity::qr_sparse "
@@ -178841,7 +178841,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1763
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6820
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L685-L726
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L699-L740
 ";
 
 %feature("docstring") casadi::Sparsity::dfs "
@@ -178949,7 +178949,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1788
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6929
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L728-L733
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L742-L747
 ";
 
 %feature("docstring") casadi::Sparsity::scc "
@@ -179179,7 +179179,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1814
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L6994
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L735-L738
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L749-L752
 ";
 
 %feature("docstring") casadi::Sparsity::btf "
@@ -179394,7 +179394,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1848
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L7186
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L744-L754
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L758-L768
 ";
 
 %feature("docstring") casadi::Sparsity::amd "
@@ -179518,7 +179518,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1871
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L7355
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L740-L742
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L754-L756
 ";
 
 %feature("docstring") casadi::Sparsity::spsolve "
@@ -179538,7 +179538,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_d9
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1879
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L756-L758
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L770-L772
 ";
 
 %feature("docstring") casadi::Sparsity::find "
@@ -179548,7 +179548,7 @@ Get the location of all nonzero elements (inplace version).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1900
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L774-L776
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L788-L790
 
 >  void casadi::Sparsity::find(std::vector< casadi_int > &loc, bool ind1=false) const
 ------------------------------------------------------------------------
@@ -179558,7 +179558,7 @@ Get the location of all nonzero elements (inplace version).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1900
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L774-L776
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L788-L790
 
 ";
 
@@ -179780,7 +179780,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1923
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10692
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L785-L791
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L799-L805
 ";
 
 %feature("docstring") casadi::Sparsity::star_coloring_new "
@@ -179995,7 +179995,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1945
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L10871
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L793-L800
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L807-L814
 ";
 
 %feature("docstring") casadi::Sparsity::star_coloring "
@@ -180162,7 +180162,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1966
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L7538
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L802-L804
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L816-L818
 ";
 
 %feature("docstring") casadi::Sparsity::star_coloring2 "
@@ -180285,7 +180285,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1980
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L7665
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L806-L808
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L820-L822
 ";
 
 %feature("docstring") casadi::Sparsity::largest_first "
@@ -180383,7 +180383,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1993
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L7760
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L810-L812
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L824-L826
 ";
 
 %feature("docstring") casadi::Sparsity::pmult "
@@ -180601,7 +180601,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2014
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L7831
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L814-L817
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L828-L831
 ";
 
 %feature("docstring") casadi::Sparsity::dim "
@@ -180744,7 +180744,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2030
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8012
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L616-L618
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L630-L632
 ";
 
 %feature("docstring") casadi::Sparsity::postfix_dim "
@@ -180896,7 +180896,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2046
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8119
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L620-L634
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L634-L648
 ";
 
 %feature("docstring") casadi::Sparsity::repr_el "
@@ -181008,7 +181008,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2059
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L636-L640
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L650-L654
 ";
 
 %feature("docstring") casadi::Sparsity::spy "
@@ -181032,7 +181032,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_dh
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2072
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L828-L830
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L842-L844
 ";
 
 %feature("docstring") casadi::Sparsity::spy_matlab "
@@ -181194,7 +181194,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2086
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8322
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L819-L821
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L833-L835
 ";
 
 %feature("docstring") casadi::Sparsity::export_code "
@@ -181377,7 +181377,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2109
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8452
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L823-L826
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L837-L840
 ";
 
 %feature("docstring") casadi::Sparsity::hash "
@@ -181479,7 +181479,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2126
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8595
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L845-L847
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L859-L861
 ";
 
 %feature("docstring") casadi::Sparsity::set "
@@ -181596,7 +181596,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_bc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L191
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L92-L96
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L106-L110
 ";
 
 %feature("docstring") casadi::Sparsity::upper "
@@ -181726,7 +181726,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L268
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L540
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1081-L1101
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1095-L1115
 ";
 
 %feature("docstring") casadi::Sparsity::lower "
@@ -181864,7 +181864,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L282
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L638
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1103-L1123
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1117-L1137
 ";
 
 %feature("docstring") casadi::Sparsity::band "
@@ -182043,7 +182043,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L317
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9116
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1125-L1149
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1139-L1163
 ";
 
 %feature("docstring") casadi::Sparsity::banded "
@@ -182181,7 +182181,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L333
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L9262
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1151-L1164
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1165-L1178
 ";
 
 %feature("docstring") casadi::Sparsity::rowcol "
@@ -182312,7 +182312,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L350
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L855
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1173-L1188
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1187-L1202
 ";
 
 %feature("docstring") casadi::Sparsity::nonzeros "
@@ -182450,7 +182450,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L399
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1118
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1347-L1359
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1361-L1373
 ";
 
 %feature("docstring") casadi::Sparsity::permutation "
@@ -182643,7 +182643,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L441
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L1221
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1430-L1439
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1444-L1453
 ";
 
 %feature("docstring") casadi::Sparsity::from_file "
@@ -182670,7 +182670,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2nt
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L743
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2059-L2094
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2075-L2110
 ";
 
 %feature("docstring") casadi::Sparsity::deserialize "
@@ -182690,7 +182690,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_c6
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L795
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2131-L2139
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2147-L2155
 
 >  Sparsity casadi::Sparsity::deserialize(DeserializingStream &s)
 ------------------------------------------------------------------------
@@ -182710,7 +182710,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_c6
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L795
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2131-L2139
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2147-L2155
 
 ";
 
@@ -182731,7 +182731,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_co
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1911-L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1927-L1932
 ";
 
 %feature("docstring") casadi::Sparsity::mul_activityF "
@@ -182752,7 +182752,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2in
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1252
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1918-L1923
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1934-L1939
 ";
 
 %feature("docstring") casadi::Sparsity::mul_sparsityR "
@@ -182770,7 +182770,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_cp
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1265
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1925-L1976
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1941-L1992
 ";
 
 %feature("docstring") casadi::Sparsity::getCache "
@@ -182780,7 +182780,7 @@ Cached sparsity patterns.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1683
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L549-L552
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L563-L566
 ";
 
 %feature("docstring") casadi::Sparsity::getScalar "
@@ -182790,7 +182790,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L549-L552
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1691
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L554-L557
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L568-L571
 ";
 
 %feature("docstring") casadi::Sparsity::getScalarSparse "
@@ -182800,7 +182800,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L554-L557
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1694
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L559-L562
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L573-L576
 ";
 
 %feature("docstring") casadi::Sparsity::getEmpty "
@@ -182810,7 +182810,7 @@ Empty zero-by-zero.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1697
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L564-L567
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L578-L581
 ";
 
 %feature("docstring") casadi::Sparsity::type_name "
@@ -182832,7 +182832,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2129
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8595
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L136-L138
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L150-L152
 ";
 
 %feature("docstring") casadi::Sparsity::kkt "
@@ -183006,7 +183006,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L2147
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.dox#L8669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2096-L2111
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L2112-L2127
 ";
 
 
@@ -209832,6 +209832,14 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_226
 | max_krylov                | OT_INT          | Maximum Krylov space       |
 |                           |                 | dimension                  |
 +---------------------------+-----------------+----------------------------+
+| max_newton_step           | OT_DOUBLE       | Maximum scaled length of a |
+|                           |                 | Newton step. Putting 0     |
+|                           |                 | sets the default value of  |
+|                           |                 | KinSol: 1000 times the     |
+|                           |                 | scaled norm of the initial |
+|                           |                 | guess. Values below 1 are  |
+|                           |                 | raised to 1.               |
++---------------------------+-----------------+----------------------------+
 | pretype                   | OT_STRING       | Type of preconditioner     |
 +---------------------------+-----------------+----------------------------+
 | print_level               | OT_INT          | Verbosity level            |
@@ -210014,9 +210022,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_ds
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1050
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.hpp#L1064
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1050-L1053
+https://github.com/casadi/casadi/blob/main/casadi/core/sparsity.cpp#L1064-L1067
 ";
 
 %feature("docstring") casadi::IndexReduction::external_transform "
