@@ -1939,6 +1939,22 @@ class MXtests(casadiTestCase):
       self.assertEqual(f[ca.MX].sparsity_out(i),f[ca.SX].sparsity_out(i))
     self.checkfunction_light(f[ca.MX],f[ca.SX],inputs=[2])
 
+  def test_simplify_div_zero(self):
+    sp = ca.Sparsity.triplet(3,1,[0,2],[0,0])
+    c = ca.DM([1,-1,0])
+    x = ca.SX.sym("x",3)
+    d = ca.SX.sym("d",3)
+    cs = ca.SX.sym("c",3)
+    g = ca.Function("g",[x,d,cs],[x/d,x[0]/d,x[0]/d,x/d,cs/d])
+    xm = ca.MX.sym("x",3)
+    ref = ca.Function("ref",[xm],g.call([xm,ca.DM.zeros(3,1),c]))
+    for X in [ca.MX,ca.SX]:
+      x = X.sym("x",3)
+      s = x[0]
+      f = ca.Function("f",[x],[ca.vertcat(*[x[i]/0 for i in range(3)]),s/X(3,1),
+        s/X(ca.DM(sp,0)),x/X.zeros(3,1),X(c)/X(3,1)])
+      self.checkfunction_light(f,ref,inputs=[ca.DM([2,-2,0])])
+
   def test_simplifications(self):
     for X in [ca.SX,ca.MX]:
         a = X.sym("a")

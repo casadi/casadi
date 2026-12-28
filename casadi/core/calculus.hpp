@@ -2061,8 +2061,8 @@ case OP_HYPOT:     DerBinaryOperation<OP_HYPOT>::derf(X, Y, F, D);      break;
           return y*x.dep(0)*x.dep(1); // (a*x)*b -> (a*b)*x
         break;
       case OP_DIV:
-        if (y.is_zero()) // term2 is zero
-          return std::numeric_limits<double>::infinity();
+        if (y.is_zero()) // x/0 is inf, -inf or nan
+          break;
         else if (x.is_zero()) // term1 is zero
           return 0;
         else if (y.is_one()) // term2 is one
