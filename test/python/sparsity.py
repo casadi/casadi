@@ -805,6 +805,15 @@ class Sparsitytests(casadiTestCase):
       self.assertTrue(a == b)
       self.assertEqual(list(m), list(mb))
 
+  def test_pmult_permutation(self):
+    # pmult took any vector for p, and wrote out of bounds with invert_permutation
+    sp = ca.Sparsity.lower(3)
+    for p in [[0, 1, 1], [0, 1, 5], [0, 1, -1]]:
+      for invert in [False, True]:
+        with self.assertRaises(RuntimeError):
+          sp.pmult(p, True, True, invert)
+    self.assertTrue(sp.pmult([2, 0, 1], True, True, True) == sp.sub([2, 0, 1], [2, 0, 1])[0])
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

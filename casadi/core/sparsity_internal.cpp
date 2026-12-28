@@ -3545,6 +3545,7 @@ namespace casadi {
 
   Sparsity SparsityInternal::pmult(const std::vector<casadi_int>& p, bool permute_rows,
                                    bool permute_columns, bool invert_permutation) const {
+    casadi_assert(casadi::is_permutation(p), "pmult: p is not a permutation vector");
     // Invert p, possibly
     std::vector<casadi_int> p_inv;
     if (invert_permutation) {
