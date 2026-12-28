@@ -2979,13 +2979,20 @@ namespace casadi {
       }
       g << name_ << "_incref();\n";
       g << "mem = " << name_ << "_checkout();\n";
+      if (needs_mem) {
+        g << "if (mem<0) {\n"
+          << name_ << "_decref();\n"
+          << "mexErrMsgIdAndTxt(\"Casadi:RuntimeError\",\"Failed to allocate memory for \\\""
+          << name_ << "\\\".\");\n"
+          << "}\n";
+      }
 
       // Call the function
-      g << "i = " << name_ << "(arg, res, iw, " << fw << ", mem);\n"
-        << "if (i) mexErrMsgIdAndTxt(\"Casadi:RuntimeError\",\"Evaluation of \\\"" << name_
-        << "\\\" failed.\");\n";
+      g << "i = " << name_ << "(arg, res, iw, " << fw << ", mem);\n";
       g << name_ << "_release(mem);\n";
       g << name_ << "_decref();\n";
+      g << "if (i) mexErrMsgIdAndTxt(\"Casadi:RuntimeError\",\"Evaluation of \\\"" << name_
+        << "\\\" failed.\");\n";
 
       // Save results
       for (casadi_int i=0; i<n_out_; ++i) {
