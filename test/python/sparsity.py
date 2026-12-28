@@ -825,6 +825,18 @@ class Sparsitytests(casadiTestCase):
     self.assertEqual(sorted(xi[top:]), [0, 1, 2])
     self.assertEqual(list(marked), [True] * 3)
 
+  def test_compressed_inconsistent(self):
+    # A vector with as many nonzeros as entries was taken as dense without looking at it
+    for v in [[2, 2, 0, 4, 4], [2, 2, 0, 3, 4], [2, 1, 0, 2, 1, 1], [2, 1, 0, 2, 1, 0], [2, 1, 0, 2, 5, 0],
+              [1, 4, 1, 2, 8, 0, 4]]:
+      with self.assertRaises(RuntimeError):
+        ca.Sparsity.compressed(v)
+    self.assertTrue(ca.Sparsity.compressed([2, 2, 0, 2, 4]) == ca.Sparsity.dense(2, 2))
+    self.assertTrue(ca.Sparsity.compressed([2, 1, 0, 2, 1, 0], True) == ca.Sparsity.dense(2, 1))
+    for sp in [ca.Sparsity.dense(2, 3), ca.Sparsity.lower(3), ca.Sparsity(0, 2)]:
+      self.assertTrue(ca.Sparsity.compressed(sp.compress()) == sp)
+      self.assertTrue(ca.Sparsity.compressed(sp.compress(False)) == sp)
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

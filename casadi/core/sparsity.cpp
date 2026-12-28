@@ -1425,8 +1425,18 @@ namespace casadi {
     bool sparse = v.size() == 2 + ncol+1 + nnz;
     casadi_assert_dev(dense || sparse);
 
-    // Call array version
-    return compressed(&v.front(), order_rows);
+    // With the rows given, check them
+    if (sparse) {
+      return Sparsity(nrow, ncol, std::vector<casadi_int>(v.begin()+2, v.begin()+3+ncol),
+                      std::vector<casadi_int>(v.begin()+3+ncol, v.end()), order_rows);
+    }
+
+    // Dense, with the rows left out
+    for (casadi_int c=0; c<=ncol; ++c) {
+      casadi_assert(v[2+c]==c*nrow, "Compressed Column Storage is not consistent: "
+        "colind[" + str(c) + "] is " + str(v[2+c]) + " in a dense pattern.");
+    }
+    return Sparsity::dense(nrow, ncol);
   }
 
   Sparsity Sparsity::compressed(const casadi_int* v, bool order_rows) {
@@ -1444,6 +1454,10 @@ namespace casadi {
     casadi_int nnz = colind[ncol];
     if (nrow*ncol == nnz) {
       // Dense matrix
+      for (casadi_int c=0; c<=ncol; ++c) {
+        casadi_assert(colind[c]==c*nrow, "Compressed Column Storage is not consistent: "
+          "colind[" + str(c) + "] is " + str(colind[c]) + " in a dense pattern.");
+      }
       return Sparsity::dense(nrow, ncol);
     } else {
       // Sparse matrix
