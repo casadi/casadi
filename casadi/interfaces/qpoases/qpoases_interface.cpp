@@ -802,6 +802,8 @@ namespace casadi {
       return qpOASES::ST_INACTIVE;
     } else if (b == "lower") {
       return qpOASES::ST_LOWER;
+    } else if (b == "upper") {
+      return qpOASES::ST_UPPER;
     } else if (b == "infeasible_lower") {
       return qpOASES::ST_INFEASIBLE_LOWER;
     } else if (b == "infeasible_upper") {

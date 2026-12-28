@@ -1086,7 +1086,7 @@ class ConicTests(casadiTestCase):
       "nWSR": 100, "CPUtime": 10.0}
     variants = [{}, {"sparse": True}, {"schur": True, "linsol_plugin": "ldl"}, all_opts]
     variants += [{"hessian_type": h} for h in ["unknown", "posdef", "semidef", "indef"]]
-    variants += [{"initialStatusBounds": s} for s in ["inactive"]]
+    variants += [{"initialStatusBounds": s} for s in ["inactive", "upper"]]
     variants += [{"printLevel": p} for p in ["tabular", "low", "medium", "high", "debug_iter"]]
     for opts in variants:
       solver = ca.conic("solver", "qpoases", qp, dict({"printLevel": "none"}, **opts))
