@@ -1632,5 +1632,44 @@ class typemaptests(casadiTestCase):
       ca.Function("f", [x], [x]).print_option("foo")
     self.assertEqual(out[0], '  "foo" does not exist.')
 
+  @requires_nlpsol("ipopt")
+  def test_option_vector_casts(self):
+    self.message("scalar and vector option values cast to vector option types")
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    for d, ref in [([1, 2], [1, 2]), ([1.5, 2.5], [1.5, 2.5]), ([True, False], [1, 0])]:
+      f = ca.Function("f", [x, y], [x*y], {"default_in": d})
+      self.assertEqual([f.default_in(0), f.default_in(1)], ref)
+    for d, ref in [(3, 3), (True, 1), (2.5, 2.5)]:
+      self.assertEqual(ca.Function("f", [x], [x], {"default_in": d}).default_in(0), ref)
+    for d in [[1, 0], [True, False], [1.0, 0.0]]:
+      self.assertEqual(ca.Function("f", [x, y], [x*y], {"is_diff_in": d}).is_diff_in(), [True, False])
+    for d in [1, 1.0, True]:
+      self.assertEqual(ca.Function("f", [x], [x], {"is_diff_out": d}).is_diff_out(), [True])
+    g = ca.Function("g", [ca.vertcat(x, y)], [ca.vertcat(x - 1, y + 2)])
+    for c in [[1, 0], [True, False], [1.0, 0.0]]:
+      r = ca.rootfinder("r", "newton", g, {"constraints": c})
+      self.checkarray(ca.DM([1, -2]), r(ca.DM([3, 1])))
+    for opts, msg in [({"is_diff_out": 2}, "Entry must be zero or one"),
+                      ({"is_diff_out": 0.5}, "Entry must be zero or one"),
+                      ({"is_diff_out": [2]}, "Entries must be zero or one"),
+                      ({"user_data": 3}, "Only zero pointers accepted")]:
+      with self.assertInException(msg):
+        ca.Function("f", [x], [x], opts)
+    ca.Function("f", [x], [x], {"user_data": 0})
+    for fn, plugin in [(ca.rootfinder, "newton"), (ca.nlpsol, "sqpmethod"), (ca.nlpsol, "ipopt"),
+                       (ca.conic, "qrqp")]:
+      names = getattr(ca, fn.__name__ + "_options")(plugin)
+      self.assertTrue(len(names) > 0)
+      for n in names:
+        self.assertTrue(getattr(ca, fn.__name__ + "_option_type")(plugin, n).startswith("OT_"))
+        self.assertNotEqual(getattr(ca, fn.__name__ + "_option_type")(plugin, n), "OT_UNKNOWN")
+        getattr(ca, fn.__name__ + "_option_info")(plugin, n)
+    self.assertEqual(ca.rootfinder_option_type("newton", "constraints"), "OT_INTVECTOR")
+    self.assertEqual(ca.rootfinder_option_info("newton", "abstol"), "Stopping criterion tolerance on max(|F|)")
+    for fun in [ca.rootfinder_option_type, ca.rootfinder_option_info]:
+      with self.assertInException('Option "foo" does not exist'):
+        fun("newton", "foo")
+
 if __name__ == '__main__':
     unittest.main()

@@ -456,6 +456,12 @@ namespace casadi {
       return std::vector<casadi_int>(1, as_int());
     } else if (is_double()) {
       return std::vector<casadi_int>(1, static_cast<casadi_int>(as_double()));
+    } else if (is_bool_vector()) {
+      auto v = as_bool_vector();
+      return std::vector<casadi_int>(v.begin(), v.end());
+    } else if (is_double_vector()) {
+      auto v = as_double_vector();
+      return std::vector<casadi_int>(v.begin(), v.end());
     }
     casadi_assert(is_int_vector(), "type mismatch");
     return as_int_vector();
@@ -481,8 +487,7 @@ namespace casadi {
     } else if (is_bool_vector()) {
       return as_bool_vector();
     }
-    casadi_assert(is_int_vector(), "type mismatch");
-    std::vector<casadi_int> v = to_int_vector();
+    std::vector<double> v = to_double_vector();
     std::vector<bool> ret(v.size());
     for (casadi_int i=0; i<v.size(); ++i) {
       casadi_assert(v[i]==0 || v[i]==1, "Entries must be zero or one");
@@ -505,6 +510,9 @@ namespace casadi {
       return std::vector<double>(1, as_double());
     } else if (is_int_vector()) {
       auto v = as_int_vector();
+      return std::vector<double>(v.begin(), v.end());
+    } else if (is_bool_vector()) {
+      auto v = as_bool_vector();
       return std::vector<double>(v.begin(), v.end());
     } else {
       casadi_assert(is_double_vector(), "type mismatch");
