@@ -1566,8 +1566,9 @@ namespace casadi {
 
     /** \brief Evaluate a B-spline whose coefficients are an expression
 
-        Same as the fixed-coefficient overload, but \p coeffs may be symbolic, so the
-        spline is differentiable with respect to its coefficients as well.
+        Same as the fixed-coefficient overload, but \p coeffs may be symbolic. The spline
+        is differentiable with respect to \p x only: derivatives with respect to \p coeffs
+        are dense and are not computed. Pass "inline" true if you need them.
 
         \snippetdoc mx.dox L_2qj
 

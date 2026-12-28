@@ -2216,6 +2216,16 @@ class Functiontests(casadiTestCase):
     # Coefficients [1,0,0,2] give (1-x)**3 + 2*x**3.
     self.checkarray(f(0.5,coeffs),0.375)
 
+  def test_bspline_interpolant_values_not_differentiated(self):
+    grid = [[0,0.2,0.5,0.7,1]]
+    for opts, diff in [({},False),({"inline":True},True)]:
+      f = ca.interpolant("f","bspline",grid,1,opts)
+      self.assertEqual([f.is_diff_in(i) for i in range(2)],[True,diff])
+      J = f.factory("J",["x","c"],["jac:f:x","jac:f:c"])
+      self.assertEqual(J.sparsity_out(1).nnz(),5 if diff else 0)
+      f_s = ca.Function.deserialize(f.serialize())
+      self.assertEqual(f_s.is_diff_in(1),diff)
+
   def test_smooth_linear(self):
     np.random.seed(0)
 

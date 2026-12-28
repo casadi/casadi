@@ -110,6 +110,7 @@ namespace casadi {
     linear_solver_ = "lsqr";
     algorithm_ = ALG_NOT_A_KNOT;
     smooth_linear_frac_ = 0.1;
+    inline_ = false;
 
     Dict linear_solver_options;
 
@@ -134,6 +135,8 @@ namespace casadi {
         smooth_linear_frac_ = op.second;
         casadi_assert(smooth_linear_frac_>0 && smooth_linear_frac_<0.5,
           "smooth_linear_frac must be in ]0,0.5[");
+      } else if (op.first=="inline") {
+        inline_ = op.second;
       }
     }
 
@@ -149,11 +152,11 @@ namespace casadi {
     if (has_parametric_values()) {
       MX coeff = MX::sym("coeff", coeff_size());
 
-      MX e = construct_graph(x, coeff, linear_solver_options, opts);
+      MX e = construct_graph(x, coeff, linear_solver_options);
 
       S_ = Function("wrapper", {x, coeff}, {e}, {"x", "c"}, {"f"});
     } else {
-      MX e = construct_graph(x, DM(values_), linear_solver_options, opts);
+      MX e = construct_graph(x, DM(values_), linear_solver_options);
       S_ = Function("wrapper", {x}, {e}, {"x"}, {"f"});
     }
 

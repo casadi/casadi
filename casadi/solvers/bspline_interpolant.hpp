@@ -78,8 +78,8 @@ namespace casadi {
       return new BSplineInterpolant(name, grid, offset, values, m);
     }
 
-    // Is differentiable? Deferred to bspline
-    bool get_diff_in(casadi_int i) override { return true; }
+    // Derivatives with respect to the values only when inlined
+    bool get_diff_in(casadi_int i) override { return i==0 || inline_; }
 
     // Initialize
     void init(const Dict& opts) override;
@@ -174,7 +174,7 @@ namespace casadi {
     static std::vector<double> not_a_knot(const std::vector<double>& x, casadi_int k);
 
     template <typename M>
-    MX construct_graph(const MX& x, const M& values, const Dict& linsol_options, const Dict& opts);
+    MX construct_graph(const MX& x, const M& values, const Dict& linsol_options);
 
     enum FittingAlgorithm {ALG_NOT_A_KNOT, ALG_SMOOTH_LINEAR};
 
@@ -183,12 +183,13 @@ namespace casadi {
     FittingAlgorithm algorithm_;
     double smooth_linear_frac_;
     std::vector<casadi_int> degree_;
+    bool inline_;
   };
 
 
   template <typename M>
   MX BSplineInterpolant::construct_graph(const MX& x, const M& values,
-      const Dict& linsol_options, const Dict& opts) {
+      const Dict& linsol_options) {
 
     std::vector< std::vector<double> > grid;
     for (casadi_int k=0;k<degree_.size();++k) {
@@ -196,16 +197,9 @@ namespace casadi {
       grid.push_back(local_grid);
     }
 
-    bool do_inline = false;
-    for (auto&& op : opts) {
-      if (op.first=="inline") {
-        do_inline = op.second;
-      }
-    }
-
     Dict opts_bspline;
     opts_bspline["lookup_mode"] = lookup_modes_;
-    opts_bspline["inline"] = do_inline;
+    opts_bspline["inline"] = inline_;
 
     switch (algorithm_) {
       case ALG_NOT_A_KNOT:
