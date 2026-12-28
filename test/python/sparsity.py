@@ -845,6 +845,24 @@ class Sparsitytests(casadiTestCase):
     self.assertTrue(ca.Sparsity(2, 0).is_stacked(ca.Sparsity(2, 0), 5))
     self.assertTrue(ca.Sparsity(2, 0).is_stacked(ca.Sparsity.dense(2, 3), 0))
 
+  def test_btf_lower(self):
+    # The fine blocks of btf are block lower triangular, as the documentation now says
+    rng = random.Random(1)
+    for k in range(100):
+      m, n = rng.randint(1, 6), rng.randint(1, 6)
+      d = rng.random()
+      e = [(i, j) for i in range(m) for j in range(n) if rng.random() < d]
+      if not e: continue
+      r, c = zip(*e)
+      sp = ca.Sparsity.triplet(m, n, list(r), list(c))
+      nb, rowperm, colperm, rowblock, colblock, _, _ = sp.btf()
+      rowblk, colblk = {}, {}
+      for b in range(nb):
+        for q in range(rowblock[b], rowblock[b + 1]): rowblk[rowperm[q]] = b
+        for q in range(colblock[b], colblock[b + 1]): colblk[colperm[q]] = b
+      for (i, j) in e:
+        self.assertTrue(rowblk[i] >= colblk[j])
+
   def test_eq_foreign_operand(self):
     # issue #4407: comparing against an unrelated type follows the Python data
     # model (NotImplemented -> False) instead of raising NotImplementedError.

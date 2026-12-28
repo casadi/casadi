@@ -1817,13 +1817,13 @@ namespace casadi {
     /** \brief Block triangular form (BTF) through the Dulmage-Mendelsohn decomposition
 
         Computes a row permutation and a column permutation that bring the pattern into
-        block upper triangular form, see Direct Methods for Sparse Linear Systems by
+        block lower triangular form, see Direct Methods for Sparse Linear Systems by
         Davis (2006). The pattern may be rectangular.
 
         \return
           - the number of fine blocks nb
           - rowperm, colperm: row and column permutation vectors, so that
-            A[rowperm, colperm] is in block upper triangular form
+            A[rowperm, colperm] is in block lower triangular form
           - rowblock, colblock (length nb+1): block k spans rows rowblock[k] to
             rowblock[k+1]-1 and columns colblock[k] to colblock[k+1]-1 of the permuted
             matrix
