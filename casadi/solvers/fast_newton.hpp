@@ -50,7 +50,7 @@ namespace casadi {
     // Number of iterations
     casadi_int iter;
 
-    casadi_newton_mem<double> M;
+    casadi_newton_data<double> d;
   };
 
   /** \brief \pluginbrief{Rootfinder,fast_newton}
@@ -143,6 +143,12 @@ namespace casadi {
     Sparsity sp_r_;
     std::vector<casadi_int> prinv_;
     std::vector<casadi_int> pc_;
+
+    /// Problem structure
+    casadi_newton_prob<double> p_;
+
+    /// Set up the problem structure
+    void set_newton_prob();
 
   };
 

@@ -369,11 +369,11 @@ namespace casadi {
   T1 casadi_logsumexp(const T1* x, casadi_int n);
 
   template <class T1>
-  struct casadi_newton_mem;
+  struct casadi_newton_data;
 
   // Newton step
   template<typename T1>
-  int casadi_newton(const casadi_newton_mem<T1>* m);
+  int casadi_newton(casadi_newton_data<T1>* d);
 
   // Dense matrix multiplication
   #define CASADI_GEMM_NT(M, N, K, A, LDA, B, LDB, C, LDC) \

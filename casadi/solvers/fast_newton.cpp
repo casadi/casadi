@@ -101,14 +101,10 @@ namespace casadi {
     sp_jac_.qr_sparse(sp_v_, sp_r_, prinv_, pc_);
 
     // Allocate memory
-    alloc_w(n_, true); // x
-    alloc_w(n_, true); // F
-    alloc_w(sp_jac_.nnz(), true); // J
-
-    alloc_w(sp_jac_.size1() + sp_jac_.size2(), true); // w
-    alloc_w(sp_v_.nnz(), true); // v
-    alloc_w(sp_r_.nnz(), true); // r
-    alloc_w(sp_jac_.size2(), true); // beta
+    set_newton_prob();
+    casadi_int sz_w;
+    casadi_newton_work(&p_, &sz_w);
+    alloc_w(sz_w, true);
 
   }
 
@@ -116,51 +112,33 @@ namespace casadi {
                        casadi_int*& iw, double*& w) const {
      Rootfinder::set_work(mem, arg, res, iw, w);
      auto m = static_cast<FastNewtonMemory*>(mem);
-     casadi_newton_mem<double>* M = &(m->M);
-
-     M->n = n_;
-     M->abstol = abstol_;
-     M->abstol_step = abstolStep_;
-
-     M->x = w; w += n_;
-     M->g = w; w += n_;
-     M->jac_g_x = w; w += sp_jac_.nnz();
-
-     M->sp_a = sp_jac_;
-     M->sp_v = sp_v_;
-     M->sp_r = sp_r_;
-     M->prinv = get_ptr(prinv_);
-     M->pc = get_ptr(pc_);
-
-     M->lin_w = w; w+= sp_jac_.size1()+sp_jac_.size2();
-     M->lin_v = w; w+= sp_v_.nnz();
-     M->lin_r = w; w+= sp_r_.nnz();
-     M->lin_beta = w; w+= sp_jac_.size2();
+     m->d.prob = &p_;
+     casadi_newton_set_work(&m->d, &w);
 
   }
 
   int FastNewton::solve(void* mem) const {
     auto m = static_cast<FastNewtonMemory*>(mem);
-    casadi_newton_mem<double>* M = &(m->M);
+    casadi_newton_data<double>* d = &m->d;
 
     // Get the initial guess
-    casadi_copy(m->iarg[iin_], n_, M->x);
+    casadi_copy(m->iarg[iin_], n_, d->x);
 
     for (m->iter=0; m->iter<max_iter_; ++m->iter) {
        /* (re)calculate f and J */
        // Use x to evaluate J
        for (casadi_int i=0;i<n_in_;++i) m->arg[i] = m->iarg[i];
-       m->arg[iin_] = M->x;
+       m->arg[iin_] = d->x;
        for (casadi_int i=0;i<n_out_;++i) m->res[i+1] = m->ires[i];
-       m->res[0] = M->jac_g_x;
-       m->res[1+iout_] = M->g;
+       m->res[0] = d->jac_g_x;
+       m->res[1+iout_] = d->g;
        jac_g_x_(m->arg, m->res, m->iw, m->w);
 
-       m->return_status = casadi_newton(M);
+       m->return_status = casadi_newton(d);
        if (m->return_status) break;
     }
     // Get the solution
-    casadi_copy(M->x, n_, m->ires[iout_]);
+    casadi_copy(d->x, n_, m->ires[iout_]);
 
     m->success = m->return_status>0;
     if (m->return_status==0) m->unified_return_status = SOLVER_RET_LIMITED;
@@ -171,30 +149,22 @@ namespace casadi {
   void FastNewton::codegen_body(CodeGenerator& g) const {
     g.add_auxiliary(CodeGenerator::AUX_NEWTON);
 
-    g.local("m", "struct casadi_newton_mem");
+    g.local("p", "struct casadi_newton_prob");
+    g.local("d", "struct casadi_newton_data");
 
-    g << "m.n = " << n_ << ";\n";
-    g << "m.abstol = " << abstol_ << ";\n";
-    g << "m.abstol_step = " << abstolStep_ << ";\n";
-
-    casadi_int w_offset = 0;
-    g << "m.x = w;\n"; w_offset+=n_;
-    g << "m.g = w+" + str(w_offset) + ";\n"; w_offset+=n_;
-    g << "m.jac_g_x = w+" + str(w_offset) + ";\n"; w_offset+=sp_jac_.nnz();
-
-    g << "m.sp_a = " + g.sparsity(sp_jac_)+ ";\n";
-    g << "m.sp_v = " + g.sparsity(sp_v_)+ ";\n";
-    g << "m.sp_r = " + g.sparsity(sp_r_)+ ";\n";
-    g << "m.prinv = " + g.constant(prinv_)+ ";\n";
-    g << "m.pc = " + g.constant(pc_)+ ";\n";
-
-    g << "m.lin_w = w+" + str(w_offset) + ";\n"; w_offset+=sp_jac_.size1()+sp_jac_.size2();
-    g << "m.lin_v = w+" + str(w_offset) + ";\n"; w_offset+=sp_v_.nnz();
-    g << "m.lin_r = w+" + str(w_offset) + ";\n"; w_offset+=sp_r_.nnz();
-    g << "m.lin_beta = w+" + str(w_offset) + ";\n"; w_offset+=sp_jac_.size2();
+    g << "p.n = " << n_ << ";\n";
+    g << "p.abstol = " << abstol_ << ";\n";
+    g << "p.abstol_step = " << abstolStep_ << ";\n";
+    g << "p.sp_a = " + g.sparsity(sp_jac_)+ ";\n";
+    g << "p.sp_v = " + g.sparsity(sp_v_)+ ";\n";
+    g << "p.sp_r = " + g.sparsity(sp_r_)+ ";\n";
+    g << "p.prinv = " + g.constant(prinv_)+ ";\n";
+    g << "p.pc = " + g.constant(pc_)+ ";\n";
+    g << "d.prob = &p;\n";
+    g << "casadi_newton_set_work(&d, &w);\n";
 
     g.comment("Get the initial guess");
-    g << g.copy(g.arg(iin_), n_, "m.x") << "\n";
+    g << g.copy(g.arg(iin_), n_, "d.x") << "\n";
 
     g.local("iter", "casadi_int");
     g << "for (iter=0; iter<" + str(max_iter_) + "; ++iter) {\n";
@@ -202,21 +172,21 @@ namespace casadi {
     g.comment("(re)calculate f and J");
     // Use x to evaluate J
     for (casadi_int i=0;i<n_in_;++i) {
-      g << g.arg(i+n_in_) << " = " << (i==iin_? "m.x" : g.arg(i)) << ";\n";
+      g << g.arg(i+n_in_) << " = " << (i==iin_? "d.x" : g.arg(i)) << ";\n";
     }
-    g << g.res(n_out_) + " = m.jac_g_x;\n";
+    g << g.res(n_out_) + " = d.jac_g_x;\n";
     for (casadi_int i=0;i<n_out_;++i) {
-      g << g.res(i+n_out_+1) + " = " << (i==iout_? "m.g" : g.res(i)) << ";\n";
+      g << g.res(i+n_out_+1) + " = " << (i==iout_? "d.g" : g.res(i)) << ";\n";
     }
     std::string flag = g(get_function("jac_g_x"),
-      "arg+" + str(n_in_), "res+" + str(n_out_), "iw", "w+" + str(w_offset));
+      "arg+" + str(n_in_), "res+" + str(n_out_), "iw", "w");
     g << "if (" << flag << ") return 1;\n";
-    g << "if (casadi_newton(&m)) break;\n";
+    g << "if (casadi_newton(&d)) break;\n";
     g << "}\n";
 
     // Get the solution
     g.comment("Get the solution");
-    g << g.copy("m.x", n_, g.res(iout_)) << "\n";
+    g << g.copy("d.x", n_, g.res(iout_)) << "\n";
   }
 
   void FastNewton::codegen_declarations(CodeGenerator& g) const {
@@ -263,6 +233,18 @@ namespace casadi {
     s.unpack("Newton::sp_r", sp_r_);
     s.unpack("Newton::prinv", prinv_);
     s.unpack("Newton::pc", pc_);
+    set_newton_prob();
+  }
+
+  void FastNewton::set_newton_prob() {
+    p_.n = n_;
+    p_.abstol = abstol_;
+    p_.abstol_step = abstolStep_;
+    p_.sp_a = sp_jac_;
+    p_.sp_v = sp_v_;
+    p_.sp_r = sp_r_;
+    p_.prinv = get_ptr(prinv_);
+    p_.pc = get_ptr(pc_);
   }
 
   void FastNewton::serialize_body(SerializingStream &s) const {
