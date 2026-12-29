@@ -24,7 +24,7 @@ template<typename T1>
 T1 casadi_house(T1* v, T1* beta, casadi_int nv) {
   // Local variable
   casadi_int i;
-  T1 v0, sigma, s, sigma_is_zero, v0_nonpos;
+  T1 v0, sigma, s, sigma_is_zero, v0_nonpos, nrm, vtv;
   // Calculate norm
   v0 = v[0]; // Save v0 (overwritten below)
   sigma=0;
@@ -36,7 +36,15 @@ T1 casadi_house(T1* v, T1* beta, casadi_int nv) {
   // C-REPLACE "if_else" "casadi_if_else"
   v[0] = if_else(sigma_is_zero, 1,
                  if_else(v0_nonpos, v0-s, -sigma/(v0+s))); // NOLINT
-  *beta = if_else(sigma_is_zero, 2*v0_nonpos, -1/(s*v[0])); // NOLINT
+  // Scale v to unit length. Unscaled, beta = 2/(v'v) overflows when v is
+  // tiny, i.e. when the column is almost parallel to the first unit vector
+  nrm = sqrt(v[0]*v[0] + sigma);
+  vtv = 0;
+  for (i=0; i<nv; ++i) {
+    v[i] /= nrm;
+    vtv += v[i]*v[i];
+  }
+  *beta = if_else(sigma_is_zero, 2*v0_nonpos, 2/vtv); // NOLINT
   return s;
 }
 
