@@ -1723,6 +1723,25 @@ class ConicTests(casadiTestCase):
       self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
       self.checkarray(sol["lam_x"], ref["lam_x"], digits=8)
 
+  @requires_nlpsol("ipopt")
+  def test_qrqp_false_convergence(self):
+    self.message("qrqp may not report success with a violated active constraint")
+    H = ca.DM([[2.9944263415127224, 0, 0.15510335456175206], [0, 3.5129211396238893, -0.4301795148762953],
+               [0.15510335456175206, -0.4301795148762953, 0.16253321746004276]])
+    A = ca.sparsify(ca.DM([[-1.9199511869184505, 0, -1.816210932219823], [0, -1.3146521741518418, -0.8972527922939801],
+                           [-1.5351291128129603, 0, 0], [1.4863565019736626, 0, 0.7380884815139209]]))
+    qp = {"h": H.sparsity(), "a": A.sparsity()}
+    arg = dict(h=H, a=A, g=[0.2290124920510993, -0.1690760182173529, 1.0600164392621683],
+               lbx=[0.9263227416561532, -2.7281924062584135, 0.7391519584794402], ubx=[ca.inf, -1.6529193317168713, 2.411478458122968],
+               lba=[-6.332399260661745, -0.24355467359628813, -ca.inf, 2.6757493660371123],
+               uba=[-4.313893859051115, ca.inf, -1.6547577006587648, 2.6757493660371123])
+    ref = ca.conic("solver", "nlpsol", qp, {"nlpsol": "ipopt", "nlpsol_options": {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes", "ipopt.tol": 1e-12}})(**arg)
+    solver = ca.conic("solver", "qrqp", qp, {"print_iter": False, "print_header": False, "print_info": False, "error_on_fail": False})
+    sol = solver(**arg)
+    if solver.stats()["success"]:
+      self.checkarray(sol["x"], ref["x"], digits=6)
+      self.checkarray(sol["cost"], ref["cost"], digits=6)
+
   def test_ipqp_single_bound(self):
     self.message("ipqp with a single finite bound")
     qp = {"h": ca.Sparsity.dense(1, 1), "a": ca.Sparsity(0, 1)}

@@ -1088,7 +1088,8 @@ int casadi_qrqp_prepare(casadi_qrqp_data<T1>* d) {
   // Form and factorize the KKT system
   casadi_qrqp_factorize(d);
   // Termination message
-  if (!d->sing && d->index == -1) {
+  if (!d->sing && d->index == -1
+      && d->pr < p->constr_viol_tol && d->du < p->dual_inf_tol) {
     d->status = QP_SUCCESS;
     d->msg = "Converged";
     d->msg_ind = -2;
