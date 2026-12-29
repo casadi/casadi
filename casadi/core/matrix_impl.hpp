@@ -534,6 +534,7 @@ namespace casadi {
 
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::cumsum(const Matrix<Scalar> &x, casadi_int axis) {
+    casadi_assert(axis==-1 || axis==0 || axis==1, "Axis argument invalid");
     if (axis==-1) axis = x.is_row();
     Matrix<Scalar> ret = x;
     if (axis==0) {

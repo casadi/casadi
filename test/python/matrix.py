@@ -1845,5 +1845,12 @@ class Matrixtests(casadiTestCase):
       self.assertTrue("A = sparse(A_i, A_j, A_v, A_m, A_n);" in f.read())
     os.remove("LinsolQr_t_debug.m")
 
+       
+  def test_cumsum_axis(self):
+    for X in [ca.DM([1, 2, 3]), ca.SX.sym("x", 3), ca.MX.sym("x", 3)]:
+      for axis in [2, 5, -2]:
+        with self.assertRaisesRegex(Exception, "Axis argument invalid"):
+          ca.cumsum(X, axis)
+
 if __name__ == '__main__':
     unittest.main()
