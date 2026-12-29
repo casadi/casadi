@@ -1752,10 +1752,12 @@ namespace casadi {
   }
 
   double Function::max_in(casadi_int ind) const {
+    casadi_assert(ind>=0 && ind<n_in(), "Function::max_in: input index out of range");
     return (*this)->get_max_in(ind);
   }
 
   double Function::min_in(casadi_int ind) const {
+    casadi_assert(ind>=0 && ind<n_in(), "Function::min_in: input index out of range");
     return (*this)->get_min_in(ind);
   }
 
