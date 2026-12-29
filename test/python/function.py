@@ -4655,7 +4655,7 @@ class Functiontests(casadiTestCase):
     cg = self.check_codegen(c,inputs=c.convert_in(inputs),std="c99",extra_options=extra_options,extralibs=["osqp"],debug_mode=True)
     F = cg["F"].wrap()
     print("memful_external")
-    self.check_codegen(F,inputs=c.convert_in(inputs),valgrind=True,main=True,extralibs=[cg["libname"]],debug_mode=True)
+    self.check_codegen(F,inputs=c.convert_in(inputs),valgrind=True,main=True,std="c99",extralibs=[cg["libname"]],debug_mode=True)
 
     # Check wrapper Function
     for X in [ca.MX,ca.SX]:
