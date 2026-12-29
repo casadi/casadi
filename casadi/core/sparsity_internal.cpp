@@ -2086,7 +2086,7 @@ namespace casadi {
           casadi_int j=ret_row[el];
 
           // Continue to the next row to skip
-          for (; je!=rr.end() && *je<j; ++je) {}
+          je = std::lower_bound(je, rr.end(), j);
 
           // Remove row if necessary
           if (je!=rr.end() && *je==j) {
