@@ -6186,5 +6186,14 @@ class MXtests(casadiTestCase):
       with self.assertRaisesRegex(Exception, "out of range"):
         ca.einstein(X, X, [2, 2], [2, 2], [2], [-1, -2], [-1, -2], [2])
 
+  def test_einstein_zero_checks(self):
+    # A structurally zero factor skipped the checks
+    z = ca.MX(4, 1)
+    y = ca.MX.sym("y", 4)
+    for A, B in [(z, y), (y, z)]:
+      with self.assertRaisesRegex(Exception, "Length of A must match"):
+        ca.einstein(A, B, [3, 3], [2, 2], [], [-1, -2], [-1, -2], [])
+      self.assertTrue(ca.einstein(A, B, [2, 2], [2, 2], [], [-1, -2], [-1, -2], []).is_zero())
+
 if __name__ == '__main__':
     unittest.main()

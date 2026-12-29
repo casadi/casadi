@@ -675,6 +675,11 @@ namespace casadi {
       const std::vector<casadi_int>& dim_b,
       const std::vector<casadi_int>& c, const std::vector<casadi_int>& a,
       const std::vector<casadi_int>& b) const {
+    // Check the arguments before any shortcut
+    std::vector<casadi_int> iter_dims, strides_a, strides_b, strides_c;
+    einstein_process(Sparsity::dense(A.size()), Sparsity::dense(B.size()),
+      Sparsity::dense(size()), dim_a, dim_b, dim_c, a, b, c,
+      iter_dims, strides_a, strides_b, strides_c);
 
     if (A.is_zero() || B.is_zero())
       return shared_from_this<MX>();
