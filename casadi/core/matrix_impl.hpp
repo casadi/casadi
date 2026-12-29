@@ -2264,8 +2264,13 @@ namespace casadi {
     casadi_int ncol = v.size2();
     casadi_int nrow = b.size1(), nrhs = b.size2();
     casadi_assert(r.size()==v.size(), "'r', 'v' dimension mismatch");
-    casadi_assert(beta.is_vector() && beta.numel()==ncol, "'beta' has wrong dimension");
+    casadi_assert(beta.is_vector() && beta.is_dense() && beta.numel()==ncol,
+      "'beta' has wrong dimension");
     casadi_assert(prinv.size()==r.size1(), "'pinv' has wrong dimension");
+    casadi_assert(pc.size()==ncol, "'pc' has wrong dimension");
+    casadi_assert(casadi::is_permutation(prinv) && casadi::is_permutation(pc),
+      "'prinv' and 'pc' must be permutations");
+    casadi_assert(nrow==ncol, "'b' has wrong number of rows");
     // Work vector
     std::vector<Scalar> w(nrow+ncol);
     // Return value

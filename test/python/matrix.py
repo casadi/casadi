@@ -1515,6 +1515,23 @@ class Matrixtests(casadiTestCase):
       self.assertEqual(y.nnz(), len(y.nonzeros()))
       self.checkarray(ca.Function("f", [x], [y])(A), ref)
 
+  def test_qr_solve_dimensions(self):
+    A = ca.DM([[4, 1, 0], [1, 3, 1], [0, 1, 2]])
+    V, R, beta, prinv, pc = ca.qr_sparse(A)
+    for tr in [False, True]:
+      for b in [ca.DM([1, 2]), ca.DM([1, 2, 3, 4])]:
+        with self.assertInException("'b' has wrong number of rows"):
+          ca.qr_solve(b, V, R, beta, prinv, pc, tr)
+    b = ca.DM([1, 2, 3])
+    with self.assertInException("'pc' has wrong dimension"):
+      ca.qr_solve(b, V, R, beta, prinv, pc[:2])
+    with self.assertInException("'beta' has wrong dimension"):
+      ca.qr_solve(b, V, R, ca.DM(ca.Sparsity(1, 3), []), prinv, pc)
+    with self.assertInException("must be permutations"):
+      ca.qr_solve(b, V, R, beta, prinv, [0, 1, 9])
+    with self.assertInException("must be permutations"):
+      ca.qr_solve(b, V, R, beta, [0, 1, 9], pc)
+
   def test_horzsplit_n(self):
     self.assertTrue(len(ca.horzsplit_n(ca.DM.rand(1,6),2))==2)
     self.assertTrue(len(ca.vertsplit_n(ca.DM.rand(6),2))==2)
