@@ -2663,7 +2663,8 @@ namespace casadi {
     std::string pack(const MX& a) {
       // Serialization goes wrong if serialized SXNodes get destroyed
       ref.push_back(a);
-      if (a.is_empty()) return "";
+      // Empty expressions are interchangeable only if their dimensions match
+      if (a.is_empty()) return str(a.size1()) + "x" + str(a.size2());
       // First serialize may introduce unknown dependencies (e.g. sparsity)
       // and hence definitions
       // Subsequent serialization will have references instead.

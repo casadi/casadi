@@ -3826,6 +3826,17 @@ class MXtests(casadiTestCase):
         r = ca.cumsum(ca.SX.sym("x",*shape),axis)
         self.assertEqual(ca.cumsum(ca.MX.sym("x",*shape),axis).shape,r.shape)
 
+  def test_cse_empty_shapes(self):
+    # Empty expressions of different shapes are not interchangeable
+    A = ca.MX.sym("A",2,0)
+    Y = ca.MX.sym("Y",0,3)
+    e = [ca.repmat(Y,1,2),ca.repmat(A,1,2)]
+    self.assertEqual([r.shape for r in ca.cse(e)],[r.shape for r in e])
+    a = ca.MX.sym("a")
+    x = ca.MX.sym("x",2)
+    f = ca.Function("f",[a,x],[ca.rank1(ca.MX(2,0),a,x,ca.MX(0,1))],{"cse":True})
+    self.assertEqual(f.size_out(0),(2,0))
+
   def test_interp1d(self):
     v = [7,3,4,-3]
     vs = ca.MX.sym("x",4,1)
