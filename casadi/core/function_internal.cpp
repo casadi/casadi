@@ -2641,10 +2641,10 @@ namespace casadi {
 
   std::string FunctionInternal::signature_unrolled(const std::string& fname) const {
     std::vector<std::string> args;
-    for (auto e : name_in_) {
+    for (const auto& e : name_in_) {
       args.push_back("const casadi_real* " + str(e));
     }
-    for (auto e : name_out_) {
+    for (const auto& e : name_out_) {
       args.push_back("casadi_real* " + str(e));
     }
     args.push_back("const casadi_real** arg");

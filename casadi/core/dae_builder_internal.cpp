@@ -904,7 +904,7 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
     //   min[N]     - minimum bound for variable at input index N
     //   max[N]     - maximum bound for variable at input index N
     for (size_t i = 0; i < oracle_out.size(); ++i) {
-      std::string out_name = oracle.name_out(i);
+      const std::string& out_name = oracle.name_out(i);
       MX expr = oracle_out[i];
       // A residual of array equations is a column of their elements
       if (!expr.is_column()) expr = vec(expr);
@@ -955,7 +955,7 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
         if (bracket_pos != std::string::npos && close_pos != std::string::npos) {
           casadi_int idx = std::stoi(out_name.substr(bracket_pos + 1, close_pos - bracket_pos - 1));
           if (idx >= 0 && idx < static_cast<casadi_int>(input_var_names.size())) {
-            std::string var_name = input_var_names[idx];
+            const std::string& var_name = input_var_names[idx];
             Variable& var_ref = variable(var_name);
             // If it's known (an expression of constants), we can evaluate it; an array in
             // row-major (FMI) order
@@ -973,7 +973,7 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
         if (bracket_pos != std::string::npos && close_pos != std::string::npos) {
           casadi_int idx = std::stoi(out_name.substr(bracket_pos + 1, close_pos - bracket_pos - 1));
           if (idx >= 0 && idx < static_cast<casadi_int>(input_var_names.size())) {
-            std::string var_name = input_var_names[idx];
+            const std::string& var_name = input_var_names[idx];
             Variable& var_ref = variable(var_name);
             // If it's a constant, we can evaluate it
             if (expr.is_constant()) {
@@ -990,7 +990,7 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
         if (bracket_pos != std::string::npos && close_pos != std::string::npos) {
           casadi_int idx = std::stoi(out_name.substr(bracket_pos + 1, close_pos - bracket_pos - 1));
           if (idx >= 0 && idx < static_cast<casadi_int>(input_var_names.size())) {
-            std::string var_name = input_var_names[idx];
+            const std::string& var_name = input_var_names[idx];
             Variable& var_ref = variable(var_name);
             // If it's a constant, we can evaluate it
             if (expr.is_constant()) {
@@ -1775,7 +1775,7 @@ void DaeBuilderInternal::disp(std::ostream& stream, bool more) const {
 
   if (!when_.empty()) {
     stream << "When equations:" << std::endl;
-    for (auto weq : when_) {
+    for (const auto& weq : when_) {
       stream << "  when " << variable(weq.first).v << " < 0 : " << std::endl;
       for (size_t eq : weq.second) {
         auto v = variable(eq).parent;
@@ -2560,7 +2560,7 @@ MX DaeBuilderInternal::jac_vdef_v_from_calls(std::map<MXNode*, CallIO>& call_nod
       // Collect horizontal blocks
       hblocks.clear();
       casadi_int hoffset = 0;
-      for (auto e : jac_brow) {
+      for (const auto& e : jac_brow) {
         // Add empty block before Jacobian block, if needed
         if (hoffset < h_offsets.at(e.first))
           hblocks.push_back(MX(vdefref.numel(), h_offsets.at(e.first) - hoffset));
@@ -2638,7 +2638,7 @@ MX DaeBuilderInternal::hess_v_v_from_calls(std::map<MXNode*, CallIO>& call_nodes
     // Collect horizontal blocks
     hblocks.clear();
     casadi_int hoffset = 0;
-    for (auto e : hess_brow) {
+    for (const auto& e : hess_brow) {
       // Add empty block before Jacobian block, if needed
       if (hoffset < h_offsets.at(e.first))
         hblocks.push_back(MX(vref.numel(), h_offsets.at(e.first) - hoffset));

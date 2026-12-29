@@ -220,8 +220,8 @@ namespace casadi {
     std::vector<MX> vdef_out = vdef_fcn(vdef_in);
 
     // Get the dimensions
-    MX x = vdef_in.at(0);
-    MX p = vdef_in.at(1);
+    const MX& x = vdef_in.at(0);
+    const MX& p = vdef_in.at(1);
     v_.resize(vdef_in.size()-2);
     for (casadi_int i=0; i<v_.size(); ++i) {
       v_[i].v = vdef_in.at(i+2);

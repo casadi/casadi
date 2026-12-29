@@ -197,7 +197,7 @@ namespace casadi {
       return create(val.sparsity(), val.scalar());
     } else {
       // Check if all values are the same
-      const std::vector<double> vdata = val.nonzeros();
+      const std::vector<double>& vdata = val.nonzeros();
       double v = vdata[0];
       for (auto&& i : vdata) {
         if (i!=v) {

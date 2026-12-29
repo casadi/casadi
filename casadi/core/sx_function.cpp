@@ -2032,7 +2032,7 @@ namespace casadi {
       }
     }
     std::vector<std::string> ret;
-    for (auto it : flagged) {
+    for (const auto& it : flagged) {
       ret.push_back(it.first);
     }
     return ret;

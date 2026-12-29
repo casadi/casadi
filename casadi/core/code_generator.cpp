@@ -449,7 +449,7 @@ namespace casadi {
     // Generate Jacobian sparsity information
     if (with_jac_sparsity) {
       // Generate/get Jacobian sparsity
-      std::vector<Sparsity> jac = f.jac_sparsity();
+      const std::vector<Sparsity>& jac = f.jac_sparsity();
       // Code generate the sparsity pattern
       add_io_sparsities("jac_" + f.name(), f->sparsity_in_, jac);
 
@@ -2840,8 +2840,8 @@ namespace casadi {
 
       // If line starts with "// SYMBOL", add shorthand and track the symbol
       if (line.find("// SYMBOL") != std::string::npos) {
-        n1 = line.find("\"");
-        n2 = line.find("\"", n1+1);
+        n1 = line.find('\"');
+        n2 = line.find('\"', n1+1);
         std::string sym = line.substr(n1+1, n2-n1-1);
         if (add_shorthand) shorthand(sym + suffix);
         if (!suffix.empty()) {

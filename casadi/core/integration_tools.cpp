@@ -361,8 +361,8 @@ Function simpleIntegrator(Function f, const std::string& plugin,
   casadi_assert(f.n_out()==1, "Function must have one outputs: dot(x)");
 
   // Sparsities
-  Sparsity x_sp = f.sparsity_in(0);
-  Sparsity p_sp = f.sparsity_in(1);
+  const Sparsity& x_sp = f.sparsity_in(0);
+  const Sparsity& p_sp = f.sparsity_in(1);
 
   // Wrapper function inputs
   MX x = MX::sym("x", x_sp);

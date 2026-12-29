@@ -397,7 +397,7 @@ namespace casadi {
           std::sort(io_names.begin(), io_names.end());
           // Look for duplicates
           std::string prev;
-          for (std::string h : io_names) {
+          for (const std::string& h : io_names) {
             if (h == prev) casadi_error("Duplicate IO name: " + h + ". "
               "To ignore this error, set 'allow_duplicate_io_names' option.");
             prev = h;

@@ -686,7 +686,7 @@ bool OptiNode::parse_opti_name(const std::string& name, VariableType& vt) const 
   casadi_int i = name.find("opti");
   if (i!=0) return false;
 
-  i = name.find("_");
+  i = name.find('_');
   i++;
   if (i==std::string::npos) return false;
   if (name.substr(i, 1)=="x") {
@@ -915,7 +915,7 @@ void OptiNode::bake() {
 
 Function OptiNode::scale_helper(const Function& h) const {
   if (problem_dirty()) return baked_copy().scale_helper(h);
-  std::string name = h.name();
+  const std::string& name = h.name();
   MX g_linear_scale_mx = g_linear_scale();
   MX g_linear_scale_inv = 1/g_linear_scale();
   MX f_linear_scale_mx = f_linear_scale();
@@ -1050,7 +1050,7 @@ bool OptiNode::is_parametric(const MX& expr) const {
 }
 
 MetaCon OptiNode::canon_expr(const MX& expr, const DM& linear_scale) const {
-  MX c = expr;
+  const MX& c = expr;
 
   MetaCon con;
   con.original = expr;

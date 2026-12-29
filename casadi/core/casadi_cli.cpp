@@ -62,7 +62,7 @@ int eval_dump(const std::string& name) {
 
 int eval_dump_parse(const std::vector<std::string>& args) {
     casadi_assert(args.size()>0, "Name is missing in $ casadi-cli eval_dump name.");
-    std::string name = args[0];
+    const std::string& name = args[0];
     return eval_dump(name);
 }
 

@@ -2067,7 +2067,7 @@ namespace casadi {
   std::string Sparsity::file_format(const std::string& filename,
       const std::string& format_hint, const std::set<std::string>& file_formats) {
     if (format_hint.empty()) {
-      std::string extension = filename.substr(filename.rfind(".")+1);
+      std::string extension = filename.substr(filename.rfind('.')+1);
       auto it = file_formats.find(extension);
       casadi_assert(it!=file_formats.end(),
         "Extension '" + extension + "' not recognised. "

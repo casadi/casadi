@@ -783,7 +783,7 @@ namespace casadi {
     MX v = MX::solve(H.T(), vertcat(aseed[CONIC_X] + adj0.at(0), aseed[CONIC_LAM_A] + adj0.at(1)),
                      sens_linsol_, sens_linsol_options_);
     std::vector<MX> v_split = vertsplit(v, {0, nx_, nx_+na_});
-    MX beta_x = v_split.at(0), beta_a = v_split.at(1);
+    const MX& beta_x = v_split.at(0), &beta_a = v_split.at(1);
 
     // Calculate sensitivities in the problem data
     vv = nom;

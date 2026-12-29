@@ -46,7 +46,7 @@ namespace casadi {
   }
 
   bool name_has_g(const std::string& name) {
-    size_t pos = name.find("g");
+    size_t pos = name.find('g');
 
     // 'g' does not occur
     if (pos == std::string::npos) return false;
@@ -1003,8 +1003,8 @@ namespace casadi {
 
     // Hessian of the Lagrangian, Jacobian of the constraints
     std::vector<MX> HJ_res = kkt({x, p, 1, lam_g});
-    MX JG = HJ_res.at(0);
-    MX HL = HJ_res.at(1);
+    const MX& JG = HJ_res.at(0);
+    const MX& HL = HJ_res.at(1);
 
     // KKT matrix, active set given by the multiplier signs
     MX lbIx, ubIx, lbIg, ubIg;
@@ -1123,8 +1123,8 @@ namespace casadi {
 
     // Hessian of the Lagrangian, Jacobian of the constraints
     std::vector<MX> HJ_res = kkt({x, p, 1, lam_g});
-    MX JG = HJ_res.at(0);
-    MX HL = HJ_res.at(1);
+    const MX& JG = HJ_res.at(0);
+    const MX& HL = HJ_res.at(1);
 
     // KKT matrix, active set given by the multiplier signs
     MX lbIx, ubIx, lbIg, ubIg;
@@ -1164,8 +1164,8 @@ namespace casadi {
     MX v = MX::vertcat({adj_x + adj_x0, adj_lam_g + adj_lam_g0});
     v = MX::solve(H.T(), v, sens_linsol_, sens_linsol_options_);
     std::vector<MX> v_split = vertsplit(v, {0, nx_, nx_+ng_});
-    MX beta_x_bar = v_split.at(0);
-    MX beta_g_bar = v_split.at(1);
+    const MX& beta_x_bar = v_split.at(0);
+    const MX& beta_g_bar = v_split.at(1);
 
     // Calculate sensitivities in p
     vv = {x, p, 1, lam_g, f, g, -lam_x, -lam_p,

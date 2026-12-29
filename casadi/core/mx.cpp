@@ -505,8 +505,7 @@ namespace casadi {
 
     // Call recursively if points both objects point to the same node
     if (this==&m) {
-      MX m_copy = m;
-      set_nz(m_copy, ind1, kk);
+      set_nz(MX(m), ind1, kk);
       return;
     }
 
@@ -1689,7 +1688,7 @@ namespace casadi {
 
         if (it_lookup!=expr_lookup.end()) {
           // Fill in that expression in-place
-          MX e = vdef[it_lookup->second];
+          const MX& e = vdef[it_lookup->second];
 
           // If node is of a MultipleOutput type
           if (e->has_output()) {
@@ -1718,7 +1717,7 @@ namespace casadi {
               it_lookup = expr_lookup.find(out.operator->());
               if (it_lookup!=expr_lookup.end()) {
                 // Fill in that expression in-place
-                MX e = vdef[it_lookup->second];
+                const MX& e = vdef[it_lookup->second];
                 swork[k] = e;
                 tainted[k] = true;
                 any_tainted = true;
@@ -3253,7 +3252,7 @@ namespace casadi {
 
     // Extract grid dimensions
     std::vector<casadi_int> x_dims;
-    for (auto e : x) x_dims.push_back(e.numel());
+    for (const auto& e : x) x_dims.push_back(e.numel());
 
     // Determine multiplicity of output
     casadi_int n_out = v.numel()/product(x_dims);
@@ -3263,7 +3262,7 @@ namespace casadi {
 
     // Dimension check xq
     casadi_int nq = xq[0].numel();
-    for (auto e : xq) {
+    for (const auto& e : xq) {
       casadi_assert_dev(e.is_vector() && e.numel()==nq);
     }
 

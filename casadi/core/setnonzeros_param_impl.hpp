@@ -85,7 +85,7 @@ namespace casadi {
     // Add to the element to the sensitivity, if any
     MX arg0 = project(arg[0], this->dep(0).sparsity());
     MX arg1 = project(arg[1], this->dep(1).sparsity());
-    MX nz = arg[2];
+    const MX& nz = arg[2];
     if (Add) {
       res[0] = arg1->get_nzadd(arg0, nz);
     } else {
@@ -99,7 +99,7 @@ namespace casadi {
     // Add to the element to the sensitivity, if any
     MX arg0 = project(arg[0], this->dep(0).sparsity());
     MX arg1 = project(arg[1], this->dep(1).sparsity());
-    MX inner = arg[2];
+    const MX& inner = arg[2];
     if (Add) {
       res[0] = arg1->get_nzadd(arg0, inner, outer_);
     } else {
@@ -113,7 +113,7 @@ namespace casadi {
     // Add to the element to the sensitivity, if any
     MX arg0 = project(arg[0], this->dep(0).sparsity());
     MX arg1 = project(arg[1], this->dep(1).sparsity());
-    MX outer = arg[2];
+    const MX& outer = arg[2];
     if (Add) {
       res[0] = arg1->get_nzadd(arg0, inner_, outer);
     } else {
@@ -127,8 +127,8 @@ namespace casadi {
     // Add to the element to the sensitivity, if any
     MX arg0 = project(arg[0], this->dep(0).sparsity());
     MX arg1 = project(arg[1], this->dep(1).sparsity());
-    MX inner = arg[2];
-    MX outer = arg[3];
+    const MX& inner = arg[2];
+    const MX& outer = arg[3];
     if (Add) {
       res[0] = arg1->get_nzadd(arg0, inner, outer);
     } else {

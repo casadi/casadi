@@ -559,9 +559,9 @@ namespace casadi {
       add_input("lam:" + oname_[k], MatType::sym("lam_" + oname_[k], sp), true);
     }
     // Add linear combinations
-    for (auto i : aux) {
+    for (const auto& i : aux) {
       MatType lc = 0;
-      for (auto j : i.second) {
+      for (const auto& j : i.second) {
         lc += dot(in_.at(imap_.at("lam:" + j)), out_.at(omap_.at(j)));
       }
       add_output(i.first, lc, true);
