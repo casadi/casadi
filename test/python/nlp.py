@@ -347,6 +347,9 @@ class NLPtests(casadiTestCase):
       self.checkarray(sol["f"], ref["f"], digits=6)
       self.assertEqual(solver.stats()["return_status"], "Solve_Succeeded")
       self.assertTrue(solver.stats()["success"])
+    solver = ca.nlpsol("solver", "scpgen", nlp, {"qpsol": "qrqp", "qpsol_options": qpsol_options, "print_time": False})
+    with self.assertOutput([], ["time spent"]):
+      solver(**arg)
     solver = ca.nlpsol("solver", "scpgen", nlp, {"max_iter": 1, "qpsol": "qrqp", "qpsol_options": qpsol_options})
     solver(**arg)
     self.assertEqual(solver.stats()["return_status"], "Maximum_Iterations_Exceeded")

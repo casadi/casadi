@@ -215,9 +215,6 @@ namespace casadi {
     // Options
     double reg_threshold_;
 
-    /// Print timers
-    bool print_time_;
-
     /// Generate initial guess for lifted variables
     Function vinit_fcn_;
 
