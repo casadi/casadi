@@ -2060,7 +2060,8 @@ void FixedStepIntegrator::init(const Dict& opts) {
   disc_.push_back(0);
   double t_cur = t0_;
   for (double t_next : tout_) {
-    disc_.push_back(disc_.back() + std::ceil((t_next - t_cur) / h_target));
+    // No finite elements on an empty interval
+    disc_.push_back(disc_.back() + (t_next == t_cur ? 0 : std::ceil((t_next - t_cur) / h_target)));
     t_cur = t_next;
   }
 

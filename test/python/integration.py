@@ -2405,6 +2405,27 @@ class Integrationtests(casadiTestCase):
       self.checkarray(J([0.7, -1, -1]), ca.DM([[1, 30, 300]]), plugin, digits=8)
 
   @memory_heavy()
+  def test_output_at_t0_only(self):
+    self.message("Output grid with only the initial time")
+    x = ca.SX.sym("x")
+    p = ca.SX.sym("p")
+    dae = {"x": x, "p": p, "ode": -p*x, "quad": x}
+    ref = ca.Function("ref", [x, p], [x, 0])
+    for t0 in [1, 0]:
+      for plugin, opts in [("rk", {}), ("collocation", {}), ("cvodes", {})]:
+        if not ca.has_integrator(plugin): continue
+        F = ca.integrator("F", plugin, dae, t0, [t0], opts)
+        x0 = ca.MX.sym("x0")
+        p0 = ca.MX.sym("p0")
+        r = F(x0=x0, p=p0)
+        f = ca.Function("f", [x0, p0], [r["xf"], r["qf"]])
+        self.checkfunction_light(f, ref, inputs=[0.7, 1.3])
+        w = ca.vertcat(x0, p0)
+        J = ca.Function("J", [x0, p0], [ca.jacobian(r["xf"], w), ca.gradient(r["xf"] + r["qf"], w)])
+        self.checkarray(J(0.7, 1.3)[0], ca.DM([[1, 0]]), plugin, digits=12)
+        self.checkarray(J(0.7, 1.3)[1], ca.DM([1, 0]), plugin, digits=12)
+
+  @memory_heavy()
   def test_sparsity_adjoint_seeds(self):
     self.message("Sparsity of adjoint and forward-over-adjoint integrators, against finite differences")
     x = ca.SX.sym("x", 3)
