@@ -511,6 +511,7 @@ class ImplicitFunctiontests(casadiTestCase):
     rf = ca.rootfinder("rf", "fast_newton", f, {"line_search": False, "error_on_fail": False})
     rf([9, 105])
     self.assertEqual(rf.stats()["return_status"], "nonfinite")
+    self.check_codegen(rf, inputs=[ca.DM([9, 105])])
     # Line search backtracks from it
     rf = ca.rootfinder("rf", "fast_newton", f)
     self.checkarray(rf([9, 105]), ca.DM([1, 5]), digits=10)

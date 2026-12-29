@@ -219,6 +219,8 @@ namespace casadi {
       "arg+" + str(n_in_), "res+" + str(n_out_), "iw", "w");
     g << "d.flag = " << flag << ";\n";
     g << "break;\n";
+    g << "default:\n";
+    g << "break;\n";
     g << "}\n";
     g << "}\n";
 
