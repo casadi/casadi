@@ -933,7 +933,18 @@ namespace casadi {
 
   template<typename Scalar>
   void Matrix<Scalar>::resize(casadi_int nrow, casadi_int ncol) {
-    sparsity_.resize(nrow, ncol);
+    Sparsity sp = sparsity_;
+    sp.resize(nrow, ncol);
+    // Keep the nonzeros that remain inside the new shape
+    const casadi_int *colind = sparsity_.colind(), *row = sparsity_.row();
+    casadi_int k = 0;
+    for (casadi_int c=0; c<size2() && c<ncol; ++c) {
+      for (casadi_int el=colind[c]; el<colind[c+1] && row[el]<nrow; ++el) {
+        nonzeros_[k++] = nonzeros_[el];
+      }
+    }
+    nonzeros_.resize(k);
+    sparsity_ = sp;
   }
 
   template<typename Scalar>

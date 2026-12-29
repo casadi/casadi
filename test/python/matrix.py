@@ -1499,6 +1499,22 @@ class Matrixtests(casadiTestCase):
         with self.assertRaises(RuntimeError):
           a.nz[k] = 7
 
+  def test_resize_keeps_nonzeros(self):
+    A = ca.sparsify(ca.DM([[1, 0, 2], [3, 4, 0], [0, 5, 6]]))
+    x = ca.SX.sym("x", A.sparsity())
+    for nrow, ncol in [(2, 2), (1, 3), (3, 1), (2, 4), (4, 2), (0, 0)]:
+      ref = ca.DM(nrow, ncol)
+      r, c = min(nrow, 3), min(ncol, 3)
+      ref[:r, :c] = A[:r, :c]
+      B = ca.DM(A)
+      B.resize(nrow, ncol)
+      self.assertEqual(B.nnz(), len(B.nonzeros()))
+      self.checkarray(B, ref)
+      y = ca.SX(x)
+      y.resize(nrow, ncol)
+      self.assertEqual(y.nnz(), len(y.nonzeros()))
+      self.checkarray(ca.Function("f", [x], [y])(A), ref)
+
   def test_horzsplit_n(self):
     self.assertTrue(len(ca.horzsplit_n(ca.DM.rand(1,6),2))==2)
     self.assertTrue(len(ca.vertsplit_n(ca.DM.rand(6),2))==2)
