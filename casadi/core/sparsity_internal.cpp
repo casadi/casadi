@@ -2703,14 +2703,9 @@ namespace casadi {
     // Quick return if past the end
     if (colind[cc]==nnz() || (colind[cc+1]==nnz() && row[nnz()-1]<rr)) return -1;
 
-    // Find sparse element
-    for (casadi_int ind=colind[cc]; ind<colind[cc+1]; ++ind) {
-      if (row[ind] == rr) {
-        return ind;     // element exists
-      } else if (row[ind] > rr) {
-        break;          // break at the place where the element should be added
-      }
-    }
+    // Find sparse element (rows are sorted within a column)
+    const casadi_int* it = std::lower_bound(row + colind[cc], row + colind[cc+1], rr);
+    if (it != row + colind[cc+1] && *it == rr) return it - row;
     return -1;
   }
 
