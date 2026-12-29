@@ -99,6 +99,7 @@ namespace casadi {
 
     // ordering and symbolic analysis
     casadi_int order = 0; // ordering?
+    if (m->S) cs_sfree(m->S);
     m->S = cs_schol(order, &m->A);
     return 0;
   }
