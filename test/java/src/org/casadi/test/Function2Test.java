@@ -1456,7 +1456,7 @@ public class Function2Test extends CasadiTestCase {
     for (int i = 0; i < dFlat.length; i++) dFlat[i] = random.nextDouble();
     Function LUTparam = ca.interpolant("name", "linear", new long[] {N, M}, 2, opts("lookup_mode", List.of("exact", "linear")));
     Map<String, Object> onlyFd = opts("enable_fd", true, "enable_forward", false, "enable_reverse", false);
-    Map<String, Object> options = opts("ad_weight_sp", -1);
+    Map<String, Object> options = opts("ad_weight_sp", -1, "is_diff_in", new boolean[] {true, true, true});
     options.putAll(onlyFd);
     options.put("forward_options", onlyFd);
     options.put("reverse_options", onlyFd);

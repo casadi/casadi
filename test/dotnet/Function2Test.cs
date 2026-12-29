@@ -1271,7 +1271,7 @@ public class Function2Test : CasadiTestCase {
     for (int i = 0; i < dFlat.Length; i++) dFlat[i] = random.NextDouble();
     Function LUTparam = ca.interpolant("name", "linear", new long[] { N, M }, 2, opts("lookup_mode", new[] { "exact", "linear" }));
     var onlyFd = opts("enable_fd", true, "enable_forward", false, "enable_reverse", false);
-    var options = opts("ad_weight_sp", -1);
+    var options = opts("ad_weight_sp", -1, "is_diff_in", new bool[] { true, true, true });
     foreach (var kv in onlyFd) options[kv.Key] = kv.Value;
     options["forward_options"] = onlyFd;
     options["reverse_options"] = onlyFd;
