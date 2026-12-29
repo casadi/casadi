@@ -351,7 +351,6 @@ namespace casadi {
 
     // Use exact Hessian?
     exact_hessian_ = hessian_approximation =="exact";
-    uout() << "print solve type" << solve_type << std::endl;
     use_sqp_ = solve_type=="SQP";
 
     convexify_ = false;
@@ -391,7 +390,6 @@ namespace casadi {
                         {"hess:gamma:x:x"}, {{"gamma", {"f", "g"}}});
         }
         Hsp_ = get_function("nlp_hess_l").sparsity_out(0);
-        uout() << "Sparsity pattern: " << Hsp_ << std::endl;
         casadi_assert(Hsp_.is_symmetric(), "Hessian must be symmetric");
         if (convexify_strategy!="none") {
           convexify_ = true;
@@ -423,8 +421,6 @@ namespace casadi {
       // cout << qpsol_ <<std::endl;
     } else {
       Hsp_ = Sparsity(nx_, nx_);
-      uout() << "Sparsity pattern: " << Hsp_ << std::endl;
-      uout() << "Sparsity pattern: " << Asp_ << std::endl;
       // uout() << "Nonzeros: " << Hsp_.nnz() << std::endl;
       // qpsol_ = conic("qpsol", qpsol_plugin, {{"h", Hsp_}, {"a", Asp_}},
       //              qpsol_options);
@@ -542,10 +538,10 @@ int Feasiblesqpmethod::step_update(void* mem, double tr_ratio) const {
     d_nlp->objective = d->f_feas;
     casadi_copy(d->dlam_feas, nx_ + ng_, d_nlp->lam);
 
-    uout() << "ACCEPTED" << std::endl;
+    if (print_iteration_) uout() << "ACCEPTED" << std::endl;
     return 0;
   } else {
-    uout() << "REJECTED" << std::endl;
+    if (print_iteration_) uout() << "REJECTED" << std::endl;
     return -1;
   }
 }
@@ -909,7 +905,7 @@ int Feasiblesqpmethod::feasibility_iterations(void* mem, double tr_rad) const {
     //                 "Infeasibility", self.feasibility_measure(
     //                           self.x_tmp, self.g_tmp),
     //                 "Asymptotic Exactness: ", as_exac)
-    print("%6s %9.10f %14s %9.10f %20s %9.10f\n", "Kappa:", kappa,
+    if (print_iteration_) print("%6s %9.10f %14s %9.10f %20s %9.10f\n", "Kappa:", kappa,
     "Infeasibility:", curr_infeas, "AsymptoticExactness:", as_exac);
 
     //       accumulated_as_ex += as_exac
@@ -925,7 +921,7 @@ int Feasiblesqpmethod::feasibility_iterations(void* mem, double tr_rad) const {
     if (inner_iter % watchdog_ == 0) {
       kappa_watchdog = step_inf_norm / watchdog_prev_inf_norm;
       watchdog_prev_inf_norm = step_inf_norm;
-      print("Kappa watchdog: %9.10f\n", kappa_watchdog);
+      if (print_iteration_) print("Kappa watchdog: %9.10f\n", kappa_watchdog);
       if (curr_infeas < feas_tol_ && as_exac < 0.5) {
         // kappa_acceptance = true;
         return 0;
@@ -1285,7 +1281,7 @@ int Feasiblesqpmethod::solve(void* mem) const {
 
       // Check if step was accepted or not
       if (ret < 0) {
-        uout() << "Rejected inner iterates" << std::endl;
+        if (print_iteration_) uout() << "Rejected inner iterates" << std::endl;
         // uout() << casadi_masked_norm_inf(nx_, d->dx, d->tr_mask) << std::endl;
 
         tr_rad = 0.5 * casadi_masked_norm_inf(nx_, d->dx, d->tr_mask);
