@@ -4385,8 +4385,13 @@ namespace casadi {
     s.unpack("ProtoFunction::verbose", verbose_);
     s.unpack("ProtoFunction::print_time", print_time_);
     s.unpack("ProtoFunction::record_time", record_time_);
-    if (version >= 2) s.unpack("ProtoFunction::regularity_check", regularity_check_);
-    if (version >= 2) s.unpack("ProtoFunction::error_on_fail", error_on_fail_);
+    if (version >= 2) {
+      s.unpack("ProtoFunction::regularity_check", regularity_check_);
+      s.unpack("ProtoFunction::error_on_fail", error_on_fail_);
+    } else {
+      regularity_check_ = false;
+      error_on_fail_ = true;
+    }
   }
 
   void FunctionInternal::serialize_type(SerializingStream &s) const {
