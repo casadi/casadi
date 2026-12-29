@@ -722,7 +722,7 @@ std::vector<double> FmuInternal::all_nominal_out(size_t i) const {
 }
 
 std::string FmuInternal::dll_suffix() {
-#if defined(_WIN32)
+#ifdef _WIN32
   // Windows system
   return ".dll";
 #elif defined(__APPLE__)
@@ -765,7 +765,7 @@ std::string FmuInternal::fmi3_dll_infix() {
 #endif
   // Operating system
   std::string sys;
-#if defined(_WIN32)
+#ifdef _WIN32
   // Microsoft Windows
   sys = "windows";
 #elif defined(__APPLE__)

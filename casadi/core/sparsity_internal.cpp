@@ -1434,7 +1434,7 @@ namespace casadi {
 
     // return reverse permutation
     if (seed==-1) return p;
-    #if defined(_WIN32)
+    #ifdef _WIN32
     srand(seed);
     #else
     unsigned int seedu = static_cast<unsigned int>(seed);
@@ -1442,7 +1442,7 @@ namespace casadi {
 
     for (casadi_int k=0; k<n; ++k) {
       // j = rand casadi_int in range k to n-1
-      #if defined(_WIN32)
+      #ifdef _WIN32
       casadi_int j = k + (rand() % (n-k)); // NOLINT(runtime/threadsafe_fn)
       #else
       casadi_int j = k + (rand_r(&seedu) % (n-k));

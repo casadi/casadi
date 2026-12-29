@@ -26,7 +26,6 @@
 #ifndef CASADI_MODELICA_PARSER_HPP
 #define CASADI_MODELICA_PARSER_HPP
 
-#include "modelica_parser.hpp"
 #include "shared_object.hpp"
 #include "printable.hpp"
 

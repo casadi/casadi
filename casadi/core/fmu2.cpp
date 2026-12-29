@@ -64,7 +64,7 @@ Fmu2::~Fmu2() {
 }
 
 std::string Fmu2::dll_infix() {
-#if defined(_WIN32)
+#ifdef _WIN32
   // Windows system
 #ifdef _WIN64
   return "win64";
