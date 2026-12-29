@@ -1022,7 +1022,9 @@ namespace casadi {
         ") to the constructor of a fully sparse matrix (" + sp.dim(true) + ").");
       *this = Matrix<Scalar>(sp);
     } else if (d.is_column() || d.size1()==1) {
-      casadi_assert_dev(sp.nnz()==d.numel());
+      casadi_assert(sp.nnz()==d.numel(), "Size mismatch.\n"
+                          "You supplied a sparsity of " + sp.dim()
+                          + ", but the supplied vector is of length " + str(d.numel()));
       if (d.is_dense()) {
         *this = Matrix<Scalar>(sp, d.nonzeros(), false);
       } else {

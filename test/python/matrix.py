@@ -1873,5 +1873,9 @@ class Matrixtests(casadiTestCase):
     self.checkarray(f(A)[0], ca.mpower(A, -3))
     self.checkarray(f(A)[1], ca.mpower(A, 5))
 
+  def test_sparsity_vector_size(self):
+    with self.assertRaisesRegex(Exception, "Size mismatch"):
+      ca.DM(ca.Sparsity.dense(2, 2), ca.DM([1, 2, 3]))
+
 if __name__ == '__main__':
     unittest.main()
