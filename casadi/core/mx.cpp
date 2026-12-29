@@ -475,7 +475,8 @@ namespace casadi {
   }
 
   void MX::set_nz(const MX& m, bool ind1, const Matrix<casadi_int>& kk) {
-    casadi_assert(kk.nnz()==m.nnz() || m.nnz()==1,
+    // A non-scalar rhs is projected below
+    casadi_assert(!m.is_scalar() || kk.nnz()==m.nnz() || m.nnz()==1,
       "MX::set_nz: length of non-zero indices (" + str(kk.nnz()) + ") " +
       "must match size of rhs (" + str(m.nnz()) + ").");
 

@@ -3808,6 +3808,18 @@ class MXtests(casadiTestCase):
       self.check_codegen(f,inputs=[A])
       self.check_serialize(f,inputs=[A])
 
+  def test_set_nz_sparse_rhs(self):
+    # A sparse rhs shaped like the index is projected, as for SX
+    b = ca.DM(ca.Sparsity.triplet(3,1,[1,2],[0,0]),[7,8])
+    x0 = ca.DM([1,2,3,4])
+    res = []
+    for X in [ca.SX,ca.MX]:
+      x = X.sym("x",4)
+      y = X(x)
+      y.nz[[0,2,3]] = X(b)
+      res.append(ca.Function("f",[x],[y])(x0))
+    self.checkarray(res[1],res[0])
+
   def test_interp1d(self):
     v = [7,3,4,-3]
     vs = ca.MX.sym("x",4,1)
