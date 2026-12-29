@@ -2169,7 +2169,7 @@ class Functiontests(casadiTestCase):
       F = ca.Function('F',[x,C],[ca.bspline(x,C,[knots],[degree],1)])
       J = ca.Function('J',[x],[ca.jacobian(y,x)])
       H = ca.Function('H',[x],[ca.hessian(y,x)[0]])
-      for xe in np.arange(0,knots[-1]+0.25,0.5):
+      for xe in np.arange(0,knots[-1]+0.25,0.5).tolist():
         self.checkarray(f(xe), ref(xe), digits=12)
         self.checkarray(F(xe,c), ref(xe), digits=12)
         self.checkarray(J(xe), ref(xe,1) if degree>0 else 0, digits=12)
