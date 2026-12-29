@@ -205,6 +205,17 @@ namespace casadi {
 
   int Bisection::finish(BisectionMemory *m, double x_sol, double f_sol, double width,
                         int status, bool success, UnifiedReturnStatus urs) const {
+    // Auxiliary outputs at the solution
+    if (n_out_ > 1) {
+      std::copy_n(m->iarg, n_in_, m->arg);
+      m->arg[iin_] = &x_sol;
+      std::copy_n(m->ires, n_out_, m->res);
+      m->res[iout_] = nullptr;
+      if (oracle_(m->arg, m->res, m->iw, m->w, 0)) {
+        success = false;
+        urs = SOLVER_RET_UNKNOWN;
+      }
+    }
     casadi_copy(&x_sol, 1, m->ires[iout_]);
     m->return_status = status;
     m->f_mid = f_sol;

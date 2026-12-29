@@ -479,6 +479,13 @@ class ImplicitFunctiontests(casadiTestCase):
     solver=ca.rootfinder("solver", "bisection", f, {"lb":0,"ub":10})
     self.checkarray(solver(-1,2), ca.sqrt(2), digits=7)
 
+    # Auxiliary outputs at the solution, also with implicit_output>0
+    g=ca.Function("g", [p,x], [x**3, x**2-p])
+    solver=ca.rootfinder("solver", "bisection", g, {"implicit_input":1,"implicit_output":1})
+    ref=ca.rootfinder("ref", "newton", g, {"implicit_input":1,"implicit_output":1})
+    for r, s in zip(ref(2,1), solver(2,1)):
+      self.checkarray(s, r, digits=7)
+
     # Tolerance options
     solver=ca.rootfinder("solver", "bisection", f, {"abstol":1e-12,"abstol_step":1e-12})
     self.checkarray(solver(1,2), ca.sqrt(2), digits=10)
