@@ -2617,6 +2617,7 @@ namespace casadi {
       }
       return _enlargeColumns(ncol, cc_mod, false); // Call recursively
     }
+    casadi_assert(is_increasing(cc), "Column indices must be strictly increasing");
 
     // Sparsify the columns
     std::vector<casadi_int> new_colind = get_colind();

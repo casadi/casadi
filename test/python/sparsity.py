@@ -1187,5 +1187,11 @@ class Sparsitytests(casadiTestCase):
                 ca.repmat(y, 2, n), ca.horzcat(*[y]*(n-1) + [ca.Sparsity.triplet(3, 2, [0, 1, 2], [0, 1, 1])])]:
         self.assertFalse(x.is_stacked(y, n))
 
+  def test_enlarge_unordered(self):
+    # A non-increasing column map used to leave the nonzeros in place
+    for X in [ca.Sparsity.dense(2, 2), ca.DM([[1, 2], [3, 4]]), ca.MX.sym("x", 2, 2)]:
+      with self.assertRaisesRegex(Exception, "strictly increasing"):
+        X.enlarge(3, 3, [0, 2], [2, 0])
+
 if __name__ == '__main__':
     unittest.main()
