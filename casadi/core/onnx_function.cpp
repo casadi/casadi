@@ -66,7 +66,7 @@ namespace casadi {
   /// \cond INTERNAL
   const std::string OnnxFunction::infix_ = "onnx";
 
-  std::string OnnxFunction::meta_doc = "";
+  std::string OnnxFunction::meta_doc;
 
   const Options OnnxFunction::options_
   = {{&FunctionInternal::options_},

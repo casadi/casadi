@@ -881,10 +881,10 @@ int FmuInternal::eval_adj(FmuMemory* m) const {
   // Gather input and output indices
   gather_adj(m);
   // Quick return if nothing to be calculated
-  if (m->id_in_.size() == 0) return 0;
+  if (m->id_in_.empty()) return 0;
   // Check if no seeds
   int flag;
-  if (m->id_out_.size() == 0) {
+  if (m->id_out_.empty()) {
     // Sensitivities are zero, trivially
     std::fill(m->d_in_.begin(), m->d_in_.end(), 0);
     flag = 0;

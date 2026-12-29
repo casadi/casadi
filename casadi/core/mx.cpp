@@ -1796,7 +1796,7 @@ namespace casadi {
       std::vector<MX>& vdef, const Dict& opts) {
     try {
       // Read options
-      std::string v_prefix = "v_", v_suffix = "";
+      std::string v_prefix = "v_", v_suffix;
       bool lift_shared = true, lift_calls = false;
       casadi_int v_ind = 0;
       for (auto&& op : opts) {
@@ -2904,7 +2904,7 @@ namespace casadi {
         MX& expr_ret, std::vector<MX>& symbols, std::vector<MX>& parametric,
         const Dict& opts) {
     std::string v_prefix = "e_";
-    std::string v_suffix = "";
+    std::string v_suffix;
     bool extract_trivial = false;
     casadi_int v_offset = 0;
     for (auto&& op : opts) {

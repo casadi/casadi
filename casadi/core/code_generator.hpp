@@ -339,7 +339,7 @@ namespace casadi {
         s << "{";
         // Shortcut only for arithmetic T; for std::string, `T(0)` would
         // invoke std::string(const char*) with a null pointer.
-        bool all_zeros = std::is_arithmetic<T>::value && v.size() > 0;
+        bool all_zeros = std::is_arithmetic<T>::value && !v.empty();
         if (all_zeros) {
             for (const auto& el : v) {
                 if (el != T()) {

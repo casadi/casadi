@@ -988,7 +988,7 @@ int Feasiblesqpmethod::solve(void* mem) const {
     const double one = 1.;
 
     // Info for printing
-    std::string info = "";
+    std::string info;
 
     casadi_clear(d->dx, nx_);
 

@@ -318,7 +318,7 @@ namespace casadi {
 
     init_derived_members();
 
-    casadi_assert(knots.size()>=1, "blazing_spline only defined for 1D-5D");
+    casadi_assert(!knots.empty(), "blazing_spline only defined for 1D-5D");
     casadi_assert(knots.size()<=5, "blazing_spline only defined for 1D-5D");
   }
 
@@ -342,7 +342,7 @@ namespace casadi {
 
     init_derived_members();
 
-    casadi_assert(knot_dims.size()>=1, "blazing_spline only defined for 1D-5D");
+    casadi_assert(!knot_dims.empty(), "blazing_spline only defined for 1D-5D");
     casadi_assert(knot_dims.size()<=5, "blazing_spline only defined for 1D-5D");
   }
 

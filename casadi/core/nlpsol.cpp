@@ -1277,7 +1277,7 @@ namespace casadi {
     g << p_nlp << ".ng = " << ng_ << ";\n";
     g << p_nlp << ".np = " << np_ << ";\n";
     g << p_nlp << ".detect_bounds.ng = " << detect_simple_bounds_is_simple_.size() << ";\n";
-    if (detect_simple_bounds_is_simple_.size()) {
+    if (!detect_simple_bounds_is_simple_.empty()) {
       g << p_nlp << ".detect_bounds.sz_arg = " << detect_simple_bounds_parts_.sz_arg() << ";\n";
       g << p_nlp << ".detect_bounds.sz_res = " << detect_simple_bounds_parts_.sz_res() << ";\n";
       g << p_nlp << ".detect_bounds.sz_iw = " << detect_simple_bounds_parts_.sz_iw() << ";\n";
@@ -1341,7 +1341,7 @@ namespace casadi {
     if (calc_f_ || calc_g_ || calc_lam_x_ || calc_lam_p_)
       g.add_dependency(get_function("nlp_grad"));
 
-    if (detect_simple_bounds_is_simple_.size()) {
+    if (!detect_simple_bounds_is_simple_.empty()) {
       g.add_dependency(detect_simple_bounds_parts_);
       std::string w =
         g.shorthand(g.wrapper(detect_simple_bounds_parts_, "detect_simple_bounds_wrapper"));

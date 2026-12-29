@@ -441,7 +441,7 @@ Variable::Variable(casadi_int index, const std::string& name,
     const std::vector<casadi_int>& dimension, const MX& expr)
     : index(index), name(name), dimension(dimension), v(expr) {
   // Consistency checks
-  casadi_assert(dimension.size() > 0, "Variable must have at least one dimension");
+  casadi_assert(!dimension.empty(), "Variable must have at least one dimension");
   for (casadi_int d : dimension) casadi_assert(d >= 0, "Dimensions must be nonnegative");
   // Number of elements
   numel = 1;

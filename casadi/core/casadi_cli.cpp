@@ -61,7 +61,7 @@ int eval_dump(const std::string& name) {
 }
 
 int eval_dump_parse(const std::vector<std::string>& args) {
-    casadi_assert(args.size()>0, "Name is missing in $ casadi-cli eval_dump name.");
+    casadi_assert(!args.empty(), "Name is missing in $ casadi-cli eval_dump name.");
     const std::string& name = args[0];
     return eval_dump(name);
 }
@@ -73,7 +73,7 @@ int main(int argc, char* argv[]) {
 
     // Branch on 'command' (first argument)
     std::set<std::string> commands = {"eval_dump"};
-    casadi_assert(args.size()>0, "Must provide a command. Use one of: " + str(commands) + ".");
+    casadi_assert(!args.empty(), "Must provide a command. Use one of: " + str(commands) + ".");
     std::string cmd = args[0];
     if (cmd=="eval_dump") {
         return eval_dump_parse(std::vector<std::string>(args.begin()+1, args.end()));

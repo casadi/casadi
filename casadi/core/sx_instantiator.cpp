@@ -663,7 +663,7 @@ namespace casadi {
   void CASADI_EXPORT SX::extract_parametric(const SX &expr, const SX& par,
       SX& expr_ret, std::vector<SX>& symbols, std::vector<SX>& parametric, const Dict& opts) {
     std::string v_prefix = "e_";
-    std::string v_suffix = "";
+    std::string v_suffix;
     bool extract_trivial = false;
     casadi_int v_offset = 0;
     for (auto&& op : opts) {
@@ -1346,7 +1346,7 @@ namespace casadi {
   void CASADI_EXPORT SX::extract(std::vector<SX>& ex, std::vector<SX>& v_sx,
       std::vector<SX>& vdef_sx, const Dict& opts) {
     // Read options
-    std::string v_prefix = "v_", v_suffix = "";
+    std::string v_prefix = "v_", v_suffix;
     bool lift_shared = true, lift_calls = false;
     casadi_int v_ind = 0;
     for (auto&& op : opts) {

@@ -1193,7 +1193,7 @@ namespace casadi {
     for (size_t i=0; i<keys.size(); ++i) {
       // Get the name of the key
       std::string s = keys[i];
-      casadi_assert_dev(s.size() > 0);
+      casadi_assert_dev(!s.empty());
       // Replace ':' with '_'
       std::replace(s.begin(), s.end(), ':', '_');
       // Remove trailing underscore, if any

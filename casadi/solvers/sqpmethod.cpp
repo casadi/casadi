@@ -428,7 +428,7 @@ int Sqpmethod::solve(void* mem) const {
   const double one = 1.;
 
   // Info for printing
-  std::string info = "";
+  std::string info;
 
   // gamma_1
   double gamma_1 = 0.0; // Fix may be used uninitialized warning
