@@ -2412,7 +2412,8 @@ class Integrationtests(casadiTestCase):
     dae = {"x": x, "p": p, "ode": -p*x, "quad": x}
     ref = ca.Function("ref", [x, p], [x, 0])
     for t0 in [1, 0]:
-      for plugin, opts in [("rk", {}), ("collocation", {}), ("cvodes", {})]:
+      for plugin, opts in [("rk", {}), ("rk", {"simplify": True}), ("collocation", {}),
+                           ("collocation", {"simplify": True}), ("cvodes", {})]:
         if not ca.has_integrator(plugin): continue
         F = ca.integrator("F", plugin, dae, t0, [t0], opts)
         x0 = ca.MX.sym("x0")

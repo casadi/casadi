@@ -1983,7 +1983,7 @@ Function FixedStepIntegrator::create_advanced(const Dict& opts) {
   auto it = opts.find("simplify");
   if (it != opts.end()) simplify = it->second;
 
-  if (simplify && nrx_==0 && nt()==1) {
+  if (simplify && nrx_==0 && nt()==1 && disc_.back() > 0) {
     // Retrieve explicit simulation step (one finite element)
     Function F = get_function("step");
 
