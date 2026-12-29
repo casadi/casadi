@@ -123,7 +123,8 @@ struct CASADI_EXPORT OutputStruct {
     std::vector<std::string>* name_in = nullptr,
     std::vector<std::string>* name_out = nullptr);
   // Constructor
-  OutputStruct() : ind(-1), wrt(-1), rbegin(-1), rend(-1), cbegin(-1), cend(-1) {}
+  OutputStruct() : type(OutputType::REG), ind(-1), wrt(-1), rbegin(-1), rend(-1), cbegin(-1),
+    cend(-1) {}
 };
 
 // Helper function

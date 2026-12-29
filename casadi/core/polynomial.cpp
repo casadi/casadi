@@ -133,8 +133,7 @@ namespace casadi {
   void Polynomial::trim() {
     // Remove trailing zeros
     size_t new_size = p_.size();
-    std::vector<double>::const_reverse_iterator it=p_.rbegin();
-    while (it!=p_.rend() && 0==*it++) new_size--;
+    for (auto it=p_.rbegin(); it!=p_.rend() && 0==*it; ++it) new_size--;
     p_.resize(new_size);
   }
 

@@ -433,7 +433,7 @@ namespace casadi {
   }
 
   UniversalNodeOwner::UniversalNodeOwner(UniversalNodeOwner&& rhs) noexcept :
-    node(std::move(rhs.node)), is_sx(std::move(rhs.is_sx)) {
+    node(rhs.node), is_sx(rhs.is_sx) {
     rhs.node = nullptr;
   }
 

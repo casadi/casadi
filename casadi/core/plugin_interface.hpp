@@ -122,7 +122,7 @@ namespace casadi {
 
         \identifier{rr} */
     static ProtoFunction* deserialize(DeserializingStream& s) {
-      std::string class_name, plugin_name;
+      std::string plugin_name;
       s.unpack("PluginInterface::plugin_name", plugin_name);
       Deserialize deserialize = plugin_deserialize(plugin_name);
       return deserialize(s);

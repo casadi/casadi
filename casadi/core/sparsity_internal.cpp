@@ -2258,7 +2258,7 @@ namespace casadi {
           casadi_int ji = rrlookup[j];
           if (ji!=-1) {
             casadi_int jv = rr_sorted[ji];
-            while (ji>=0 && jv == rr_sorted[ji--]) nnz++;
+            for (; ji>=0 && jv == rr_sorted[ji]; --ji) nnz++;
           }
         }
       } else {
@@ -3693,7 +3693,7 @@ namespace casadi {
     row = Sparsity::sum2(self).get_row();
     col = Sparsity::sum1(self).get_col();
     // Compactible iff every (nonempty row) x (nonempty col) is a nonzero
-    return nnz() == static_cast<casadi_int>(row.size() * col.size());
+    return nnz() == static_cast<casadi_int>(row.size()) * static_cast<casadi_int>(col.size());
   }
 
   void SparsityInternal::spy(std::ostream &stream) const {
