@@ -7460,5 +7460,13 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
       with self.assertRaisesRegex(Exception, "Function::mapaccum: accum_"):
         f.mapaccum("m", 3, ai, ao)
 
+  def test_derivative_count_user_error(self):
+    x = ca.SX.sym("x", 2)
+    f = ca.Function("f", [x], [ca.sin(x)])
+    with self.assertRaisesRegex(Exception, "forward directions must be nonnegative"):
+      f.forward(-1)
+    with self.assertRaisesRegex(Exception, "adjoint directions must be nonnegative"):
+      f.reverse(-1)
+
 if __name__ == '__main__':
     unittest.main()   

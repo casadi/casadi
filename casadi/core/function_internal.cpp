@@ -2358,7 +2358,7 @@ namespace casadi {
   }
 
   Function FunctionInternal::forward(casadi_int nfwd) const {
-    casadi_assert_dev(nfwd>=0);
+    casadi_assert(nfwd>=0, "Number of forward directions must be nonnegative");
     // Used wrapped function if forward not available
     if (!enable_forward_ && !enable_fd_) {
       // Derivative information must be available
@@ -2423,7 +2423,7 @@ namespace casadi {
   }
 
   Function FunctionInternal::reverse(casadi_int nadj) const {
-    casadi_assert_dev(nadj>=0);
+    casadi_assert(nadj>=0, "Number of adjoint directions must be nonnegative");
     // Used wrapped function if reverse not available
     if (!enable_reverse_) {
       // Derivative information must be available
