@@ -260,6 +260,7 @@ namespace casadi {
     int version = s.version("LinsolQr", 1, 2);
     s.unpack("LinsolQr::prinv", prinv_);
     s.unpack("LinsolQr::pc", pc_);
+    casadi_assert(is_permutation(prinv_) && is_permutation(pc_), "LinsolQr: invalid permutations.");
     s.unpack("LinsolQr::sp_v", sp_v_);
     s.unpack("LinsolQr::sp_r", sp_r_);
     s.unpack("LinsolQr::eps", eps_);

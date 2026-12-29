@@ -259,6 +259,15 @@ class SerializeTests(casadiTestCase):
         with self.assertInException("Not a " + kind.lower() + " operation"):
           ca.Function.deserialize(s[:i] + encode_bytes(struct.pack("<i", c)) + s[i+8:])
 
+  def test_linsol_qr_permutation(self):
+    A = ca.MX.sym("A", 3, 3)
+    b = ca.MX.sym("b", 3)
+    s = ca.Function("f", [A, b], [ca.solve(A, b, "qr")]).serialize()
+    p = encode_bytes(struct.pack("<qqqq", 3, 0, 1, 2))
+    i = s.rfind(p)
+    with self.assertInException("invalid permutations"):
+      ca.Function.deserialize(s[:i] + encode_bytes(struct.pack("<qqqq", 3, 1000000, 0, 1)) + s[i+len(p):])
+
   def test_resource(self):
     self.message("Resource: directory resources")
     r = ca.Resource("../data")

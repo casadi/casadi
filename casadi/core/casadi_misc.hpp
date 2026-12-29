@@ -204,7 +204,7 @@ private:
   /** \brief Does the list represent a permutation?
 
       \identifier{250} */
-  bool is_permutation(const std::vector<casadi_int> &order);
+  CASADI_EXPORT bool is_permutation(const std::vector<casadi_int> &order);
 
   /** \brief permute a list
 
