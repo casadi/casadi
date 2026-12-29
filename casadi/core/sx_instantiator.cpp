@@ -1301,6 +1301,9 @@ namespace casadi {
                           "mtaylor: number of non-zero elements in x (" + str(x.nnz())
                           + ") must match size of order_contributions ("
                           + str(order_contributions.size()) + ")");
+    for (casadi_int c : order_contributions) {
+      casadi_assert(c>=1, "mtaylor: order_contributions must be positive");
+    }
 
     return reshape(mtaylor_recursive(vec(f), x, a, order,
                                      order_contributions),

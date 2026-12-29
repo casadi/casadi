@@ -2707,5 +2707,11 @@ class SXtests(casadiTestCase):
           e.dep(i)
     self.assertTrue(ca.is_equal((x*y).dep(1), y))
 
+  def test_mtaylor_order_contributions(self):
+    x = ca.SX.sym("x", 2)
+    for c in [[0, 1], [-1, 1]]:
+      with self.assertRaisesRegex(Exception, "order_contributions must be positive"):
+        ca.mtaylor(x[0]*x[1], x, ca.DM([0, 0]), 2, c)
+
 if __name__ == '__main__':
     unittest.main()
