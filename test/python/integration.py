@@ -2534,5 +2534,9 @@ class Integrationtests(casadiTestCase):
       with self.assertInException(msg):
         ca.integrator("F", "cvodes", daes["cvodes"], 0, 1, {opt: "foo"})
 
+  def test_collocation_coeff_empty(self):
+    with self.assertRaisesRegex(Exception, "must not be empty"):
+      ca.collocation_coeff([])
+
 if __name__ == '__main__':
     unittest.main()

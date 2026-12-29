@@ -232,6 +232,7 @@ void collocation_interpolators(const std::vector<double> & tau,
 
 void collocation_coeff(const std::vector<double> & tau,
                               DM &C, DM &D, DM &B) {
+  casadi_assert(!tau.empty(), "collocation_coeff: tau must not be empty");
   // Find the degree of the interpolation
   casadi_int deg = tau.size();
 
