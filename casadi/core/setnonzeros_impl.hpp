@@ -304,6 +304,8 @@ namespace casadi {
         }
 
         res = arg->get_nzadd(res, nz);
+      } else if (Add && arg.sparsity().nnz()==0) {
+        // Nothing to add: avoid work proportional to the output size
       } else {
         if (first_run) {
           osp.find(el_output);
