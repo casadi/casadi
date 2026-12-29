@@ -2698,5 +2698,14 @@ class SXtests(casadiTestCase):
     self.checkarray(ca.DM([[4, 6], [12, 14]]), ca.repsum(ca.DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 1, 2))
     self.checkarray(ca.DM([[6, 8, 10, 12]]), ca.repsum(ca.DM([[1, 2, 3, 4], [5, 6, 7, 8]]), 2, 1))
 
+  def test_dep_range(self):
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    for e in [x*y, ca.sin(x)]:
+      for i in [-1, e.n_dep(), 5]:
+        with self.assertRaisesRegex(Exception, "out of range"):
+          e.dep(i)
+    self.assertTrue(ca.is_equal((x*y).dep(1), y))
+
 if __name__ == '__main__':
     unittest.main()

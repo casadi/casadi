@@ -401,7 +401,8 @@ namespace casadi {
   }
 
   SXElem SXElem::dep(casadi_int ch) const {
-    casadi_assert_dev(ch >= 0 || ch < n_dep());
+    casadi_assert(n_dep()==0 || (ch >= 0 && ch < n_dep()),
+      "Dependency index " + str(ch) + " out of range");
     return node->dep(ch);
   }
 
