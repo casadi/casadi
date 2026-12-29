@@ -18503,7 +18503,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L319
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2322-L2344
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2325-L2347
 ";
 
 %feature("docstring")  casadi::CodeGenerator::constant_copy(const
@@ -18662,7 +18662,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_s8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L235
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2674-L2698
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2677-L2701
 ";
 
 %feature("docstring")  casadi::CodeGenerator::flush(std::ostream &s) "
@@ -18674,7 +18674,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sa
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L250
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2721-L2724
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2724-L2727
 ";
 
 %feature("docstring")  casadi::CodeGenerator::local(const std::string &name,
@@ -18687,7 +18687,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L255
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2726-L2738
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2729-L2741
 ";
 
 %feature("docstring")  casadi::CodeGenerator::scope_enter() "
@@ -18765,7 +18765,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_se
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L289
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2740-L2751
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2743-L2754
 ";
 
 %feature("docstring")  casadi::CodeGenerator::init_local(const std::string
@@ -18778,7 +18778,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sf
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L294
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2753-L2759
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2756-L2762
 ";
 
 %feature("docstring")  casadi::CodeGenerator::indent() "
@@ -18853,7 +18853,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L373
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2791-L2911
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2794-L2914
 ";
 
 %feature("docstring")  casadi::CodeGenerator::add_runtime(const std::string
@@ -18866,7 +18866,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2k8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L380
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2783-L2788
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2786-L2791
 ";
 
 %feature("docstring")  casadi::CodeGenerator::dot(casadi_int n, const
@@ -18879,7 +18879,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sm
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L386
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2412-L2418
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2415-L2421
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mv(const std::string &x, const
@@ -18892,7 +18892,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sn
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L391
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2614-L2619
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2617-L2622
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mv(const std::string &x,
@@ -18906,7 +18906,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_so
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L397
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2621-L2626
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2624-L2629
 ";
 
 %feature("docstring")  casadi::CodeGenerator::axpy(casadi_int n, const
@@ -18919,7 +18919,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sp
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L403
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2573-L2577
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2576-L2580
 ";
 
 %feature("docstring")  casadi::CodeGenerator::clip_min(const std::string &x,
@@ -18930,7 +18930,7 @@ Codegen clip_min: Clips the smaller entries in a vector than min to the min.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L411
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2579-L2583
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2582-L2586
 ";
 
 %feature("docstring")  casadi::CodeGenerator::clip_max(const std::string &x,
@@ -18941,7 +18941,7 @@ Codegen clip_max: Clips the larger entries in a vector than max to the max.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L419
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2585-L2589
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2588-L2592
 ";
 
 %feature("docstring")  casadi::CodeGenerator::vector_fmax(casadi_int n,
@@ -18953,7 +18953,7 @@ to second vector.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L426
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2591-L2595
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2594-L2598
 ";
 
 %feature("docstring")  casadi::CodeGenerator::vector_fmin(casadi_int n,
@@ -18965,7 +18965,7 @@ to second vector.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L433
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2597-L2601
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2600-L2604
 ";
 
 %feature("docstring")  casadi::CodeGenerator::masked_norm_inf(casadi_int n,
@@ -18976,7 +18976,7 @@ codegen masked_norm_inf: The mask tells what entry is used in the inf-norm.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L440
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2603-L2607
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2606-L2610
 ";
 
 %feature("docstring")  casadi::CodeGenerator::scal(casadi_int n, const
@@ -18989,7 +18989,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sq
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L447
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2609-L2612
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2612-L2615
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mtimes(const std::string &x,
@@ -19003,7 +19003,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sr
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L452
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2628-L2635
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2631-L2638
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mtimes(const std::string &x,
@@ -19017,7 +19017,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2gc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L460
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2637-L2643
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2640-L2646
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mtimes_dense_sparse(const
@@ -19031,7 +19031,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2gd
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L467
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2645-L2650
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2648-L2653
 ";
 
 %feature("docstring")  casadi::CodeGenerator::trilsolve(const Sparsity
@@ -19045,7 +19045,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ss
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L474
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2652-L2657
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2655-L2660
 ";
 
 %feature("docstring")  casadi::CodeGenerator::triusolve(const Sparsity
@@ -19059,7 +19059,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_st
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L480
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2659-L2664
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2662-L2667
 ";
 
 %feature("docstring")  casadi::CodeGenerator::bilin(const std::string &A,
@@ -19072,7 +19072,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_su
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L486
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2420-L2426
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2423-L2429
 ";
 
 %feature("docstring")  casadi::CodeGenerator::rank1(const std::string &A,
@@ -19086,7 +19086,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sv
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L492
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2428-L2436
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2431-L2439
 ";
 
 %feature("docstring")  casadi::CodeGenerator::logsumexp(const std::string
@@ -19099,7 +19099,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2rr
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L498
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2667-L2672
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2670-L2675
 ";
 
 %feature("docstring")  casadi::CodeGenerator::interpn(const std::string
@@ -19114,7 +19114,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sw
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L503
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2438-L2449
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2441-L2452
 ";
 
 %feature("docstring")  casadi::CodeGenerator::interpn_grad(const std::string
@@ -19129,7 +19129,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sx
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L512
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2451-L2461
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2454-L2464
 ";
 
 %feature("docstring")  casadi::CodeGenerator::trans(const std::string &x,
@@ -19143,7 +19143,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sy
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L522
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2463-L2469
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2466-L2472
 ";
 
 %feature("docstring")  casadi::CodeGenerator::qr(const std::string &sp,
@@ -19158,7 +19158,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sz
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L528
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2946-L2954
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2949-L2957
 ";
 
 %feature("docstring")  casadi::CodeGenerator::det(const std::string &sp_v,
@@ -19172,7 +19172,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2hy
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L537
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2957-L2961
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2960-L2964
 ";
 
 %feature("docstring")  casadi::CodeGenerator::qr_solve(const std::string &x,
@@ -19187,7 +19187,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L543
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2964-L2973
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2967-L2976
 ";
 
 %feature("docstring")  casadi::CodeGenerator::lsqr_solve(const std::string
@@ -19201,7 +19201,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t1
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L552
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2976-L2981
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2979-L2984
 ";
 
 %feature("docstring")  casadi::CodeGenerator::ldl(const std::string &sp_a,
@@ -19215,7 +19215,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t2
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L558
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2984-L2990
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2987-L2993
 ";
 
 %feature("docstring")  casadi::CodeGenerator::ldl_solve(const std::string
@@ -19229,7 +19229,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t3
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L566
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2993-L2999
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2996-L3002
 ";
 
 %feature("docstring")  casadi::CodeGenerator::fmax(const std::string &x,
@@ -19242,7 +19242,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t4
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L574
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3002-L3005
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3005-L3008
 ";
 
 %feature("docstring")  casadi::CodeGenerator::fmin(const std::string &x,
@@ -19255,7 +19255,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t5
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L579
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3008-L3011
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3011-L3014
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mmax(const std::string &x,
@@ -19268,7 +19268,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t6
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L584
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3050-L3053
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3053-L3056
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mmin(const std::string &x,
@@ -19281,7 +19281,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t7
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L589
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3056-L3059
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3059-L3062
 ";
 
 %feature("docstring")  casadi::CodeGenerator::vfmax(const std::string &x,
@@ -19294,7 +19294,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L594
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3014-L3017
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3017-L3020
 ";
 
 %feature("docstring")  casadi::CodeGenerator::vfmax(const std::string &x,
@@ -19307,7 +19307,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ta
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L604
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3026-L3029
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3029-L3032
 ";
 
 %feature("docstring")  casadi::CodeGenerator::vfmin(const std::string &x,
@@ -19320,7 +19320,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t9
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L599
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3020-L3023
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3023-L3026
 ";
 
 %feature("docstring")  casadi::CodeGenerator::vfmin(const std::string &x,
@@ -19333,7 +19333,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L609
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3032-L3035
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3035-L3038
 ";
 
 %feature("docstring")  casadi::CodeGenerator::max(const std::string &x,
@@ -19346,7 +19346,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L614
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3038-L3041
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3041-L3044
 ";
 
 %feature("docstring")  casadi::CodeGenerator::min(const std::string &x,
@@ -19359,7 +19359,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_td
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L619
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3044-L3047
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3047-L3050
 ";
 
 %feature("docstring")  casadi::CodeGenerator::norm_inf(casadi_int n, const
@@ -19372,7 +19372,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_te
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L624
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3074-L3077
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3077-L3080
 ";
 
 %feature("docstring")  casadi::CodeGenerator::norm_1(casadi_int n, const
@@ -19385,7 +19385,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2br
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L629
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3080-L3083
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3083-L3086
 ";
 
 %feature("docstring")  casadi::CodeGenerator::norm_2(casadi_int n, const
@@ -19405,7 +19405,7 @@ norm_2
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L636
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3086-L3089
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3089-L3092
 ";
 
 %feature("docstring")  casadi::CodeGenerator::max_viol(casadi_int n, const
@@ -19418,7 +19418,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tf
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L641
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3062-L3065
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3065-L3068
 ";
 
 %feature("docstring")  casadi::CodeGenerator::sum_viol(casadi_int n, const
@@ -19431,7 +19431,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tg
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L647
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3068-L3071
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3071-L3074
 ";
 
 %feature("docstring")  casadi::CodeGenerator::bound_consistency(casadi_int
@@ -19445,7 +19445,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_th
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L653
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3117-L3122
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3120-L3125
 ";
 
 %feature("docstring")  casadi::CodeGenerator::lb_eig(const Sparsity &sp_h,
@@ -19458,7 +19458,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ti
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L659
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3092-L3095
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3095-L3098
 ";
 
 %feature("docstring")  casadi::CodeGenerator::regularize(const Sparsity
@@ -19471,7 +19471,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L664
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3098-L3101
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3101-L3104
 ";
 
 %feature("docstring")  casadi::CodeGenerator::convexify_eval(const
@@ -19485,7 +19485,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tk
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3104-L3108
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3107-L3111
 ";
 
 %feature("docstring")  casadi::CodeGenerator::low(const std::string &x,
@@ -19498,7 +19498,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L675
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3111-L3114
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3114-L3117
 ";
 
 %feature("docstring")  casadi::CodeGenerator::declare(std::string s) "
@@ -19510,7 +19510,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tm
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L681
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2471-L2482
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2474-L2485
 ";
 
 %feature("docstring")  casadi::CodeGenerator::comment(const std::string &s)
@@ -19523,7 +19523,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tn
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L686
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2913-L2917
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2916-L2920
 ";
 
 %feature("docstring")  casadi::CodeGenerator::add_auxiliary(Auxiliary f,
@@ -19536,7 +19536,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tp
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L822
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1583-L2270
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1583-L2273
 ";
 
 %feature("docstring")  casadi::CodeGenerator::add_io_sparsities(const
@@ -19550,7 +19550,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tq
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L827
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2920-L2943
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2923-L2946
 ";
 
 %feature("docstring")  casadi::CodeGenerator::work(casadi_int n, casadi_int
@@ -19745,7 +19745,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tt
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L914
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2346-L2353
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2349-L2356
 ";
 
 %feature("docstring")  casadi::CodeGenerator::fill(const std::string &res,
@@ -19758,7 +19758,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tu
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L926
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2402-L2410
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2405-L2413
 ";
 
 %feature("docstring")  casadi::CodeGenerator::clear(const std::string &res,
@@ -19771,7 +19771,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tv
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L931
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2380-L2386
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2383-L2389
 ";
 
 %feature("docstring")  casadi::CodeGenerator::arg(casadi_int i) const "
@@ -19783,7 +19783,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tw
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L936
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2388-L2390
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2391-L2393
 ";
 
 %feature("docstring")  casadi::CodeGenerator::res(casadi_int i) const "
@@ -19795,7 +19795,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tx
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L941
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2392-L2394
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2395-L2397
 ";
 
 %feature("docstring")  casadi::CodeGenerator::mem(const Function &f) "
@@ -19807,7 +19807,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ty
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L946
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2396-L2400
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2399-L2403
 ";
 
 %feature("docstring")  casadi::CodeGenerator::project(const std::string
@@ -19821,7 +19821,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tz
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L951
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2485-L2497
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2488-L2500
 ";
 
 %feature("docstring")  casadi::CodeGenerator::tri_project(const std::string
@@ -19834,7 +19834,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L958
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2500-L2508
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2503-L2511
 ";
 
 %feature("docstring")  casadi::CodeGenerator::densify(const std::string
@@ -19847,7 +19847,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u1
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L964
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2511-L2519
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2514-L2522
 ";
 
 %feature("docstring")  casadi::CodeGenerator::sparsify(const std::string
@@ -19860,7 +19860,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u2
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L970
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2522-L2530
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2525-L2533
 ";
 
 %feature("docstring")  casadi::CodeGenerator::to_mex(const Sparsity &sp,
@@ -19873,7 +19873,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u3
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L976
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2272-L2277
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2275-L2280
 ";
 
 %feature("docstring")  casadi::CodeGenerator::from_mex(std::string &arg,
@@ -19887,7 +19887,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u4
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L981
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2279-L2290
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2282-L2293
 ";
 
 %feature("docstring")  casadi::CodeGenerator::printf(const std::string &str,
@@ -19900,7 +19900,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u5
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L993
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2532-L2548
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2535-L2551
 ";
 
 %feature("docstring")  casadi::CodeGenerator::print_op(casadi_int op, const
@@ -19926,7 +19926,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u7
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1009
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3125-L3128
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3128-L3131
 ";
 
 %feature("docstring")  casadi::CodeGenerator::to_file(const std::string &f,
@@ -19939,7 +19939,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2f8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1014
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3131-L3134
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3134-L3137
 ";
 
 %feature("docstring")  casadi::CodeGenerator::generate_dump(const Function
@@ -19952,7 +19952,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2fr
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1019
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3137-L3207
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3140-L3210
 ";
 
 %feature("docstring")  casadi::CodeGenerator::generate_print(const Function
@@ -19965,7 +19965,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2fs
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1024
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3210-L3222
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3213-L3225
 ";
 
 %feature("docstring")  casadi::CodeGenerator::cache_check(const std::string
@@ -19979,7 +19979,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_u8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1029
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3225-L3230
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3228-L3233
 ";
 
 %feature("docstring")  casadi::CodeGenerator::sz_work(size_t &sz_arg, size_t
@@ -19992,7 +19992,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_258
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1045
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3232-L3240
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3235-L3243
 ";
 
 %feature("docstring")  casadi::CodeGenerator::array(const std::string &type,
@@ -20017,7 +20017,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_257
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L988
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2292-L2306
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2295-L2309
 ";
 
 %feature("docstring")  casadi::CodeGenerator::casadi_version() "
@@ -148805,10 +148805,10 @@ See also: inv, solve
 Extra doc: https://github.com/casadi/casadi/wiki/L_re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1659 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1660 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1659-L1661 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1660-L1662 ";
 
 %feature("docstring") casadi::casadi_inv_node "
 
@@ -148936,10 +148936,10 @@ See also: inv, solve
 Extra doc: https://github.com/casadi/casadi/wiki/L_re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1659 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1660 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1659-L1661 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1660-L1662 ";
 
 %feature("docstring")  casadi::MX::casadi_inv_node "
 
@@ -149067,10 +149067,10 @@ See also: inv, solve
 Extra doc: https://github.com/casadi/casadi/wiki/L_re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1659 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1660 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1659-L1661 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1660-L1662 ";
 
 %feature("docstring")  casadi::MX::inv(const MX &A, const std::string
 &lsolver="qr", const Dict &dict=Dict()) "
@@ -152017,9 +152017,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_rd
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1643
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1644
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1643-L1645 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1644-L1646 ";
 
 %feature("docstring")  casadi::MX::evalf(const MX &m) "
 
@@ -152167,10 +152167,10 @@ See also: to_DM, Function
 Extra doc: https://github.com/casadi/casadi/wiki/L_rf
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1674 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1675 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7154
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1674-L1676 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1675-L1677 ";
 
 %feature("docstring") casadi::casadi_evalf "
 
@@ -152309,10 +152309,10 @@ See also: to_DM, Function
 Extra doc: https://github.com/casadi/casadi/wiki/L_rf
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1674 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1675 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7154
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1674-L1676 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1675-L1677 ";
 
 %feature("docstring")  casadi::MX::casadi_evalf "
 
@@ -152451,10 +152451,10 @@ See also: to_DM, Function
 Extra doc: https://github.com/casadi/casadi/wiki/L_rf
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1674 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1675 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7154
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1674-L1676 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1675-L1677 ";
 
 %feature("docstring")  casadi::MX::bspline(const MX &x, const DM &coeffs,
 const std::vector< std::vector< double > > &knots, const std::vector<
@@ -153042,8 +153042,10 @@ casadi_int > &degree, casadi_int m, const Dict &opts=Dict()) "
 
 Evaluate a B-spline whose coefficients are an expression.
 
-Same as the fixed-coefficient overload, but ``coeffs`` may be symbolic, so
-the spline is differentiable with respect to its coefficients as well.
+Same as the fixed-coefficient overload, but ``coeffs`` may be symbolic. The
+spline is differentiable with respect to ``x`` only: derivatives with
+respect to ``coeffs`` are dense and are not computed. Pass \"inline\" true
+if you need them.
 
 <lang:python>
 ::
@@ -153161,10 +153163,10 @@ Since: 3.5.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2qj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1575 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1576 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6848
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1575-L1581 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1576-L1582 ";
 
 %feature("docstring")  casadi::MX::bspline(const MX &x, const MX &coeffs,
 const std::vector< MX > &knots, const std::vector< casadi_int > &degree,
@@ -153283,10 +153285,10 @@ Since: 3.8.0: added overload ``bspline(x, coeffs, knots, degree, m, opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_2qk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1590 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1591 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6955
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1590-L1596 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1591-L1597 ";
 
 %feature("docstring")  casadi::MX::convexify(const MX &H, const Dict
 &opts=Dict()) "
@@ -153520,10 +153522,10 @@ See also: nlpsol
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ql
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1629 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1630 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8809
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1629-L1632 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1630-L1633 ";
 
 %feature("docstring") casadi::casadi_convexify "
 
@@ -153746,10 +153748,10 @@ See also: nlpsol
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ql
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1629 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1630 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8809
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1629-L1632 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1630-L1633 ";
 
 %feature("docstring")  casadi::MX::casadi_convexify "
 
@@ -153972,10 +153974,10 @@ See also: nlpsol
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ql
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1629 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1630 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8809
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1629-L1632 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1630-L1633 ";
 
 %feature("docstring")  casadi::MX::stop_diff(const MX &expr, casadi_int
 order) "
@@ -154082,10 +154084,10 @@ See also: no_grad, no_hess
 Extra doc: https://github.com/casadi/casadi/wiki/L_25l
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1691 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1692 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1691-L1693 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1692-L1694 ";
 
 %feature("docstring") casadi::casadi_stop_diff "
 
@@ -154181,10 +154183,10 @@ See also: no_grad, no_hess
 Extra doc: https://github.com/casadi/casadi/wiki/L_25l
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1691 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1692 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1691-L1693 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1692-L1694 ";
 
 %feature("docstring")  casadi::MX::casadi_stop_diff "
 
@@ -154280,10 +154282,10 @@ See also: no_grad, no_hess
 Extra doc: https://github.com/casadi/casadi/wiki/L_25l
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1691 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1692 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1691-L1693 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1692-L1694 ";
 
 %feature("docstring")  casadi::MX::stop_diff(const MX &expr, const MX &var,
 casadi_int order) "
@@ -154379,10 +154381,10 @@ Since: 3.6.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_25o
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1733 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1734 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7509
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1733-L1735 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1734-L1736 ";
 
 %feature("docstring")  casadi::MX::difference(const std::vector< MX > &a,
 const std::vector< MX > &b) "
@@ -154495,10 +154497,10 @@ See also: symvar
 Extra doc: https://github.com/casadi/casadi/wiki/L_2qm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1747 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1748 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7585
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1747-L1749 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1748-L1750 ";
 
 %feature("docstring") casadi::casadi_difference "
 
@@ -154600,10 +154602,10 @@ See also: symvar
 Extra doc: https://github.com/casadi/casadi/wiki/L_2qm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1747 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1748 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7585
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1747-L1749 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1748-L1750 ";
 
 %feature("docstring")  casadi::MX::casadi_difference "
 
@@ -154705,10 +154707,10 @@ See also: symvar
 Extra doc: https://github.com/casadi/casadi/wiki/L_2qm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1747 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1748 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7585
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1747-L1749 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1748-L1750 ";
 
 %feature("docstring")  casadi::GenericMatrixCommon::interp1d(const
 std::vector< double > &x, const MX &v, const std::vector< double > &xq,
@@ -157800,7 +157802,7 @@ Since: 3.4.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1913
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1914
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3279-L3286 ";
 
@@ -157816,7 +157818,7 @@ Since: 3.4.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1915
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1916
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3288-L3295 ";
 
@@ -159018,9 +159020,9 @@ casadi_int > &degree, const Dict &opts=Dict()) "
 Evaluate the B-spline basis functions at given points, see MX::bspline_dual.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1599
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1600
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1599-L1604 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1600-L1605 ";
 
 %feature("docstring")  casadi::MX::interpn_linear(const std::vector< MX >
 &x, const MX &v, const std::vector< MX > &xq, const Dict &opts=Dict()) "
@@ -159315,7 +159317,7 @@ See also: get_max_depth, is_equal
 Extra doc: https://github.com/casadi/casadi/wiki/L_rj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1842 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1843 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8041
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L962-L964 ";
@@ -159335,7 +159337,7 @@ Since: 3.2.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_rk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1851
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1852
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L966-L968 ";
 
@@ -159345,7 +159347,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L966-L968 ";
 Check if a SharedObjectInternal pointer refers to an MX node (C++ only).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1854
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1855
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1125-L1127 ";
 
@@ -159439,7 +159441,7 @@ See also: Function.mx_in, get_free
 Extra doc: https://github.com/casadi/casadi/wiki/L_rl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1866 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1867 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8147
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3246-L3248 ";
@@ -159578,7 +159580,7 @@ See also: Function.free_mx, symvar
 Extra doc: https://github.com/casadi/casadi/wiki/L_rm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1879 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1880 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8217
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3250-L3252 ";
@@ -160555,7 +160557,7 @@ dummy) "
 Construct constant matrix with a given sparsity and values.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1920
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1921
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L123-L125 ";
 
@@ -165123,7 +165125,7 @@ See also: monitor, printme
 Extra doc: https://github.com/casadi/casadi/wiki/L_rg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1766 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1767 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7664
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L763-L768 ";
@@ -165227,7 +165229,7 @@ See also: printme, dump, attachAssert
 Extra doc: https://github.com/casadi/casadi/wiki/L_rh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1779 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1780 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7793
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L770-L772 ";
@@ -165258,7 +165260,7 @@ Since: 3.8.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2f9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1797
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1798
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L774-L776 ";
 
@@ -165267,7 +165269,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L774-L776 ";
 Reset the file counter of a dump node; raises an error on any other node.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1800
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1801
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L778-L781 ";
 
@@ -165367,7 +165369,7 @@ See also: is_transpose, transpose
 Extra doc: https://github.com/casadi/casadi/wiki/L_2qn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1813 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1814 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7870
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1121-L1123 ";
@@ -165489,7 +165491,7 @@ See also: info
 Extra doc: https://github.com/casadi/casadi/wiki/L_ri
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1826 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1827 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7945
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L908-L910 ";
@@ -165631,7 +165633,7 @@ See also: dep, n_dep, graph_substitute
 Extra doc: https://github.com/casadi/casadi/wiki/L_rn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1903 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1904 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8329
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3267-L3277 ";
@@ -167194,10 +167196,10 @@ See also: stop_diff, no_hess
 Extra doc: https://github.com/casadi/casadi/wiki/L_25m
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1705 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1706 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7341
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1705-L1707 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1706-L1708 ";
 
 %feature("docstring") casadi::casadi_no_grad "
 
@@ -167317,10 +167319,10 @@ See also: stop_diff, no_hess
 Extra doc: https://github.com/casadi/casadi/wiki/L_25m
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1705 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1706 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7341
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1705-L1707 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1706-L1708 ";
 
 %feature("docstring")  casadi::MX::casadi_no_grad "
 
@@ -167440,10 +167442,10 @@ See also: stop_diff, no_hess
 Extra doc: https://github.com/casadi/casadi/wiki/L_25m
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1705 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1706 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7341
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1705-L1707 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1706-L1708 ";
 
 %feature("docstring")  casadi::MX::no_hess(const MX &expr) "
 
@@ -167535,10 +167537,10 @@ See also: stop_diff, no_grad
 Extra doc: https://github.com/casadi/casadi/wiki/L_25n
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1719 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1720 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7438
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1719-L1721 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1720-L1722 ";
 
 %feature("docstring") casadi::casadi_no_hess "
 
@@ -167630,10 +167632,10 @@ See also: stop_diff, no_grad
 Extra doc: https://github.com/casadi/casadi/wiki/L_25n
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1719 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1720 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7438
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1719-L1721 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1720-L1722 ";
 
 %feature("docstring")  casadi::MX::casadi_no_hess "
 
@@ -167725,10 +167727,10 @@ See also: stop_diff, no_grad
 Extra doc: https://github.com/casadi/casadi/wiki/L_25n
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1719 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1720 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L7438
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1719-L1721 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1720-L1722 ";
 
 
 // File: classcasadi_1_1Newton.xml
@@ -240813,10 +240815,10 @@ See also: kron
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ho
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1966 Examples
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1967 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8426
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1966-L1968 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1967-L1969 ";
 
 %feature("docstring")  casadi::detect_simple_bounds(const SX &xX, const SX
 &p, const SX &g, const SX &lbg, const SX &ubg, std::vector< casadi_int >
@@ -240852,9 +240854,9 @@ Parameters:
 Extra doc: https://github.com/casadi/casadi/wiki/L_1sw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/nlp_tools.hpp#L208
+https://github.com/casadi/casadi/blob/main/casadi/core/nlp_tools.hpp#L210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/nlp_tools.cpp#L208-L216
+https://github.com/casadi/casadi/blob/main/casadi/core/nlp_tools.cpp#L210-L218
 ";
 
 %feature("docstring")  casadi::detect_simple_bounds_is_simple(const T &g,
@@ -246827,23 +246829,25 @@ fast_newton
 
 
 
-Plain Newton iterations to solve an implicit function, without line search,
-using a built-in sparse QR factorization. Supports code generation.
+Newton iterations to solve an implicit function, with a backtracking line
+search, using a built-in sparse QR factorization. Supports code generation.
 
 Extra doc: https://github.com/casadi/casadi/wiki/L_237
 
 >List of available options
 
-+------------+-----------+-------------------------------------------------+
-|     Id     |   Type    |                   Description                   |
-+============+===========+=================================================+
-| abstol     | OT_DOUBLE | Stopping criterion tolerance on ||g||__inf)     |
-+------------+-----------+-------------------------------------------------+
-| abstolStep | OT_DOUBLE | Stopping criterion tolerance on step size       |
-+------------+-----------+-------------------------------------------------+
-| max_iter   | OT_INT    | Maximum number of Newton iterations to perform  |
-|            |           | before returning.                               |
-+------------+-----------+-------------------------------------------------+
++-------------+-----------+------------------------------------------------+
+|     Id      |   Type    |                  Description                   |
++=============+===========+================================================+
+| abstol      | OT_DOUBLE | Stopping criterion tolerance on ||g||__inf)    |
++-------------+-----------+------------------------------------------------+
+| abstolStep  | OT_DOUBLE | Stopping criterion tolerance on step size      |
++-------------+-----------+------------------------------------------------+
+| line_search | OT_BOOL   | Enable line-search (default: true)             |
++-------------+-----------+------------------------------------------------+
+| max_iter    | OT_INT    | Maximum number of Newton iterations to perform |
+|             |           | before returning.                              |
++-------------+-----------+------------------------------------------------+
 
 
 
