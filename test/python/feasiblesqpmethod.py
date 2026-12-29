@@ -207,6 +207,19 @@ class Feasiblesqpmethod(casadiTestCase):
       self.checkarray(ref["x"], res["x"], str(extra), digits=digits)
       self.checkarray(ref["f"], res["f"], str(extra), digits=digits)
 
+  def test_multipliers(self):
+    self.message("feasiblesqpmethod multipliers against ipopt")
+    nlp = convex_nlp()
+    arg = {"x0": [0,0], "lbg": -ca.inf, "ubg": 2}
+    ref = ipopt_reference(nlp, **arg)
+    solver = ca.nlpsol("solver", "feasiblesqpmethod", nlp, {"qpsol": "qrqp", "qpsol_options": qpsol_options,
+      "print_time": False, "print_header": False, "print_iteration": False, "print_status": False})
+    res = solver(**arg)
+    self.assertEqual(solver.stats()["return_status"], "Solve_Succeeded")
+    self.checkarray(res["x"], ref["x"], digits=6)
+    self.checkarray(res["lam_g"], ref["lam_g"], digits=6)
+    self.checkarray(res["lam_x"], ref["lam_x"], digits=6)
+
   def test_anderson_memory(self):
     self.message("feasiblesqpmethod anderson memory")
     with self.assertInException("Anderson memory larger than 1 not implemented"):

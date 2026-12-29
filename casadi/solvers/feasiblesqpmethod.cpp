@@ -1264,6 +1264,8 @@ int Feasiblesqpmethod::solve(void* mem) const {
           print("MESSAGE(feasiblesqpmethod): "
                 "Optimal Point Found? Quadratic model is zero. "
                 "After %d iterations\n", m->iter_count-1);
+        // Multipliers of the QP at the solution
+        casadi_copy(d->dlam, nx_ + ng_, d_nlp->lam);
         m->return_status = "Solve_Succeeded";
         m->success = true;
         break;
@@ -1860,6 +1862,8 @@ void Feasiblesqpmethod::codegen_declarations(CodeGenerator& g) const {
       g << "if (fabs(m_k) < " << optim_tol_ << ") {\n";
       g << "printf(\"MESSAGE(feasiblesqpmethod): Optimal Point Found? "
            "Quadratic model is zero. After %lld iterations.\\n\", iter_count-1);\n";
+      g.comment("Multipliers of the QP at the solution");
+      g << g.copy("d.dlam", nx_+ng_, "d_nlp.lam") << "\n";
       g << "break;\n";
       g << "}\n";
 
