@@ -181,6 +181,7 @@ namespace casadi {
   UnaryMX::UnaryMX(DeserializingStream& s) : MXNode(s) {
     int op;
     s.unpack("UnaryMX::op", op);
+    casadi_assert(casadi_math<MX>::is_unary(op), "Not a unary operation: " + str(op));
     op_ = Operation(op);
   }
 

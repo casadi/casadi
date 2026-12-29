@@ -364,6 +364,7 @@ namespace casadi {
   BinaryMX<ScX, ScY>::BinaryMX(DeserializingStream& s) : MXNode(s) {
     int op;
     s.unpack("BinaryMX::op", op);
+    casadi_assert(casadi_math<MX>::is_binary(op), "Not a binary operation: " + str(op));
     op_ = Operation(op);
   }
 

@@ -248,6 +248,17 @@ class SerializeTests(casadiTestCase):
     with self.assertInException("reference to an object of another type"):
       ds.unpack()
 
+  def test_mx_op_code(self):
+    x = ca.MX.sym("x")
+    for e, kind, codes in [(ca.sin(x), "Unary", [ca.OP_ADD, -1]), (x*ca.sin(x), "Binary", [ca.OP_SIN])]:
+      tag = encode_bytes((kind + "MX::op").encode())
+      s = ca.Function("f", [x], [e]).serialize({"debug": True})
+      # Operation code follows the tag and an 'i' decoration
+      i = s.find(tag) + len(tag) + 2
+      for c in codes:
+        with self.assertInException("Not a " + kind.lower() + " operation"):
+          ca.Function.deserialize(s[:i] + encode_bytes(struct.pack("<i", c)) + s[i+8:])
+
   def test_resource(self):
     self.message("Resource: directory resources")
     r = ca.Resource("../data")
