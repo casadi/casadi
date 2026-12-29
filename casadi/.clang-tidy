@@ -47,7 +47,6 @@ Checks:
   - "-clang-analyzer-core.UndefinedBinaryOperatorResult"
   - "-clang-analyzer-deadcode.DeadStores"
   - "-clang-analyzer-optin.cplusplus.UninitializedObject"
-  - "-clang-analyzer-optin.cplusplus.VirtualCall"
   - "-clang-analyzer-optin.performance.Padding"
   - "-clang-analyzer-security.ArrayBound"
   - "-concurrency-mt-unsafe"
