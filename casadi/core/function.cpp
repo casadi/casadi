@@ -821,6 +821,10 @@ namespace casadi {
   Function Function::map(const std::string& name, const std::string& parallelization, casadi_int n,
       const std::vector<casadi_int>& reduce_in, const std::vector<casadi_int>& reduce_out,
         const Dict& opts) const {
+    casadi_assert(in_range(reduce_in, n_in()) && isUnique(reduce_in),
+      "Function::map: reduce_in must be unique input indices");
+    casadi_assert(in_range(reduce_out, n_out()) && isUnique(reduce_out),
+      "Function::map: reduce_out must be unique output indices");
     // Wrap in an MXFunction
     Function f = map(n, parallelization);
     // Start with the fully mapped inputs

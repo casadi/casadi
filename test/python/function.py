@@ -7436,5 +7436,12 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
       self.assertEqual(out.returncode, 1)
       self.assertIn(msg, out.stderr)
 
+  def test_map_reduce_range(self):
+    x = ca.SX.sym("x", 2)
+    f = ca.Function("f", [x], [ca.sin(x), x[0]*x[1]])
+    for ri, ro in [([0], [-1]), ([0], [2]), ([1], []), ([], [0, 0])]:
+      with self.assertRaisesRegex(Exception, "must be unique"):
+        f.map("m", "serial", 3, ri, ro)
+
 if __name__ == '__main__':
     unittest.main()   
