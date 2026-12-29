@@ -414,12 +414,10 @@ namespace casadi {
 
     // Output sparsity
     const Sparsity& osp = sparsity();
-    std::vector<casadi_int> ocol;
 
     // Input sparsity
     const Sparsity& isp = dep().sparsity();
     //const std::vector<casadi_int>& irow = isp.row();
-    std::vector<casadi_int> icol;
 
     // Get all input elements
     std::vector<casadi_int> el_input;
@@ -438,11 +436,6 @@ namespace casadi {
       if (aseed0.sparsity()==osp && asens0.sparsity().nnz()==0) { // Matching sparsity
         asens[d][0] = aseed0->get_nzadd(DM::zeros(isp), nz);
       } else {
-        // Expensive operations
-        if (el_input.empty()) isp.find(el_input);
-        if (icol.empty()) icol = isp.get_col();
-        if (ocol.empty()) ocol = osp.get_col();
-
         // Get the corresponding nz locations in the output sparsity pattern
         aseed0.sparsity().find(r_nz);
         osp.get_nz(r_nz);
@@ -461,6 +454,18 @@ namespace casadi {
 
         // Quick continue of no elements to add
         if (!elements_to_add) continue;
+
+        // Matching sensitivity sparsity: avoid work proportional to the input size
+        if (asens0.sparsity()==isp) {
+          for (std::vector<casadi_int>::iterator k=r_nz.begin(); k!=r_nz.end(); ++k) {
+            if (*k>=0) *k = nz[*k];
+          }
+          asens[d][0] = aseed0->get_nzadd(asens0, r_nz);
+          continue;
+        }
+
+        // Expensive operations
+        if (el_input.empty()) isp.find(el_input);
 
         // Get the nz locations in the adjoint sensitivity corresponding to the inputs
         r_ind.resize(el_input.size());
