@@ -123,6 +123,8 @@ void IdasInterface::init(const Dict& opts) {
   // Default dependent options
   calc_icB_ = calc_ic_;
   first_time_ = tout_.back();
+  // IDACalcIC needs a time different from t0
+  if (first_time_ == t0_) first_time_ = t0_ + 1;
 
   // Read dependent options
   for (auto&& op : opts) {
