@@ -84,7 +84,7 @@ class CASADI_EXPORT CasadiException : public std::exception {
   explicit CasadiException(const std::string& msg) : msg_(msg) {}
 
   //! \brief Destructor
-  ~CasadiException() throw() {}
+  ~CasadiException() throw() override {}
 
   //! \brief Display error
   const char* what() const throw() override {
@@ -100,7 +100,7 @@ class CASADI_EXPORT KeyboardInterruptException : public CasadiException {
   //! \brief Default constructor
   KeyboardInterruptException() : CasadiException("KeyboardInterrupt") {}
   //! \brief Destructor
-  ~KeyboardInterruptException() throw() {}
+  ~KeyboardInterruptException() throw() override {}
 };
 
 // Strip path prefix

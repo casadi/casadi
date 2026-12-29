@@ -61,7 +61,7 @@ public:
   OptiNode(const std::string& problem_type);
 
   /// Destructor
-  ~OptiNode();
+  ~OptiNode() override;
 
   /// Create a decision variable (symbol)
   MX variable(casadi_int n=1, casadi_int m=1, const std::string& attribute="full");

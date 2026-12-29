@@ -94,7 +94,7 @@ namespace casadi {
     /** \brief  Evaluate numerically
 
         \identifier{185} */
-    virtual int eval(const double** arg, double** res,
+    int eval(const double** arg, double** res,
       casadi_int* iw, double* w, void* mem) const override;
     bool has_eval_buffer() const;
 

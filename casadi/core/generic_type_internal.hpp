@@ -37,7 +37,7 @@ namespace casadi {
 
   class CASADI_EXPORT GenericTypeBase : public SharedObjectInternal {
   public:
-    virtual ~GenericTypeBase() {}
+    ~GenericTypeBase() override {}
     virtual TypeID getType() const = 0;
     virtual void serialize(SerializingStream& s) const = 0;
   };
