@@ -326,14 +326,11 @@ namespace casadi {
 
     // Input sparsity
     const Sparsity& isp = dep().sparsity();
-    //const std::vector<casadi_int>& irow = isp.row();
-    std::vector<casadi_int> icol;
-
-    // Get all input elements
-    std::vector<casadi_int> el_input;
+    const casadi_int* icolind = isp.colind();
+    const casadi_int* irow = isp.row();
 
     // Sparsity pattern being formed and corresponding nonzero mapping
-    std::vector<casadi_int> r_colind, r_row, r_nz, r_ind;
+    std::vector<casadi_int> r_colind, r_row, r_nz;
 
     // Nondifferentiated function and forward sensitivities
     for (casadi_int d=0; d<nfwd; ++d) {
@@ -349,15 +346,6 @@ namespace casadi {
           res = arg->get_nzref(osp, nz);
         }
       } else {
-        // Expensive operations
-        if (el_input.empty()) isp.find(el_input);
-        if (icol.empty()) icol = isp.get_col();
-
-        // Get the matching nonzeros
-        r_ind.resize(el_input.size());
-        std::copy(el_input.begin(), el_input.end(), r_ind.begin());
-        arg.sparsity().get_nz(r_ind);
-
         // Sparsity pattern for the result
         r_colind.resize(osp.size2()+1); // Col count
         std::fill(r_colind.begin(), r_colind.end(), 0);
@@ -373,8 +361,9 @@ namespace casadi {
           // Skip if zero assignment
           if (el==-1) continue;
 
-          // Get the corresponding nonzero in the argument
-          casadi_int el_arg = r_ind[el];
+          // Get the corresponding nonzero in the argument, without work proportional to its size
+          casadi_int icol = std::upper_bound(icolind, icolind + isp.size2() + 1, el) - icolind - 1;
+          casadi_int el_arg = arg.sparsity().get_nz(irow[el], icol);
 
           // Skip if no argument
           if (el_arg==-1) continue;
