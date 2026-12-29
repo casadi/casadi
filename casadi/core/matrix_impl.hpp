@@ -1884,6 +1884,9 @@ namespace casadi {
     // Trivial return if scalar
     if (x.is_scalar()) return x;
 
+    // Empty product
+    if (n==0) return 1;
+
     // Trivial case 2 x 2
     if (n==2) return x(0, 0) * x(1, 1) - x(0, 1) * x(1, 0);
 

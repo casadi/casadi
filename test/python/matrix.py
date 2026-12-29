@@ -1413,6 +1413,11 @@ class Matrixtests(casadiTestCase):
     f = ca.Function("f", [x], [ca.polyval(ca.MX(ca.DM([[1, 2]])), x)])
     self.checkarray(f(3), ca.DM(5))
 
+  def test_det_empty(self):
+    ref = ca.DM(np.linalg.det(np.zeros((0, 0))))
+    self.checkarray(ca.det(ca.DM(0, 0)), ref)
+    self.checkarray(ca.DM(ca.det(ca.SX(0, 0))), ref)
+
   def test_det_empty_column(self):
     self.checkarray(ca.det(ca.DM(ca.Sparsity.triplet(2, 2, [0, 1], [0, 0]), [1, 2])), ca.DM(0))
 
