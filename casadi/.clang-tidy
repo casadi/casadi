@@ -13,7 +13,6 @@ Checks:
   - "readability-*"
   # Not yet clean
   - "-bugprone-assignment-in-if-condition"
-  - "-bugprone-bitwise-pointer-cast"
   - "-bugprone-branch-clone"
   - "-bugprone-crtp-constructor-accessibility"
   - "-bugprone-easily-swappable-parameters"
@@ -23,7 +22,6 @@ Checks:
   - "-bugprone-inc-dec-in-conditions"
   - "-bugprone-macro-parentheses"
   - "-bugprone-misplaced-widening-cast"
-  - "-bugprone-multi-level-implicit-pointer-conversion"
   - "-bugprone-narrowing-conversions"
   - "-bugprone-parent-virtual-call"
   - "-bugprone-reserved-identifier"

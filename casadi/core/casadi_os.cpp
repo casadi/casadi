@@ -23,6 +23,7 @@
 #include "casadi_os.hpp"
 #include "exception.hpp"
 #include "global_options.hpp"
+#include <algorithm>
 #include <bitset>
 #include <cstdlib>
 #include <cstring>
@@ -169,13 +170,13 @@ namespace {
     std::size_t n = 0;
     if (environ) while (environ[n]) ++n;
     if (environ_snapshot && n == environ_snapshot_n &&
-        std::memcmp(environ_snapshot, environ, n * sizeof(char*)) == 0) {
+        std::equal(environ, environ + n, environ_snapshot)) {
       *slot = environ_snapshot;              // unchanged: republish, allocate nothing
       return;
     }
     char** fresh = static_cast<char**>(std::malloc((n + 1) * sizeof(char*)));
     if (!fresh) return;                      // OOM: leave the slot as it was
-    if (n) std::memcpy(fresh, environ, n * sizeof(char*));
+    std::copy(environ, environ + n, fresh);
     fresh[n] = nullptr;
     environ_snapshot = fresh;                // previous snapshot deliberately leaked:
     environ_snapshot_n = n;                  // an earlier plugin may still hold it
