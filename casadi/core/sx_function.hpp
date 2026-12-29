@@ -103,6 +103,9 @@ class CASADI_EXPORT SXFunction :
   void ad_reverse(const std::vector<std::vector<SX> >& aseed,
                             std::vector<std::vector<SX> >& asens) const;
 
+  /** \brief Hessian of the scalar output in the input by edge pushing; false if unsupported */
+  bool hessian_ep(SX& H) const;
+
   /** \brief  Check if smooth
 
       \identifier{ui} */
