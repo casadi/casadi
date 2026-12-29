@@ -1852,5 +1852,15 @@ class Matrixtests(casadiTestCase):
         with self.assertRaisesRegex(Exception, "Axis argument invalid"):
           ca.cumsum(X, axis)
 
+  def test_minor_range(self):
+    for X in [ca.DM([[1, 2], [3, 4]]), ca.SX.sym("x", 2, 2)]:
+      for i, j in [(-1, 0), (0, -1), (2, 0), (0, 2)]:
+        with self.assertRaisesRegex(Exception, "index out of range"):
+          ca.minor(X, i, j)
+        with self.assertRaisesRegex(Exception, "index out of range"):
+          ca.cofactor(X, i, j)
+    with self.assertRaisesRegex(Exception, "index out of range"):
+      ca.minor(ca.DM(3), 1, 0)
+
 if __name__ == '__main__':
     unittest.main()

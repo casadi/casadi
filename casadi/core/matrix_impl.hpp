@@ -1964,6 +1964,7 @@ namespace casadi {
                                               casadi_int i, casadi_int j) {
     casadi_int n = x.size2();
     casadi_assert(n == x.size1(), "minor: matrix must be square");
+    casadi_assert(i>=0 && i<n && j>=0 && j<n, "minor: index out of range");
 
     // Trivial return if scalar
     if (n==1) return 1;
