@@ -2713,5 +2713,13 @@ class SXtests(casadiTestCase):
       with self.assertRaisesRegex(Exception, "order_contributions must be positive"):
         ca.mtaylor(x[0]*x[1], x, ca.DM([0, 0]), 2, c)
 
+  def test_substitute_count(self):
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x")
+      y = X.sym("y")
+      for v, vdef in [([x], []), ([x, y], [y]), ([x], [y, x])]:
+        with self.assertRaisesRegex(Exception, "must match number of expressions"):
+          ca.substitute([x+y], v, vdef)
+
 if __name__ == '__main__':
     unittest.main()

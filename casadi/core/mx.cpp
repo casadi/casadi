@@ -1570,7 +1570,10 @@ namespace casadi {
   std::vector<MX> MX::substitute(const std::vector<MX> &ex, const std::vector<MX> &v,
                                  const std::vector<MX> &vdef) {
     // Assert consistent dimensions
-    casadi_assert_dev(v.size()==vdef.size());
+    casadi_assert(v.size()==vdef.size(),
+      "substitute: number of symbols to replace (" + str(v.size()) + ") "
+      "must match number of expressions (" + str(vdef.size()) + ") "
+      "to replace them with.");
 
     // Quick return if all equal
     bool all_equal = true;

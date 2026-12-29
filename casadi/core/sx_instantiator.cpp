@@ -513,11 +513,10 @@ namespace casadi {
   SX::substitute(const std::vector<SX>& ex, const std::vector<SX>& v, const std::vector<SX>& vdef) {
 
     // Assert consistent dimensions
-    if (v.size()!=vdef.size()) {
-      casadi_warning("substitute: number of symbols to replace ( " + str(v.size()) + ") "
-                     "must match number of expressions (" + str(vdef.size()) + ") "
-                     "to replace them with.");
-    }
+    casadi_assert(v.size()==vdef.size(),
+      "substitute: number of symbols to replace (" + str(v.size()) + ") "
+      "must match number of expressions (" + str(vdef.size()) + ") "
+      "to replace them with.");
 
     // Quick return if all equal
     bool all_equal = true;
