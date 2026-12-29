@@ -103,6 +103,7 @@ namespace casadi {
   }
 
   MX Linsol::solve(const MX& A, const MX& B, bool tr) const {
+    if (A.sparsity()!=sparsity()) return solve(MX::project(A, sparsity()), B, tr);
     return A->get_solve(B, tr, *this);
   }
 

@@ -928,6 +928,22 @@ class LinearSolverTests(casadiTestCase):
         if Solver == "qr": self.checkarray(f(A, ca.DM([1, 2, 3]))[2], ca.det(A))
         self.check_codegen(f, inputs=[A, ca.DM([1, 2, 3])], digits=10)
 
+  def test_linsol_solve_sparsity(self):
+    # A with a pattern other than the solver's was read as if it had the solver's pattern
+    A = ca.SX.sym("A", 2, 2)
+    b = ca.SX.sym("b", 2)
+    ref = ca.Function("ref", [A, b], [ca.solve(A, b)])
+    A_ = ca.sparsify(ca.DM([[1, 0], [3, 4]]))
+    b_ = ca.DM([1, 2])
+    for sp in [ca.Sparsity.dense(2, 2), ca.Sparsity.lower(2)]:
+      for A0 in [A_, ca.densify(A_)]:
+        l = ca.Linsol("l", "qr", sp)
+        self.checkarray(l.solve(A0, b_), ref(A_, b_))
+        Am = ca.MX.sym("A", A0.sparsity())
+        bm = ca.MX.sym("b", 2)
+        f = ca.Function("f", [Am, bm], [l.solve(Am, bm), l.solve(Am, bm, True)])
+        self.checkarray(f(A0, b_)[0], ref(A_, b_))
+        self.checkarray(f(A0, b_)[1], ref(A_.T, b_))
 
 if __name__ == '__main__':
     unittest.main()
