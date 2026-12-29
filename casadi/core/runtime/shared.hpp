@@ -31,6 +31,16 @@
 #define CASADI_CASADI_SHARED_HPP
 
 namespace casadi {
+// Nonnegative dimensions whose product is n, without overflow
+inline bool einstein_dim_ok(const std::vector<casadi_int>& dim, casadi_int n) {
+  casadi_int p = 1;
+  for (casadi_int d : dim) {
+    if (d<0 || (d>0 && p>std::numeric_limits<casadi_int>::max()/d)) return false;
+    p *= d;
+  }
+  return p==n;
+}
+
 template<typename T>
 casadi_int einstein_process(const T& A, const T& B, const T& C,
   const std::vector<casadi_int>& dim_a, const std::vector<casadi_int>& dim_b, const std::vector<casadi_int>& dim_c,
@@ -44,9 +54,9 @@ casadi_int einstein_process(const T& A, const T& B, const T& C,
     casadi_assert(C.is_vector() && C.is_dense(), "C must be a dense vector, got " + C.dim());
 
     // Dimension check
-    casadi_assert(A.numel()==product(dim_a), "Length of A must match dim_a " + str(dim_a));
-    casadi_assert(B.numel()==product(dim_b), "Length of B must match dim_b " + str(dim_b));
-    casadi_assert(C.numel()==product(dim_c), "Length of C must match dim_c " + str(dim_c));
+    casadi_assert(einstein_dim_ok(dim_a, A.numel()), "Length of A must match dim_a " + str(dim_a));
+    casadi_assert(einstein_dim_ok(dim_b, B.numel()), "Length of B must match dim_b " + str(dim_b));
+    casadi_assert(einstein_dim_ok(dim_c, C.numel()), "Length of C must match dim_c " + str(dim_c));
 
     casadi_assert(dim_a.size()==a.size(), "dim_a and a must have the same length");
     casadi_assert(dim_b.size()==b.size(), "dim_b and b must have the same length");

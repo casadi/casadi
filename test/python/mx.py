@@ -6195,5 +6195,11 @@ class MXtests(casadiTestCase):
         ca.einstein(A, B, [3, 3], [2, 2], [], [-1, -2], [-1, -2], [])
       self.assertTrue(ca.einstein(A, B, [2, 2], [2, 2], [], [-1, -2], [-1, -2], []).is_zero())
 
+  def test_einstein_dims(self):
+    for X in [ca.DM([1, 2, 3, 4]), ca.SX.sym("x", 4), ca.MX.sym("x", 4)]:
+      for d in [[-2, -2], [-1, -4], [2**62+1, 4]]:
+        with self.assertRaisesRegex(Exception, "must match dim_a"):
+          ca.einstein(X, X, d, [2, 2], [], [-1, -2], [-1, -2], [])
+
 if __name__ == '__main__':
     unittest.main()
