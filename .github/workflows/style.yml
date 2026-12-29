@@ -20,13 +20,33 @@ jobs:
       run: |
         mkdir build
         cd build
-        cmake -DWITH_LINT=ON -DWITH_CLANG_TIDY=ON ..
+        cmake -DWITH_LINT=ON ..
     - name: lint
       run: |
         cd build
         make lint
+
+  clang-tidy:
+    if: ${{ !contains(github.event.head_commit.message, '[skip-ci:style]') }}
+    runs-on: ubuntu-24.04
+
+    steps:
+
+    - uses: actions/checkout@v6.0.2
+
+    - name: install clang-tidy
+      run: |
+        wget -q https://apt.llvm.org/llvm.sh
+        sudo bash llvm.sh 21
+        sudo apt-get install -y clang-tidy-21
+        sudo ln -sf /usr/bin/clang-tidy-21 /usr/local/bin/clang-tidy
+        clang-tidy --version
+    - name: prepare
+      run: |
+        mkdir build
+        cd build
+        cmake -DWITH_CLANG_TIDY=ON -DWITH_THREAD=ON -DWITH_THREADSAFE_SYMBOLICS=ON ..
     - name: clang-tidy
       run: |
-        #cd build
-        #clang-tidy --version
-        #make clang-tidy
+        cd build
+        make -j$(nproc) clang-tidy

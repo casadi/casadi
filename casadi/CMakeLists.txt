@@ -158,6 +158,17 @@ if(WITH_CLANG_TIDY)
   get_property(CLANG_TIDY_FIX_TARGETS GLOBAL PROPERTY CLANG_TIDY_FIX_TARGETS)
   add_custom_target(clang-tidy DEPENDS ${CLANG_TIDY_TARGETS} VERBATIM)
   add_custom_target(clang-tidy-fix DEPENDS ${CLANG_TIDY_FIX_TARGETS} VERBATIM)
+  find_package(Git REQUIRED)
+  set(CLANG_TIDY_BASE "HEAD" CACHE STRING "Git ref that clang-tidy-changed diffs against")
+  add_custom_target(clang-tidy-changed
+    COMMAND ${CMAKE_COMMAND}
+            -DCLANG_TIDY_EXECUTABLE=clang-tidy
+            -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+            -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+            -DBINARY_DIR=${PROJECT_BINARY_DIR}
+            -DBASE=${CLANG_TIDY_BASE}
+            -P ${PROJECT_SOURCE_DIR}/cmake/RunClangTidyChanged.cmake
+    VERBATIM)
 endif()
 if(WITH_SPELL)
   get_property(SPELL_TARGETS GLOBAL PROPERTY SPELL_TARGETS)
