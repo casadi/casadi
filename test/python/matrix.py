@@ -1862,5 +1862,16 @@ class Matrixtests(casadiTestCase):
     with self.assertRaisesRegex(Exception, "index out of range"):
       ca.minor(ca.DM(3), 1, 0)
 
+  def test_mpower_range(self):
+    for X in [ca.DM.eye(2), ca.SX.sym("x", 2, 2), ca.MX.sym("x", 2, 2)]:
+      for p in [-2.0**63, 2.0**63, float("nan")]:
+        with self.assertRaises(Exception):
+          ca.mpower(X, p)
+    x = ca.SX.sym("x", 2, 2)
+    f = ca.Function("f", [x], [ca.mpower(x, -3), ca.mpower(x, 5)])
+    A = ca.DM([[2, 1], [0, 3]])
+    self.checkarray(f(A)[0], ca.mpower(A, -3))
+    self.checkarray(f(A)[1], ca.mpower(A, 5))
+
 if __name__ == '__main__':
     unittest.main()

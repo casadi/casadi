@@ -2566,6 +2566,8 @@ namespace casadi {
     casadi_assert(a.is_square() && b.is_constant() && b.is_scalar(),
       "Not Implemented");
     double bv = static_cast<double>(b);
+    const double lim = static_cast<double>(std::numeric_limits<casadi_int>::max());
+    casadi_assert(bv>-lim && bv<lim, "mpower: power out of range");
     casadi_int N = static_cast<casadi_int>(bv);
     casadi_assert(bv-static_cast<double>(N)==0, "mpower only defined for integer powers.");
     casadi_assert(bv==N, "Not Implemented");
