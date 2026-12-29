@@ -58,6 +58,8 @@ namespace casadi {
     UniversalNodeOwner& operator=(UniversalNodeOwner&& other) noexcept;
     ~UniversalNodeOwner();
     void* get() { return node; }
+    SharedObjectInternal* shared_node();
+    SXNode* sx_node();
   private:
     void* node;
     bool is_sx;
@@ -191,12 +193,21 @@ namespace casadi {
             casadi_int k;
             unpack("Shared::reference", k);
             UniversalNodeOwner& t = nodes_.at(k);
-            e = T::create(static_cast<M*>(t.get()));
+            e = T::create(node_cast<M>(t));
           }
           break;
         default:
           casadi_assert_dev(false);
       }
+    }
+
+    /// Node of a reference, checked to be of type M
+    template <class M>
+    static M* node_cast(UniversalNodeOwner& t) {
+      SharedObjectInternal* n = t.shared_node();
+      M* ret = dynamic_cast<M*>(n);
+      casadi_assert(ret || !n, "DeserializingStream: reference to an object of another type.");
+      return ret;
     }
 
     /** \brief Primitive typecheck during deserialization
@@ -216,6 +227,11 @@ namespace casadi {
     /// Did setup ran?
     bool set_up_ = false;
   };
+
+  template <>
+  inline SXNode* DeserializingStream::node_cast<SXNode>(UniversalNodeOwner& t) {
+    return t.sx_node();
+  }
 
   /** \brief Helper class for Serialization
 

@@ -31,6 +31,9 @@
 #include "resource_internal.hpp"
 #include "fmu.hpp"
 #include "generic_type.hpp"
+#include "generic_type_internal.hpp"
+#include "importer_internal.hpp"
+#include "linsol_internal.hpp"
 #include "shared_object.hpp"
 #include "sx_node.hpp"
 #include "sparsity_internal.hpp"
@@ -328,7 +331,7 @@ namespace casadi {
 
     void DeserializingStream::unpack(GenericType& e) {
       assert_decoration('G');
-      shared_unpack<GenericType, SharedObjectInternal>(e);
+      shared_unpack<GenericType, GenericTypeBase>(e);
     }
 
     void SerializingStream::pack(std::istream& s) {
@@ -438,6 +441,16 @@ namespace casadi {
     std::swap(node, other.node);
     std::swap(is_sx, other.is_sx);
     return *this;
+  }
+
+  SharedObjectInternal* UniversalNodeOwner::shared_node() {
+    casadi_assert(!is_sx, "DeserializingStream: reference to an object of another type.");
+    return static_cast<SharedObjectInternal*>(node);
+  }
+
+  SXNode* UniversalNodeOwner::sx_node() {
+    casadi_assert(is_sx, "DeserializingStream: reference to an object of another type.");
+    return static_cast<SXNode*>(node);
   }
 
   UniversalNodeOwner::~UniversalNodeOwner() {

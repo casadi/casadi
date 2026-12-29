@@ -32,6 +32,10 @@ import random
 from collections import defaultdict
 import sys
 import pickle
+import struct
+
+def encode_bytes(b):
+    return "".join(chr(97 + c % 16) + chr(97 + c // 16) for c in b)
 
 class FooSX():
     def __init__(self):
@@ -231,6 +235,18 @@ class SerializeTests(casadiTestCase):
     for s in ["not a function", "abc"]:
       with self.assertInException("sanity check failed"):
         ca.Function.deserialize(s)
+
+  def test_reference_of_other_type(self):
+    x = ca.SX.sym("x")
+    ss = ca.StringSerializer()
+    ss.pack(ca.Sparsity.lower(3))
+    ss.pack(x*x)
+    # Let the reference to x point to the sparsity pattern instead
+    s = ss.encode().replace(encode_bytes(b"r" + struct.pack("<q", 2)), encode_bytes(b"r" + struct.pack("<q", 0)))
+    ds = ca.StringDeserializer(s)
+    ds.unpack()
+    with self.assertInException("reference to an object of another type"):
+      ds.unpack()
 
   def test_resource(self):
     self.message("Resource: directory resources")
