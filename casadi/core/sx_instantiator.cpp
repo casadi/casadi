@@ -386,12 +386,12 @@ namespace casadi {
     casadi_assert(val.numel() == N, "dimensions do not match");
 
     // Gradient for each line segment
-    SX g = SX(1, N-1);
+    SX g = SX::zeros(1, N-1);
     for (casadi_int i=0; i<N-1; ++i)
       g(i) = (val(i+1)- val(i))/(tval(i+1)-tval(i));
 
     // Line segments
-    SX lseg = SX(1, N-1);
+    SX lseg = SX::zeros(1, N-1);
     for (casadi_int i=0; i<N-1; ++i)
       lseg(i) = val(i) + g(i)*(t-tval(i));
 
