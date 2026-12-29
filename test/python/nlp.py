@@ -366,6 +366,20 @@ class NLPtests(casadiTestCase):
     self.assertEqual(solver.stats()["return_status"], "Non_Regular_Sensitivities")
     self.assertEqual(solver.stats()["unified_return_status"], "SOLVER_RET_NAN")
 
+  @requires_nlpsol("scpgen")
+  def test_scpgen_gauss_newton(self):
+    # Residual Jacobian columns that overlap only partially
+    x = ca.MX.sym("x", 3)
+    r = ca.vertcat(x[0]*x[1]-1, x[1]-2, x[2]-3)
+    opts = {"qpsol": "qrqp", "qpsol_options": {"print_iter": False, "print_header": False, "error_on_fail": False},
+            "print_time": False}
+    ref = ca.nlpsol("solver", "scpgen", {"x": x, "f": ca.dot(r, r)/2, "g": ca.sum1(x)}, opts)
+    solver = ca.nlpsol("solver", "scpgen", {"x": x, "f": r, "g": ca.sum1(x)},
+                       dict(opts, hessian_approximation="gauss-newton"))
+    arg = dict(x0=1, lbg=-10, ubg=10)
+    self.checkarray(solver(**arg)["x"], ref(**arg)["x"], digits=6)
+    self.assertTrue(solver.stats()["success"])
+
   @memory_heavy()
   def test_nonregular_point(self):
     x=ca.SX.sym("x")

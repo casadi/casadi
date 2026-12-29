@@ -32,6 +32,8 @@ void casadi_mtimes(const T1* x, const casadi_int* sp_x, const T1* y, const casad
   colind_z = sp_z+2; row_z = sp_z + 2 + ncol_z+1;
 
   if (tr) {
+    // Rows of x missing from a column of y must read zero
+    for (cc=0; cc<sp_x[0]; ++cc) w[cc] = 0;
     // Loop over the columns of y and z
     for (cc=0; cc<ncol_z; ++cc) {
       casadi_int kk;
@@ -47,6 +49,10 @@ void casadi_mtimes(const T1* x, const casadi_int* sp_x, const T1* y, const casad
         for (kk1=colind_x[rr]; kk1<colind_x[rr+1]; ++kk1) {
           z[kk] += x[kk1] * w[row_x[kk1]];
         }
+      }
+      // Restore the zero work vector
+      for (kk=colind_y[cc]; kk<colind_y[cc+1]; ++kk) {
+        w[row_y[kk]] = 0;
       }
     }
   } else {
