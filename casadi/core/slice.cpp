@@ -87,6 +87,9 @@ namespace casadi {
     casadi_assert(start>=0,
       "Slice (start=" + str(start) + ", stop=" + str(stop) + ", step=" + str(step)
       + ") out of bounds with start<0.");
+    casadi_assert(step>0 || stop>=-1,
+      "Slice (start=" + str(start) + ", stop=" + str(stop) + ", step=" + str(step)
+      + ") out of bounds with stop<-1.");
 
     return Slice(start+ind1, stop+ind1, step);
   }

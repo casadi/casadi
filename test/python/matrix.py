@@ -151,6 +151,15 @@ class Matrixtests(casadiTestCase):
       self.checkarray(ca.DM(a1).nz[s], ca.DM(a1[s]))
       self.checkarray(ca.Function("f", [x], [x[s, 0]])(ca.DM(a1)), ca.DM(a1[s]))
 
+  def test_slice_negative_step_past_front(self):
+    x = ca.SX.sym("x", 5)
+    for X in [ca.DM([1, 2, 3, 4, 5]), x, ca.MX.sym("x", 5)]:
+      for s in [slice(-1, -8, -1), slice(2, -7, -2)]:
+        with self.assertInException("out of bounds"):
+          X[s, 0]
+        with self.assertInException("out of bounds"):
+          X.nz[s]
+
   def test_indexingOutOfBounds(self):
     self.message("Indexing out of bounds")
     y = ca.DM.zeros(4, 5)
