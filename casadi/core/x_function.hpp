@@ -1333,14 +1333,14 @@ namespace casadi {
 
     // Input arguments
     auto it = std::find(name_in_.begin(), name_in_.end(), s_in);
-    casadi_assert_dev(it!=name_in_.end());
+    casadi_assert(it!=name_in_.end(), "which_depends: no input named '" + s_in + "'");
     MatType arg = in_.at(it-name_in_.begin());
 
     // Output arguments
     std::vector<MatType> res;
     for (auto&& s : s_out) {
       it = std::find(name_out_.begin(), name_out_.end(), s);
-      casadi_assert_dev(it!=name_out_.end());
+      casadi_assert(it!=name_out_.end(), "which_depends: no output named '" + s + "'");
       res.push_back(out_.at(it-name_out_.begin()));
     }
 

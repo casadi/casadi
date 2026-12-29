@@ -7468,5 +7468,13 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
     with self.assertRaisesRegex(Exception, "adjoint directions must be nonnegative"):
       f.reverse(-1)
 
+  def test_which_depends_names(self):
+    x = ca.SX.sym("x", 2)
+    f = ca.Function("f", [x], [ca.sin(x), x[0]*x[1]])
+    with self.assertRaisesRegex(Exception, "no output named 'o5'"):
+      f.which_depends("i0", ["o5"], 1, True)
+    with self.assertRaisesRegex(Exception, "no input named 'i5'"):
+      f.which_depends("i5", ["o0"], 1, True)
+
 if __name__ == '__main__':
     unittest.main()   
