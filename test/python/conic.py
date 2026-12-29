@@ -1067,6 +1067,13 @@ class ConicTests(casadiTestCase):
     
     
 
+  @requires_conic("qrqp")
+  def test_qrqp_warmstart_lam_x0(self):
+    # A multiplier guess whose step changes its sign: one more breakpoint than constraints
+    x = ca.MX.sym("x")
+    solver = ca.qpsol("solver","qrqp",{"x":x,"f":(x-1.2)**2},{"print_iter":False,"print_header":False,"print_info":False})
+    self.checkarray(solver(x0=1.2,lbx=0.88,ubx=1.37,lam_x0=0.3)["x"],ca.DM(1.2))
+
   @requires_conic("qpoases")
   @requires_conic("qrqp")
   def test_qpoases_options(self):

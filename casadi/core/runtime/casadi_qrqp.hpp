@@ -123,8 +123,8 @@ void casadi_qrqp_work(const casadi_qrqp_prob<T1>* p, casadi_int* sz_arg, casadi_
   nnz_v = p->sp_v[2+p->sp_v[1]];
   nnz_r = p->sp_r[2+p->sp_r[1]];
   // Temporary work vectors
-  *sz_w = casadi_max(*sz_w, p->qp->nz); // casadi_project, tau memory
-  *sz_iw = casadi_max(*sz_iw, p->qp->nz); // casadi_trans, tau type, allzero
+  *sz_w = casadi_max(*sz_w, p->qp->nz+1); // casadi_project, tau memory
+  *sz_iw = casadi_max(*sz_iw, p->qp->nz+1); // casadi_trans, tau type, allzero
   *sz_w = casadi_max(*sz_w, 2*p->qp->nz); // casadi_qr
   // Persistent work vectors
   *sz_w += nnz_kkt; // kkt
