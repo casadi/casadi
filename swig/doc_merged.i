@@ -6340,11 +6340,11 @@ See also: sparsity_out, size_in, nnz_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L671
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L673
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1223-L1229
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1227-L1233
 
 >  const Sparsity & casadi::Function::sparsity_in(const std::string &iname) const
 ------------------------------------------------------------------------
@@ -6470,11 +6470,11 @@ See also: sparsity_out, size_in, nnz_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L671
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L673
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1223-L1229
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1227-L1233
 
 ";
 
@@ -6497,9 +6497,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L685
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L687
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1239-L1245
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1243-L1249
 
 >  const Sparsity & casadi::Function::sparsity_out(const std::string &iname) const
 ------------------------------------------------------------------------
@@ -6519,9 +6519,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L685
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L687
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1239-L1245
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1243-L1249
 
 ";
 
@@ -6667,11 +6667,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L704
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L706
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2339
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1263-L1269
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1267-L1273
 
 >  std::vector< bool > casadi::Function::is_diff_in() const
 ------------------------------------------------------------------------
@@ -6814,11 +6814,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L704
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L706
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2339
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1263-L1269
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1267-L1273
 
 ";
 
@@ -6964,9 +6964,9 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L705
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L707
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1271-L1277
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1275-L1281
 
 >  std::vector< bool > casadi::Function::is_diff_out() const
 ------------------------------------------------------------------------
@@ -7109,9 +7109,9 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L705
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L707
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1271-L1277
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1275-L1281
 
 ";
 
@@ -7255,11 +7255,11 @@ See also: wrap_as_needed, expand
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L779
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L781
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2181-L2183
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2185-L2187
 
 >  Function casadi::Function::wrap(const std::string &name) const
 ------------------------------------------------------------------------
@@ -7400,11 +7400,11 @@ See also: wrap_as_needed, expand
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L779
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L781
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2181-L2183
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2185-L2187
 
 ";
 
@@ -7535,11 +7535,11 @@ See also: wrap
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L796
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L798
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2678
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2189-L2191
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2193-L2195
 
 >  Function casadi::Function::wrap_as_needed(const std::string &name, const Dict &opts) const
 ------------------------------------------------------------------------
@@ -7667,11 +7667,11 @@ See also: wrap
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L796
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L798
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2678
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2189-L2191
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2193-L2195
 
 ";
 
@@ -7683,9 +7683,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2189-L2191
 ``iind``; use jac_sparsity(oind, iind) (note the reversed argument order)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948-L951
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950-L953
 
 >  const Sparsity casadi::Function::sparsity_jac(const std::string &iind, const std::string &oind, bool compact=false, bool symmetric=false) const
 ------------------------------------------------------------------------
@@ -7694,9 +7694,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948-L951
 ``iind``; use jac_sparsity(oind, iind) (note the reversed argument order)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948-L951
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950-L953
 
 ";
 
@@ -8063,9 +8063,9 @@ See also: default_in, convert_in, map, mapsum
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1028
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1030
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1733-L1740
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1737-L1744
 
 >  void casadi::Function::call(const MXDict &arg, MXDict &res, bool always_inline=false, bool never_inline=false) const
 ------------------------------------------------------------------------
@@ -8429,9 +8429,9 @@ See also: default_in, convert_in, map, mapsum
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1028
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1030
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1733-L1740
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1737-L1744
 
 ";
 
@@ -8448,9 +8448,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2077
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2079
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1681-L1695
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1685-L1699
 
 >  void casadi::Function::call_gen(const std::map< std::string, M > &arg, std::map< std::string, M > &res, bool always_inline, bool never_inline) const
 ------------------------------------------------------------------------
@@ -8464,9 +8464,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2077
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2079
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1681-L1695
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1685-L1699
 
 ";
 
@@ -8483,7 +8483,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1072
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1074
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L572-L584
 
@@ -8499,7 +8499,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1072
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1074
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L572-L584
 
@@ -8518,7 +8518,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1076
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1078
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L600-L613
 
@@ -8534,7 +8534,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1076
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1078
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L600-L613
 
@@ -8770,9 +8770,9 @@ See also: map, fold
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1266
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1268
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L690-L692
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L691-L693
 
 >  Function casadi::Function::mapaccum(casadi_int N, const Dict &opts=Dict()) const
 ------------------------------------------------------------------------
@@ -9003,9 +9003,9 @@ See also: map, fold
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1266
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1268
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L690-L692
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L691-L693
 
 ";
 
@@ -9239,9 +9239,9 @@ See also: map, fold
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1267
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L683-L689
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L683-L690
 ";
 
 %feature("docstring") casadi::Callback::map "
@@ -9412,11 +9412,11 @@ See also: mapaccum, mapsum, call
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1294
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7766
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L883-L918
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L886-L922
 
 >  Function casadi::Function::map(casadi_int n, const std::string &parallelization=\"serial\") const
 ------------------------------------------------------------------------
@@ -9587,11 +9587,11 @@ See also: mapaccum, mapsum, call
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1294
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7766
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L883-L918
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L886-L922
 
 ";
 
@@ -9714,11 +9714,11 @@ See also: generate_out, nz_from_in, nz_to_in, generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1574
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1576
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4539
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1495-L1505
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1499-L1509
 
 >  std::vector< DM > casadi::Function::generate_in(const std::string &fname)
 ------------------------------------------------------------------------
@@ -9838,11 +9838,11 @@ See also: generate_out, nz_from_in, nz_to_in, generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1574
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1576
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4539
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1495-L1505
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1499-L1509
 
 ";
 
@@ -9963,11 +9963,11 @@ See also: generate_in, nz_from_out, nz_to_out
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1589
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1507-L1517
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1511-L1521
 
 >  std::vector< DM > casadi::Function::generate_out(const std::string &fname)
 ------------------------------------------------------------------------
@@ -10085,11 +10085,11 @@ See also: generate_in, nz_from_out, nz_to_out
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1589
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1507-L1517
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1511-L1521
 
 ";
 
@@ -10212,9 +10212,9 @@ See also: generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1691
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1693
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1519-L1522
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1523-L1526
 
 >  void casadi::Function::export_code(const std::string &lang, std::ostream &stream, const Dict &options=Dict()) const
 ------------------------------------------------------------------------
@@ -10334,9 +10334,9 @@ See also: generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1691
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1693
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1519-L1522
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1523-L1526
 
 ";
 
@@ -10468,11 +10468,11 @@ See also: deserialize, save, load
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1642
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1644
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4816
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1536-L1540
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1540-L1544
 
 >  std::string casadi::Function::serialize(const Dict &opts=Dict()) const
 ------------------------------------------------------------------------
@@ -10601,11 +10601,11 @@ See also: deserialize, save, load
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1642
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1644
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4816
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1536-L1540
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1540-L1544
 
 ";
 
@@ -10624,7 +10624,7 @@ Since: 3.8.1
 Extra doc: https://github.com/casadi/casadi/wiki/L_2k4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1670
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1672
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/visualizer.cpp#L507-L509
 
@@ -10642,7 +10642,7 @@ Since: 3.8.1
 Extra doc: https://github.com/casadi/casadi/wiki/L_2k4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1670
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1672
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/visualizer.cpp#L507-L509
 
@@ -10780,11 +10780,11 @@ See also: load, serialize, FileSerializer
 Extra doc: https://github.com/casadi/casadi/wiki/L_240
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1687
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1689
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4912
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1531-L1534
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1535-L1538
 ";
 
 %feature("docstring") casadi::Callback::sx_in "
@@ -10949,9 +10949,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1752
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1754
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1830-L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1834-L1840
 
 >  const std::vector< SX > casadi::Function::sx_in() const
 ------------------------------------------------------------------------
@@ -11116,9 +11116,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1752
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1754
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1830-L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1834-L1840
 
 ";
 
@@ -11286,9 +11286,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1757
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1759
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1854-L1856
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
 
 >  const std::vector< MX > casadi::Function::mx_in() const
 ------------------------------------------------------------------------
@@ -11453,9 +11453,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1757
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1759
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1854-L1856
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
 
 ";
 
@@ -11623,7 +11623,7 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1766
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1768
 
 >  const std::vector< T > casadi::Function::sym_in() const
 ------------------------------------------------------------------------
@@ -11788,7 +11788,7 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1766
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1768
 
 ";
 
@@ -11807,9 +11807,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1782
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1784
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1838-L1844
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1842-L1848
 
 >  const std::vector< SX > casadi::Function::sx_out() const
 ------------------------------------------------------------------------
@@ -11825,9 +11825,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1782
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1784
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1838-L1844
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1842-L1848
 
 ";
 
@@ -11846,9 +11846,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1787
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1789
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1862-L1864
 
 >  const std::vector< MX > casadi::Function::mx_out() const
 ------------------------------------------------------------------------
@@ -11864,9 +11864,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1787
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1789
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1862-L1864
 
 ";
 
@@ -12016,11 +12016,11 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1806
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1808
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1862-L1864
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1866-L1868
 ";
 
 %feature("docstring") casadi::Callback::nz_from_out "
@@ -12167,11 +12167,11 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1807
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1809
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1866-L1868
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1870-L1872
 ";
 
 %feature("docstring") casadi::Callback::nz_to_in "
@@ -12318,11 +12318,11 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1808
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1810
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1870-L1872
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1874-L1876
 ";
 
 %feature("docstring") casadi::Callback::nz_to_out "
@@ -12469,9 +12469,9 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1809
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1811
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1874-L1876
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1878-L1880
 ";
 
 %feature("docstring") casadi::Callback::convert_in "
@@ -12634,9 +12634,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1914-L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1918-L1920
 
 >  std::vector< MX > casadi::Function::convert_in(const MXDict &arg) const
 ------------------------------------------------------------------------
@@ -12799,9 +12799,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1914-L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1918-L1920
 
 ";
 
@@ -12967,9 +12967,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1840
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1922-L1924
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1926-L1928
 
 >  std::vector< MX > casadi::Function::convert_out(const MXDict &arg) const
 ------------------------------------------------------------------------
@@ -13132,9 +13132,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1840
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1922-L1924
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1926-L1928
 
 ";
 
@@ -13234,11 +13234,11 @@ See also: jac_sparsity
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2001
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2003
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5989
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1951-L1953
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1955-L1957
 ";
 
 %feature("docstring") casadi::Callback::has_sprev "
@@ -13335,11 +13335,11 @@ See also: jac_sparsity
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2002
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2004
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5989
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1955-L1957
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1959-L1961
 ";
 
 %feature("docstring") casadi::Callback::type_name "
@@ -13476,11 +13476,11 @@ See also: if_else
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1385
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1387
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L948-L963
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L952-L967
 
 >  Function casadi::Function::conditional(const std::string &name, const Function &f, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -13601,11 +13601,11 @@ See also: if_else
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1385
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1387
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L948-L963
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L952-L967
 
 ";
 
@@ -13780,11 +13780,11 @@ See also: interpolant, MX::bspline
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wo
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1410
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1412
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7900
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L965-L982
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L969-L986
 ";
 
 %feature("docstring") casadi::Callback::if_else "
@@ -13905,11 +13905,11 @@ See also: conditional
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1428
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1430
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4144
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L984-L991
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L988-L995
 ";
 
 %feature("docstring") casadi::Callback::check_name "
@@ -14014,11 +14014,11 @@ See also: fix_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2125
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2127
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6288
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1578-L1604
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1582-L1608
 ";
 
 %feature("docstring") casadi::Callback::fix_name "
@@ -14123,11 +14123,11 @@ See also: check_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2138
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2140
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1627-L1660
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1631-L1664
 ";
 
 %feature("docstring") casadi::Callback::deserialize "
@@ -14145,9 +14145,9 @@ Since: 3.5.0: added overload ``deserialize(s)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2177
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2179
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1556-L1561
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1560-L1565
 
 >  Function casadi::Function::deserialize(DeserializingStream &s)
 ------------------------------------------------------------------------
@@ -14165,9 +14165,9 @@ Since: 3.5.0: added overload ``deserialize(s)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2177
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2179
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1556-L1561
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1560-L1565
 
 ";
 
@@ -14192,9 +14192,9 @@ Since: 3.5.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2170
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2172
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1611-L1619
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1615-L1623
 ";
 
 %feature("docstring") casadi::Callback::Callback "
@@ -16253,7 +16253,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L398
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L937
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L993-L995
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L997-L999
 ";
 
 %feature("docstring") casadi::Callback::n_out "
@@ -16345,7 +16345,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L407
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1033
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L997-L999
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1001-L1003
 ";
 
 %feature("docstring") casadi::Callback::activity "
@@ -16368,7 +16368,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ih
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L495
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1334-L1360
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1338-L1364
 ";
 
 %feature("docstring") casadi::Callback::name_in "
@@ -16384,7 +16384,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vi
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L554
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1199-L1205
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1203-L1209
 
 >  const std::string & casadi::Function::name_in(casadi_int ind) const
 ------------------------------------------------------------------------
@@ -16400,7 +16400,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vi
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L554
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1199-L1205
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1203-L1209
 
 ";
 
@@ -16419,7 +16419,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L561
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1207-L1213
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1211-L1217
 
 >  const std::string & casadi::Function::name_out(casadi_int ind) const
 ------------------------------------------------------------------------
@@ -16435,7 +16435,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L561
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1207-L1213
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1211-L1217
 
 ";
 
@@ -16563,7 +16563,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L573
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1810
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1169-L1175
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1173-L1179
 ";
 
 %feature("docstring") casadi::Callback::index_out "
@@ -16583,7 +16583,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L582
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1177-L1183
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1181-L1187
 ";
 
 %feature("docstring") casadi::Callback::has_in "
@@ -16682,7 +16682,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1908
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1185-L1190
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1189-L1194
 ";
 
 %feature("docstring") casadi::Callback::has_out "
@@ -16702,7 +16702,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ca
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L599
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1192-L1197
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1196-L1201
 ";
 
 %feature("docstring") casadi::Callback::default_in "
@@ -16712,8 +16712,10 @@ Get the value used for input ``ind`` when a call by name omits it.
 When calling with a dict (or keyword arguments), every input that is not
 given is filled with this scalar, broadcast to the input shape. For
 functions built from expressions it is 0 unless option \"default_in\" was
-set at construction. Solvers define their own: nlpsol uses -inf for lbx and
-lbg, inf for ubx and ubg, 0 for the rest.
+set at construction. Derivative functions (forward, reverse, jacobian) take
+the defaults of the original inputs and 0 for the other inputs. Solvers
+define their own: nlpsol uses -inf for lbx and lbg, inf for ubx and ubg, 0
+for the rest.
 
 <lang:python>
 ::
@@ -16830,11 +16832,11 @@ See also: max_in, min_in, nominal_in, convert_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L614
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L616
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1983
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1742-L1744
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1746-L1748
 ";
 
 %feature("docstring") casadi::Callback::max_in "
@@ -16928,11 +16930,11 @@ See also: min_in, default_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L625
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L627
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2086
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1746-L1748
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1750-L1752
 ";
 
 %feature("docstring") casadi::Callback::min_in "
@@ -16952,9 +16954,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vo
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L636
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L638
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1750-L1752
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1754-L1756
 ";
 
 %feature("docstring") casadi::Callback::nominal_in "
@@ -17055,11 +17057,11 @@ See also: nominal_out, default_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L647
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L649
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2158
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1754-L1756
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1758-L1760
 ";
 
 %feature("docstring") casadi::Callback::nominal_out "
@@ -17078,9 +17080,9 @@ Since: 3.6.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L656
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L658
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1758-L1760
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1762-L1764
 ";
 
 %feature("docstring") casadi::Callback::factory "
@@ -17314,11 +17316,11 @@ See also: jacobian, forward, reverse, which_depends
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L745
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L747
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7240
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2074-L2085
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2078-L2089
 ";
 
 %feature("docstring") casadi::Callback::oracle "
@@ -17457,11 +17459,11 @@ See also: get_function, find_functions
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L761
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L763
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2456
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2169-L2175
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2173-L2179
 ";
 
 %feature("docstring") casadi::Callback::which_depends "
@@ -17613,11 +17615,11 @@ See also: factory, jac_sparsity
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L817
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L819
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2777
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2088-L2095
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2092-L2099
 ";
 
 %feature("docstring") casadi::Callback::which_jump "
@@ -17683,11 +17685,11 @@ See also: which_depends, jump_sparsity, jumps_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rc
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L833
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L835
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7431
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1147-L1159
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1151-L1163
 ";
 
 %feature("docstring") casadi::Callback::print_dimensions "
@@ -17810,11 +17812,11 @@ See also: size_in, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L843
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L845
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2895
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1405-L1407
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1409-L1411
 ";
 
 %feature("docstring") casadi::Callback::print_options "
@@ -17836,9 +17838,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L856
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L858
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1409-L1411
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1413-L1415
 ";
 
 %feature("docstring") casadi::Callback::print_option "
@@ -17930,11 +17932,11 @@ See also: print_options, has_option
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w0
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L867
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L869
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2998
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1413-L1415
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1417-L1419
 ";
 
 %feature("docstring") casadi::Callback::has_option "
@@ -18026,11 +18028,11 @@ See also: print_options, change_option
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L876
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L878
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3068
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1417-L1424
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1421-L1428
 ";
 
 %feature("docstring") casadi::Callback::change_option "
@@ -18132,11 +18134,11 @@ See also: has_option
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L891
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L893
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3140
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1426-L1436
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1430-L1440
 ";
 
 %feature("docstring") casadi::Callback::reset_dump_count "
@@ -18152,9 +18154,9 @@ Since: 3.7.1
 Extra doc: https://github.com/casadi/casadi/wiki/L_2dy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L900
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L902
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1438-L1444
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1442-L1448
 ";
 
 %feature("docstring") casadi::Callback::jacobian_old "
@@ -18174,9 +18176,9 @@ Since: 3.3.0: changed overload ``jacobian_old(iind, oind)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L924
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L926
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1062-L1068
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1066-L1072
 ";
 
 %feature("docstring") casadi::Callback::hessian_old "
@@ -18197,9 +18199,9 @@ Since: 3.3.0: changed overload ``hessian_old(iind, oind)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L933
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L935
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1070-L1078
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1074-L1082
 ";
 
 %feature("docstring") casadi::Callback::jacobian "
@@ -18388,11 +18390,11 @@ See also: factory, forward, reverse, jac_sparsity, uses_output
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L977
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L979
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3286
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1090-L1096
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1094-L1100
 ";
 
 %feature("docstring") casadi::Callback::eval_activity "
@@ -18406,9 +18408,9 @@ Since: 3.8.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ii
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1148
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1150
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1325-L1332
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1329-L1336
 ";
 
 %feature("docstring") casadi::Callback::rev "
@@ -18426,7 +18428,7 @@ Since: 3.2.0: changed overload ``rev(arg, res)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1163
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1165
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L646-L661
 
@@ -18446,7 +18448,7 @@ Since: 3.2.0: changed overload ``rev(arg, res)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1163
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1165
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L646-L661
 
@@ -18465,7 +18467,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1180
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1182
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L663-L671
 
@@ -18481,7 +18483,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1180
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1182
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L663-L671
 
@@ -18500,7 +18502,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1196
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1198
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L673-L681
 
@@ -18516,7 +18518,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1196
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1198
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L673-L681
 
@@ -18662,11 +18664,11 @@ See also: map, call
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1216
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1218
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3436
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L930-L937
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L934-L941
 ";
 
 %feature("docstring") casadi::Callback::slice "
@@ -18812,11 +18814,11 @@ See also: factory
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1346
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1348
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3813
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L921-L928
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L925-L932
 ";
 
 %feature("docstring") casadi::Callback::forward "
@@ -18970,11 +18972,11 @@ See also: reverse, jacobian, factory
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1447
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1449
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1389-L1395
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1393-L1399
 ";
 
 %feature("docstring") casadi::Callback::reverse "
@@ -19111,11 +19113,11 @@ See also: forward, jacobian, factory
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1463
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1465
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4359
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1397-L1403
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1401-L1407
 ";
 
 %feature("docstring") casadi::Callback::jac_sparsity "
@@ -19210,11 +19212,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1489
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1491
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4465
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1127-L1135
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1131-L1139
 
 >  Sparsity casadi::Function::jac_sparsity(casadi_int oind, casadi_int iind, bool compact=false) const
 ------------------------------------------------------------------------
@@ -19309,11 +19311,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1489
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1491
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4465
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1127-L1135
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1131-L1139
 
 ";
 
@@ -19378,11 +19380,11 @@ See also: jac_sparsity, which_jump
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1502
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1504
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L8132
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1137-L1144
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1141-L1148
 ";
 
 %feature("docstring") casadi::Callback::generate "
@@ -19400,9 +19402,9 @@ Since: 3.2.0: changed overload ``generate(opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1539
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1541
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1451-L1453
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1455-L1457
 
 >  std::string casadi::Function::generate(const Dict &opts=Dict()) const
 ------------------------------------------------------------------------
@@ -19420,9 +19422,9 @@ Since: 3.2.0: changed overload ``generate(opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1539
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1541
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1451-L1453
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1455-L1457
 
 ";
 
@@ -19459,9 +19461,9 @@ Since: 3.2.0: changed overload ``generate_dependencies(fname, opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1ww
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1557
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1559
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1461-L1463
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1465-L1467
 ";
 
 %feature("docstring") casadi::Callback::stats "
@@ -19588,11 +19590,11 @@ See also: checkout
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1733
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1735
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L8303
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1104-L1114
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1108-L1118
 ";
 
 %feature("docstring") casadi::Callback::has_free "
@@ -19758,11 +19760,11 @@ See also: get_free, free_sx, free_mx
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x8
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1852
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1854
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5406
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1959-L1961
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1963-L1965
 ";
 
 %feature("docstring") casadi::Callback::get_free "
@@ -19780,9 +19782,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1861
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1863
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1447-L1449
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1451-L1453
 ";
 
 %feature("docstring") casadi::Callback::free_sx "
@@ -19800,9 +19802,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xa
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1870
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1872
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1935-L1941
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1939-L1945
 ";
 
 %feature("docstring") casadi::Callback::free_mx "
@@ -19901,11 +19903,11 @@ See also: has_free, free_sx
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xb
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1879
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1881
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5548
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1943-L1949
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1947-L1953
 ";
 
 %feature("docstring") casadi::Callback::generate_lifted "
@@ -19926,9 +19928,9 @@ Since: 3.2.0: changed overload ``generate_lifted(vdef_fcn, vinit_fcn)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xc
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1889
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1891
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1963-L1969
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1967-L1973
 ";
 
 %feature("docstring") casadi::Callback::n_nodes "
@@ -20019,11 +20021,11 @@ See also: n_instructions
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xd
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1902
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1904
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5627
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2027-L2033
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2031-L2037
 ";
 
 %feature("docstring") casadi::Callback::n_instructions "
@@ -20189,11 +20191,11 @@ See also: instruction_id, instructions_sx, n_nodes
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xe
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1918
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5695
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1971-L1977
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1975-L1981
 ";
 
 %feature("docstring") casadi::Callback::instruction_id "
@@ -20214,9 +20216,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xf
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1928
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1930
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1995-L2001
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1999-L2005
 ";
 
 %feature("docstring") casadi::Callback::instruction_input "
@@ -20237,9 +20239,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1940
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1942
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2003-L2009
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2007-L2013
 ";
 
 %feature("docstring") casadi::Callback::instruction_constant "
@@ -20259,9 +20261,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1951
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1953
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2011-L2017
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2015-L2021
 ";
 
 %feature("docstring") casadi::Callback::instruction_output "
@@ -20282,9 +20284,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1963
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1965
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2019-L2025
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2023-L2029
 ";
 
 %feature("docstring") casadi::Callback::instruction_MX "
@@ -20381,11 +20383,11 @@ See also: n_instructions, instructions_sx
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1974
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1976
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5837
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1979-L1985
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1983-L1989
 ";
 
 %feature("docstring") casadi::Callback::instructions_sx "
@@ -20484,11 +20486,11 @@ See also: n_instructions, instruction_MX
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1986
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1988
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5913
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1987-L1993
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1991-L1997
 ";
 
 %feature("docstring") casadi::Callback::sz_arg "
@@ -20585,11 +20587,11 @@ See also: sz_res, sz_iw, sz_w, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2015
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2017
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6061
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1283-L1283
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1287-L1287
 ";
 
 %feature("docstring") casadi::Callback::sz_res "
@@ -20605,9 +20607,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2024
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2026
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1285-L1285
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1289-L1289
 ";
 
 %feature("docstring") casadi::Callback::sz_iw "
@@ -20621,9 +20623,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xo
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2031
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2033
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1287-L1287
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1291-L1291
 ";
 
 %feature("docstring") casadi::Callback::sz_w "
@@ -20637,9 +20639,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2038
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2040
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1289-L1289
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1293-L1293
 ";
 
 %feature("docstring") casadi::Callback::sz_work "
@@ -20653,9 +20655,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2046
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1279-L1281
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1283-L1285
 ";
 
 %feature("docstring") casadi::Callback::set_work "
@@ -20669,9 +20671,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2053
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1362-L1369
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1366-L1373
 ";
 
 %feature("docstring") casadi::Callback::set_temp "
@@ -20685,9 +20687,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2061
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2063
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1371-L1378
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1375-L1382
 ";
 
 %feature("docstring") casadi::Callback::setup "
@@ -20701,9 +20703,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2069
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2071
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1380-L1387
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1384-L1391
 ";
 
 %feature("docstring") casadi::Callback::merge "
@@ -20717,9 +20719,9 @@ Since: 3.7.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2b6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2085
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2087
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1930-L1933
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1934-L1937
 ";
 
 %feature("docstring") casadi::Callback::name "
@@ -20801,11 +20803,11 @@ See also: check_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2096
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2098
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6133
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1569-L1576
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1573-L1580
 ";
 
 %feature("docstring") casadi::Callback::is_a "
@@ -20924,11 +20926,11 @@ See also: class_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2111
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2113
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6195
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1926-L1928
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1930-L1932
 ";
 
 %feature("docstring") casadi::Callback::assert_size_in "
@@ -21034,11 +21036,11 @@ See also: assert_size_out, size_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2186
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2188
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6550
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2047-L2053
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2051-L2057
 ";
 
 %feature("docstring") casadi::Callback::assert_size_out "
@@ -21046,11 +21048,11 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2047-L2053
 Raise an error unless output ``i`` is ``nrow-by-ncol.``
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2189
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2191
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6550
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2055-L2060
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2059-L2064
 ";
 
 %feature("docstring") casadi::Callback::assert_sparsity_out "
@@ -21069,9 +21071,9 @@ Since: 3.6.2
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ml
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2201
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2203
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2062-L2071
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2066-L2075
 ";
 
 %feature("docstring") casadi::Callback::checkout "
@@ -21183,11 +21185,11 @@ See also: release, stats, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2216
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2218
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6636
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2035-L2037
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2039-L2041
 ";
 
 %feature("docstring") casadi::Callback::release "
@@ -21195,11 +21197,11 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2035-L2037
 Give back a memory object obtained with checkout.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2219
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2221
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6636
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2039-L2041
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2043-L2045
 ";
 
 %feature("docstring") casadi::Callback::memory "
@@ -21207,9 +21209,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2039-L2041
 Get memory object.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2223
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2225
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2043-L2045
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2047-L2049
 ";
 
 %feature("docstring") casadi::Callback::cache "
@@ -21322,11 +21324,11 @@ See also: jacobian, forward, reverse
 Extra doc: https://github.com/casadi/casadi/wiki/L_26i
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2241
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2243
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6720
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2097-L2104
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2101-L2108
 ";
 
 %feature("docstring") casadi::Callback::get_function "
@@ -21344,9 +21346,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2267
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2115-L2121
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2119-L2125
 
 >  Function casadi::Function::get_function(const std::string &name) const
 ------------------------------------------------------------------------
@@ -21364,9 +21366,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2267
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2115-L2121
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2119-L2125
 
 ";
 
@@ -21389,9 +21391,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2278
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2280
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2123-L2130
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2127-L2134
 ";
 
 %feature("docstring") casadi::Callback::find_functions "
@@ -21553,11 +21555,11 @@ See also: find_function, get_function
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2294
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6936
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2132-L2147
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2136-L2151
 ";
 
 %feature("docstring") casadi::Callback::find_function "
@@ -21581,9 +21583,9 @@ Since: 3.6.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2306
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2308
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2149-L2166
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2153-L2170
 ";
 
 %feature("docstring") casadi::Callback::info "
@@ -21670,11 +21672,11 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2316
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2318
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7066
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2203-L2205
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2207-L2209
 ";
 
 %feature("docstring") casadi::Callback::class_name "
@@ -34316,7 +34318,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1072
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1074
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L572-L584
 
@@ -34332,7 +34334,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1072
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1074
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L572-L584
 
@@ -34351,7 +34353,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1076
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1078
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L600-L613
 
@@ -34367,7 +34369,7 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1076
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1078
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L600-L613
 
@@ -37986,11 +37988,11 @@ See also: sparsity_out, size_in, nnz_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L671
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L673
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1223-L1229
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1227-L1233
 
 >  const Sparsity & casadi::Function::sparsity_in(const std::string &iname) const
 ------------------------------------------------------------------------
@@ -38116,11 +38118,11 @@ See also: sparsity_out, size_in, nnz_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L671
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L673
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1223-L1229
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1227-L1233
 
 ";
 
@@ -38143,9 +38145,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L685
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L687
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1239-L1245
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1243-L1249
 
 >  const Sparsity & casadi::Function::sparsity_out(const std::string &iname) const
 ------------------------------------------------------------------------
@@ -38165,9 +38167,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L685
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L687
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1239-L1245
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1243-L1249
 
 ";
 
@@ -38313,11 +38315,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L704
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L706
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2339
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1263-L1269
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1267-L1273
 
 >  std::vector< bool > casadi::Function::is_diff_in() const
 ------------------------------------------------------------------------
@@ -38460,11 +38462,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L704
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L706
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2339
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1263-L1269
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1267-L1273
 
 ";
 
@@ -38610,9 +38612,9 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L705
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L707
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1271-L1277
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1275-L1281
 
 >  std::vector< bool > casadi::Function::is_diff_out() const
 ------------------------------------------------------------------------
@@ -38755,9 +38757,9 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L705
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L707
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1271-L1277
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1275-L1281
 
 ";
 
@@ -38901,11 +38903,11 @@ See also: wrap_as_needed, expand
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L779
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L781
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2181-L2183
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2185-L2187
 
 >  Function casadi::Function::wrap(const std::string &name) const
 ------------------------------------------------------------------------
@@ -39046,11 +39048,11 @@ See also: wrap_as_needed, expand
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L779
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L781
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2181-L2183
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2185-L2187
 
 ";
 
@@ -39181,11 +39183,11 @@ See also: wrap
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L796
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L798
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2678
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2189-L2191
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2193-L2195
 
 >  Function casadi::Function::wrap_as_needed(const std::string &name, const Dict &opts) const
 ------------------------------------------------------------------------
@@ -39313,11 +39315,11 @@ See also: wrap
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L796
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L798
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2678
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2189-L2191
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2193-L2195
 
 ";
 
@@ -39329,9 +39331,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2189-L2191
 ``iind``; use jac_sparsity(oind, iind) (note the reversed argument order)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948-L951
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950-L953
 
 >  const Sparsity casadi::Function::sparsity_jac(const std::string &iind, const std::string &oind, bool compact=false, bool symmetric=false) const
 ------------------------------------------------------------------------
@@ -39340,9 +39342,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948-L951
 ``iind``; use jac_sparsity(oind, iind) (note the reversed argument order)
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L948-L951
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L950-L953
 
 ";
 
@@ -39709,9 +39711,9 @@ See also: default_in, convert_in, map, mapsum
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1028
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1030
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1733-L1740
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1737-L1744
 
 >  void casadi::Function::call(const MXDict &arg, MXDict &res, bool always_inline=false, bool never_inline=false) const
 ------------------------------------------------------------------------
@@ -40075,9 +40077,9 @@ See also: default_in, convert_in, map, mapsum
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1028
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1030
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1733-L1740
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1737-L1744
 
 ";
 
@@ -40094,9 +40096,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2077
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2079
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1681-L1695
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1685-L1699
 
 >  void casadi::Function::call_gen(const std::map< std::string, M > &arg, std::map< std::string, M > &res, bool always_inline, bool never_inline) const
 ------------------------------------------------------------------------
@@ -40110,9 +40112,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2077
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2079
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1681-L1695
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1685-L1699
 
 ";
 
@@ -40346,9 +40348,9 @@ See also: map, fold
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1266
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1268
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L690-L692
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L691-L693
 
 >  Function casadi::Function::mapaccum(casadi_int N, const Dict &opts=Dict()) const
 ------------------------------------------------------------------------
@@ -40579,9 +40581,9 @@ See also: map, fold
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1266
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1268
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L690-L692
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L691-L693
 
 ";
 
@@ -40815,9 +40817,9 @@ See also: map, fold
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1267
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L683-L689
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L683-L690
 ";
 
 %feature("docstring") casadi::Function::map "
@@ -40988,11 +40990,11 @@ See also: mapaccum, mapsum, call
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1294
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7766
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L883-L918
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L886-L922
 
 >  Function casadi::Function::map(casadi_int n, const std::string &parallelization=\"serial\") const
 ------------------------------------------------------------------------
@@ -41163,11 +41165,11 @@ See also: mapaccum, mapsum, call
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1294
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7766
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L883-L918
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L886-L922
 
 ";
 
@@ -41290,11 +41292,11 @@ See also: generate_out, nz_from_in, nz_to_in, generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1574
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1576
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4539
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1495-L1505
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1499-L1509
 
 >  std::vector< DM > casadi::Function::generate_in(const std::string &fname)
 ------------------------------------------------------------------------
@@ -41414,11 +41416,11 @@ See also: generate_out, nz_from_in, nz_to_in, generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1574
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1576
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4539
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1495-L1505
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1499-L1509
 
 ";
 
@@ -41539,11 +41541,11 @@ See also: generate_in, nz_from_out, nz_to_out
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1589
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1507-L1517
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1511-L1521
 
 >  std::vector< DM > casadi::Function::generate_out(const std::string &fname)
 ------------------------------------------------------------------------
@@ -41661,11 +41663,11 @@ See also: generate_in, nz_from_out, nz_to_out
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1589
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1507-L1517
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1511-L1521
 
 ";
 
@@ -41788,9 +41790,9 @@ See also: generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1691
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1693
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1519-L1522
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1523-L1526
 
 >  void casadi::Function::export_code(const std::string &lang, std::ostream &stream, const Dict &options=Dict()) const
 ------------------------------------------------------------------------
@@ -41910,9 +41912,9 @@ See also: generate
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1691
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1693
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1519-L1522
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1523-L1526
 
 ";
 
@@ -42044,11 +42046,11 @@ See also: deserialize, save, load
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1642
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1644
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4816
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1536-L1540
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1540-L1544
 
 >  std::string casadi::Function::serialize(const Dict &opts=Dict()) const
 ------------------------------------------------------------------------
@@ -42177,11 +42179,11 @@ See also: deserialize, save, load
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1642
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1644
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4816
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1536-L1540
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1540-L1544
 
 ";
 
@@ -42200,7 +42202,7 @@ Since: 3.8.1
 Extra doc: https://github.com/casadi/casadi/wiki/L_2k4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1670
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1672
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/visualizer.cpp#L507-L509
 
@@ -42218,7 +42220,7 @@ Since: 3.8.1
 Extra doc: https://github.com/casadi/casadi/wiki/L_2k4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1670
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1672
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/visualizer.cpp#L507-L509
 
@@ -42356,11 +42358,11 @@ See also: load, serialize, FileSerializer
 Extra doc: https://github.com/casadi/casadi/wiki/L_240
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1687
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1689
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4912
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1531-L1534
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1535-L1538
 ";
 
 %feature("docstring") casadi::Function::sx_in "
@@ -42525,9 +42527,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1752
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1754
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1830-L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1834-L1840
 
 >  const std::vector< SX > casadi::Function::sx_in() const
 ------------------------------------------------------------------------
@@ -42692,9 +42694,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1752
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1754
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1830-L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1834-L1840
 
 ";
 
@@ -42862,9 +42864,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1757
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1759
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1854-L1856
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
 
 >  const std::vector< MX > casadi::Function::mx_in() const
 ------------------------------------------------------------------------
@@ -43029,9 +43031,9 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1757
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1759
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1854-L1856
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
 
 ";
 
@@ -43199,7 +43201,7 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1766
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1768
 
 >  const std::vector< T > casadi::Function::sym_in() const
 ------------------------------------------------------------------------
@@ -43364,7 +43366,7 @@ See also: sx_out, mx_out, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1766
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1768
 
 ";
 
@@ -43383,9 +43385,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1782
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1784
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1838-L1844
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1842-L1848
 
 >  const std::vector< SX > casadi::Function::sx_out() const
 ------------------------------------------------------------------------
@@ -43401,9 +43403,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1782
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1784
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1838-L1844
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1842-L1848
 
 ";
 
@@ -43422,9 +43424,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1787
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1789
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1862-L1864
 
 >  const std::vector< MX > casadi::Function::mx_out() const
 ------------------------------------------------------------------------
@@ -43440,9 +43442,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1787
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1789
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1858-L1860
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1862-L1864
 
 ";
 
@@ -43592,11 +43594,11 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1806
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1808
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1862-L1864
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1866-L1868
 ";
 
 %feature("docstring") casadi::Function::nz_from_out "
@@ -43743,11 +43745,11 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1807
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1809
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1866-L1868
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1870-L1872
 ";
 
 %feature("docstring") casadi::Function::nz_to_in "
@@ -43894,11 +43896,11 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1808
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1810
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5151
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1870-L1872
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1874-L1876
 ";
 
 %feature("docstring") casadi::Function::nz_to_out "
@@ -44045,9 +44047,9 @@ See also: convert_in, generate_in, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1809
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1811
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1874-L1876
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1878-L1880
 ";
 
 %feature("docstring") casadi::Function::convert_in "
@@ -44210,9 +44212,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1914-L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1918-L1920
 
 >  std::vector< MX > casadi::Function::convert_in(const MXDict &arg) const
 ------------------------------------------------------------------------
@@ -44375,9 +44377,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1836
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1914-L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1918-L1920
 
 ";
 
@@ -44543,9 +44545,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1840
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1922-L1924
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1926-L1928
 
 >  std::vector< MX > casadi::Function::convert_out(const MXDict &arg) const
 ------------------------------------------------------------------------
@@ -44708,9 +44710,9 @@ See also: call, default_in, nz_from_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1838
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1840
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1922-L1924
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1926-L1928
 
 ";
 
@@ -44810,11 +44812,11 @@ See also: jac_sparsity
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2001
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2003
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5989
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1951-L1953
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1955-L1957
 ";
 
 %feature("docstring") casadi::Function::has_sprev "
@@ -44911,11 +44913,11 @@ See also: jac_sparsity
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2002
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2004
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5989
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1955-L1957
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1959-L1961
 ";
 
 %feature("docstring") casadi::Function::type_name "
@@ -45120,11 +45122,11 @@ See also: if_else
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1385
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1387
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L948-L963
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L952-L967
 
 >  Function casadi::Function::conditional(const std::string &name, const Function &f, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -45245,11 +45247,11 @@ See also: if_else
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1385
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1387
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L948-L963
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L952-L967
 
 ";
 
@@ -45424,11 +45426,11 @@ See also: interpolant, MX::bspline
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wo
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1410
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1412
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7900
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L965-L982
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L969-L986
 ";
 
 %feature("docstring") casadi::Function::if_else "
@@ -45549,11 +45551,11 @@ See also: conditional
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1428
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1430
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4144
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L984-L991
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L988-L995
 ";
 
 %feature("docstring") casadi::Function::check_name "
@@ -45658,11 +45660,11 @@ See also: fix_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2125
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2127
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6288
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1578-L1604
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1582-L1608
 ";
 
 %feature("docstring") casadi::Function::fix_name "
@@ -45767,11 +45769,11 @@ See also: check_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2138
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2140
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1627-L1660
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1631-L1664
 ";
 
 %feature("docstring") casadi::Function::deserialize "
@@ -45789,9 +45791,9 @@ Since: 3.5.0: added overload ``deserialize(s)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2177
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2179
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1556-L1561
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1560-L1565
 
 >  Function casadi::Function::deserialize(DeserializingStream &s)
 ------------------------------------------------------------------------
@@ -45809,9 +45811,9 @@ Since: 3.5.0: added overload ``deserialize(s)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2177
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2179
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1556-L1561
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1560-L1565
 
 ";
 
@@ -45836,9 +45838,9 @@ Since: 3.5.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2170
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2172
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1611-L1619
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1615-L1623
 ";
 
 %feature("docstring") casadi::Function::~Function "
@@ -45974,7 +45976,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L398
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L937
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L993-L995
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L997-L999
 ";
 
 %feature("docstring") casadi::Function::n_out "
@@ -46066,7 +46068,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L407
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1033
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L997-L999
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1001-L1003
 ";
 
 %feature("docstring") casadi::Function::activity "
@@ -46089,7 +46091,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ih
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L495
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1334-L1360
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1338-L1364
 ";
 
 %feature("docstring") casadi::Function::name_in "
@@ -46105,7 +46107,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vi
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L554
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1199-L1205
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1203-L1209
 
 >  const std::string & casadi::Function::name_in(casadi_int ind) const
 ------------------------------------------------------------------------
@@ -46121,7 +46123,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vi
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L554
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1199-L1205
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1203-L1209
 
 ";
 
@@ -46140,7 +46142,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L561
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1207-L1213
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1211-L1217
 
 >  const std::string & casadi::Function::name_out(casadi_int ind) const
 ------------------------------------------------------------------------
@@ -46156,7 +46158,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L561
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1207-L1213
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1211-L1217
 
 ";
 
@@ -46284,7 +46286,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L573
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1810
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1169-L1175
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1173-L1179
 ";
 
 %feature("docstring") casadi::Function::index_out "
@@ -46304,7 +46306,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1vl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L582
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1177-L1183
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1181-L1187
 ";
 
 %feature("docstring") casadi::Function::has_in "
@@ -46403,7 +46405,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L591
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1908
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1185-L1190
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1189-L1194
 ";
 
 %feature("docstring") casadi::Function::has_out "
@@ -46423,7 +46425,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ca
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L599
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1192-L1197
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1196-L1201
 ";
 
 %feature("docstring") casadi::Function::default_in "
@@ -46433,8 +46435,10 @@ Get the value used for input ``ind`` when a call by name omits it.
 When calling with a dict (or keyword arguments), every input that is not
 given is filled with this scalar, broadcast to the input shape. For
 functions built from expressions it is 0 unless option \"default_in\" was
-set at construction. Solvers define their own: nlpsol uses -inf for lbx and
-lbg, inf for ubx and ubg, 0 for the rest.
+set at construction. Derivative functions (forward, reverse, jacobian) take
+the defaults of the original inputs and 0 for the other inputs. Solvers
+define their own: nlpsol uses -inf for lbx and lbg, inf for ubx and ubg, 0
+for the rest.
 
 <lang:python>
 ::
@@ -46551,11 +46555,11 @@ See also: max_in, min_in, nominal_in, convert_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L614
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L616
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L1983
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1742-L1744
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1746-L1748
 ";
 
 %feature("docstring") casadi::Function::max_in "
@@ -46649,11 +46653,11 @@ See also: min_in, default_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L625
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L627
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2086
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1746-L1748
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1750-L1752
 ";
 
 %feature("docstring") casadi::Function::min_in "
@@ -46673,9 +46677,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vo
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L636
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L638
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1750-L1752
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1754-L1756
 ";
 
 %feature("docstring") casadi::Function::nominal_in "
@@ -46776,11 +46780,11 @@ See also: nominal_out, default_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L647
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L649
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2158
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1754-L1756
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1758-L1760
 ";
 
 %feature("docstring") casadi::Function::nominal_out "
@@ -46799,9 +46803,9 @@ Since: 3.6.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L656
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L658
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1758-L1760
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1762-L1764
 ";
 
 %feature("docstring") casadi::Function::factory "
@@ -47035,11 +47039,11 @@ See also: jacobian, forward, reverse, which_depends
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L745
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L747
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7240
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2074-L2085
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2078-L2089
 ";
 
 %feature("docstring") casadi::Function::oracle "
@@ -47178,11 +47182,11 @@ See also: get_function, find_functions
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L761
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L763
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2456
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2169-L2175
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2173-L2179
 ";
 
 %feature("docstring") casadi::Function::which_depends "
@@ -47334,11 +47338,11 @@ See also: factory, jac_sparsity
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L817
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L819
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2777
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2088-L2095
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2092-L2099
 ";
 
 %feature("docstring") casadi::Function::which_jump "
@@ -47404,11 +47408,11 @@ See also: which_depends, jump_sparsity, jumps_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rc
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L833
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L835
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7431
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1147-L1159
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1151-L1163
 ";
 
 %feature("docstring") casadi::Function::print_dimensions "
@@ -47531,11 +47535,11 @@ See also: size_in, sparsity_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L843
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L845
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2895
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1405-L1407
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1409-L1411
 ";
 
 %feature("docstring") casadi::Function::print_options "
@@ -47557,9 +47561,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1vz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L856
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L858
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1409-L1411
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1413-L1415
 ";
 
 %feature("docstring") casadi::Function::print_option "
@@ -47651,11 +47655,11 @@ See also: print_options, has_option
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w0
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L867
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L869
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L2998
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1413-L1415
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1417-L1419
 ";
 
 %feature("docstring") casadi::Function::has_option "
@@ -47747,11 +47751,11 @@ See also: print_options, change_option
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L876
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L878
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3068
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1417-L1424
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1421-L1428
 ";
 
 %feature("docstring") casadi::Function::change_option "
@@ -47853,11 +47857,11 @@ See also: has_option
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L891
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L893
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3140
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1426-L1436
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1430-L1440
 ";
 
 %feature("docstring") casadi::Function::reset_dump_count "
@@ -47873,9 +47877,9 @@ Since: 3.7.1
 Extra doc: https://github.com/casadi/casadi/wiki/L_2dy
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L900
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L902
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1438-L1444
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1442-L1448
 ";
 
 %feature("docstring") casadi::Function::uses_output "
@@ -47970,11 +47974,11 @@ See also: jacobian, forward, reverse
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w3
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L914
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L916
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3216
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1057-L1059
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1061-L1063
 ";
 
 %feature("docstring") casadi::Function::jacobian_old "
@@ -47994,9 +47998,9 @@ Since: 3.3.0: changed overload ``jacobian_old(iind, oind)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L924
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L926
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1062-L1068
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1066-L1072
 ";
 
 %feature("docstring") casadi::Function::hessian_old "
@@ -48017,9 +48021,9 @@ Since: 3.3.0: changed overload ``hessian_old(iind, oind)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L933
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L935
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1070-L1078
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1074-L1082
 ";
 
 %feature("docstring") casadi::Function::jacobian "
@@ -48208,11 +48212,11 @@ See also: factory, forward, reverse, jac_sparsity, uses_output
 Extra doc: https://github.com/casadi/casadi/wiki/L_1w6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L977
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L979
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3286
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1090-L1096
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1094-L1100
 ";
 
 %feature("docstring") casadi::Function::eval_activity "
@@ -48226,9 +48230,9 @@ Since: 3.8.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ii
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1148
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1150
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1325-L1332
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1329-L1336
 ";
 
 %feature("docstring") casadi::Function::rev "
@@ -48246,7 +48250,7 @@ Since: 3.2.0: changed overload ``rev(arg, res)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1163
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1165
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L646-L661
 
@@ -48266,7 +48270,7 @@ Since: 3.2.0: changed overload ``rev(arg, res)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1163
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1165
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L646-L661
 
@@ -48285,7 +48289,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1180
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1182
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L663-L671
 
@@ -48301,7 +48305,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2re
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1180
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1182
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L663-L671
 
@@ -48320,7 +48324,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1196
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1198
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L673-L681
 
@@ -48336,7 +48340,7 @@ Since: unreleased
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1196
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1198
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L673-L681
 
@@ -48482,11 +48486,11 @@ See also: map, call
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1216
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1218
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3436
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L930-L937
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L934-L941
 ";
 
 %feature("docstring") casadi::Function::slice "
@@ -48632,11 +48636,11 @@ See also: factory
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1346
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1348
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L3813
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L921-L928
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L925-L932
 ";
 
 %feature("docstring") casadi::Function::forward "
@@ -48790,11 +48794,11 @@ See also: reverse, jacobian, factory
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1447
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1449
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1389-L1395
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1393-L1399
 ";
 
 %feature("docstring") casadi::Function::reverse "
@@ -48931,11 +48935,11 @@ See also: forward, jacobian, factory
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1463
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1465
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4359
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1397-L1403
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1401-L1407
 ";
 
 %feature("docstring") casadi::Function::jac_sparsity "
@@ -49030,11 +49034,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1489
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1491
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4465
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1127-L1135
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1131-L1139
 
 >  Sparsity casadi::Function::jac_sparsity(casadi_int oind, casadi_int iind, bool compact=false) const
 ------------------------------------------------------------------------
@@ -49129,11 +49133,11 @@ See also: jacobian
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1489
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1491
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L4465
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1127-L1135
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1131-L1139
 
 ";
 
@@ -49198,11 +49202,11 @@ See also: jac_sparsity, which_jump
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1502
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1504
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L8132
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1137-L1144
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1141-L1148
 ";
 
 %feature("docstring") casadi::Function::generate "
@@ -49220,9 +49224,9 @@ Since: 3.2.0: changed overload ``generate(opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1539
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1541
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1451-L1453
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1455-L1457
 
 >  std::string casadi::Function::generate(const Dict &opts=Dict()) const
 ------------------------------------------------------------------------
@@ -49240,9 +49244,9 @@ Since: 3.2.0: changed overload ``generate(opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1wv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1539
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1541
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1451-L1453
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1455-L1457
 
 ";
 
@@ -49279,9 +49283,9 @@ Since: 3.2.0: changed overload ``generate_dependencies(fname, opts)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1ww
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1557
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1559
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1461-L1463
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1465-L1467
 ";
 
 %feature("docstring") casadi::Function::stats "
@@ -49408,11 +49412,11 @@ See also: checkout
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1733
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1735
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L8303
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1104-L1114
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1108-L1118
 ";
 
 %feature("docstring") casadi::Function::has_free "
@@ -49578,11 +49582,11 @@ See also: get_free, free_sx, free_mx
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x8
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1852
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1854
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5406
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1959-L1961
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1963-L1965
 ";
 
 %feature("docstring") casadi::Function::get_free "
@@ -49600,9 +49604,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1x9
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1861
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1863
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1447-L1449
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1451-L1453
 ";
 
 %feature("docstring") casadi::Function::free_sx "
@@ -49620,9 +49624,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xa
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1870
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1872
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1935-L1941
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1939-L1945
 ";
 
 %feature("docstring") casadi::Function::free_mx "
@@ -49721,11 +49725,11 @@ See also: has_free, free_sx
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xb
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1879
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1881
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5548
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1943-L1949
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1947-L1953
 ";
 
 %feature("docstring") casadi::Function::generate_lifted "
@@ -49746,9 +49750,9 @@ Since: 3.2.0: changed overload ``generate_lifted(vdef_fcn, vinit_fcn)``
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xc
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1889
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1891
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1963-L1969
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1967-L1973
 ";
 
 %feature("docstring") casadi::Function::n_nodes "
@@ -49839,11 +49843,11 @@ See also: n_instructions
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xd
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1902
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1904
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5627
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2027-L2033
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2031-L2037
 ";
 
 %feature("docstring") casadi::Function::n_instructions "
@@ -50009,11 +50013,11 @@ See also: instruction_id, instructions_sx, n_nodes
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xe
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1916
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1918
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5695
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1971-L1977
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1975-L1981
 ";
 
 %feature("docstring") casadi::Function::instruction_id "
@@ -50034,9 +50038,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xf
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1928
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1930
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1995-L2001
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1999-L2005
 ";
 
 %feature("docstring") casadi::Function::instruction_input "
@@ -50057,9 +50061,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xg
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1940
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1942
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2003-L2009
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2007-L2013
 ";
 
 %feature("docstring") casadi::Function::instruction_constant "
@@ -50079,9 +50083,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xh
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1951
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1953
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2011-L2017
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2015-L2021
 ";
 
 %feature("docstring") casadi::Function::instruction_output "
@@ -50102,9 +50106,9 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xi
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1963
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1965
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2019-L2025
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2023-L2029
 ";
 
 %feature("docstring") casadi::Function::instruction_MX "
@@ -50201,11 +50205,11 @@ See also: n_instructions, instructions_sx
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xj
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1974
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1976
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5837
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1979-L1985
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1983-L1989
 ";
 
 %feature("docstring") casadi::Function::instructions_sx "
@@ -50304,11 +50308,11 @@ See also: n_instructions, instruction_MX
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1986
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L1988
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L5913
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1987-L1993
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1991-L1997
 ";
 
 %feature("docstring") casadi::Function::sz_arg "
@@ -50405,11 +50409,11 @@ See also: sz_res, sz_iw, sz_w, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2015
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2017
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6061
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1283-L1283
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1287-L1287
 ";
 
 %feature("docstring") casadi::Function::sz_res "
@@ -50425,9 +50429,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2024
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2026
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1285-L1285
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1289-L1289
 ";
 
 %feature("docstring") casadi::Function::sz_iw "
@@ -50441,9 +50445,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xo
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2031
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2033
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1287-L1287
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1291-L1291
 ";
 
 %feature("docstring") casadi::Function::sz_w "
@@ -50457,9 +50461,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2038
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2040
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1289-L1289
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1293-L1293
 ";
 
 %feature("docstring") casadi::Function::sz_work "
@@ -50473,9 +50477,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2046
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1279-L1281
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1283-L1285
 ";
 
 %feature("docstring") casadi::Function::set_work "
@@ -50489,9 +50493,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2053
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1362-L1369
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1366-L1373
 ";
 
 %feature("docstring") casadi::Function::set_temp "
@@ -50505,9 +50509,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2061
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2063
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1371-L1378
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1375-L1382
 ";
 
 %feature("docstring") casadi::Function::setup "
@@ -50521,9 +50525,9 @@ Since: 3.0.0 or earlier
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2069
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2071
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1380-L1387
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1384-L1391
 ";
 
 %feature("docstring") casadi::Function::merge "
@@ -50537,9 +50541,9 @@ Since: 3.7.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2b6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2085
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2087
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1930-L1933
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1934-L1937
 ";
 
 %feature("docstring") casadi::Function::name "
@@ -50621,11 +50625,11 @@ See also: check_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2096
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2098
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6133
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1569-L1576
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1573-L1580
 ";
 
 %feature("docstring") casadi::Function::is_a "
@@ -50744,11 +50748,11 @@ See also: class_name
 Extra doc: https://github.com/casadi/casadi/wiki/L_1xw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2111
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2113
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6195
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1926-L1928
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L1930-L1932
 ";
 
 %feature("docstring") casadi::Function::assert_size_in "
@@ -50854,11 +50858,11 @@ See also: assert_size_out, size_in
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2186
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2188
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6550
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2047-L2053
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2051-L2057
 ";
 
 %feature("docstring") casadi::Function::assert_size_out "
@@ -50866,11 +50870,11 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2047-L2053
 Raise an error unless output ``i`` is ``nrow-by-ncol.``
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2189
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2191
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6550
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2055-L2060
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2059-L2064
 ";
 
 %feature("docstring") casadi::Function::assert_sparsity_out "
@@ -50889,9 +50893,9 @@ Since: 3.6.2
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ml
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2201
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2203
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2062-L2071
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2066-L2075
 ";
 
 %feature("docstring") casadi::Function::checkout "
@@ -51003,11 +51007,11 @@ See also: release, stats, FunctionBuffer
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2216
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2218
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6636
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2035-L2037
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2039-L2041
 ";
 
 %feature("docstring") casadi::Function::release "
@@ -51015,11 +51019,11 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2035-L2037
 Give back a memory object obtained with checkout.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2219
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2221
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6636
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2039-L2041
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2043-L2045
 ";
 
 %feature("docstring") casadi::Function::memory "
@@ -51027,9 +51031,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2039-L2041
 Get memory object.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2223
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2225
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2043-L2045
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2047-L2049
 ";
 
 %feature("docstring") casadi::Function::cache "
@@ -51142,11 +51146,11 @@ See also: jacobian, forward, reverse
 Extra doc: https://github.com/casadi/casadi/wiki/L_26i
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2241
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2243
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6720
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2097-L2104
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2101-L2108
 ";
 
 %feature("docstring") casadi::Function::get_function "
@@ -51164,9 +51168,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2267
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2115-L2121
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2119-L2125
 
 >  Function casadi::Function::get_function(const std::string &name) const
 ------------------------------------------------------------------------
@@ -51184,9 +51188,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2267
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2115-L2121
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2119-L2125
 
 ";
 
@@ -51209,9 +51213,9 @@ Since: 3.1.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2278
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2280
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2123-L2130
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2127-L2134
 ";
 
 %feature("docstring") casadi::Function::find_functions "
@@ -51373,11 +51377,11 @@ See also: find_function, get_function
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2294
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L6936
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2132-L2147
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2136-L2151
 ";
 
 %feature("docstring") casadi::Function::find_function "
@@ -51401,9 +51405,9 @@ Since: 3.6.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1y7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2306
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2308
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2149-L2166
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2153-L2170
 ";
 
 %feature("docstring") casadi::Function::info "
@@ -51490,11 +51494,11 @@ Since: 3.3.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_2mn
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2316
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2318
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7066
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2203-L2205
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2207-L2209
 ";
 
 %feature("docstring") casadi::Function::class_name "
@@ -51667,9 +51671,9 @@ Since: 3.5.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1ya
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2393
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2395
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2215-L2227
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2219-L2231
 ";
 
 %feature("docstring") casadi::FunctionBuffer::set_arg "
@@ -51697,11 +51701,11 @@ Since: 3.5.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1yb
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2409
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2411
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7208
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2269-L2274
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2273-L2278
 ";
 
 %feature("docstring") casadi::FunctionBuffer::set_res "
@@ -51728,11 +51732,11 @@ Since: 3.5.0
 Extra doc: https://github.com/casadi/casadi/wiki/L_1yc
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2419
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2421
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/function.dox#L7224
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2275-L2280
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2279-L2284
 ";
 
 %feature("docstring") casadi::FunctionBuffer::ret "
@@ -51745,9 +51749,9 @@ or Inf.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2rs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2425
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2427
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2301-L2303
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2305-L2307
 ";
 
 %feature("docstring") casadi::FunctionBuffer::stats "
@@ -51756,9 +51760,9 @@ Get the statistics of the memory object used by this buffer, see
 Function::stats.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2429
+https://github.com/casadi/casadi/blob/main/casadi/core/function.hpp#L2431
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2309-L2311
+https://github.com/casadi/casadi/blob/main/casadi/core/function.cpp#L2313-L2315
 ";
 
 
