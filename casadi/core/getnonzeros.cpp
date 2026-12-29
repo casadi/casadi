@@ -228,11 +228,23 @@ namespace casadi {
 
     // Output sparsity
     const Sparsity& osp = sparsity();
-    const casadi_int* orow = osp.row();
-    std::vector<casadi_int> ocol = osp.get_col();
 
     // Input sparsity
     const Sparsity& isp = dep().sparsity();
+
+    // Matching sparsity: avoid work proportional to the input size
+    if (arg[0].sparsity()==isp && !has_negative(nz)) {
+      if (nz.empty()) {
+        res[0] = MX(osp.size());
+      } else {
+        bool unique_arg0 = !unique.empty() && unique[0];
+        res[0] = arg[0]->get_nzref(osp, nz, unique_arg0);
+      }
+      return;
+    }
+
+    const casadi_int* orow = osp.row();
+    std::vector<casadi_int> ocol = osp.get_col();
     //const std::vector<casadi_int>& irow = isp.row();
     std::vector<casadi_int> icol = isp.get_col();
 
