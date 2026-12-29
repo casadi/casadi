@@ -44,6 +44,24 @@ namespace casadi {
     static casadi_int serialization_protocol_version = 3;
     static casadi_int serialization_check = 123456789012345;
 
+    // Read n bytes, each encoded as two characters; one check per chunk
+    static void unpack_bytes(std::istream& in, char* c, casadi_int n,
+        const char* eos="DeserializingStream: unexpected end of stream.") {
+      unsigned char ref = 'a';
+      char buf[64];
+      while (n > 0) {
+        casadi_int m = std::min(n, static_cast<casadi_int>(sizeof(buf)/2));
+        in.read(buf, 2*m);
+        casadi_assert(in.gcount() == 2*m, eos);
+        for (casadi_int j=0; j<m; ++j) {
+          c[j] = (reinterpret_cast<unsigned char&>(buf[2*j])-ref) +
+            ((reinterpret_cast<unsigned char&>(buf[2*j+1])-ref) << 4);
+        }
+        c += m;
+        n -= m;
+      }
+    }
+
     DeserializingStream::DeserializingStream(std::istream& in_s) : in(in_s), debug_(false) {
       casadi_assert(in_s.good(), "Invalid input stream. If you specified an input file, "
         "make sure it exists relative to the current directory.");
@@ -55,9 +73,10 @@ namespace casadi {
 
     void DeserializingStream::setup() {
       if (set_up_) return;
-      // Sanity check
-      casadi_int check;
-      unpack(check);
+      // Sanity check; data too short to hold it fails it too
+      int64_t check;
+      unpack_bytes(in, reinterpret_cast<char*>(&check), 8,
+        "DeserializingStream sanity check failed. Unexpected end of stream.");
       casadi_assert(check==serialization_check,
         "DeserializingStream sanity check failed. "
         "Expected " + str(serialization_check) + ", but got " + str(check) + ".");
@@ -119,7 +138,7 @@ namespace casadi {
       int64_t n;
       char* c = reinterpret_cast<char*>(&n);
 
-      for (int j=0;j<8;++j) unpack(c[j]);
+      unpack_bytes(in, c, 8);
       e = n;
     }
 
@@ -142,7 +161,7 @@ namespace casadi {
       uint64_t n;
       char* c = reinterpret_cast<char*>(&n);
 
-      for (int j=0;j<8;++j) unpack(c[j]);
+      unpack_bytes(in, c, 8);
       e = n;
     }
 
@@ -151,7 +170,7 @@ namespace casadi {
       int32_t n;
       char* c = reinterpret_cast<char*>(&n);
 
-      for (int j=0;j<4;++j) unpack(c[j]);
+      unpack_bytes(in, c, 4);
       e = n;
     }
 
@@ -168,7 +187,7 @@ namespace casadi {
       uint32_t n;
       char* c = reinterpret_cast<char*>(&n);
 
-      for (int j=0;j<4;++j) unpack(c[j]);
+      unpack_bytes(in, c, 4);
       e = n;
     }
 
@@ -193,12 +212,7 @@ namespace casadi {
     }
 
     void DeserializingStream::unpack(char& e) {
-      unsigned char ref = 'a';
-      in.get(e);
-      char t;
-      in.get(t);
-      e = (reinterpret_cast<unsigned char&>(e)-ref) +
-          ((reinterpret_cast<unsigned char&>(t)-ref) << 4);
+      unpack_bytes(in, &e, 1);
     }
 
     void SerializingStream::pack(char e) {
@@ -222,13 +236,13 @@ namespace casadi {
       int s;
       unpack(s);
       e.resize(s);
-      for (int j=0;j<s;++j) unpack(e[j]);
+      if (s > 0) unpack_bytes(in, &e[0], s);
     }
 
     void DeserializingStream::unpack(double& e) {
       assert_decoration('d');
       char* c = reinterpret_cast<char*>(&e);
-      for (int j=0;j<8;++j) unpack(c[j]);
+      unpack_bytes(in, c, 8);
     }
 
     void SerializingStream::pack(double e) {

@@ -215,6 +215,23 @@ class SerializeTests(casadiTestCase):
 
   
   
+  def test_truncated(self):
+    x = ca.SX.sym("x", 2)
+    f = ca.Function("f", [x], [ca.sin(x)*x[0]])
+    s = f.serialize()
+    for n in [40, 41, 100, len(s)//2, len(s)-1]:
+      with self.assertInException("unexpected end of stream"):
+        ca.Function.deserialize(s[:n])
+    ss = ca.StringSerializer()
+    ss.pack(ca.DM([1, 2, 3]))
+    s = ss.encode()
+    with self.assertInException("unexpected end of stream"):
+      ca.StringDeserializer(s[:-3]).unpack()
+    # Data too short to hold the sanity check still fails it
+    for s in ["not a function", "abc"]:
+      with self.assertInException("sanity check failed"):
+        ca.Function.deserialize(s)
+
   def test_resource(self):
     self.message("Resource: directory resources")
     r = ca.Resource("../data")
