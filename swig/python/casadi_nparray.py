@@ -1469,8 +1469,8 @@ def _nf_sampled(func, start, stop, num, kwargs, retstep=False):
     # back in numpy's element order whatever the endpoints' rank.
     (va, vb), tail = ArrayInterface._nd_broadcast([a, b])
     def _decline():
-        # casadi.linspace only fans a VECTOR endpoint out into `num`
-        # samples for DM/SX; on MX it produces something else (or throws).
+        # casadi failed to fan the endpoints out into `num` samples
+        # (it threw, or gave a wrong element count).
         # Numeric operands can still densify to a correct numpy answer;
         # for symbolic ones say so rather than return a wrong shape.
         if any(ArrayInterface._arg_has_symbolic(x) for x in (a, b)):

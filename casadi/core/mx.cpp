@@ -2155,6 +2155,18 @@ namespace casadi {
     // bit-for-bit; see test_linspace in test/python/matrix.py.
     if (nsteps < 2) return b;
     MX step = (b - a) / static_cast<double>(nsteps - 1);
+    if (!step.is_scalar()) {
+      // Matrix endpoints: stack a, the blocks a + i*step for 0<i<nsteps-1, and b
+      if (nsteps == 2) return vertcat(std::vector<MX>{a, b});
+      std::vector<double> idx(nsteps - 2);
+      for (casadi_int i = 0; i < nsteps - 2; ++i) idx[i] = static_cast<double>(i + 1);
+      MX a_rep = a.size() == step.size() ? a : repmat(a, step.size1(), step.size2());
+      // Built transposed: only horizontal repmat is a single node
+      MX mid = repmat(a_rep.T(), 1, nsteps - 2)
+        + DM::kron(DM(idx).T(), DM::ones(step.size2(), step.size1()))
+          * repmat(step.T(), 1, nsteps - 2);
+      return vertcat(std::vector<MX>{a, mid.T(), b});
+    }
     std::vector<double> idx(nsteps - 1);
     for (casadi_int i = 0; i < nsteps - 1; ++i) idx[i] = static_cast<double>(i);
     return vertcat(std::vector<MX>{a + DM(idx) * step, b});

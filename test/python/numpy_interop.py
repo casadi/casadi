@@ -1738,10 +1738,12 @@ class NumpyInteropTests(casadiTestCase, _NumpyRefMixin):
                 ("geomspace vec", np.geomspace(Arr(v), w, 4),
                  np.geomspace(v, w, 4))):
             self._close_ranked(got, ref, label)
-        # MX has no broadcasting casadi.linspace: say so rather than
-        # return a differently-shaped answer.
-        with self.assertRaises(NotImplementedError):
-            np.linspace(Arr(MX.sym("x", 3, 1)), w, 4)
+        # Symbolic endpoints: MX matches the SX reference
+        xs, xm = SX.sym("x", 3, 1), MX.sym("x", 3, 1)
+        gs, gm = np.linspace(Arr(xs), w, 4), np.linspace(Arr(xm), w, 4)
+        self.assertEqual(gm.shape, gs.shape)
+        self.checkarray(Function("fs", [xs], [_unwrap(np.reshape(gs, (4, -1)))])(v),
+                        Function("fm", [xm], [_unwrap(np.reshape(gm, (4, -1)))])(v))
 
     def test_c_order_ravel_in_roll_and_ediff1d_extras(self):
         # Every "flatten first" handler must ravel C-order like numpy;

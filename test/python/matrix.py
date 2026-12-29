@@ -1213,6 +1213,17 @@ class Matrixtests(casadiTestCase):
         self.assertTrue(numpy.array_equal(sx, ref),
                         "SX linspace mismatch a=%g b=%g n=%d" % (a, b, n))
 
+  def test_linspace_matrix(self):
+    for sa, sb in [((2, 1), (2, 1)), ((2, 3), (2, 3)), ((1, 1), (2, 1))]:
+      for n in [1, 2, 3, 5]:
+        x = ca.SX.sym("x", *sa); y = ca.SX.sym("y", *sb)
+        ref = ca.Function("ref", [x, y], [c.linspace(x, y, n)])
+        x = ca.MX.sym("x", *sa); y = ca.MX.sym("y", *sb)
+        f = ca.Function("f", [x, y], [c.linspace(x, y, n)])
+        self.checkfunction_light(f, ref, inputs=[ca.DM.rand(*sa), ca.DM.rand(*sb)])
+    x = ca.MX.sym("x", 2, 3); y = ca.MX.sym("y", 2, 3)
+    self.assertEqual(ca.n_nodes(c.linspace(x, y, 5)), ca.n_nodes(c.linspace(x, y, 1000)))
+
   def test_linspace_mx_node_count(self):
     # MX linspace should yield O(1) graph nodes regardless of nsteps.
     x = ca.MX.sym('x'); y = ca.MX.sym('y')
