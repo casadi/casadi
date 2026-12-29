@@ -348,7 +348,7 @@ namespace casadi {
         }
         return;
       } else if (rr.size1() == m.size2() && rr.size2() == m.size1()
-                 && std::min(m.size1(), m.size2()) == 1) {
+                 && std::min(m.size1(), m.size2()) <= 1) {
         // m is transposed if necessary
         set(m.T(), ind1, rr);
         return;

@@ -3837,6 +3837,17 @@ class MXtests(casadiTestCase):
     f = ca.Function("f",[a,x],[ca.rank1(ca.MX(2,0),a,x,ca.MX(0,1))],{"cse":True})
     self.assertEqual(f.size_out(0),(2,0))
 
+  def test_set_sparsity_empty_row(self):
+    # Filling the structural zeros of a row without nonzeros
+    res = []
+    for X in [ca.SX,ca.MX]:
+      x = X.sym("x",ca.Sparsity(1,4))
+      res.append(ca.Function("f",[x],[ca.densify(x,2)])(ca.DM(1,4)))
+    self.checkarray(res[1],res[0])
+    d = ca.DM.ones(1,4)
+    d[ca.Sparsity(1,4)] = ca.DM(1,4)
+    self.checkarray(d,ca.DM.ones(1,4))
+
   def test_interp1d(self):
     v = [7,3,4,-3]
     vs = ca.MX.sym("x",4,1)
