@@ -46,7 +46,7 @@ ModelicaParserInternal* ModelicaParser::operator->() {
 }
 
 void ModelicaParser::parse(const std::string& filename, const std::string& output_dir) {
-  return (*this)->parse(filename, output_dir);
+  (*this)->parse(filename, output_dir);
 }
 
 void ModelicaParser::load_plugin(const std::string& name) {

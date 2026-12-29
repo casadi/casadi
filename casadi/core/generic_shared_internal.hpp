@@ -59,7 +59,7 @@ namespace casadi {
     /// Get the reference count
     casadi_int getCount() const;
 
-    std::string debug_repr(const Internal*) const;
+    std::string debug_repr(const Internal* i) const;
 
     /** \brief Get a weak reference to the object
 

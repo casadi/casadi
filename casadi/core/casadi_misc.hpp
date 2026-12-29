@@ -48,7 +48,7 @@ public:
     mem = proto_.checkout();
   }
 
-  scoped_checkout(scoped_checkout&& that) : mem(that.mem), proto_(that.proto_) {
+  scoped_checkout(scoped_checkout&& that) noexcept : mem(that.mem), proto_(that.proto_) {
     that.mem = -1;
   }
 

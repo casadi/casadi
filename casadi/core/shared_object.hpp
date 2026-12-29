@@ -136,7 +136,7 @@ namespace casadi {
     /// NOTE: these two constructors added because defaults are ill-formed defaults
     /// This may hint at a bug
     /// Default constructor
-    SharedObjectInternal() : GenericSharedInternal<SharedObject, SharedObjectInternal>() {
+    SharedObjectInternal() {
     }
     /// Copy constructor
     SharedObjectInternal(const SharedObjectInternal& node) :

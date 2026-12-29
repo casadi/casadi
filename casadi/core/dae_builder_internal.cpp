@@ -635,7 +635,7 @@ MX Variable::get_der(DaeBuilderInternal& self, bool may_allocate) {
 
 DaeBuilderInternal::~DaeBuilderInternal() {
   for (Variable* v : variables_) {
-    if (v) delete v;
+    delete v;
   }
 }
 

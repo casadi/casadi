@@ -39,8 +39,7 @@ ResourceInternal::ResourceInternal() {
 }
 
 DirResource::DirResource(const std::string& path)
-    : ResourceInternal(),
-      path_(path) {
+    : path_(path) {
   path_ = path;
 }
 
@@ -94,14 +93,12 @@ void ZipMemResource::unpack() {
   blob_.seekg(0, std::ios::beg);
 }
 
-ZipResource::ZipResource(const std::string& path)
-    : TemporaryDirResource() {
+ZipResource::ZipResource(const std::string& path) {
   path_ = path;
   unpack();
 }
 
-ZipMemResource::ZipMemResource(const std::istream& src)
-    : TemporaryDirResource() {
+ZipMemResource::ZipMemResource(const std::istream& src) {
   blob_ << src.rdbuf();
   unpack();
 }
@@ -125,8 +122,8 @@ void TemporaryDirResource::setup_temp_dir(const std::string& base_name, const st
   Filesystem::create_directories(dir_);
 }
 
-TemporaryDirResource::TemporaryDirResource(const std::string& base_name, const std::string& suffix)
-    : ResourceInternal() {
+TemporaryDirResource::TemporaryDirResource(const std::string& base_name,
+    const std::string& suffix) {
   setup_temp_dir(base_name, suffix);
 }
 

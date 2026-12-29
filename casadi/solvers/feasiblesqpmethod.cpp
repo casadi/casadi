@@ -36,7 +36,7 @@
 #include <fstream>
 #include <cmath>
 #include <cfloat>
-#include <signal.h>
+#include <csignal>
 
 /// \cond INTERNAL
 namespace casadi {

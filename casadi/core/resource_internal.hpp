@@ -112,7 +112,7 @@ namespace casadi {
       /// Print description
       void disp(std::ostream& stream, bool more) const override;
     protected:
-      explicit TemporaryDirResource() : ResourceInternal() {}
+      explicit TemporaryDirResource() {}
       explicit TemporaryDirResource(DeserializingStream& s) : ResourceInternal(s) {}
       /// Set up lock file and directory paths from a base name
       void setup_temp_dir(const std::string& base_name, const std::string& suffix="");
