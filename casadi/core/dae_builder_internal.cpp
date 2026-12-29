@@ -3444,6 +3444,11 @@ void DaeBuilderInternal::categorize(size_t ind, Category cat) {
 }
 
 void DaeBuilderInternal::insert(std::vector<size_t>& v, size_t ind) const {
+  // Quick return: the most recently added variable goes last
+  if (ind + 1 == n_variables()) {
+    v.push_back(ind);
+    return;
+  }
   // Keep list ordered: Insert at location corresponding to model variable index
   size_t loc = v.size();
   for (size_t i = 0; i < v.size(); ++i) {
