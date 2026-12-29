@@ -125,12 +125,14 @@ namespace casadi {
 
     bool add_file_to_zip(zip_t* archive, const std::string& file_path,
             const std::string& archive_name) {
-        auto file_ptr = Filesystem::ifstream_ptr(file_path, std::ios::binary | std::ios::ate);
-        std::istream& file = *file_ptr;
-        if (!file) {
+        // No throw (null on failure): the caller must discard the archive
+        auto file_ptr = Filesystem::ifstream_ptr(file_path,
+          std::ios::binary | std::ios::ate, false);
+        if (!file_ptr || !*file_ptr) {
             uerr() << "Error: Cannot open file: " << file_path << std::endl;
             return false;
         }
+        std::istream& file = *file_ptr;
 
         std::streamsize size = file.tellg();
         file.seekg(0, std::ios::beg);
