@@ -3820,6 +3820,12 @@ class MXtests(casadiTestCase):
       res.append(ca.Function("f",[x],[y])(x0))
     self.checkarray(res[1],res[0])
 
+  def test_cumsum_empty(self):
+    for shape in [(2,0),(0,2),(0,0),(1,0),(0,1)]:
+      for axis in [-1,0,1]:
+        r = ca.cumsum(ca.SX.sym("x",*shape),axis)
+        self.assertEqual(ca.cumsum(ca.MX.sym("x",*shape),axis).shape,r.shape)
+
   def test_interp1d(self):
     v = [7,3,4,-3]
     vs = ca.MX.sym("x",4,1)

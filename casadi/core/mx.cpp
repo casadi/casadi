@@ -711,6 +711,7 @@ namespace casadi {
 
   MX MX::cumsum(const MX &x, casadi_int axis) {
     casadi_assert(axis==-1 || axis==0 || axis==1, "Axis argument invalid");
+    if (x.is_empty()) return x;
     if (axis==-1) axis = x.is_row();
     MX r = axis==0 ? x.T() : x;
     // Any column can add nonzeros to the running sum: use the union of all columns
