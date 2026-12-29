@@ -1035,6 +1035,7 @@ namespace casadi {
   /// \cond INTERNAL
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::unary(casadi_int op, const Matrix<Scalar> &x) {
+    casadi_assert(casadi_math<double>::is_unary(op), "Not a unary operation: " + str(op));
     // Return value
     Matrix<Scalar> ret = Matrix<Scalar>::zeros(x.sparsity());
 
@@ -1299,6 +1300,7 @@ namespace casadi {
   Matrix<Scalar> Matrix<Scalar>::binary(casadi_int op,
                                             const Matrix<Scalar> &x,
                                             const Matrix<Scalar> &y) {
+    casadi_assert(casadi_math<double>::is_binary(op), "Not a binary operation: " + str(op));
     if (x.is_scalar()) {
       return scalar_matrix(op, x, y);
     } else if (y.is_scalar()) {

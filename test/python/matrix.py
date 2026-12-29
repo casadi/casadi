@@ -1560,6 +1560,16 @@ class Matrixtests(casadiTestCase):
       with self.assertInException("'p' must be a permutation"):
         ca.ldl_solve(b, D, LT, q)
 
+  def test_unary_binary_op_check(self):
+    for X in [ca.DM, ca.SX, ca.MX]:
+      x = X(2) if X is ca.DM else X.sym("x")
+      for op in [ca.OP_ADD, 256 + ca.OP_SIN, -1]:
+        with self.assertInException("Not a unary operation"):
+          X.unary(op, x)
+      for op in [ca.OP_SIN, 256 + ca.OP_ADD, 300]:
+        with self.assertInException("Not a binary operation"):
+          X.binary(op, x, x)
+
   def test_horzsplit_n(self):
     self.assertTrue(len(ca.horzsplit_n(ca.DM.rand(1,6),2))==2)
     self.assertTrue(len(ca.vertsplit_n(ca.DM.rand(6),2))==2)

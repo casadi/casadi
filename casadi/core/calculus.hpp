@@ -1206,12 +1206,12 @@ namespace casadi {
     /** \brief Is binary operation?
 
         \identifier{1gc} */
-    static inline bool is_binary(unsigned char op);
+    static inline bool is_binary(casadi_int op);
 
     /** \brief Is unary operation?
 
         \identifier{1gd} */
-    static inline bool is_unary(unsigned char op);
+    static inline bool is_unary(casadi_int op);
 
     /** \brief Number of dependencies
 
@@ -1643,7 +1643,7 @@ case OP_HYPOT:     DerBinaryOperation<OP_HYPOT>::derf(X, Y, F, D);      break;
   }
 
   template<typename T>
-  bool casadi_math<T>::is_binary(unsigned char op) {
+  bool casadi_math<T>::is_binary(casadi_int op) {
     switch (op) {
       CASADI_MATH_BINARY_BUILTIN
       case OP_IF_ELSE_ZERO:
@@ -1654,7 +1654,7 @@ case OP_HYPOT:     DerBinaryOperation<OP_HYPOT>::derf(X, Y, F, D);      break;
   }
 
   template<typename T>
-  bool casadi_math<T>::is_unary(unsigned char op) {
+  bool casadi_math<T>::is_unary(casadi_int op) {
     switch (op) {
       CASADI_MATH_UNARY_BUILTIN
       return true;
