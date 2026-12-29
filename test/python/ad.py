@@ -367,6 +367,17 @@ class ADtests(casadiTestCase):
     J = ca.jacobian(x + b, b, {"allow_forward": False})
     self.checkarray(ca.evalf(J), ca.DM.ones(2))
 
+    # Default jacobian: reverse mode with differently sparse seeds
+    fs = []
+    for X in [ca.SX, ca.MX]:
+      x = X.sym("x", 2)
+      b = X.sym("b")
+      z = X.sym("z", 50)
+      y = ca.vertcat(x + b, b - x, x - b, ca.sum1(z))
+      fs.append(ca.Function("f", [x, b, z], [ca.jacobian(y, ca.vertcat(x, b, z))]))
+    self.assertTrue(fs[1].sparsity_out(0) == fs[0].sparsity_out(0))
+    self.checkfunction_light(fs[1], fs[0], inputs=[[2, 3], 5, list(range(50))])
+
   def test_empty_direction(self):
     # issue #4573
     A = ca.DM([[1, 2], [3, 4]])
