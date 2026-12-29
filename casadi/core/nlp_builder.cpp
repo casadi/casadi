@@ -83,6 +83,7 @@ namespace casadi {
     // Get the number of objectives and constraints
     std::stringstream ss(header[1]);
     ss >> n_var_ >> n_con_ >> n_obj_ >> n_eq_ >> n_lcon_;
+    casadi_assert(!ss.fail(), "Invalid header line: " + header[1]);
     if (verbose_) {
       casadi_message("n_var=" + str(n_var_) + ", n_con =" + str(n_con_) + ", "
                      "n_obj=" + str(n_obj_) + ", n_eq=" + str(n_eq_) + ", "
@@ -92,6 +93,7 @@ namespace casadi {
     // Get the number of nonlinear vars in constraints, objectives, both
     std::stringstream ss4(header[4]);
     ss4 >> nlvc_ >> nlvo_ >> nlvb_;
+    casadi_assert(!ss4.fail(), "Invalid header line: " + header[4]);
     if (verbose_) {
       casadi_message("nlvc=" + str(nlvc_) + ", nlvo=" + str(nlvo_) + ", nlvb=" + str(nlvb_));
     }
@@ -99,6 +101,7 @@ namespace casadi {
     // Get the number of discrete variables
     std::stringstream ss6(header[6]);
     ss6 >> nbv_ >> niv_ >> nlvbi_ >> nlvci_ >> nlvoi_;
+    casadi_assert(!ss6.fail(), "Invalid header line: " + header[6]);
     if (verbose_) {
       casadi_message("nbv=" + str(nbv_) + ", niv =" + str(niv_) + ", "
                      "nlvbi=" + str(nlvbi_) + ", nlvci=" + str(nlvci_) + ", "

@@ -3354,6 +3354,18 @@ class NLPtests(casadiTestCase):
     self.assertTrue(spread<1e-4)
     """
 
+  def test_import_nl_header(self):
+    nl = ca.NlpBuilder()
+    nl.import_nl("../../docs/examples/nl_files/hs107.nl")
+    self.assertEqual(len(nl.x), 9)
+    with open("../../docs/examples/nl_files/hs107.nl") as f:
+      lines = f.read().split("\n")
+    for k in [1, 4, 6]:
+      with open("header.nl", "w") as f:
+        f.write("\n".join(lines[:k] + [" x"] + lines[k+1:]))
+      with self.assertInException("Invalid header line"):
+        ca.NlpBuilder().import_nl("header.nl")
+
   def test_thread_map_reuses_solver_memory(self):
     # The ipopt journal held a pointer to the thread_local casadi::uout() of the thread that
     # created the solver memory. map(..., "thread") starts new threads on every call, so the
