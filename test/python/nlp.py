@@ -3365,6 +3365,10 @@ class NLPtests(casadiTestCase):
         f.write("\n".join(lines[:k] + [" x"] + lines[k+1:]))
       with self.assertInException("Invalid header line"):
         ca.NlpBuilder().import_nl("header.nl")
+    with open("header.nl", "w") as f:
+      f.write("\n".join(lines[:4] + [" 5 7 -5"] + lines[5:]))
+    with self.assertInException("Invalid variable count -5"):
+      ca.NlpBuilder().import_nl("header.nl")
 
   def test_thread_map_reuses_solver_memory(self):
     # The ipopt journal held a pointer to the thread_local casadi::uout() of the thread that

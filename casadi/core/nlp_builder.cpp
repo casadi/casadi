@@ -108,6 +108,12 @@ namespace casadi {
                      "nlvoi=" + str(nlvoi_));
     }
 
+    // Check the counts
+    casadi_assert(n_var_ >= 0 && n_con_ >= 0, "Invalid header line: " + header[1]);
+    for (casadi_int n : {nlvc_, nlvo_, nlvb_, nbv_, niv_, nlvbi_, nlvci_, nlvoi_}) {
+      casadi_assert(n >= 0 && n <= n_var_, "Invalid variable count " + str(n) + " in header");
+    }
+
     // Allocate variables
     nlp_.x = MX::sym("x", 1, 1, n_var_);
 
