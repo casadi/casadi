@@ -7453,5 +7453,12 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
       with self.assertRaisesRegex(Exception, "out of range"):
         f.min_in(i)
 
+  def test_mapaccum_user_errors(self):
+    x = ca.SX.sym("x", 2)
+    f = ca.Function("f", [x], [ca.sin(x), x[0]*x[1]])
+    for ai, ao in [([5], [0]), ([0], [5]), ([0, 0], [0, 1]), ([0], [0, 1])]:
+      with self.assertRaisesRegex(Exception, "Function::mapaccum: accum_"):
+        f.mapaccum("m", 3, ai, ao)
+
 if __name__ == '__main__':
     unittest.main()   

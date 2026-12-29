@@ -777,9 +777,12 @@ namespace casadi {
     // Shorthands
     casadi_int n_in = this->n_in(), n_out = this->n_out();
     // Consistency checks
-    casadi_assert_dev(in_range(accum_in, n_in) && isUnique(accum_in));
-    casadi_assert_dev(in_range(accum_out, n_out) && isUnique(accum_out));
-    casadi_assert_dev(accum_in.size()==accum_out.size());
+    casadi_assert(in_range(accum_in, n_in) && isUnique(accum_in),
+      "Function::mapaccum: accum_in must be unique input indices");
+    casadi_assert(in_range(accum_out, n_out) && isUnique(accum_out),
+      "Function::mapaccum: accum_out must be unique output indices");
+    casadi_assert(accum_in.size()==accum_out.size(),
+      "Function::mapaccum: accum_in and accum_out must have the same length");
     casadi_int n_accum=accum_in.size();
 
     // Quick return if no need to reorder
