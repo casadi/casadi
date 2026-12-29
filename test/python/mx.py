@@ -6169,5 +6169,15 @@ class MXtests(casadiTestCase):
       with self.assertInException(msg):
         fun()
 
+  def test_einstein_fixed_index(self):
+    x = ca.DM([1, 2, 3, 4])
+    xs = ca.SX.sym("x", 4)
+    for X in [x, xs, ca.MX.sym("x", 4)]:
+      for a, b in [([-1, 2], [-1, 0]), ([-1, 0], [-1, 7])]:
+        with self.assertRaisesRegex(Exception, "out of range"):
+          ca.einstein(X, X, [2, 2], [2, 2], [], a, b, [])
+    f = ca.Function("f", [xs], [ca.einstein(xs, xs, [2, 2], [2, 2], [], [1, 0], [0, 1], [])])
+    self.checkarray(f(x), ca.einstein(x, x, [2, 2], [2, 2], [], [1, 0], [0, 1], []))
+
 if __name__ == '__main__':
     unittest.main()
