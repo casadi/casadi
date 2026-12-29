@@ -6179,5 +6179,12 @@ class MXtests(casadiTestCase):
     f = ca.Function("f", [xs], [ca.einstein(xs, xs, [2, 2], [2, 2], [], [1, 0], [0, 1], [])])
     self.checkarray(f(x), ca.einstein(x, x, [2, 2], [2, 2], [], [1, 0], [0, 1], []))
 
+  def test_einstein_dim_c(self):
+    for X in [ca.DM([1, 2, 3, 4]), ca.SX.sym("x", 4), ca.MX.sym("x", 4)]:
+      with self.assertRaisesRegex(Exception, "dim_c and c"):
+        ca.einstein(X, X, [2, 2], [2, 2], [], [-1, -2], [-1, -2], [-1])
+      with self.assertRaisesRegex(Exception, "out of range"):
+        ca.einstein(X, X, [2, 2], [2, 2], [2], [-1, -2], [-1, -2], [2])
+
 if __name__ == '__main__':
     unittest.main()

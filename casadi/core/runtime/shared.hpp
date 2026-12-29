@@ -50,11 +50,15 @@ casadi_int einstein_process(const T& A, const T& B, const T& C,
 
     casadi_assert(dim_a.size()==a.size(), "dim_a and a must have the same length");
     casadi_assert(dim_b.size()==b.size(), "dim_b and b must have the same length");
+    casadi_assert(dim_c.size()==c.size(), "dim_c and c must have the same length");
     for (casadi_int i=0;i<a.size();++i) {
       casadi_assert(a[i]<dim_a[i], "Fixed index " + str(a[i]) + " of a out of range");
     }
     for (casadi_int i=0;i<b.size();++i) {
       casadi_assert(b[i]<dim_b[i], "Fixed index " + str(b[i]) + " of b out of range");
+    }
+    for (casadi_int i=0;i<c.size();++i) {
+      casadi_assert(c[i]<dim_c[i], "Fixed index " + str(c[i]) + " of c out of range");
     }
 
     casadi_assert(c.size()<=a.size()+b.size(), "c has more indices than a and b together");
