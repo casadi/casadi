@@ -142,6 +142,15 @@ class Matrixtests(casadiTestCase):
     self.checkarray(a2[-1::-1,0],ca.DM(a1[-1::-1])) # gives [5,4,3,2,1]
     self.checkarray(a2[:-1:-1,0],ca.DM(a1[:-1:-1])) # gives []
 
+  def test_slice_scalar_shortcut(self):
+    a1 = np.array([1, 2, 3, 4, 5])
+    x = ca.SX.sym("x", 5)
+    for s in [slice(-1, 0), slice(-2, 1, 3), slice(0, 1, -2), slice(2, -1, -3),
+              slice(None, 0, -1), slice(None, 3, -2), slice(None, 4, -1)]:
+      self.checkarray(ca.DM(a1)[s, 0], ca.DM(a1[s]))
+      self.checkarray(ca.DM(a1).nz[s], ca.DM(a1[s]))
+      self.checkarray(ca.Function("f", [x], [x[s, 0]])(ca.DM(a1)), ca.DM(a1[s]))
+
   def test_indexingOutOfBounds(self):
     self.message("Indexing out of bounds")
     y = ca.DM.zeros(4, 5)

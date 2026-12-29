@@ -141,14 +141,28 @@ namespace casadi {
   }
 
   bool Slice::is_scalar(casadi_int len) const {
-    casadi_int start = std::min(this->start, len);
-    casadi_int stop = std::min(this->stop, len);
+    casadi_int start = this->start, stop = this->stop;
+    if (start==std::numeric_limits<casadi_int>::min()) {
+      start = (step < 0) ? len - 1 : 0;
+    } else if (start<0) {
+      start+=len;
+    }
+    if (stop==std::numeric_limits<casadi_int>::max()) {
+      stop = (step < 0) ? -1 : len;
+    } else if (stop<0) {
+      stop+=len;
+    }
+    start = std::min(start, len);
+    stop = std::min(stop, len);
+    if ((stop>start) != (step>0)) return false;
     casadi_int nret = (stop-start)/step + ((stop-start)%step!=0);
     return nret==1;
   }
 
   casadi_int Slice::scalar(casadi_int len) const {
     casadi_assert_dev(is_scalar(len));
+    casadi_int start = this->start==std::numeric_limits<casadi_int>::min() ?
+      ((step < 0) ? len - 1 : 0) : this->start;
     casadi_assert(start >= -len && start < len, "Slice::getScalar: out of bounds");
     return start >= 0 ? start : start+len;
   }
