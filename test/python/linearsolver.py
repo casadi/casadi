@@ -782,6 +782,10 @@ class LinearSolverTests(casadiTestCase):
       solver = ca.Linsol("solver", "tridiag", A.sparsity())
       for tr in [False, True]:
         self.checkarray(solver.solve(A, B, tr), ca.solve(A.T if tr else A, B))
+    # Other patterns are rejected
+    for sp in [ca.Sparsity.dense(3, 3), ca.Sparsity.diag(3)]:
+      with self.assertInException("tridiagonal"):
+        ca.Linsol("solver", "tridiag", sp)
 
   @requires_linsol("lapacklu")
   def test_linsol_options(self):

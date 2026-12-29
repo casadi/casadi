@@ -57,6 +57,9 @@ namespace casadi {
   void LinsolTridiag::init(const Dict& opts) {
     // Call the init method of the base class
     LinsolInternal::init(opts);
+    casadi_assert(sp_ == Sparsity::banded(nrow(), 1),
+      "Linsol 'tridiag' requires the full tridiagonal sparsity pattern, got "
+      + sp_.dim(true) + ".");
   }
 
   int LinsolTridiag::init_mem(void* mem) const {
