@@ -1574,6 +1574,11 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
         with self.assertInException("Index 0 out of range for 0 constraints"):
             opti.debug.g_describe(0)
 
+    def test_variable_domain(self):
+        opti = ca.Opti()
+        for x in [opti.variable(2), opti.variable(ca.Sparsity.dense(2, 1)), opti.variable(ca.MX.sym("s"))]:
+            self.assertEqual(opti.advanced.get_meta(x).domain, ca.OPTI_DOMAIN_REAL)
+
     @requires_nlpsol("ipopt")
     def test_issue4020(self):
         for constr_fun in [lambda x,y: x**2 - y == 0, lambda x,y: 0==x**2 - y,lambda x,y: x**2 == y, lambda x,y: y==x**2]:

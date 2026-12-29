@@ -323,6 +323,7 @@ MX OptiNode::variable(const MX& symbol, const std::string& attribute) {
   meta_data.type = OPTI_VAR;
   meta_data.count = count_++;
   meta_data.i = count_var_++;
+  meta_data.domain = OPTI_DOMAIN_REAL;
 
   // Store the symbol; preventing it from going ut of scope
   symbols_.push_back(symbol);
@@ -345,6 +346,7 @@ MX OptiNode::variable(const Sparsity& sp, const std::string& attribute) {
   meta_data.type = OPTI_VAR;
   meta_data.count = count_++;
   meta_data.i = count_var_++;
+  meta_data.domain = OPTI_DOMAIN_REAL;
 
   MX symbol = MX::sym(name_prefix() + "x_" + str(count_var_), sp);
 
