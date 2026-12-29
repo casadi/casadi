@@ -7211,6 +7211,18 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
         ca.Importer("meta_err.c", "none")
     os.remove("meta_err.c")
 
+  def test_external_meta_crlf(self):
+    self.message("Importer meta data and bodies from files with CRLF line endings")
+    src = ("/*CASADIMETA\n:f_NOTE first \\\nsecond\n:f_N_IN 1\n*/\n"
+           "/*CASADIEXTERNAL f inline=1 */\nint f() {\n  return 0;\n  /*CASADIEXTERNAL*/\n}\n")
+    for nl in ["\n", "\r\n"]:
+      with open("meta_crlf.c", "w", newline=nl) as fh: fh.write(src)
+      imp = ca.Importer("meta_crlf.c", "none")
+      self.assertEqual(imp.get_meta("f_NOTE"), "first \nsecond")
+      self.assertEqual(imp.get_meta("f_N_IN"), "1")
+      self.assertEqual(imp.body("f"), "  return 0;\n")
+    os.remove("meta_crlf.c")
+
   def test_function_options(self):
     self.message("Function construction/evaluation options")
     x = ca.MX.sym("x", 2)

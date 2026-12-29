@@ -138,6 +138,7 @@ namespace casadi {
     std::string line;
     while (getline(file, line)) {
       offset++;
+      if (!line.empty() && line.back()=='\r') line.pop_back();
 
       // End of meta found?
       if (line.find("*/") != std::string::npos) return;
@@ -171,6 +172,7 @@ namespace casadi {
           casadi_error("Failed to read \"" + cmd + "\"");
         }
         offset++;
+        if (!line.empty() && line.back()=='\r') line.pop_back();
       }
 
       // Insert new element in map
@@ -192,6 +194,7 @@ namespace casadi {
     std::string line;
     while (getline(file, line)) {
       offset++;
+      if (!line.empty() && line.back()=='\r') line.pop_back();
 
       // Skip line if still in declaration
       if (in_declaration) {
