@@ -1681,6 +1681,36 @@ class MXtests(casadiTestCase):
         self.assertTrue(np.isfinite(result.full()).all())
         self.checkarray(result, ca.DM(expected))
 
+  def test_if_else_reverse_4585(self):
+    vector = ca.DM([2, 0, -3])
+    matrix = ca.DM([[2, 0, -3], [0, -4, 5]])
+    sparse = ca.project(matrix, ca.Sparsity.triplet(2, 3, [0, 1, 0], [0, 1, 2]))
+    for value in (vector, matrix, sparse, ca.DM(-2)):
+      with self.subTest(condition=value):
+        rows, cols = (3, 1) if value.is_scalar() else value.shape
+        seed = ca.reshape(ca.DM(range(1, rows * cols + 1)), rows, cols)
+        seed_sp = ca.Sparsity.triplet(rows, cols, [0, 1], [0, cols - 1])
+        seeds = [[seed], [ca.project(-seed, seed_sp)]]
+        results = []
+        for kind in (ca.MX, ca.SX):
+          c = kind.sym("c", value.sparsity())
+          a = kind.sym("a")
+          b = kind.sym("b")
+          z = ca.if_else(c, a, b)
+          if value.is_scalar():
+            z = ca.repmat(z, rows, cols)
+          adj = ca.reverse([z], [a, b], seeds)
+          f = ca.Function("f", [c, a, b], [ca.horzcat(*[ca.vertcat(*d) for d in adj])])
+          results.append(f(value, 7, 11))
+        self.checkarray(results[1], results[0])
+
+    c = ca.MX.sym("c", 3)
+    a = ca.MX.sym("a")
+    z = ca.if_else(c, a, 0)
+    adj = ca.reverse([z], [a], [[ca.DM([1, float("nan"), 4])]])
+    f = ca.Function("f", [c, a], [adj[0][0]])
+    self.checkarray(f(vector, 7), ca.DM(5))
+
   @known_bug()
   def test_if_else_reverse_partial_nan(self):
     # Unlike #4387, this also fails without a Call node: the inactive sqrt
