@@ -440,9 +440,11 @@ namespace casadi {
               g << "arg1[" << i << "]=0;\n";
             } else {
               g.local("t", "casadi_real", "*");
-              g << "t=w, w+=" << f_sp.nnz() << ";\n"
+              g << "if (arg1[" << i << "]) {\n"
+                << "t=w, w+=" << f_sp.nnz() << ";\n"
                 << g.project("arg1[" + str(i) + "]", sp, "t", f_sp, "w") << "\n"
-                << "arg1[" << i << "]=t;\n";
+                << "arg1[" << i << "]=t;\n"
+                << "}\n";
             }
           }
         }
@@ -470,8 +472,8 @@ namespace casadi {
           const Sparsity& f_sp = fk.sparsity_out(i);
           const Sparsity& sp = sparsity_out_[i];
           if (f_sp!=sp) {
-            g << g.project("res1[" + str(i) + "]", f_sp,
-                           g.res(i), sp, "w") << "\n";
+            g << "if (" << g.res(i) << ") "
+              << g.project("res1[" + str(i) + "]", f_sp, g.res(i), sp, "w") << "\n";
           }
         }
 

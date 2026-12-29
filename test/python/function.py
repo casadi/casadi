@@ -2015,6 +2015,19 @@ class Functiontests(casadiTestCase):
       self.assertEqual(H.n_out(), 2)
       self.checkarray(H(5, A, B)[0], f3(A, B)[0])
 
+  def test_conditional_codegen_null_output(self):
+    # The caller may pass NULL for an output projected onto the Switch pattern
+    y = ca.MX.sym("y")
+    f1 = ca.Function("f1",[y],[ca.MX(1,1),2*y])
+    f2 = ca.Function("f2",[y],[3*y,4*y])
+    F = ca.Function.conditional("c",[f1],f2)
+    i = ca.MX.sym("i")
+    x = ca.MX.sym("x")
+    G = ca.Function("g",[i,x],[F(i,x)[1]])
+    for k in [0,1]:
+      self.checkfunction(G,G.expand(),inputs=[k,3])
+      self.check_codegen(G,inputs=[k,3])
+
   def test_max_num_dir(self):
     x = ca.MX.sym("x",10)
 
