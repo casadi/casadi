@@ -1666,6 +1666,27 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
         self.checkarray(a.value(x), sol.value(x), digits=6)
         self.checkarray(res["x"], d.res()["x"], digits=6)
 
+    def test_failed_declarations(self):
+        # Failed declarations consume a symbol count; later symbols must still be active
+        opti = ca.Opti()
+        for i in range(100):
+            with self.assertInException("Unknown attribute 'foo'"):
+                opti.variable(2, 3, "foo")
+            with self.assertInException("matrix is not even square"):
+                opti.variable(2, 3, "symmetric")
+            with self.assertInException("Unknown attribute 'foo'"):
+                opti.parameter(2, 3, "foo")
+            with self.assertInException("matrix is not even square"):
+                opti.parameter(2, 3, "symmetric")
+        x = opti.variable(2)
+        p = opti.parameter()
+        opti.set_value(p, 3)
+        opti.minimize(ca.sumsqr(x - p))
+        opti.solver("ipopt", {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"})
+        sol = opti.solve()
+        self.checkarray(sol.value(x), ca.DM([3, 3]), digits=6)
+        self.assertEqual(opti.debug.nx, 2)
+
     def test_error_wrapping(self):
         self.message("Opti errors name the failing method")
         other = ca.Opti()

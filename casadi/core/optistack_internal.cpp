@@ -276,6 +276,11 @@ OptiNode::~OptiNode() {
 }
 
 MX OptiNode::variable(casadi_int n, casadi_int m, const std::string& attribute) {
+  // Validate before taking a count: a failed declaration must not leave a gap
+  casadi_assert(attribute=="full" || attribute=="symmetric",
+    "Unknown attribute '" + attribute + "'. Choose from 'full' or 'symmetric'.");
+  casadi_assert(attribute!="symmetric" || n==m, "You specified attribute 'symmetric', "
+    "while matrix is not even square, but " + str(n) + "-by-" + str(m) + ".");
 
   // Prepare metadata
   MetaVar meta_data;
@@ -290,15 +295,11 @@ MX OptiNode::variable(casadi_int n, casadi_int m, const std::string& attribute) 
   MX symbol, ret;
 
   if (attribute=="symmetric") {
-    casadi_assert(n==m, "You specified attribute 'symmetric', "
-      "while matrix is not even square, but " + str(n) + "-by-" + str(m) + ".");
     symbol = MX::sym(name_prefix() + "x_" + str(count_var_), n*(n+1)/2);
     ret = tril2symm(MX(Sparsity::lower(n), symbol));
-  } else if (attribute=="full") {
+  } else {
     symbol = MX::sym(name_prefix() + "x_" + str(count_var_), n, m);
     ret = symbol;
-  } else {
-    casadi_error("Unknown attribute '" + attribute + "'. Choose from 'full' or 'symmetric'.");
   }
 
   // Store the symbol; preventing it from going ut of scope
@@ -461,6 +462,12 @@ MX OptiNode::parameter(const Sparsity& sp, const std::string& attribute) {
 }
 
 MX OptiNode::parameter(casadi_int n, casadi_int m, const std::string& attribute) {
+  // Validate before taking a count: a failed declaration must not leave a gap
+  casadi_assert(attribute=="full" || attribute=="symmetric",
+    "Unknown attribute '" + attribute + "'. Choose from 'full' or 'symmetric'.");
+  casadi_assert(attribute!="symmetric" || n==m, "You specified attribute 'symmetric', "
+    "while matrix is not even square, but " + str(n) + "-by-" + str(m) + ".");
+
   // Prepare metadata
   MetaVar meta_data;
   meta_data.attribute = attribute;
@@ -472,15 +479,11 @@ MX OptiNode::parameter(casadi_int n, casadi_int m, const std::string& attribute)
 
   MX symbol, ret;
   if (attribute=="symmetric") {
-    casadi_assert(n==m, "You specified attribute 'symmetric', "
-      "while matrix is not even square, but " + str(n) + "-by-" + str(m) + ".");
     symbol = MX::sym(name_prefix() + "p_" + str(count_par_), n*(n+1)/2);
     ret = tril2symm(MX(Sparsity::lower(n), symbol));
-  } else if (attribute=="full") {
+  } else {
     symbol = MX::sym(name_prefix() + "p_" + str(count_par_), n, m);
     ret = symbol;
-  } else {
-    casadi_error("Unknown attribute '" + attribute + "'. Choose from 'full' or 'symmetric'.");
   }
 
   symbols_.push_back(symbol);
