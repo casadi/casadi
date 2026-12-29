@@ -727,6 +727,8 @@ void casadi_ipqp_corrector(casadi_ipqp_data<T1>* d) {
         - dual_slack) / dual_step;
     }
     d->tau = fmax(d->tau, 0.99 * max_tau);
+    // Back off to stay strictly interior
+    d->tau *= 0.99999999;
   }
   // Take step
   casadi_ipqp_step(d, d->tau, d->tau);

@@ -1723,6 +1723,19 @@ class ConicTests(casadiTestCase):
       self.checkarray(sol["lam_a"], ref["lam_a"], digits=8)
       self.checkarray(sol["lam_x"], ref["lam_x"], digits=8)
 
+  def test_ipqp_single_bound(self):
+    self.message("ipqp with a single finite bound")
+    qp = {"h": ca.Sparsity.dense(1, 1), "a": ca.Sparsity(0, 1)}
+    quiet = {"print_iter": False, "print_header": False, "print_info": False}
+    solver = ca.conic("solver", "ipqp", qp, quiet)
+    ref = ca.conic("solver", "qrqp", qp, quiet)
+    for g, lbx, ubx in [(0.1, -ca.inf, 10), (0.1, -ca.inf, 0), (-0.1, -10, ca.inf), (0.1, -ca.inf, -5)]:
+      arg = dict(h=0.1, g=g, lbx=lbx, ubx=ubx)
+      sol = solver(**arg)
+      self.assertEqual(solver.stats()["return_status"], "success")
+      self.checkarray(sol["x"], ref(**arg)["x"], digits=8)
+      self.checkarray(sol["lam_x"], ref(**arg)["lam_x"], digits=8)
+
   @requires_conic("osqp")
   @requires_conic("qrqp")
   def test_osqp_options(self):
