@@ -108,6 +108,7 @@ namespace casadi {
                             const std::vector<bool>& arg_is_ref,
                             std::vector<bool>& res_is_ref) const {
     casadi_int nnz = dep(0).nnz();
+    if (nnz==0) return;
     g.local("i", "casadi_int");
     g << "for (i=0;i<" << n_ << ";++i) {\n"
       << g.copy(g.work(arg[0], dep(0).nnz(), arg_is_ref[0]), nnz,
@@ -193,6 +194,7 @@ namespace casadi {
                             std::vector<bool>& res_is_ref) const {
     g.add_auxiliary(CodeGenerator::AUX_CLEAR);
     casadi_int nnz = sparsity().nnz();
+    if (nnz==0) return;
     g.local("i", "casadi_int");
     g.local("j", "casadi_int");
     g << g.clear(g.work(res[0], nnz, false), nnz) << "\n"

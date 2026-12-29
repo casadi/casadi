@@ -3848,6 +3848,15 @@ class MXtests(casadiTestCase):
     d[ca.Sparsity(1,4)] = ca.DM(1,4)
     self.checkarray(d,ca.DM.ones(1,4))
 
+  def test_repmat_empty_codegen(self):
+    x = ca.MX.sym("x",ca.Sparsity(2,1))
+    y = ca.MX.sym("y",ca.Sparsity(2,3))
+    z = ca.MX.sym("z",2,1)
+    f = ca.Function("f",[x,y,z],[ca.repmat(x,1,3),ca.repsum(y,1,3),ca.repmat(z,1,3)])
+    inputs = [ca.DM(ca.Sparsity(2,1)),ca.DM(ca.Sparsity(2,3)),ca.DM([1,2])]
+    self.checkfunction(f,f.expand(),inputs=inputs)
+    self.check_codegen(f,inputs=inputs)
+
   def test_interp1d(self):
     v = [7,3,4,-3]
     vs = ca.MX.sym("x",4,1)
