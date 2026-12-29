@@ -1550,6 +1550,16 @@ class Matrixtests(casadiTestCase):
     with self.assertInException("must be permutations"):
       ca.qr_solve(b, V, R, beta, [0, 1, 9], pc)
 
+  def test_ldl_solve_inputs(self):
+    A = ca.DM([[4, 1, 0], [1, 3, 1], [0, 1, 2]])
+    D, LT, p = ca.ldl(A)
+    b = ca.DM([1, 2, 3])
+    with self.assertInException("'D' has wrong dimension"):
+      ca.ldl_solve(b, ca.DM(ca.Sparsity(3, 1), []), LT, p)
+    for q in [[0, 1, 7], [0, 0, 1]]:
+      with self.assertInException("'p' must be a permutation"):
+        ca.ldl_solve(b, D, LT, q)
+
   def test_horzsplit_n(self):
     self.assertTrue(len(ca.horzsplit_n(ca.DM.rand(1,6),2))==2)
     self.assertTrue(len(ca.vertsplit_n(ca.DM.rand(6),2))==2)

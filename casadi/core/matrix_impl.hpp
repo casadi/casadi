@@ -2347,7 +2347,8 @@ namespace casadi {
     casadi_int n = b.size1(), nrhs = b.size2();
     casadi_assert(p.size()==n, "'p' has wrong dimension");
     casadi_assert(LT.size1()==n && LT.size2()==n, "'LT' has wrong dimension");
-    casadi_assert(D.is_vector() && D.numel()==n, "'D' has wrong dimension");
+    casadi_assert(D.is_vector() && D.is_dense() && D.numel()==n, "'D' has wrong dimension");
+    casadi_assert(casadi::is_permutation(p), "'p' must be a permutation");
     // Solve for all right-hand-sides
     Matrix<Scalar> x = densify(b);
     std::vector<Scalar> w(n);
