@@ -1023,6 +1023,16 @@ class Daebuildertests(casadiTestCase):
         self.checkarray(r1,r2)
         self.checkarray(s1,s2)
 
+  def test_fmu_time_input_serialize(self):
+        fmu_file = '../data/VanDerPol2.fmu'
+        if not os.path.exists(fmu_file):
+            print("Skipping test_fmu_time_input_serialize, resource not available")
+            return
+        dae = ca.DaeBuilder('vdp', self.fmu_source(fmu_file))
+        f = dae.create('f',['t','x'],['ode'])
+        f2 = ca.Function.deserialize(f.serialize())
+        self.checkarray(f2(0.5,ca.vertcat(1.1,1.3)),f(0.5,ca.vertcat(1.1,1.3)))
+
   def test_w(self):
     dae = ca.DaeBuilder('test')
     

@@ -1623,6 +1623,7 @@ FmuInternal::FmuInternal(DeserializingStream& s) {
   s.unpack("FmuInternal::vn_out", vn_out_);
   s.unpack("FmuInternal::vr_in", vr_in_);
   s.unpack("FmuInternal::vr_out", vr_out_);
+  if (has_independent_) independent_vr_ = vr_in_.front();
 
   s.unpack("FmuInternal::value_in", value_in_);
   s.unpack("FmuInternal::ired", ired_);
