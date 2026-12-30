@@ -1755,6 +1755,16 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
         with self.assertInException("Unknown dictionary entry: 'c'"):
             opti.to_function("f", {"a": x, "c": 2 * x}, ["a"], ["b"])
 
+    def test_set_nonfinite(self):
+        opti = ca.Opti()
+        x = opti.variable()
+        p = opti.parameter()
+        for v in [float("nan"), float("inf")]:
+            with self.assertInException("must be finite"):
+                opti.set_value(p, v)
+            with self.assertInException("must be finite"):
+                opti.set_initial(x, v)
+
     @requires_nlpsol("ipopt")
     def test_to_function_dict(self):
         opti = ca.Opti()

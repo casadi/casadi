@@ -1546,7 +1546,8 @@ void OptiNode::set_value(const std::vector<MX>& assignments) {
 void OptiNode::set_value_internal(const MX& x, const DM& v,
     std::map< VariableType, std::vector<DM> >& store) {
   mark_solved(false);
-  casadi_assert_dev(v.is_regular());
+  casadi_assert(v.is_regular(), "Value must be finite (no inf or NaN), got " + v.get_str()
+    + " for " + describe(x) + ".");
   if (x.is_symbolic()) {
     DM& target = store[meta(x).type][meta(x).i];
     Slice all;
