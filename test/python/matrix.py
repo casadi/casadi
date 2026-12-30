@@ -1442,6 +1442,14 @@ class Matrixtests(casadiTestCase):
         self.assertEqual(Q.shape, (n, m))
         self.assertEqual(R.shape, (m, m))
 
+  def test_inv_singular(self):
+    for A in [ca.DM.ones(3, 3), ca.DM([[2, 1, 1], [1, 1, 1], [1, 1, 1]]), ca.DM([[1, 2], [2, 4]])]:
+      n = A.size1()
+      for X in [ca.inv(A), ca.inv_minor(A), ca.solve(A, ca.DM.ones(n, 1))]:
+        self.assertTrue(X.is_dense())
+        self.assertFalse(np.isfinite(X.nonzeros()).any())
+    self.checkarray(ca.inv(ca.DM([[2, 1], [1, 1]])), ca.DM([[1, -1], [-1, 2]]))
+
   def test_densify_value(self):
     self.checkarray(ca.densify(ca.DM(ca.Sparsity.diag(2), 1), 5), ca.DM([[1, 5], [5, 1]]))
 

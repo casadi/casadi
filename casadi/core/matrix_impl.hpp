@@ -2027,7 +2027,10 @@ namespace casadi {
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::inv_minor(const Matrix<Scalar>& x) {
     // laplace formula
-    return adj(x)/det(x);
+    Matrix<Scalar> d = det(x);
+    // A singular matrix gives inf or nan also where adj has dropped a zero cofactor
+    if (d.is_zero()) return densify(adj(x))/d;
+    return adj(x)/d;
   }
 
   template<typename Scalar>
