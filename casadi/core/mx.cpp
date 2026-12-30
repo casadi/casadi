@@ -2184,6 +2184,9 @@ namespace casadi {
   }
 
   MX MX::solve(const MX& a, const MX& b) {
+    casadi_assert(a.size1() == b.size1(), "solve Ax=b: dimension mismatch: b has "
+                          + str(b.size1()) + " rows while A has " + str(a.size1()) + ".");
+    casadi_assert(a.size1() == a.size2(), "solve: A not square but " + str(a.dim()));
     if (a.sparsity().is_orthonormal()) {
       // A is orthonormal -> inv(A)==A.T
       MX nz = sparsity_cast(a, Sparsity::dense(a.nnz()));
@@ -2202,6 +2205,9 @@ namespace casadi {
   }
 
   MX MX::solve(const MX& a, const MX& b, const std::string& lsolver, const Dict& dict) {
+    casadi_assert(a.size1() == b.size1(), "solve Ax=b: dimension mismatch: b has "
+                          + str(b.size1()) + " rows while A has " + str(a.size1()) + ".");
+    casadi_assert(a.size1() == a.size2(), "solve: A not square but " + str(a.dim()));
     if (a.sparsity().is_orthonormal()) return solve(a, b);
     Linsol mysolver("tmp_solve", lsolver, a.sparsity(), dict);
     return mysolver.solve(a, b, false);
