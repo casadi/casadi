@@ -3016,6 +3016,29 @@ class MXtests(casadiTestCase):
     self.assertEqual(len(set(n_nodes)), 1)
 
   @memory_heavy()
+  def test_kron_ones(self):
+    ca.DM.rng(11)
+    # Ones or the identity in kron tile the other operand
+    for sp in [ca.Sparsity.dense(2, 3), ca.Sparsity.triplet(2, 3, [0, 1], [0, 2])]:
+      self.check_block_sums(sp, lambda x: [ca.kron(ca.DM.ones(3, 2), x), ca.kron(ca.DM.eye(3), x), ca.kron(ca.DM.ones(1, 1), x)])
+    x = ca.MX.sym("x", 2, 3)
+    self.assertEqual(str(ca.kron(ca.DM.ones(3, 2), x)), "repmat(x, 3, 2)")
+    self.assertEqual(str(ca.kron(ca.DM.eye(3), x)), "repmat(x, 3, 3)")
+    self.assertEqual(str(ca.kron(2*ca.DM.ones(2, 2), x)), "kron(all_2(2x2), x)")
+
+    # Ones in an outer kron_contract sum the blocks, as the KronContract node does
+    for sp in [ca.Sparsity.dense(6, 6), ca.Sparsity.lower(6)]:
+      m = ca.MX.sym("m", sp)
+      o = ca.MX.sym("o", 3, 2)
+      f = ca.Function("f", [m], [ca.kron_contract(m, ca.DM.ones(3, 2), False)])
+      fref = ca.Function("fref", [m, o], [ca.kron_contract(m, o, False)])
+      self.assertEqual(str(f.call([m])[0]), "repsum(m, 3, 2)")
+      self.assertEqual(f.sparsity_out(0), fref.sparsity_out(0))
+      m0 = ca.DM.rand(sp)
+      self.checkarray(f(m0), fref(m0, ca.DM.ones(3, 2)))
+    self.assertEqual(str(ca.kron_contract(m, ca.DM.ones(3, 2), True)), "kron_contract(m, ones(3x2), inner)")
+
+  @memory_heavy()
   def test_kron_contract_flavors(self):
     # KronContract has 4 dispatch paths (DenseKronContract,
     # DenseSparseKronContract, SparseDenseKronContract, and base). For each

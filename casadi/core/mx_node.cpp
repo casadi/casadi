@@ -1333,6 +1333,11 @@ namespace casadi {
     if (nnz() == 0 || b.nnz() == 0) {
       return MX::zeros(Sparsity::kron(sparsity(), b.sparsity()));
     }
+    // Ones tile b, the identity along the diagonal
+    if (is_one()) return repmat(b, size1(), size2());
+    if (is_eye()) {
+      return Broadcast::create(b, Sparsity::kron(sparsity(), b.sparsity()), size1(), size2());
+    }
     return Kron::create(shared_from_this<MX>(), b);
   }
 
@@ -1340,6 +1345,8 @@ namespace casadi {
     if (nnz() == 0 || x.nnz() == 0) {
       return MX::zeros(Sparsity::kron_contract(sparsity(), x.sparsity(), inner));
     }
+    // Ones sum the blocks
+    if (!inner && x.is_one()) return get_repsum(x.size1(), x.size2());
     return KronContract::create(shared_from_this<MX>(), x, inner);
   }
 
