@@ -1193,5 +1193,20 @@ class Sparsitytests(casadiTestCase):
       with self.assertRaisesRegex(Exception, "strictly increasing"):
         X.enlarge(3, 3, [0, 2], [2, 0])
 
+  def test_argument_errors(self):
+    # Mistakes in the arguments say what is wrong, not "Notify the CasADi developers"
+    sp = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0], [0, 0, 2, 3])
+    for f, msg in [(lambda: ca.reshape(ca.Sparsity.diag(2), ca.Sparsity.dense(4, 1)), "Reshape mismatch"),
+                   (lambda: ca.sparsity_cast(ca.Sparsity.dense(2, 2), ca.Sparsity.dense(3, 1)), "nonzero count"),
+                   (lambda: sp.sub([0, 2], ca.Sparsity.dense(3, 1)), "nonzero count"),
+                   (lambda: ca.Sparsity.compressed([]), "dimensions"),
+                   (lambda: ca.Sparsity.compressed([2, 3, 0]), "too short"),
+                   (lambda: ca.Sparsity.dense(2, 2).pmult([0, 1, 2], True, False), "Permutation of length 3"),
+                   (lambda: ca.Sparsity.dense(2, 2).pmult([0, 1, 2], False, True), "Permutation of length 3"),
+                   (lambda: ca.Sparsity.dense(3, 3).enlarge(4, 4, [0, 2, 1], [0, 1, 2]), "Row indices")]:
+      with self.assertRaisesRegex(Exception, msg) as e:
+        f()
+      self.assertNotIn("Notify the CasADi developers", str(e.exception))
+
 if __name__ == '__main__':
     unittest.main()

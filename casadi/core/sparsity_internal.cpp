@@ -2160,7 +2160,8 @@ namespace casadi {
 
   Sparsity SparsityInternal::sub(const std::vector<casadi_int>& rr, const SparsityInternal& sp,
                                  std::vector<casadi_int>& mapping, bool ind1) const {
-    casadi_assert_dev(rr.size()==sp.nnz());
+    casadi_assert(rr.size()==sp.nnz(), "Mismatching nonzero count: " + str(rr.size())
+                  + " indices for a pattern with " + str(sp.nnz()) + " nonzeros");
 
     // Check bounds
     casadi_assert_in_range(rr, -numel()+ind1, numel()+ind1);
@@ -2661,6 +2662,7 @@ namespace casadi {
 
     // Assert dimensions
     casadi_assert_dev(rr.size() == size1());
+    casadi_assert(is_increasing(rr), "Row indices must be strictly increasing");
 
     // Begin by sparsify the rows
     std::vector<casadi_int> new_row = get_row();
@@ -3565,7 +3567,8 @@ namespace casadi {
     // Possibly permute columns
     if (permute_columns) {
       // Assert dimensions
-      casadi_assert_dev(p.size()==size2());
+      casadi_assert(p.size()==size2(), "Permutation of length " + str(p.size())
+                    + " for " + str(size2()) + " columns");
 
       // Permute
       for (casadi_int k=0; k<col.size(); ++k) {
@@ -3580,7 +3583,8 @@ namespace casadi {
     // Possibly permute rows
     if (permute_rows) {
       // Assert dimensions
-      casadi_assert_dev(p.size()==size1());
+      casadi_assert(p.size()==size1(), "Permutation of length " + str(p.size())
+                    + " for " + str(size1()) + " rows");
 
       // Permute
       for (casadi_int k=0; k<nnz(); ++k) {

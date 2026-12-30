@@ -281,12 +281,13 @@ namespace casadi {
 
   /// \cond INTERNAL
   Sparsity Sparsity::reshape(const Sparsity& x, const Sparsity& sp) {
-    casadi_assert_dev(x.is_reshape(sp));
+    casadi_assert(x.is_reshape(sp), "Reshape mismatch");
     return sp;
   }
 
   Sparsity Sparsity::sparsity_cast(const Sparsity& x, const Sparsity& sp) {
-    casadi_assert_dev(x.nnz()==sp.nnz());
+    casadi_assert(x.nnz()==sp.nnz(),
+      "Mismatching nonzero count: " + str(x.nnz()) + " versus " + str(sp.nnz()));
     return sp;
   }
 
@@ -1413,13 +1414,14 @@ namespace casadi {
 
   Sparsity Sparsity::compressed(const std::vector<casadi_int>& v, bool order_rows) {
     // Check consistency
-    casadi_assert_dev(v.size() >= 2);
+    casadi_assert(v.size() >= 2, "Compressed storage needs at least the dimensions");
     casadi_int nrow = v[0];
     casadi_int ncol = v[1];
     assert_dims(nrow, ncol);
     // Dense matrix - deviation from canonical form
     if (v.size()==3 && v[2]==1) return Sparsity::dense(nrow, ncol);
-    casadi_assert_dev(v.size() >= 2 + ncol+1);
+    casadi_assert(v.size() >= 2 + ncol+1,
+      "Compressed storage too short for " + str(ncol) + " columns");
     casadi_int nnz = v[2 + ncol];
     bool dense = v.size() == 2 + ncol+1 && nrow*ncol==nnz;
     bool sparse = v.size() == 2 + ncol+1 + nnz;
