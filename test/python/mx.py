@@ -5786,6 +5786,22 @@ class MXtests(casadiTestCase):
         with self.assertInException("incompatible dimensions"):
           ca.mac(T.sym("x", *x), T.sym("y", *y), T.sym("z", *z))
 
+  def test_setnz_param_repeated(self):
+    # A repeated index keeps the last write, also in reverse mode
+    x = ca.MX.sym("x", 2)
+    i = ca.MX.sym("i", 2)
+    y = ca.MX.sym("y", 2, 2)
+    o = ca.sin(y)
+    o.nz[i] = ca.vertcat(x[1], x[0])
+    args = [ca.DM([0.7, 1.3]), ca.DM([[1.2, 0.4], [0.6, 1.6]])]
+    for idx in [[1, 1], [0, 0], [1, 0]]:
+      oc = ca.sin(y)
+      oc.nz[idx] = ca.vertcat(x[1], x[0])
+      ref = ca.Function("ref", [x, y], [oc]).jacobian()(*args, 0)[0]
+      for w in [0, 1]:
+        f = ca.Function("f", [x, y, i], [o], {"ad_weight": w, "ad_weight_sp": w})
+        self.checkarray(f.jacobian()(*args, ca.DM(idx), 0)[0], ref)
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks

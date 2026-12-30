@@ -186,7 +186,16 @@ namespace casadi {
         bar(x) += bar(z)[nz]
         bar(y) += bar(z)
       */
-      asens[d][1] += seed->get_nz_ref(nz);
+      if (!Add && nz.nnz() > 1) {
+        // Of the writes to the same nonzero, only the last one reaches z
+        std::vector<double> ids(nz.nnz());
+        for (casadi_int k=0; k<ids.size(); ++k) ids[k] = static_cast<double>(k+1);
+        MX id = DM(nz.sparsity(), ids);
+        MX last = id->get_nzassign(MX::zeros(this->sparsity()), nz)->get_nz_ref(nz);
+        asens[d][1] += (last==id) * seed->get_nz_ref(nz);
+      } else {
+        asens[d][1] += seed->get_nz_ref(nz);
+      }
       if (!Add) {
         asens[d][0] += MX::zeros(this->dep(1).sparsity())->get_nzassign(seed, nz);
       } else {
