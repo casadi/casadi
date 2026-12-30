@@ -1450,6 +1450,19 @@ class Matrixtests(casadiTestCase):
         self.assertFalse(np.isfinite(X.nonzeros()).any())
     self.checkarray(ca.inv(ca.DM([[2, 1], [1, 1]])), ca.DM([[1, -1], [-1, 2]]))
 
+  def test_cumsum_tall(self):
+    # Down the columns in linear time
+    import time
+    x = ca.DM(ca.Sparsity.lower(3), [1, 2, 3, 4, 5, 6])
+    xs = ca.SX.sym("x", x.sparsity())
+    ref = ca.Function("ref", [xs], [ca.cumsum(xs, 0), ca.cumsum(xs, 1)])
+    self.checkarray(ca.cumsum(x, 0), ref(x)[0])
+    self.checkarray(ca.cumsum(x, 1), ref(x)[1])
+    t0 = time.time()
+    r = ca.cumsum(ca.DM.ones(64000, 3), 0)
+    self.assertLess(time.time() - t0, 1.0)
+    self.checkarray(r[-1, :], ca.DM([[64000, 64000, 64000]]))
+
   def test_densify_value(self):
     self.checkarray(ca.densify(ca.DM(ca.Sparsity.diag(2), 1), 5), ca.DM([[1, 5], [5, 1]]))
 

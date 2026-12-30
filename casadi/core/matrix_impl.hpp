@@ -536,14 +536,11 @@ namespace casadi {
   Matrix<Scalar> Matrix<Scalar>::cumsum(const Matrix<Scalar> &x, casadi_int axis) {
     casadi_assert(axis==-1 || axis==0 || axis==1, "Axis argument invalid");
     if (axis==-1) axis = x.is_row();
+    // Down the columns via the transpose: setting a row costs a pass over all nonzeros
+    if (axis==0) return cumsum(x.T(), 1).T();
     Matrix<Scalar> ret = x;
-    if (axis==0) {
-      for (casadi_int i=1;i<x.size1();++i)
-        ret(i, Slice()) += ret(i-1, Slice());
-    } else {
-      for (casadi_int i=1;i<x.size2();++i)
-        ret(Slice(), i) += ret(Slice(), i-1);
-    }
+    for (casadi_int i=1;i<x.size2();++i)
+      ret(Slice(), i) += ret(Slice(), i-1);
     return ret;
   }
 
