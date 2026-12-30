@@ -6335,6 +6335,13 @@ class Functiontests(casadiTestCase):
         if not adaptive:
           self.check_codegen(restored, inputs=values, std="c99", digits=10)
 
+  def test_fd_options_serialization(self):
+    x = ca.MX.sym("x")
+    f = ca.Function("f", [x], [x**3], {"enable_fd": True, "enable_forward": False,
+        "enable_reverse": False, "fd_options": {"h": 0.5, "h_iter": False}})
+    restored = ca.Function.deserialize(f.serialize())
+    self.checkarray(restored.forward(1)(2, 8, 1), f.forward(1)(2, 8, 1))
+
   def test_is_diff_fd(self):
 
     ca.DM.set_precision(16)
