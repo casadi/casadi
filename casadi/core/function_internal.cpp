@@ -2578,8 +2578,9 @@ namespace casadi {
     g << "/* " << definition() << " */\n";
     g << "static " << signature(fname) << " {\n";
 
-    // Reset local variables, flush buffer
-    g.flush(g.body);
+    // Reset local variables, keep the header: a split body first writes its pieces
+    std::stringstream header;
+    g.flush(header);
 
     g.scope_enter();
 
@@ -2608,6 +2609,7 @@ namespace casadi {
     if (dump_out_) g.generate_dump(shared_from_this<Function>(), "res", false);
     if (print_out_) g.generate_print(shared_from_this<Function>(), "res", false);
 
+    g.body << header.str();
     g.scope_exit();
 
     // Finalize the function

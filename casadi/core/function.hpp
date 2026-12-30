@@ -1522,7 +1522,8 @@ namespace casadi {
           "with_mem" (simplified memory API), "mex", "cpp", "indent", "prefix",
           "verbose", "with_export", "with_import", "include_math", "infinity", "nan",
           "real_min", "unroll_args", "codegen_scalars", "avoid_stack", "thread_safe",
-          "force_canonical"
+          "force_canonical", "max_instructions" (write a longer function as several C
+          functions, which can take the compiler less time and memory, default 0 for no limit)
 
         \snippetdoc function.dox L_1wu
 

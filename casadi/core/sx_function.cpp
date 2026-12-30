@@ -399,12 +399,28 @@ namespace casadi {
   void SXFunction::codegen_body(CodeGenerator& g) const {
     g.reserve_work(worksize_);
 
+    // Split the body in pieces? cf. option max_instructions
+    CodeGenerator::Split split(g, algorithm_.size());
+
+    // Get a work vector element, as an operation argument or result
+    auto arg = [&](casadi_int i) {
+      std::string name = g.sx_work(i);
+      if (split.size>0 && !g.avoid_stack()) split.read(name);
+      return name;
+    };
+    auto res = [&](casadi_int i) {
+      std::string name = g.sx_work(i);
+      if (split.size>0 && !g.avoid_stack()) split.write(name);
+      return name;
+    };
+
     casadi_int cnt = 0;
     // Run the algorithm
     for (auto&& a : algorithm_) {
+      g.split_next(split, cnt);
       if (a.op==OP_OUTPUT) {
         g << "if (res[" << a.i0 << "]!=0) "
-          << g.res(a.i0) << "[" << a.i2 << "]=" << g.sx_work(a.i1) << ";\n";
+          << g.res(a.i0) << "[" << a.i2 << "]=" << arg(a.i1) << ";\n";
       } else if (a.op==OP_CALL) {
         const ExtendedAlgEl& m = call_.el[a.i1];
 
@@ -440,7 +456,7 @@ namespace casadi {
         for (casadi_int i=0; i<m.f_n_in; ++i) {
           if (m.copy_elision_arg[i]==-1) {
             for (casadi_int j=0; j<m.f_nnz_in[i]; ++j) {
-              g << "w["+str(k+worksize) + "] = " << g.sx_work(m.dep[k]) << ";\n";
+              g << "w["+str(k+worksize) + "] = " << arg(m.dep[k]) << ";\n";
               k++;
             }
           } else {
@@ -455,37 +471,38 @@ namespace casadi {
         if (print_instructions_) print_res(g, cnt, a);
         for (casadi_int i=0;i<m.n_res;++i) {
           if (m.res[i]>=0) {
-            g << g.sx_work(m.res[i]) << " = ";
+            g << res(m.res[i]) << " = ";
             g << "w[" + str(i+out_offset) + "];\n";
           }
         }
       } else if (a.op==OP_INPUT) {
           if (!copy_elision_[cnt]) {
-            g << g.sx_work(a.i0) << "="
+            g << res(a.i0) << "="
               << g.arg(a.i1) << "? " << g.arg(a.i1) << "[" << a.i2 << "] : 0;\n";
           }
       } else {
         if (print_instructions_) print_arg(g, cnt, a);
 
-        // Where to store the result
-        g << g.sx_work(a.i0) << "=";
-
         // What to store
+        std::string rhs;
         if (a.op==OP_CONST) {
-          g << g.constant(a.d);
+          rhs = g.constant(a.d);
         } else {
           casadi_int ndep = casadi_math<double>::ndeps(a.op);
           casadi_assert_dev(ndep>0);
-          if (ndep==1) g << g.print_op(a.op, g.sx_work(a.i1));
-          if (ndep==2) g << g.print_op(a.op, g.sx_work(a.i1), g.sx_work(a.i2));
+          if (ndep==1) rhs = g.print_op(a.op, arg(a.i1));
+          if (ndep==2) rhs = g.print_op(a.op, arg(a.i1), arg(a.i2));
         }
 
-        g << ";\n";
+        // Where to store the result
+        g << res(a.i0) << "=" << rhs << ";\n";
 
         if (print_instructions_) print_res(g, cnt, a);
       }
       cnt++;
     }
+    g.split_end(split);
+    g.split_finalize(split);
   }
 
   const Options SXFunction::options_

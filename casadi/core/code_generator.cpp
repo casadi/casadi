@@ -32,6 +32,7 @@
 #include "global_options.hpp"
 #include "filesystem_impl.hpp"
 #include <iomanip>
+#include <cctype>
 
 namespace casadi {
 
@@ -61,6 +62,7 @@ namespace casadi {
     this->prefix = "";
     this->dump_dir_prefix = "";
     this->dump_dir_suffix = "";
+    this->max_instructions = 0;
     this->max_declarations_per_line = 12;
     this->max_initializer_elements_per_line = 8;
     this->force_canonical = false;
@@ -126,6 +128,9 @@ namespace casadi {
         this->dump_dir_prefix = e.second.to_string();
       } else if (e.first=="dump_dir_suffix") {
         this->dump_dir_suffix = e.second.to_string();
+      } else if (e.first=="max_instructions") {
+        this->max_instructions = e.second;
+        casadi_assert(this->max_instructions>=0, "Option max_instructions must be >=0");
       } else if (e.first=="max_declarations_per_line") {
         this->max_declarations_per_line = e.second;
         casadi_assert(this->max_declarations_per_line>=0,
@@ -1141,6 +1146,134 @@ namespace casadi {
 
     // End with new line
     s << std::endl;
+  }
+
+  CodeGenerator::Split::Split(const CodeGenerator& g, casadi_int n)
+    : size(n>g.max_instructions ? g.max_instructions : 0) {
+  }
+
+  void CodeGenerator::Split::read(const std::string& name) {
+    casadi_int p = in.size()-1;
+    auto it = writer.find(name);
+    if (it==writer.end() || it->second==p) return;
+    in[p].insert(name);
+    out[it->second].insert(name);
+  }
+
+  void CodeGenerator::Split::write(const std::string& name) {
+    writer[name] = in.size()-1;
+  }
+
+  CodeGenerator::Scope CodeGenerator::scope_suspend() {
+    Scope s;
+    s.code = buffer.str();
+    buffer.str(std::string());
+    s.local_variables.swap(local_variables_);
+    s.local_default.swap(local_default_);
+    s.local_cleanup.swap(local_cleanup_);
+    s.local_void = local_void_;
+    return s;
+  }
+
+  void CodeGenerator::scope_resume(Scope& s) {
+    buffer.str(std::string());
+    buffer << s.code;
+    local_variables_.swap(s.local_variables);
+    local_default_.swap(s.local_default);
+    local_cleanup_.swap(s.local_cleanup);
+    local_void_ = s.local_void;
+  }
+
+  void CodeGenerator::split_next(Split& s, casadi_int k) {
+    if (s.size==0 || k % s.size!=0) return;
+    s.scopes.push_back(scope_suspend());
+    scope_enter();
+    s.in.emplace_back();
+    s.out.emplace_back();
+  }
+
+  void CodeGenerator::split_end(Split& s) {
+    if (s.size==0) return;
+    s.scopes.push_back(scope_suspend());
+    scope_enter();
+  }
+
+  static bool is_word(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c=='_'; }
+
+  // Get the identifiers and keywords in a piece of code, without comments and strings
+  static std::set<std::string> get_words(const std::string& code) {
+    std::set<std::string> ret;
+    for (size_t i=0; i<code.size(); ++i) {
+      if (code.compare(i, 2, "/*")==0) {
+        i = code.find("*/", i+2);
+        if (i==std::string::npos) break;
+        i++;
+      } else if (code[i]=='"') {
+        for (++i; i<code.size() && code[i]!='"'; ++i) if (code[i]=='\\') ++i;
+      } else if (is_word(code[i])) {
+        size_t start = i;
+        while (is_word(code[i])) i++;
+        ret.insert(code.substr(start, i-start));
+        i--;
+      }
+    }
+    return ret;
+  }
+
+  void CodeGenerator::split_finalize(Split& s) {
+    if (s.size==0) return;
+    Scope locals = scope_suspend();
+    Scope& caller = s.scopes.front();
+
+    // Give each piece the local variables that it uses
+    std::map<std::string, std::pair<std::string, std::string>> shared;
+    for (size_t p=0; p<s.in.size(); ++p) {
+      Scope& piece = s.scopes[p+1];
+      std::set<std::string> words = get_words(piece.code);
+      words.insert(s.out[p].begin(), s.out[p].end());
+      for (auto&& name : words) {
+        auto it = locals.local_variables.find(name);
+        if (it!=locals.local_variables.end()) piece.local_variables.insert(*it);
+        auto def = locals.local_default.find(name);
+        if (def!=locals.local_default.end()) piece.local_default.insert(*def);
+      }
+      piece.local_default.insert(caller.local_default.begin(), caller.local_default.end());
+      for (auto&& name : s.in[p]) piece.local_default[name] = "shared->" + name;
+      for (auto&& name : s.out[p]) shared[name] = piece.local_variables.at(name);
+    }
+
+    // A number that is not in use: each name below adds a shorthand
+    casadi_int offset = added_shorthands_.size();
+    std::string type;
+    if (!shared.empty()) {
+      type = "struct " + shorthand("shared" + str(offset));
+      body << type << " {\n";
+      for (auto&& e : shared) {
+        body << "  " << e.second.first << " " << e.second.second << e.first << ";\n";
+      }
+      body << "};\n\n";
+    }
+
+    // The pieces
+    std::vector<std::string> names;
+    for (size_t p=0; p<s.in.size(); ++p) {
+      names.push_back(shorthand("part" + str(offset + p)));
+      body << "static int " << names.back() << "(const casadi_real** arg, casadi_real** res, "
+        << "casadi_int* iw, casadi_real* w, int mem"
+        << (shared.empty() ? "" : ", " + type + "* shared") << ") {\n";
+      scope_resume(s.scopes[p+1]);
+      for (auto&& name : s.out[p]) *this << "shared->" << name << " = " << name << ";\n";
+      scope_exit();
+      body << buffer.str() << "  return 0;\n}\n\n";
+    }
+
+    // The calls
+    scope_resume(caller);
+    if (!shared.empty()) local("shared_mem", type);
+    for (auto&& name : names) {
+      *this << "if (" << name << "(arg, res, iw, w, mem" << (shared.empty() ? "" : ", &shared_mem")
+        << ")) return 1;\n";
+    }
   }
 
   std::string CodeGenerator::work(casadi_int n, casadi_int sz, bool is_ref) const {

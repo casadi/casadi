@@ -1490,8 +1490,21 @@ namespace casadi {
     std::vector<bool> needs_reference(workloc_.size()-1, false);
     std::vector<bool> needs_value(workloc_.size()-1, false);
 
+    // Split the body in pieces? cf. option max_instructions
+    CodeGenerator::Split split(g, algorithm_.size());
+
+    // Is a work vector element a local variable? The value of a vector is in the work vector
+    auto is_local = [&](casadi_int i, bool is_ref) {
+      return i>=0 && (is_ref || (!g.codegen_scalars && workloc_[i+1]-workloc_[i]==1));
+    };
+    auto local_name = [&](casadi_int i, bool is_ref) {
+      return is_ref ? g.work(i, 0, true) : g.workel(i);
+    };
+
     // Codegen the algorithm
     for (auto&& e : algorithm_) {
+      g.split_next(split, k);
+
       // Generate comment
       if (g.verbose) {
         g << "/* #" << k << ": " << print(e) << " */\n";
@@ -1549,9 +1562,19 @@ namespace casadi {
         print_res(g, k, e, res, res_is_ref);
       }
 
+      if (split.size>0) {
+        for (size_t i=0; i<arg.size(); ++i) {
+          if (is_local(arg[i], arg_is_ref[i])) split.read(local_name(arg[i], arg_is_ref[i]));
+        }
+        for (size_t i=0; i<res.size(); ++i) {
+          if (is_local(res[i], res_is_ref[i])) split.write(local_name(res[i], res_is_ref[i]));
+        }
+      }
+
       k++;
 
     }
+    g.split_end(split);
 
     // Compute new work vector offsets, taking into account copy elision
     std::vector<casadi_int> cg_off(workloc_.size()-1, 0);
@@ -1588,6 +1611,8 @@ namespace casadi {
         }
       }
     }
+
+    g.split_finalize(split);
   }
 
   size_t MXFunction::codegen_sz_w(const CodeGenerator& g) const {

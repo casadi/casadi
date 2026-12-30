@@ -4154,6 +4154,50 @@ class Functiontests(casadiTestCase):
     self.check_codegen(f,inputs=[1],main=True,opts={"with_mem":True,"force_canonical":True},definitions=["inline=\"\""])
     self.check_codegen(f,inputs=[1],main=True,opts={"with_mem":True,"with_header":True,"force_canonical":True},definitions=["inline=\"\""])
 
+  def test_codegen_max_instructions(self):
+    def example(X, g):
+      x = X.sym("x", 3)
+      p = X.sym("p", 3, 3)
+      s = p[1, 2]
+      y = x
+      for k in range(4):
+        y = ca.if_else(y > s, ca.sin(ca.mtimes(p, y)) + x, p[:, k % 3])
+        s = ca.cos(s) + ca.dot(y, x)
+        y = ca.vertcat(y[1:], s)
+        if g is not None: y = g(y, s)[1]
+      return ca.Function("f", [x, p], [y, s, ca.jacobian(s, x)])
+
+    a = ca.MX.sym("a", 3)
+    b = ca.MX.sym("b")
+    g = ca.Function("g", [a, b], [a[0], a * ca.exp(-b * b)], {"never_inline": True})
+    inputs = [ca.DM([0.3, -0.7, 1.2]), ca.DM([[0.1, 0.4, -1], [2, 0.3, 0.2], [0.7, -0.6, 0.5]])]
+    for f in [example(ca.MX, None), example(ca.MX, g), example(ca.SX, None), example(ca.SX, g)]:
+      for opts in [{}, {"codegen_scalars": True} if f.is_a("MXFunction") else {"avoid_stack": True}]:
+        for n in [1, 7, 30]:
+          self.check_codegen(f, inputs=inputs, opts=dict(opts, max_instructions=n))
+
+    # An operation that only checks its argument, and leaves it where it is
+    b = ca.MX.sym("b")
+    for n in [1, 2, 10]:
+      x = ca.MX.sym("x", n)
+      f = ca.Function("f", [x, b], [x.attachAssert(b, "w0")], {"print_in": True})
+      self.check_codegen(f, inputs=[range(n), 1], opts={"max_instructions": 1})
+
+    # The body of an interpolant is the body of another function
+    f = ca.interpolant("f", "bspline", [range(7)], [0, 1, 4, 2, 3, 1, 0])
+    self.check_codegen(f, inputs=[2.3], opts={"max_instructions": 1})
+
+    # Nothing changes for a function that is short enough
+    f = example(ca.MX, None)
+    n = f.n_instructions()
+    code = []
+    for opts in [{}, {"max_instructions": n}, {"max_instructions": n - 1}]:
+      g = ca.CodeGenerator("f", opts)
+      g.add(f)
+      code.append(g.dump())
+    self.assertEqual(code[0], code[1])
+    self.assertEqual([c.count("static int casadi_part") for c in code], [0, 0, 2])
+
   def test_codegen_scalars_bug(self):
     x = ca.MX.sym("x")
     z = 3*x/ca.sin(x)

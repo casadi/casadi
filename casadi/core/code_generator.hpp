@@ -283,6 +283,54 @@ namespace casadi {
         \identifier{2f6} */
     void scope_add_cleanup(const std::string& code);
 
+    /// \cond INTERNAL
+    /** \brief A function body, or a piece of it: the code and its local variables */
+    struct Scope {
+      std::string code;
+      std::map<std::string, std::pair<std::string, std::string> > local_variables;
+      std::map<std::string, std::string> local_default;
+      std::vector<std::string> local_cleanup;
+      bool local_void;
+    };
+
+    /** \brief A function body written as several C functions, cf. option max_instructions
+
+        The pieces have the same work vector. A local variable that one piece writes
+        and another one reads goes through a struct. */
+    struct Split {
+      /// Prepare to write n instructions
+      Split(const CodeGenerator& g, casadi_int n);
+
+      /// The current piece reads or writes a local variable
+      void read(const std::string& name);
+      void write(const std::string& name);
+
+      /// Number of instructions in a piece, 0 if the body is not split
+      casadi_int size;
+      /// The code before the pieces, then the pieces
+      std::vector<Scope> scopes;
+      /// For each piece, the variables to take from the struct and to put in it
+      std::vector<std::set<std::string>> in, out;
+      /// The last piece that wrote a variable
+      std::map<std::string, casadi_int> writer;
+    };
+
+    /// Start a new piece if instruction k needs one
+    void split_next(Split& s, casadi_int k);
+
+    /// End the last piece, and start a scope for the local variables of the pieces
+    void split_end(Split& s);
+
+    /// Write the pieces as functions, and their calls in the current function
+    void split_finalize(Split& s);
+
+    /// Set aside the current scope
+    Scope scope_suspend();
+
+    /// Take up a scope again, and leave the current one
+    void scope_resume(Scope& s);
+    /// \endcond
+
     /** \brief Declare a work vector element
 
         \identifier{se} */
@@ -1135,6 +1183,9 @@ namespace casadi {
 
     // Have a flag for exporting/importing symbols
     bool with_export, with_import;
+
+    // Maximum number of instructions in one C function, 0 for no limit
+    casadi_int max_instructions;
 
     // Maximum number of declarations per line
     casadi_int max_declarations_per_line;
