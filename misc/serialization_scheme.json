@@ -152,7 +152,6 @@
       1
     ],
     "Newton": [
-      1,
       2
     ],
     "Nlpsol": [
@@ -7596,7 +7595,7 @@
           "minimum": 1,
           "name": "Newton",
           "op": "version",
-          "value": 1
+          "value": 2
         },
         {
           "name": "Newton::max_iter",
@@ -8753,23 +8752,7 @@
               "name": "ProtoFunction::regularity_check",
               "op": "field",
               "type": "bool"
-            }
-          ],
-          "condition": [
-            "greater_equal",
-            [
-              "version",
-              "ProtoFunction"
-            ],
-            [
-              "literal",
-              2
-            ]
-          ],
-          "op": "if"
-        },
-        {
-          "body": [
+            },
             {
               "name": "ProtoFunction::error_on_fail",
               "op": "field",
