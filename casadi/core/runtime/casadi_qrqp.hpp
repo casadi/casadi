@@ -270,6 +270,8 @@ int casadi_qrqp_du_check(casadi_qrqp_data<T1>* d, casadi_int i) {
   T1 new_du;
   const casadi_int *at_colind, *at_row;
   const casadi_qrqp_prob<T1>* p = d->prob;
+  // A multiplier of dmin only marks the constraint as enforced
+  if (fabs(d->lam[i]) <= p->dmin) return 1;
   // AT sparsity
   at_colind = p->sp_at + 2;
   at_row = at_colind + p->qp->na + 1;

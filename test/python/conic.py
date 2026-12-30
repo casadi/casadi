@@ -1753,6 +1753,20 @@ class ConicTests(casadiTestCase):
       self.checkarray(sol["cost"], ref["cost"], digits=6)
 
   @requires_conic("ipqp")
+  def test_qrqp_drop_for_regularity(self):
+    self.message("qrqp drops a dependent constraint with a zero multiplier")
+    qp = {"h": ca.Sparsity.dense(2, 2), "a": ca.Sparsity.dense(1, 2)}
+    arg = dict(h=2*ca.DM.eye(2), g=[-20, -20], a=ca.DM([[1, 1]]), lbx=[-1.5, -ca.inf], ubx=[1, 4], lba=-10, uba=10)
+    quiet = {"print_iter": False, "print_header": False, "print_info": False}
+    ref = ca.conic("solver", "ipqp", qp, quiet)(**arg)
+    solver = ca.conic("solver", "qrqp", qp, quiet)
+    sol = solver(**arg)
+    self.assertTrue(solver.stats()["success"])
+    self.checkarray(sol["x"], ref["x"], digits=6)
+    self.checkarray(sol["lam_x"], ref["lam_x"], digits=6)
+    self.checkarray(sol["lam_a"], ref["lam_a"], digits=6)
+
+  @requires_conic("ipqp")
   def test_qrqp_singular_warmstart(self):
     self.message("qrqp leaves a warm start with dependent active constraints")
     qp = {"h": ca.Sparsity.dense(2, 2), "a": ca.Sparsity.dense(2, 2)}
