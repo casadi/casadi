@@ -351,6 +351,8 @@ namespace casadi {
     m->add_stat("preprocessing");
     m->add_stat("solver");
     m->add_stat("postprocessing");
+    m->d.iter_count = 0;
+    m->d.return_status = "";
     return 0;
   }
 
@@ -1145,6 +1147,7 @@ casadi_int i, column;
     }
 
     int ret = fatrop_ocp_c_solve(s);
+    m->d.iter_count = fatrop_ocp_c_get_stats(s)->iterations_count;
 
     if (ret) {
       m->d_qp.success = false;

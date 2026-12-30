@@ -1439,11 +1439,14 @@ class ConicTests(casadiTestCase):
       self.checkarray(sol_ref["f"], sol["f"], digits=6)
       self.checkarray(sol_ref["lam_g"], sol["lam_g"], digits=6)
       self.checkarray(sol_ref["lam_x"], sol["lam_x"], digits=6)
+      iter_count = solver.stats()["iter_count"]
+      self.assertGreater(iter_count, 0)
 
     solver = ca.qpsol("solver", "fatrop", prob, {"structure_detection": "auto", "error_on_fail": False,
                                                  "fatrop": {"max_iter": 1, "print_level": 0}})
     solver(**bounds)
     self.assertFalse(solver.stats()["success"])
+    self.assertLess(solver.stats()["iter_count"], iter_count)
 
     solver = ca.qpsol("solver", "fatrop", prob, {"fatrop": {"foo": 1}})
     with self.assertInException("Fatrop option not supported: foo"):
