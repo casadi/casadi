@@ -736,6 +736,9 @@ namespace casadi {
     casadi_assert(x.size2()==y.size1(),
       "Matrix product with incompatible dimensions. Lhs is "
       + x.dim() + " and rhs is " + y.dim() + ".");
+    casadi_assert(y.size2()==z.size2() && x.size1()==z.size1(),
+      "Matrix addition with incompatible dimensions. Lhs is "
+      + str(x.size1()) + "x" + str(y.size2()) + " and rhs is " + z.dim() + ".");
 
     // Check if we can simplify the product
     if (x.is_eye()) {

@@ -5778,6 +5778,14 @@ class MXtests(casadiTestCase):
       if T is ca.SX: ref = f
     self.checkfunction_light(f, ref, inputs=[0.3])
 
+  def test_mac_dims(self):
+    for T in [ca.SX, ca.MX]:
+      for x, y, z in [((0, 0), (0, 0), (1, 2)), ((2, 3), (3, 4), (5, 5)), ((2, 3), (3, 4), (2, 5))]:
+        with self.assertInException("incompatible dimensions"):
+          ca.mac(T(*x), T(*y), T.sym("z", *z))
+        with self.assertInException("incompatible dimensions"):
+          ca.mac(T.sym("x", *x), T.sym("y", *y), T.sym("z", *z))
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks
