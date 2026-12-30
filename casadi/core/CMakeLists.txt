@@ -119,6 +119,8 @@ set(CASADI_INTERNAL
   casadi_logger.cpp
   casadi_interrupt.cpp
   global_options.cpp
+  vector_math.hpp
+  vector_math.cpp
   ${CMAKE_CURRENT_BINARY_DIR}/../config.h
   casadi_meta.cpp
   generic_type.cpp

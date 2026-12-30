@@ -47,6 +47,8 @@ namespace casadi {
 
   casadi_int GlobalOptions::copy_elision_min_size = 8;
 
+  bool GlobalOptions::vector_math = false;
+
   int GlobalOptions::numpy_mode = 0;
 
   void GlobalOptions::setTempWorkDir(const std::string& dir) {

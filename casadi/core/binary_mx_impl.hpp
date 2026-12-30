@@ -30,6 +30,7 @@
 #include "casadi_misc.hpp"
 #include "global_options.hpp"
 #include "serializing_stream.hpp"
+#include "vector_math.hpp"
 #include <sstream>
 #include <vector>
 
@@ -209,6 +210,8 @@ namespace casadi {
   template<bool ScX, bool ScY>
   int BinaryMX<ScX, ScY>::
   eval(const double** arg, double** res, casadi_int* iw, double* w) const {
+    if (GlobalOptions::vector_math &&
+        vector_math(op_, arg[0], !ScX, arg[1], !ScY, res[0], nnz())) return 0;
     return eval_gen<double>(arg, res, iw, w);
   }
 

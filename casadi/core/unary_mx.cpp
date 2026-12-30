@@ -27,6 +27,7 @@
 #include "casadi_misc.hpp"
 #include "global_options.hpp"
 #include "serializing_stream.hpp"
+#include "vector_math.hpp"
 #include <sstream>
 #include <vector>
 
@@ -48,6 +49,8 @@ namespace casadi {
   }
 
   int UnaryMX::eval(const double** arg, double** res, casadi_int* iw, double* w) const {
+    if (GlobalOptions::vector_math &&
+        vector_math(op_, arg[0], 1, nullptr, 0, res[0], nnz())) return 0;
     double dummy = std::numeric_limits<double>::quiet_NaN();
     casadi_math<double>::fun(op_, arg[0], dummy, res[0], nnz());
     return 0;

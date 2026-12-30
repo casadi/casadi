@@ -315,6 +315,54 @@ class MXtests(casadiTestCase):
     self.assertEqual(g.n_instructions(), 2)
     self.checkfunction_light(f, g, inputs=[ca.DM(x.sparsity(), [1, 4])])
 
+  def test_vector_math(self):
+    special = [0.0, -0.0, inf, -inf, np.nan, 1.0, -1.0, 0.5, 1e308, -1e308, 5e-324, 710.0, -746.0]
+    values = np.concatenate([np.linspace(-6, 6, 41), special])
+    ops = [ca.exp, ca.log, ca.sin, ca.cos, ca.tan, ca.asin, ca.acos, ca.atan, ca.sinh, ca.cosh,
+           ca.tanh, ca.asinh, ca.acosh, ca.atanh, ca.erf, ca.expm1, ca.log1p]
+    ops2 = [ca.atan2, ca.hypot, lambda a, b: a**b]
+
+    def check(expr, args, vals):
+      f = ca.Function("f", args, [expr])
+      try:
+        ref = np.array(f(*vals))
+        ca.GlobalOptions.setVectorMath(True)
+        res = np.array(f(*vals))
+      finally:
+        ca.GlobalOptions.setVectorMath(False)
+      finite = np.isfinite(ref)
+      np.testing.assert_array_equal(np.isfinite(res), finite)
+      np.testing.assert_array_equal(res[~finite], ref[~finite])
+      np.testing.assert_array_equal(res==0, ref==0)
+      np.testing.assert_array_equal(np.signbit(res[ref==0]), np.signbit(ref[ref==0]))
+      np.testing.assert_array_max_ulp(res[finite], ref[finite], maxulp=4)
+      return res
+
+    self.assertFalse(ca.GlobalOptions.getVectorMath())
+    for op in ops:
+      x = ca.MX.sym("x", values.size)
+      res = check(op(x), [x], [values])
+      # The value does not depend on the position
+      for n in [4, 5, 6, 7]:
+        for i in [10, 21]:
+          y = ca.MX.sym("y", n)
+          np.testing.assert_array_equal(check(op(y), [y], [values[i:i+n]]), res[i:i+n])
+
+    a, b = [e.ravel() for e in np.meshgrid(values, values)]
+    for op in ops2:
+      x = ca.MX.sym("x", a.size)
+      y = ca.MX.sym("y", a.size)
+      s = ca.MX.sym("s")
+      check(op(x, y), [x, y], [a, b])
+      z = ca.MX.sym("z", values.size)
+      check(op(z, s), [z, s], [values, 1.7])
+      check(op(s, z), [s, z], [1.7, values])
+      check(op(z, 1.7), [z], [values])
+      for n in [4, 5, 6, 7]:
+        x = ca.MX.sym("x", n)
+        y = ca.MX.sym("y", n)
+        check(op(x, y), [x, y], [values[21:21+n], values[10:10+n]])
+
   def test_which_depends_empty(self):
     for X in [ca.SX,ca.MX]:
       x=X.sym("x")

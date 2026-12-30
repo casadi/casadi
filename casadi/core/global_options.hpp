@@ -74,6 +74,8 @@ namespace casadi {
 
       static casadi_int copy_elision_min_size;
 
+      static bool vector_math;
+
       static std::string temp_work_dir; // Temporary work directory
 
       /** \brief numpy interop mode (issue #2959).  Controls how an explicit
@@ -126,6 +128,19 @@ namespace casadi {
         }
       }
       static casadi_int getCopyElisionMinSize() { return copy_elision_min_size; }
+
+      /** \brief Evaluate elementary functions of an MX graph four numbers at a time
+
+       *  Applies to exp, log, pow, the trigonometric and hyperbolic functions, erf,
+       *  expm1, log1p, atan2 and hypot, on four numbers or more.
+       *  Uses libmvec, the vector math library of glibc, with AVX2 and FMA on x86-64 Linux.
+       *  Has no effect where it is not available.
+       *
+       *  Off by default: the last digits of the results can change.
+       *  Only interpreted MX operations use this option: SX arithmetic and generated
+       *  code are unchanged. Set it before evaluating functions in parallel. */
+      static void setVectorMath(bool flag) { vector_math = flag; }
+      static bool getVectorMath() { return vector_math; }
 
       static void setTempWorkDir(const std::string& dir);
       static std::string getTempWorkDir() { return temp_work_dir; }
