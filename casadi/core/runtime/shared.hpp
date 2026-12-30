@@ -110,6 +110,7 @@ casadi_int einstein_process(const T& A, const T& B, const T& C,
     }
 
     std::vector< std::pair<casadi_int, casadi_int> > dim_map_pair;
+    dim_map_pair.reserve(dim_map.size());
     for (const auto & i : dim_map) dim_map_pair.push_back(i);
 
     std::sort(dim_map_pair.begin(), dim_map_pair.end(),

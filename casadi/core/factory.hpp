@@ -664,6 +664,7 @@ namespace casadi {
   template<typename MatType>
   std::vector<std::string> Factory<MatType>::iname(const std::vector<size_t>& ind) const {
     std::vector<std::string> ret;
+    ret.reserve(ind.size());
     for (size_t i : ind) ret.push_back(iname_.at(i));
     return ret;
   }
@@ -671,6 +672,7 @@ namespace casadi {
   template<typename MatType>
   std::vector<std::string> Factory<MatType>::oname(const std::vector<size_t>& ind) const {
     std::vector<std::string> ret;
+    ret.reserve(ind.size());
     for (size_t i : ind) ret.push_back(oname_.at(i));
     return ret;
   }

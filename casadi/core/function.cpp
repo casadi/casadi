@@ -1163,6 +1163,7 @@ namespace casadi {
       std::vector<MX> res = (*this)(arg);
       // Requested outputs
       std::vector<MX> r;
+      r.reserve(s_out.size());
       for (auto&& s : s_out) r.push_back(res.at(index_out(s)));
       return MX::which_jump(veccat(r), arg.at(index_in(s_in)), tr);
     } catch(std::exception& e) {

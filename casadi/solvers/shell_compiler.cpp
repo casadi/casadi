@@ -315,6 +315,7 @@ namespace {
     int run(const std::vector<std::string>& args) {
       if (args.empty()) return -1;
       std::vector<char*> argv;
+      argv.reserve(args.size());
       for (const std::string& a : args) argv.push_back(const_cast<char*>(a.c_str()));
       argv.push_back(nullptr);
 #ifdef __APPLE__

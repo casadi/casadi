@@ -1020,6 +1020,7 @@ namespace casadi {
                                          const std::vector<casadi_int>& horz_offset) {
     std::vector<MatType> rows = MatType::vertsplit(x, vert_offset);
     std::vector< std::vector< MatType > > ret;
+    ret.reserve(rows.size());
     for (auto&& r : rows) ret.push_back(MatType::horzsplit(r, horz_offset));
     return ret;
   }

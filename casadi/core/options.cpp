@@ -283,6 +283,7 @@ namespace casadi {
 
   std::vector<std::string> Options::all() const {
     std::vector<std::string> ret;
+    ret.reserve(entries.size());
     for (auto&& e : entries) ret.push_back(e.first);
     return ret;
   }

@@ -165,6 +165,7 @@ class CASADI_EXPORT SXFunction :
       \identifier{uo} */
   std::vector<std::string> get_free() const override {
     std::vector<std::string> ret;
+    ret.reserve(free_vars_.size());
     for (auto&& e : free_vars_) ret.push_back(e.name());
     return ret;
   }

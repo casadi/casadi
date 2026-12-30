@@ -99,6 +99,7 @@ namespace casadi {
     casadi_assert(!has_parametric_grid(), "Parametric grid not supported");
 
     std::vector< std::vector<double> > grid;
+    grid.reserve(ndim_);
     for (casadi_int k=0;k<ndim_;++k) {
       grid.push_back(std::vector<double>(grid_.begin()+offset_[k], grid_.begin()+offset_[k+1]));
     }

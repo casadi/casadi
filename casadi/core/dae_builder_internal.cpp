@@ -456,7 +456,7 @@ Variable::Variable(casadi_int index, const std::string& name,
   this->category = Category::NUMEL;
   this->initial = Initial::NUMEL;
   this->min = -inf;
-  this->max = inf,
+  this->max = inf;
   this->nominal = 1.0;
   this->start.resize(numel, 0.0);
   this->der_of = -1;
@@ -868,6 +868,7 @@ void DaeBuilderInternal::load_fmi_description(const std::string& filename) {
 
     // Build mapping from input index to variable name
     std::vector<std::string> input_var_names;
+    input_var_names.reserve(oracle.n_in());
     for (casadi_int i = 0; i < oracle.n_in(); ++i) {
       input_var_names.push_back(oracle.name_in(i));
     }
@@ -1792,6 +1793,7 @@ void DaeBuilderInternal::sort(Category cat) {
   sort_dependent(v, vdef);
   // New order
   std::vector<size_t> new_order;
+  new_order.reserve(v.size());
   for (const MX& e : v) new_order.push_back(find(e.name()));
   std::copy(new_order.begin(), new_order.end(), indices(cat).begin());
 }
@@ -2742,6 +2744,7 @@ const Function& DaeBuilderInternal::oracle(bool sx, bool elim_w, bool lifted_cal
       // Expression for c and corresponding definition
       auto c = var(Category::C);
       std::vector<casadi::MX> cdef;
+      cdef.reserve(c.size());
       for (size_t i = 0; i < c.size(); ++i) {
         cdef.push_back(variable(Category::C, i).value);
       }
@@ -3007,6 +3010,7 @@ Function DaeBuilderInternal::transition(const std::string& fname) const {
 
   // Create separate transition functions for each event
   std::vector<Function> f_all;
+  f_all.reserve(when_.size());
   for (casadi_int i = 0; i < when_.size(); ++i) {
     f_all.push_back(transition(fname + "_" + str(i), i));
   }

@@ -1132,6 +1132,7 @@ int FmuFunction::eval_all(FmuMemory* m, casadi_int n_task,
     std::fegetenv(&fenv);
     // Spawn threads
     std::vector<std::thread> threads;
+    threads.reserve(n_task);
     for (casadi_int task = 0; task < n_task; ++task) {
       threads.emplace_back(
         [&, task](int* fl) {

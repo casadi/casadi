@@ -1865,6 +1865,7 @@ Function Integrator::get_reverse(casadi_int nadj, const std::string& name,
         } else {
           // Forward output: direction (d, a) gives the part of adjoint direction a
           std::vector<MX> parts;
+          parts.reserve(na);
           for (casadi_int a = 0; a < na; ++a) parts.push_back(block(a));
           s = vertcat(parts);
         }

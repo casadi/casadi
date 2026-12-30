@@ -567,6 +567,7 @@ namespace casadi {
 
     // Spawn threads
     std::vector<std::thread> threads;
+    threads.reserve(n_);
     for (casadi_int i=0; i<n_; ++i) {
       // Why the lambda function?
       // Because it was the first iteration to pass tests on MinGW

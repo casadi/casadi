@@ -285,7 +285,9 @@ namespace casadi {
     std::reverse(ret.begin(), ret.end());
     std::vector<MX> retT;
     std::vector<MX> retS;
+    retT.reserve(ret.size());
     for (auto & e : ret) retT.push_back(e.T());
+    retS.reserve(ret.size());
     for (auto & e : ret) retS.push_back((e+e.T())/2);
     Function revS = Function("revS", {A}, {diagcat(retS)});
     Function revT = Function("revT", {A}, {diagcat(retT)});

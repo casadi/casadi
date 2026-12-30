@@ -1199,6 +1199,7 @@ namespace casadi {
           // Construct matrix-valued function arguments
           for (casadi_int i=0;i<m.f_n_in;++i) {
             std::vector<MX> arg;
+            arg.reserve(m.f_nnz_in[i]);
             for (casadi_int j=0;j<m.f_nnz_in[i];++j) {
               arg.push_back(w[m.dep[k++]]);
             }
@@ -2032,6 +2033,7 @@ namespace casadi {
       }
     }
     std::vector<std::string> ret;
+    ret.reserve(flagged.size());
     for (const auto& it : flagged) {
       ret.push_back(it.first);
     }

@@ -2167,6 +2167,7 @@ namespace casadi {
     std::vector< Matrix<Scalar> > ret;
 
     // Caveat: this is a very silly implementation
+    ret.reserve(n);
     for (casadi_int i=0; i<n; ++i) {
       ret.push_back(x(Slice(offset1[i], offset1[i+1]), Slice(offset2[i], offset2[i+1])));
     }

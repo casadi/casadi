@@ -1009,6 +1009,7 @@ namespace casadi {
     SXFunction *ff = f.get<SXFunction>();
 
     std::vector<SX> ret;
+    ret.reserve(e.size());
     for (casadi_int i=0;i<e.size();++i) {
       ret.push_back(SX::zeros(e.at(i).sparsity()));
     }

@@ -654,6 +654,7 @@ namespace casadi {
         //   diagonals  (i,i) for i in [0,N),
         //   off-diags  (0,1) for N==2;  (0,1), (1,2), (2,0) for N==3.
         std::vector<std::pair<casadi_int, casadi_int>> dd_pairs;
+        dd_pairs.reserve(N);
         for (casadi_int i=0; i<N; ++i) dd_pairs.emplace_back(i, i);
         if (N==2) {
           dd_pairs.emplace_back(0, 1);

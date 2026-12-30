@@ -1318,6 +1318,7 @@ namespace casadi {
 
     // Horizontally concatenate all columns for each row, then vertically concatenate rows
     std::vector<MX> rows;
+    rows.reserve(v.size());
     for (auto&& e : v) {
       rows.push_back(horzcat(e));
     }
@@ -3252,6 +3253,7 @@ namespace casadi {
 
     // Extract grid dimensions
     std::vector<casadi_int> x_dims;
+    x_dims.reserve(x.size());
     for (const auto& e : x) x_dims.push_back(e.numel());
 
     // Determine multiplicity of output

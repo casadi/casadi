@@ -205,6 +205,7 @@ namespace casadi {
       case ALG_NOT_A_KNOT:
         {
           std::vector< std::vector<double> > knots;
+          knots.reserve(degree_.size());
           for (casadi_int k=0;k<degree_.size();++k)
             knots.push_back(not_a_knot(grid[k], degree_[k]));
           Dict opts_dual;

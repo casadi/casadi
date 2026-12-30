@@ -990,6 +990,7 @@ std::vector<MX> OptiNode::sort(const std::vector<MX>& v) const {
 
   // Loop over map (ordered)
   std::vector<MX> ret;
+  ret.reserve(unordered.size());
   for (auto const &e : unordered)
     ret.push_back(e.second);
   return ret;
@@ -1064,6 +1065,7 @@ MetaCon OptiNode::canon_expr(const MX& expr, const DM& linear_scale) const {
     bool flipped;
     std::vector<MX> args = ineq_unchain(c, flipped);
     std::vector<bool> parametric;
+    parametric.reserve(args.size());
     for (auto &a : args) parametric.push_back(is_parametric(a));
 
     if (args.size()==2 && (parametric[0] || parametric[1])) {

@@ -47,6 +47,7 @@ namespace casadi {
 
   std::vector<std::string> onnxbackend_solvers() {
     std::vector<std::string> ret;
+    ret.reserve(OnnxFunction::solvers_.size());
     for (auto&& s : OnnxFunction::solvers_) ret.push_back(s.first);
     return ret;
   }
@@ -274,6 +275,7 @@ namespace casadi {
         }
         if (!signature) return false;
         std::vector<bool> mask;
+        mask.reserve(in_.size());
         for (const auto& x : in_) {
           mask.push_back(kind == "fwd" ? inputs.count("fwd_" + x.name)
                                        : outputs.count("adj_" + x.name));
@@ -411,6 +413,7 @@ namespace casadi {
       m[inames[i]] = args[i];
     }
     std::vector<MX> gin;
+    gin.reserve(cin.size());
     for (const std::string& nm : cin) gin.push_back(m[nm]);
     std::vector<MX> gout = g(gin);
     std::map<std::string, MX> mo;

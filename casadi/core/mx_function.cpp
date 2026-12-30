@@ -739,6 +739,7 @@ namespace casadi {
       }
     }
     std::vector<std::string> ret;
+    ret.reserve(flagged.size());
     for (const auto& it : flagged) {
       ret.push_back(it.first);
     }
@@ -1679,6 +1680,7 @@ namespace casadi {
     std::vector<MX> f_in = in_;
     f_in.insert(f_in.end(), y.begin(), y.end());
     std::vector<MX> f_out;
+    f_out.reserve(out_.size());
     for (casadi_int i=0; i<out_.size(); ++i) f_out.push_back(out_[i].join_primitives(f_G[i]));
     f_out.insert(f_out.end(), g.begin(), g.end());
     vdef_fcn = Function("lifting_variable_definition", f_in, f_out);
@@ -1935,6 +1937,7 @@ namespace casadi {
             std::vector<casadi_int> offset = info["offset"];
             casadi::Function output = info["output"];
             std::vector<Sparsity> sp;
+            sp.reserve(output.n_out());
             for (casadi_int i=0;i<output.n_out();i++)
               sp.push_back(output.sparsity_out(i));
             for (casadi_int k=0;k<o.size();++k) {

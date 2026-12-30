@@ -2804,6 +2804,7 @@ namespace casadi {
 
     // Construct map of name replacements
     std::vector<std::pair<std::string, std::string> > rep;
+    rep.reserve(inst.size());
     for (casadi_int i=0; i<inst.size(); ++i) {
       rep.push_back(std::make_pair("T" + str(i+1), inst[i]));
     }

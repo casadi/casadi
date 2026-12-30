@@ -852,6 +852,7 @@ namespace casadi {
 
     // Assemble the sparsity pattern
     std::vector<Sparsity> sp;
+    sp.reserve(x.size());
     for (auto&& i : x) sp.push_back(i.sparsity());
     return MX(horzcat(sp), v_.value, false);
   }
@@ -868,6 +869,7 @@ namespace casadi {
 
     // Assemble the sparsity pattern
     std::vector<Sparsity> sp;
+    sp.reserve(x.size());
     for (auto&& i : x) sp.push_back(i.sparsity());
     return MX(vertcat(sp), v_.value, false);
   }

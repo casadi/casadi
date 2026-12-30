@@ -142,6 +142,7 @@ namespace casadi {
 
   Dict Split::info() const {
     std::vector<MX> arg;
+    arg.reserve(output_sparsity_.size());
     for (const auto& sp : output_sparsity_)
       arg.push_back(MX::sym("x", sp));
     Function output("output", std::vector<MX>{}, arg, {{"allow_free", true}});

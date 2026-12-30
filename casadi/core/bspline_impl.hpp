@@ -96,6 +96,7 @@ namespace casadi {
 
     Dict opts;
     std::vector<std::string> lookup_mode;
+    lookup_mode.reserve(lookup_mode_.size());
     for (auto e : lookup_mode_) lookup_mode.push_back(Low::lookup_mode_from_enum(e));
     opts["lookup_mode"] = lookup_mode;
 

@@ -2444,6 +2444,7 @@ namespace casadi {
       for (i=0; i<n_out_; ++i) inames.push_back(pref + name_out_[i]);
       // Names of outputs
       std::vector<std::string> onames;
+      onames.reserve(n_in_);
       for (casadi_int i=0; i<n_in_; ++i) onames.push_back(pref + name_in_[i]);
       // Options
       Dict opts = combine(reverse_options_, der_options_);
@@ -2554,6 +2555,7 @@ namespace casadi {
     if (!incache(fname, f)) {
       // Names of inputs
       std::vector<std::string> inames;
+      inames.reserve(n_in_ + n_out_);
       for (casadi_int i=0; i<n_in_; ++i) inames.push_back(name_in_[i]);
       for (casadi_int i=0; i<n_out_; ++i) inames.push_back("out_" + name_out_[i]);
       // Names of outputs
@@ -2641,6 +2643,7 @@ namespace casadi {
 
   std::string FunctionInternal::signature_unrolled(const std::string& fname) const {
     std::vector<std::string> args;
+    args.reserve(name_in_.size());
     for (const auto& e : name_in_) {
       args.push_back("const casadi_real* " + str(e));
     }
