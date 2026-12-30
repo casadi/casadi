@@ -5761,6 +5761,23 @@ class MXtests(casadiTestCase):
           with self.assertInException("solve"):
             ca.solve(A, b, "qr")
 
+  def test_substitute_dims(self):
+    for T in [ca.SX, ca.MX]:
+      x = T.sym("x")
+      y = T.sym("y")
+      for vdef in [T.ones(2, 3), T(2, 3), T.sym("z", 3)]:
+        with self.assertInException("must match"):
+          ca.substitute(x*y, x, vdef)
+        with self.assertInException("must match"):
+          ca.substitute([x*y], [x], [vdef])
+    # A scalar vdef replaces every entry of v
+    for T in [ca.SX, ca.MX]:
+      x = T.sym("x", 2)
+      y = T.sym("y")
+      f = ca.Function("f", [y], [ca.substitute(ca.sin(x)*y, x, y+1)])
+      if T is ca.SX: ref = f
+    self.checkfunction_light(f, ref, inputs=[0.3])
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks

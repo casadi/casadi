@@ -1578,6 +1578,11 @@ namespace casadi {
       "substitute: number of symbols to replace (" + str(v.size()) + ") "
       "must match number of expressions (" + str(vdef.size()) + ") "
       "to replace them with.");
+    for (casadi_int k=0; k<v.size(); ++k) {
+      casadi_assert(v[k].size()==vdef[k].size() || vdef[k].is_scalar(),
+        "Shapes of v and vdef must match. Got v: "
+        + v[k].dim() + " and vdef: " + vdef[k].dim() + ".");
+    }
 
     // Quick return if all equal
     bool all_equal = true;
