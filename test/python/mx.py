@@ -5742,6 +5742,14 @@ class MXtests(casadiTestCase):
         v = ca.DM(sp, 2)
         self.checkarray(f(v), ref(v))
 
+  def test_project_empty(self):
+    for T in [ca.SX, ca.MX]:
+      with self.assertRaises(RuntimeError):
+        ca.project(T(0, 0), ca.Sparsity.dense(2, 2))
+      with self.assertRaises(RuntimeError):
+        ca.mac(T(2), T(0, 0), T(5))
+      self.assertEqual(ca.project(T(0, 3), ca.Sparsity(0, 3)).shape, (0, 3))
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks

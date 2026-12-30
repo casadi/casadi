@@ -932,7 +932,7 @@ namespace casadi {
 
   MX MX::project(const MX& x, const Sparsity& sp, bool intersect) {
     try {
-      if (x.is_empty() || (sp==x.sparsity())) {
+      if (sp==x.sparsity()) {
         return x;
       } else {
         casadi_assert(sp.size()==x.size(), "Cannot project " + x.dim() + " to " + sp.dim());
