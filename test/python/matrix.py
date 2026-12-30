@@ -1410,9 +1410,10 @@ class Matrixtests(casadiTestCase):
       ca.logsumexp(ca.DM(0, 1))
 
   def test_linspace_nsteps(self):
-    for n in [0, -1]:
-      with self.assertInException("must be at least 1"):
-        ca.linspace(ca.DM(0), ca.DM(1), n)
+    for T in [ca.DM, ca.SX, ca.MX]:
+      for n in [0, -1]:
+        with self.assertInException("must be at least 1"):
+          ca.linspace(T(0), T(1), n)
 
   def test_linspace_dims(self):
     for T in [ca.DM, ca.SX, ca.MX]:
