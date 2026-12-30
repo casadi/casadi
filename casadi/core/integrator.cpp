@@ -719,8 +719,10 @@ void Integrator::init(const Dict& opts) {
   casadi_assert(nadj_ >= 0, "Number of adjoint sensitivities must be non-negative");
 
   // Consistency check: Valid oracle
-  casadi_assert(oracle_.n_in() == DYN_NUM_IN, "DAE has wrong number of inputs");
-  casadi_assert(oracle_.n_out() == DYN_NUM_OUT, "DAE has wrong number of outputs");
+  casadi_assert(oracle_.n_in() == DYN_NUM_IN, "DAE has wrong number of inputs: "
+    + str(oracle_.n_in()) + ", expected " + str(DYN_NUM_IN) + " " + str(dyn_in()));
+  casadi_assert(oracle_.n_out() == DYN_NUM_OUT, "DAE has wrong number of outputs: "
+    + str(oracle_.n_out()) + ", expected " + str(DYN_NUM_OUT) + " " + str(dyn_out()));
 
   // Consistency checks, input sparsities
   for (casadi_int i = 0; i < DYN_NUM_IN; ++i) {

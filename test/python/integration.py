@@ -2561,5 +2561,16 @@ class Integrationtests(casadiTestCase):
     with self.assertRaisesRegex(Exception, "must not be empty"):
       ca.collocation_coeff([])
 
+  def test_dae_function_signature(self):
+    # A DAE Function has the full signature; the error lists it
+    x = ca.MX.sym("x")
+    f = ca.Function("f", [x], [-x])
+    with self.assertInException("wrong number of inputs: 1, expected 5 [t, x, z, p, u]"):
+      ca.integrator("I", "cvodes", f, 0, 1)
+    t, z, p, u = ca.MX.sym("t"), ca.MX.sym("z", 0), ca.MX.sym("p", 0), ca.MX.sym("u", 0)
+    f = ca.Function("f", [t, x, z, p, u], [-x])
+    with self.assertInException("wrong number of outputs: 1, expected 4 [ode, alg, quad, zero]"):
+      ca.integrator("I", "cvodes", f, 0, 1)
+
 if __name__ == '__main__':
     unittest.main()
