@@ -5731,6 +5731,17 @@ class MXtests(casadiTestCase):
     self.checkarray(f(x_)[0], x_[0, :])
     self.checkarray(f(x_)[2], x_[1:, :])
 
+  def test_polyval_constant(self):
+    for p in [ca.DM(3), ca.DM([3, 1])]:
+      for sp in [ca.Sparsity.dense(4, 2), ca.Sparsity.diag(2), ca.Sparsity(0, 0)]:
+        xs = ca.SX.sym("x", sp)
+        xm = ca.MX.sym("x", sp)
+        ref = ca.Function("ref", [xs], [ca.polyval(ca.SX(p), xs)])
+        f = ca.Function("f", [xm], [ca.polyval(ca.MX(p), xm)])
+        self.assertEqual(f.size_out(0), ref.size_out(0))
+        v = ca.DM(sp, 2)
+        self.checkarray(f(v), ref(v))
+
   def test_set_precision(self):
     # Issue #4326: numeric MX constants honor DM::set_precision
     # (the value lives in a DM-like node, so MX printing piggybacks
