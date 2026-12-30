@@ -1010,27 +1010,27 @@ namespace casadi {
   }
 
   casadi_int Function::size1_in(casadi_int ind) const {
-    return (*this)->size1_in(ind);
+    return sparsity_in(ind).size1();
   }
 
   casadi_int Function::size2_in(casadi_int ind) const {
-    return (*this)->size2_in(ind);
+    return sparsity_in(ind).size2();
   }
 
   casadi_int Function::size1_out(casadi_int ind) const {
-    return (*this)->size1_out(ind);
+    return sparsity_out(ind).size1();
   }
 
   casadi_int Function::size2_out(casadi_int ind) const {
-    return (*this)->size2_out(ind);
+    return sparsity_out(ind).size2();
   }
 
   std::pair<casadi_int, casadi_int> Function::size_in(casadi_int ind) const {
-    return (*this)->size_in(ind);
+    return sparsity_in(ind).size();
   }
 
   std::pair<casadi_int, casadi_int> Function::size_out(casadi_int ind) const {
-    return (*this)->size_out(ind);
+    return sparsity_out(ind).size();
   }
 
   casadi_int Function::nnz_in() const {
@@ -1050,19 +1050,19 @@ namespace casadi {
   }
 
   casadi_int Function::nnz_in(casadi_int ind) const {
-    return (*this)->nnz_in(ind);
+    return sparsity_in(ind).nnz();
   }
 
   casadi_int Function::nnz_out(casadi_int ind) const {
-    return (*this)->nnz_out(ind);
+    return sparsity_out(ind).nnz();
   }
 
   casadi_int Function::numel_in(casadi_int ind) const {
-    return (*this)->numel_in(ind);
+    return sparsity_in(ind).numel();
   }
 
   casadi_int Function::numel_out(casadi_int ind) const {
-    return (*this)->numel_out(ind);
+    return sparsity_out(ind).numel();
   }
 
   bool Function::uses_output() const {
@@ -1209,6 +1209,8 @@ namespace casadi {
 
   const std::string& Function::name_in(casadi_int ind) const {
     try {
+      casadi_assert(ind>=0 && ind<n_in(), "Input index " + str(ind)
+                    + " out of range [0, " + str(n_in()) + ")");
       return (*this)->name_in_.at(ind);
     } catch(std::exception& e) {
       THROW_ERROR("name_in", e.what());
@@ -1217,6 +1219,8 @@ namespace casadi {
 
   const std::string& Function::name_out(casadi_int ind) const {
     try {
+      casadi_assert(ind>=0 && ind<n_out(), "Output index " + str(ind)
+                    + " out of range [0, " + str(n_out()) + ")");
       return (*this)->name_out_.at(ind);
     } catch(std::exception& e) {
       THROW_ERROR("name_out", e.what());
@@ -1225,6 +1229,8 @@ namespace casadi {
 
   const Sparsity& Function::sparsity_in(casadi_int ind) const {
     try {
+      casadi_assert(ind>=0 && ind<n_in(), "Input index " + str(ind)
+                    + " out of range [0, " + str(n_in()) + ")");
       return (*this)->sparsity_in_.at(ind);
     } catch(std::exception& e) {
       THROW_ERROR("sparsity_in", e.what());
@@ -1241,6 +1247,8 @@ namespace casadi {
 
   const Sparsity& Function::sparsity_out(casadi_int ind) const {
     try {
+      casadi_assert(ind>=0 && ind<n_out(), "Output index " + str(ind)
+                    + " out of range [0, " + str(n_out()) + ")");
       return (*this)->sparsity_out_.at(ind);
     } catch(std::exception& e) {
       THROW_ERROR("sparsity_out", e.what());

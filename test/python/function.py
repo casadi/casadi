@@ -7489,5 +7489,17 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
     with self.assertRaisesRegex(Exception, "no input named 'i5'"):
       f.which_depends("i5", ["o0"], 1, True)
 
+  def test_index_out_of_range(self):
+    x = ca.MX.sym("x")
+    f = ca.Function("f", [x], [x, 2*x])
+    for g in [f.size1_in, f.size2_in, f.size_in, f.nnz_in, f.numel_in, f.sparsity_in, f.name_in]:
+      for i in [1, -1]:
+        with self.assertRaisesRegex(Exception, "Input index %d out of range \\[0, 1\\)" % i):
+          g(i)
+    for g in [f.size1_out, f.size2_out, f.size_out, f.nnz_out, f.numel_out, f.sparsity_out, f.name_out]:
+      with self.assertRaisesRegex(Exception, "Output index 2 out of range \\[0, 2\\)"):
+        g(2)
+    self.assertEqual(f.size_out(1), (1, 1))
+
 if __name__ == '__main__':
     unittest.main()   
