@@ -22,7 +22,7 @@
 // where M has CSC sparsity sp_m of size (mA*mB)x(nA*nB),
 //       B has CSC sparsity sp_b of size mB x nB,
 //       Y has CSC sparsity sp_y of size mA x nA.
-// w is scratch of length mB*nB used to densify b.
+// w is scratch of length mA holding one column of y.
 template<typename T1>
 void casadi_kron_contract_inner(const T1* m, const casadi_int* sp_m,
                      const T1* b, const casadi_int* sp_b,
@@ -39,39 +39,27 @@ void casadi_kron_contract_inner(const T1* m, const casadi_int* sp_m,
     const casadi_int* m_colind = sp_m+2;
     const casadi_int* m_row    = sp_m+2+m_ncol+1;
 
-    casadi_int k, cc, el, j, s, rr, i, r, y_el, y_col_start, y_col_end;
-    T1 b_val;
+    casadi_int k, el, j, s, i, r, i_prev, b_el;
 
-    // Densify b into w (column-major, mB*nB entries)
-    for (k=0; k<mB*nB; ++k) w[k] = 0;
-    for (cc=0; cc<nB; ++cc) {
-      for (el=b_colind[cc]; el<b_colind[cc+1]; ++el) {
-        w[cc*mB + b_row[el]] = b[el];
-      }
-    }
-
-    // Zero y
-    for (k=0; k<y_colind[nA]; ++k) y[k] = 0;
-
-    // Walk M block-column by block-column; (j, s) ARE the column decomposition
-    // (no per-column / or %). Row decomposition still uses / and % per nonzero.
+    // One column of y at a time, accumulated in w
     for (j=0; j<nA; ++j) {
-      y_col_start = y_colind[j];
-      y_col_end   = y_colind[j+1];
-      if (y_col_start == y_col_end) continue;
+      if (y_colind[j] == y_colind[j+1]) continue;
+      for (k=y_colind[j]; k<y_colind[j+1]; ++k) w[y_row[k]] = 0;
       for (s=0; s<nB; ++s) {
-        cc = j*nB + s;
-        for (el=m_colind[cc]; el<m_colind[cc+1]; ++el) {
-          rr = m_row[el];
-          i = rr / mB;
-          r = rr % mB;
-          b_val = w[s*mB + r];
-          // Linear scan y's column j for row i. y_row is sorted ascending.
-          for (y_el=y_col_start; y_el<y_col_end; ++y_el) {
-            if (y_row[y_el] == i) { y[y_el] += m[el] * b_val; break; }
-            if (y_row[y_el] > i) break;
+        // Rows r ascend within a block of a column of M: merge with column s of b
+        i_prev = -1;
+        b_el = 0;
+        for (el=m_colind[j*nB+s]; el<m_colind[j*nB+s+1]; ++el) {
+          i = m_row[el] / mB;
+          r = m_row[el] - i*mB;
+          if (i!=i_prev) {
+            i_prev = i;
+            b_el = b_colind[s];
           }
+          while (b_el<b_colind[s+1] && b_row[b_el]<r) ++b_el;
+          if (b_el<b_colind[s+1] && b_row[b_el]==r) w[i] += m[el] * b[b_el];
         }
       }
+      for (k=y_colind[j]; k<y_colind[j+1]; ++k) y[k] = w[y_row[k]];
     }
 }

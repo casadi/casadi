@@ -306,7 +306,8 @@ namespace casadi {
   }
 
   size_t KronContract::sz_w() const {
-    return static_cast<size_t>(dep(1).numel());
+    // One column of the result
+    return size1();
   }
 
   void KronContract::eval_kernel(const double** arg, double** res, double* w) const {
@@ -362,37 +363,32 @@ namespace casadi {
     const casadi_int mB = inner_ ? xrow : yrow;
     const casadi_int nB = inner_ ? xcol : ycol;
     const casadi_int nA = inner_ ? ycol : xcol;
-    bvec_t* w_x = w;
-    const casadi_int xn = xrow*xcol;
-    for (casadi_int k=0; k<xn; ++k) w_x[k] = 0;
-    for (casadi_int cc=0; cc<xcol; ++cc) {
-      for (casadi_int el=x_colind[cc]; el<x_colind[cc+1]; ++el) {
-        w_x[cc*xrow + x_row[el]] = arg[1][el];
-      }
-    }
-    const casadi_int yn_total = y_colind[ycol];
-    for (casadi_int k=0; k<yn_total; ++k) res[0][k] = 0;
-    for (casadi_int j=0; j<nA; ++j) {
-      for (casadi_int s=0; s<nB; ++s) {
+    // One column of y at a time, accumulated in w
+    for (casadi_int y_cc=0; y_cc<ycol; ++y_cc) {
+      if (y_colind[y_cc] == y_colind[y_cc+1]) continue;
+      for (casadi_int k=y_colind[y_cc]; k<y_colind[y_cc+1]; ++k) w[y_row[k]] = 0;
+      for (casadi_int t=0; t<(inner_ ? nB : nA); ++t) {
+        casadi_int j = inner_ ? y_cc : t;
+        casadi_int s = inner_ ? t : y_cc;
         casadi_int cc = j*nB + s;
-        casadi_int y_cc = inner_ ? j : s;
         casadi_int x_cc = inner_ ? s : j;
-        casadi_int y_col_start = y_colind[y_cc];
-        casadi_int y_col_end   = y_colind[y_cc+1];
-        if (y_col_start == y_col_end) continue;
+        // Rows of x ascend down a column of M (outer) or within a block (inner)
+        casadi_int x_el = x_colind[x_cc], outer_prev = -1;
         for (casadi_int el=m_colind[cc]; el<m_colind[cc+1]; ++el) {
-          casadi_int rr = m_row[el];
-          casadi_int outer_row = rr / mB;
-          casadi_int inner_row = rr % mB;
+          casadi_int outer_row = m_row[el] / mB;
+          casadi_int inner_row = m_row[el] - outer_row*mB;
           casadi_int y_rr = inner_ ? outer_row : inner_row;
           casadi_int x_rr = inner_ ? inner_row : outer_row;
-          bvec_t x_pat = w_x[x_cc*xrow + x_rr];
-          for (casadi_int y_el=y_col_start; y_el<y_col_end; ++y_el) {
-            if (y_row[y_el] == y_rr) { res[0][y_el] |= arg[0][el] | x_pat; break; }
-            if (y_row[y_el] > y_rr) break;
+          if (inner_ && outer_row != outer_prev) {
+            outer_prev = outer_row;
+            x_el = x_colind[x_cc];
           }
+          while (x_el < x_colind[x_cc+1] && x_row[x_el] < x_rr) ++x_el;
+          bvec_t x_pat = x_el < x_colind[x_cc+1] && x_row[x_el] == x_rr ? arg[1][x_el] : 0;
+          w[y_rr] |= arg[0][el] | x_pat;
         }
       }
+      for (casadi_int k=y_colind[y_cc]; k<y_colind[y_cc+1]; ++k) res[0][k] = w[y_row[k]];
     }
     return 0;
   }
