@@ -495,7 +495,11 @@ class ArrayInterface(object):
         return out, nd
 
     def _binop(self, other, op):
-        a, b = ArrayInterface._as_array(self), ArrayInterface._as_array(other)
+        a = ArrayInterface._as_array(self)
+        try:
+            b = ArrayInterface._as_array(other)
+        except TypeError:
+            return NotImplemented
         if a.ndim > 2 or b.ndim > 2:
             cols, T = ArrayInterface._nd_broadcast([a, b])
             return ArrayInterface._wrap_nd(op(cols[0], cols[1]), T)
