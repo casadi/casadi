@@ -2832,7 +2832,7 @@ const MX& DaeBuilderInternal::CallIO::jac(casadi_int oind, casadi_int iind) cons
 
 const MX& DaeBuilderInternal::CallIO::hess(casadi_int iind1, casadi_int iind2) const {
   // Flat index
-  casadi_int ind = iind1 + iind1 * this->adj1_arg.size();
+  casadi_int ind = iind2 + iind1 * this->adj1_f.n_in();
   // Return reference
   return this->hess_res.at(ind);
 }

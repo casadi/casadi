@@ -1356,6 +1356,27 @@ class Daebuildertests(casadiTestCase):
     with self.assertInException("Lifted calls cannot be used if dependent variables are eliminated"):
       dae.create("f", ["x", "u"], ["ode"], False, True)
 
+  def test_lifted_calls_cross_hessian(self):
+    # Hessian blocks between two lifted inputs of the same call
+    a = ca.MX.sym("a")
+    b = ca.MX.sym("b")
+    g = ca.Function("g", [a, b], [ca.sin(a) * b, a**2 * b, a + 3])
+    dae = ca.DaeBuilder("m")
+    x = dae.add("x", "local", "continuous")
+    u = dae.add("u", "input")
+    r = g(x * u, x + u)
+    dae.eq(dae.der(x), r[0] + r[1] * u)
+    dae.add_lc("l", ["ode", "wdef"])
+    dae.lift(True, True)
+    self.assertEqual(len(dae.w()), 6)
+    s_in = ["x", "u", "w", "lam_ode", "lam_wdef"]
+    s_out = ["hess_l_w_w"]
+    f_lifted = dae.create("f_lifted", s_in, s_out, False, True)
+    f_ref = dae.create("f_ref", s_in, s_out, False, False)
+    args = [0.3, 0.7, ca.DM([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]), 1.3,
+            ca.DM([-1, -0.5, 0.7, 0.5, 1, 0.2])]
+    self.checkarray(f_lifted(*args), f_ref(*args), digits=12)
+
   def test_set_category_variability(self):
     # Moving variables between categories, directly or via their variability
     dae = ca.DaeBuilder("m")
