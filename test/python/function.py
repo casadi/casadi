@@ -7456,6 +7456,13 @@ EXPORT int myfun(const casadi_real** arg, casadi_real** res, casadi_int* iw, cas
       with self.assertRaisesRegex(Exception, "must be unique"):
         f.map("m", "serial", 3, ri, ro)
 
+  def test_map_reduce_options(self):
+    x = ca.SX.sym("x")
+    y = ca.SX.sym("y")
+    f = ca.Function("f", [x, y], [x*y])
+    m = f.map("m", "serial", 3, [0], [0], {"default_in": [5, 6]})
+    self.assertEqual([m.default_in(0), m.default_in(1)], [5, 6])
+
   def test_max_min_in_range(self):
     x = ca.SX.sym("x", 2)
     f = ca.Function("f", [x], [ca.sin(x)])

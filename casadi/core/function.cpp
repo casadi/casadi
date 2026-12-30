@@ -845,7 +845,8 @@ namespace casadi {
       res[i] = repsum(res[i], 1, n);
     }
     // Construct return
-    return Function(name, arg, res, name_in(), name_out(), (*this)->generate_options("wrap"));
+    return Function(name, arg, res, name_in(), name_out(),
+                    combine(opts, (*this)->generate_options("wrap")));
   }
 
   Function Function::map(const std::string& name, const std::string& parallelization, casadi_int n,
