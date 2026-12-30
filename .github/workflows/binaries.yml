@@ -2239,7 +2239,19 @@ jobs:
       - run: echo "/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin" >> $GITHUB_PATH
         if: "contains(env.os, 'linux')"
       - run: brew install octave
-        if: "!contains(env.os, 'windows')"
+        if: "!contains(env.os, 'windows') && matrix.image != 'macos-15-intel'"
+      # No Homebrew bottles for macOS Intel: brew builds octave from source for hours
+      - uses: conda-incubator/setup-miniconda@77236efeba76d591229f44c36f2469426cc33dec
+        with:
+          activate-environment: octave
+        if: matrix.image == 'macos-15-intel'
+      - run: |
+          conda install -y -c conda-forge octave
+          echo "$CONDA_PREFIX/bin" >> $GITHUB_PATH
+          # Set by conda activation, which later steps lack; the launcher needs it
+          echo "OCTAVE_HOME=$CONDA_PREFIX" >> $GITHUB_ENV
+        shell: bash -el {0}
+        if: matrix.image == 'macos-15-intel'
       - run: |
                C:\msys64\usr\bin\wget.exe https://mirrors.kernel.org/gnu/octave/windows/octave-7.3.0-w64.zip || C:\msys64\usr\bin\wget.exe https://ftp.gnu.org/gnu/octave/windows/octave-7.3.0-w64.zip
                unzip octave-7.3.0-w64.zip
