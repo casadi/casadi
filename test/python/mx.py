@@ -3012,6 +3012,33 @@ class MXtests(casadiTestCase):
     self.check_serialize(fi, inputs=[Mv, Bv])
     self.check_serialize(fo, inputs=[Mv, Av])
 
+  def kron_contract_ref(self, m, x, inner):
+    # SX reference: x[i,j] times block (i,j) of m (outer), or times a strided slice of m (inner)
+    r = 0
+    for i, j in zip(x.sparsity().row(), x.sparsity().get_col()):
+      if inner:
+        r += m[i::x.size1(), j::x.size2()]*x[i, j]
+      else:
+        mB, nB = m.size1()//x.size1(), m.size2()//x.size2()
+        r += x[i, j]*m[i*mB:(i+1)*mB, j*nB:(j+1)*nB]
+    return r
+
+  def test_kron_contract_adjoint_sparsity(self):
+    # The adjoint of x stays within the sparsity of x
+    ca.DM.rng(3)
+    sp_x = ca.Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1])
+    for inner, sp_x in [(False, sp_x), (True, sp_x.T)]:
+      fs = []
+      for X in [ca.MX, ca.SX]:
+        m = X.sym("m", 6, 6)
+        x = X.sym("x", sp_x)
+        y = ca.kron_contract(m, x, inner) if X is ca.MX else self.kron_contract_ref(m, x, inner)
+        s = X.sym("s", 6//sp_x.size1(), 6//sp_x.size2())
+        fs.append(ca.Function("f", [m, x, s], ca.reverse([y], [m, x], [[s]])[0]))
+      self.assertEqual(fs[0].sparsity_out(1), sp_x)
+      v0 = [ca.DM.rand(6, 6), ca.DM.rand(sp_x), ca.DM.rand(fs[0].sparsity_in(2))]
+      self.checkfunction(fs[0], fs[1], inputs=v0)
+
   def test_project(self):
     x = ca.MX.sym("x",ca.Sparsity.lower(3))
     y = ca.project(x, ca.Sparsity.lower(3).T)

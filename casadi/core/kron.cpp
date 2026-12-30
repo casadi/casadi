@@ -467,7 +467,7 @@ namespace casadi {
       const MX& Ybar = aseed[d][0];
       MX m_kron = inner_ ? kron(Ybar, X) : kron(X, Ybar);
       asens[d][0] += project(m_kron, M.sparsity());
-      asens[d][1] += kron_contract(M, Ybar, !inner_);
+      asens[d][1] += project(kron_contract(M, Ybar, !inner_), X.sparsity());
     }
   }
 
