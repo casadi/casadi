@@ -1414,6 +1414,25 @@ class Matrixtests(casadiTestCase):
       with self.assertInException("must be at least 1"):
         ca.linspace(ca.DM(0), ca.DM(1), n)
 
+  def test_linspace_dims(self):
+    for T in [ca.DM, ca.SX, ca.MX]:
+      for a, b in [(T(ca.DM([1, 2])), T(ca.DM([1, 2, 3]))), (T(ca.DM([1, 2])), T(ca.DM([[1, 2]]))),
+                   (T.ones(2, 2), T(0, 0))]:
+        for n in [1, 2, 3]:
+          with self.assertInException("must have the same shape"):
+            ca.linspace(a, b, n)
+    # A scalar endpoint takes the shape of the other
+    for a, b in [(3, [1, 2]), ([1, 2], 3), (1, ca.DM(0, 0))]:
+      for n in [1, 2, 3]:
+        A, B = ca.DM(a), ca.DM(b)
+        ref = ca.linspace(ca.repmat(A, B.size1(), B.size2()) if A.is_scalar() else A,
+                          ca.repmat(B, A.size1(), A.size2()) if B.is_scalar() else B, n)
+        for T in [ca.SX, ca.MX]:
+          x = T.sym("x", A.sparsity()); y = T.sym("y", B.sparsity())
+          f = ca.Function("f", [x, y], [ca.linspace(x, y, n)])
+          self.checkarray(f(A, B), ref)
+        self.checkarray(ca.linspace(A, B, n), ref)
+
   def test_densify_value(self):
     self.checkarray(ca.densify(ca.DM(ca.Sparsity.diag(2), 1), 5), ca.DM([[1, 5], [5, 1]]))
 

@@ -2231,6 +2231,14 @@ namespace casadi {
   template<typename MatType>
   MatType GenericMatrix<MatType>::linspace(const MatType& a, const MatType& b, casadi_int nsteps) {
     casadi_assert(nsteps>=1, "linspace: nsteps (" + str(nsteps) + ") must be at least 1");
+    // A scalar endpoint takes the shape of the other
+    if (a.is_scalar() && !b.is_scalar()) {
+      return linspace(repmat(a, b.size1(), b.size2()), b, nsteps);
+    } else if (b.is_scalar() && !a.is_scalar()) {
+      return linspace(a, repmat(b, a.size1(), a.size2()), nsteps);
+    }
+    casadi_assert(a.size()==b.size(), "linspace: a (" + a.dim() + ") and b (" + b.dim()
+      + ") must have the same shape");
     std::vector<MatType> ret(nsteps);
     ret[0] = a;
     MatType step = (b-a)/static_cast<MatType>(nsteps-1);

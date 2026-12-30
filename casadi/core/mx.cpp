@@ -2155,6 +2155,14 @@ namespace casadi {
     // O(1) in nsteps. The FP recipe (a + i*step interior, literal b at
     // the endpoint) matches the generic implementation and numpy.linspace
     // bit-for-bit; see test_linspace in test/python/matrix.py.
+    // A scalar endpoint takes the shape of the other
+    if (a.is_scalar() && !b.is_scalar()) {
+      return linspace(repmat(a, b.size1(), b.size2()), b, nsteps);
+    } else if (b.is_scalar() && !a.is_scalar()) {
+      return linspace(a, repmat(b, a.size1(), a.size2()), nsteps);
+    }
+    casadi_assert(a.size()==b.size(), "linspace: a (" + a.dim() + ") and b (" + b.dim()
+      + ") must have the same shape");
     if (nsteps < 2) return b;
     MX step = (b - a) / static_cast<double>(nsteps - 1);
     if (!step.is_scalar()) {
