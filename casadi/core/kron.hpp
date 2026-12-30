@@ -368,7 +368,7 @@ namespace casadi {
     void eval_kernel(const double** arg, double** res, double* w) const override;
     void eval_kernel(const SXElem** arg, SXElem** res, SXElem* w) const override;
 
-    // sz_w stays at base size (dep(1).numel()) because sp_forward uses it
+    // sz_w stays at base size because sp_forward uses it
     // even though our specialized eval_kernel doesn't.
 
     void generate(CodeGenerator& g,
@@ -395,7 +395,7 @@ namespace casadi {
     void eval_kernel(const double** arg, double** res, double* w) const override;
     void eval_kernel(const SXElem** arg, SXElem** res, SXElem* w) const override;
 
-    // sz_w stays at base size for sp_forward's densify step.
+    // sz_w stays at base size for sp_forward's column of y.
 
     void generate(CodeGenerator& g,
                   const std::vector<casadi_int>& arg,
@@ -421,7 +421,7 @@ namespace casadi {
     void eval_kernel(const double** arg, double** res, double* w) const override;
     void eval_kernel(const SXElem** arg, SXElem** res, SXElem* w) const override;
 
-    // sz_w stays at base size for sp_forward's densify step.
+    // sz_w stays at base size for sp_forward's column of y.
 
     void generate(CodeGenerator& g,
                   const std::vector<casadi_int>& arg,

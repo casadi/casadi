@@ -3039,6 +3039,40 @@ class MXtests(casadiTestCase):
       v0 = [ca.DM.rand(6, 6), ca.DM.rand(sp_x), ca.DM.rand(fs[0].sparsity_in(2))]
       self.checkfunction(fs[0], fs[1], inputs=v0)
 
+  def test_kron_contract_sparse(self):
+    # Sparse M and X: work and workspace follow the nonzeros, not X.numel()
+    ca.DM.rng(3)
+    N = 50
+    sp_b = ca.Sparsity.triplet(2, 3, [0, 1, 1], [0, 1, 2])
+    sp_r = ca.sparsify(ca.DM.rand(6, 6) > 0.5).sparsity()
+    sp_x = ca.Sparsity.triplet(3, 2, [0, 2, 1], [0, 0, 1])
+    # (M, X, inner, M has the pattern of a kron product)
+    cases = [(ca.kron(ca.Sparsity.diag(N), sp_b), ca.Sparsity.diag(N), False, True),
+             (ca.kron(sp_b, ca.Sparsity.diag(N)), ca.Sparsity.diag(N), True, True),
+             (sp_r, sp_x, False, False),
+             (sp_r, sp_x.T, True, False)]
+    for sp_m, sp_x, inner, is_kron in cases:
+      fs = []
+      for X in [ca.MX, ca.SX]:
+        m = X.sym("m", sp_m)
+        x = X.sym("x", sp_x)
+        y = ca.kron_contract(m, x, inner) if X is ca.MX else self.kron_contract_ref(m, x, inner)
+        fs.append(([m, x], [y]))
+      f = ca.Function("f", *fs[0])
+      fsx = ca.Function("f", fs[1][0], [ca.project(fs[1][1][0], f.sparsity_out(0))])
+      if is_kron: self.assertTrue(f.sz_w() < sp_x.numel())
+      for i in range(2):
+        for w in [0, 1]:
+          jac = ca.Function("f", *fs[0], {"ad_weight_sp": w}).jac_sparsity(0, i)
+          if is_kron:
+            self.assertEqual(jac, fsx.jac_sparsity(0, i))
+          else:
+            self.assertTrue(fsx.jac_sparsity(0, i).is_subset(jac))
+      v0 = [ca.DM.rand(sp_m), ca.DM.rand(sp_x)]
+      self.checkfunction(f, fsx, inputs=v0)
+      self.check_codegen(f, inputs=v0)
+      self.check_serialize(f, inputs=v0)
+
   def test_project(self):
     x = ca.MX.sym("x",ca.Sparsity.lower(3))
     y = ca.project(x, ca.Sparsity.lower(3).T)
