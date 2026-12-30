@@ -1752,6 +1752,24 @@ class ConicTests(casadiTestCase):
       self.checkarray(sol["x"], ref["x"], digits=6)
       self.checkarray(sol["cost"], ref["cost"], digits=6)
 
+  @requires_conic("ipqp")
+  def test_qrqp_singular_warmstart(self):
+    self.message("qrqp leaves a warm start with dependent active constraints")
+    qp = {"h": ca.Sparsity.dense(2, 2), "a": ca.Sparsity.dense(2, 2)}
+    arg = dict(h=ca.DM([[200.0000000010000440, 200.0000000000000426], [200.0000000000000426, 2604.0000001750127]]),
+               g=[-2.9999999999890967, 1.0924594562311540e-11],
+               a=ca.DM([[-1, 0.50000000000013056], [-1.0000000000000213, -1]]),
+               lba=[-0.56250000000004330, 5.4622972811557702e-14], uba=[ca.inf, ca.inf],
+               lbx=[1.0658141036401503e-14, -ca.inf], ubx=[1.0000000000000107, 0.74999999999993472],
+               lam_x0=[-15324.000000112501, 0], lam_a0=[-1202.9999999625027, -2406])
+    quiet = {"print_iter": False, "print_header": False, "print_info": False}
+    ref = ca.conic("solver", "ipqp", qp, quiet)(**arg)
+    solver = ca.conic("solver", "qrqp", qp, dict(quiet, error_on_fail=False))
+    sol = solver(**arg)
+    self.assertTrue(solver.stats()["success"])
+    self.checkarray(sol["x"], ref["x"], digits=6)
+    self.checkarray(sol["cost"], ref["cost"], digits=6)
+
   def test_ipqp_single_bound(self):
     self.message("ipqp with a single finite bound")
     qp = {"h": ca.Sparsity.dense(1, 1), "a": ca.Sparsity(0, 1)}

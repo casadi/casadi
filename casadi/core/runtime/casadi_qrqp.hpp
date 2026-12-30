@@ -917,6 +917,8 @@ int casadi_qrqp_singular_step(casadi_qrqp_data<T1>* d) {
     // No need to recalculate, but opposite direction
     tau *= -1;
   }
+  // Changes in dual infeasibility below the du_direction tolerance are round-off
+  for (i = 0; i < p->qp->nx; ++i) if (fabs(d->tinfeas[i]) < 1e-12) d->tinfeas[i] = 0.;
   // Scale step so that that tau=1 corresponds to a full step
   casadi_scal(p->qp->nz, tau, d->dz);
   casadi_scal(p->qp->nz, tau, d->dlam);
