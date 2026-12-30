@@ -1434,6 +1434,14 @@ class Matrixtests(casadiTestCase):
           self.checkarray(f(A, B), ref)
         self.checkarray(ca.linspace(A, B, n), ref)
 
+  def test_qr_shapes(self):
+    for T in [ca.DM, ca.SX]:
+      for n, m in [(2, 0), (3, 1), (3, 2), (0, 0)]:
+        A = T.ones(n, m)
+        Q, R = ca.qr(A)
+        self.assertEqual(Q.shape, (n, m))
+        self.assertEqual(R.shape, (m, m))
+
   def test_densify_value(self):
     self.checkarray(ca.densify(ca.DM(ca.Sparsity.diag(2), 1), 5), ca.DM([[1, 5], [5, 1]]))
 

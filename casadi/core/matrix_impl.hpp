@@ -2297,7 +2297,8 @@ namespace casadi {
     casadi_assert(A.size1()>=A.size2(), "qr: fewer rows than columns");
 
     // compute Q and R column by column
-    Q = R = Matrix<Scalar>();
+    Q = Matrix<Scalar>(A.size1(), 0);
+    R = Matrix<Scalar>(A.size2(), 0);
     for (casadi_int i=0; i<A.size2(); ++i) {
       // Initialize qi to be the i-th column of *this
       Matrix<Scalar> ai = A(Slice(), i);
