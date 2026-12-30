@@ -4403,7 +4403,7 @@ namespace casadi {
 
   void FunctionInternal::serialize_body(SerializingStream& s) const {
     ProtoFunction::serialize_body(s);
-    s.version("FunctionInternal", 9);
+    s.version("FunctionInternal", 10);
     s.pack("FunctionInternal::is_diff_in", is_diff_in_);
     s.pack("FunctionInternal::is_diff_out", is_diff_out_);
     s.pack("FunctionInternal::sp_in", sparsity_in_);
@@ -4455,6 +4455,7 @@ namespace casadi {
     s.pack("FunctionInternal::inputs_check", inputs_check_);
 
     s.pack("FunctionInternal::fd_step", fd_step_);
+    s.pack("FunctionInternal::fd_options", fd_options_);
 
     s.pack("FunctionInternal::fd_method", fd_method_);
     s.pack("FunctionInternal::print_in", print_in_);
@@ -4488,7 +4489,7 @@ namespace casadi {
     release_ = nullptr;
     incref_ = nullptr;
     decref_ = nullptr;
-    int version = s.version("FunctionInternal", 1, 9);
+    int version = s.version("FunctionInternal", 1, 10);
     s.unpack("FunctionInternal::is_diff_in", is_diff_in_);
     s.unpack("FunctionInternal::is_diff_out", is_diff_out_);
     s.unpack("FunctionInternal::sp_in", sparsity_in_);
@@ -4558,6 +4559,7 @@ namespace casadi {
     s.unpack("FunctionInternal::inputs_check", inputs_check_);
 
     s.unpack("FunctionInternal::fd_step", fd_step_);
+    if (version >= 10) s.unpack("FunctionInternal::fd_options", fd_options_);
 
     s.unpack("FunctionInternal::fd_method", fd_method_);
     s.unpack("FunctionInternal::print_in", print_in_);

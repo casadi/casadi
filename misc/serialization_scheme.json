@@ -86,7 +86,7 @@
       4
     ],
     "FunctionInternal": [
-      9
+      10
     ],
     "GenericExternal": [
       1
@@ -414,24 +414,31 @@
         6,
         7,
         8,
-        9
+        9,
+        10
       ],
       "FunctionInternal::codegen_options": [
-        9
+        9,
+        10
       ],
       "FunctionInternal::der_options": [
         5,
         6,
         7,
         8,
-        9
+        9,
+        10
+      ],
+      "FunctionInternal::fd_options": [
+        10
       ],
       "FunctionInternal::jacobian_options": [
         5,
         6,
         7,
         8,
-        9
+        9,
+        10
       ],
       "FunctionInternal::jit_serialize": [
         2,
@@ -441,7 +448,8 @@
         6,
         7,
         8,
-        9
+        9,
+        10
       ],
       "FunctionInternal::max_io": [
         4,
@@ -449,16 +457,19 @@
         6,
         7,
         8,
-        9
+        9,
+        10
       ],
       "FunctionInternal::print_canonical": [
         7,
         8,
-        9
+        9,
+        10
       ],
       "FunctionInternal::registered_functions": [
         8,
-        9
+        9,
+        10
       ],
       "FunctionInternal::regularity_check": [
         1,
@@ -977,7 +988,8 @@
       6,
       7,
       8,
-      9
+      9,
+      10
     ],
     "GenericExternal": [
       1
@@ -5082,7 +5094,7 @@
           "minimum": 1,
           "name": "FunctionInternal",
           "op": "version",
-          "value": 9
+          "value": 10
         },
         {
           "name": "FunctionInternal::is_diff_in",
@@ -5398,6 +5410,27 @@
           "name": "FunctionInternal::fd_step",
           "op": "field",
           "type": "double"
+        },
+        {
+          "body": [
+            {
+              "name": "FunctionInternal::fd_options",
+              "op": "field",
+              "type": "Dict"
+            }
+          ],
+          "condition": [
+            "greater_equal",
+            [
+              "version",
+              "FunctionInternal"
+            ],
+            [
+              "literal",
+              10
+            ]
+          ],
+          "op": "if"
         },
         {
           "name": "FunctionInternal::fd_method",

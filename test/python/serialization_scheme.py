@@ -83,7 +83,7 @@ class SerializationSchemeTests(casadiTestCase):
                   '"condition": ["less", ["version", "FunctionInternal"], ["literal", 3]], "op": "if"}', layout)
     self.assertIn('{"name": "FunctionInternal::jit_serialize", "op": "assign", "value": "source"}', layout)
     # Which readable versions carry a field, for tools
-    self.assertEqual(scheme['field_versions']['FunctionInternal']['FunctionInternal::cache_init'], [6, 7, 8, 9])
+    self.assertEqual(scheme['field_versions']['FunctionInternal']['FunctionInternal::cache_init'], [6, 7, 8, 9, 10])
     self.assertEqual(scheme['field_versions']['FunctionInternal']['FunctionInternal::regularity_check'], [1, 2])
     self.assertNotIn('FunctionInternal::name_in', scheme['field_versions']['FunctionInternal'])
 
