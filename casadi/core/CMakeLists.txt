@@ -186,7 +186,6 @@ set(CASADI_INTERNAL
   assertion.hpp           assertion.cpp           # Assertion
   monitor.hpp             monitor.cpp             # Monitor
   dump.hpp                dump.cpp                # Dump
-  repmat.hpp              repmat.cpp              # RepMat
   kron.hpp                kron.cpp                # Kronecker product
   sum.hpp                 sum.cpp                 # Sum
   broadcast.hpp           broadcast.cpp           # Broadcast

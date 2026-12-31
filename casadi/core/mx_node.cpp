@@ -51,7 +51,6 @@
 #include "assertion.hpp"
 #include "monitor.hpp"
 #include "dump.hpp"
-#include "repmat.hpp"
 #include "kron.hpp"
 #include "sum.hpp"
 #include "broadcast.hpp"
@@ -1323,12 +1322,7 @@ namespace casadi {
   }
 
   MX MXNode::get_repmat(casadi_int n, casadi_int m) const {
-    if (n==1) {
-      return MX::create(new HorzRepmat(shared_from_this<MX>(), m));
-    } else {
-      // Fallback to generic_matrix impl
-      return GenericMatrix<MX>::repmat(shared_from_this<MX>(), n, m);
-    }
+    return Broadcast::tile(shared_from_this<MX>(), n, m);
   }
 
   MX MXNode::get_repsum(casadi_int n, casadi_int m) const {

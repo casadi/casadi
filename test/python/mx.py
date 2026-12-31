@@ -2955,21 +2955,29 @@ class MXtests(casadiTestCase):
 
     x = ca.MX.sym("x", 6, 4)
     self.assertEqual(str(ca.repsum(x, 2, 2)), "repsum(x, 2, 2)")
+    self.assertEqual(str(ca.repmat(x, 2, 3)), "repmat(x, 2, 3)")
     with self.assertInException("must be a multiple"):
       ca.repsum(x, 4, 1)
     # Constant operands fold
     c = ca.DM.rand(6, 4)
-    for e, ref in [(ca.repsum(ca.MX(c), 3, 2), ca.repsum(c, 3, 2))]:
+    for e, ref in [(ca.repsum(ca.MX(c), 3, 2), ca.repsum(c, 3, 2)), (ca.repmat(ca.MX(c), 2, 3), ca.repmat(c, 2, 3))]:
       self.assertTrue(e.is_constant())
       self.checkarray(e.to_DM(), ref)
     # Nested grids fuse into one node
     self.assertEqual(ca.Function("f", [x], [ca.repsum(ca.repsum(x, 3, 1), 2, 2)]).n_nodes(), 3)
+    self.assertEqual(ca.Function("f", [x], [ca.repmat(ca.repmat(x, 2, 1), 1, 3)]).n_nodes(), 3)
+    # Indexing a tiling refers to the operand
+    nz = [0, 30, 100, 143]
+    f = ca.Function("f", [x], [ca.repmat(x, 2, 3).nz[nz]])
+    self.assertEqual(f.n_nodes(), 3)
+    x0 = ca.DM.rand(6, 4)
+    self.checkarray(f(x0), ca.repmat(x0, 2, 3).nz[nz])
 
     # MATLAB export, including the adjoints on a sparse operand
     import shutil, subprocess
     x = ca.MX.sym("x", 4, 6)
     xs = ca.project(x, ca.Sparsity.triplet(4, 6, [0, 3, 1, 2, 3], [0, 1, 2, 4, 5]))
-    ys = [ca.repsum(xs, 2, 3), ca.repsum(xs, 4, 1), ca.repsum(xs, 1, 6), ca.repsum(xs, 4, 6)]
+    ys = [ca.repsum(xs, 2, 3), ca.repsum(xs, 4, 1), ca.repsum(xs, 1, 6), ca.repsum(xs, 4, 6), ca.repmat(xs, 1, 2)]
     seeds = [ca.MX.sym("s%d" % i, y.shape) for i, y in enumerate(ys)]
     f = ca.Function("frep", [x] + seeds, ys + ca.reverse(ys, [x], [seeds])[0])
     code = f.export_code("matlab")
@@ -2980,7 +2988,7 @@ class MXtests(casadiTestCase):
       v0 = [ca.DM.rand(f.size_in(i)) for i in range(f.n_in())]
       mat = lambda v: str(np.array(v).tolist()).replace("], [", "; ")
       out = subprocess.run(["octave", "--no-gui", "--no-window-system", "-q", "--eval",
-        "[a,b,c,d,g] = frep(%s); printf('%%.17g ', full([a(:); b(:); c(:); d(:); g(:)]))" % ", ".join(mat(v) for v in v0)],
+        "[a,b,c,d,e,g] = frep(%s); printf('%%.17g ', full([a(:); b(:); c(:); d(:); e(:); g(:)]))" % ", ".join(mat(v) for v in v0)],
         stdout=subprocess.PIPE, universal_newlines=True).stdout
       os.remove("frep.m")
       self.checkarray(ca.DM([float(e) for e in out.split()]), ca.vertcat(*[ca.vec(ca.densify(r)) for r in f(*v0)]), digits=12)
@@ -3002,7 +3010,8 @@ class MXtests(casadiTestCase):
     n_nodes = []
     for n in [3, 10, 30]:
       x = ca.MX.sym("x", 2*n, 3)
-      f = ca.Function("f", [x], [ca.repsum(x, n, 1)])
+      y = ca.MX.sym("y", 2, 3)
+      f = ca.Function("f", [x, y], [ca.repsum(x, n, 1), ca.repmat(y, n, 2)])
       n_nodes.append((f.n_nodes(), f.reverse(1).n_nodes(), f.forward(1).n_nodes(), f.reverse(1).reverse(1).n_nodes()))
     self.assertEqual(len(set(n_nodes)), 1)
 

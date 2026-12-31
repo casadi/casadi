@@ -4851,7 +4851,7 @@ println!("{}", d.unpack_mx());
 >>> MX.binary(OP_ADD, x, y), MX.unary(OP_SIN, x)
 (MX((x+y)), MX(sin(x)))
 >>> MX.binary(OP_ADD, MX.sym("V", 2, 4), MX.sym("W", 2, 2))
-MX((V+repmat(W, 2)))
+MX((V+repmat(W, 1, 2)))
 >>> try:
 ...   MX.binary(OP_ADD, MX.sym("v", 2), MX.sym("w", 3))
 ... except Exception as e:
@@ -4867,7 +4867,7 @@ True
 (x+y)
 sin(x)
 >> MX.binary(OP_ADD, MX.sym('V', 2, 4), MX.sym('W', 2, 2))
-(V+repmat(W, 2))
+(V+repmat(W, 1, 2))
 >> v = MX.sym('v', 2); w = MX.sym('w', 3);
 >> try, MX.binary(OP_ADD, v, w); catch e, disp('dimension mismatch'); end
 dimension mismatch
@@ -4880,7 +4880,7 @@ julia> x = ca.MX.sym("x"); y = ca.MX.sym("y");
 julia> ca.MX.binary(ca.OP_ADD, x, y), ca.MX.unary(ca.OP_SIN, x)
 ((x+y), sin(x))
 julia> ca.MX.binary(ca.OP_ADD, ca.MX.sym("V", 2, 4), ca.MX.sym("W", 2, 2))
-MX((V+repmat(W, 2)))
+MX((V+repmat(W, 1, 2)))
 julia> try
            ca.MX.binary(ca.OP_ADD, ca.MX.sym("v", 2), ca.MX.sym("w", 3))
        catch e
@@ -4897,7 +4897,7 @@ jshell> MX y = MX.sym("y");
 jshell> List.of(MX.binary(Operation.OP_ADD.swigValue(), x, y), MX.unary(Operation.OP_SIN.swigValue(), x))
 [(x+y), sin(x)]
 jshell> MX.binary(Operation.OP_ADD.swigValue(), MX.sym("V", 2, 4), MX.sym("W", 2, 2))
-(V+repmat(W, 2))
+(V+repmat(W, 1, 2))
 jshell> try {
    ...>   MX.binary(Operation.OP_ADD.swigValue(), MX.sym("v", 2), MX.sym("w", 3));
    ...> } catch (CasadiException e) {
@@ -4913,7 +4913,7 @@ true
 > [ca.MX.binary(ca.Operation.OP_ADD, x, y), ca.MX.unary(ca.Operation.OP_SIN, x)]
 [ (x+y), sin(x) ]
 > ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym("V", 2, 4), ca.MX.sym("W", 2, 2))
-(V+repmat(W, 2))
+(V+repmat(W, 1, 2))
 > ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym("v", 2), ca.MX.sym("w", 3))
 Uncaught Error: ...Dimension mismatch...
 \enddoctest
@@ -4925,7 +4925,7 @@ Uncaught Error: ...Dimension mismatch...
 > (MX.binary(ca.OP_ADD, x, y), MX.unary(ca.OP_SIN, x))
 ((x+y), sin(x))
 > MX.binary(ca.OP_ADD, MX.sym("V", 2, 4), MX.sym("W", 2, 2))
-(V+repmat(W, 2))
+(V+repmat(W, 1, 2))
 > MX.binary(ca.OP_ADD, MX.sym("v", 2), MX.sym("w", 3))
 CasADi.SwigException: ...Dimension mismatch...
 \enddoctest
@@ -4938,7 +4938,7 @@ let y = ca::MX::sym("y");
 println!("{:?}", (ca::MX::binary(ca::OP_ADD, &x, &y), ca::MX::unary(ca::OP_SIN, &x)));
 //> ((x+y), sin(x))
 println!("{}", ca::MX::binary(ca::OP_ADD, ca::MX::sym_mat("V", 2, 4), ca::MX::sym_mat("W", 2, 2)));
-//> (V+repmat(W, 2))
+//> (V+repmat(W, 1, 2))
 let e = ca::catch(|| ca::MX::binary(ca::OP_ADD, ca::MX::sym_vec("v", 2), ca::MX::sym_vec("w", 3))).unwrap_err();
 println!("{}", e.message.contains("Dimension mismatch"));
 //> true
@@ -4954,7 +4954,7 @@ println!("{}", e.message.contains("Dimension mismatch"));
 >>> v3 <- MX.symMat "V" 2 4
 >>> v4 <- MX.symMat "W" 2 2
 >>> MX.binary C.opAdd v3 v4
-(V+repmat(W, 2))
+(V+repmat(W, 1, 2))
 >>> v5 <- MX.symVec "v" 2
 >>> v6 <- MX.symVec "w" 3
 >>> MX.binary C.opAdd v5 v6

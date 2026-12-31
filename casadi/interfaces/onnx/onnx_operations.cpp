@@ -1024,23 +1024,6 @@ namespace casadi {
         return true;
       }
 
-      case OP_HORZREPMAT: {
-        // repmat(x, 1, n) -> ONNX Tile with repeats [1, n]
-        MX mx_repmat = f.instruction_MX(k);
-        casadi_int n = mx_repmat.size2() / mx_repmat.dep(0).size2();
-
-        std::string repeats_name = "repeats_" + std::to_string(k);
-        add_int_constant(add_node, repeats_name, {n, 1});  // transpose-rep: tile over rows
-
-        node = add_node();
-        node->set_op_type("Tile");
-        node->add_input(work_to_onnx[i_vec[0]]);
-        node->add_input(repeats_name);
-        node->add_output(node_output);
-        work_to_onnx[o_vec[0]] = node_output;
-        return true;
-      }
-
       case OP_SUM: {
         // Sum of the n-by-m grid of br-by-bc blocks. Transpose-rep: the [n*br, m*bc] matrix is an
         // [m*bc, n*br] tensor; Reshape to [m, bc, n, br] and ReduceSum the grid axes 0 and 2

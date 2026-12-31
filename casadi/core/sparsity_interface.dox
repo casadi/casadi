@@ -3626,9 +3626,9 @@ DM(
 [[1, 00, 1, 00],
  [00, 1, 00, 1]])
 >>> repmat(MX.sym("x", 2), 1, 3)
-MX(repmat(x, 3))
+MX(repmat(x, 1, 3))
 >>> repmat(MX.sym("x", 2), 3, 1)
-MX(vertcat(x, x, x))
+MX(repmat(x, 3, 1))
 >>> repmat(DM.ones(2, 3), 0, 2).shape
 (0, 6)
 \enddoctest
@@ -3643,9 +3643,9 @@ MX(vertcat(x, x, x))
 [[1, 00, 1, 00],
  [00, 1, 00, 1]]
 >> repmat(MX.sym('x', 2), 1, 3)
-repmat(x, 3)
+repmat(x, 1, 3)
 >> repmat(MX.sym('x', 2), 3, 1)
-vertcat(x, x, x)
+repmat(x, 3, 1)
 >> size(repmat(DM.ones(2, 3), 0, 2))
 0 6
 \enddoctest
@@ -3662,9 +3662,9 @@ DM(
 [[1, 00, 1, 00],
  [00, 1, 00, 1]])
 julia> repeat(ca.MX.sym("x", 2), 1, 3)
-MX(repmat(x, 3))
+MX(repmat(x, 1, 3))
 julia> repeat(ca.MX.sym("x", 2), 3, 1)
-MX(vertcat(x, x, x))
+MX(repmat(x, 3, 1))
 julia> size(repeat(ca.DM.ones(2, 3), 0, 2))
 (0, 6)
 \enddoctest
@@ -3679,9 +3679,9 @@ jshell> ca.repmat(DM.eye(2), 1, 2)
 [[1, 00, 1, 00],
  [00, 1, 00, 1]]
 jshell> ca.repmat(MX.sym("x", 2), 1, 3)
-repmat(x, 3)
+repmat(x, 1, 3)
 jshell> ca.repmat(MX.sym("x", 2), 3, 1)
-vertcat(x, x, x)
+repmat(x, 3, 1)
 jshell> ca.repmat(DM.ones(2, 3), 0, 2).size()
 long[2] { 0, 6 }
 \enddoctest
@@ -3696,9 +3696,9 @@ long[2] { 0, 6 }
 [[1, 00, 1, 00],
  [00, 1, 00, 1]]
 > ca.repmat(ca.MX.sym("x", 2), 1, 3)
-repmat(x, 3)
+repmat(x, 1, 3)
 > ca.repmat(ca.MX.sym("x", 2), 3, 1)
-vertcat(x, x, x)
+repmat(x, 3, 1)
 > ca.repmat(ca.DM.ones(2, 3), 0, 2).size()
 [ 0, 6 ]
 \enddoctest
@@ -3713,9 +3713,9 @@ vertcat(x, x, x)
 [[1, 00, 1, 00],
  [00, 1, 00, 1]]
 > ca.repmat(MX.sym("x", 2), 1, 3)
-repmat(x, 3)
+repmat(x, 1, 3)
 > ca.repmat(MX.sym("x", 2), 3, 1)
-vertcat(x, x, x)
+repmat(x, 3, 1)
 > ca.repmat(DM.ones(2, 3), 0, 2).size()
 (0, 6)
 \enddoctest
@@ -3732,9 +3732,9 @@ println!("{}", ca::repmat_with(ca::DM::eye(2), 1, 2));
 //> [[1, 00, 1, 00],
 //>  [00, 1, 00, 1]]
 println!("{}", ca::repmat_with(ca::MX::sym_vec("x", 2), 1, 3));
-//> repmat(x, 3)
+//> repmat(x, 1, 3)
 println!("{}", ca::repmat_with(ca::MX::sym_vec("x", 2), 3, 1));
-//> vertcat(x, x, x)
+//> repmat(x, 3, 1)
 println!("{:?}", ca::repmat_with(ca::DM::ones_with(2, 3), 0, 2).size());
 //> (0, 6)
 \enddoctest
@@ -3750,10 +3750,10 @@ println!("{:?}", ca::repmat_with(ca::DM::ones_with(2, 3), 0, 2).size());
 [00, 1, 00, 1]]
 >>> v1 <- MX.symVec "x" 2
 >>> C.repmatWith v1 1 3
-repmat(x, 3)
+repmat(x, 1, 3)
 >>> v2 <- MX.symVec "x" 2
 >>> C.repmatWith v2 3 1
-vertcat(x, x, x)
+repmat(x, 3, 1)
 >>> DM.size (C.repmatWith (DM.onesWith 2 3) 0 2)
 (0,6)
 \enddoctest

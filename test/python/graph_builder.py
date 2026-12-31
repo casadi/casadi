@@ -2183,7 +2183,7 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     for n, m in [(2, 1), (2, 3), (4, 2)]:
       y = ca.repsum(xs, n, m)
       s = ca.MX.sym("s", y.shape)
-      self.check("repsum_%dx%d" % (n, m), ca.Function("f", [x], [y]), [x0])
+      self.check("repsum_%dx%d" % (n, m), ca.Function("f", [x], [y, ca.repmat(y, n, m)]), [x0])
       self.check("repsum_adj_%dx%d" % (n, m), ca.Function("f", [x, s], ca.reverse([y], [x], [[s]])[0]),
                  [(x0, ca.reshape(ca.DM(range(1, y.numel()+1)), y.shape))])
 

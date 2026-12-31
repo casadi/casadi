@@ -5901,6 +5901,13 @@
           "type": "casadi_int"
         }
       ],
+      "HorzRepmat::serialize_type": [
+        {
+          "name": "MXNode::op",
+          "op": "field",
+          "type": "int"
+        }
+      ],
       "HorzRepsum::serialize_body": [
         {
           "layout": "MXNode::serialize_body",

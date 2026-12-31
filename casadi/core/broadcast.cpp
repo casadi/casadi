@@ -55,6 +55,14 @@ namespace casadi {
     return y.is_constant() ? Sum::fold(r, project(static_cast<DM>(y), sp_y)) : r;
   }
 
+  MX Broadcast::tile(const MX& y, casadi_int n, casadi_int m) {
+    // The block sum of a full tiling is y itself
+    if (y.nnz()==0) return MX(Sparsity::repmat(y.sparsity(), n, m).size());
+    if (n==1 && m==1) return y;
+    MX r = MX::create(new Broadcast(y, Sparsity::repmat(y.sparsity(), n, m), n, m));
+    return y.is_constant() ? Sum::fold(r, static_cast<DM>(y)) : r;
+  }
+
   std::string Broadcast::disp(const std::vector<std::string>& arg) const {
     return "repmat(" + arg.at(0) + ", " + str(n_) + ", " + str(m_) + ")";
   }
@@ -113,6 +121,25 @@ namespace casadi {
     return dep(0).size1();
   }
 
+  MX Broadcast::get_repmat(casadi_int n, casadi_int m) const {
+    return create(dep(0), Sparsity::repmat(sparsity(), n, m), n_*n, m_*m);
+  }
+
+  MX Broadcast::get_nzref(const Sparsity& sp, const std::vector<casadi_int>& nz,
+      bool unique) const {
+    // Linear index in y of every nonzero, mapped to the nonzeros of y
+    const casadi_int *colind = sparsity().colind(), *row = sparsity().row();
+    casadi_int br = dep(0).size1(), bc = dep(0).size2();
+    std::vector<casadi_int> ind(nnz());
+    for (casadi_int j=0; j<size2(); ++j) {
+      for (casadi_int k=colind[j]; k<colind[j+1]; ++k) ind[k] = row[k] % br + (j % bc)*br;
+    }
+    dep(0).sparsity().get_nz(ind);
+    std::vector<casadi_int> nz_y(nz);
+    for (auto&& e : nz_y) if (e>=0) e = ind[e];
+    return dep(0)->get_nzref(sp, nz_y);
+  }
+
   void Broadcast::generate(CodeGenerator& g,
                            const std::vector<casadi_int>& arg,
                            const std::vector<casadi_int>& res,
@@ -143,6 +170,20 @@ namespace casadi {
     s.unpack("Broadcast::n", n_);
     s.unpack("Broadcast::m", m_);
     init();
+  }
+
+  Broadcast::Broadcast(DeserializingStream& s, const std::string& n_field) : MXNode(s), n_(1) {
+    s.unpack(n_field, m_);
+    init();
+  }
+
+  void HorzRepmat::serialize_type(SerializingStream& s) const {
+    s.pack("MXNode::op", static_cast<int>(OP_HORZREPMAT));
+  }
+
+  void HorzRepmat::serialize_body(SerializingStream& s) const {
+    MXNode::serialize_body(s);
+    s.pack("HorzRepmat::n", m_);
   }
 
 } // namespace casadi

@@ -47,6 +47,9 @@ namespace casadi {
     /// Tile y n-by-m times over the nonzeros of sp
     static MX create(const MX& y, const Sparsity& sp, casadi_int n, casadi_int m);
 
+    /// Tile y n-by-m times, keeping all its nonzeros
+    static MX tile(const MX& y, casadi_int n, casadi_int m);
+
     /// Destructor
     ~Broadcast() override {}
 
@@ -108,12 +111,22 @@ namespace casadi {
     /** \brief Get the operation */
     casadi_int op() const override { return OP_BROADCAST;}
 
+    /// Tiling a tiling tiles over the product grid
+    MX get_repmat(casadi_int n, casadi_int m) const override;
+
+    /// Every nonzero is a copy of a nonzero of y
+    MX get_nzref(const Sparsity& sp, const std::vector<casadi_int>& nz,
+        bool unique=false) const override;
+
     /** \brief Deserialize without type information */
     static MXNode* deserialize(DeserializingStream& s) { return new Broadcast(s); }
 
   protected:
     /** \brief Deserializing constructor */
     explicit Broadcast(DeserializingStream& s);
+
+    /// Deserializing constructor for a horizontal grid of n_field blocks
+    Broadcast(DeserializingStream& s, const std::string& n_field);
 
     /// Number of blocks vertically, horizontally
     casadi_int n_, m_;
@@ -124,6 +137,27 @@ namespace casadi {
   private:
     /// Set sp_blocks_
     void init();
+  };
+
+  /** \brief Horizontal repmat as serialized before 3.9, read back as a Broadcast
+
+      \author Joris Gillis
+      \date 2026
+  */
+  class CASADI_EXPORT HorzRepmat : public Broadcast {
+  public:
+    /** \brief Serialize type information */
+    void serialize_type(SerializingStream& s) const override;
+
+    /** \brief Serialize an object without type information */
+    void serialize_body(SerializingStream& s) const override;
+
+    /** \brief Deserialize without type information */
+    static MXNode* deserialize(DeserializingStream& s) { return new HorzRepmat(s); }
+
+  protected:
+    /** \brief Deserializing constructor */
+    explicit HorzRepmat(DeserializingStream& s) : Broadcast(s, "HorzRepmat::n") {}
   };
 
 } // namespace casadi
