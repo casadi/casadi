@@ -94,7 +94,7 @@ class CASADI_EXPORT External : public FunctionInternal {
 
       \identifier{1z9} */
   External(const std::string& name, const Importer& li,
-    const std::vector<std::string> config_args=std::vector<std::string>());
+    const std::vector<std::string>& config_args=std::vector<std::string>());
 
   /** \brief Destructor
 
@@ -277,7 +277,7 @@ class CASADI_EXPORT GenericExternal : public External {
 
       \identifier{1zy} */
   GenericExternal(const std::string& name, const Importer& li,
-    const std::vector<std::string> config_args=std::vector<std::string>());
+    const std::vector<std::string>& config_args=std::vector<std::string>());
 
   /** \brief  Destructor
 

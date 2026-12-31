@@ -45,10 +45,11 @@ namespace casadi {
 
       \identifier{23l} */
   class CASADI_EXPORT InterruptHandler {
-  private:
-    /// No implementation - no instances are allowed of this class
-    InterruptHandler();
+  public:
+    /// No instances are allowed of this class
+    InterruptHandler() = delete;
 
+  private:
     /// By default, report everything is okay
     static bool checkInterruptedDefault() {
       return false;

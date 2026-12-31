@@ -42,11 +42,10 @@ namespace casadi {
 
       \identifier{23u} */
   class CASADI_EXPORT Logger {
-  private:
-    /// No implementation - no instances are allowed of this class
-    Logger();
-
   public:
+    /// No instances are allowed of this class
+    Logger() = delete;
+
     /// Print warnings, can be redefined
     static void (*writeFun)(const char* s, std::streamsize num, bool error);
 

@@ -58,7 +58,7 @@ Function external(const std::string& name, const std::string& bin_name,
 
 /// \cond INTERNAL
 External::External(const std::string& name, const Importer& li,
-                    const std::vector<std::string> config_args)
+                    const std::vector<std::string>& config_args)
   : FunctionInternal(name), config_args_(config_args) {
   // compiler_ instance not in use (has_codegen()==false)
   casadi_assert_dev(!has_codegen());
@@ -110,7 +110,7 @@ void External::init_external() {
 }
 
 GenericExternal::GenericExternal(const std::string& name, const Importer& li,
-  const std::vector<std::string> arguments)
+  const std::vector<std::string>& arguments)
   : External(name, li, arguments) {
 
   GenericExternal::init_external();

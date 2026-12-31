@@ -46,10 +46,9 @@ namespace casadi {
 
       \identifier{23m} */
   class CASADI_EXPORT GlobalOptions {
-    private:
-      /// No instances are allowed
-      GlobalOptions();
     public:
+      /// No instances are allowed
+      GlobalOptions() = delete;
 
 #ifndef SWIG
       /** \brief Indicates whether simplifications should be made on the fly.
