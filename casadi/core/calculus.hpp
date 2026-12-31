@@ -215,8 +215,12 @@ namespace casadi {
 
     OP_KRON_CONTRACT,
 
+    OP_SUM,
+
+    OP_BROADCAST,
+
   };
-  #define NUM_BUILT_IN_OPS (OP_KRON_CONTRACT+1)
+  #define NUM_BUILT_IN_OPS (OP_BROADCAST+1)
 
   #define OP_
 
@@ -1155,6 +1159,8 @@ namespace casadi {
     case OP_LOGSUMEXP:     return F<OP_LOGSUMEXP>::check;
     case OP_KRON:          return F<OP_KRON>::check;
     case OP_KRON_CONTRACT: return F<OP_KRON_CONTRACT>::check;
+    case OP_SUM:           return F<OP_SUM>::check;
+    case OP_BROADCAST:     return F<OP_BROADCAST>::check;
     }
     return T();
   }
@@ -1788,6 +1794,8 @@ case OP_HYPOT:     DerBinaryOperation<OP_HYPOT>::derf(X, Y, F, D);      break;
     case OP_LOGSUMEXP:      return "logsumexp";
     case OP_KRON:           return "kron";
     case OP_KRON_CONTRACT:  return "kron_contract";
+    case OP_SUM:            return "sum";
+    case OP_BROADCAST:      return "broadcast";
     }
     return "<invalid-op>";
   }

@@ -1041,31 +1041,46 @@ namespace casadi {
         return true;
       }
 
-      case OP_HORZREPSUM: {
-        // repsum(x, 1, n): inverse of repmat - split [rows, cols*n] into n parts and sum
-        MX mx_repsum = f.instruction_MX(k);
-        casadi_int output_cols = mx_repsum.size2();
-        casadi_int n = mx_repsum.dep(0).size2() / output_cols;
-
-        std::string split_sizes_name = "split_sizes_" + std::to_string(k);
-        add_int_constant(add_node, split_sizes_name, std::vector<casadi_int>(n, output_cols));
-
+      case OP_SUM: {
+        // Sum of the n-by-m grid of br-by-bc blocks. Transpose-rep: the [n*br, m*bc] matrix is an
+        // [m*bc, n*br] tensor; Reshape to [m, bc, n, br] and ReduceSum the grid axes 0 and 2
+        MX mx_sum = f.instruction_MX(k);
+        casadi_int br = mx_sum.size1(), bc = mx_sum.size2();
+        casadi_int n = mx_sum.dep(0).size1()/br, m = mx_sum.dep(0).size2()/bc;
+        std::string shape_name = "shape_" + std::to_string(k);
+        std::string grid = "n" + std::to_string(k) + "_grid";
+        add_int_constant(add_node, shape_name, {m, bc, n, br});
         node = add_node();
-        node->set_op_type("Split");
+        node->set_op_type("Reshape");
         node->add_input(work_to_onnx[i_vec[0]]);
-        node->add_input(split_sizes_name);
-        add_int_attribute(node, "axis", 0);  // transpose-rep: repmat tiled over rows
-
-        // Sum all n parts in a single variadic Sum node
-        onnx::NodeProto* sum_node = add_node();
-        sum_node->set_op_type("Sum");
-        for (casadi_int i = 0; i < n; ++i) {
-          std::string out_name = "split_" + std::to_string(k) + "_" + std::to_string(i);
-          node->add_output(out_name);
-          sum_node->add_input(out_name);
-        }
-        sum_node->add_output(node_output);
+        node->add_input(shape_name);
+        node->add_output(grid);
+        std::string axes_name = "axes_" + std::to_string(k);
+        add_int_constant(add_node, axes_name, {0, 2});
+        node = add_node();
+        node->set_op_type("ReduceSum");
+        node->add_input(grid);
+        node->add_input(axes_name);
+        add_int_attribute(node, "keepdims", 0);
+        node->add_output(node_output);
         work_to_onnx[o_vec[0]] = node_output;
+        return true;
+      }
+
+      case OP_BROADCAST: {
+        // Tile n-by-m (transpose-rep: repeats [m, n]), then restrict to the target sparsity
+        MX mx_bc = f.instruction_MX(k);
+        std::string repeats_name = "repeats_" + std::to_string(k);
+        add_int_constant(add_node, repeats_name,  // transpose-rep
+          {mx_bc.size2()/mx_bc.dep(0).size2(), mx_bc.size1()/mx_bc.dep(0).size1()});
+        std::string tiled = "n" + std::to_string(k) + "_tiled";
+        node = add_node();
+        node->set_op_type("Tile");
+        node->add_input(work_to_onnx[i_vec[0]]);
+        node->add_input(repeats_name);
+        node->add_output(tiled);
+        work_to_onnx[o_vec[0]] = emit_sparsity_restore(add_node, tiled,
+          Sparsity::dense(mx_bc.size()), mx_bc.sparsity(), std::to_string(k), node_output);
         return true;
       }
 

@@ -5525,74 +5525,70 @@ class Functiontests(casadiTestCase):
       
       code = open('f.c','r').read()
       
-      self.assertEqual("wr3" in code, enabled)
+      self.assertEqual("wr1" in code, enabled)
       
       lines = """
   casadi_int i;
-  casadi_real *rr, w0, *w1=w+1, w2, *w3=w+6, *w4=w+16, *w5=w+26, *w6=w+31, *w7=w+36, *w8=w+41, *w9=w+66;
-  const casadi_real *cs, *wr3, *wr4, *wr6, *wr9;
-  /* #0: @0 = 0 */
-  w0 = 0.;
-  /* #1: @1 = ones(1x5) */
-  casadi_fill(w1, 5, 1.);
-  /* #2: @2 = 6 */
-  w2 = 6.;
-  /* #3: @3 = input[0][0] */
-  wr3 = arg[0] ? arg[0] : casadi_zeros;
-  /* #4: @4 = (@2*@3) */
-  for (i=0, rr=w4, cs=wr3; i<10; ++i) (*rr++)  = (w2*(*cs++));
-  /* #5: @5 = @4[2:7] */
-  for (rr=w5, cs=w4+2; cs!=w4+7; cs+=1) *rr++ = *cs;
-  /* #6: @6 = input[1][0] */
-  wr6 = arg[1] ? arg[1] : casadi_zeros;
-  /* #7: @5 = (@5+@6) */
-  for (i=0, rr=w5, cs=wr6; i<5; ++i) (*rr++) += (*cs++);
-  /* #8: @2 = 12 */
-  w2 = 12.;
-  /* #9: @4 = input[2][0] */
-  wr4 = arg[2] ? arg[2] : casadi_zeros;
-  /* #10: @4 = (@2*@4) */
-  for (i=0, rr=w4, cs=wr4; i<10; ++i) (*rr++)  = (w2*(*cs++));
-  /* #11: @4 = monitor(@4, b) */
+  casadi_real *rr, w0, *w1=w+0, *w2=w+10, *w3=w+20, *w4=w+25, *w5=w+30, *w6=w+35, *w7=w+60;
+  const casadi_real *cs, *wr1, *wr2, *wr4, *wr7;
+  /* #0: @0 = 6 */
+  w0 = 6.;
+  /* #1: @1 = input[0][0] */
+  wr1 = arg[0] ? arg[0] : casadi_zeros;
+  /* #2: @2 = (@0*@1) */
+  for (i=0, rr=w2, cs=wr1; i<10; ++i) (*rr++)  = (w0*(*cs++));
+  /* #3: @3 = @2[2:7] */
+  for (rr=w3, cs=w2+2; cs!=w2+7; cs+=1) *rr++ = *cs;
+  /* #4: @4 = input[1][0] */
+  wr4 = arg[1] ? arg[1] : casadi_zeros;
+  /* #5: @3 = (@3+@4) */
+  for (i=0, rr=w3, cs=wr4; i<5; ++i) (*rr++) += (*cs++);
+  /* #6: @0 = 12 */
+  w0 = 12.;
+  /* #7: @2 = input[2][0] */
+  wr2 = arg[2] ? arg[2] : casadi_zeros;
+  /* #8: @2 = (@0*@2) */
+  for (i=0, rr=w2, cs=wr2; i<10; ++i) (*rr++)  = (w0*(*cs++));
+  /* #9: @2 = monitor(@2, b) */
   CASADI_PRINTF("b:\\n");
-  casadi_print_canonical(casadi_s0, w4);
+  casadi_print_canonical(casadi_s0, w2);
   CASADI_PRINTF("\\n");
-  /* #12: @7 = @4[2:7] */
-  for (rr=w7, cs=w4+2; cs!=w4+7; cs+=1) *rr++ = *cs;
-  /* #13: @5 = (@5+@7) */
-  for (i=0, rr=w5, cs=w7; i<5; ++i) (*rr++) += (*cs++);
-  /* #14: @0 = mac(@1,@5,@0) */
-  casadi_mtimes_dense(w1, 1, 5, w5, 1, (&w0), 0);
-  /* #15: output[0][0] = @0 */
+  /* #10: @5 = @2[2:7] */
+  for (rr=w5, cs=w2+2; cs!=w2+7; cs+=1) *rr++ = *cs;
+  /* #11: @3 = (@3+@5) */
+  for (i=0, rr=w3, cs=w5; i<5; ++i) (*rr++) += (*cs++);
+  /* #12: @0 = sum(@3) */
+  w0 = casadi_sum(w3, 5);
+  /* #13: output[0][0] = @0 */
   if (res[0]) res[0][0] = w0;
-  /* #16: @0 = 9 */
+  /* #14: @0 = 9 */
   w0 = 9.;
-  /* #17: @8 = vertcat(@3, @6, @4) */
-  rr=w8;
-  for (i=0, cs=wr3; i<10; ++i) *rr++ = *cs++;
-  for (i=0, cs=wr6; i<5; ++i) *rr++ = *cs++;
-  for (i=0, cs=w4; i<10; ++i) *rr++ = *cs++;
-  /* #18: @8 = (@0*@8) */
-  for (i=0, rr=w8, cs=w8; i<25; ++i) (*rr++)  = (w0*(*cs++));
-  /* #19: output[1][0] = @8 */
-  casadi_copy(w8, 25, res[1]);
-  /* #20: output[2][0] = @3 */
-  casadi_copy(wr3, 10, res[2]);
-  /* #21: {NULL, @9} = vertsplit(@3) */
-  wr9 = wr3+7;
-  /* #22: @9 = sqrt(@9) */
-  for (i=0, rr=w9, cs=wr9; i<3; ++i) *rr++ = sqrt( *cs++ );
-  /* #23: output[3][0] = @9 */
-  casadi_copy(w9, 3, res[3]);
-  /* #24: @3 = sin(@3) */
-  for (i=0, rr=w3, cs=wr3; i<10; ++i) *rr++ = sin( *cs++ );
-  /* #25: {@6, @1} = vertsplit(@3) */
-  casadi_copy(w3, 5, w6);
-  casadi_copy(w3+5, 5, w1);
-  /* #26: @6 = (@6+@1) */
-  for (i=0, rr=w6, cs=w1; i<5; ++i) (*rr++) += (*cs++);
-  /* #27: output[4][0] = @6 */
-  casadi_copy(w6, 5, res[4]);
+  /* #15: @6 = vertcat(@1, @4, @2) */
+  rr=w6;
+  for (i=0, cs=wr1; i<10; ++i) *rr++ = *cs++;
+  for (i=0, cs=wr4; i<5; ++i) *rr++ = *cs++;
+  for (i=0, cs=w2; i<10; ++i) *rr++ = *cs++;
+  /* #16: @6 = (@0*@6) */
+  for (i=0, rr=w6, cs=w6; i<25; ++i) (*rr++)  = (w0*(*cs++));
+  /* #17: output[1][0] = @6 */
+  casadi_copy(w6, 25, res[1]);
+  /* #18: output[2][0] = @1 */
+  casadi_copy(wr1, 10, res[2]);
+  /* #19: {NULL, @7} = vertsplit(@1) */
+  wr7 = wr1+7;
+  /* #20: @7 = sqrt(@7) */
+  for (i=0, rr=w7, cs=wr7; i<3; ++i) *rr++ = sqrt( *cs++ );
+  /* #21: output[3][0] = @7 */
+  casadi_copy(w7, 3, res[3]);
+  /* #22: @1 = sin(@1) */
+  for (i=0, rr=w1, cs=wr1; i<10; ++i) *rr++ = sin( *cs++ );
+  /* #23: {@4, @3} = vertsplit(@1) */
+  casadi_copy(w1, 5, w4);
+  casadi_copy(w1+5, 5, w3);
+  /* #24: @4 = (@4+@3) */
+  for (i=0, rr=w4, cs=w3; i<5; ++i) (*rr++) += (*cs++);
+  /* #25: output[4][0] = @4 */
+  casadi_copy(w4, 5, res[4]);
   return 0;
 """
       if enabled:
@@ -6755,6 +6751,15 @@ class Functiontests(casadiTestCase):
     check(fm.map(2), all_masks(4))
     check(fm.map(2, [False, True], [True, False]), all_masks(3))
     check(fm.map("ms", "serial", 2, [1], [0]), all_masks(3))
+
+    # Block sums are active with any term, tilings with their operand
+    xt = ca.MX.sym("xt", 2, 2)
+    check(ca.Function("tiles", [xt], [ca.repsum(xt, 2, 1), ca.repsum(xt, 1, 2), ca.repmat(xt, 2, 1)]), all_masks(4))
+
+    # Sums are active with any term, their adjoints with their seed
+    xs2 = ca.MX.sym("xs2", 2, 2); s2 = ca.MX.sym("s2", 1, 2)
+    check(ca.Function("sums", [xs2], [ca.sum1(xs2), ca.sum2(xs2), ca.sum1(ca.sum2(xs2))]), all_masks(4))
+    check(ca.Function("spread", [xs2, s2], ca.reverse([ca.sum1(xs2)], [xs2], [[s2]])[0]), all_masks(6))
 
     # dot, bilin, rank1: a term is active only when all its factors are
     xv = ca.MX.sym("xv", 2); yv = ca.MX.sym("yv", 2)

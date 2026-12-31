@@ -2816,6 +2816,196 @@ class MXtests(casadiTestCase):
       self.check_serialize(f, inputs=[a_val, b_val])
       self.checkfunction(f, f.expand(), inputs=[a_val, b_val])
 
+  def check_block_sums(self, sp, exprs):
+    # exprs(xs) builds the outputs from an operand of pattern sp, for MX and an SX reference
+    fs = []
+    for X in [ca.MX, ca.SX]:
+      x = X.sym("x", sp.size())
+      fs.append(([x], exprs(ca.project(x, sp))))
+    f, fsx = [ca.Function("f", *e) for e in fs]
+    for i in range(f.n_out()):
+      self.assertEqual(f.sparsity_out(i), fsx.sparsity_out(i))
+      # Sparsity propagation, forward and reverse
+      for w in [0, 1]:
+        fw = ca.Function("f", fs[0][0], fs[0][1], {"ad_weight_sp": w})
+        self.assertEqual(fw.jac_sparsity(i, 0), fsx.jac_sparsity(i, 0))
+    x0 = ca.DM.rand(sp.size())
+    self.checkfunction(f, fsx, inputs=[x0])
+    self.checkfunction(f.expand(), fsx, inputs=[x0])
+    self.check_codegen(f, inputs=[x0])
+    self.check_serialize(f, inputs=[x0])
+
+    # Reverse mode: seeds wider and narrower than the outputs
+    for narrow in [False, True]:
+      gs = []
+      for (x, outs), X in zip(fs, [ca.MX, ca.SX]):
+        seeds = [X.sym("s%d" % i, ca.Sparsity.triplet(o.size1(), o.size2(), [0], [0]) if narrow and o.numel() else
+                 ca.Sparsity.dense(o.shape)) for i, o in enumerate(outs)]
+        gs.append((x + seeds, ca.reverse(outs, x, [seeds])[0]))  # pyright: ignore[reportCallIssue,reportArgumentType]
+      g, gsx_full = [ca.Function("g", *e) for e in gs]
+      v0 = [x0] + [ca.DM.rand(g.sparsity_in(j)) for j in range(1, g.n_in())]
+      # SX pads the adjoint to the input pattern; MX keeps the operand's
+      for i in range(g.n_out()):
+        self.assertTrue(g.sparsity_out(i).is_subset(gsx_full.sparsity_out(i)))
+        self.checkarray(ca.densify(g(*v0)), ca.densify(gsx_full(*v0)))
+      gsx = ca.Function("g", gs[1][0], [ca.project(e, g.sparsity_out(i)) for i, e in enumerate(gs[1][1])])
+      for i in range(g.n_out()):
+        for j in range(g.n_in()):
+          for w in [0, 1]:
+            gw = ca.Function("g", gs[0][0], gs[0][1], {"ad_weight_sp": w})
+            self.assertEqual(gw.jac_sparsity(i, j), gsx.jac_sparsity(i, j))
+      self.checkfunction(g, gsx, inputs=v0)
+      self.checkfunction(g.expand(), gsx, inputs=v0)
+      self.check_codegen(g, inputs=v0)
+      self.check_serialize(g, inputs=v0)
+
+  @memory_heavy()
+  def test_sum_node(self):
+    ca.DM.rng(7)
+    # Dense with and without whole blocks of 4 columns, sparse with every row
+    # present, sparse with empty rows and columns, vectors, empty
+    sps = [ca.Sparsity.dense(4, 3), ca.Sparsity.dense(3, 6), ca.Sparsity.dense(2, 9),
+           ca.Sparsity.lower(4), ca.Sparsity.triplet(5, 4, [0, 3, 3, 1], [0, 0, 2, 3]),
+           ca.Sparsity.triplet(6, 9, [0, 5, 2, 2, 4, 0], [0, 1, 4, 5, 5, 8]),
+           ca.Sparsity.dense(1, 3), ca.Sparsity.dense(3, 1), ca.Sparsity.triplet(5, 1, [0, 3], [0, 0]),
+           ca.Sparsity.triplet(1, 5, [0, 0], [1, 4]), ca.Sparsity(3, 2), ca.Sparsity(0, 2)]
+    for sp in sps:
+      self.check_block_sums(sp, lambda x: [ca.sum1(x), ca.sum2(x), ca.sum1(ca.sum2(x)), ca.sum2(ca.sum1(x))])
+
+    x = ca.MX.sym("x", 4, 3)
+    self.assertEqual(str(ca.sum1(x)), "sum1(x)")
+    self.assertEqual(str(ca.sum2(x)), "sum2(x)")
+    self.assertEqual(str(ca.sum1(ca.sum2(x))), "sum(x)")
+    for y, ref in [(ca.sum1(x), "repmat(s, 4, 1)"), (ca.sum2(x), "repmat(s, 1, 3)"), (ca.sum1(ca.sum2(x)), "repmat(s, 4, 3)")]:
+      self.assertEqual(str(ca.reverse([y], [x], [[ca.MX.sym("s", y.sparsity())]])[0][0]), ref)
+
+    # MATLAB export, including the adjoints on a sparse operand
+    import shutil, subprocess
+    xs = ca.project(x, ca.Sparsity.triplet(4, 3, [0, 3, 1, 2], [0, 0, 1, 2]))
+    ys = [ca.sum1(xs), ca.sum2(xs), ca.sum1(ca.sum2(xs)), ca.repsum(xs, 2, 3)]
+    seeds = [ca.MX.sym("s%d" % i, y.shape) for i, y in enumerate(ys)]
+    f = ca.Function("fsum", [x] + seeds, [ca.sum1(x), ca.sum2(x), ca.sum1(ca.sum2(x)), ca.repsum(x, 2, 3)]
+                    + ca.reverse(ys, [x], [seeds])[0])
+    code = f.export_code("matlab")
+    for e in ["sum(w0,1)", "sum(w0,2)", "sum(w0(:))", "reshape(sum(sum(reshape(full(w0), 2, 2, 1, 3), 2), 4), 2, 1)", "repmat("]:
+      self.assertTrue(e in code)
+    if shutil.which("octave"):
+      f.export_code("matlab", "fsum.m")
+      v0 = [ca.DM.rand(f.size_in(i)) for i in range(f.n_in())]
+      mat = lambda v: str(np.array(v).tolist()).replace("], [", "; ")
+      out = subprocess.run(["octave", "--no-gui", "--no-window-system", "-q", "--eval",
+        "[a,b,c,d,e] = fsum(%s); printf('%%.17g ', [a(:); b(:); c(:); d(:); full(e(:))])" % ", ".join(mat(v) for v in v0)],
+        stdout=subprocess.PIPE, universal_newlines=True).stdout
+      os.remove("fsum.m")
+      self.checkarray(ca.DM([float(e) for e in out.split()]), ca.vertcat(*[ca.vec(ca.densify(r)) for r in f(*v0)]), digits=12)
+
+    # Summation order of the mtimes-with-ones lowering it replaces: bitwise equal
+    for sp in [sp for sp in sps if sp.nnz()>0]:
+      x = ca.MX.sym("x", sp)
+      ones_l = ca.MX.ones(1, sp.size1())
+      ones_r = ca.MX.ones(sp.size2(), 1)
+      f = ca.Function("f", [x], [ca.sum1(x), ca.sum2(x), ca.sum1(ca.sum2(x))])
+      fr = ca.Function("f", [x], [ca.mtimes(ones_l, x), ca.mtimes(x, ones_r), ca.mtimes(ones_l, ca.mtimes(x, ones_r))])
+      x0 = ca.DM(sp, ca.DM.rand(sp.nnz()) * 1e3 + 1e-3)
+      for r, ref in zip(f(x0), fr(x0)):
+        self.assertTrue(np.array_equal(np.array(ca.densify(r)), np.array(ca.densify(ref))))
+
+    # Linear in the operand: separate_linear agrees with SX, adjoints included
+    fs = []
+    for X in [ca.MX, ca.SX]:
+      x = X.sym("x", 3, 2)
+      p = X.sym("p")
+      ys = [ca.sum1(p*x+x), ca.sum2(x)+p, ca.sum1(ca.sum2(x*x))]
+      adj = ca.reverse(ys, [x], [[p*X.ones(y.shape) for y in ys]])[0]
+      e = ca.vertcat(*[ca.vec(y) for y in ys + adj])
+      fs.append(ca.Function("f", [x, p], ca.separate_linear(e, x, p)))
+    args = [ca.DM.rand(3, 2), ca.DM.rand()]
+    for a, b in zip(fs[0](*args), fs[1](*args)):
+      self.checkarray(a, b)
+
+    # One node per sum; sum1(sum2(x)) fuses into a single sum over all entries
+    x = ca.MX.sym("x", 4, 3)
+    self.assertEqual(ca.Function("f", [x], [ca.sum1(ca.sum2(x))]).n_nodes(), 3)
+    self.assertTrue(ca.sum2(ca.MX.sym("x", 4, 1)).is_symbolic())
+    y = ca.sum2(x)
+    self.assertTrue(ca.is_equal(ca.sum2(y), y))
+
+    # Derivative graphs do not grow with the operand
+    n_nodes = []
+    for n in [3, 10, 30]:
+      x = ca.MX.sym("x", n, n)
+      f = ca.Function("f", [x], [ca.sum1(x), ca.sum2(x), ca.sum1(ca.sum2(x))])
+      n_nodes.append((f.reverse(1).n_nodes(), f.forward(1).n_nodes(), f.reverse(1).reverse(1).n_nodes()))
+    self.assertEqual(len(set(n_nodes)), 1)
+
+  @memory_heavy()
+  def test_repsum_repmat(self):
+    ca.DM.rng(11)
+    # Grids of blocks in any direction, on dense, sparse, tiled and empty operands
+    sps = [ca.Sparsity.dense(6, 4), ca.Sparsity.lower(6), ca.Sparsity.triplet(6, 4, [0, 5, 2, 3, 1], [0, 0, 1, 3, 3]),
+           ca.repmat(ca.Sparsity.triplet(2, 2, [0, 1], [0, 1]), 3, 2), ca.Sparsity(6, 4),
+           ca.Sparsity.dense(6, 6), ca.Sparsity.dense(6, 1),
+           # Some of the 3-by-2 blocks, each with one pattern
+           ca.kron(ca.Sparsity.triplet(3, 2, [0, 2], [0, 1]), ca.Sparsity.dense(2, 2)),
+           ca.kron(ca.Sparsity.triplet(3, 2, [0, 1, 2], [0, 1, 1]), ca.Sparsity.triplet(2, 2, [0, 1], [1, 0]))]
+    for sp in sps:
+      gs = [(n, m) for n, m in [(2, 1), (1, 2), (3, 2), (6, 1), (1, 4), (2, 2), (6, 4)] if sp.size1() % n==0 and sp.size2() % m==0]
+      self.check_block_sums(sp, lambda x: [ca.repsum(x, n, m) for n, m in gs] + [ca.repmat(x, n, m) for n, m in gs[:3]]
+                            + [ca.repsum(ca.repsum(x, 3, 1), 2, 1), ca.repmat(ca.repmat(x, 2, 1), 1, 3)])
+
+    x = ca.MX.sym("x", 6, 4)
+    self.assertEqual(str(ca.repsum(x, 2, 2)), "repsum(x, 2, 2)")
+    with self.assertInException("must be a multiple"):
+      ca.repsum(x, 4, 1)
+    # Constant operands fold
+    c = ca.DM.rand(6, 4)
+    for e, ref in [(ca.repsum(ca.MX(c), 3, 2), ca.repsum(c, 3, 2))]:
+      self.assertTrue(e.is_constant())
+      self.checkarray(e.to_DM(), ref)
+    # Nested grids fuse into one node
+    self.assertEqual(ca.Function("f", [x], [ca.repsum(ca.repsum(x, 3, 1), 2, 2)]).n_nodes(), 3)
+
+    # MATLAB export, including the adjoints on a sparse operand
+    import shutil, subprocess
+    x = ca.MX.sym("x", 4, 6)
+    xs = ca.project(x, ca.Sparsity.triplet(4, 6, [0, 3, 1, 2, 3], [0, 1, 2, 4, 5]))
+    ys = [ca.repsum(xs, 2, 3), ca.repsum(xs, 4, 1), ca.repsum(xs, 1, 6), ca.repsum(xs, 4, 6)]
+    seeds = [ca.MX.sym("s%d" % i, y.shape) for i, y in enumerate(ys)]
+    f = ca.Function("frep", [x] + seeds, ys + ca.reverse(ys, [x], [seeds])[0])
+    code = f.export_code("matlab")
+    for e in ["reshape(sum(sum(reshape(full(w1), 2, 2, 2, 3), 2), 4), 2, 2)", "sum(w1,1)", "sum(w1,2)", "sum(w1(:))", "repmat("]:
+      self.assertTrue(e in code)
+    if shutil.which("octave"):
+      f.export_code("matlab", "frep.m")
+      v0 = [ca.DM.rand(f.size_in(i)) for i in range(f.n_in())]
+      mat = lambda v: str(np.array(v).tolist()).replace("], [", "; ")
+      out = subprocess.run(["octave", "--no-gui", "--no-window-system", "-q", "--eval",
+        "[a,b,c,d,g] = frep(%s); printf('%%.17g ', full([a(:); b(:); c(:); d(:); g(:)]))" % ", ".join(mat(v) for v in v0)],
+        stdout=subprocess.PIPE, universal_newlines=True).stdout
+      os.remove("frep.m")
+      self.checkarray(ca.DM([float(e) for e in out.split()]), ca.vertcat(*[ca.vec(ca.densify(r)) for r in f(*v0)]), digits=12)
+
+    # Linear in the operand: separate_linear agrees with SX, adjoints included
+    fs = []
+    for X in [ca.MX, ca.SX]:
+      x = X.sym("x", 4, 2)
+      p = X.sym("p")
+      ys = [ca.repsum(p*x+x, 2, 1), ca.repmat(x, 1, 2)+p]
+      adj = ca.reverse(ys, [x], [[p*X.ones(y.shape) for y in ys]])[0]
+      e = ca.vertcat(*[ca.vec(y) for y in ys + adj])
+      fs.append(ca.Function("f", [x, p], ca.separate_linear(e, x, p)))
+    args = [ca.DM.rand(4, 2), ca.DM.rand()]
+    for a, b in zip(fs[0](*args), fs[1](*args)):
+      self.checkarray(a, b)
+
+    # Graphs and their derivatives do not grow with the grid
+    n_nodes = []
+    for n in [3, 10, 30]:
+      x = ca.MX.sym("x", 2*n, 3)
+      f = ca.Function("f", [x], [ca.repsum(x, n, 1)])
+      n_nodes.append((f.n_nodes(), f.reverse(1).n_nodes(), f.forward(1).n_nodes(), f.reverse(1).reverse(1).n_nodes()))
+    self.assertEqual(len(set(n_nodes)), 1)
+
   @memory_heavy()
   def test_kron_contract_flavors(self):
     # KronContract has 4 dispatch paths (DenseKronContract,

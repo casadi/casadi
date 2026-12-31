@@ -1935,6 +1935,27 @@ namespace casadi {
     case AUX_SUM:
       this->auxiliaries << sanitize_source(casadi_sum_str, inst);
       break;
+    case AUX_SUM1:
+      add_auxiliary(AUX_SUM);
+      this->auxiliaries << sanitize_source(casadi_sum1_str, inst);
+      break;
+    case AUX_SUM12:
+      add_auxiliary(AUX_SUM);
+      add_auxiliary(AUX_REPSUM);
+      this->auxiliaries << sanitize_source(casadi_sum12_str, inst);
+      break;
+    case AUX_REPSUM:
+      this->auxiliaries << sanitize_source(casadi_repsum_str, inst);
+      break;
+    case AUX_REPMAT:
+      this->auxiliaries << sanitize_source(casadi_repmat_str, inst);
+      break;
+    case AUX_REPSUM_BLOCKS:
+      this->auxiliaries << sanitize_source(casadi_repsum_blocks_str, inst);
+      break;
+    case AUX_REPMAT_BLOCKS:
+      this->auxiliaries << sanitize_source(casadi_repmat_blocks_str, inst);
+      break;
     case AUX_VFMIN:
       add_auxiliary(AUX_FMIN);
       this->auxiliaries << sanitize_source(casadi_vfmin_str, inst);

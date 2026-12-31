@@ -188,6 +188,8 @@ set(CASADI_INTERNAL
   dump.hpp                dump.cpp                # Dump
   repmat.hpp              repmat.cpp              # RepMat
   kron.hpp                kron.cpp                # Kronecker product
+  sum.hpp                 sum.cpp                 # Sum
+  broadcast.hpp           broadcast.cpp           # Broadcast
   convexify.hpp           convexify.cpp           # Convexify
   logsumexp.hpp           logsumexp.cpp           # Logsumexp
 

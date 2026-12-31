@@ -73,6 +73,12 @@ set(RUNTIME_SRC
   casadi_sparsify.hpp
   casadi_sum_viol.hpp
   casadi_sum.hpp
+  casadi_sum1.hpp
+  casadi_sum12.hpp
+  casadi_repsum.hpp
+  casadi_repmat.hpp
+  casadi_repsum_blocks.hpp
+  casadi_repmat_blocks.hpp
   casadi_swap.hpp
   casadi_trans.hpp
   casadi_finite_diff.hpp

@@ -2165,6 +2165,28 @@ class GraphBuilderSymbolicTests(casadiTestCase):
     self.check("repsum_1x3", ca.Function("f", [x], [ca.repsum(x, 1, 3)]),
                [ca.DM([[1, 2, 10, 20, 100, 200], [3, 4, 30, 40, 300, 400]])])
 
+    # Sum and its adjoint Broadcast, on a sparse operand
+    x = ca.MX.sym("x", 3, 4)
+    xs = ca.project(x, ca.Sparsity.triplet(3, 4, [0, 2, 1, 2], [0, 0, 2, 3]))
+    ys = [ca.sum1(xs), ca.sum2(xs), ca.sum1(ca.sum2(xs))]
+    seeds = [ca.MX.sym("s%d" % i, y.shape) for i, y in enumerate(ys)]
+    x0 = ca.DM([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])
+    s0 = [ca.DM([[1, 2, 3, 4]]), ca.DM([5, 6, 7]), ca.DM(8)]
+    self.check("sum", ca.Function("f", [x], ys), [x0])
+    for i, y in enumerate(ys):
+      self.check("broadcast%d" % i, ca.Function("f", [x, seeds[i]], ca.reverse([y], [x], [[seeds[i]]])[0]), [(x0, s0[i])])
+
+    # Grids of blocks in any direction, and their adjoints
+    x = ca.MX.sym("x", 4, 6)
+    xs = ca.project(x, ca.Sparsity.triplet(4, 6, [0, 3, 1, 2, 3], [0, 1, 2, 4, 5]))
+    x0 = ca.reshape(ca.DM(range(1, 25)), 4, 6)
+    for n, m in [(2, 1), (2, 3), (4, 2)]:
+      y = ca.repsum(xs, n, m)
+      s = ca.MX.sym("s", y.shape)
+      self.check("repsum_%dx%d" % (n, m), ca.Function("f", [x], [y]), [x0])
+      self.check("repsum_adj_%dx%d" % (n, m), ca.Function("f", [x, s], ca.reverse([y], [x], [[s]])[0]),
+                 [(x0, ca.reshape(ca.DM(range(1, y.numel()+1)), y.shape))])
+
     a = ca.MX.sym("a", 2, 2)
     b = ca.MX.sym("b", 2, 2)
     c = ca.MX.sym("c", 2, 2)

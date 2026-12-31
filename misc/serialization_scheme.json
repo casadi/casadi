@@ -781,6 +781,7 @@
     "OP_ATAN2": 43,
     "OP_ATANH": 42,
     "OP_BILIN": 58,
+    "OP_BROADCAST": 102,
     "OP_BSPLINE": 90,
     "OP_CALL": 48,
     "OP_CEIL": 27,
@@ -862,6 +863,7 @@
     "OP_SUB": 2,
     "OP_SUBASSIGN": 68,
     "OP_SUBREF": 67,
+    "OP_SUM": 101,
     "OP_TAN": 15,
     "OP_TANH": 39,
     "OP_TRANSPOSE": 54,
@@ -2068,6 +2070,22 @@
           "name": "BonminInterface::con_numeric_md",
           "op": "field",
           "type": "Dict"
+        }
+      ],
+      "Broadcast::serialize_body": [
+        {
+          "layout": "MXNode::serialize_body",
+          "op": "call"
+        },
+        {
+          "name": "Broadcast::n",
+          "op": "field",
+          "type": "casadi_int"
+        },
+        {
+          "name": "Broadcast::m",
+          "op": "field",
+          "type": "casadi_int"
         }
       ],
       "CSparseCholeskyInterface::serialize_body": [
@@ -5892,6 +5910,13 @@
           "name": "HorzRepsum::n",
           "op": "field",
           "type": "casadi_int"
+        }
+      ],
+      "HorzRepsum::serialize_type": [
+        {
+          "name": "MXNode::op",
+          "op": "field",
+          "type": "int"
         }
       ],
       "Horzcat::serialize_body": [
@@ -10463,6 +10488,22 @@
           "op": "if"
         }
       ],
+      "Sum::serialize_body": [
+        {
+          "layout": "MXNode::serialize_body",
+          "op": "call"
+        },
+        {
+          "name": "Sum::n",
+          "op": "field",
+          "type": "casadi_int"
+        },
+        {
+          "name": "Sum::m",
+          "op": "field",
+          "type": "casadi_int"
+        }
+      ],
       "SundialsInterface::serialize_body": [
         {
           "layout": "Integrator::serialize_body",
@@ -12458,6 +12499,18 @@
                     "field",
                     "KronContract::kind"
                   ]
+                }
+              ],
+              "101": [
+                {
+                  "layout": "Sum::serialize_body",
+                  "op": "call"
+                }
+              ],
+              "102": [
+                {
+                  "layout": "Broadcast::serialize_body",
+                  "op": "call"
                 }
               ],
               "11": [

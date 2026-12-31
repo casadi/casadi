@@ -55,6 +55,7 @@ class SerializationSchemeTests(casadiTestCase):
     g = ca.Function('g', [sx], [ca.cos(sx[0])*sx[1]])
     reference = {'mx': ca.Function('f', [x, p], [ca.sin(x)*p + x[0]]), 'sx': g, 'map': g.map(3),
                  'mtimes': ca.Function('h', [A, x], [ca.mtimes(A, x)]),
+                 'repmat': ca.Function('r', [A], [ca.repmat(A, 1, 3), ca.repsum(ca.horzcat(A, ca.sin(A)), 1, 2)]),
                  'interpolant': ca.interpolant('lut', 'linear', [[0, 1, 2]], [0, 1, 4])}
     files = sorted((root/'test/data/serialization').glob('*.casadi'))
     self.assertGreater(len(files), 0)
@@ -66,6 +67,8 @@ class SerializationSchemeTests(casadiTestCase):
         args = [ca.DM(ref.sparsity_in(i), [0.3+0.2*k for k in range(ref.nnz_in(i))]) for i in range(ref.n_in())]
         for a, b in zip(f.call(args), ref.call(args)):
           self.checkarray(a, b)
+        # Pre-3.9 repmat/repsum nodes write their old layout back
+        if path.name.startswith('repmat_'): self.check_serialize(f, args)
 
   def test_layouts_read_older_versions(self):
     scheme = validator().scheme

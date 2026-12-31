@@ -704,6 +704,11 @@ class ADtests(casadiTestCase):
           (in1,v1,c.kron_contract(c.kron(x,y),x,False),
                   2*c.vec(y) @ x.T,
                   True,"c89"),
+          (in1,v1,ca.sum1(c.diag(x) @ y),y.T,True,"c89"),
+          (in1,v1,ca.sum2(y @ c.diag(x)),y,True,"c89"),
+          (in1,v1,ca.sum1(ca.sum2(y @ c.diag(x))),ca.horzcat(y[0,0]+y[1,0],y[0,1]+y[1,1]),True,"c89"),
+          (in1,v1,ca.sum2(ca.vertcat(x.T**2,ca.MX(1,2))),ca.vertcat(2*x.T,ca.MX(1,2)),True,"c89"),
+          (in1,v1,ca.sum1(ca.horzcat(x**2,ca.MX(2,1))),ca.vertcat(2*x.T,ca.MX(1,2)),True,"c89"),
 
      ]:
       fun = ca.Function("fun", inputs,[out])

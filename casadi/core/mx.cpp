@@ -1523,11 +1523,13 @@ namespace casadi {
   }
 
   MX MX::sum2(const MX& x) {
-    return mtimes(x, MX::ones(x.size2(), 1));
+    if (x.size2()==0) return MX(x.size1(), 1);
+    return x->get_repsum(1, x.size2());
   }
 
   MX MX::sum1(const MX& x) {
-    return mtimes(MX::ones(1, x.size1()), x);
+    if (x.size1()==0) return MX(1, x.size2());
+    return x->get_repsum(x.size1(), 1);
   }
 
   MX MX::polyval(const MX& p, const MX& x) {

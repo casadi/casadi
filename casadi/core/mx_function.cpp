@@ -1855,6 +1855,24 @@ namespace casadi {
         case OP_DOT:
           ss << indent << "w" << o[0] << " = dot(w" << i[0] << ",w" << i[1]<< ");" << std::endl;
           break;
+        case OP_SUM:
+          {
+            // Sum of the n-by-m grid of br-by-bc blocks
+            casadi_int br = x.size1(), bc = x.size2();
+            casadi_int n = x.dep(0).size1()/br, m = x.dep(0).size2()/bc;
+            ss << indent << "w" << o[0] << " = ";
+            if (x.is_scalar()) {
+              ss << "sum(w" << i[0] << "(:));" << std::endl;
+            } else if (br==1 && m==1) {
+              ss << "sum(w" << i[0] << ",1);" << std::endl;
+            } else if (bc==1 && n==1) {
+              ss << "sum(w" << i[0] << ",2);" << std::endl;
+            } else {
+              ss << "reshape(sum(sum(reshape(full(w" << i[0] << "), " << br << ", " << n << ", "
+                 << bc << ", " << m << "), 2), 4), " << br << ", " << bc << ");" << std::endl;
+            }
+          }
+          break;
         case OP_BILIN:
           ss << indent << "w" << o[0] << " = w" << i[1] << ".'*w" << i[0]<< "*w" << i[2] << ";";
           ss << std::endl;
@@ -2018,6 +2036,20 @@ namespace casadi {
             }
             ss << indent << "w" << o[0] << " = ";
             ss << "sparse(sp_i, sp_j, w" << o[0] << ", sp_m, sp_n);" << std::endl;
+          }
+          break;
+        case OP_BROADCAST:
+          {
+            // Tile n-by-m, keep the nonzeros of the target sparsity
+            Dict opts;
+            opts["name"] = "sp";
+            opts["indent_level"] = indent_level;
+            x.sparsity().export_code("matlab", ss, opts);
+            ss << indent << "w" << o[0] << " = repmat(w" << i[0] << ", "
+               << x.size1()/x.dep(0).size1() << ", " << x.size2()/x.dep(0).size2() << ");"
+               << std::endl;
+            ss << indent << "w" << o[0] << " = ";
+            ss << "sparse(sp_i, sp_j, w" << o[0] << "(sp==1), sp_m, sp_n);" << std::endl;
           }
           break;
         case OP_PROJECT:

@@ -2329,70 +2329,66 @@ public class Function2Test extends CasadiTestCase {
 
   private static final String COPY_ELISION_1 =
       "casadi_int i;\n" +
-      "  casadi_real *rr, w0, *w1=w+1, w2, *w3=w+6, *w4=w+16, *w5=w+26, *w6=w+31, *w7=w+36, *w8=w+41, *w9=w+66;\n" +
-      "  const casadi_real *cs, *wr3, *wr4, *wr6, *wr9;\n" +
-      "  /* #0: @0 = 0 */\n" +
-      "  w0 = 0.;\n" +
-      "  /* #1: @1 = ones(1x5) */\n" +
-      "  casadi_fill(w1, 5, 1.);\n" +
-      "  /* #2: @2 = 6 */\n" +
-      "  w2 = 6.;\n" +
-      "  /* #3: @3 = input[0][0] */\n" +
-      "  wr3 = arg[0] ? arg[0] : casadi_zeros;\n" +
-      "  /* #4: @4 = (@2*@3) */\n" +
-      "  for (i=0, rr=w4, cs=wr3; i<10; ++i) (*rr++)  = (w2*(*cs++));\n" +
-      "  /* #5: @5 = @4[2:7] */\n" +
-      "  for (rr=w5, cs=w4+2; cs!=w4+7; cs+=1) *rr++ = *cs;\n" +
-      "  /* #6: @6 = input[1][0] */\n" +
-      "  wr6 = arg[1] ? arg[1] : casadi_zeros;\n" +
-      "  /* #7: @5 = (@5+@6) */\n" +
-      "  for (i=0, rr=w5, cs=wr6; i<5; ++i) (*rr++) += (*cs++);\n" +
-      "  /* #8: @2 = 12 */\n" +
-      "  w2 = 12.;\n" +
-      "  /* #9: @4 = input[2][0] */\n" +
-      "  wr4 = arg[2] ? arg[2] : casadi_zeros;\n" +
-      "  /* #10: @4 = (@2*@4) */\n" +
-      "  for (i=0, rr=w4, cs=wr4; i<10; ++i) (*rr++)  = (w2*(*cs++));\n" +
-      "  /* #11: @4 = monitor(@4, b) */\n" +
+      "  casadi_real *rr, w0, *w1=w+0, *w2=w+10, *w3=w+20, *w4=w+25, *w5=w+30, *w6=w+35, *w7=w+60;\n" +
+      "  const casadi_real *cs, *wr1, *wr2, *wr4, *wr7;\n" +
+      "  /* #0: @0 = 6 */\n" +
+      "  w0 = 6.;\n" +
+      "  /* #1: @1 = input[0][0] */\n" +
+      "  wr1 = arg[0] ? arg[0] : casadi_zeros;\n" +
+      "  /* #2: @2 = (@0*@1) */\n" +
+      "  for (i=0, rr=w2, cs=wr1; i<10; ++i) (*rr++)  = (w0*(*cs++));\n" +
+      "  /* #3: @3 = @2[2:7] */\n" +
+      "  for (rr=w3, cs=w2+2; cs!=w2+7; cs+=1) *rr++ = *cs;\n" +
+      "  /* #4: @4 = input[1][0] */\n" +
+      "  wr4 = arg[1] ? arg[1] : casadi_zeros;\n" +
+      "  /* #5: @3 = (@3+@4) */\n" +
+      "  for (i=0, rr=w3, cs=wr4; i<5; ++i) (*rr++) += (*cs++);\n" +
+      "  /* #6: @0 = 12 */\n" +
+      "  w0 = 12.;\n" +
+      "  /* #7: @2 = input[2][0] */\n" +
+      "  wr2 = arg[2] ? arg[2] : casadi_zeros;\n" +
+      "  /* #8: @2 = (@0*@2) */\n" +
+      "  for (i=0, rr=w2, cs=wr2; i<10; ++i) (*rr++)  = (w0*(*cs++));\n" +
+      "  /* #9: @2 = monitor(@2, b) */\n" +
       "  CASADI_PRINTF(\"b:\\n\");\n" +
-      "  casadi_print_canonical(casadi_s0, w4);\n" +
+      "  casadi_print_canonical(casadi_s0, w2);\n" +
       "  CASADI_PRINTF(\"\\n\");\n" +
-      "  /* #12: @7 = @4[2:7] */\n" +
-      "  for (rr=w7, cs=w4+2; cs!=w4+7; cs+=1) *rr++ = *cs;\n" +
-      "  /* #13: @5 = (@5+@7) */\n" +
-      "  for (i=0, rr=w5, cs=w7; i<5; ++i) (*rr++) += (*cs++);\n" +
-      "  /* #14: @0 = mac(@1,@5,@0) */\n" +
-      "  casadi_mtimes_dense(w1, 1, 5, w5, 1, (&w0), 0);\n" +
-      "  /* #15: output[0][0] = @0 */\n" +
+      "  /* #10: @5 = @2[2:7] */\n" +
+      "  for (rr=w5, cs=w2+2; cs!=w2+7; cs+=1) *rr++ = *cs;\n" +
+      "  /* #11: @3 = (@3+@5) */\n" +
+      "  for (i=0, rr=w3, cs=w5; i<5; ++i) (*rr++) += (*cs++);\n" +
+      "  /* #12: @0 = sum(@3) */\n" +
+      "  w0 = casadi_sum(w3, 5);\n" +
+      "  /* #13: output[0][0] = @0 */\n" +
       "  if (res[0]) res[0][0] = w0;\n" +
-      "  /* #16: @0 = 9 */\n" +
+      "  /* #14: @0 = 9 */\n" +
       "  w0 = 9.;\n" +
-      "  /* #17: @8 = vertcat(@3, @6, @4) */\n" +
-      "  rr=w8;\n" +
-      "  for (i=0, cs=wr3; i<10; ++i) *rr++ = *cs++;\n" +
-      "  for (i=0, cs=wr6; i<5; ++i) *rr++ = *cs++;\n" +
-      "  for (i=0, cs=w4; i<10; ++i) *rr++ = *cs++;\n" +
-      "  /* #18: @8 = (@0*@8) */\n" +
-      "  for (i=0, rr=w8, cs=w8; i<25; ++i) (*rr++)  = (w0*(*cs++));\n" +
-      "  /* #19: output[1][0] = @8 */\n" +
-      "  casadi_copy(w8, 25, res[1]);\n" +
-      "  /* #20: output[2][0] = @3 */\n" +
-      "  casadi_copy(wr3, 10, res[2]);\n" +
-      "  /* #21: {NULL, @9} = vertsplit(@3) */\n" +
-      "  wr9 = wr3+7;\n" +
-      "  /* #22: @9 = sqrt(@9) */\n" +
-      "  for (i=0, rr=w9, cs=wr9; i<3; ++i) *rr++ = sqrt( *cs++ );\n" +
-      "  /* #23: output[3][0] = @9 */\n" +
-      "  casadi_copy(w9, 3, res[3]);\n" +
-      "  /* #24: @3 = sin(@3) */\n" +
-      "  for (i=0, rr=w3, cs=wr3; i<10; ++i) *rr++ = sin( *cs++ );\n" +
-      "  /* #25: {@6, @1} = vertsplit(@3) */\n" +
-      "  casadi_copy(w3, 5, w6);\n" +
-      "  casadi_copy(w3+5, 5, w1);\n" +
-      "  /* #26: @6 = (@6+@1) */\n" +
-      "  for (i=0, rr=w6, cs=w1; i<5; ++i) (*rr++) += (*cs++);\n" +
-      "  /* #27: output[4][0] = @6 */\n" +
-      "  casadi_copy(w6, 5, res[4]);\n" +
+      "  /* #15: @6 = vertcat(@1, @4, @2) */\n" +
+      "  rr=w6;\n" +
+      "  for (i=0, cs=wr1; i<10; ++i) *rr++ = *cs++;\n" +
+      "  for (i=0, cs=wr4; i<5; ++i) *rr++ = *cs++;\n" +
+      "  for (i=0, cs=w2; i<10; ++i) *rr++ = *cs++;\n" +
+      "  /* #16: @6 = (@0*@6) */\n" +
+      "  for (i=0, rr=w6, cs=w6; i<25; ++i) (*rr++)  = (w0*(*cs++));\n" +
+      "  /* #17: output[1][0] = @6 */\n" +
+      "  casadi_copy(w6, 25, res[1]);\n" +
+      "  /* #18: output[2][0] = @1 */\n" +
+      "  casadi_copy(wr1, 10, res[2]);\n" +
+      "  /* #19: {NULL, @7} = vertsplit(@1) */\n" +
+      "  wr7 = wr1+7;\n" +
+      "  /* #20: @7 = sqrt(@7) */\n" +
+      "  for (i=0, rr=w7, cs=wr7; i<3; ++i) *rr++ = sqrt( *cs++ );\n" +
+      "  /* #21: output[3][0] = @7 */\n" +
+      "  casadi_copy(w7, 3, res[3]);\n" +
+      "  /* #22: @1 = sin(@1) */\n" +
+      "  for (i=0, rr=w1, cs=wr1; i<10; ++i) *rr++ = sin( *cs++ );\n" +
+      "  /* #23: {@4, @3} = vertsplit(@1) */\n" +
+      "  casadi_copy(w1, 5, w4);\n" +
+      "  casadi_copy(w1+5, 5, w3);\n" +
+      "  /* #24: @4 = (@4+@3) */\n" +
+      "  for (i=0, rr=w4, cs=w3; i<5; ++i) (*rr++) += (*cs++);\n" +
+      "  /* #25: output[4][0] = @4 */\n" +
+      "  casadi_copy(w4, 5, res[4]);\n" +
       "  return 0;";
 
   private static final String COPY_ELISION_2 =
@@ -2448,7 +2444,7 @@ public class Function2Test extends CasadiTestCase {
         f.disp(true);
         f.generate("f.c");
         String code = read("f.c");
-        assertEquals(enabled, code.contains("wr3"));
+        assertEquals(enabled, code.contains("wr1"));
         if (enabled) {
           message(code);
           assertTrue(code.contains(COPY_ELISION_1));

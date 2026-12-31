@@ -3823,7 +3823,7 @@ DM([[5, 7, 9]])
 >>> sum1(SX.sym("x", 2, 2))
 SX([[(x_0+x_1), (x_2+x_3)]])
 >>> sum1(MX.sym("x", 2, 3))
-MX(mac(ones(1x2),x,zeros(1x3)))
+MX(sum1(x))
 >>> sum1(DM(0, 3))
 DM([[00, 00, 00]])
 \enddoctest
@@ -3838,7 +3838,7 @@ DM([[00, 00, 00]])
 >> sum1(SX.sym('x', 2, 2))
 [[(x_0+x_1), (x_2+x_3)]]
 >> sum1(MX.sym('x', 2, 3))
-mac(ones(1x2),x,zeros(1x3))
+sum1(x)
 >> sum1(DM(0, 3))
 [[00, 00, 00]]
 \enddoctest
@@ -3851,7 +3851,7 @@ DM([[5, 7, 9]])
 julia> ca.sum1(ca.SX.sym("x", 2, 2))
 SX([[(x_0+x_1), (x_2+x_3)]])
 julia> ca.sum1(ca.MX.sym("x", 2, 3))
-MX(mac(ones(1x2),x,zeros(1x3)))
+MX(sum1(x))
 julia> ca.sum1(ca.DM(0, 3))
 DM([[00, 00, 00]])
 \enddoctest
@@ -3864,7 +3864,7 @@ jshell> ca.sum1(ca.DM(new double[][]{{1, 2, 3}, {4, 5, 6}}))
 jshell> ca.sum1(SX.sym("x", 2, 2))
 [[(x_0+x_1), (x_2+x_3)]]
 jshell> ca.sum1(MX.sym("x", 2, 3))
-mac(ones(1x2),x,zeros(1x3))
+sum1(x)
 jshell> ca.sum1(ca.DM(0, 3))
 [[00, 00, 00]]
 \enddoctest
@@ -3877,7 +3877,7 @@ jshell> ca.sum1(ca.DM(0, 3))
 > ca.sum1(ca.SX.sym("x", 2, 2))
 [[(x_0+x_1), (x_2+x_3)]]
 > ca.sum1(ca.MX.sym("x", 2, 3))
-mac(ones(1x2),x,zeros(1x3))
+sum1(x)
 > ca.sum1(ca.DM(0, 3))
 [[00, 00, 00]]
 \enddoctest
@@ -3890,7 +3890,7 @@ mac(ones(1x2),x,zeros(1x3))
 > ca.sum1(SX.sym("x", 2, 2))
 [[(x_0+x_1), (x_2+x_3)]]
 > ca.sum1(MX.sym("x", 2, 3))
-mac(ones(1x2),x,zeros(1x3))
+sum1(x)
 > ca.sum1(ca.DM(0, 3))
 [[00, 00, 00]]
 \enddoctest
@@ -3903,7 +3903,7 @@ println!("{}", ca::sum1(ca::DM::new(vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0
 println!("{}", ca::sum1(ca::SX::sym_mat("x", 2, 2)));
 //> [[(x_0+x_1), (x_2+x_3)]]
 println!("{}", ca::sum1(ca::MX::sym_mat("x", 2, 3)));
-//> mac(ones(1x2),x,zeros(1x3))
+//> sum1(x)
 println!("{}", ca::sum1(ca::DM::new_with(0, 3)));
 //> [[00, 00, 00]]
 \enddoctest
@@ -3918,7 +3918,7 @@ println!("{}", ca::sum1(ca::DM::new_with(0, 3)));
 [[(x_0+x_1), (x_2+x_3)]]
 >>> v2 <- MX.symMat "x" 2 3
 >>> C.sum1 v2
-mac(ones(1x2),x,zeros(1x3))
+sum1(x)
 >>> C.sum1 (DM.newWith 0 3)
 [[00, 00, 00]]
 \enddoctest

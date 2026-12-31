@@ -53,6 +53,8 @@
 #include "dump.hpp"
 #include "repmat.hpp"
 #include "kron.hpp"
+#include "sum.hpp"
+#include "broadcast.hpp"
 #include "casadi_find.hpp"
 #include "casadi_low.hpp"
 #include "einstein.hpp"
@@ -1330,12 +1332,7 @@ namespace casadi {
   }
 
   MX MXNode::get_repsum(casadi_int n, casadi_int m) const {
-    if (n==1) {
-      return MX::create(new HorzRepsum(shared_from_this<MX>(), m));
-    } else {
-      // Fallback to generic_matrix impl
-      return GenericMatrix<MX>::repsum(shared_from_this<MX>(), n, m);
-    }
+    return Sum::create(shared_from_this<MX>(), n, m);
   }
 
   MX MXNode::get_kron(const MX& b) const {
@@ -1481,6 +1478,8 @@ namespace casadi {
     {OP_LOGSUMEXP, LogSumExp::deserialize},
     {OP_KRON, Kron::deserialize},
     {OP_KRON_CONTRACT, KronContract::deserialize},
+    {OP_SUM, Sum::deserialize},
+    {OP_BROADCAST, Broadcast::deserialize},
     {-1, OutputNode::deserialize}
   };
 
