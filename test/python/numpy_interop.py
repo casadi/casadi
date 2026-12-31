@@ -543,6 +543,7 @@ class NumpyInteropTests(casadiTestCase, _NumpyRefMixin):
     def test_outer(self):
         self._verify("outer", np.outer,
                      DM([1.0, 2.0, 3.0]), DM([4.0, 5.0, 6.0]))
+        self._verify("outer matrices", np.outer, _MAT23, _RHS3M)
         # sparse: outer(a, b) has exactly nnz(a) * nnz(b) structural nonzeros
         sv2 = DM(Sparsity.triplet(3, 1, [1, 2], [0, 0]), [3.0, 4.0])
         self._check_nnz("outer sparse", np.outer, _SP_VEC3, sv2,

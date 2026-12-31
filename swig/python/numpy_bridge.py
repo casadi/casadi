@@ -557,7 +557,10 @@ def _np_einsum(subscripts, *operands, out=None, dtype=None, order='K',
 def _np_outer(a, b, out=None):
     if out is not None:
         return NotImplemented
-    return mtimes(reshape(a, (-1, 1)), reshape(b, (1, -1)))
+    import numpy as np
+    a = a if hasattr(a, "T") else np.asarray(a)
+    b = b if hasattr(b, "T") else np.asarray(b)
+    return mtimes(vec(a.T), vec(b.T).T)
 
 def _np_cumsum(a, axis=None):
     # axis=None flattens in C-order (row-major) first; casadi.vec is
