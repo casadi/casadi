@@ -1,0 +1,109 @@
+# Line coverage of the C++ sources by test/python (misc/coverage.py).
+
+name: coverage
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  actions: read # baseline artifact of the latest run on main
+
+jobs:
+  main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+
+    - uses: actions/checkout@v6.0.2
+      with:
+        fetch-depth: 0 # baseline line mapping
+
+    - name: generate Python 3 wrapper
+      run: >
+        docker run --rm -v`pwd`:/local ghcr.io/casadi/ci-swig:v35 /bin/bash -c
+        "mkdir build && cd build && cmake -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DSWIG_EXPORT=ON -DWITH_COMMON=OFF -DWITH_PYTHON_GIL_RELEASE=ON .. && make python_source && cd .. && rm -rf build"
+
+    - run: sudo apt-get update && sudo apt-get install -y gfortran
+
+    - uses: conda-incubator/setup-miniconda@77236efeba76d591229f44c36f2469426cc33dec
+      with:
+        python-version: 3.12
+        activate-environment: py312
+        auto-update-conda: true
+
+    - run: pip install numpy scipy pandas looseversion
+      shell: bash -el {0}
+    - run: pip install --no-deps --require-hashes -r test/python/requirements_onnx.txt && pip install coloredlogs flatbuffers packaging protobuf sympy typing_extensions ml_dtypes || true
+      shell: bash -el {0}
+
+    - name: build
+      run: |
+        # Solver set of the binaries workflow (native runner: no MATLAB_IPC/SPRAL, as for its julia job)
+        flags="$(yq '.env.build_flags' .github/workflows/binaries.yml) $(yq '.env.build_flags_julia_off' .github/workflows/binaries.yml)"
+        # -O2 without NDEBUG: ~5x faster than Debug, same line coverage
+        cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE=-O2 -DCMAKE_CXX_FLAGS_RELEASE=-O2 \
+          -DWITH_COVERAGE=ON -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DWITH_PYTHON3=ON -DSWIG_IMPORT=ON \
+          -DPython3_EXECUTABLE=$(which python) -DCMAKE_INSTALL_PREFIX=$PWD/install -DPYTHON_PREFIX=$PWD/install \
+          $flags -H.
+        cmake --build build --target install -j$(nproc)
+      shell: bash -el {0}
+
+    - name: test data
+      run: |
+        cd test/python
+        wget --no-check-certificate https://github.com/casadi/testbot/releases/download/perpetual/serialize_3.5.5.zip
+        unzip serialize_3.5.5.zip
+        cd ../data
+        wget --no-check-certificate https://github.com/casadi/testbot/releases/download/perpetual/VanDerPol2.fmu
+        wget --no-check-certificate https://github.com/casadi/testbot/releases/download/perpetual/VanDerPol3.fmu
+        wget --no-check-certificate https://github.com/casadi/testbot/releases/download/perpetual/vdp.fmu
+        wget --no-check-certificate https://github.com/casadi/testbot/releases/download/perpetual/cstr.fmu
+        wget --no-check-certificate https://github.com/casadi/testbot/releases/download/perpetual/car_t_fmu2.fmu
+
+    - uses: casadi/commercial_solvers@master
+      with:
+        token: ${{ secrets.JGILLIS_RESTRICTED }}
+      env:
+        JGILLIS_RESTRICTED: ${{ secrets.JGILLIS_RESTRICTED != '' }}
+      if: ${{ env.JGILLIS_RESTRICTED == 'true' }}
+    - name: system runtimes ahead of the older ones shipped with the solvers
+      run: |
+        mkdir -p $RUNNER_TEMP/syslibs
+        ln -s $(gfortran -print-file-name=libgfortran.so.5) $(gfortran -print-file-name=libquadmath.so.0) \
+          $(g++ -print-file-name=libstdc++.so.6) $RUNNER_TEMP/syslibs/
+        echo "LD_LIBRARY_PATH=$RUNNER_TEMP/syslibs:$LD_LIBRARY_PATH" >> $GITHUB_ENV
+
+    - name: baseline (latest coverage run on main)
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -- $(gh run list -R ${{ github.repository }} -w coverage.yml -b main -s success -L 1 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+        if [ $# = 2 ] && gh run download $1 -R ${{ github.repository }} -n coverage -D baseline; then
+          echo "BASELINE=--baseline baseline/coverage.json.gz --baseline-rev $2" >> $GITHUB_ENV
+        fi
+
+    - name: coverage
+      run: |
+        python misc/coverage.py run --build build --pythonpath install --run_slow --procs 2 \
+          --logdir coverage_logs --summary 60 --uncovered uncovered.txt --json coverage.json.gz \
+          --html coverage_html --markdown summary.md $BASELINE | tee report.txt
+        cat summary.md >> $GITHUB_STEP_SUMMARY
+        { echo 'Failing suites:'; echo '```'; grep ' rc=' report.txt | grep -v ' rc=0$' || true; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      shell: bash -el {0}
+
+    - uses: actions/upload-artifact@v7.0.1
+      if: always()
+      with:
+        name: coverage
+        path: |
+          report.txt
+          summary.md
+          uncovered.txt
+          coverage.json.gz
+          coverage_logs
+    - uses: actions/upload-artifact@v7.0.1
+      if: always()
+      with:
+        name: coverage-html
+        path: coverage_html
