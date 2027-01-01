@@ -22255,7 +22255,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L319
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2325-L2347
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2346-L2368
 
 >  std::string casadi::CodeGenerator::constant(double v)
 ------------------------------------------------------------------------
@@ -22267,7 +22267,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L319
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2325-L2347
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2346-L2368
 
 ";
 
@@ -22416,7 +22416,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_s8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L235
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2677-L2701
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2698-L2722
 ";
 
 %feature("docstring") casadi::CodeGenerator::flush "
@@ -22428,7 +22428,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sa
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L250
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2724-L2727
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2745-L2748
 ";
 
 %feature("docstring") casadi::CodeGenerator::local "
@@ -22440,7 +22440,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L255
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2729-L2741
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2750-L2762
 ";
 
 %feature("docstring") casadi::CodeGenerator::scope_enter "
@@ -22519,7 +22519,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_se
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L289
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2743-L2754
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2764-L2775
 ";
 
 %feature("docstring") casadi::CodeGenerator::init_local "
@@ -22531,7 +22531,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sf
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L294
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2756-L2762
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2777-L2783
 ";
 
 %feature("docstring") casadi::CodeGenerator::indent "
@@ -22603,7 +22603,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L373
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2794-L2915
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2815-L2936
 ";
 
 %feature("docstring") casadi::CodeGenerator::add_runtime "
@@ -22615,7 +22615,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2k8
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L380
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2786-L2791
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2807-L2812
 ";
 
 %feature("docstring") casadi::CodeGenerator::dot "
@@ -22627,7 +22627,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sm
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L386
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2415-L2421
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2436-L2442
 ";
 
 %feature("docstring") casadi::CodeGenerator::mv "
@@ -22639,7 +22639,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_so
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L397
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2624-L2629
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2645-L2650
 
 >  std::string casadi::CodeGenerator::mv(const std::string &x, casadi_int nrow_x, casadi_int ncol_x, const std::string &y, const std::string &z, bool tr)
 ------------------------------------------------------------------------
@@ -22651,7 +22651,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_so
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L397
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2624-L2629
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2645-L2650
 
 ";
 
@@ -22666,7 +22666,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sp
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L403
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2576-L2580
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2597-L2601
 ";
 
 %feature("docstring") casadi::CodeGenerator::clip_min "
@@ -22676,7 +22676,7 @@ Codegen clip_min: Clips the smaller entries in a vector than min to the min.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L411
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2582-L2586
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2603-L2607
 ";
 
 %feature("docstring") casadi::CodeGenerator::clip_max "
@@ -22686,7 +22686,7 @@ Codegen clip_max: Clips the larger entries in a vector than max to the max.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L419
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2588-L2592
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2609-L2613
 ";
 
 %feature("docstring") casadi::CodeGenerator::vector_fmax "
@@ -22697,7 +22697,7 @@ to second vector.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L426
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2594-L2598
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2615-L2619
 ";
 
 %feature("docstring") casadi::CodeGenerator::vector_fmin "
@@ -22708,7 +22708,7 @@ to second vector.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L433
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2600-L2604
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2621-L2625
 ";
 
 %feature("docstring") casadi::CodeGenerator::masked_norm_inf "
@@ -22718,7 +22718,7 @@ codegen masked_norm_inf: The mask tells what entry is used in the inf-norm.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L440
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2606-L2610
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2627-L2631
 ";
 
 %feature("docstring") casadi::CodeGenerator::scal "
@@ -22730,7 +22730,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sq
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L447
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2612-L2615
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2633-L2636
 ";
 
 %feature("docstring") casadi::CodeGenerator::mtimes "
@@ -22742,7 +22742,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2gc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L460
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2640-L2646
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2661-L2667
 
 >  std::string casadi::CodeGenerator::mtimes(const std::string &x, casadi_int nrow_x, casadi_int ncol_x, const std::string &y, casadi_int ncol_y, const std::string &z, bool tr)
 ------------------------------------------------------------------------
@@ -22754,7 +22754,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2gc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L460
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2640-L2646
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2661-L2667
 
 ";
 
@@ -22769,7 +22769,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2gd
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L467
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2648-L2653
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2669-L2674
 ";
 
 %feature("docstring") casadi::CodeGenerator::trilsolve "
@@ -22781,7 +22781,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ss
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L474
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2655-L2660
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2676-L2681
 ";
 
 %feature("docstring") casadi::CodeGenerator::triusolve "
@@ -22793,7 +22793,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_st
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L480
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2662-L2667
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2683-L2688
 ";
 
 %feature("docstring") casadi::CodeGenerator::bilin "
@@ -22805,7 +22805,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_su
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L486
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2423-L2429
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2444-L2450
 ";
 
 %feature("docstring") casadi::CodeGenerator::rank1 "
@@ -22817,7 +22817,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sv
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L492
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2431-L2439
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2452-L2460
 ";
 
 %feature("docstring") casadi::CodeGenerator::logsumexp "
@@ -22829,7 +22829,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2rr
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L498
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2670-L2675
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2691-L2696
 ";
 
 %feature("docstring") casadi::CodeGenerator::interpn "
@@ -22841,7 +22841,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sw
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L503
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2441-L2452
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2462-L2473
 ";
 
 %feature("docstring") casadi::CodeGenerator::interpn_grad "
@@ -22853,7 +22853,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sx
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L512
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2454-L2464
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2475-L2485
 ";
 
 %feature("docstring") casadi::CodeGenerator::trans "
@@ -22865,7 +22865,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sy
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L522
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2466-L2472
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2487-L2493
 ";
 
 %feature("docstring") casadi::CodeGenerator::qr "
@@ -22877,7 +22877,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_sz
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L528
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2950-L2958
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2971-L2979
 ";
 
 %feature("docstring") casadi::CodeGenerator::det "
@@ -22889,7 +22889,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2hy
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L537
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2961-L2965
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2982-L2986
 ";
 
 %feature("docstring") casadi::CodeGenerator::qr_solve "
@@ -22901,7 +22901,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t0
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L543
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2968-L2977
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2989-L2998
 ";
 
 %feature("docstring") casadi::CodeGenerator::lsqr_solve "
@@ -22913,7 +22913,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t1
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L552
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2980-L2985
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3001-L3006
 ";
 
 %feature("docstring") casadi::CodeGenerator::ldl "
@@ -22925,7 +22925,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t2
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L558
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2988-L2994
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3009-L3015
 ";
 
 %feature("docstring") casadi::CodeGenerator::ldl_solve "
@@ -22937,7 +22937,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t3
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L566
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2997-L3003
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3018-L3024
 ";
 
 %feature("docstring") casadi::CodeGenerator::fmax "
@@ -22949,7 +22949,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t4
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L574
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3006-L3009
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3027-L3030
 ";
 
 %feature("docstring") casadi::CodeGenerator::fmin "
@@ -22961,7 +22961,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t5
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L579
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3012-L3015
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3033-L3036
 ";
 
 %feature("docstring") casadi::CodeGenerator::mmax "
@@ -22973,7 +22973,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t6
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L584
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3054-L3057
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3075-L3078
 ";
 
 %feature("docstring") casadi::CodeGenerator::mmin "
@@ -22985,7 +22985,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_t7
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L589
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3060-L3063
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3081-L3084
 ";
 
 %feature("docstring") casadi::CodeGenerator::vfmax "
@@ -22997,7 +22997,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ta
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L604
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3030-L3033
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3051-L3054
 
 >  std::string casadi::CodeGenerator::vfmax(const std::string &x, const std::string &n, const std::string &y)
 ------------------------------------------------------------------------
@@ -23009,7 +23009,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ta
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L604
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3030-L3033
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3051-L3054
 
 ";
 
@@ -23024,7 +23024,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L609
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3036-L3039
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3057-L3060
 
 >  std::string casadi::CodeGenerator::vfmin(const std::string &x, const std::string &n, const std::string &y)
 ------------------------------------------------------------------------
@@ -23036,7 +23036,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L609
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3036-L3039
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3057-L3060
 
 ";
 
@@ -23051,7 +23051,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tc
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L614
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3042-L3045
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3063-L3066
 ";
 
 %feature("docstring") casadi::CodeGenerator::min "
@@ -23063,7 +23063,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_td
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L619
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3048-L3051
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3069-L3072
 ";
 
 %feature("docstring") casadi::CodeGenerator::norm_inf "
@@ -23075,7 +23075,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_te
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L624
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3078-L3081
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3099-L3102
 ";
 
 %feature("docstring") casadi::CodeGenerator::norm_1 "
@@ -23087,7 +23087,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2br
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L629
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3084-L3087
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3105-L3108
 ";
 
 %feature("docstring") casadi::CodeGenerator::norm_2 "
@@ -23106,7 +23106,7 @@ norm_2
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L636
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3090-L3093
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3111-L3114
 ";
 
 %feature("docstring") casadi::CodeGenerator::max_viol "
@@ -23118,7 +23118,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tf
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L641
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3066-L3069
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3087-L3090
 ";
 
 %feature("docstring") casadi::CodeGenerator::sum_viol "
@@ -23130,7 +23130,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tg
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L647
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3072-L3075
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3093-L3096
 ";
 
 %feature("docstring") casadi::CodeGenerator::bound_consistency "
@@ -23142,7 +23142,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_th
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L653
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3121-L3126
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3142-L3147
 ";
 
 %feature("docstring") casadi::CodeGenerator::lb_eig "
@@ -23154,7 +23154,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ti
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L659
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3096-L3099
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3117-L3120
 ";
 
 %feature("docstring") casadi::CodeGenerator::regularize "
@@ -23166,7 +23166,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tj
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L664
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3102-L3105
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3123-L3126
 ";
 
 %feature("docstring") casadi::CodeGenerator::convexify_eval "
@@ -23178,7 +23178,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tk
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3108-L3112
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3129-L3133
 ";
 
 %feature("docstring") casadi::CodeGenerator::low "
@@ -23190,7 +23190,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tl
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L675
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3115-L3118
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3136-L3139
 ";
 
 %feature("docstring") casadi::CodeGenerator::declare "
@@ -23202,7 +23202,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tm
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L681
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2474-L2485
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2495-L2506
 ";
 
 %feature("docstring") casadi::CodeGenerator::comment "
@@ -23214,7 +23214,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_tn
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L686
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2917-L2921
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2938-L2942
 ";
 
 %feature("docstring") casadi::CodeGenerator::add_auxiliary "
@@ -23224,9 +23224,9 @@ Add a built-in auxiliary function.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L822
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L828
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1583-L2273
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1583-L2294
 ";
 
 %feature("docstring") casadi::CodeGenerator::add_io_sparsities "
@@ -23236,9 +23236,9 @@ Add io sparsity patterns of a function.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L827
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L833
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2924-L2947
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2945-L2968
 ";
 
 %feature("docstring") casadi::CodeGenerator::work "
@@ -23246,7 +23246,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2924-
 Get work vector name from index
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L832
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L838
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1146-L1157
 ";
@@ -23256,7 +23256,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1146-
 Get work vector element from index
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L835
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L841
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1159-L1165
 ";
@@ -23268,7 +23268,7 @@ Reserve a maximum size of work elements, used for padding of index.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2ay
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L840
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L846
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1167-L1174
 ";
@@ -23283,7 +23283,7 @@ differs from the one used by numeric evaluation.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2k1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L848
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L854
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1176-L1178
 ";
@@ -23297,7 +23297,7 @@ Returns false if the function did not register one.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2k2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L855
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L861
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1180-L1185
 ";
@@ -23309,7 +23309,7 @@ Print canonical representation of a vector.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2dl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L893
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L899
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1235-L1240
 
@@ -23321,7 +23321,7 @@ Print canonical representation of a vector.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2dl
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L893
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L899
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1235-L1240
 
@@ -23336,7 +23336,7 @@ Print canonical representation of a matrix.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2dk
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L888
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L894
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1228-L1233
 ";
@@ -23348,7 +23348,7 @@ Print canonical representation of a scalar.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2dm
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L898
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L904
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1242-L1247
 ";
@@ -23360,7 +23360,7 @@ fprintf a normalized scalar (canonical nan/inf) to a file
 Extra doc: https://github.com/casadi/casadi/wiki/L_2fp
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L903
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L909
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1249-L1254
 ";
@@ -23372,7 +23372,7 @@ fprintf a normalized vector to a file with a separator
 Extra doc: https://github.com/casadi/casadi/wiki/L_2fq
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L908
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L914
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1256-L1262
 ";
@@ -23384,9 +23384,9 @@ Create a copy operation.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tt
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L914
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L920
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2349-L2356
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2370-L2377
 ";
 
 %feature("docstring") casadi::CodeGenerator::fill "
@@ -23396,9 +23396,9 @@ Create a fill operation.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tu
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L926
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L932
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2405-L2413
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2426-L2434
 ";
 
 %feature("docstring") casadi::CodeGenerator::clear "
@@ -23408,9 +23408,9 @@ Create a fill operation.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tv
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L931
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L937
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2383-L2389
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2404-L2410
 ";
 
 %feature("docstring") casadi::CodeGenerator::arg "
@@ -23420,9 +23420,9 @@ Refer to argument.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tw
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L936
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L942
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2391-L2393
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2412-L2414
 ";
 
 %feature("docstring") casadi::CodeGenerator::res "
@@ -23432,9 +23432,9 @@ Refer to resuly.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tx
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L941
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L947
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2395-L2397
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2416-L2418
 ";
 
 %feature("docstring") casadi::CodeGenerator::mem "
@@ -23444,9 +23444,9 @@ Access thread-local memory.
 Extra doc: https://github.com/casadi/casadi/wiki/L_ty
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L946
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L952
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2399-L2403
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2420-L2424
 ";
 
 %feature("docstring") casadi::CodeGenerator::project "
@@ -23456,9 +23456,9 @@ Sparse assignment.
 Extra doc: https://github.com/casadi/casadi/wiki/L_tz
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L951
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L957
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2488-L2500
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2509-L2521
 ";
 
 %feature("docstring") casadi::CodeGenerator::tri_project "
@@ -23468,9 +23468,9 @@ Project triangular part.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u0
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L958
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L964
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2503-L2511
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2524-L2532
 ";
 
 %feature("docstring") casadi::CodeGenerator::densify "
@@ -23480,9 +23480,9 @@ Densify.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u1
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L964
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L970
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2514-L2522
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2535-L2543
 ";
 
 %feature("docstring") casadi::CodeGenerator::sparsify "
@@ -23492,9 +23492,9 @@ Sparsify.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u2
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L970
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L976
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2525-L2533
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2546-L2554
 ";
 
 %feature("docstring") casadi::CodeGenerator::to_mex "
@@ -23504,9 +23504,9 @@ Create matrix in MATLAB's MEX format.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u3
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L976
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L982
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2275-L2280
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2296-L2301
 ";
 
 %feature("docstring") casadi::CodeGenerator::from_mex "
@@ -23516,9 +23516,9 @@ Get matrix from MATLAB's MEX format.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u4
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L981
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L987
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2282-L2293
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2303-L2314
 ";
 
 %feature("docstring") casadi::CodeGenerator::printf "
@@ -23528,9 +23528,9 @@ Printf.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u5
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L993
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L999
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2535-L2551
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2556-L2572
 ";
 
 %feature("docstring") casadi::CodeGenerator::print_op "
@@ -23540,7 +23540,7 @@ Print an operation to a c file.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u6
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1003
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1009
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1264-L1284
 ";
@@ -23552,9 +23552,9 @@ Slurp a file.
 Extra doc: https://github.com/casadi/casadi/wiki/L_u7
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1009
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1015
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3129-L3132
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3150-L3153
 ";
 
 %feature("docstring") casadi::CodeGenerator::to_file "
@@ -23564,9 +23564,9 @@ Write matrix to file in MatrixMarket format.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2f8
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1014
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1020
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3135-L3138
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3156-L3159
 ";
 
 %feature("docstring") casadi::CodeGenerator::generate_dump "
@@ -23576,9 +23576,9 @@ Generate dump_in or dump_out code for a function call.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2fr
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1019
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1025
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3141-L3211
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3162-L3232
 ";
 
 %feature("docstring") casadi::CodeGenerator::generate_print "
@@ -23588,9 +23588,9 @@ Generate print_in or print_out code for a function call.
 Extra doc: https://github.com/casadi/casadi/wiki/L_2fs
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1024
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1030
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3214-L3226
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3235-L3247
 ";
 
 %feature("docstring") casadi::CodeGenerator::cache_check "
@@ -23600,9 +23600,9 @@ cache check
 Extra doc: https://github.com/casadi/casadi/wiki/L_u8
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1029
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1035
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3229-L3234
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3250-L3255
 ";
 
 %feature("docstring") casadi::CodeGenerator::sz_work "
@@ -23612,9 +23612,9 @@ Get number of temporary variables needed for all functions.
 Extra doc: https://github.com/casadi/casadi/wiki/L_258
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1045
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1051
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3236-L3244
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3257-L3265
 ";
 
 %feature("docstring") casadi::CodeGenerator::array "
@@ -23622,7 +23622,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L3236-
 Declare an array
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L858
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L864
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L1194-L1206
 ";
@@ -23634,9 +23634,9 @@ FMU helper functions.
 Extra doc: https://github.com/casadi/casadi/wiki/L_257
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L988
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L994
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2295-L2309
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2316-L2330
 ";
 
 %feature("docstring") casadi::CodeGenerator::casadi_version "
@@ -23644,7 +23644,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L2295-
 Current CasADi version as string.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1034
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1040
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L487-L492
 ";
@@ -23654,7 +23654,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L487-L
 Print file header.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1037
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1043
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L494-L511
 ";
@@ -23664,7 +23664,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L494-L
 Print file header.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1040
+https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.hpp#L1046
 Implementation:
 https://github.com/casadi/casadi/blob/main/casadi/core/code_generator.cpp#L513-L520
 ";
@@ -135318,7 +135318,7 @@ Parameters:
   >>> MX.binary(OP_ADD, x, y), MX.unary(OP_SIN, x)
   (MX((x+y)), MX(sin(x)))
   >>> MX.binary(OP_ADD, MX.sym(\"V\", 2, 4), MX.sym(\"W\", 2, 2))
-  MX((V+repmat(W, 2)))
+  MX((V+repmat(W, 1, 2)))
   >>> try:
   ...   MX.binary(OP_ADD, MX.sym(\"v\", 2), MX.sym(\"w\", 3))
   ... except Exception as e:
@@ -135335,7 +135335,7 @@ Parameters:
   (x+y)
   sin(x)
   >> MX.binary(OP_ADD, MX.sym('V', 2, 4), MX.sym('W', 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   >> v = MX.sym('v', 2); w = MX.sym('w', 3);
   >> try, MX.binary(OP_ADD, v, w); catch e, disp('dimension mismatch'); end
   dimension mismatch
@@ -135349,7 +135349,7 @@ Parameters:
   julia> ca.MX.binary(ca.OP_ADD, x, y), ca.MX.unary(ca.OP_SIN, x)
   ((x+y), sin(x))
   julia> ca.MX.binary(ca.OP_ADD, ca.MX.sym(\"V\", 2, 4), ca.MX.sym(\"W\", 2, 2))
-  MX((V+repmat(W, 2)))
+  MX((V+repmat(W, 1, 2)))
   julia> try
              ca.MX.binary(ca.OP_ADD, ca.MX.sym(\"v\", 2), ca.MX.sym(\"w\", 3))
          catch e
@@ -135367,7 +135367,7 @@ Parameters:
   jshell> List.of(MX.binary(Operation.OP_ADD.swigValue(), x, y), MX.unary(Operation.OP_SIN.swigValue(), x))
   [(x+y), sin(x)]
   jshell> MX.binary(Operation.OP_ADD.swigValue(), MX.sym(\"V\", 2, 4), MX.sym(\"W\", 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   jshell> try {
      ...>   MX.binary(Operation.OP_ADD.swigValue(), MX.sym(\"v\", 2), MX.sym(\"w\", 3));
      ...> } catch (CasadiException e) {
@@ -135384,7 +135384,7 @@ Parameters:
   > [ca.MX.binary(ca.Operation.OP_ADD, x, y), ca.MX.unary(ca.Operation.OP_SIN, x)]
   [ (x+y), sin(x) ]
   > ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym(\"V\", 2, 4), ca.MX.sym(\"W\", 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   > ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym(\"v\", 2), ca.MX.sym(\"w\", 3))
   Uncaught Error: ...Dimension mismatch...
   
@@ -135397,7 +135397,7 @@ Parameters:
   > (MX.binary(ca.OP_ADD, x, y), MX.unary(ca.OP_SIN, x))
   ((x+y), sin(x))
   > MX.binary(ca.OP_ADD, MX.sym(\"V\", 2, 4), MX.sym(\"W\", 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   > MX.binary(ca.OP_ADD, MX.sym(\"v\", 2), MX.sym(\"w\", 3))
   CasADi.SwigException: ...Dimension mismatch...
   
@@ -135411,7 +135411,7 @@ Parameters:
   println!(\"{:?}\", (ca::MX::binary(ca::OP_ADD, &x, &y), ca::MX::unary(ca::OP_SIN, &x)));
   //> ((x+y), sin(x))
   println!(\"{}\", ca::MX::binary(ca::OP_ADD, ca::MX::sym_mat(\"V\", 2, 4), ca::MX::sym_mat(\"W\", 2, 2)));
-  //> (V+repmat(W, 2))
+  //> (V+repmat(W, 1, 2))
   let e = ca::catch(|| ca::MX::binary(ca::OP_ADD, ca::MX::sym_vec(\"v\", 2), ca::MX::sym_vec(\"w\", 3))).unwrap_err();
   println!(\"{}\", e.message.contains(\"Dimension mismatch\"));
   //> true
@@ -135428,7 +135428,7 @@ Parameters:
   >>> v3 <- MX.symMat \"V\" 2 4
   >>> v4 <- MX.symMat \"W\" 2 2
   >>> MX.binary C.opAdd v3 v4
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   >>> v5 <- MX.symVec \"v\" 2
   >>> v6 <- MX.symVec \"w\" 3
   >>> MX.binary C.opAdd v5 v6
@@ -135481,7 +135481,7 @@ Parameters:
   >>> MX.binary(OP_ADD, x, y), MX.unary(OP_SIN, x)
   (MX((x+y)), MX(sin(x)))
   >>> MX.binary(OP_ADD, MX.sym(\"V\", 2, 4), MX.sym(\"W\", 2, 2))
-  MX((V+repmat(W, 2)))
+  MX((V+repmat(W, 1, 2)))
   >>> try:
   ...   MX.binary(OP_ADD, MX.sym(\"v\", 2), MX.sym(\"w\", 3))
   ... except Exception as e:
@@ -135498,7 +135498,7 @@ Parameters:
   (x+y)
   sin(x)
   >> MX.binary(OP_ADD, MX.sym('V', 2, 4), MX.sym('W', 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   >> v = MX.sym('v', 2); w = MX.sym('w', 3);
   >> try, MX.binary(OP_ADD, v, w); catch e, disp('dimension mismatch'); end
   dimension mismatch
@@ -135512,7 +135512,7 @@ Parameters:
   julia> ca.MX.binary(ca.OP_ADD, x, y), ca.MX.unary(ca.OP_SIN, x)
   ((x+y), sin(x))
   julia> ca.MX.binary(ca.OP_ADD, ca.MX.sym(\"V\", 2, 4), ca.MX.sym(\"W\", 2, 2))
-  MX((V+repmat(W, 2)))
+  MX((V+repmat(W, 1, 2)))
   julia> try
              ca.MX.binary(ca.OP_ADD, ca.MX.sym(\"v\", 2), ca.MX.sym(\"w\", 3))
          catch e
@@ -135530,7 +135530,7 @@ Parameters:
   jshell> List.of(MX.binary(Operation.OP_ADD.swigValue(), x, y), MX.unary(Operation.OP_SIN.swigValue(), x))
   [(x+y), sin(x)]
   jshell> MX.binary(Operation.OP_ADD.swigValue(), MX.sym(\"V\", 2, 4), MX.sym(\"W\", 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   jshell> try {
      ...>   MX.binary(Operation.OP_ADD.swigValue(), MX.sym(\"v\", 2), MX.sym(\"w\", 3));
      ...> } catch (CasadiException e) {
@@ -135547,7 +135547,7 @@ Parameters:
   > [ca.MX.binary(ca.Operation.OP_ADD, x, y), ca.MX.unary(ca.Operation.OP_SIN, x)]
   [ (x+y), sin(x) ]
   > ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym(\"V\", 2, 4), ca.MX.sym(\"W\", 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   > ca.MX.binary(ca.Operation.OP_ADD, ca.MX.sym(\"v\", 2), ca.MX.sym(\"w\", 3))
   Uncaught Error: ...Dimension mismatch...
   
@@ -135560,7 +135560,7 @@ Parameters:
   > (MX.binary(ca.OP_ADD, x, y), MX.unary(ca.OP_SIN, x))
   ((x+y), sin(x))
   > MX.binary(ca.OP_ADD, MX.sym(\"V\", 2, 4), MX.sym(\"W\", 2, 2))
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   > MX.binary(ca.OP_ADD, MX.sym(\"v\", 2), MX.sym(\"w\", 3))
   CasADi.SwigException: ...Dimension mismatch...
   
@@ -135574,7 +135574,7 @@ Parameters:
   println!(\"{:?}\", (ca::MX::binary(ca::OP_ADD, &x, &y), ca::MX::unary(ca::OP_SIN, &x)));
   //> ((x+y), sin(x))
   println!(\"{}\", ca::MX::binary(ca::OP_ADD, ca::MX::sym_mat(\"V\", 2, 4), ca::MX::sym_mat(\"W\", 2, 2)));
-  //> (V+repmat(W, 2))
+  //> (V+repmat(W, 1, 2))
   let e = ca::catch(|| ca::MX::binary(ca::OP_ADD, ca::MX::sym_vec(\"v\", 2), ca::MX::sym_vec(\"w\", 3))).unwrap_err();
   println!(\"{}\", e.message.contains(\"Dimension mismatch\"));
   //> true
@@ -135591,7 +135591,7 @@ Parameters:
   >>> v3 <- MX.symMat \"V\" 2 4
   >>> v4 <- MX.symMat \"W\" 2 2
   >>> MX.binary C.opAdd v3 v4
-  (V+repmat(W, 2))
+  (V+repmat(W, 1, 2))
   >>> v5 <- MX.symVec \"v\" 2
   >>> v6 <- MX.symVec \"w\" 3
   >>> MX.binary C.opAdd v5 v6
@@ -136479,7 +136479,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1184
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2137-L2139 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2139-L2141 ";
 
 %feature("docstring") casadi::MX::kron_contract "
 
@@ -136488,7 +136488,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1185
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2141-L2143 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2143-L2145 ";
 
 %feature("docstring") casadi::MX::repmat "
 
@@ -136497,7 +136497,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1186
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2145-L2155 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2147-L2157 ";
 
 %feature("docstring") casadi::MX::linspace "
 
@@ -136506,7 +136506,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1191
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2161-L2192 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2163-L2194 ";
 
 %feature("docstring") casadi::MX::jacobian "
 
@@ -136515,7 +136515,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1192
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1976-L1986 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1978-L1988 ";
 
 %feature("docstring") casadi::MX::hessian "
 
@@ -136524,7 +136524,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1194
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1993-L2002
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1995-L2004
 
 >  MX casadi::MX::hessian(const MX &f, const MX &x, MX &g, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -136534,7 +136534,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1194
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1993-L2002
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1995-L2004
 
 ";
 
@@ -136547,7 +136547,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1196
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2005-L2033 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2007-L2035 ";
 
 %feature("docstring") casadi::MX::reverse "
 
@@ -136556,7 +136556,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1201
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2036-L2066 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2038-L2068 ";
 
 %feature("docstring") casadi::MX::which_depends "
 
@@ -136565,7 +136565,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1205
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2068-L2070 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2070-L2072 ";
 
 %feature("docstring") casadi::MX::which_jump "
 
@@ -136574,7 +136574,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1207
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2072-L2074 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2074-L2076 ";
 
 %feature("docstring") casadi::MX::jacobian_sparsity "
 
@@ -136583,7 +136583,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1208
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2076-L2078 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2078-L2080 ";
 
 %feature("docstring") casadi::MX::substitute "
 
@@ -136592,7 +136592,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1577-L1605
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1579-L1607
 
 >  std::vector< MX > casadi::MX::substitute(const std::vector< MX > &ex, const std::vector< MX > &v, const std::vector< MX > &vdef)
 ------------------------------------------------------------------------
@@ -136602,7 +136602,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1210
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1577-L1605
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1579-L1607
 
 ";
 
@@ -136615,7 +136615,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1213
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1551-L1571 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1553-L1573 ";
 
 %feature("docstring") casadi::MX::solve "
 
@@ -136624,7 +136624,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2215-L2222
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2217-L2224
 
 >  MX casadi::MX::solve(const MX &a, const MX &b, const std::string &lsolver, const Dict &dict=Dict())
 ------------------------------------------------------------------------
@@ -136634,7 +136634,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2215-L2222
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2217-L2224
 
 ";
 
@@ -136647,7 +136647,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1219
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2093-L2095 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2095-L2097 ";
 
 %feature("docstring") casadi::MX::inv_node "
 
@@ -137112,7 +137112,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1222
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2224-L2230 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2226-L2232 ";
 
 %feature("docstring") casadi::MX::expm_const "
 
@@ -137121,7 +137121,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1224
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2232-L2237 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2234-L2239 ";
 
 %feature("docstring") casadi::MX::expm "
 
@@ -137130,7 +137130,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1225
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2239-L2242 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2241-L2244 ";
 
 %feature("docstring") casadi::MX::n_nodes "
 
@@ -137148,7 +137148,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1227
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1545-L1549 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1547-L1551 ";
 
 %feature("docstring") casadi::MX::extract "
 
@@ -137157,7 +137157,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1228
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1796-L1967 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1798-L1969 ";
 
 %feature("docstring") casadi::MX::shared "
 
@@ -137166,7 +137166,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1230
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1969-L1974 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1971-L1976 ";
 
 %feature("docstring") casadi::MX::if_else "
 
@@ -137193,7 +137193,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1236
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2250-L2266 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2252-L2268 ";
 
 %feature("docstring") casadi::MX::contains_all "
 
@@ -137202,7 +137202,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1237
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2269-L2281 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2271-L2283 ";
 
 %feature("docstring") casadi::MX::contains_any "
 
@@ -137211,7 +137211,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1238
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2283-L2299 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2285-L2301 ";
 
 %feature("docstring") casadi::MX::simplify "
 
@@ -137342,7 +137342,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1256
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1525-L1527 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1525-L1528 ";
 
 %feature("docstring") casadi::MX::sum1 "
 
@@ -137351,7 +137351,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1257
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1529-L1531 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1530-L1533 ";
 
 %feature("docstring") casadi::MX::polyval "
 
@@ -137360,7 +137360,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1258
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1533-L1543 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L1535-L1545 ";
 
 %feature("docstring") casadi::MX::det "
 
@@ -137369,7 +137369,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1260
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2084-L2087
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2086-L2089
 
 >  MX casadi::MX::det(const MX &x, const std::string &lsolver, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -137379,7 +137379,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1260
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2084-L2087
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2086-L2089
 
 ";
 
@@ -137392,7 +137392,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1261
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2101-L2104 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2103-L2106 ";
 
 %feature("docstring") casadi::MX::nullspace "
 
@@ -137401,7 +137401,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1262
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2244-L2248 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2246-L2250 ";
 
 %feature("docstring") casadi::MX::repsum "
 
@@ -137410,7 +137410,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1263
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2157-L2159 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2159-L2161 ";
 
 %feature("docstring") casadi::MX::densify "
 
@@ -137428,7 +137428,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1265
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3303-L3305 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3305-L3307 ";
 
 %feature("docstring") casadi::MX::_rank1 "
 
@@ -137437,7 +137437,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1266
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3307-L3309 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3309-L3311 ";
 
 %feature("docstring") casadi::MX::project "
 
@@ -137464,7 +137464,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1269
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3311-L3313 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3313-L3315 ";
 
 %feature("docstring") casadi::MX::cse "
 
@@ -137473,7 +137473,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1270
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2728-L2872 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2730-L2874 ";
 
 %feature("docstring") casadi::MX::extract_parametric "
 
@@ -137482,7 +137482,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1271
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2904-L3027 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L2906-L3029 ";
 
 %feature("docstring") casadi::MX::separate_linear "
 
@@ -137491,7 +137491,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1273
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3029-L3117 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3031-L3119 ";
 
 %feature("docstring") casadi::MX::find "
 
@@ -142433,7 +142433,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1914
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3328-L3335 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3330-L3337 ";
 
 %feature("docstring") casadi::MX::ad_reverse "
 
@@ -142448,7 +142448,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_ro
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1916
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3337-L3344 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3339-L3346 ";
 
 %feature("docstring") casadi::MX::get_row "
 
@@ -143645,7 +143645,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1384 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L6133
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3237-L3293 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3239-L3295 ";
 
 %feature("docstring") casadi::MX::set_max_depth "
 
@@ -143902,7 +143902,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1867 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8147
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3295-L3297 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3297-L3299 ";
 
 %feature("docstring") casadi::MX::get_free "
 
@@ -144041,7 +144041,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1880 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8217
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3299-L3301 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3301-L3303 ";
 
 %feature("docstring") casadi::MX::MX "
 
@@ -149112,7 +149112,7 @@ Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/mx.hpp#L1904 Examples
 source: https://github.com/casadi/casadi/blob/main/casadi/core/mx.dox#L8329
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3316-L3326 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/mx.cpp#L3318-L3328 ";
 
 %feature("docstring") casadi::MX::nnz "
 
@@ -187057,7 +187057,7 @@ only the pattern is computed.
   >>> sum1(SX.sym(\"x\", 2, 2))
   SX([[(x_0+x_1), (x_2+x_3)]])
   >>> sum1(MX.sym(\"x\", 2, 3))
-  MX(mac(ones(1x2),x,zeros(1x3)))
+  MX(sum1(x))
   >>> sum1(DM(0, 3))
   DM([[00, 00, 00]])
   
@@ -187073,7 +187073,7 @@ only the pattern is computed.
   >> sum1(SX.sym('x', 2, 2))
   [[(x_0+x_1), (x_2+x_3)]]
   >> sum1(MX.sym('x', 2, 3))
-  mac(ones(1x2),x,zeros(1x3))
+  sum1(x)
   >> sum1(DM(0, 3))
   [[00, 00, 00]]
   
@@ -187087,7 +187087,7 @@ only the pattern is computed.
   julia> ca.sum1(ca.SX.sym(\"x\", 2, 2))
   SX([[(x_0+x_1), (x_2+x_3)]])
   julia> ca.sum1(ca.MX.sym(\"x\", 2, 3))
-  MX(mac(ones(1x2),x,zeros(1x3)))
+  MX(sum1(x))
   julia> ca.sum1(ca.DM(0, 3))
   DM([[00, 00, 00]])
   
@@ -187101,7 +187101,7 @@ only the pattern is computed.
   jshell> ca.sum1(SX.sym(\"x\", 2, 2))
   [[(x_0+x_1), (x_2+x_3)]]
   jshell> ca.sum1(MX.sym(\"x\", 2, 3))
-  mac(ones(1x2),x,zeros(1x3))
+  sum1(x)
   jshell> ca.sum1(ca.DM(0, 3))
   [[00, 00, 00]]
   
@@ -187115,7 +187115,7 @@ only the pattern is computed.
   > ca.sum1(ca.SX.sym(\"x\", 2, 2))
   [[(x_0+x_1), (x_2+x_3)]]
   > ca.sum1(ca.MX.sym(\"x\", 2, 3))
-  mac(ones(1x2),x,zeros(1x3))
+  sum1(x)
   > ca.sum1(ca.DM(0, 3))
   [[00, 00, 00]]
   
@@ -187129,7 +187129,7 @@ only the pattern is computed.
   > ca.sum1(SX.sym(\"x\", 2, 2))
   [[(x_0+x_1), (x_2+x_3)]]
   > ca.sum1(MX.sym(\"x\", 2, 3))
-  mac(ones(1x2),x,zeros(1x3))
+  sum1(x)
   > ca.sum1(ca.DM(0, 3))
   [[00, 00, 00]]
   
@@ -187143,7 +187143,7 @@ only the pattern is computed.
   println!(\"{}\", ca::sum1(ca::SX::sym_mat(\"x\", 2, 2)));
   //> [[(x_0+x_1), (x_2+x_3)]]
   println!(\"{}\", ca::sum1(ca::MX::sym_mat(\"x\", 2, 3)));
-  //> mac(ones(1x2),x,zeros(1x3))
+  //> sum1(x)
   println!(\"{}\", ca::sum1(ca::DM::new_with(0, 3)));
   //> [[00, 00, 00]]
   
@@ -187159,7 +187159,7 @@ only the pattern is computed.
   [[(x_0+x_1), (x_2+x_3)]]
   >>> v2 <- MX.symMat \"x\" 2 3
   >>> C.sum1 v2
-  mac(ones(1x2),x,zeros(1x3))
+  sum1(x)
   >>> C.sum1 (DM.newWith 0 3)
   [[00, 00, 00]]
   

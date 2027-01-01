@@ -39,7 +39,8 @@ namespace casadi {
 
       \author Joris Gillis
       \date 2026
-  */
+
+      \identifier{2rt} */
   class CASADI_EXPORT Sum : public MXNode {
   public:
 
@@ -56,58 +57,86 @@ namespace casadi {
     template<typename T>
     int eval_gen(const T** arg, T** res, casadi_int* iw, T* w) const;
 
-    /** \brief  Evaluate numerically */
+    /** \brief  Evaluate numerically
+
+        \identifier{2ru} */
     int eval(const double** arg, double** res, casadi_int* iw, double* w) const override;
 
-    /** \brief  Evaluate symbolically (SX) */
+    /** \brief  Evaluate symbolically (SX)
+
+        \identifier{2rv} */
     int eval_sx(const SXElem** arg, SXElem** res, casadi_int* iw, SXElem* w) const override;
 
-    /** \brief  Evaluate symbolically (MX) */
+    /** \brief  Evaluate symbolically (MX)
+
+        \identifier{2rw} */
     void eval_mx(const std::vector<MX>& arg, std::vector<MX>& res,
         const std::vector<bool>& unique={}) const override;
 
-    /** \brief Evaluate the MX node on a const/linear/nonlinear partition */
+    /** \brief Evaluate the MX node on a const/linear/nonlinear partition
+
+        \identifier{2rx} */
     void eval_linear(const std::vector<std::array<MX, 3> >& arg,
         std::vector<std::array<MX, 3> >& res) const override {
         eval_linear_rearrange(arg, res);
     }
 
-    /** \brief Propagate signal activity forward (bit set = active) */
+    /** \brief Propagate signal activity forward (bit set = active)
+
+        \identifier{2ry} */
     int eval_activity(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const override {
       return sp_forward(arg, res, iw, w);
     }
 
-    /** \brief  Propagate sparsity forward */
+    /** \brief  Propagate sparsity forward
+
+        \identifier{2rz} */
     int sp_forward(const bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const override;
 
-    /** \brief  Propagate sparsity backwards */
+    /** \brief  Propagate sparsity backwards
+
+        \identifier{2s0} */
     int sp_reverse(bvec_t** arg, bvec_t** res, casadi_int* iw, bvec_t* w) const override;
 
-    /** \brief Calculate forward mode directional derivatives */
+    /** \brief Calculate forward mode directional derivatives
+
+        \identifier{2s1} */
     void ad_forward(const std::vector<std::vector<MX> >& fseed,
                     std::vector<std::vector<MX> >& fsens) const override;
 
-    /** \brief Calculate reverse mode directional derivatives */
+    /** \brief Calculate reverse mode directional derivatives
+
+        \identifier{2s2} */
     void ad_reverse(const std::vector<std::vector<MX> >& aseed,
                     std::vector<std::vector<MX> >& asens) const override;
 
-    /** \brief Generate code for the operation */
+    /** \brief Generate code for the operation
+
+        \identifier{2s3} */
     void generate(CodeGenerator& g,
                   const std::vector<casadi_int>& arg,
                   const std::vector<casadi_int>& res,
                   const std::vector<bool>& arg_is_ref,
                   std::vector<bool>& res_is_ref) const override;
 
-    /** \brief  Print expression */
+    /** \brief  Print expression
+
+        \identifier{2s4} */
     std::string disp(const std::vector<std::string>& arg) const override;
 
-    /** \brief Get required length of w field */
+    /** \brief Get required length of w field
+
+        \identifier{2s5} */
     size_t sz_w() const override;
 
-    /** \brief Serialize an object without type information */
+    /** \brief Serialize an object without type information
+
+        \identifier{2s6} */
     void serialize_body(SerializingStream& s) const override;
 
-    /** \brief Get the operation */
+    /** \brief Get the operation
+
+        \identifier{2s7} */
     casadi_int op() const override { return OP_SUM;}
 
     /// Summing a sum sums over the product grid
@@ -127,11 +156,15 @@ namespace casadi {
     /// Value of a Sum or Broadcast node e of the constant operand x
     static MX fold(const MX& e, const DM& x);
 
-    /** \brief Deserialize without type information */
+    /** \brief Deserialize without type information
+
+        \identifier{2s8} */
     static MXNode* deserialize(DeserializingStream& s) { return new Sum(s); }
 
   protected:
-    /** \brief Deserializing constructor */
+    /** \brief Deserializing constructor
+
+        \identifier{2s9} */
     explicit Sum(DeserializingStream& s);
 
     /// Deserializing constructor for a horizontal grid of n_field blocks
@@ -155,20 +188,29 @@ namespace casadi {
 
       \author Joris Gillis
       \date 2026
-  */
+
+      \identifier{2sa} */
   class CASADI_EXPORT HorzRepsum : public Sum {
   public:
-    /** \brief Serialize type information */
+    /** \brief Serialize type information
+
+        \identifier{2sb} */
     void serialize_type(SerializingStream& s) const override;
 
-    /** \brief Serialize an object without type information */
+    /** \brief Serialize an object without type information
+
+        \identifier{2sc} */
     void serialize_body(SerializingStream& s) const override;
 
-    /** \brief Deserialize without type information */
+    /** \brief Deserialize without type information
+
+        \identifier{2sd} */
     static MXNode* deserialize(DeserializingStream& s) { return new HorzRepsum(s); }
 
   protected:
-    /** \brief Deserializing constructor */
+    /** \brief Deserializing constructor
+
+        \identifier{2se} */
     explicit HorzRepsum(DeserializingStream& s) : Sum(s, "HorzRepsum::n") {}
   };
 
