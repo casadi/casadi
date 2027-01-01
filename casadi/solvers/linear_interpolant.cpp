@@ -90,8 +90,10 @@ namespace casadi {
     if (res[0]) {
       const double* values = has_parametric_values() ? arg[arg_values()] : get_ptr(values_);
       const double* grid = has_parametric_grid() ? arg[arg_grid()] : get_ptr(grid_);
-      casadi_interpn(res[0], ndim_, grid, get_ptr(offset_),
-                    values, arg[0], get_ptr(lookup_mode_), m_, iw, w);
+      for (casadi_int b=0; b<batch_x_; ++b) {
+        casadi_interpn(res[0] + b*m_, ndim_, grid, get_ptr(offset_),
+                      values, arg[0] + b*ndim_, get_ptr(lookup_mode_), m_, iw, w);
+      }
     }
     return 0;
   }
@@ -99,10 +101,17 @@ namespace casadi {
   void LinearInterpolant::codegen_body(CodeGenerator& g) const {
     std::string values = has_parametric_values() ? g.arg(arg_values()) : g.constant(values_);
     std::string grid = has_parametric_grid() ? g.arg(arg_grid()) : g.constant(grid_);
-    g << "  if (res[0]) {\n"
-      << "    " << g.interpn("res[0]", ndim_, grid, g.constant(offset_),
-      values, "arg[0]", g.constant(lookup_mode_), m_,  "iw", "w") << "\n"
-      << "  }\n";
+    g << "  if (res[0]) {\n";
+    if (batch_x_==1) {
+      g << "    " << g.interpn("res[0]", ndim_, grid, g.constant(offset_),
+        values, "arg[0]", g.constant(lookup_mode_), m_, "iw", "w") << "\n";
+    } else {
+      for (casadi_int b=0; b<batch_x_; ++b) {
+        g << "    " << g.interpn("res[0]+" + str(b*m_), ndim_, grid, g.constant(offset_),
+          values, "arg[0]+" + str(b*ndim_), g.constant(lookup_mode_), m_, "iw", "w") << "\n";
+      }
+    }
+    g << "  }\n";
   }
 
   Function LinearInterpolant::
@@ -136,19 +145,33 @@ namespace casadi {
 
     // Needed by casadi_interpn
     auto m = derivative_of_.get<LinearInterpolant>();
-    alloc_w(2*m->ndim_ + m->m_, true);
+    alloc_w(2*m->ndim_ + m->m_ + (m->batch_x_>1 ? m->ndim_*m->m_ : 0), true);
     alloc_iw(2*m->ndim_, true);
   }
 
   int LinearInterpolantJac::
   eval(const double** arg, double** res, casadi_int* iw, double* w, void* mem) const {
+    if (!res[0]) return 0;
     auto m = derivative_of_.get<LinearInterpolant>();
 
     const double* values = has_parametric_values() ? arg[m->arg_values()] : get_ptr(m->values_);
     const double* grid = has_parametric_grid() ? arg[m->arg_grid()] : get_ptr(m->grid_);
 
-    casadi_interpn_grad(res[0], m->ndim_, grid, get_ptr(m->offset_),
-                      values, arg[0], get_ptr(m->lookup_mode_), m->m_, iw, w);
+    if (m->batch_x_==1) {
+      casadi_interpn_grad(res[0], m->ndim_, grid, get_ptr(m->offset_),
+                        values, arg[0], get_ptr(m->lookup_mode_), m->m_, iw, w);
+    } else {
+      casadi_int rows = m->m_*m->batch_x_;
+      casadi_clear(res[0], rows*m->ndim_*m->batch_x_);
+      double* grad = w + 2*m->ndim_ + m->m_;
+      for (casadi_int b=0; b<m->batch_x_; ++b) {
+        casadi_interpn_grad(grad, m->ndim_, grid, get_ptr(m->offset_),
+                          values, arg[0] + b*m->ndim_, get_ptr(m->lookup_mode_), m->m_, iw, w);
+        for (casadi_int j=0; j<m->ndim_; ++j) {
+          casadi_copy(grad + j*m->m_, m->m_, res[0] + b*(m->ndim_*rows + m->m_) + j*rows);
+        }
+      }
+    }
     return 0;
   }
 
@@ -168,9 +191,25 @@ namespace casadi {
     std::string values = has_parametric_values() ? g.arg(m->arg_values()) : g.constant(m->values_);
     std::string grid = has_parametric_grid() ? g.arg(m->arg_grid()) : g.constant(m->grid_);
 
-    g << "  " << g.interpn_grad("res[0]", m->ndim_,
-      grid, g.constant(m->offset_), values,
-      "arg[0]", g.constant(m->lookup_mode_), m->m_, "iw", "w") << "\n";
+    if (m->batch_x_==1) {
+      g << "  " << g.interpn_grad("res[0]", m->ndim_,
+        grid, g.constant(m->offset_), values,
+        "arg[0]", g.constant(m->lookup_mode_), m->m_, "iw", "w") << "\n";
+    } else {
+      casadi_int rows = m->m_*m->batch_x_;
+      g << "  if (res[0]) {\n"
+        << "    " << g.clear("res[0]", rows*m->ndim_*m->batch_x_) << "\n"
+        << "    for (casadi_int b=0; b<" << m->batch_x_ << "; ++b) {\n"
+        << "      " << g.interpn_grad("w+" + str(2*m->ndim_ + m->m_), m->ndim_,
+            grid, g.constant(m->offset_), values,
+            "arg[0]+b*" + str(m->ndim_), g.constant(m->lookup_mode_), m->m_, "iw", "w") << "\n"
+        << "      for (casadi_int j=0; j<" << m->ndim_ << "; ++j) {\n"
+        << "        " << g.copy("w+" + str(2*m->ndim_ + m->m_) + "+j*" + str(m->m_),
+            m->m_, "res[0]+b*" + str(m->ndim_*rows + m->m_) + "+j*" + str(rows)) << "\n"
+        << "      }\n"
+        << "    }\n"
+        << "  }\n";
+    }
   }
 
 
@@ -217,10 +256,14 @@ namespace casadi {
                     casadi_int m,
                     const Dict& opts) {
 
+    casadi_int batch_x = 1;
+    Dict rem_opts = extract_from_dict(opts, "batch_x", batch_x);
+    casadi_assert(batch_x>=0, "batch_x must be non-negative, got " + str(batch_x) + ".");
+
     // Number of grid points
     casadi_int ndim = offset.size()-1;
 
-    MX x = MX::sym("x", ndim);
+    MX x = MX::sym("x", ndim, batch_x);
     MX g;
     if (grid.empty()) {
       g = MX::sym("g", offset.back());
@@ -234,7 +277,20 @@ namespace casadi {
       c = MX(DM(values));
     }
 
-    MX f = MX::interpn_linear(vertsplit(g, offset), c, vertsplit(x), opts);
+    MX f;
+    if (batch_x==0) {
+      f = MX::zeros(0, m);
+    } else if (batch_x==1) {
+      f = MX::interpn_linear(vertsplit(g, offset), c, vertsplit(x), rem_opts);
+    } else {
+      std::vector<MX> xs = horzsplit(x);
+      std::vector<MX> fs;
+      fs.reserve(batch_x);
+      for (casadi_int b=0; b<batch_x; ++b) {
+        fs.push_back(MX::interpn_linear(vertsplit(g, offset), c, vertsplit(xs[b]), rem_opts));
+      }
+      f = vertcat(fs);
+    }
 
     std::vector<MX> args = {x};
     std::vector<std::string> arg_names = {"x"};

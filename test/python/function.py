@@ -1314,6 +1314,43 @@ class Functiontests(casadiTestCase):
 
       self.checkarray(F(x0),xref)
 
+  def test_linear_interpolant_batch_x(self):
+    grid = [[0.0, 1.0, 2.0], [0.0, 2.0, 4.0]]
+    # Multi-output (m=2) and non-square block test (ndim=2, m=2, batch_x=3)
+    data0 = np.array([[0.0, 1.0, 2.0], [10.0, 11.0, 12.0], [20.0, 21.0, 22.0]], dtype=float)
+    data1 = np.array([[-3.0, 0.5, 4.0], [2.0, -1.0, 7.0], [5.0, 3.0, 8.0]], dtype=float)
+    vals = np.vstack((data0.ravel(order='F'), data1.ravel(order='F'))).ravel(order='F')
+    m = 2
+    ndim = 2
+    batch_x = 3
+    ref = ca.interpolant('ref', 'linear', grid, vals)
+    ref_in = ca.interpolant('ref_in', 'linear', grid, vals, {'inline': True})
+    X = ca.DM([[0.5, 1.5, 2.0], [1.0, 3.0, 0.0]])
+    Y_ref = ca.horzcat(*[ref(X[:, k]) for k in range(batch_x)])
+    Y_ref_in = ca.horzcat(*[ref_in(X[:, k]) for k in range(batch_x)])
+
+    for opts in [{}, {'inline': True}]:
+      LUT = ca.interpolant('LUT', 'linear', grid, vals, dict(opts, batch_x=batch_x))
+      Y = LUT(X)
+      expected = Y_ref_in if opts.get('inline') else Y_ref
+      self.checkarray(Y, expected, digits=12)
+      J = LUT.jacobian()
+      J_ref = ref.jacobian()
+      J_val = J(X, 0)
+      for k in range(batch_x):
+        self.checkarray(J_val[m*k:m*(k+1), ndim*k:ndim*(k+1)],
+                        J_ref(X[:, k], 0), digits=12)
+        for j in range(batch_x):
+          if k != j:
+            self.checkarray(J_val[m*k:m*(k+1), ndim*j:ndim*(j+1)], ca.DM.zeros(m, ndim))
+      self.check_codegen(LUT, inputs=[X])
+      if not opts.get('inline'):
+        self.check_codegen(J, inputs=[X, ca.DM()])
+
+    # batch_x == 0 with inline=True
+    LUT0 = ca.interpolant('LUT0', 'linear', grid, vals, {'inline': True, 'batch_x': 0})
+    self.assertEqual(LUT0(ca.DM(2, 0)).shape, (m, 0))
+
 
   @skip(not scipy_interpolate)
   def test_2d_bspline(self):
