@@ -3063,7 +3063,7 @@ class MXtests(casadiTestCase):
       if is_kron: self.assertTrue(f.sz_w() < sp_x.numel())
       for i in range(2):
         for w in [0, 1]:
-          jac = ca.Function("f", *fs[0], {"ad_weight_sp": w}).jac_sparsity(0, i)
+          jac = ca.Function("f", fs[0][0], fs[0][1], {"ad_weight_sp": w}).jac_sparsity(0, i)
           if is_kron:
             self.assertEqual(jac, fsx.jac_sparsity(0, i))
           else:
