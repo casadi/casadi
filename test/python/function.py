@@ -2271,6 +2271,44 @@ class Functiontests(casadiTestCase):
       f_s = ca.Function.deserialize(f.serialize())
       self.assertEqual(f_s.is_diff_in(1),diff)
 
+  def test_bspline_interpolant_batch_x(self):
+    grid = [[0.0, 0.25, 0.5, 0.75, 1.0], [0.0, 0.3, 0.65, 0.85, 1.0]]
+    np.random.seed(0)
+    d0 = np.random.random([len(g) for g in grid])
+    d1 = np.random.random([len(g) for g in grid])
+    vals = np.vstack((d0.ravel(order='F'), d1.ravel(order='F'))).ravel(order='F')
+    m = 2
+    ndim = 2
+    batch_x = 3
+    X = ca.DM([[0.2, 0.8, 0.5], [0.6, 0.1, 0.9]])
+
+    for alg in ['not_a_knot', 'smooth_linear']:
+      for inline in [False, True]:
+        opts = {'algorithm': alg, 'inline': inline}
+        ref = ca.interpolant('ref', 'bspline', grid, vals, opts)
+        LUT = ca.interpolant('LUT', 'bspline', grid, vals, dict(opts, batch_x=batch_x))
+        Y_ref = ca.horzcat(*[ref(X[:, k]) for k in range(batch_x)])
+        Y = LUT(X)
+        self.checkarray(Y, Y_ref, digits=12)
+        J = LUT.jacobian()
+        J_ref = ref.jacobian()
+        J_val = J(X, 0)
+        for k in range(batch_x):
+          self.checkarray(J_val[m*k:m*(k+1), ndim*k:ndim*(k+1)],
+                          J_ref(X[:, k], 0), digits=12)
+          for j in range(batch_x):
+            if k != j:
+              self.checkarray(J_val[m*k:m*(k+1), ndim*j:ndim*(j+1)], ca.DM.zeros(m, ndim))
+        self.check_serialize(LUT, inputs=[X])
+        if not inline:
+          self.check_codegen(LUT, inputs=[X])
+
+    # Parametric values with batch_x > 1
+    ref_p = ca.interpolant('ref_p', 'bspline', grid, m)
+    LUT_p = ca.interpolant('LUT_p', 'bspline', grid, m, {'batch_x': batch_x})
+    Y_ref_p = ca.horzcat(*[ref_p(X[:, k], vals) for k in range(batch_x)])
+    self.checkarray(LUT_p(X, vals), Y_ref_p, digits=12)
+
   def test_smooth_linear(self):
     np.random.seed(0)
 

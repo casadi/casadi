@@ -223,7 +223,17 @@ namespace casadi {
             if (verbose_) casadi_message("Lookup table fitting error: " + str(fit));
           }
 
-          return MX::bspline(x, C_opt.T(), knots, degree_, m_, opts_bspline);
+          MX coeffs = C_opt.T();
+          if (batch_x_==1) {
+            return MX::bspline(x, coeffs, knots, degree_, m_, opts_bspline);
+          }
+          std::vector<MX> xs = horzsplit(x);
+          std::vector<MX> ys;
+          ys.reserve(batch_x_);
+          for (casadi_int k=0; k<batch_x_; ++k) {
+            ys.push_back(MX::bspline(xs[k], coeffs, knots, degree_, m_, opts_bspline));
+          }
+          return horzcat(ys);
         }
       case ALG_SMOOTH_LINEAR:
         {
@@ -290,7 +300,17 @@ namespace casadi {
             res = linear(std::vector<M>{M(arg)});
           }
 
-          return MX::bspline(x, res[0], grid, degree_, m_, opts_bspline);
+          MX coeffs = res[0];
+          if (batch_x_==1) {
+            return MX::bspline(x, coeffs, grid, degree_, m_, opts_bspline);
+          }
+          std::vector<MX> xs = horzsplit(x);
+          std::vector<MX> ys;
+          ys.reserve(batch_x_);
+          for (casadi_int k=0; k<batch_x_; ++k) {
+            ys.push_back(MX::bspline(xs[k], coeffs, grid, degree_, m_, opts_bspline));
+          }
+          return horzcat(ys);
         }
       default:
         casadi_assert_dev(false);
