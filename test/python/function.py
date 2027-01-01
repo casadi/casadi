@@ -2261,6 +2261,42 @@ class Functiontests(casadiTestCase):
     # Coefficients [1,0,0,2] give (1-x)**3 + 2*x**3.
     self.checkarray(f(0.5,coeffs),0.375)
 
+  def test_bspline_validation_and_inline_empty(self):
+    x = ca.MX.sym("x")
+    C = ca.MX.sym("C", 2)
+    K = ca.MX.sym("K", 4)
+
+    # Negative degree must be rejected
+    for inline in [False, True]:
+      with self.assertInException("degree must be non-negative"):
+        ca.bspline(x, ca.DM([1.0]), [[0.0, 1.0]], [-1], 1, {"inline": inline})
+
+    # Knot vector with fewer than 2*degree+2 entries must be rejected
+    for inline in [False, True]:
+      with self.assertInException("at least 2*degree+2"):
+        ca.bspline(x, ca.DM([1.0, 2.0]), [[0.0, 0.0, 1.0, 2.0, 2.0]], [2], 1, {"inline": inline})
+      with self.assertInException("at least 2*degree+2"):
+        ca.bspline(x, C, [[0.0, 0.0, 1.0, 2.0, 2.0]], [2], 1, {"inline": inline})
+      with self.assertInException("at least 2*degree+2"):
+        ca.bspline(x, C, [ca.DM([0.0, 0.0, 1.0, 2.0, 2.0])], [2], 1, {"inline": inline})
+
+    # Non-column MX knot vector must be rejected cleanly
+    with self.assertInException("column vector"):
+      ca.bspline(x, ca.DM([1.0, 2.0]), [ca.DM([[0.0, 0.0, 1.0, 1.0]])], [1], 1)
+    with self.assertInException("at least 2*degree+2"):
+      ca.bspline(x, C, [K], [2], 1)
+
+    # Zero outputs (m == 0) must work with inline=True
+    y0 = ca.bspline(x, ca.DM(), [[0.0, 0.0, 1.0, 1.0]], [1], 0, {"inline": True})
+    self.assertEqual(y0.shape, (0, 1))
+    f0 = ca.Function("f0", [x], [y0])
+    self.checkarray(f0(0.5), ca.DM(0, 1))
+    C0 = ca.MX.sym("C0", 0)
+    y0p = ca.bspline(x, C0, [[0.0, 0.0, 1.0, 1.0]], [1], 0, {"inline": True})
+    self.assertEqual(y0p.shape, (0, 1))
+    y0k = ca.bspline(x, ca.DM(), [ca.DM([0.0, 0.0, 1.0, 1.0])], [1], 0, {"inline": True})
+    self.assertEqual(y0k.shape, (0, 1))
+
   def test_bspline_interpolant_values_not_differentiated(self):
     grid = [[0,0.2,0.5,0.7,1]]
     for opts, diff in [({},False),({"inline":True},True)]:

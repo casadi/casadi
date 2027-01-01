@@ -95,6 +95,21 @@ namespace casadi {
       "Expected " + str(expected) + " coefficients, but got " + str(n) + ".");
   }
 
+  void BSplineCommon::check_knots(const std::vector<casadi_int>& offset,
+      const std::vector<casadi_int>& degree) {
+    casadi_assert_dev(offset.size()==degree.size()+1);
+    for (casadi_int i=0; i<static_cast<casadi_int>(degree.size()); ++i) {
+      casadi_int n_knots = offset[i+1] - offset[i];
+      casadi_assert(degree[i]>=0,
+        "B-spline degree must be non-negative, got " + str(degree[i]) +
+        " for dimension " + str(i) + ".");
+      casadi_assert(n_knots>=2*degree[i]+2,
+        "B-spline knot vector must have at least 2*degree+2 (" + str(2*degree[i]+2) +
+        ") entries for degree " + str(degree[i]) + ", got " + str(n_knots) +
+        " for dimension " + str(i) + ".");
+    }
+  }
+
   void BSplineCommon::prepare(casadi_int m, const std::vector<casadi_int>& offset,
       const std::vector<casadi_int>& degree, casadi_int &coeffs_size,
       std::vector<casadi_int>& coeffs_dims, std::vector<casadi_int>& strides) {
@@ -230,6 +245,7 @@ namespace casadi {
                 const std::vector<casadi_int>& lookup_mode) {
 
     casadi_int batch_x = x.size2();
+    if (m==0) return MX::zeros(0, batch_x);
 
     // Number of grid points
     casadi_int N = knots.size();
@@ -307,6 +323,7 @@ namespace casadi {
     std::vector<casadi_int> offset;
     std::vector<double> stacked;
     Interpolant::stack_grid(knots, offset, stacked);
+    check_knots(offset, degree);
     check_coeffs(coeffs.size(), m, offset, degree);
 
     std::vector<casadi_int> mode =
@@ -347,6 +364,7 @@ namespace casadi {
     std::vector<casadi_int> offset;
     std::vector<double> stacked;
     Interpolant::stack_grid(knots, offset, stacked);
+    check_knots(offset, degree);
     check_coeffs(coeffs.numel(), m, offset, degree);
     std::vector<casadi_int> mode =
       Interpolant::interpret_lookup_mode(lookup_mode, stacked, offset, degree, degree);
@@ -385,8 +403,12 @@ namespace casadi {
     std::vector<casadi_int> offset(knots.size()+1);
     offset[0] = 0;
     for (casadi_int i=0; i<knots.size(); ++i) {
+      casadi_assert(knots[i].is_column(),
+        "Knot vector must be a column vector, got " + knots[i].dim() +
+        " for dimension " + str(i) + ".");
       offset[i+1] = offset[i] + knots[i].size1();
     }
+    check_knots(offset, degree);
     check_coeffs(coeffs.numel(), m, offset, degree);
 
     std::vector<casadi_int> mode =
