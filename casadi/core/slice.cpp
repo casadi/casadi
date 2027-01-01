@@ -46,13 +46,19 @@ namespace casadi {
   }
 
   Slice::Slice(casadi_int start, casadi_int stop, casadi_int step) :
-    start(start), stop(stop), step(step) { }
+    start(start), stop(stop), step(step) {
+    casadi_assert(step!=0, "Slice step must be non-zero.");
+  }
 
-  Slice::Slice(int start, int stop, int step) : start(start), stop(stop), step(step) {
+  Slice::Slice(int start, int stop, int step)
+    : Slice(static_cast<casadi_int>(start), static_cast<casadi_int>(stop),
+            static_cast<casadi_int>(step)) {
   }
-  Slice::Slice(int start, casadi_int stop, int step) : start(start), stop(stop), step(step) {
+  Slice::Slice(int start, casadi_int stop, int step)
+    : Slice(static_cast<casadi_int>(start), stop, static_cast<casadi_int>(step)) {
   }
-  Slice::Slice(casadi_int start, int stop, int step) : start(start), stop(stop), step(step) {
+  Slice::Slice(casadi_int start, int stop, int step)
+    : Slice(start, static_cast<casadi_int>(stop), static_cast<casadi_int>(step)) {
   }
 
   Slice Slice::operator-(casadi_int i) const {
@@ -68,6 +74,7 @@ namespace casadi {
   }
 
   Slice Slice::apply(casadi_int len, bool ind1) const {
+    casadi_assert(step!=0, "Slice step must be non-zero.");
     casadi_int start = this->start;
     if (start==std::numeric_limits<casadi_int>::min()) {
       start = (step < 0) ? len - 1 : 0;
@@ -95,6 +102,7 @@ namespace casadi {
   }
 
   std::vector<casadi_int> Slice::all() const {
+    casadi_assert(step!=0, "Slice step must be non-zero.");
     casadi_assert(start!=std::numeric_limits<casadi_int>::min(), "Need a length");
     casadi_assert(stop!=std::numeric_limits<casadi_int>::max(), "Need a length");
 
@@ -134,6 +142,8 @@ namespace casadi {
   }
 
   std::vector<casadi_int> Slice::all(const Slice& outer, casadi_int len) const {
+    casadi_assert(step!=0, "Slice step must be non-zero.");
+    casadi_assert(outer.step!=0, "Outer slice step must be non-zero.");
     std::vector<casadi_int> ret;
     for (casadi_int i=outer.start; i!=outer.stop; i+=outer.step) {
       for (casadi_int j=i+start; j!=i+stop; j+=step) {
@@ -144,6 +154,7 @@ namespace casadi {
   }
 
   bool Slice::is_scalar(casadi_int len) const {
+    casadi_assert(step!=0, "Slice step must be non-zero.");
     casadi_int start = this->start, stop = this->stop;
     if (start==std::numeric_limits<casadi_int>::min()) {
       start = (step < 0) ? len - 1 : 0;

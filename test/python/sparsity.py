@@ -875,6 +875,16 @@ class Sparsitytests(casadiTestCase):
     with self.assertRaises(TypeError):
       _ = sp + 3  # expect-error: reportOperatorIssue
 
+  def test_slice_zero_step(self):
+    with self.assertInException("step must be non-zero"):
+      ca.Slice(0, 5, 0)
+    with self.assertInException("step must be non-zero"):
+      _ = ca.Slice(1, 5, 1) * 0
+    with self.assertInException("step must be non-zero"):
+      _ = ca.DM([10, 20, 30, 40, 50])[ca.Slice(0, 5, 0)]
+    with self.assertInException("step must be non-zero"):
+      _ = ca.Slice(2, 2, 0).is_scalar(5)
+
   def test_erase(self):
     self.message("erase with negative and unsorted indices")
     sp0 = ca.Sparsity.triplet(3, 4, [0, 2, 1, 0, 2], [0, 0, 2, 3, 3])
