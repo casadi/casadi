@@ -132,6 +132,12 @@ namespace casadi {
 
         \sa zeros, ones
 
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { length result.row ≡ 0 }
+        \endcontract
+
         \identifier{18g} */
     Matrix(casadi_int nrow, casadi_int ncol);
 
@@ -176,10 +182,23 @@ namespace casadi {
 
         \snippetdoc matrix_decl.dox L_18l
 
+        \contract
+        ensures { result.nrow ≡ sp.nrow }
+        ensures { result.ncol ≡ sp.ncol }
+        ensures { result.colind ≡ sp.colind }
+        ensures { result.row ≡ sp.row }
+        \endcontract
+
         \identifier{18l} */
     Matrix(const Sparsity& sp, const Matrix<Scalar>& d);
 
-    /// Dense 1-by-1 matrix holding a number; enables implicit conversion from a numeric type
+    /** \brief Dense 1-by-1 matrix holding a number; enables implicit conversion from a numeric type
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { result.nz ≡ val ∷ [] }
+        \endcontract */
     Matrix(double val);
 
 #if !(defined(SWIG) && defined(SWIGMATLAB))
@@ -462,8 +481,22 @@ namespace casadi {
     ///@{
     /** \brief  Create nodes by their ID
 
+        \contract
+        ensures { specs.BinaryDims x.nrow x.ncol y.nrow y.ncol result.nrow result.ncol }
+        ensures { specs.BinaryPattern op x.nrow x.ncol x.colind x.row y.nrow y.ncol y.colind y.row result.colind result.row }
+        checks { specs.BinaryValues op x.nrow x.ncol x.colind x.row x.nz y.nrow y.ncol y.colind y.row y.nz result.nrow result.ncol result.colind result.row result.nz }
+        \endcontract
+
         \identifier{18o} */
     static Matrix<Scalar> binary(casadi_int op, const Matrix<Scalar> &x, const Matrix<Scalar> &y);
+    /** \brief op on each entry, as op(x, x)
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.UnaryPattern op x.nrow x.ncol x.colind x.row result.colind result.row }
+        checks { specs.UnaryValues op x.nrow x.ncol x.colind x.row x.nz result.nrow result.ncol result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> unary(casadi_int op, const Matrix<Scalar> &x);
     static Matrix<Scalar> scalar_matrix(casadi_int op,
                                           const Matrix<Scalar> &x, const Matrix<Scalar> &y);
@@ -477,12 +510,26 @@ namespace casadi {
     ///@}
     /// \endcond
 
-#ifndef SWIG
+#if !defined(SWIG) || defined(SWIGRATTLE)
     /// \cond CLUTTER
     ///@{
     /// Functions called by friend functions defined for GenericExpression
     static bool is_equal(const Matrix<Scalar> &x, const Matrix<Scalar> &y, casadi_int depth=0);
+    /** \brief The smallest entry, with 0 if there are structural zeros
+
+        \contract
+        ensures { x.nrow * x.ncol ≡ 0 → result.nrow ≡ 0 × result.ncol ≡ 0 }
+        ensures { 0 < x.nrow * x.ncol → result.nrow ≡ 1 × result.ncol ≡ 1 × length result.row ≡ 1 }
+        checks { specs.ExtremeValues false x.nrow x.ncol x.nz result.nrow result.ncol result.nz }
+        \endcontract */
     static Matrix<Scalar> mmin(const Matrix<Scalar> &x);
+    /** \brief The largest entry, with 0 if there are structural zeros
+
+        \contract
+        ensures { x.nrow * x.ncol ≡ 0 → result.nrow ≡ 0 × result.ncol ≡ 0 }
+        ensures { 0 < x.nrow * x.ncol → result.nrow ≡ 1 × result.ncol ≡ 1 × length result.row ≡ 1 }
+        checks { specs.ExtremeValues true x.nrow x.ncol x.nz result.nrow result.ncol result.nz }
+        \endcontract */
     static Matrix<Scalar> mmax(const Matrix<Scalar> &x);
     ///@}
 
@@ -515,6 +562,11 @@ namespace casadi {
                                   std::vector<Matrix<Scalar> >& vdef,
                                   std::vector<Matrix<Scalar> >& ex,
                                   bool revers);
+    /** \contract
+        ensures { result.nrow ≡ x.ncol }
+        ensures { result.ncol ≡ x.nrow }
+        checks { specs.PseudoInverseOf x result }
+        \endcontract */
     static Matrix<Scalar> pinv(const Matrix<Scalar> &x);
     static Matrix<Scalar> pinv(const Matrix<Scalar> &A,
                                  const std::string& lsolver, const Dict& opts);
@@ -523,6 +575,12 @@ namespace casadi {
     static Matrix<Scalar> solve(const Matrix<Scalar> &A, const Matrix<Scalar>& b);
     static Matrix<Scalar> solve(const Matrix<Scalar> &A, const Matrix<Scalar>& b,
                                   const std::string& lsolver, const Dict& opts);
+    /** \contract
+        ensures { A.nrow ≡ A.ncol }
+        ensures { result.nrow ≡ A.nrow }
+        ensures { result.ncol ≡ A.ncol }
+        checks { specs.InverseOf A result }
+        \endcontract */
     static Matrix<Scalar> inv(const Matrix<Scalar> &A);
     static Matrix<Scalar> inv(const Matrix<Scalar> &A,
                                   const std::string& lsolver, const Dict& opts);
@@ -562,25 +620,149 @@ namespace casadi {
     static Matrix<Scalar> mrdivide(const Matrix<Scalar> &x, const Matrix<Scalar> &y);
     static Matrix<Scalar> mldivide(const Matrix<Scalar> &x, const Matrix<Scalar> &y);
     static std::vector<Matrix<Scalar> > symvar(const Matrix<Scalar> &x);
+    /** \contract
+        ensures { x.nrow ≡ x.ncol }
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.DeterminantOf x result }
+        \endcontract */
     static Matrix<Scalar> det(const Matrix<Scalar> &x);
     static Matrix<Scalar> det(const Matrix<Scalar> &x, const std::string& lsolver,
                               const Dict& dict=Dict());
     static Matrix<Scalar> inv_minor(const Matrix<Scalar> &x);
+    /** \brief Sum of the diagonal entries
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { length result.row ≡ 1 }
+        ensures { x.nrow ≡ x.ncol }
+        checks { specs.TraceValues x.colind x.row x.nz result.nz }
+        \endcontract */
     static Matrix<Scalar> trace(const Matrix<Scalar> &x);
+    /** \brief Sum of the magnitudes of the entries
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { length result.row ≡ 1 }
+        checks { specs.Norm1Values x.nz result.nz }
+        \endcontract */
     static Matrix<Scalar> norm_1(const Matrix<Scalar> &x);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.NormOf 2 x result }
+        \endcontract */
     static Matrix<Scalar> norm_2(const Matrix<Scalar> &x);
+    /** \brief Square root of the sum of the squares of the entries
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { length result.row ≡ 1 }
+        checks { specs.NormFroValues x.nz result.nz }
+        \endcontract */
     static Matrix<Scalar> norm_fro(const Matrix<Scalar> &x);
+    /** \brief Largest magnitude of the entries
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { length result.row ≡ 1 }
+        checks { specs.NormInfValues x.nz result.nz }
+        \endcontract */
     static Matrix<Scalar> norm_inf(const Matrix<Scalar> &x);
+    /** \brief Row sums: entry i iff row i of x has an entry
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ 1 }
+        ensures { specs.RowsUsed x.ncol x.colind x.row result.colind result.row }
+        checks { specs.SumValues 2 x.nrow x.ncol x.colind x.row x.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> sum2(const Matrix<Scalar> &x);
+    /** \brief Column sums: entry j iff column j of x has an entry
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.ColsUsed x.nrow x.colind x.row result.colind result.row }
+        checks { specs.SumValues 1 x.nrow x.ncol x.colind x.row x.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> sum1(const Matrix<Scalar> &x);
+    /** \brief Sum of the products of the entries that x and y share
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { length result.row ≡ 1 }
+        ensures { x.nrow ≡ y.nrow }
+        ensures { x.ncol ≡ y.ncol }
+        checks { specs.DotValues x.colind x.row x.nz y.colind y.row y.nz result.nz }
+        \endcontract */
     static Matrix<Scalar> dot(const Matrix<Scalar> &x, const Matrix<Scalar> &y);
     static Matrix<Scalar> nullspace(const Matrix<Scalar> &x);
+    /** \brief A vector as a diagonal matrix, or the diagonal of a matrix as a column
+
+        \contract
+        checks { specs.DiagValues x.nrow x.ncol x.colind x.row x.nz result.nrow result.ncol result.colind result.row result.nz }
+        ensures { x.ncol ≡ 1 → (result.nrow ≡ x.nrow) × (result.ncol ≡ x.nrow) }
+        ensures { x.nrow ≡ 1 → (result.nrow ≡ x.ncol) × (result.ncol ≡ x.ncol) }
+        ensures { x.nrow ≢ 1 → x.ncol ≢ 1 → (result.nrow ≡ min x.nrow x.ncol) × (result.ncol ≡ 1) }
+        ensures { x.ncol ≡ 1 → specs.DiagFromColumn x.colind x.row result.colind result.row }
+        ensures { x.nrow ≡ 1 → x.ncol ≢ 1 → specs.DiagFromRow x.colind x.row result.colind result.row }
+        ensures { x.nrow ≢ 1 → x.ncol ≢ 1 → specs.DiagOf x.colind x.row result.colind result.row }
+        \endcontract */
     static Matrix<Scalar> diag(const Matrix<Scalar> &x);
+    /** \brief The entries of A and of B, which share none
+
+        \contract
+        ensures { result.nrow ≡ A.nrow }
+        ensures { result.ncol ≡ A.ncol }
+        ensures { B.nrow ≡ A.nrow }
+        ensures { B.ncol ≡ A.ncol }
+        ensures { specs.Union A.colind A.row B.colind B.row result.colind result.row }
+        ensures { length result.row ≡ length A.row + length B.row }
+        checks { specs.UniteValues A.colind A.row A.nz B.colind B.row B.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> unite(const Matrix<Scalar> &A, const Matrix<Scalar>& B);
+    /** \brief x on the pattern sp, or on the entries that sp and x share
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { sp.nrow ≡ x.nrow }
+        ensures { sp.ncol ≡ x.ncol }
+        ensures { specs.ProjectPattern intersect sp.colind sp.row x.colind x.row result.colind result.row }
+        checks { specs.KeptValues x.colind x.row x.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> project(const Matrix<Scalar> &x,
                                     const Sparsity& sp, bool intersect=false);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        checks { specs.PolyvalOf p x result }
+        \endcontract */
     static Matrix<Scalar> polyval(const Matrix<Scalar> &p, const Matrix<Scalar>& x);
+    /** \brief x with its structural zeros set to val
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.Dense x.nrow x.ncol result.row }
+        ensures { val.nrow ≡ 1 × val.ncol ≡ 1 }
+        checks { specs.FilledValues x.colind x.row x.nz val.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> densify(const Matrix<Scalar> &x, const Matrix<Scalar>& val);
+    /** \brief x with its structural zeros as entries 0
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.Dense x.nrow x.ncol result.row }
+        checks { specs.KeptValues x.colind x.row x.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> densify(const Matrix<Scalar> &x);
     static Matrix<Scalar> einstein(const Matrix<Scalar>& A, const Matrix<Scalar>& B,
       const Matrix<Scalar>& C,
@@ -594,6 +776,11 @@ namespace casadi {
       const std::vector<casadi_int>& dim_c,
       const std::vector<casadi_int>& a, const std::vector<casadi_int>& b,
       const std::vector<casadi_int>& c);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        checks { specs.CumsumOf x axis result }
+        \endcontract */
     static Matrix<Scalar> cumsum(const Matrix<Scalar> &x, casadi_int axis=-1);
     static Matrix<Scalar> _logsumexp(const Matrix<Scalar>& x);
     static std::vector< Matrix<Scalar> > cse(const std::vector< Matrix<Scalar> >& e);
@@ -614,12 +801,49 @@ namespace casadi {
       diagsplit(const Matrix<Scalar>& x,
                 const std::vector<casadi_int>& offset1,
                 const std::vector<casadi_int>& offset2);
+    /** \brief x with its entries, in column-major order, laid out nrow by ncol
+
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { nrow * ncol ≡ x.nrow * x.ncol }
+        ensures { specs.Reshaped x.nrow x.colind x.row nrow result.colind result.row }
+        ensures { specs.SameNz result.nz x.nz }
+        \endcontract */
     static Matrix<Scalar> reshape(const Matrix<Scalar> &x, casadi_int nrow, casadi_int ncol);
     static Matrix<Scalar> reshape(const Matrix<Scalar> &x, const Sparsity& sp);
     static Matrix<Scalar> sparsity_cast(const Matrix<Scalar> &x, const Sparsity& sp);
+    /** \brief Kronecker product
+
+        \contract
+        ensures { result.nrow ≡ x.nrow * y.nrow }
+        ensures { result.ncol ≡ x.ncol * y.ncol }
+        ensures { length result.row ≡ length x.row * length y.row }
+        ensures { specs.Kron y.nrow y.ncol x.colind x.row y.colind y.row result.colind result.row }
+        checks { specs.KronValues x.colind x.row x.nz y.nrow y.ncol y.colind y.row y.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> kron(const Matrix<Scalar> &x, const Matrix<Scalar>& y);
+    /** \brief Matrix product, elementwise if a factor is a scalar
+
+        \contract
+        ensures { specs.MtimesDims x.nrow x.ncol y.nrow y.ncol result.nrow result.ncol }
+        ensures { ¬(x.nrow ≡ 1 × x.ncol ≡ 1) → ¬(y.nrow ≡ 1 × y.ncol ≡ 1) → x.ncol ≡ y.nrow }
+        ensures { x.ncol ≡ y.nrow → (result.nrow ≡ x.nrow × result.ncol ≡ y.ncol) }
+        ensures { ¬(x.nrow ≡ 1 × x.ncol ≡ 1) → ¬(y.nrow ≡ 1 × y.ncol ≡ 1) → specs.Product x.ncol x.colind x.row y.colind y.row result.colind result.row }
+        ensures { (x.nrow ≡ 1 × x.ncol ≡ 1) ⊎ (y.nrow ≡ 1 × y.ncol ≡ 1) → specs.BinaryPattern 3 x.nrow x.ncol x.colind x.row y.nrow y.ncol y.colind y.row result.colind result.row }
+        checks { specs.MtimesValues x.nrow x.ncol x.colind x.row x.nz y.nrow y.ncol y.colind y.row y.nz result.nrow result.ncol result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> mtimes(const Matrix<Scalar> &x, const Matrix<Scalar> &y,
                                  const std::string& blas = "reference");
+    /** \brief z + mtimes(x, y), on the pattern of z, less a zero if all are scalars
+
+        \contract
+        ensures { result.nrow ≡ z.nrow }
+        ensures { result.ncol ≡ z.ncol }
+        ensures { specs.Subset result.colind result.row z.colind z.row }
+        ensures { ¬(z.nrow ≡ 1 × z.ncol ≡ 1) → specs.Same z.colind z.row result.colind result.row }
+        checks { specs.MacValues x.nrow x.ncol x.colind x.row x.nz y.nrow y.ncol y.colind y.row y.nz z.colind z.row z.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> mac(const Matrix<Scalar> &x,
                                 const Matrix<Scalar> &y,
                                 const Matrix<Scalar> &z,
@@ -637,6 +861,14 @@ namespace casadi {
 
     ///@{
     /// Functions called by friend functions defined here
+    /** \brief x without the entries within tol of zero
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.Subset result.colind result.row x.colind x.row }
+        checks { specs.SparsifyValues tol x.colind x.row x.nz result.colind result.row result.nz }
+        \endcontract */
     static Matrix<Scalar> sparsify(const Matrix<Scalar> &x, double tol=0);
     static void expand(const Matrix<Scalar>& x,
                        Matrix<Scalar>& weights,
@@ -694,11 +926,31 @@ namespace casadi {
                     std::vector<casadi_int>& p, bool amd=true);
     static Matrix<Scalar> ldl_solve(const Matrix<Scalar>& b, const Matrix<Scalar>& D,
                                     const Matrix<Scalar>& LT, const std::vector<casadi_int>& p);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        \endcontract */
     static Matrix<Scalar> all(const Matrix<Scalar>& x);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        \endcontract */
     static Matrix<Scalar> any(const Matrix<Scalar>& x);
+    /** \contract
+        ensures { x.nrow ≡ x.ncol }
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        \endcontract */
     static Matrix<Scalar> adj(const Matrix<Scalar>& x);
     static Matrix<Scalar> minor(const Matrix<Scalar>& x, casadi_int i, casadi_int j);
     static Matrix<Scalar> cofactor(const Matrix<Scalar>& A, casadi_int i, casadi_int j);
+    /** \contract
+        ensures { A.nrow ≡ A.ncol }
+        ensures { result.nrow ≡ A.nrow }
+        ensures { result.ncol ≡ A.ncol }
+        checks { specs.CholeskyOf A result }
+        ensures { specs.TriuOf true result.colind result.row result.colind result.row }
+        \endcontract */
     static Matrix<Scalar> chol(const Matrix<Scalar>& A);
     static Matrix<Scalar> norm_inf_mul(const Matrix<Scalar>& x, const Matrix<Scalar> &y);
     static Matrix<Scalar> diagcat(const std::vector< Matrix<Scalar> > &A);
@@ -720,11 +972,18 @@ namespace casadi {
                                    const Dict& opts = Dict());
 
     /// \endcond
-#endif // SWIG
+#endif // !SWIG || SWIGRATTLE
 
     Matrix<Scalar> printme(const Matrix<Scalar>& y) const;
 
-    /// Transpose the matrix
+    /** \brief Transpose the matrix
+
+        \contract
+        ensures { result.nrow ≡ self.ncol }
+        ensures { result.ncol ≡ self.nrow }
+        ensures { specs.Transposed self.colind self.row result.colind result.row }
+        ensures { length result.nz ≡ length self.nz }
+        \endcontract */
     Matrix<Scalar> T() const;
 
 #if !defined(SWIG) || defined(DOXYGEN)
@@ -1507,6 +1766,13 @@ namespace casadi {
 
         \sa nonzeros
 
+        \contract
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { result.colind ≡ self.colind }
+        ensures { result.row ≡ self.row }
+        \endcontract
+
         \identifier{19j} */
     Sparsity get_sparsity() const;
 
@@ -1586,6 +1852,13 @@ namespace casadi {
         \snippetdoc matrix_decl.dox L_19m
 
         \sa is_eye, Sparsity::diag
+
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ n }
+        ensures { length result.row ≡ n }
+        ensures { specs.DiagPattern n result.colind result.row }
+        \endcontract
 
         \identifier{19m} */
     static Matrix<Scalar> eye(casadi_int n);

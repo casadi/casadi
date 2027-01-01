@@ -181,6 +181,18 @@ namespace casadi {
 
         \sa expand, has_free
 
+        \contract
+        ensures { result.n_in ≡ ex_in.len }
+        ensures { result.n_out ≡ ex_out.len }
+        ensures { result.nrow_ins ≡ ex_in.nrows }
+        ensures { result.ncol_ins ≡ ex_in.ncols }
+        ensures { result.nnz_ins ≡ ex_in.nnzs }
+        ensures { result.nrow_outs ≡ ex_out.nrows }
+        ensures { result.ncol_outs ≡ ex_out.ncols }
+        ensures { result.nnz_outs ≡ ex_out.nnzs }
+        checks { specs.Differentiates result }
+        \endcontract
+
         \identifier{1v1} */
     Function(const std::string& name,
              const std::vector<MX>& ex_in,
@@ -320,6 +332,15 @@ namespace casadi {
 
         \sa Function::Function, transform
 
+        \contract
+        ensures { result.n_in ≡ self.n_in }
+        ensures { result.n_out ≡ self.n_out }
+        ensures { result.nnz_in ≡ self.nnz_in }
+        ensures { result.nnz_out ≡ self.nnz_out }
+        checks { specs.ExpandOf self result }
+        checks { specs.Differentiates result }
+        \endcontract
+
         \identifier{1v5} */
     ///@{
     Function expand() const;
@@ -363,6 +384,15 @@ namespace casadi {
 
         \sa expand
 
+        \contract
+        ensures { result.n_in ≡ self.n_in }
+        ensures { result.n_out ≡ self.n_out }
+        ensures { result.nnz_in ≤ self.nnz_in }
+        ensures { result.nnz_out ≤ self.nnz_out }
+        checks { specs.TransformOf self result }
+        checks { specs.Differentiates result }
+        \endcontract
+
         \identifier{2ig} */
     ///@{
     Function transform(const Dict& opts = Dict()) const;
@@ -394,6 +424,11 @@ namespace casadi {
 
         \sa n_out, name_in, size_in
 
+        \contract
+        ensures { result ≡ self.n_in }
+        checks { specs.Signature self }
+        \endcontract
+
         \identifier{1v8} */
     casadi_int n_in() const;
 
@@ -402,6 +437,10 @@ namespace casadi {
         \snippetdoc function.dox L_1v9
 
         \sa n_in, name_out, size_out
+
+        \contract
+        ensures { result ≡ self.n_out }
+        \endcontract
 
         \identifier{1v9} */
     casadi_int n_out() const;
@@ -417,6 +456,11 @@ namespace casadi {
         \snippetdoc function.dox L_1va
 
         \sa size_out, sparsity_in, nnz_in, numel_in
+
+        \contract
+        ensures { ind < self.n_in }
+        ensures { result ≡ get_or self.nrow_ins ind 0 }
+        \endcontract
 
         \identifier{1va} */
     casadi_int size1_in(casadi_int ind) const;
@@ -437,6 +481,11 @@ namespace casadi {
         \snippetdoc function.dox L_1vb
 
         \sa size_in, sparsity_out
+
+        \contract
+        ensures { ind < self.n_out }
+        ensures { result ≡ get_or self.nrow_outs ind 0 }
+        \endcontract
 
         \identifier{1vb} */
     casadi_int size1_out(casadi_int ind) const;
@@ -459,6 +508,10 @@ namespace casadi {
 
         \sa nnz_out, numel_in, sparsity_in
 
+        \contract
+        ensures { result ≡ self.nnz_in }
+        \endcontract
+
         \identifier{1vc} */
     casadi_int nnz_in() const;
     casadi_int nnz_in(casadi_int ind) const;
@@ -473,6 +526,10 @@ namespace casadi {
         \snippetdoc function.dox L_1vd
 
         \sa nnz_in, numel_out, sparsity_out
+
+        \contract
+        ensures { result ≡ self.nnz_out }
+        \endcontract
 
         \identifier{1vd} */
     casadi_int nnz_out() const;
@@ -569,6 +626,10 @@ namespace casadi {
 
         \sa index_out, has_in, name_in
 
+        \contract
+        ensures { result < self.n_in }
+        \endcontract
+
         \identifier{1vk} */
     casadi_int index_in(const std::string &name) const;
 
@@ -577,6 +638,10 @@ namespace casadi {
         \sa index_in, has_out, name_out
 
         \snippetdoc function.dox L_1vl
+
+        \contract
+        ensures { result < self.n_out }
+        \endcontract
 
         \identifier{1vl} */
     casadi_int index_out(const std::string &name) const;
@@ -667,6 +732,13 @@ namespace casadi {
 
         \sa sparsity_out, size_in, nnz_in
 
+        \contract
+        ensures { ind < self.n_in }
+        ensures { result.nrow ≡ get_or self.nrow_ins ind 0 }
+        ensures { result.ncol ≡ get_or self.ncol_ins ind 0 }
+        ensures { length result.row ≡ get_or self.nnz_ins ind 0 }
+        \endcontract
+
         \identifier{1vr} */
     /// @{
     const Sparsity& sparsity_in(casadi_int ind) const;
@@ -680,6 +752,13 @@ namespace casadi {
         \sa sparsity_in, size_out, nnz_out
 
         \snippetdoc function.dox L_1vs
+
+        \contract
+        ensures { ind < self.n_out }
+        ensures { result.nrow ≡ get_or self.nrow_outs ind 0 }
+        ensures { result.ncol ≡ get_or self.ncol_outs ind 0 }
+        ensures { length result.row ≡ get_or self.nnz_outs ind 0 }
+        \endcontract
 
         \identifier{1vs} */
     /// @{
@@ -774,6 +853,15 @@ namespace casadi {
         \snippetdoc function.dox L_1vv
 
         \sa wrap_as_needed, expand
+
+        \contract
+        ensures { result.n_in ≡ self.n_in }
+        ensures { result.n_out ≡ self.n_out }
+        ensures { result.nnz_in ≡ self.nnz_in }
+        ensures { result.nnz_out ≤ self.nnz_out }
+        checks { specs.WrapOf self result }
+        checks { specs.Differentiates result }
+        \endcontract
 
         \identifier{1vv} */
     /// @{
@@ -974,6 +1062,19 @@ namespace casadi {
       \snippetdoc function.dox L_1w6
 
       \sa factory, forward, reverse, jac_sparsity, uses_output
+
+      \contract
+      guards { self.n_out * self.n_in ≤ 10000 }
+      guards { self.n_in + self.n_out ≤ 1000 }
+      guards { self.nnz_in + self.nnz_out ≤ 10000 }
+      ensures { result.n_in ≡ self.n_in + self.n_out }
+      ensures { result.n_out ≡ self.n_out * self.n_in }
+      ensures { self.nnz_in ≤ result.nnz_in }
+      ensures { result.nnz_in ≤ self.nnz_in + self.nnz_out }
+      checks { specs.Signature result }
+      checks { specs.JacobianOf self result }
+      checks { specs.Differentiates result }
+      \endcontract
 
       \identifier{1w6} */
     Function jacobian() const;
@@ -1292,6 +1393,15 @@ namespace casadi {
 
         \sa mapaccum, mapsum, call
 
+        \contract
+        ensures { result.n_in ≡ self.n_in }
+        ensures { result.n_out ≡ self.n_out }
+        ensures { result.nnz_in ≡ n * self.nnz_in }
+        ensures { result.nnz_out ≡ n * self.nnz_out }
+        checks { specs.MapOf self n result }
+        checks { specs.Differentiates result }
+        \endcontract
+
         \identifier{1wj} */
     Function map(casadi_int n, const std::string& parallelization="serial") const;
     Function map(casadi_int n, const std::string& parallelization,
@@ -1445,6 +1555,20 @@ namespace casadi {
 
         \sa reverse, jacobian, factory
 
+        \contract
+        guards { nfwd ≤ 256 }
+        guards { self.n_in + self.n_out ≤ 1000 }
+        guards { self.nnz_in + self.nnz_out ≤ 10000 }
+        ensures { result.n_in ≡ 2 * self.n_in + self.n_out }
+        ensures { result.n_out ≡ self.n_out }
+        ensures { self.nnz_in ≤ result.nnz_in }
+        ensures { result.nnz_in ≤ self.nnz_in + self.nnz_out + nfwd * self.nnz_in }
+        ensures { result.nnz_out ≤ nfwd * self.nnz_out }
+        checks { specs.Signature result }
+        checks { specs.ForwardOf self nfwd result }
+        checks { specs.Differentiates result }
+        \endcontract
+
         \identifier{1wq} */
     Function forward(casadi_int nfwd) const;
 
@@ -1460,6 +1584,20 @@ namespace casadi {
         \snippetdoc function.dox L_1wr
 
         \sa forward, jacobian, factory
+
+        \contract
+        guards { nadj ≤ 256 }
+        guards { self.n_in + self.n_out ≤ 1000 }
+        guards { self.nnz_in + self.nnz_out ≤ 10000 }
+        ensures { result.n_in ≡ self.n_in + 2 * self.n_out }
+        ensures { result.n_out ≡ self.n_in }
+        ensures { self.nnz_in ≤ result.nnz_in }
+        ensures { result.nnz_in ≤ self.nnz_in + self.nnz_out + nadj * self.nnz_out }
+        ensures { result.nnz_out ≤ nadj * self.nnz_in }
+        checks { specs.Signature result }
+        checks { specs.ReverseOf self nadj result }
+        checks { specs.Differentiates result }
+        \endcontract
 
         \identifier{1wr} */
     Function reverse(casadi_int nadj) const;
@@ -1486,6 +1624,14 @@ namespace casadi {
         \snippetdoc function.dox L_1wt
 
         \sa jacobian
+
+        \contract
+        ensures { oind < self.n_out }
+        ensures { iind < self.n_in }
+        ensures { compact ≡ true → (result.nrow ≡ get_or self.nnz_outs oind 0) × (result.ncol ≡ get_or self.nnz_ins iind 0) }
+        ensures { compact ≡ false → (result.nrow ≡ get_or self.nrow_outs oind 0 * get_or self.ncol_outs oind 0) × (result.ncol ≡ get_or self.nrow_ins iind 0 * get_or self.ncol_ins iind 0) }
+        checks { specs.JacSparsity self oind iind compact result }
+        \endcontract
 
         \identifier{1wt} */
     Sparsity jac_sparsity(casadi_int oind, casadi_int iind, bool compact = false) const;
@@ -2155,6 +2301,10 @@ namespace casadi {
 
         \sa serialize, load
 
+        \contract
+        checks { specs.Deserialized result }
+        \endcontract
+
         \identifier{1y0} */
     static Function deserialize(const std::string& s);
 
@@ -2167,6 +2317,10 @@ namespace casadi {
         \sa save, deserialize, FileDeserializer
 
         \snippetdoc function.dox L_1y1
+
+        \contract
+        checks { specs.Signature result }
+        \endcontract
 
         \identifier{1y1} */
     static Function load(const std::string& filename);

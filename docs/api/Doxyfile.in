@@ -197,6 +197,8 @@ ALIASES                += lang{1}="\htmlonly <div class='lang lang-\1'> \endhtml
 ALIASES                += endlang="\htmlonly </div> \endhtmlonly \xmlonly <casadiendlang/> \endxmlonly"
 ALIASES                += doctest="\htmlonly <div class='doctest'> \endhtmlonly \verbatim"
 ALIASES                += enddoctest="\endverbatim \htmlonly </div> \endhtmlonly"
+ALIASES                += contract="\par Contract^^\htmlonly <div class='contract'> \endhtmlonly \verbatim"
+ALIASES                += endcontract="\endverbatim \htmlonly </div> \endhtmlonly"
 ALIASES                += identifier{1}="Extra doc: https://github.com/casadi/casadi/wiki/L_\1"
 
 # Set the OPTIMIZE_OUTPUT_FOR_C tag to YES if your project consists of C 

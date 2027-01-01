@@ -1368,6 +1368,11 @@ div.doctest div {
   padding-left: 2em;
 }
 
+div.contract div {
+  padding-left: 2em;
+  border-left: 3px solid #9cb4d8;
+}
+
 div.lang-python div.doctest:before { content: "Python example:"; }
 div.lang-matlab div.doctest:before { content: "MATLAB example:"; }
 div.lang-julia div.doctest:before { content: "Julia example:"; }

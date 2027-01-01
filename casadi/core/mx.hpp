@@ -127,6 +127,12 @@ namespace casadi {
 
         \sa MX.zeros, MX.sym
 
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { result.nnz ≡ 0 }
+        \endcontract
+
         \identifier{q1} */
     MX(casadi_int nrow, casadi_int ncol);
 
@@ -198,6 +204,12 @@ namespace casadi {
     /** \brief  Create a 1-by-1 constant (also used for implicit conversion from a number)
 
         \snippetdoc mx.dox L_q6
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { result.nnz ≡ 1 }
+        \endcontract
 
         \identifier{q6} */
     MX(double x);
@@ -281,6 +293,12 @@ namespace casadi {
     /** \brief Get an owning reference to the sparsity pattern
 
     \snippetdoc mx.dox L_qd
+
+        \contract
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { length result.row ≡ self.nnz }
+        \endcontract
 
         \identifier{qd} */
     Sparsity get_sparsity() const { return sparsity();}
@@ -915,9 +933,22 @@ namespace casadi {
 
         \sa op
 
+        \contract
+        ensures { specs.BinaryDims x.nrow x.ncol y.nrow y.ncol result.nrow result.ncol }
+        ensures { (x.nrow ≡ y.nrow × x.ncol ≡ y.ncol) → (result.nrow ≡ x.nrow × result.ncol ≡ x.ncol) }
+        checks { specs.BinaryValues op x y result }
+        checks { specs.Expands result }
+        \endcontract
+
         \identifier{r1} */
     static MX binary(casadi_int op, const MX &x, const MX &y,
         bool unique_x=false, bool unique_y=false);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        checks { specs.UnaryValues op x result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX unary(casadi_int op, const MX &x, bool unique=false);
     ///@}
 
@@ -954,6 +985,12 @@ namespace casadi {
     /** \brief  Identity matrix constant of size \p n-by-\p n, with a diagonal sparsity pattern
 
         \snippetdoc mx.dox L_r4
+
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ n }
+        ensures { result.nnz ≡ n }
+        \endcontract
 
         \identifier{r4} */
     static MX eye(casadi_int n);
@@ -1155,41 +1192,126 @@ namespace casadi {
       const std::vector<casadi_int>& c);
     ///@}
 
-#ifndef SWIG
+#if !defined(SWIG) || defined(SWIGRATTLE)
     /// \cond CLUTTER
     ///@{
     /// Functions called by friend functions defined for GenericExpression
     static bool is_equal(const MX& x, const MX& y, casadi_int depth=0);
+    /** \contract
+        ensures { 0 < x.nrow → 0 < x.ncol → (result.nrow ≡ 1) × (result.ncol ≡ 1) }
+        ensures { result.nrow ≤ 1 }
+        ensures { result.ncol ≤ 1 }
+        checks { specs.ExtremeOf false x result }
+        \endcontract */
     static MX mmin(const MX &x);
+    /** \contract
+        ensures { 0 < x.nrow → 0 < x.ncol → (result.nrow ≡ 1) × (result.ncol ≡ 1) }
+        ensures { result.nrow ≤ 1 }
+        ensures { result.ncol ≤ 1 }
+        checks { specs.ExtremeOf true x result }
+        \endcontract */
     static MX mmax(const MX &x);
     ///@}
 
     ///@{
     /// Functions called by friend functions defined for SparsityInterface
+    /** \contract
+        ensures { 0 < x.len → 0 < get_or x.nrows 0 0 → specs.AllEq (get_or x.nrows 0 0) x.nrows → (result.ncol ≡ specs.sum x.ncols) × (result.nrow ≡ get_or x.nrows 0 0) }
+        checks { specs.HorzcatValues x result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX horzcat(const std::vector<MX>& x);
     static MX diagcat(const std::vector<MX>& x);
+    /** \contract
+        ensures { 0 < x.len → 0 < get_or x.ncols 0 0 → specs.AllEq (get_or x.ncols 0 0) x.ncols → (result.nrow ≡ specs.sum x.nrows) × (result.ncol ≡ get_or x.ncols 0 0) }
+        checks { specs.VertcatValues x result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX vertcat(const std::vector<MX>& x);
+    /** \contract
+        ensures { result.len + 1 ≡ length offset }
+        \endcontract */
     static std::vector<MX> horzsplit(const MX& x, const std::vector<casadi_int>& offset);
     static std::vector<MX> diagsplit(const MX& x, const std::vector<casadi_int>& offset1,
                                      const std::vector<casadi_int>& offset2);
+    /** \contract
+        ensures { result.len + 1 ≡ length offset }
+        \endcontract */
     static std::vector<MX> vertsplit(const MX& x, const std::vector<casadi_int>& offset);
     static MX blockcat(const std::vector< std::vector<MX > > &v);
+    /** \contract
+        ensures { specs.MtimesDims x.nrow x.ncol y.nrow y.ncol result.nrow result.ncol }
+        ensures { ¬(x.nrow ≡ 1 × x.ncol ≡ 1) → ¬(y.nrow ≡ 1 × y.ncol ≡ 1) → x.ncol ≡ y.nrow }
+        ensures { x.ncol ≡ y.nrow → (result.nrow ≡ x.nrow × result.ncol ≡ y.ncol) }
+        checks { specs.MtimesValues x y result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX mtimes(const MX& x, const MX& y,
                      const std::string& blas = "reference");
+    /** \contract
+        ensures { 0 < x.nrow * x.ncol → 0 < y.nrow * y.ncol → (result.nrow ≡ z.nrow) × (result.ncol ≡ z.ncol) }
+        checks { specs.MacOf x y z result }
+        \endcontract */
     static MX mac(const MX& x, const MX& y, const MX& z,
                   const std::string& blas = "reference");
+    /** \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { nrow * ncol ≡ x.nrow * x.ncol }
+        ensures { result.nnz ≡ x.nnz }
+        checks { specs.ReshapeValues x result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX reshape(const MX& x, casadi_int nrow, casadi_int ncol);
+    /** \contract
+        ensures { result.nrow ≡ sp.nrow }
+        ensures { result.ncol ≡ sp.ncol }
+        ensures { x.nrow * x.ncol ≡ sp.nrow * sp.ncol }
+        checks { specs.ReshapedOf x sp result }
+        \endcontract */
     static MX reshape(const MX& x, const Sparsity& sp);
+    /** \contract
+        ensures { result.nrow ≡ sp.nrow }
+        ensures { result.ncol ≡ sp.ncol }
+        ensures { x.nnz ≡ length sp.row }
+        ensures { result.nnz ≡ length sp.row }
+        checks { specs.CastOf x sp result }
+        \endcontract */
     static MX sparsity_cast(const MX& x, const Sparsity& sp);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow * b.nrow }
+        ensures { result.ncol ≡ x.ncol * b.ncol }
+        checks { specs.KronOf x b result }
+        \endcontract */
     static MX kron(const MX& x, const MX& b);
     static MX kron_contract(const MX& m, const MX& x, bool inner);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow * n }
+        ensures { result.ncol ≡ x.ncol * m }
+        checks { specs.RepmatValues x n m result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX repmat(const MX& x, casadi_int n, casadi_int m=1);
     ///@}
 
     ///@{
     /// Functions called by friend functions defined for GenericMatrix
+    /** \contract
+        ensures { a.nrow ≡ b.nrow → a.ncol ≡ b.ncol → 0 < nsteps → (result.nrow ≡ nsteps * a.nrow) × (result.ncol ≡ a.ncol) }
+        checks { specs.LinspaceOf a b nsteps result }
+        \endcontract */
     static MX linspace(const MX& a, const MX& b, casadi_int nsteps);
+    /** \contract
+        ensures { result.nrow ≡ f.nrow * f.ncol }
+        ensures { result.ncol ≡ x.nrow * x.ncol }
+        checks { specs.JacobianValues f x result }
+        \endcontract */
     static MX jacobian(const MX& f, const MX& x, const Dict& opts = Dict());
+    /** \contract
+        ensures { result.nrow ≡ x.nrow * x.ncol }
+        ensures { result.ncol ≡ x.nrow * x.ncol }
+        checks { specs.HessianValues f x result }
+        \endcontract */
     static MX hessian(const MX& f, const MX& x, const Dict& opts = Dict());
     static MX hessian(const MX& f, const MX& x, MX& g, const Dict& opts = Dict());
     static std::vector<std::vector<MX> >
@@ -1205,7 +1327,15 @@ namespace casadi {
     static std::vector<bool> which_depends(const MX &expr, const MX &var,
         casadi_int order=1, bool tr=false);
     static std::vector<bool> which_jump(const MX &expr, const MX &var, bool tr=false);
+    /** \contract
+        ensures { result.nrow ≡ f.nrow * f.ncol }
+        ensures { result.ncol ≡ x.nrow * x.ncol }
+        \endcontract */
     static Sparsity jacobian_sparsity(const MX& f, const MX& x);
+    /** \contract
+        ensures { v.nrow ≡ vdef.nrow → v.ncol ≡ vdef.ncol → (result.nrow ≡ ex.nrow) × (result.ncol ≡ ex.ncol) }
+        checks { specs.SubstitutedOf ex v vdef result }
+        \endcontract */
     static MX substitute(const MX& ex, const MX& v, const MX& vdef);
     static std::vector<MX> substitute(const std::vector<MX> &ex,
                                          const std::vector<MX> &v,
@@ -1218,11 +1348,24 @@ namespace casadi {
                     const Dict& dict = Dict());
     static MX inv_minor(const MX& A);
     static MX inv_node(const MX& A);
+    /** \contract
+        ensures { A.nrow ≡ A.ncol }
+        ensures { result.nrow ≡ A.nrow }
+        ensures { result.ncol ≡ A.ncol }
+        checks { specs.InverseOf A result }
+        \endcontract */
     static MX inv(const MX& A, const std::string& lsolver="qr", const Dict& dict = Dict());
+    /** \contract
+        ensures { result.nrow ≡ A.ncol }
+        ensures { result.ncol ≡ A.nrow }
+        checks { specs.PseudoInverseOf A result }
+        \endcontract */
     static MX pinv(const MX& A, const std::string& lsolver="qr",
                const Dict& dict = Dict());
     static MX expm_const(const MX& A, const MX& t);
     static MX expm(const MX& A);
+    /** \contract
+        \endcontract */
     static casadi_int n_nodes(const MX& x);
     static std::string print_operator(const MX& x, const std::vector<std::string>& args);
     static void extract(std::vector<MX>& ex, std::vector<MX>& v,
@@ -1233,9 +1376,16 @@ namespace casadi {
                       const MX& if_false, bool short_circuit=false);
     static MX conditional(const MX& ind, const std::vector<MX> &x, const MX& x_default,
                           bool short_circuit=false);
+    /** \contract
+        \endcontract */
     static bool depends_on(const MX& x, const MX& arg);
     static bool contains_all(const std::vector<MX>& v, const std::vector<MX> &n);
     static bool contains_any(const std::vector<MX>& v, const std::vector<MX> &n);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        checks { specs.SameValuesAs x result }
+        \endcontract */
     static MX simplify(const MX& x);
     static MX transform(const MX& x, const Dict& opts = Dict());
     static MX transform(const MX& x,
@@ -1243,28 +1393,112 @@ namespace casadi {
     static std::vector<MX> transform(const std::vector<MX>& x, const Dict& opts = Dict());
     static std::vector<MX> transform(const std::vector<MX>& x,
         const std::vector<std::vector<GenericType> >& passes, const Dict& opts = Dict());
+    /** \contract
+        ensures { x.nrow ≡ y.nrow }
+        ensures { x.ncol ≡ y.ncol }
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.DotOf x y result }
+        \endcontract */
     static MX dot(const MX& x, const MX& y);
     static MX mrdivide(const MX& a, const MX& b);
     static MX mldivide(const MX& a, const MX& b);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.NormOf 2 x result }
+        \endcontract */
     static MX norm_2(const MX& x);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.NormOf 3 x result }
+        \endcontract */
     static MX norm_fro(const MX& x);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.NormOf 1 x result }
+        \endcontract */
     static MX norm_1(const MX& x);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.NormOf 4 x result }
+        \endcontract */
     static MX norm_inf(const MX& x);
+    /** \contract
+        ensures { A.nrow ≡ B.nrow }
+        ensures { A.ncol ≡ B.ncol }
+        ensures { result.nrow ≡ A.nrow }
+        ensures { result.ncol ≡ A.ncol }
+        checks { specs.UniteOf A B result }
+        \endcontract */
     static MX unite(const MX& A, const MX& B);
+    /** \contract
+        ensures { x.nrow ≡ x.ncol }
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.TraceOf x result }
+        \endcontract */
     static MX trace(const MX& x);
+    /** \contract
+        ensures { x.ncol ≡ 1 → (result.nrow ≡ x.nrow) × (result.ncol ≡ x.nrow) }
+        ensures { x.nrow ≡ 1 → (result.nrow ≡ x.ncol) × (result.ncol ≡ x.ncol) }
+        ensures { x.nrow ≢ 1 → x.ncol ≢ 1 → (result.nrow ≡ min x.nrow x.ncol) × (result.ncol ≡ 1) }
+        checks { specs.DiagValuesOf x result }
+        \endcontract */
     static MX diag(const MX& x);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.Sum2Values x result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX sum2(const MX& x);
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ x.ncol }
+        checks { specs.Sum1Values x result }
+        checks { specs.Expands result }
+        \endcontract */
     static MX sum1(const MX& x);
+    /** \contract
+        ensures { 1 < p.nnz → (result.nrow ≡ x.nrow) × (result.ncol ≡ x.ncol) }
+        checks { specs.PolyvalOf p x result }
+        \endcontract */
     static MX polyval(const MX& p, const MX& x);
+    /** \contract
+        ensures { x.nrow ≡ x.ncol }
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        checks { specs.DeterminantOf x result }
+        \endcontract */
     static MX det(const MX& x);
     static MX det(const MX& x, const std::string& lsolver, const Dict& opts=Dict());
+    /** \contract
+        \endcontract */
     static std::vector<MX> symvar(const MX& x);
     static MX nullspace(const MX& A);
     static MX repsum(const MX& x, casadi_int n, casadi_int m=1);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { result.nnz ≡ x.nrow * x.ncol }
+        \endcontract */
     static MX densify(const MX& x, const MX& val=0);
     static MX _bilin(const MX& A, const MX& x, const MX& y);
     static MX _rank1(const MX& A, const MX& alpha, const MX& x, const MX& y);
+    /** \contract
+        ensures { 0 < x.nrow * x.ncol → (result.nrow ≡ sp.nrow) × (result.ncol ≡ sp.ncol) }
+        checks { specs.ProjectedOf x sp intersect result }
+        \endcontract */
     static MX project(const MX& x, const Sparsity& sp, bool intersect=false);
+    /** \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        checks { specs.CumsumOf x axis result }
+        \endcontract */
     static MX cumsum(const MX &x, casadi_int axis=-1);
     static MX _logsumexp(const MX& x);
     static std::vector<MX> cse(const std::vector<MX>& e);
@@ -1277,6 +1511,10 @@ namespace casadi {
 
     ///@{
     /// Functions called by friend functions defined for this class
+    /** \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        \endcontract */
     static MX find(const MX& x);
     static MX low(const MX& v, const MX& p, const Dict& options = Dict());
     static MX graph_substitute(const MX& x, const std::vector<MX> &v,
@@ -1296,6 +1534,11 @@ namespace casadi {
                                          const std::vector<MX>& boundary,
                                          const Dict& options);
     static MX lift(const MX& x, const MX& x_guess);
+    /** \contract
+        ensures { result.nrow ≡ m.nrow }
+        ensures { result.ncol ≡ m.ncol }
+        checks { specs.SameValuesAs m result }
+        \endcontract */
     static DM evalf(const MX& m);
     static MX bspline(const MX& x,
             const DM& coeffs,
@@ -1320,7 +1563,7 @@ namespace casadi {
     ///@}
     /// \endcond
 
-#endif // SWIG
+#endif // !SWIG || SWIGRATTLE
 
     // Simplification with reference counting awareness
     static bool simplify_ref_count(std::vector<MX>& arg,
@@ -1809,6 +2052,14 @@ namespace casadi {
         \snippetdoc mx.dox L_2qn
 
         \sa is_transpose, transpose
+
+        \contract
+        ensures { result.nrow ≡ self.ncol }
+        ensures { result.ncol ≡ self.nrow }
+        ensures { result.nnz ≡ self.nnz }
+        checks { specs.TransposeValues self result }
+        checks { specs.Expands result }
+        \endcontract
 
         \identifier{2qn} */
     MX T() const;
