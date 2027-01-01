@@ -2118,6 +2118,17 @@ namespace casadi {
       ncol = e.size2();
     }
 
+    // Columns: the nonzeros are already in order
+    if (ncol==1) {
+      std::vector<Sparsity> sp;
+      std::vector<Scalar> nz;
+      for (auto&& e : v) {
+        sp.push_back(e.sparsity());
+        nz.insert(nz.end(), e->begin(), e->end());
+      }
+      return Matrix<Scalar>(Sparsity::vertcat(sp), nz, false);
+    }
+
     std::vector<Matrix<Scalar> > vT(v.size());
     for (casadi_int i=0; i<v.size(); ++i) vT[i] = v[i].T();
     return horzcat(vT).T();
