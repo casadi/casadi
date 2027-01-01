@@ -504,6 +504,25 @@ class ImplicitFunctiontests(casadiTestCase):
     with self.assertInException("process"):
       solver(1,1)
 
+    # Sign-product underflow: fa * fb underflows to 0 even though fa and fb are both positive
+    f_small=ca.Function("f_small", [x], [1e-200*(x+100)])
+    solver=ca.rootfinder("solver", "bisection", f_small,
+                         {"lb":0,"ub":1,"abstol":0.0,"abstol_step":1e-12,"error_on_fail":False})
+    solver(0.5)
+    self.assertFalse(solver.stats()["success"])
+    self.assertEqual(solver.stats()["return_status"], "failed_to_bracket_root")
+
+    # Exact zero root must terminate immediately even when abstol == 0 and abstol_step == 0
+    f_exact=ca.Function("f_exact", [x], [x-0.5])
+    solver=ca.rootfinder("solver", "bisection", f_exact,
+                         {"lb":0,"ub":1,"abstol":0.0,"abstol_step":0.0,"max_iter":60})
+    self.checkarray(solver(0.25), ca.DM(0.5), digits=15)
+    self.assertTrue(solver.stats()["success"])
+    self.assertEqual(solver.stats()["return_status"], "converged_abstol")
+    self.assertEqual(solver.stats()["iter_count"], 0)
+    self.checkarray(solver(0.5), ca.DM(0.5), digits=15)
+    self.assertTrue(solver.stats()["success"])
+
   def test_segfault_codegen(self):
     # Symbols
     x = ca.MX.sym("x")
