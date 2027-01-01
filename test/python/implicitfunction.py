@@ -551,6 +551,25 @@ class ImplicitFunctiontests(casadiTestCase):
     self.checkarray(G(x0=1)["x"], ca.DM(ca.sqrt(2)), digits=6)
     self.assertEqual(G.stats()["return_status"], "KIN_SUCCESS")
 
+  @requires_rootfinder("kinsol")
+  def test_kinsol_empty(self):
+    x = ca.MX(0, 1)
+    p = ca.MX.sym("p", 1)
+    f = ca.Function("f", [x, p], [x, ca.sin(p)], ["x", "p"], ["g", "aux"])
+    modes = [
+      {"linear_solver_type": "dense"},
+      {"linear_solver_type": "banded", "upper_bandwidth": 0, "lower_bandwidth": 0},
+      {"linear_solver_type": "iterative"},
+      {"linear_solver_type": "user_defined"},
+    ]
+    for opts in modes:
+      rf = ca.rootfinder("rf", "kinsol", f, opts)
+      r = rf(x0=[], p=0.5)
+      self.assertEqual(r["x"].shape, (0, 1))
+      self.checkarray(r["aux"], ca.sin(ca.DM(0.5)), digits=12)
+      self.assertTrue(rf.stats()["success"])
+      self.assertEqual(rf.stats()["return_status"], "KIN_SUCCESS")
+
   def test_newton_nonfinite(self):
     x = ca.MX.sym("x")
     y = ca.MX.sym("y")
