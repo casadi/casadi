@@ -29,6 +29,7 @@ import unittest
 from types import *
 from helpers import casadiTestCase, memory_heavy, requires_conic, requires_nlpsol
 import casadi as ca
+from casadi.tools import capture_stdout
 from numpy import inf, pi
 
 scipy_available = True
@@ -418,12 +419,41 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
           opti.callback(lambda i: ret.setdefault('b',opti.debug.value(p)))
           sol = opti.solve()
           self.assertTrue(ret['b']==3)
-          
-          
+
+
           opti = opti.copy()
           ret = {}
           sol = opti.solve()
           self.assertTrue(len(ret)==0)
+
+    @requires_conic("qrqp")
+    @requires_nlpsol("sqpmethod")
+    def test_callback_prepare_and_clear(self):
+        opti = ca.Opti()
+        x = opti.variable()
+        opti.minimize((x - 2)**4 + (x - 2)**2)
+        opti.solver("sqpmethod", {"qpsol": "qrqp", "max_iter": 20, "print_time": False})
+        opti.solve()
+
+        # Registering a callback before the next solve must not crash solve_prepare
+        seen = []
+        opti.callback(lambda i: seen.append(i))
+        adv = opti.advanced
+        adv.solve_prepare()
+
+        # Solving with the callback attaches iteration_callback to the solver
+        opti.solver("sqpmethod", {"qpsol": "qrqp", "max_iter": 20, "print_time": True})
+        with capture_stdout() as out1:
+            opti.solve()
+        self.assertTrue(len(seen) > 0)
+        self.assertTrue("callback_fun" in str(out1))
+
+        # Clearing the callback must rebuild the solver without iteration_callback
+        opti.callback()
+        with capture_stdout() as out2:
+            sol = opti.solve()
+        self.assertFalse("callback_fun" in str(out2))
+        self.checkarray(sol.value(x), 2.0, digits=4)
 
     def test_debug_value(self):
       

@@ -1321,9 +1321,13 @@ Function OptiNode::solver_construct(bool callback) {
   Dict opts = solver_options_all;
 
   // Handle callbacks
-  if (callback && user_callback_) {
-    callback_ = Function::create(new InternalOptiCallback(*this), Dict());
-    opts["iteration_callback"] = callback_;
+  if (callback) {
+    if (user_callback_) {
+      callback_ = Function::create(new InternalOptiCallback(*this), Dict());
+      opts["iteration_callback"] = callback_;
+    } else {
+      callback_ = Function();
+    }
   }
 
   casadi_assert(!solver_name_.empty(),
@@ -1345,7 +1349,8 @@ OptiSol OptiNode::solve(bool accept_limit) {
     bake();
   }
 
-  bool solver_update =  solver_dirty() || old_callback() || (user_callback_ && callback_.is_null());
+  bool solver_update =  solver_dirty() || old_callback() ||
+      (user_callback_ && callback_.is_null()) || (!user_callback_ && !callback_.is_null());
 
   if (solver_update) {
     solver_ = solver_construct(true);
@@ -1374,7 +1379,7 @@ void OptiNode::solve_prepare() {
      casadi_error("Constraint type unknown. Use ==, >= or <= .");
   }
 
-  if (user_callback_) {
+  if (user_callback_ && !callback_.is_null()) {
     InternalOptiCallback* cb = static_cast<InternalOptiCallback*>(callback_.get());
     cb->reset();
   }
