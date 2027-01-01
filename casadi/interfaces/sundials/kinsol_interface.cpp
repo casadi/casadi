@@ -196,25 +196,33 @@ namespace casadi {
     }
 
     // Allocate N_Vectors
-    if (u_scale_) N_VDestroy_Serial(u_scale_);
-    if (f_scale_) N_VDestroy_Serial(f_scale_);
-    u_scale_ = N_VNew_Serial(n_);
-    f_scale_ = N_VNew_Serial(n_);
-
-    // Set scaling factors on variables
-    if (!u_scale.empty()) {
-      casadi_assert_dev(u_scale.size()==NV_LENGTH_S(u_scale_));
-      std::copy(u_scale.begin(), u_scale.end(), NV_DATA_S(u_scale_));
-    } else {
-      N_VConst(1.0, u_scale_);
+    if (u_scale_) {
+      N_VDestroy_Serial(u_scale_);
+      u_scale_ = nullptr;
     }
+    if (f_scale_) {
+      N_VDestroy_Serial(f_scale_);
+      f_scale_ = nullptr;
+    }
+    if (n_ > 0) {
+      u_scale_ = N_VNew_Serial(n_);
+      f_scale_ = N_VNew_Serial(n_);
 
-    // Set scaling factors on equations
-    if (!f_scale.empty()) {
-      casadi_assert_dev(f_scale.size()==NV_LENGTH_S(f_scale_));
-      std::copy(f_scale.begin(), f_scale.end(), NV_DATA_S(f_scale_));
-    } else {
-      N_VConst(1.0, f_scale_);
+      // Set scaling factors on variables
+      if (!u_scale.empty()) {
+        casadi_assert_dev(u_scale.size()==NV_LENGTH_S(u_scale_));
+        std::copy(u_scale.begin(), u_scale.end(), NV_DATA_S(u_scale_));
+      } else {
+        N_VConst(1.0, u_scale_);
+      }
+
+      // Set scaling factors on equations
+      if (!f_scale.empty()) {
+        casadi_assert_dev(f_scale.size()==NV_LENGTH_S(f_scale_));
+        std::copy(f_scale.begin(), f_scale.end(), NV_DATA_S(f_scale_));
+      } else {
+        N_VConst(1.0, f_scale_);
+      }
     }
 
     // Type of linear solver
@@ -287,6 +295,20 @@ namespace casadi {
 
   int KinsolInterface::solve(void* mem) const {
     auto m = static_cast<KinsolMemory*>(mem);
+
+    // Quick return for 0-dimensional system
+    if (n_==0) {
+      m->return_status = "KIN_SUCCESS";
+      m->success = true;
+      if (n_out_>0) {
+        std::copy_n(m->iarg, n_in_, m->arg);
+        m->arg[iin_] = m->iarg[iin_];
+        std::copy_n(m->ires, n_out_, m->res);
+        m->res[iout_] = nullptr;
+        oracle_(m->arg, m->res, m->iw, m->w, 0);
+      }
+      return 0;
+    }
 
     // Get the initial guess
     casadi_copy(m->iarg[iin_], nnz_in(iin_), NV_DATA_S(m->u));
@@ -736,6 +758,7 @@ namespace casadi {
 
   int KinsolInterface::init_mem(void* mem) const {
     if (Rootfinder::init_mem(mem)) return 1;
+    if (n_==0) return 0;
     auto m = static_cast<KinsolMemory*>(mem);
 
     // Current solution
