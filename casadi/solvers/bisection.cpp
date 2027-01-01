@@ -140,7 +140,8 @@ namespace casadi {
     double f0 = eval_f(x0);
 
     if (std::isnan(f0)) return finish(m, x0, f0, 0.0, -1, false, SOLVER_RET_UNKNOWN);
-    if (std::fabs(f0) < abstol_) return finish(m, x0, f0, 0, 2, true, SOLVER_RET_SUCCESS);
+    if (f0 == 0.0 || std::fabs(f0) <= abstol_)
+      return finish(m, x0, f0, 0, 2, true, SOLVER_RET_SUCCESS);
 
     bool bracketed = false;
     double a = x0, b = x0;
@@ -159,12 +160,12 @@ namespace casadi {
       if (std::isnan(fa) || std::isnan(fb))
         return finish(m, a, fa, b - a, -1, false, SOLVER_RET_UNKNOWN);
 
-      if (fa * fb <= 0.0) {
+      if (sign(fa) * sign(fb) <= 0.0) {
         bracketed = true;
         break;
       }
 
-      if (a == lb_ && b == ub_ && fa * fb > 0.0) {
+      if (a == lb_ && b == ub_) {
         break;
       }
     }
@@ -185,13 +186,13 @@ namespace casadi {
       if (std::isnan(f_mid_val))
         return finish(m, mid, f_mid_val, b - a, -1, false, SOLVER_RET_UNKNOWN);
 
-      if (std::fabs(f_mid_val) < abstol_)
+      if (f_mid_val == 0.0 || std::fabs(f_mid_val) <= abstol_)
         return finish(m, mid, f_mid_val, b - a, 2, true, SOLVER_RET_SUCCESS);
 
       if ((b - a) < abstol_step_)
         return finish(m, mid, f_mid_val, b - a, 1, true, SOLVER_RET_SUCCESS);
 
-      if (fa * f_mid_val < 0.0) {
+      if (sign(fa) * sign(f_mid_val) < 0.0) {
         b = mid;
         fb = f_mid_val;
       } else {
