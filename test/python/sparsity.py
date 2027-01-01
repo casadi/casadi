@@ -681,6 +681,38 @@ class Sparsitytests(casadiTestCase):
     with self.assertRaisesRegex(Exception, r"Row index \(2\) out of bounds \[0,2\["):
       ca.Sparsity.triplet(2, 2, [2], [0])
 
+  def test_triplet_ordered(self):
+    # Ordered entries need no work vector with one element per row
+    big = 2**50
+    sp = ca.Sparsity.triplet(big, 2, [3, big-1, 0], [0, 0, 1])
+    self.assertEqual(sp.colind(), [0, 2, 3])
+    self.assertEqual(sp.row(), [3, big-1, 0])
+    # Same pattern and mapping as the general route; duplicates are still merged
+    row, col = [1, 2, 0, 3], [0, 0, 2, 2]
+    for invert in [False, True]:
+      sp, mapping = ca.Sparsity.triplet(4, 3, row, col, invert)
+      self.assertEqual(mapping, [0, 1, 2, 3])
+      ref, mapping = ca.Sparsity.triplet(4, 3, row[::-1], col[::-1], invert)
+      self.assertEqual(mapping, [3, 2, 1, 0])
+      self.assertTrue(sp == ref)
+    sp, mapping = ca.Sparsity.triplet(4, 3, [1, 1, 2], [0, 0, 1], False)
+    self.assertEqual((sp.nnz(), mapping), (2, [0, 2]))
+
+  def test_veccat_sparse(self):
+    # No memory for the zeros, also with SX and DM
+    sp = ca.Sparsity(2**50, 1, [0, 2], [3, 2**49])
+    for X in [ca.SX, ca.MX, ca.DM]:
+      v = ca.veccat(X(sp, 2), 1, X(sp, 3))
+      self.assertEqual(v.shape, (2**51+1, 1))
+      self.assertEqual(v.sparsity().row(), [3, 2**49, 2**50, 2**50+4, 2**50+1+2**49])
+      nz = ca.evalf(v.nz[:]) if X is ca.MX else ca.DM(v.nz[:])
+      self.assertEqual(nz.full().ravel().tolist(), [2, 2, 1, 3, 3])
+    # Same shapes as with more than one column
+    for X in [ca.SX, ca.DM]:
+      self.assertEqual(ca.vertcat(X(3, 0), X(2, 1), X(0, 0), X(0, 1)).shape, (5, 1))
+      with self.assertRaisesRegex(Exception, "Mismatching number of columns"):
+        ca.vertcat(X(2, 1), X(2, 2))
+
   def test_scc_square(self):
     with self.assertRaisesRegex(Exception, "Expected a square pattern"):
       ca.Sparsity.dense(2, 3).scc()

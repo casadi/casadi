@@ -1238,8 +1238,8 @@ namespace casadi {
         "Row index (" + str(row[k]) + ") out of bounds [0," + str(nrow) + "[");
 
       // Check if ordering is already perfect
-      perfectly_ordered = perfectly_ordered && (col[k]<last_col ||
-                                                (col[k]==last_col && row[k]<=last_row));
+      perfectly_ordered = perfectly_ordered && (col[k]>last_col ||
+                                                (col[k]==last_col && row[k]>last_row));
       last_col = col[k];
       last_row = row[k];
     }
