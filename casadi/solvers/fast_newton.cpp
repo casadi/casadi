@@ -162,6 +162,7 @@ namespace casadi {
     casadi_copy(d->x, n_, m->ires[iout_]);
 
     m->success = m->return_status>0;
+    if (m->success) m->unified_return_status = SOLVER_RET_SUCCESS;
     if (m->return_status==0) m->unified_return_status = SOLVER_RET_LIMITED;
     if (m->return_status==-1) m->unified_return_status = SOLVER_RET_NAN;
 
