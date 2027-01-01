@@ -4190,6 +4190,8 @@ std::vector<DependenciesKind> DaeBuilderInternal::read_dependencies_kind(
 }
 
 void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
+  // Variables with a ModelStructure element that gives their dependencies
+  std::vector<bool> listed(n_variables(), false);
   // Do not use the automatic selection of outputs based on output causality
   indices(Category::Y).clear();
 
@@ -4242,6 +4244,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           // Get dependencies
           v.dependencies = read_dependencies(e);
           v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
+          listed.at(v.index) = true;
           // Mark interdependencies
           if (all_knowns(v.dependencies)) {
             dependency_all = in_rhs_all = true;
@@ -4263,6 +4266,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           // Get dependencies
           v.dependencies = read_dependencies(e);
           v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
+          listed.at(v.index) = true;
           // Mark interdependencies
           if (all_knowns(v.dependencies)) {
             dependency_all = in_rhs_all = true;
@@ -4305,6 +4309,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
               // Get dependencies
               v.dependencies = read_dependencies(f);
               v.dependenciesKind = read_dependencies_kind(f, v.dependencies.size());
+              listed.at(v.index) = true;
             }
           }
           casadi_assert(found, "Missing index-1 formulation");
@@ -4387,6 +4392,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           v.dependencies = default_dependencies;
         }
         v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
+        listed.at(v.index) = true;
 
         v.dependencies.insert(v.dependencies.end(),
           additional_dependencies.begin(), additional_dependencies.end());
@@ -4413,6 +4419,7 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
           v.dependencies = default_dependencies;
         }
         v.dependenciesKind = read_dependencies_kind(e, v.dependencies.size());
+        listed.at(v.index) = true;
 
         v.dependencies.insert(v.dependencies.end(),
           additional_dependencies.begin(), additional_dependencies.end());
@@ -4456,6 +4463,24 @@ void DaeBuilderInternal::import_model_structure(const XmlNode& n) {
         // Get dependencies
         for (casadi_int d : dependencies) variable(d).dependency = true;
       }
+    }
+  }
+
+  // An unknown without such an element, e.g. a local variable: dependent on all knowns, which
+  // then all appear in a right-hand side. A constant is not an unknown.
+  std::vector<casadi_int> k = knowns();
+  bool any_unlisted = false;
+  for (Variable* v : variables_) {
+    if (!listed.at(v->index) && !is_known(v->category) && v->category != Category::C) {
+      v->dependencies = k;
+      v->dependenciesKind.assign(k.size(), DependenciesKind::DEPENDENT);
+      any_unlisted = true;
+    }
+  }
+  if (any_unlisted) {
+    for (casadi_int d : k) {
+      variable(d).dependency = true;
+      variable(d).in_rhs = true;
     }
   }
 
