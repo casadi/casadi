@@ -658,6 +658,44 @@ class ImplicitFunctiontests(casadiTestCase):
       for a,b in zip(J(3),ref(3)):
         self.checkarray(a,b)
 
+  def test_newton_status_and_regular_trial(self):
+    x = ca.MX.sym("x")
+    p = ca.MX.sym("p")
+    # Converged solve sets SOLVER_RET_SUCCESS on both newton and fast_newton
+    f_ok = ca.Function("f_ok", [x, p], [ca.if_else(p == 0, x - 0.01, ca.sqrt(x) + 1e12)],
+                       ["x", "p"], ["g"])
+    rf = ca.rootfinder("rf", "newton", f_ok,
+                       {"line_search": True, "abstol": 1e-9, "abstolStep": 1e-3,
+                        "max_iter": 20, "error_on_fail": False,
+                        "show_eval_warnings": False})
+    r1 = rf(x0=0.01, p=0.0)
+    self.checkarray(r1["x"], ca.DM(0.01), digits=10)
+    self.assertTrue(rf.stats()["success"])
+    self.assertEqual(rf.stats()["return_status"], "success")
+    self.assertEqual(rf.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+
+    # Subsequent line-search failure must not leave stale "success" status
+    rf(x0=0.01, p=1.0)
+    self.assertFalse(rf.stats()["success"])
+    self.assertEqual(rf.stats()["return_status"], "linesearch_failed")
+    self.assertEqual(rf.stats()["unified_return_status"], "SOLVER_RET_LIMITED")
+
+    rf_fast = ca.rootfinder("rf_fast", "fast_newton", f_ok,
+                            {"line_search": True, "abstol": 1e-9, "max_iter": 20})
+    rf_fast(x0=0.01, p=0.0)
+    self.assertTrue(rf_fast.stats()["success"])
+    self.assertEqual(rf_fast.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+
+    # Line search must backtrack from a trial point where g is finite but Jacobian is NaN
+    g = ca.atan(x - 0.2) + 1e-3 * ca.sqrt(ca.fmax(x, 0))
+    f = ca.Function("f", [x], [g])
+    rf_trial = ca.rootfinder("rf_trial", "newton", f,
+                             {"line_search": True, "abstol": 1e-10, "abstolStep": 1e-10,
+                              "show_eval_warnings": False})
+    r = rf_trial(1.0)
+    self.assertGreaterEqual(float(r), 0.0)
+    self.checkarray(f(r), ca.DM(0), digits=10)
+
   def test_generic(self):
     a = ca.SX.sym("a")
     b = ca.SX.sym("b")

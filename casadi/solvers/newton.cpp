@@ -138,6 +138,8 @@ namespace casadi {
 
     // Perform the Newton iterations
     m->iter=0;
+    m->return_status = "";
+    m->unified_return_status = SOLVER_RET_UNKNOWN;
     bool success = true;
     while (true) {
       // Break if maximum number of iterations already reached
@@ -159,7 +161,8 @@ namespace casadi {
         m->res[0] = m->jac;
         std::copy_n(m->ires, n_out_, m->res+1);
         m->res[1+iout_] = m->f;
-        if (calc_function(m, "jac_g_x")) {
+        if (calc_function(m, "jac_g_x") || !is_regular(m->jac, sp_jac_.nnz())
+            || !is_regular(m->f, n_)) {
           if (verbose_) casadi_message("Evaluation of jac_g_x failed.");
           m->return_status = "nonfinite";
           m->unified_return_status = SOLVER_RET_NAN;
@@ -223,7 +226,8 @@ namespace casadi {
             m->res[0] = m->jac;
             std::copy_n(m->ires, n_out_, m->res+1);
             m->res[1+iout_] = m->f_trial;
-            if (!calc_function(m, "jac_g_x")) {
+            if (!calc_function(m, "jac_g_x") && is_regular(m->jac, sp_jac_.nnz())
+                && is_regular(m->f_trial, n_)) {
               std::copy_n(m->x_trial, n_, m->x);
               std::copy_n(m->f_trial, n_, m->f);
               break;
@@ -233,6 +237,8 @@ namespace casadi {
           if (alpha*abstolStep <= abstolStep_) {
             if (verbose_) casadi_message("Linesearch did not find a descent step "
                                          "for step size " + str(alpha*abstolStep));
+            m->return_status = "linesearch_failed";
+            m->unified_return_status = SOLVER_RET_LIMITED;
             success = false;
             break;
           }
@@ -260,7 +266,10 @@ namespace casadi {
     casadi_copy(m->x, n_, m->ires[iout_]);
 
     // Store the iteration count
-    if (success) m->return_status = "success";
+    if (success) {
+      m->return_status = "success";
+      m->unified_return_status = SOLVER_RET_SUCCESS;
+    }
     if (verbose_) casadi_message("Newton algorithm took " + str(m->iter) + " steps");
 
     m->success = success;
