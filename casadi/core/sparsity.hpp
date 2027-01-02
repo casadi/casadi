@@ -211,6 +211,13 @@ namespace casadi {
 
         \sa dense, is_scalar
 
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ 1 }
+        ensures { (dense_scalar ≡ true) → (length result.row ≡ 1) }
+        ensures { (dense_scalar ≡ false) → (length result.row ≡ 0) }
+        \endcontract
+
         \identifier{bd} */
     ///@{
     static Sparsity scalar(bool dense_scalar=true)
@@ -231,6 +238,12 @@ namespace casadi {
 
         \sa Sparsity(nrow, ncol), scalar, is_dense
 
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { length result.row ≡ nrow * ncol }
+        \endcontract
+
         \identifier{be} */
     ///@{
     static Sparsity dense(casadi_int nrow, casadi_int ncol=1);
@@ -248,6 +261,12 @@ namespace casadi {
 
         \sa nonzeros, triplet
 
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ 1 }
+        ensures { length result.row ≡ 1 }
+        \endcontract
+
         \identifier{bf} */
     ///@{
     static Sparsity unit(casadi_int n, casadi_int el);
@@ -264,6 +283,13 @@ namespace casadi {
 
         \sa lower, triu, is_triu
 
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ n }
+        ensures { 2 * length result.row ≡ n * (n + 1) }
+        ensures { specs.UpperPattern n result.colind result.row }
+        \endcontract
+
         \identifier{bg} */
     static Sparsity upper(casadi_int n);
 
@@ -278,6 +304,13 @@ namespace casadi {
 
         \sa upper, tril, is_tril
 
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ n }
+        ensures { 2 * length result.row ≡ n * (n + 1) }
+        ensures { specs.LowerPattern n result.colind result.row }
+        \endcontract
+
         \identifier{bh} */
     static Sparsity lower(casadi_int n);
 
@@ -290,6 +323,13 @@ namespace casadi {
         \snippetdoc sparsity.dox L_bi
 
         \sa band, is_diag, get_diag
+
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ nrow }
+        ensures { length result.row ≡ nrow }
+        ensures { specs.DiagPattern nrow result.colind result.row }
+        \endcontract
 
         \identifier{bi} */
     ///@{
@@ -313,6 +353,12 @@ namespace casadi {
 
         \sa banded, diag
 
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ n }
+        ensures { length result.row ≤ n }
+        \endcontract
+
         \identifier{bj} */
     static Sparsity band(casadi_int n, casadi_int p);
 
@@ -328,6 +374,11 @@ namespace casadi {
         \snippetdoc sparsity.dox L_bk
 
         \sa band, bw_upper, bw_lower
+
+        \contract
+        ensures { result.nrow ≡ n }
+        ensures { result.ncol ≡ n }
+        \endcontract
 
         \identifier{bk} */
     static Sparsity banded(casadi_int n, casadi_int p);
@@ -345,6 +396,12 @@ namespace casadi {
         \snippetdoc sparsity.dox L_bl
 
         \sa triplet
+
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { length result.row ≤ length row * length col }
+        \endcontract
 
         \identifier{bl} */
     static Sparsity rowcol(const std::vector<casadi_int>& row,
@@ -377,6 +434,17 @@ namespace casadi {
     static Sparsity triplet(casadi_int nrow, casadi_int ncol,
                             const std::vector<casadi_int>& row, const std::vector<casadi_int>& col,
                             std::vector<casadi_int>& SWIG_OUTPUT(mapping), bool invert_mapping);
+    /** \brief Create a sparsity pattern from the (row, col) index of every nonzero
+
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { length row ≡ length col }
+        ensures { length result.row ≤ length row }
+        ensures { specs.TripletOf row col result.colind result.row }
+        checks { specs.RoundTrips result.nrow result.ncol result.colind result.row }
+        \endcontract
+    */
     static Sparsity triplet(casadi_int nrow, casadi_int ncol, const std::vector<casadi_int>& row,
                             const std::vector<casadi_int>& col);
     ///@}
@@ -394,6 +462,14 @@ namespace casadi {
         \snippetdoc sparsity.dox L_23g
 
         \sa find, triplet
+
+        \contract
+        ensures { 0 < nrow }
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { length result.row ≤ length nz }
+        ensures { specs.NonzerosOf nrow ind1 nz result.colind result.row }
+        \endcontract
 
         \identifier{23g} */
     static Sparsity nonzeros(casadi_int nrow, casadi_int ncol, const std::vector<casadi_int>& nz,
@@ -413,6 +489,12 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2nl
 
         \sa compress, Sparsity(nrow, ncol, colind, row)
+
+        \contract
+        ensures { result.nrow ≡ get_or v 0 0 }
+        ensures { result.ncol ≡ get_or v 1 0 }
+        checks { specs.CompressedFrom v order_rows result.nrow result.ncol result.colind result.row }
+        \endcontract
 
         \identifier{2nl} */
     ///@{
@@ -437,6 +519,12 @@ namespace casadi {
 
         \sa permutation_vector, is_permutation, pmult
 
+        \contract
+        ensures { result.nrow ≡ length p }
+        ensures { result.ncol ≡ length p }
+        ensures { length result.row ≡ length p }
+        \endcontract
+
         \identifier{244} */
     static Sparsity permutation(const std::vector<casadi_int>& p, bool invert=false);
 
@@ -450,6 +538,13 @@ namespace casadi {
         \snippetdoc sparsity.dox L_245
 
         \sa permutation, is_permutation
+
+        \contract
+        ensures { self.nrow ≡ self.ncol }
+        ensures { length result ≡ self.ncol }
+        ensures { specs.IsPerm result }
+        ensures { specs.PermVector invert self.colind self.row result }
+        \endcontract
 
         \identifier{245} */
     const std::vector<casadi_int> permutation_vector(bool invert=false) const;
@@ -482,6 +577,15 @@ namespace casadi {
 
         \sa compressed, get_ccs
 
+        \contract
+        ensures { get_or result 0 0 ≡ self.nrow }
+        ensures { get_or result 1 0 ≡ self.ncol }
+        ensures { (canonical ≡ true) → specs.Layout self.ncol self.colind self.row result }
+        ensures { (canonical ≡ false) → (length self.row ≡ self.nrow * self.ncol) → ((length result ≡ 3) × (get_or result 2 0 ≡ 1)) }
+        ensures { (canonical ≡ false) → (length self.row < self.nrow * self.ncol) → specs.Layout self.ncol self.colind self.row result }
+        checks { specs.RoundTrips self.nrow self.ncol self.colind self.row }
+        \endcontract
+
         \identifier{2nn} */
     std::vector<casadi_int> compress(bool canonical=true) const;
 
@@ -502,6 +606,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2no
 
         \sa is_subset, is_transpose, is_reshape, hash
+
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ y.nrow) × (self.ncol ≡ y.ncol) × (self.colind ≡ y.colind) × (self.row ≡ y.row)) }
+        \endcontract
 
         \identifier{2no} */
     /// @{
@@ -528,6 +636,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2np
 
         \sa is_equal, horzcat
+
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ y.nrow) × (self.ncol ≡ n * y.ncol) × (length self.row ≡ n * length y.row) × specs.Stacked n y.ncol y.colind y.row self.colind self.row) }
+        \endcontract
 
         \identifier{2np} */
     bool is_stacked(const Sparsity& y, casadi_int n) const;
@@ -587,6 +699,10 @@ namespace casadi {
 
         \sa nnz, size
 
+        \contract
+        ensures { result ≡ self.nrow * self.ncol }
+        \endcontract
+
         \identifier{bq} */
     casadi_int numel() const;
 
@@ -613,6 +729,11 @@ namespace casadi {
 
         \sa numel, nnz
 
+        \contract
+        ensures { (both ≡ false) → ((result ≡ true) ↔ ((self.nrow ≡ 0) ⊎ (self.ncol ≡ 0))) }
+        ensures { (both ≡ true) → ((result ≡ true) ↔ ((self.nrow ≡ 0) × (self.ncol ≡ 0))) }
+        \endcontract
+
         \identifier{bs} */
     bool is_empty(bool both=false) const;
 
@@ -624,6 +745,10 @@ namespace casadi {
         \sa numel, density, nnz_upper, nnz_lower, nnz_diag
 
         \snippetdoc sparsity.dox L_bt
+
+        \contract
+        ensures { result ≡ length self.row }
+        \endcontract
 
         \identifier{bt} */
     casadi_int nnz() const;
@@ -638,6 +763,10 @@ namespace casadi {
 
         \sa nnz_lower, nnz_diag, get_upper, is_triu
 
+        \contract
+        ensures { result ≡ specs.NnzUpper strictly self.ncol self.colind self.row }
+        \endcontract
+
         \identifier{bu} */
     casadi_int nnz_upper(bool strictly=false) const;
 
@@ -649,6 +778,10 @@ namespace casadi {
 
         \snippetdoc sparsity.dox L_bv
 
+        \contract
+        ensures { result ≡ specs.NnzLower strictly self.ncol self.colind self.row }
+        \endcontract
+
         \identifier{bv} */
     casadi_int nnz_lower(bool strictly=false) const;
 
@@ -657,6 +790,10 @@ namespace casadi {
         \sa nnz_upper, nnz_lower, get_diag
 
         \snippetdoc sparsity.dox L_bw
+
+        \contract
+        ensures { result ≡ specs.NnzDiag self.ncol self.colind self.row }
+        \endcontract
 
         \identifier{bw} */
     casadi_int nnz_diag() const;
@@ -669,6 +806,10 @@ namespace casadi {
 
         \sa bw_lower, banded
 
+        \contract
+        ensures { result ≡ specs.BwUpper self.ncol self.colind self.row }
+        \endcontract
+
         \identifier{bx} */
     casadi_int bw_upper() const;
 
@@ -679,6 +820,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_by
 
         \sa bw_upper, banded
+
+        \contract
+        ensures { result ≡ specs.BwLower self.ncol self.colind self.row }
+        \endcontract
 
         \identifier{by} */
     casadi_int bw_lower() const;
@@ -698,6 +843,11 @@ namespace casadi {
                raises an error
 
         \snippetdoc sparsity.dox L_c0
+
+        \contract
+        ensures { (axis ≡ 1) → (result ≡ self.nrow) }
+        ensures { (axis ≡ 2) → (result ≡ self.ncol) }
+        \endcontract
 
         \identifier{c0} */
     casadi_int size(casadi_int axis) const;
@@ -847,6 +997,10 @@ namespace casadi {
 
         \sa row, get_colind
 
+        \contract
+        ensures { result ≡ get_or self.colind cc 0 }
+        \endcontract
+
         \identifier{cb} */
     casadi_int colind(casadi_int cc) const;
 
@@ -857,6 +1011,10 @@ namespace casadi {
         \sa colind, get_row
 
         \snippetdoc sparsity.dox L_cc
+
+        \contract
+        ensures { result ≡ get_or self.row el 0 }
+        \endcontract
 
         \identifier{cc} */
     casadi_int row(casadi_int el) const;
@@ -869,6 +1027,11 @@ namespace casadi {
         \sa get_row, get_triplet
 
         \snippetdoc sparsity.dox L_cd
+
+        \contract
+        ensures { length result ≡ length self.row }
+        ensures { specs.ColOf self.ncol self.colind result }
+        \endcontract
 
         \identifier{cd} */
     std::vector<casadi_int> get_col() const;
@@ -914,6 +1077,10 @@ namespace casadi {
 
         \sa has_nz, add_nz, find
 
+        \contract
+        checks { specs.NzAt self.nrow self.ncol self.colind self.row rr cc result }
+        \endcontract
+
         \identifier{cf} */
     casadi_int get_nz(casadi_int rr, casadi_int cc) const;
 
@@ -924,6 +1091,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2nv
 
         \sa get_nz
+
+        \contract
+        checks { specs.HasNzAt self.nrow self.ncol self.colind self.row rr cc result }
+        \endcontract
 
         \identifier{2nv} */
     bool has_nz(casadi_int rr, casadi_int cc) const;
@@ -937,6 +1108,11 @@ namespace casadi {
         \snippetdoc sparsity.dox L_cg
 
         \sa get_nz(rr, cc), sub
+
+        \contract
+        ensures { length result ≡ length rr * length cc }
+        checks { specs.NzBlock self.colind self.row rr cc result }
+        \endcontract
 
         \identifier{cg} */
     std::vector<casadi_int> get_nz(const std::vector<casadi_int>& rr,
@@ -961,6 +1137,10 @@ namespace casadi {
 
         \sa get_upper, nnz_lower, tril
 
+        \contract
+        ensures { result ≡ specs.LowerNz self.ncol self.colind self.row }
+        \endcontract
+
         \identifier{2nw} */
     std::vector<casadi_int> get_lower() const;
 
@@ -969,6 +1149,10 @@ namespace casadi {
         \sa get_lower, nnz_upper, triu
 
         \snippetdoc sparsity.dox L_2nx
+
+        \contract
+        ensures { result ≡ specs.UpperNz self.ncol self.colind self.row }
+        \endcontract
 
         \identifier{2nx} */
     std::vector<casadi_int> get_upper() const;
@@ -1062,6 +1246,13 @@ namespace casadi {
 
         \sa transpose, is_transpose, get_crs
 
+        \contract
+        ensures { result.nrow ≡ self.ncol }
+        ensures { result.ncol ≡ self.nrow }
+        ensures { length result.row ≡ length self.row }
+        ensures { specs.Transposed self.colind self.row result.colind result.row }
+        \endcontract
+
         \identifier{2o1} */
     Sparsity T() const;
 
@@ -1087,6 +1278,10 @@ namespace casadi {
 
         \sa T, is_symmetric
 
+        \contract
+        ensures { (result ≡ true) → ((self.nrow ≡ y.ncol) × (self.ncol ≡ y.nrow) × (length self.row ≡ length y.row)) }
+        \endcontract
+
         \identifier{2o2} */
     bool is_transpose(const Sparsity& y) const;
 
@@ -1098,6 +1293,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2o3
 
         \sa reshape, find
+
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow * self.ncol ≡ y.nrow * y.ncol) × (length self.row ≡ length y.row) × specs.Reshaped self.nrow self.colind self.row y.nrow y.colind y.row) }
+        \endcontract
 
         \identifier{2o3} */
     bool is_reshape(const Sparsity& y) const;
@@ -1142,6 +1341,13 @@ namespace casadi {
 
         \sa unite, intersect
 
+        \contract
+        ensures { (self.nrow ≡ y.nrow) × (self.ncol ≡ y.ncol) }
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { specs.Combined f0x_is_zero function0_is_zero self.colind self.row y.colind y.row result.colind result.row }
+        \endcontract
+
         \identifier{cl} */
 #ifndef SWIG
     Sparsity combine(const Sparsity& y, bool f0x_is_zero, bool function0_is_zero,
@@ -1159,6 +1365,14 @@ namespace casadi {
         \snippetdoc sparsity.dox L_cm
 
         \sa intersect, combine, is_subset
+
+        \contract
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { max (length self.row) (length y.row) ≤ length result.row }
+        ensures { length result.row ≤ length self.row + length y.row }
+        ensures { specs.Union self.colind self.row y.colind y.row result.colind result.row }
+        \endcontract
 
         \identifier{cm} */
 #ifndef SWIG
@@ -1179,6 +1393,13 @@ namespace casadi {
 
         \sa unite, combine
 
+        \contract
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { length result.row ≤ min (length self.row) (length y.row) }
+        ensures { specs.Intersection self.colind self.row y.colind y.row result.colind result.row }
+        \endcontract
+
         \identifier{cn} */
 #ifndef SWIG
     Sparsity intersect(const Sparsity& y,
@@ -1196,6 +1417,11 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2o4
 
         \sa unite, intersect, is_equal
+
+        \contract
+        ensures { (result ≡ true) → (length self.row ≤ length rhs.row) }
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ rhs.nrow) × (self.ncol ≡ rhs.ncol) × specs.Subset self.colind self.row rhs.colind rhs.row) }
+        \endcontract
 
         \identifier{2o4} */
     bool is_subset(const Sparsity& rhs) const;
@@ -1222,6 +1448,13 @@ namespace casadi {
         \snippetdoc sparsity.dox L_2o5
 
         \sa unite, intersect
+
+        \contract
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { length result.row + length self.row ≡ self.nrow * self.ncol }
+        ensures { specs.Complement self.nrow self.ncol self.colind self.row result.colind result.row }
+        \endcontract
 
         \identifier{2o5} */
     Sparsity pattern_inverse() const;
@@ -1266,7 +1499,9 @@ namespace casadi {
                               bvec_t* y, const Sparsity& y_sp,
                               bvec_t* z, const Sparsity& z_sp,
                               bvec_t* w);
+#endif //SWIG
 
+#if !defined(SWIG) || defined(SWIGRATTLE)
     /// \cond INTERNAL
     /// @{
     /** \brief Accessed by SparsityInterface
@@ -1284,15 +1519,73 @@ namespace casadi {
       diagsplit(const Sparsity& x,
                 const std::vector<casadi_int>& offset1,
                 const std::vector<casadi_int>& offset2);
+    /** \brief Pattern of the matrix product x*y
+
+        \contract
+        ensures { x.ncol ≡ y.nrow }
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ y.ncol }
+        ensures { specs.Product x.ncol x.colind x.row y.colind y.row result.colind result.row }
+        \endcontract
+    */
     static Sparsity mtimes(const Sparsity& x, const Sparsity& y,
                            const std::string& blas = "reference");
     static Sparsity mac(const Sparsity& x, const Sparsity& y, const Sparsity& z,
                         const std::string& /*blas*/ = "reference") { return z;}
+    /** \brief Pattern of x with its entries, in column-major order, laid out nrow by ncol
+
+        \contract
+        ensures { result.nrow ≡ nrow }
+        ensures { result.ncol ≡ ncol }
+        ensures { nrow * ncol ≡ x.nrow * x.ncol }
+        ensures { length result.row ≡ length x.row }
+        ensures { specs.Reshaped x.nrow x.colind x.row nrow result.colind result.row }
+        \endcontract
+    */
     static Sparsity reshape(const Sparsity& x, casadi_int nrow, casadi_int ncol);
+    /** \brief Pattern sp, of which x is a reshape
+
+        \contract
+        ensures { (x.nrow * x.ncol ≡ sp.nrow * sp.ncol) × (length x.row ≡ length sp.row) × specs.Reshaped x.nrow x.colind x.row sp.nrow sp.colind sp.row }
+        ensures { (result.nrow ≡ sp.nrow) × (result.ncol ≡ sp.ncol) × (result.colind ≡ sp.colind) × (result.row ≡ sp.row) }
+        \endcontract
+    */
     static Sparsity reshape(const Sparsity& x, const Sparsity& sp);
+    /** \brief Pattern sp, with as many nonzeros as x
+
+        \contract
+        ensures { length x.row ≡ length sp.row }
+        ensures { (result.nrow ≡ sp.nrow) × (result.ncol ≡ sp.ncol) × (result.colind ≡ sp.colind) × (result.row ≡ sp.row) }
+        \endcontract
+    */
     static Sparsity sparsity_cast(const Sparsity& x, const Sparsity& sp);
+    /** \brief Structural rank
+
+        \contract
+        ensures { result ≤ min x.nrow x.ncol }
+        ensures { result ≤ length x.row }
+        ensures { 0 < length x.row → 1 ≤ result }
+        checks { specs.SprankIs x.nrow x.ncol x.colind x.row result }
+        \endcontract
+    */
     static casadi_int sprank(const Sparsity& x);
+    /** \brief Number of nonzeros of the matrix product x*A
+
+        \contract
+        ensures { x.ncol ≡ A.nrow }
+        checks { specs.ProductNnz x.ncol x.colind x.row A.colind A.row result }
+        \endcontract
+    */
     static casadi_int norm_0_mul(const Sparsity& x, const Sparsity& A);
+    /** \brief Pattern of the Kronecker product
+
+        \contract
+        ensures { result.nrow ≡ a.nrow * b.nrow }
+        ensures { result.ncol ≡ a.ncol * b.ncol }
+        ensures { length result.row ≡ length a.row * length b.row }
+        ensures { specs.Kron b.nrow b.ncol a.colind a.row b.colind b.row result.colind result.row }
+        \endcontract
+    */
     static Sparsity kron(const Sparsity& a, const Sparsity& b);
 
     /** \brief Output sparsity of casadi::KronContract
@@ -1311,14 +1604,48 @@ namespace casadi {
 
         \identifier{2hn} */
     static Sparsity kron_contract(const Sparsity& sp_m, const Sparsity& sp_x, bool inner);
+    /** \brief The entries of x with i ≤ j, or i < j without the diagonal
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.TriuOf includeDiagonal x.colind x.row result.colind result.row }
+        \endcontract
+    */
     static Sparsity triu(const Sparsity& x, bool includeDiagonal=true);
+
+    /** \brief The entries of x with i ≥ j, or i > j without the diagonal
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.TrilOf includeDiagonal x.colind x.row result.colind result.row }
+        \endcontract
+    */
     static Sparsity tril(const Sparsity& x, bool includeDiagonal=true);
 
+    /** \brief Pattern of the row sums: entry i iff row i of x has an entry
+
+        \contract
+        ensures { result.nrow ≡ x.nrow }
+        ensures { result.ncol ≡ 1 }
+        ensures { specs.RowsUsed x.ncol x.colind x.row result.colind result.row }
+        \endcontract
+    */
     static Sparsity sum2(const Sparsity &x);
+
+    /** \brief Pattern of the column sums: entry j iff column j of x has an entry
+
+        \contract
+        ensures { result.nrow ≡ 1 }
+        ensures { result.ncol ≡ x.ncol }
+        ensures { specs.ColsUsed x.nrow x.colind x.row result.colind result.row }
+        \endcontract
+    */
     static Sparsity sum1(const Sparsity &x);
     /// @}
     /// \endcond
-#endif //SWIG
+#endif // !SWIG || SWIGRATTLE
 
     /** \brief Enlarge the pattern in place by inserting empty rows and columns
 
@@ -1460,6 +1787,11 @@ namespace casadi {
 
         \sa scalar, is_dense
 
+        \contract
+        ensures { (scalar_and_dense ≡ false) → ((result ≡ true) ↔ ((self.nrow ≡ 1) × (self.ncol ≡ 1))) }
+        ensures { (scalar_and_dense ≡ true) → ((result ≡ true) ↔ ((self.nrow ≡ 1) × (self.ncol ≡ 1) × (length self.row ≡ 1))) }
+        \endcontract
+
         \identifier{2o8} */
     bool is_scalar(bool scalar_and_dense=false) const;
 
@@ -1472,6 +1804,10 @@ namespace casadi {
 
         \sa dense, density, makeDense
 
+        \contract
+        ensures { (result ≡ true) ↔ (length self.row ≡ self.nrow * self.ncol) }
+        \endcontract
+
         \identifier{2o9} */
     bool is_dense() const;
 
@@ -1483,6 +1819,10 @@ namespace casadi {
 
         \sa is_column, is_vector
 
+        \contract
+        ensures { (result ≡ true) ↔ (self.nrow ≡ 1) }
+        \endcontract
+
         \identifier{cx} */
     bool is_row() const;
 
@@ -1491,6 +1831,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_cy
 
         \sa is_row, is_vector
+
+        \contract
+        ensures { (result ≡ true) ↔ (self.ncol ≡ 1) }
+        \endcontract
 
         \identifier{cy} */
     bool is_column() const;
@@ -1502,6 +1846,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_cz
 
         \sa is_row, is_column
+
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ 1) ⊎ (self.ncol ≡ 1)) }
+        \endcontract
 
         \identifier{cz} */
     bool is_vector() const;
@@ -1515,12 +1863,20 @@ namespace casadi {
 
         \sa diag, nnz_diag
 
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ self.ncol) × (specs.NnzDiag self.ncol self.colind self.row ≡ self.nrow) × (length self.row ≡ self.nrow)) }
+        \endcontract
+
         \identifier{247} */
     bool is_diag() const;
 
     /** \brief Check whether the number of rows equals the number of columns
 
         \snippetdoc sparsity.dox L_248
+
+        \contract
+        ensures { (result ≡ true) ↔ (self.nrow ≡ self.ncol) }
+        \endcontract
 
         \identifier{248} */
     bool is_square() const;
@@ -1533,6 +1889,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_249
 
         \sa is_transpose, T
+
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ self.ncol) × specs.Transposed self.colind self.row self.colind self.row) }
+        \endcontract
 
         \identifier{249} */
     bool is_symmetric() const;
@@ -1547,6 +1907,10 @@ namespace casadi {
 
         \sa is_tril, upper, triu, nnz_upper
 
+        \contract
+        ensures { (result ≡ true) ↔ (specs.NnzUpper strictly self.ncol self.colind self.row ≡ length self.row) }
+        \endcontract
+
         \identifier{24a} */
     bool is_triu(bool strictly = false) const;
 
@@ -1557,6 +1921,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_24b
 
         \sa is_triu, lower, tril, nnz_lower
+
+        \contract
+        ensures { (result ≡ true) ↔ (specs.NnzLower strictly self.ncol self.colind self.row ≡ length self.row) }
+        \endcontract
 
         \identifier{24b} */
     bool is_tril(bool strictly = false) const;
@@ -1571,6 +1939,11 @@ namespace casadi {
 
         \sa sprank, btf
 
+        \contract
+        ensures { self.nrow ≡ self.ncol }
+        checks { specs.SingularIs self.nrow self.ncol self.colind self.row result }
+        \endcontract
+
         \identifier{24c} */
     bool is_singular() const;
 
@@ -1582,6 +1955,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_24d
 
         \sa permutation, permutation_vector, is_selection, is_orthonormal
+
+        \contract
+        ensures { (result ≡ true) ↔ ((self.nrow ≡ self.ncol) × specs.RowsExactly 1 self.nrow self.ncol self.colind self.row × specs.ColsExactly 1 self.ncol self.colind) }
+        \endcontract
 
         \identifier{24d} */
     bool is_permutation() const;
@@ -1599,6 +1976,11 @@ namespace casadi {
 
         \sa is_permutation, is_orthonormal_rows
 
+        \contract
+        ensures { (allow_empty ≡ false) → ((result ≡ true) ↔ (specs.RowsExactly 1 self.nrow self.ncol self.colind self.row × specs.ColsAtMost 1 self.ncol self.colind)) }
+        ensures { (allow_empty ≡ true) → ((result ≡ true) ↔ (specs.RowsAtMost 1 self.nrow self.ncol self.colind self.row × specs.ColsAtMost 1 self.ncol self.colind)) }
+        \endcontract
+
         \identifier{24e} */
     bool is_selection(bool allow_empty=false) const;
 
@@ -1613,6 +1995,11 @@ namespace casadi {
         \snippetdoc sparsity.dox L_24f
 
         \sa is_orthonormal_rows, is_orthonormal_columns, is_permutation
+
+        \contract
+        ensures { (allow_empty ≡ false) → ((result ≡ true) ↔ ((self.nrow ≡ self.ncol) × specs.RowsExactly 1 self.nrow self.ncol self.colind self.row × specs.ColsExactly 1 self.ncol self.colind)) }
+        ensures { (allow_empty ≡ true) → ((result ≡ true) ↔ (specs.RowsAtMost 1 self.nrow self.ncol self.colind self.row × specs.ColsAtMost 1 self.ncol self.colind)) }
+        \endcontract
 
         \identifier{24f} */
     bool is_orthonormal(bool allow_empty=false) const;
@@ -1629,6 +2016,11 @@ namespace casadi {
 
         \sa is_orthonormal_columns, is_selection
 
+        \contract
+        ensures { (allow_empty ≡ false) → ((result ≡ true) ↔ (specs.RowsExactly 1 self.nrow self.ncol self.colind self.row × specs.ColsAtMost 1 self.ncol self.colind)) }
+        ensures { (allow_empty ≡ true) → ((result ≡ true) ↔ (specs.RowsAtMost 1 self.nrow self.ncol self.colind self.row × specs.ColsAtMost 1 self.ncol self.colind)) }
+        \endcontract
+
         \identifier{24g} */
     bool is_orthonormal_rows(bool allow_empty=false) const;
 
@@ -1644,6 +2036,11 @@ namespace casadi {
 
         \snippetdoc sparsity.dox L_24h
 
+        \contract
+        ensures { (allow_empty ≡ false) → ((result ≡ true) ↔ (specs.RowsAtMost 1 self.nrow self.ncol self.colind self.row × specs.ColsExactly 1 self.ncol self.colind)) }
+        ensures { (allow_empty ≡ true) → ((result ≡ true) ↔ (specs.RowsAtMost 1 self.nrow self.ncol self.colind self.row × specs.ColsAtMost 1 self.ncol self.colind)) }
+        \endcontract
+
         \identifier{24h} */
     bool is_orthonormal_columns(bool allow_empty=false) const;
 
@@ -1657,6 +2054,10 @@ namespace casadi {
         \snippetdoc sparsity.dox L_d0
 
         \sa removeDuplicates
+
+        \contract
+        ensures { result ≡ true }
+        \endcontract
 
         \identifier{d0} */
     bool rowsSequential(bool strictly=true) const;
@@ -1713,6 +2114,11 @@ namespace casadi {
         \snippetdoc sparsity.dox L_d2
 
         \sa ldl, qr_sparse, amd
+
+        \contract
+        ensures { length result ≡ self.ncol }
+        checks { specs.EtreeOf self.nrow self.ncol self.colind self.row ata result }
+        \endcontract
 
         \identifier{d2} */
     std::vector<casadi_int> etree(bool ata=false) const;
@@ -1867,6 +2273,12 @@ namespace casadi {
 
         \sa ldl, qr_sparse, etree, is_symmetric
 
+        \contract
+        ensures { self.nrow ≡ self.ncol }
+        ensures { length result ≡ self.ncol }
+        ensures { specs.IsPerm result }
+        \endcontract
+
         \identifier{d8} */
     std::vector<casadi_int> amd() const;
 
@@ -1891,6 +2303,11 @@ namespace casadi {
         \snippetdoc sparsity.dox L_da
 
         \sa nonzeros, get_nz, makeDense
+
+        \contract
+        ensures { length result ≡ length self.row }
+        ensures { specs.FindOf ind1 self.nrow self.ncol self.colind self.row result }
+        \endcontract
 
         \identifier{da} */
     std::vector<casadi_int> find(bool ind1=SWIG_IND1) const;
@@ -1989,6 +2406,12 @@ namespace casadi {
 
         \sa star_coloring
 
+        \contract
+        ensures { length result ≡ self.ncol }
+        ensures { specs.IsPerm result }
+        ensures { specs.LargestFirst self.colind result }
+        \endcontract
+
         \identifier{de} */
     std::vector<casadi_int> largest_first() const;
 
@@ -2009,6 +2432,16 @@ namespace casadi {
         \snippetdoc sparsity.dox L_df
 
         \sa permutation, sub
+
+        \contract
+        ensures { result.nrow ≡ self.nrow }
+        ensures { result.ncol ≡ self.ncol }
+        ensures { length result.row ≡ length self.row }
+        ensures { (permute_rows ≡ true) → (length p ≡ self.nrow) }
+        ensures { (permute_columns ≡ true) → (length p ≡ self.ncol) }
+        ensures { (invert_permutation ≡ false) → specs.PermutedFwd permute_rows permute_columns p self.colind self.row result.colind result.row }
+        ensures { (invert_permutation ≡ true) → specs.PermutedInv permute_rows permute_columns p self.colind self.row result.colind result.row }
+        \endcontract
 
         \identifier{df} */
     Sparsity pmult(const std::vector<casadi_int>& p,
@@ -2142,6 +2575,14 @@ namespace casadi {
         \snippetdoc sparsity.dox L_dk
 
         \sa blockcat
+
+        \contract
+        ensures { H.nrow ≡ H.ncol }
+        ensures { J.ncol ≡ H.nrow }
+        ensures { result.nrow ≡ H.nrow + J.nrow }
+        ensures { result.ncol ≡ H.nrow + J.nrow }
+        ensures { specs.KktOf with_x_diag with_lam_g_diag H.nrow J.nrow H.colind H.row J.colind J.row result.colind result.row }
+        \endcontract
 
         \identifier{dk} */
     static Sparsity kkt(const Sparsity& H, const Sparsity& J,
