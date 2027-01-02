@@ -2129,10 +2129,10 @@ namespace casadi {
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::vertcat(const std::vector<Matrix<Scalar> > &v) {
     // Consistency check
-    casadi_int ncol = 0;
+    casadi_int ncol = -1;
     for (auto&& e : v) {
-      if (e.size2()==0) continue;
-      casadi_assert(ncol==0 || e.size2()==ncol, "vertcat: Mismatching number of columns, "
+      if (e.is_empty(true)) continue;
+      casadi_assert(ncol==-1 || e.size2()==ncol, "vertcat: Mismatching number of columns, "
         "got " + str(ncol) + " and " + str(e.size2()));
       ncol = e.size2();
     }

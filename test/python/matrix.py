@@ -1525,6 +1525,20 @@ class Matrixtests(casadiTestCase):
       ca.blockcat([[ca.DM(1), ca.DM(2)], [ca.DM(3)]])
     self.assertEqual(ca.blockcat([[ca.DM(1), ca.DM(2)], [ca.DM.ones(1, 2)]]).shape, (2, 2))
 
+  def test_concat_empty_dims(self):
+    for T in [ca.DM, ca.SX, ca.MX]:
+      with self.assertInException("ismatch"):
+        ca.vertcat(T(0, 3), T(2, 0))
+      with self.assertInException("ismatch"):
+        ca.vertcat(T(0, 1), T(3, 0))
+      with self.assertInException("ismatch"):
+        ca.horzcat(T(1, 0), T(0, 1))
+      # 0-by-0 is compatible with any shape
+      self.assertEqual(ca.vertcat(T(0, 0), T.ones(2, 3), T(0, 0)).shape, (2, 3))
+      self.assertEqual(ca.horzcat(T(0, 0), T.ones(2, 3), T(0, 0)).shape, (2, 3))
+      self.assertEqual(ca.vertcat(T(0, 3), T.ones(2, 3)).shape, (2, 3))
+      self.assertEqual(ca.horzcat(T(2, 0), T.ones(2, 3)).shape, (2, 3))
+
   def test_empty_horizontal_multiple(self):
     for T in [ca.DM, ca.SX, ca.MX]:
       for x, y in [((3, 0), (3, 1)), ((0, 0), (0, 1)), ((0, 3), (0, 1)), ((2, 0), (2, 2))]:

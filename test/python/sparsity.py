@@ -733,9 +733,11 @@ class Sparsitytests(casadiTestCase):
       self.assertEqual(nz.full().ravel().tolist(), [2, 2, 1, 3, 3])
     # Same shapes as with more than one column
     for X in [ca.SX, ca.DM]:
-      self.assertEqual(ca.vertcat(X(3, 0), X(2, 1), X(0, 0), X(0, 1)).shape, (5, 1))
+      self.assertEqual(ca.vertcat(X(0, 0), X(2, 1), X(0, 0), X(0, 1)).shape, (2, 1))
       with self.assertRaisesRegex(Exception, "Mismatching number of columns"):
         ca.vertcat(X(2, 1), X(2, 2))
+      with self.assertRaisesRegex(Exception, "Mismatching number of columns"):
+        ca.vertcat(X(3, 0), X(2, 1))
 
   def test_scc_square(self):
     with self.assertRaisesRegex(Exception, "Expected a square pattern"):

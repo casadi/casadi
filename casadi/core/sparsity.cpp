@@ -1514,8 +1514,11 @@ namespace casadi {
     ret_col.reserve(nnz_total);
     casadi_int ret_ncol = 0;
     casadi_int ret_nrow = 0;
-    for (casadi_int i=0; i<sp.size() && ret_nrow==0; ++i)
+    for (casadi_int i=0; i<sp.size(); ++i) {
+      if (sp[i].is_empty(true)) continue;
       ret_nrow = sp[i].size1();
+      break;
+    }
 
     // Append all patterns
     for (std::vector<Sparsity>::const_iterator i=sp.begin(); i!=sp.end(); ++i) {
@@ -1524,7 +1527,7 @@ namespace casadi {
       casadi_int sp_ncol = i->size2();
       const casadi_int* sp_colind = i->colind();
       const casadi_int* sp_row = i->row();
-      casadi_assert(sp_nrow==ret_nrow || sp_nrow==0,
+      casadi_assert(sp_nrow==ret_nrow || i->is_empty(true),
                             "Sparsity::horzcat: Mismatching number of rows");
 
       // Add entries to pattern
@@ -1659,8 +1662,11 @@ namespace casadi {
     ret_col.reserve(nnz_total);
     casadi_int ret_nrow = 0;
     casadi_int ret_ncol = 0;
-    for (casadi_int i=0; i<sp.size() && ret_ncol==0; ++i)
+    for (casadi_int i=0; i<sp.size(); ++i) {
+      if (sp[i].is_empty(true)) continue;
       ret_ncol = sp[i].size2();
+      break;
+    }
 
     // Append all patterns
     for (std::vector<Sparsity>::const_iterator i=sp.begin(); i!=sp.end(); ++i) {
@@ -1669,7 +1675,7 @@ namespace casadi {
       casadi_int sp_ncol = i->size2();
       const casadi_int* sp_colind = i->colind();
       const casadi_int* sp_row = i->row();
-      casadi_assert(sp_ncol==ret_ncol || sp_ncol==0,
+      casadi_assert(sp_ncol==ret_ncol || i->is_empty(true),
                             "Sparsity::vertcat: Mismatching number of columns");
 
       // Add entries to pattern
