@@ -58,6 +58,7 @@ namespace casadi {
     /// Evaluate numerically
     template<typename T>
     T operator()(const T& x) const {
+      if (p_.empty()) return T(0);
       auto it = p_.rbegin();
       T ret = *it++;
       while (it!=p_.rend()) {
