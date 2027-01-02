@@ -2675,6 +2675,8 @@ namespace casadi {
   template<typename Scalar>
   Matrix<Scalar> Matrix<Scalar>::polyval(const Matrix<Scalar>& p, const Matrix<Scalar>& x) {
     casadi_assert(p.is_dense(), "polynomial coefficients vector must be dense");
+    // The zero polynomial
+    if (p.is_empty()) return Matrix<Scalar>::zeros(x.sparsity());
     casadi_assert(p.is_vector() && p.nnz()>0, "polynomial coefficients must be a vector");
     // Structural zeros of x map to the constant term
     Matrix<Scalar> ret = casadi_limits<Scalar>::is_zero(p->back()) ? x : densify(x);

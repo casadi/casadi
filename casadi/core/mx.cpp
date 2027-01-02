@@ -1534,6 +1534,8 @@ namespace casadi {
 
   MX MX::polyval(const MX& p, const MX& x) {
     casadi_assert(p.is_dense(), "polynomial coefficients vector must be dense");
+    // The zero polynomial
+    if (p.is_empty()) return MX::zeros(x.sparsity());
     casadi_assert(p.is_vector() && p.nnz()>0, "polynomial coefficients must be a vector");
     // A constant polynomial has the shape of x too
     if (p.nnz()==1) return repmat(p.nz(0), x.size1(), x.size2());

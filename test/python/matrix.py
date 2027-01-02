@@ -1486,6 +1486,11 @@ class Matrixtests(casadiTestCase):
     f = ca.Function("f", [x], [ca.polyval(ca.MX(ca.DM([[1, 2]])), x)])
     self.checkarray(f(3), ca.DM(5))
 
+  def test_polyval_empty(self):
+    x = ca.DM([[1, 2], [3, 4]])
+    for T in [ca.DM, ca.SX, ca.MX]:
+      self.checkarray(ca.evalf(ca.polyval(T(0, 1), T(x))), np.polyval([], np.array(x)))
+
   def test_det_empty(self):
     ref = ca.DM(np.linalg.det(np.zeros((0, 0))))
     self.checkarray(ca.det(ca.DM(0, 0)), ref)

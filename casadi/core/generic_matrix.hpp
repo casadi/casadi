@@ -961,7 +961,7 @@ namespace casadi {
         every structurally nonzero entry of \p x; the result keeps the shape and sparsity of
         \p x (structural zeros stay zero even when p[n-1] != 0).
 
-        \param p Dense column vector of coefficients, at least one entry
+        \param p Dense column vector of coefficients; empty for the zero polynomial
         \param x Point(s) of evaluation, any shape
 
         \snippetdoc generic_matrix.dox L_1cc
