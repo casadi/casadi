@@ -644,6 +644,20 @@ class ImplicitFunctiontests(casadiTestCase):
     self.checkarray(f(rf(1)), ca.DM(0), digits=10)
     self.check_codegen(rf, inputs=[ca.DM(1)])
 
+  def test_empty_unknown_sensitivities(self):
+    x = ca.SX.sym("x",0,1)
+    p = ca.SX.sym("p")
+    g = ca.Function("g",[x,p],[x,p**2])
+    ref = ca.Function("ref",[p],[ca.jacobian(p**2,p),ca.gradient(p**2,p)])
+    for Solver, options, features in solvers:
+      self.message(Solver)
+      R = ca.rootfinder("R",Solver,g,options)
+      pp = ca.MX.sym("p")
+      r = R(ca.DM(0,1),pp)
+      J = ca.Function("J",[pp],[ca.jacobian(r[1],pp),ca.gradient(r[1],pp)])
+      for a,b in zip(J(3),ref(3)):
+        self.checkarray(a,b)
+
   def test_generic(self):
     a = ca.SX.sym("a")
     b = ca.SX.sym("b")

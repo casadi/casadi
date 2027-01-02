@@ -328,8 +328,10 @@ namespace casadi {
     // Symbolic expression for the input
     std::vector<MX> arg = mx_in(), res = mx_out();
     std::vector<std::vector<MX>> fseed = fwd_seed<MX>(nfwd), fsens;
-    arg[iin_] = MX::sym(arg[iin_].name(), Sparsity(arg[iin_].size()));
-    for (auto&& e : fseed) e[iin_] = MX::sym(e[iin_].name(), e[iin_].size());
+    arg[iin_] = MX::sym(name_in_[iin_], Sparsity(arg[iin_].size()));
+    for (casadi_int d=0; d<nfwd; ++d) {
+      fseed[d][iin_] = MX::sym("f" + str(d) + "_" + name_in_[iin_], fseed[d][iin_].size());
+    }
     ad_forward(arg, res, fseed, fsens, false, false);
 
     // Construct return function
@@ -358,7 +360,7 @@ namespace casadi {
                 const Dict& opts) const {
     // Symbolic expression for the input
     std::vector<MX> arg = mx_in();
-    arg[iin_] = MX::sym(arg[iin_].name() + "_guess",
+    arg[iin_] = MX::sym(name_in_[iin_] + "_guess",
                         Sparsity(arg[iin_].size()));
     std::vector<MX> res = mx_out();
     std::vector<std::vector<MX> > aseed = symbolicAdjSeed(nadj, res), asens;
