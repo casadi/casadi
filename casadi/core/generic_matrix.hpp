@@ -2391,6 +2391,7 @@ namespace casadi {
       "repsum: x.size1() (" + str(x.size1()) + ") must be a multiple of n (" + str(n) + ")");
     casadi_assert(m>0 && x.size2() % m==0,
       "repsum: x.size2() (" + str(x.size2()) + ") must be a multiple of m (" + str(m) + ")");
+    if (x.is_empty()) return MatType(x.size1()/n, x.size2()/m);
     std::vector< std::vector< MatType> > s =
       blocksplit(x, x.size1()/n, x.size2()/m);
     MatType sum = 0;

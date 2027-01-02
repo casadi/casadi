@@ -1521,6 +1521,11 @@ class Matrixtests(casadiTestCase):
       ca.blockcat([[ca.DM(1), ca.DM(2)], [ca.DM(3)]])
     self.assertEqual(ca.blockcat([[ca.DM(1), ca.DM(2)], [ca.DM.ones(1, 2)]]).shape, (2, 2))
 
+  def test_repsum_empty(self):
+    for T in [ca.DM, ca.SX, ca.MX]:
+      for s, n, m in [((0, 0), 1, 1), ((2, 0), 2, 1), ((0, 6), 1, 3), ((4, 0), 2, 1)]:
+        self.assertEqual(ca.repsum(T(*s), n, m).shape, (s[0]//n, s[1]//m))
+
   def test_split_user_errors(self):
     x = ca.DM.ones(2, 4)
     for offset in [[1, 4], [0, 3, 2, 4]]:
