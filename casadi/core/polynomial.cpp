@@ -55,6 +55,10 @@ namespace casadi {
 
   void Polynomial::disp(std::ostream& stream, bool more) const {
     if (more) {
+      if (p_.empty()) {
+        stream << 0;
+        return;
+      }
       for (casadi_int d=0; d<p_.size(); ++d) {
         if (d==0) {
           stream << p_[d];
@@ -70,15 +74,16 @@ namespace casadi {
   }
 
   casadi_int Polynomial::degree() const {
-    return p_.size()-1;
+    return p_.empty() ? 0 : static_cast<casadi_int>(p_.size()-1);
   }
 
   double Polynomial::scalar() const {
     casadi_assert_dev(degree()==0);
-    return p_.front();
+    return p_.empty() ? 0. : p_.front();
   }
 
   Polynomial Polynomial::operator*(const Polynomial& a) const {
+    if (p_.empty() || a.p_.empty()) return Polynomial(0.);
     std::vector<double> p_ret(p_.size() + a.p_.size() - 1, 0);
     for (casadi_int d=0; d<p_.size(); ++d) {
       for (casadi_int d_a=0; d_a<a.p_.size(); ++d_a) {
@@ -138,6 +143,7 @@ namespace casadi {
   }
 
   Polynomial Polynomial::derivative() const {
+    if (p_.size()<=1) return Polynomial(0.);
     std::vector<double> ret_p(p_.size()-1);
     for (casadi_int k=1; k<p_.size(); ++k) {
       ret_p[k-1] = static_cast<double>(k)*p_[k];
