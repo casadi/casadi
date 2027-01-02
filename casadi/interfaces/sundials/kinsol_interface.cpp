@@ -292,6 +292,7 @@ namespace casadi {
     casadi_copy(m->iarg[iin_], nnz_in(iin_), NV_DATA_S(m->u));
 
     // Reset the residual monitoring, KINSOL keeps its state from the previous call
+    m->nan_or_inf_encountered = false;
     int flag = KINSetResMonConstValue(m->mem, 0);
     casadi_assert_dev(flag==KIN_SUCCESS);
     KINMem(m->mem)->kin_update_fnorm_sub = FALSE;
@@ -301,9 +302,15 @@ namespace casadi {
     char* flagname = KINGetReturnFlagName(flag);
     m->return_status = flagname;
     free(flagname);  // NOLINT
-    m->success = flag>= KIN_SUCCESS;
-    if (flag<KIN_SUCCESS) kinsol_error("KINSol", flag, error_on_fail_);
-    if (flag==KIN_MAXITER_REACHED) m->unified_return_status = SOLVER_RET_LIMITED;
+    m->success = flag >= KIN_SUCCESS;
+    if (m->success) {
+      m->unified_return_status = SOLVER_RET_SUCCESS;
+    } else if (flag == KIN_MAXITER_REACHED) {
+      m->unified_return_status = SOLVER_RET_LIMITED;
+    } else if (m->nan_or_inf_encountered) {
+      m->unified_return_status = SOLVER_RET_NAN;
+    }
+    if (flag < KIN_SUCCESS) kinsol_error("KINSol", flag, error_on_fail_);
 
     // Warn if not successful return
     if (verbose_) {
@@ -345,6 +352,7 @@ namespace casadi {
         casadi_assert(!isinf(f_data[k]),
           "Nonzero " + str(k) + " is infinite");
       } catch(std::exception& ex) {
+        m.nan_or_inf_encountered = true;
         std::stringstream ss;
         ss << ex.what() << std::endl;
         if (verbose_) {
@@ -727,6 +735,7 @@ namespace casadi {
   KinsolMemory::KinsolMemory(const KinsolInterface& s) : self(s) {
     this->u = nullptr;
     this->mem = nullptr;
+    this->nan_or_inf_encountered = false;
   }
 
   KinsolMemory::~KinsolMemory() {

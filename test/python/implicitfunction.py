@@ -652,6 +652,39 @@ class ImplicitFunctiontests(casadiTestCase):
     jac_g_x = rf.get_function("jac_g_x")
     self.assertTrue(jac_g_x.name_in()==["x","p"])
     self.assertTrue(jac_g_x.name_out()==["jac_g_x","g"])
-    
+
+  @requires_rootfinder("kinsol")
+  def test_kinsol_unified_return_status(self):
+    x = ca.MX.sym("x")
+    p = ca.MX.sym("p")
+    f = ca.Function("f", [x, p], [x**2 - p], ["x", "p"], ["g"])
+    rf = ca.rootfinder("rf", "kinsol", f, {"error_on_fail": False, "print_time": False})
+    # Converged solve -> SOLVER_RET_SUCCESS
+    sol = rf(x0=1.0, p=4.0)
+    self.checkarray(sol["x"], ca.DM(2.0), digits=6)
+    self.assertTrue(rf.stats()["success"])
+    self.assertEqual(rf.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+    # Exact initial guess (KIN_INITIAL_GUESS_OK) -> SOLVER_RET_SUCCESS
+    rf(x0=2.0, p=4.0)
+    self.assertTrue(rf.stats()["success"])
+    self.assertEqual(rf.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+    # Max iterations reached -> SOLVER_RET_LIMITED, then reuse resets cleanly
+    rf_lim = ca.rootfinder("rf_lim", "kinsol", f,
+      {"max_iter": 1, "error_on_fail": False, "print_time": False})
+    rf_lim(x0=1000.0, p=4.0)
+    self.assertFalse(rf_lim.stats()["success"])
+    self.assertEqual(rf_lim.stats()["unified_return_status"], "SOLVER_RET_LIMITED")
+    # Non-finite residual -> SOLVER_RET_NAN
+    f_nan = ca.Function("f_nan", [x, p], [ca.sqrt(x) - p], ["x", "p"], ["g"])
+    rf_nan = ca.rootfinder("rf_nan", "kinsol", f_nan,
+      {"error_on_fail": False, "print_time": False})
+    rf_nan(x0=-1.0, p=1.0)
+    self.assertFalse(rf_nan.stats()["success"])
+    self.assertEqual(rf_nan.stats()["unified_return_status"], "SOLVER_RET_NAN")
+    # Reuse after NaN resets cleanly to SOLVER_RET_SUCCESS on valid input
+    rf_nan(x0=1.0, p=2.0)
+    self.assertTrue(rf_nan.stats()["success"])
+    self.assertEqual(rf_nan.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+
 if __name__ == '__main__':
     unittest.main()
