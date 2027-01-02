@@ -160,6 +160,13 @@ class Matrixtests(casadiTestCase):
         with self.assertInException("out of bounds"):
           X.nz[s]
 
+  def test_slice_reverse_empty(self):
+    for X in [ca.DM(0, 3), ca.SX(0, 3), ca.MX(0, 3)]:
+      self.assertEqual(X[::-1, :].shape, np.zeros((0, 3))[::-1, :].shape)
+      self.assertEqual(X[::-1, ::-1].shape, np.zeros((0, 3))[::-1, ::-1].shape)
+      self.assertEqual(X.T[:, ::-1].shape, np.zeros((3, 0))[:, ::-1].shape)
+      self.assertEqual(X.nz[::-1].shape, (0, 1))
+
   def test_indexingOutOfBounds(self):
     self.message("Indexing out of bounds")
     y = ca.DM.zeros(4, 5)

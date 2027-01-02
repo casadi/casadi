@@ -91,7 +91,7 @@ namespace casadi {
     casadi_assert(stop<=len,
       "Slice (start=" + str(start) + ", stop=" + str(stop) + ", step=" + str(step)
       + ") out of bounds with supplied length of " + str(len));
-    casadi_assert(start>=0,
+    casadi_assert(start>=0 || (len==0 && step<0),
       "Slice (start=" + str(start) + ", stop=" + str(stop) + ", step=" + str(step)
       + ") out of bounds with start<0.");
     casadi_assert(step>0 || stop>=-1,
