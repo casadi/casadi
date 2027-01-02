@@ -949,5 +949,55 @@ class LinearSolverTests(casadiTestCase):
         self.checkarray(f(A0, b_)[0], ref(A_, b_))
         self.checkarray(f(A0, b_)[1], ref(A_.T, b_))
 
+  def test_trisolve_multi_rhs(self):
+    # Exercise casadi_trilsolve and casadi_triusolve across single and multi-RHS paths
+    n = 8
+    L_sp = ca.Sparsity.lower(n)
+    U_sp = ca.Sparsity.upper(n)
+    Ls_sp = ca.tril(L_sp, True)
+    Us_sp = ca.triu(U_sp, True)
+    L = ca.MX.sym("L", L_sp)
+    U = ca.MX.sym("U", U_sp)
+    Ls = ca.MX.sym("Ls", Ls_sp)
+    Us = ca.MX.sym("Us", Us_sp)
+    B1 = ca.MX.sym("B1", n, 1)
+    B4 = ca.MX.sym("B4", n, 4)
+    I = ca.MX.eye(n)
+    L1 = I - Ls
+    U1 = I - Us
+
+    f = ca.Function("f", [L, U, Ls, Us, B1, B4], [
+        ca.solve(L, B1), ca.solve(L.T, B1), ca.solve(L, B4), ca.solve(L.T, B4),
+        ca.solve(L1, B1), ca.solve(L1.T, B1), ca.solve(L1, B4), ca.solve(L1.T, B4),
+        ca.solve(U, B1), ca.solve(U.T, B1), ca.solve(U, B4), ca.solve(U.T, B4),
+        ca.solve(U1, B1), ca.solve(U1.T, B1), ca.solve(U1, B4), ca.solve(U1.T, B4),
+    ])
+
+    L_val = np.tril(np.random.default_rng(1).standard_normal((n, n)))
+    np.fill_diagonal(L_val, 3.0 + np.abs(np.diag(L_val)))
+    U_val = np.triu(np.random.default_rng(2).standard_normal((n, n)))
+    np.fill_diagonal(U_val, 3.0 + np.abs(np.diag(U_val)))
+    Ls_val = np.tril(L_val, -1)
+    Us_val = np.triu(U_val, 1)
+    B1_val = np.arange(1, n + 1, dtype=float).reshape(n, 1)
+    B4_val = np.arange(1, 4 * n + 1, dtype=float).reshape(n, 4)
+
+    inputs = [ca.sparsify(ca.DM(L_val)), ca.sparsify(ca.DM(U_val)),
+              ca.project(ca.DM(Ls_val), Ls_sp), ca.project(ca.DM(Us_val), Us_sp),
+              ca.DM(B1_val), ca.DM(B4_val)]
+    expected = [
+        np.linalg.solve(L_val, B1_val), np.linalg.solve(L_val.T, B1_val),
+        np.linalg.solve(L_val, B4_val), np.linalg.solve(L_val.T, B4_val),
+        np.linalg.solve(np.eye(n) - Ls_val, B1_val), np.linalg.solve(np.eye(n) - Ls_val.T, B1_val),
+        np.linalg.solve(np.eye(n) - Ls_val, B4_val), np.linalg.solve(np.eye(n) - Ls_val.T, B4_val),
+        np.linalg.solve(U_val, B1_val), np.linalg.solve(U_val.T, B1_val),
+        np.linalg.solve(U_val, B4_val), np.linalg.solve(U_val.T, B4_val),
+        np.linalg.solve(np.eye(n) - Us_val, B1_val), np.linalg.solve(np.eye(n) - Us_val.T, B1_val),
+        np.linalg.solve(np.eye(n) - Us_val, B4_val), np.linalg.solve(np.eye(n) - Us_val.T, B4_val),
+    ]
+    for r, e in zip(f(*inputs), expected):
+      self.checkarray(r, e, digits=12)
+    self.check_codegen(f, inputs=inputs, digits=12)
+
 if __name__ == '__main__':
     unittest.main()

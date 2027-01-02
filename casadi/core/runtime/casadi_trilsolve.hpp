@@ -25,13 +25,13 @@ void casadi_trilsolve(const casadi_int* sp_a, const T1* nz_a, T1* x, int tr, int
   // Local variables
   casadi_int nrow, ncol, r, c, k, rhs;
   const casadi_int *colind, *row;
+  T1 a, xc;
   // Extract sparsity
   nrow = sp_a[0];
   ncol = sp_a[1];
   colind = sp_a + 2;
   row = colind + ncol + 1;
-  // For all right hand sides
-  for (rhs = 0; rhs < nrhs; ++rhs) {
+  if (nrhs == 1) {
     if (unity) {
       if (tr) {
         // Backward substitution
@@ -52,12 +52,78 @@ void casadi_trilsolve(const casadi_int* sp_a, const T1* nz_a, T1* x, int tr, int
       if (tr) {
         // Backward substitution
         for (c = ncol; c-- > 0; ) {
+          xc = x[c];
           for (k = colind[c + 1]; k-- > colind[c]; ) {
             r = row[k];
             if (r == c) {
-              x[c] /= nz_a[k];
+              xc /= nz_a[k];
             } else {
-              x[c] -= nz_a[k] * x[r];
+              xc -= nz_a[k] * x[r];
+            }
+          }
+          x[c] = xc;
+        }
+      } else {
+        // Forward substitution
+        for (c = 0; c < ncol; ++c) {
+          xc = x[c];
+          for (k = colind[c]; k < colind[c+1]; ++k) {
+            r = row[k];
+            if (r == c) {
+              xc /= nz_a[k];
+              x[r] = xc;
+            } else {
+              x[r] -= nz_a[k] * xc;
+            }
+          }
+        }
+      }
+    }
+  } else {
+    // Multiple right-hand sides: traverse A once across all columns of x
+    if (unity) {
+      if (tr) {
+        // Backward substitution
+        for (c = ncol; c-- > 0; ) {
+          for (k = colind[c + 1]; k-- > colind[c]; ) {
+            r = row[k];
+            a = nz_a[k];
+            for (rhs = 0, x += c; rhs < nrhs; ++rhs, x += nrow) {
+              *x += a * x[r - c];
+            }
+            x -= c + nrhs * nrow;
+          }
+        }
+      } else {
+        // Forward substitution
+        for (c = 0; c < ncol; ++c) {
+          for (k = colind[c]; k < colind[c+1]; ++k) {
+            r = row[k];
+            a = nz_a[k];
+            for (rhs = 0, x += r; rhs < nrhs; ++rhs, x += nrow) {
+              *x += a * x[c - r];
+            }
+            x -= r + nrhs * nrow;
+          }
+        }
+      }
+    } else {
+      if (tr) {
+        // Backward substitution
+        for (c = ncol; c-- > 0; ) {
+          for (k = colind[c + 1]; k-- > colind[c]; ) {
+            r = row[k];
+            a = nz_a[k];
+            if (r == c) {
+              for (rhs = 0, x += c; rhs < nrhs; ++rhs, x += nrow) {
+                *x /= a;
+              }
+              x -= c + nrhs * nrow;
+            } else {
+              for (rhs = 0, x += c; rhs < nrhs; ++rhs, x += nrow) {
+                *x -= a * x[r - c];
+              }
+              x -= c + nrhs * nrow;
             }
           }
         }
@@ -66,16 +132,21 @@ void casadi_trilsolve(const casadi_int* sp_a, const T1* nz_a, T1* x, int tr, int
         for (c = 0; c < ncol; ++c) {
           for (k = colind[c]; k < colind[c+1]; ++k) {
             r = row[k];
+            a = nz_a[k];
             if (r == c) {
-              x[r] /= nz_a[k];
+              for (rhs = 0, x += r; rhs < nrhs; ++rhs, x += nrow) {
+                *x /= a;
+              }
+              x -= r + nrhs * nrow;
             } else {
-              x[r] -= nz_a[k] * x[c];
+              for (rhs = 0, x += r; rhs < nrhs; ++rhs, x += nrow) {
+                *x -= a * x[c - r];
+              }
+              x -= r + nrhs * nrow;
             }
           }
         }
       }
     }
-    // Next right-hand-side
-    x += nrow;
   }
 }
