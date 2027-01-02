@@ -283,6 +283,31 @@ class NLPtests(casadiTestCase):
       {"qpsol_options": qpsol_options, "print_time": False})
     with self.assertInAnyOutput("Indefinite Hessian detected"):
       solver(x0=[0.5, 0.1], lbg=-1, ubg=1)
+    # regularize=True must shift negative Gershgorin eigenvalues (not fmin(0, ...))
+    xs = ca.SX.sym("x", 2)
+    s_reg = ca.nlpsol("s_reg", "qrsqp", {"x": xs, "f": -xs[0]**2 + xs[0]**4 - xs[1]**2 + xs[1]**4},
+      {"regularize": True, "print_header": False, "print_iteration": False,
+       "print_time": False, "qpsol_options": qpsol_options})
+    sol_reg = s_reg(x0=[0.1, 0.1], lbx=[-2, -2], ubx=[2, 2])
+    self.checkarray(sol_reg["f"], ca.DM(-0.5), digits=5)
+    self.assertEqual(s_reg.stats()["return_status"], "Solve_Succeeded")
+    self.assertEqual(s_reg.stats()["unified_return_status"], "SOLVER_RET_SUCCESS")
+    # Failed line-search evaluations must stop at max_iter_ls
+    t = ca.SX.sym("t")
+    s_ls = ca.nlpsol("s_ls", "qrsqp", {"x": t, "f": ca.sqrt(t), "g": 1e20 * t},
+      {"max_iter": 1, "max_iter_ls": 3, "print_header": False, "print_iteration": False,
+       "print_time": False, "qpsol_options": qpsol_options})
+    s_ls(x0=1e-20, lbg=-ca.inf, ubg=-1e20)
+    self.assertLessEqual(s_ls.stats()["n_call_nlp_fg"], 3)
+    # Non-regular sensitivities must report status cleanly and never crash stats()
+    s_nan = ca.nlpsol("s_nan", "qrsqp", {"x": xs, "f": ca.sqrt(xs[0]) + xs[1]**2},
+      {"max_iter": 5, "print_header": False, "print_iteration": False,
+       "print_time": False, "qpsol_options": qpsol_options})
+    self.assertEqual(s_nan.stats()["return_status"], "")
+    s_nan(x0=[-1.0, 0.0])
+    self.assertEqual(s_nan.stats()["return_status"], "Non_Regular_Sensitivities")
+    self.assertEqual(s_nan.stats()["unified_return_status"], "SOLVER_RET_NAN")
+    self.assertFalse(s_nan.stats()["success"])
 
   @requires_nlpsol("ipopt")
   def test_sqpmethod_options(self):
