@@ -497,6 +497,7 @@ namespace casadi {
     if (convexify_) m->add_stat("convexify");
     m->add_stat("BFGS");
     m->add_stat("QP");
+    m->return_status = "";
     return 0;
   }
 
@@ -694,7 +695,7 @@ int Feasiblesqpmethod::feasibility_iterations(void* mem, double tr_rad) const {
   m->arg[1] = d_nlp->p;
   m->res[0] = d->z_feas + nx_;
   if (calc_function(m, "nlp_g")) {
-    uout() << "What does it mean that calc_function fails here??" << std::endl;
+    return -1;
   }
   int inner_iter = 0;
 
@@ -873,7 +874,7 @@ int Feasiblesqpmethod::feasibility_iterations(void* mem, double tr_rad) const {
     m->arg[1] = d_nlp->p;
     m->res[0] = d->z_feas + nx_;
     if (calc_function(m, "nlp_g")) {
-      uout() << "What does it mean that calc_function fails here??" << std::endl;
+      return -1;
     }
 
     //       self.curr_infeas = self.feasibility_measure(self.x_tmp, self.g_tmp)
@@ -963,6 +964,10 @@ int Feasiblesqpmethod::solve(void* mem) const {
     // Number of SQP iterations
     m->iter_count = 0;
 
+    // Reset status
+    m->return_status = "";
+    m->unified_return_status = SOLVER_RET_UNKNOWN;
+
     // Reset
     // m->merit_ind = 0;
     // m->sigma = 0.;    // NOTE: Move this into the main optimization loop
@@ -1022,21 +1027,36 @@ int Feasiblesqpmethod::solve(void* mem) const {
         m->arg[1] = d_nlp->p;
         m->res[0] = &d_nlp->objective;
         if (calc_function(m, "nlp_f")) {
-          uout() << "What does it mean that calc_function fails here??" << std::endl;
+          m->return_status = "Non_Regular_Sensitivities";
+          m->unified_return_status = SOLVER_RET_NAN;
+          if (print_status_)
+            print("MESSAGE(feasiblesqpmethod): "
+                  "No regularity of sensitivities at current point.\n");
+          return 1;
         }
         // Evaluate g
         m->arg[0] = d_nlp->z;
         m->arg[1] = d_nlp->p;
         m->res[0] = d_nlp->z + nx_;
         if (calc_function(m, "nlp_g")) {
-          uout() << "What does it mean that calc_function fails here??" << std::endl;
+          m->return_status = "Non_Regular_Sensitivities";
+          m->unified_return_status = SOLVER_RET_NAN;
+          if (print_status_)
+            print("MESSAGE(feasiblesqpmethod): "
+                  "No regularity of sensitivities at current point.\n");
+          return 1;
         }
         // Evaluate grad_f
         m->arg[0] = d_nlp->z;
         m->arg[1] = d_nlp->p;
         m->res[0] = d->gf;
         if (calc_function(m, "nlp_grad_f")) {
-          uout() << "What does it mean that calc_function fails here??" << std::endl;
+          m->return_status = "Non_Regular_Sensitivities";
+          m->unified_return_status = SOLVER_RET_NAN;
+          if (print_status_)
+            print("MESSAGE(feasiblesqpmethod): "
+                  "No regularity of sensitivities at current point.\n");
+          return 1;
         }
         // Evaluate jac_g
         m->arg[0] = d_nlp->z;
@@ -1053,6 +1073,7 @@ int Feasiblesqpmethod::solve(void* mem) const {
           case 0:
             break;
           default:
+            m->return_status = "Evaluation_Error";
             return 1;
 
         }
@@ -1068,7 +1089,14 @@ int Feasiblesqpmethod::solve(void* mem) const {
             m->arg[2] = &one;
             m->arg[3] = d_nlp->lam + nx_;
             m->res[0] = d->Bk;
-            if (calc_function(m, "nlp_hess_l")) return 1;
+            if (calc_function(m, "nlp_hess_l")) {
+              m->return_status = "Non_Regular_Sensitivities";
+              m->unified_return_status = SOLVER_RET_NAN;
+              if (print_status_)
+                print("MESSAGE(feasiblesqpmethod): "
+                      "No regularity of sensitivities at current point.\n");
+              return 1;
+            }
             if (convexify_) {
               ScopedTiming tic(m->fstats.at("convexify"));
               if (casadi_convexify_eval(&convexify_data_.config,
@@ -1103,7 +1131,12 @@ int Feasiblesqpmethod::solve(void* mem) const {
         m->arg[1] = d_nlp->p;
         m->res[0] = d->gf;
         if (calc_function(m, "nlp_grad_f")) {
-          uout() << "What does it mean that calc_function fails here??" << std::endl;
+          m->return_status = "Non_Regular_Sensitivities";
+          m->unified_return_status = SOLVER_RET_NAN;
+          if (print_status_)
+            print("MESSAGE(feasiblesqpmethod): "
+                  "No regularity of sensitivities at current point.\n");
+          return 1;
         }
         // Evaluate jac_g
         m->arg[0] = d_nlp->z;
@@ -1120,6 +1153,7 @@ int Feasiblesqpmethod::solve(void* mem) const {
           case 0:
             break;
           default:
+            m->return_status = "Evaluation_Error";
             return 1;
         }
         // uout() << "x0: " << *d_nlp->z << std::endl;
@@ -1134,7 +1168,14 @@ int Feasiblesqpmethod::solve(void* mem) const {
             m->arg[2] = &one;
             m->arg[3] = d_nlp->lam + nx_;
             m->res[0] = d->Bk;
-            if (calc_function(m, "nlp_hess_l")) return 1;
+            if (calc_function(m, "nlp_hess_l")) {
+              m->return_status = "Non_Regular_Sensitivities";
+              m->unified_return_status = SOLVER_RET_NAN;
+              if (print_status_)
+                print("MESSAGE(feasiblesqpmethod): "
+                      "No regularity of sensitivities at current point.\n");
+              return 1;
+            }
             if (convexify_) {
               ScopedTiming tic(m->fstats.at("convexify"));
               if (casadi_convexify_eval(&convexify_data_.config,
@@ -1291,19 +1332,22 @@ int Feasiblesqpmethod::solve(void* mem) const {
         m->arg[1] = d_nlp->p;
         m->res[0] = &d->f_feas;
         if (calc_function(m, "nlp_f")) {
-          uout() << "What does it mean that calc_function fails here??" << std::endl;
-        }
-        tr_ratio = eval_tr_ratio(d_nlp->objective, d->f_feas, m_k);
-        tr_update(mem, tr_rad, tr_ratio);
-        if (tr_rad < feas_tol_) {
-          if (print_status_) print("MESSAGE(feasiblesqpmethod): "
-            "Trust-region radius smaller than feasibility!! "
-            "Abort!!.\n");
-          m->return_status = "Trust_Region_Radius_Becomes_Too_Small";
-          break;
-        }
+          if (print_iteration_) uout() << "Rejected inner iterates" << std::endl;
+          tr_rad = 0.5 * casadi_masked_norm_inf(nx_, d->dx, d->tr_mask);
+          step_accepted = -1;
+        } else {
+          tr_ratio = eval_tr_ratio(d_nlp->objective, d->f_feas, m_k);
+          tr_update(mem, tr_rad, tr_ratio);
+          if (tr_rad < feas_tol_) {
+            if (print_status_) print("MESSAGE(feasiblesqpmethod): "
+              "Trust-region radius smaller than feasibility!! "
+              "Abort!!.\n");
+            m->return_status = "Trust_Region_Radius_Becomes_Too_Small";
+            break;
+          }
 
-        step_accepted = step_update(mem, tr_ratio);
+          step_accepted = step_update(mem, tr_ratio);
+        }
       }
 
       if (!exact_hessian_) {
@@ -2330,7 +2374,7 @@ void Feasiblesqpmethod::codegen_declarations(CodeGenerator& g) const {
   Dict Feasiblesqpmethod::get_stats(void* mem) const {
     Dict stats = Nlpsol::get_stats(mem);
     auto m = static_cast<FeasiblesqpmethodMemory*>(mem);
-    stats["return_status"] = m->return_status;
+    stats["return_status"] = m->return_status ? m->return_status : "";
     stats["iter_count"] = m->iter_count;
     return stats;
   }

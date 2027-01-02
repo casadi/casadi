@@ -30,7 +30,7 @@ import numpy as np
 import unittest
 from types import *
 from numpy import array
-from helpers import args, casadiTestCase, codegen_check_digits, memory_heavy, requires_conic, requires_nlpsol
+from helpers import args, capture_stdout, casadiTestCase, codegen_check_digits, memory_heavy, requires_conic, requires_nlpsol
 import itertools
 from typing import Any
 import copy
@@ -3466,6 +3466,40 @@ class NLPtests(casadiTestCase):
       ps = ca.DM(list(range(8))).T
       for k in range(5):
         self.checkarray(m(ps), ps, digits=6)
+
+  @requires_nlpsol("feasiblesqpmethod")
+  def test_feasiblesqp_nan_status_and_stats(self):
+    x = ca.SX.sym("x")
+    opts = {
+        "qpsol": "qrqp",
+        "qpsol_options": {"print_iter": False, "print_header": False, "error_on_fail": False},
+        "regularity_check": False,
+        "error_on_fail": False,
+        "print_header": False,
+        "print_time": False,
+        "verbose": False,
+    }
+    solver = ca.nlpsol("solver", "feasiblesqpmethod", {"x": x, "f": ca.sqrt(x)}, opts)
+    with capture_stdout() as out:
+        solver(x0=-1.0, lbx=-10.0, ubx=10.0)
+    self.assertNotIn("What does it mean", out[0])
+    self.assertNotIn("What does it mean", out[1])
+    stats = solver.stats()
+    self.assertEqual(stats["return_status"], "Non_Regular_Sensitivities")
+    self.assertEqual(stats["unified_return_status"], "SOLVER_RET_NAN")
+    self.assertFalse(stats["success"])
+
+    # Also verify NaN in constraint evaluation during feasibility restoration
+    solver_g = ca.nlpsol(
+        "solver_g", "feasiblesqpmethod", {"x": x, "f": (x - 2) ** 2, "g": ca.sqrt(x)}, opts
+    )
+    with capture_stdout() as out:
+        solver_g(x0=-1.0, lbx=-10.0, ubx=10.0, lbg=0.0, ubg=10.0)
+    self.assertNotIn("What does it mean", out[0])
+    self.assertNotIn("What does it mean", out[1])
+    stats_g = solver_g.stats()
+    self.assertFalse(stats_g["success"])
+    self.assertEqual(stats_g["unified_return_status"], "SOLVER_RET_NAN")
 
 if __name__ == '__main__':
     unittest.main()

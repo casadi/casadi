@@ -52,7 +52,7 @@ namespace casadi {
 
     casadi_int merit_ind;
     /// Last return status
-    const char* return_status;
+    const char* return_status = "";
 
     /// Iteration count
     int iter_count;
