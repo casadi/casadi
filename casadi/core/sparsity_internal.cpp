@@ -3406,6 +3406,31 @@ namespace casadi {
       // Ordering
       std::vector<casadi_int> ord = largest_first();
 
+      // Number of hubs: minimizes the hub count plus the largest remaining degree
+      const casadi_int* colind = this->colind();
+      casadi_int nhub = 0, best = ord.empty() ? 0 : colind[ord[0]+1]-colind[ord[0]];
+      for (casadi_int k=1; k<best; ++k) {
+        casadi_int rest = colind[ord[k]+1]-colind[ord[k]];
+        if (k+rest<best) {
+          best = k+rest;
+          nhub = k;
+        }
+      }
+
+      // Hubs get a color of their own, the remaining vertices are colored without them
+      if (nhub>0) {
+        std::vector<casadi_int> hubs(ord.begin(), ord.begin()+nhub);
+        std::vector<casadi_int> rem = complement(hubs, size2()), mapping;
+        Sparsity sp_rem = sub(rem, rem, mapping, false);
+        Sparsity ret_rem = sp_rem.star_coloring(1, cutoff-nhub);
+        if (ret_rem.is_null()) return ret_rem;
+        std::vector<casadi_int> color(size2());
+        std::vector<casadi_int> rem_col = ret_rem.get_col();
+        for (casadi_int el=0; el<rem_col.size(); ++el) color[rem[ret_rem.row(el)]] = rem_col[el];
+        for (casadi_int k=0; k<nhub; ++k) color[hubs[k]] = ret_rem.size2()+k;
+        return Sparsity::triplet(size2(), ret_rem.size2()+nhub, range(size2()), color);
+      }
+
       // Create a new sparsity pattern
       Sparsity sp_permuted = pmult(ord, true, true, true);
 
