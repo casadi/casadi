@@ -1417,8 +1417,9 @@ class Matrixtests(casadiTestCase):
     
 
   def test_logsumexp_empty(self):
-    with self.assertInException("Argument must be nonempty"):
-      ca.logsumexp(ca.DM(0, 1))
+    for T in [ca.DM, ca.SX, ca.MX]:
+      self.checkarray(ca.evalf(ca.logsumexp(T(0, 1))), ca.DM(-inf))
+      self.checkarray(ca.evalf(ca.logsumexp(T(0, 1), T(0.1))), ca.DM(-inf))
 
   def test_linspace_nsteps(self):
     for T in [ca.DM, ca.SX, ca.MX]:

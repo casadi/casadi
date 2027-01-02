@@ -1315,7 +1315,7 @@ public class MatrixTest extends CasadiTestCase {
 
   @Test
   public void test_logsumexp_empty() {
-    assertInException("Argument must be nonempty", () -> ca.logsumexp(new DM(0, 1)));
+    checkarray(ca.logsumexp(new DM(0, 1)), Double.NEGATIVE_INFINITY);
   }
 
   @Test

@@ -719,7 +719,7 @@ tests =
       b0 <- DM.randWith n 1
       let x0 = DM.newWith p r
       checkArray (C.apply1 f0 [x0, b0]) (C.apply1 f1 [x0, b0])
-  , test "Matrix.test_logsumexp_empty" $ assertThrows "Argument must be nonempty" (return $! (C.logsumexp (DM.newWith 0 1) :: DM))
+  , test "Matrix.test_logsumexp_empty" $ checkArray (C.logsumexp (DM.newWith 0 1) :: DM) (DM.new (-1/0 :: Double))
   , test "Matrix.test_linspace_nsteps" $
       forM_ [0, -1] $ \n -> assertThrows "must be at least 1" (return $! (C.linspace (DM.new (0 :: Double)) (DM.new (1 :: Double)) n :: DM))
   , test "Matrix.test_densify_value" $

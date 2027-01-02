@@ -1190,7 +1190,7 @@ public class MatrixTest : CasadiTestCase {
   }
 
   public void test_logsumexp_empty() {
-    assertInException("Argument must be nonempty", () => ca.logsumexp(ca.DM(0, 1)));
+    checkarray(ca.logsumexp(ca.DM(0, 1)), double.NegativeInfinity);
   }
 
   public void test_linspace_nsteps() {

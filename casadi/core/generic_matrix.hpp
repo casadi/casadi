@@ -628,7 +628,8 @@ namespace casadi {
 
         Can be used to achieve a smooth max.
 
-        The argument must be a dense column vector; a scalar is returned unchanged.
+        The argument must be a dense column vector; a scalar is returned unchanged, an empty
+        vector gives -inf.
         Implementations for DM/SX/MX are hardened against overflow by shifting with the
         largest entry. Implementations for DM/MX are more accurate with log1p (*).
 
@@ -653,6 +654,7 @@ namespace casadi {
         \identifier{1bs} */
     inline friend MatType logsumexp(const MatType& x, const MatType& margin) {
       if (x.is_scalar(true)) return x;
+      if (x.is_empty()) return MatType::logsumexp(x);
       MatType alpha = log(x.size1()) / margin;
       return MatType::logsumexp(alpha*x)/alpha;
     }
@@ -2465,7 +2467,7 @@ namespace casadi {
   MatType GenericMatrix<MatType>::logsumexp(const MatType& x) {
     casadi_assert(x.is_dense(), "Argument must be dense");
     casadi_assert(x.is_column(), "Argument must be column vector");
-    casadi_assert(!x.is_empty(), "Argument must be nonempty");
+    if (x.is_empty()) return -inf;
     // Call the class specific method
     return MatType::_logsumexp(x);
   }
