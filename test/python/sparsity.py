@@ -1073,6 +1073,7 @@ class Sparsitytests(casadiTestCase):
           else:
             kt = k_of[(c, r)]
             self.checkarray(H[c, r], HS[c, which[kt]], "star_coloring_new")
+
     rng = numpy.random.RandomState(5)
     pats = []
     for k in range(20):
@@ -1099,6 +1100,29 @@ class Sparsitytests(casadiTestCase):
     S = ca.Sparsity.dense(3, 3).uni_coloring(ca.Sparsity.dense(3, 3))
     self.assertEqual(S.size2(), 3)
     self.assertEqual(ca.Sparsity.diag(5).largest_first(), [0, 1, 2, 3, 4])
+
+  def test_slice_nested_all(self):
+    # Nested Slice::all(outer, len) must handle non-divisible steps, negative steps,
+    # unbounded slices, wrong-direction empty slices, and zero steps without looping forever.
+    self.assertEqual(ca.Slice(1, 5, 2).all(ca.Slice(0, 15, 5), 15), [1, 3, 6, 8, 11, 13])
+    self.assertEqual(ca.Slice(0, 2, 1).all(ca.Slice(0, 5, 2), 6), [0, 1, 2, 3, 4, 5])
+    self.assertEqual(ca.Slice(0, 3, 2).all(ca.Slice(0, 8, 3), 8), [0, 2, 3, 5, 6, 8])
+    self.assertEqual(ca.Slice(0, 3, 2).all(ca.Slice(0, 5, 2), 6), [0, 2, 2, 4, 4, 6])
+    self.assertEqual(ca.Slice(0, 2, 1).all(ca.Slice(5, 0, -2), 10), [5, 6, 3, 4, 1, 2])
+    self.assertEqual(ca.Slice(0, 2, 1).all(ca.Slice(5, 2, 1), 10), [])
+    self.assertEqual(ca.Slice(3, 1, 1).all(ca.Slice(0, 4, 2), 10), [])
+    self.assertEqual(ca.Slice(0, 2, 1).all(ca.Slice(), 4), [0, 1, 1, 2, 2, 3, 3, 4])
+    # Unbounded and negative start/stop, against Python range slicing
+    for inner, outer in [(slice(None, None, -1), slice(None, None, -2)), (slice(-3, None), slice(-5, -1)),
+                         (slice(1, -1), slice(None, -2, 2)), (slice(None, 2), slice(-2, None))]:
+      self.assertEqual(ca.Slice(inner).all(outer, 6),
+                       [o + i for o in range(6)[outer] for i in range(6)[inner]])
+    with self.assertRaisesRegex(Exception, "Slice step must be non-zero"):
+      ca.Slice(0, 2, 1).all(ca.Slice(0, 4, 0), 10)
+    with self.assertRaisesRegex(Exception, "Slice step must be non-zero"):
+      ca.Slice(0, 2, 0).all(ca.Slice(0, 4, 2), 10)
+    with self.assertRaisesRegex(Exception, "out of bounds"):
+      ca.Slice(0, 2, 1).all(ca.Slice(0, 20, 2), 10)
 
   def test_export_code(self):
     self.message("matlab export of a pattern")
