@@ -41,7 +41,7 @@ jobs:
       run: |
         # Solver set of the binaries workflow (native runner: no MATLAB_IPC/SPRAL, as for its julia job)
         flags="$(yq '.env.build_flags' .github/workflows/binaries.yml) $(yq '.env.build_flags_julia_off' .github/workflows/binaries.yml)"
-        # -O2 without NDEBUG: ~5x faster than Debug, same line coverage
+        # -O2 without NDEBUG: faster than Debug, same line coverage
         cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE=-O2 -DCMAKE_CXX_FLAGS_RELEASE=-O2 \
           -DWITH_COVERAGE=ON -DWITH_SELFCONTAINED=ON -DWITH_PYTHON=ON -DWITH_PYTHON3=ON -DSWIG_IMPORT=ON \
           -DPython3_EXECUTABLE=$(which python) -DCMAKE_INSTALL_PREFIX=$PWD/install -DPYTHON_PREFIX=$PWD/install \
@@ -74,22 +74,30 @@ jobs:
           $(g++ -print-file-name=libstdc++.so.6) $RUNNER_TEMP/syslibs/
         echo "LD_LIBRARY_PATH=$RUNNER_TEMP/syslibs:$LD_LIBRARY_PATH" >> $GITHUB_ENV
 
-    - name: baseline (latest coverage run on main)
+    - name: baselines (latest coverage runs on main, newest first)
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        set -- $(gh run list -R ${{ github.repository }} -w coverage.yml -b main -s success -L 1 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
-        if [ $# = 2 ] && gh run download $1 -R ${{ github.repository }} -n coverage -D baseline; then
-          echo "BASELINE=--baseline baseline/coverage.json.gz --baseline-rev $2" >> $GITHUB_ENV
-        fi
+        gh run list -R ${{ github.repository }} -w coverage.yml -b main -s success -L 3 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"' |
+        while read id sha; do
+          if gh run download $id -R ${{ github.repository }} -n coverage -D baseline_$id; then
+            echo -n " --baseline baseline_$id/coverage.json.gz --baseline-rev $sha" >> baseline_args
+          fi
+        done
+        [ -f baseline_args ] && echo "BASELINE=$(cat baseline_args)" >> $GITHUB_ENV || true
 
     - name: coverage
       run: |
+        # Red on branches and PRs when coverage shrinks against main
         python misc/coverage.py run --build build --pythonpath install --run_slow --procs 2 \
           --logdir coverage_logs --summary 60 --uncovered uncovered.txt --json coverage.json.gz \
-          --html coverage_html --markdown summary.md $BASELINE | tee report.txt
+          --html coverage_html --markdown summary.md $BASELINE \
+          ${{ github.ref != 'refs/heads/main' && '--fail-on-shrink' || '' }} 2>&1 | tee report.txt
+        rc=${PIPESTATUS[0]}
         cat summary.md >> $GITHUB_STEP_SUMMARY
         { echo 'Failing suites:'; echo '```'; grep ' rc=' report.txt | grep -v ' rc=0$' || true; echo '```'; } >> $GITHUB_STEP_SUMMARY
+        # Not exit: in a login shell it runs ~/.bash_logout, whose status replaces rc
+        [ $rc = 0 ]
       shell: bash -el {0}
 
     - uses: actions/upload-artifact@v7.0.1

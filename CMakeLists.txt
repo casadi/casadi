@@ -641,9 +641,9 @@ endif()
 #######################################################################
 option(WITH_COVERAGE "Create coverage report" OFF)
 if(WITH_COVERAGE)
-# -pthread would otherwise select atomic counters (~4x slower)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -fprofile-arcs -ftest-coverage -fprofile-update=single")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -fprofile-arcs -ftest-coverage -fprofile-update=single")
+# Atomic counters: threaded tests otherwise corrupt the line counts
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -fprofile-arcs -ftest-coverage -fprofile-update=atomic")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -fprofile-arcs -ftest-coverage -fprofile-update=atomic")
 set(CMAKE_EXE_LINKER_FLAGS  " -lgcov -fprofile-arcs --coverage ${CMAKE_EXE_LINKER_FLAGS}")
 endif()
 
