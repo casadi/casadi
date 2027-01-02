@@ -2718,6 +2718,8 @@ namespace casadi {
     } else if (nrow>0 && ncol<0) {
       return _reshape(nrow, numel()/nrow);
     }
+    casadi_assert(nrow>=0 && ncol>=0, "reshape: cannot infer a dimension of " + dim()
+                  + " reshaped to " + str(nrow) + "x" + str(ncol) + ".");
 
     casadi_assert(numel() == nrow*ncol,
                           "reshape: number of elements must remain the same. Old shape is "

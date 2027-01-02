@@ -781,6 +781,8 @@ class Sparsitytests(casadiTestCase):
     self.assertEqual(ca.reshape(ca.MX.sym("x", 6), 2, -1).shape, (2, 3))
     with self.assertRaisesRegex(Exception, "than casadi_int can count"):
       ca.reshape(ca.Sparsity(0, 0), -1, 2**63-1)
+    with self.assertInException("cannot infer a dimension of 0x3 reshaped to 0x-1"):
+      ca.reshape(ca.Sparsity(0, 3), 0, -1)
 
   def test_nonzeros_empty(self):
     self.assertEqual(ca.Sparsity.nonzeros(0, 3, []).shape, (0, 3))
