@@ -6604,5 +6604,33 @@ class MXtests(casadiTestCase):
         with self.assertRaisesRegex(Exception, "must match dim_a"):
           ca.einstein(X, X, d, [2, 2], [], [-1, -2], [-1, -2], [])
 
+  def test_mtimes_dense_packed_edge_cases(self):
+    rng = np.random.default_rng(12345)
+    for m, k, n in [(4, 16, 4), (16, 16, 4), (17, 17, 5), (33, 129, 65)]:
+      X = ca.DM(rng.standard_normal((m, k)))
+      Z0 = ca.DM(rng.standard_normal((m, n)))
+      Y0 = ca.DM(rng.standard_normal((k, n)))
+      xs = ca.MX.sym("x", m, k)
+      y0s = ca.MX.sym("y0", k, n)
+      z0s = ca.MX.sym("z0", m, n)
+      f0 = ca.Function("f0", [xs, y0s, z0s], [z0s + ca.mtimes(xs, y0s)])
+      self.checkarray(f0(X, Y0, Z0), Z0 + X @ Y0, digits=10)
+      self.check_codegen(f0, inputs=[X, Y0, Z0])
+
+      Y1 = ca.DM(rng.standard_normal((m, n)))
+      Z1 = ca.DM(rng.standard_normal((k, n)))
+      y1s = ca.MX.sym("y1", m, n)
+      z1s = ca.MX.sym("z1", k, n)
+      f1 = ca.Function("f1", [xs, y1s, z1s], [z1s + ca.mtimes(xs.T, y1s)])
+      self.checkarray(f1(X, Y1, Z1), Z1 + X.T @ Y1, digits=10)
+      self.check_codegen(f1, inputs=[X, Y1, Z1])
+
+    # Aliasing check: z overlaps x in in-place subassignment
+    A = ca.DM(rng.standard_normal((32, 32)))
+    B = ca.DM(rng.standard_normal((32, 32)))
+    M = ca.DM(A)
+    M[:, :] = M @ B
+    self.checkarray(M, A @ B, digits=10)
+
 if __name__ == '__main__':
     unittest.main()
