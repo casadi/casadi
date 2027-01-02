@@ -1502,6 +1502,21 @@ class Matrixtests(casadiTestCase):
     with self.assertInException("must be a multiple of n"):
       ca.vertsplit_n(x.T, 0)
 
+  def test_norm_inf_nan(self):
+    nan = float("nan")
+    for T in [ca.DM, ca.SX]:
+      for vec in ([nan, 0.0], [0.0, nan], [nan, 3.0]):
+        self.assertTrue(np.isnan(float(ca.norm_inf(T(vec)))))
+      self.assertEqual(float(ca.norm_inf(T([1.0, -3.0]))), 3.0)
+      self.assertEqual(float(ca.norm_inf(T(0, 1))), 0.0)
+    x = ca.MX.sym("x", 3)
+    f = ca.Function("f", [x], [ca.norm_inf(x)])
+    for vec in ([nan, 0.0, 0.0], [0.0, nan, 0.0], [1.0, 0.0, nan]):
+      self.assertTrue(np.isnan(float(f(vec))))
+    self.assertEqual(float(f([1.0, -4.0, 2.0])), 4.0)
+    self.check_codegen(f, inputs=[ca.DM([1.0, -4.0, 2.0])])
+
+
   def test_diagsplit_offset_lengths(self):
     with self.assertInException("offset1 and offset2 must have the same length"):
       ca.diagsplit(ca.DM.ones(4, 4), 1, 2)

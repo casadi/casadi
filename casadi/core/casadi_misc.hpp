@@ -1001,7 +1001,8 @@ namespace casadi {
   T norm_inf(const std::vector<T>& x) {
     T ret = 0;
     for (casadi_int k=0; k<x.size(); ++k) {
-      ret = fmax(ret, fabs(x[k]));
+      T v = fabs(x[k]);
+      ret = v!=v ? v : (ret!=ret ? ret : fmax(ret, v));
     }
     return ret;
   }
