@@ -2,7 +2,7 @@
 """Line coverage of the CasADi C++ sources, as exercised by e.g. test/python.
 
 Configure with -DWITH_COVERAGE=ON (optimised without NDEBUG, e.g. -DCMAKE_BUILD_TYPE=Release
--DCMAKE_CXX_FLAGS_RELEASE=-O2: ~5x faster than Debug, same line coverage), build, then:
+-DCMAKE_CXX_FLAGS_RELEASE=-O2: faster than Debug, same line coverage), build, then:
 
   python misc/coverage.py reset  --build build
   (cd test/python && python mx.py; python sx.py; ...)
@@ -14,6 +14,8 @@ or all in one go (reset, every suite of test/python/alltests.py, report):
 
 --html DIR writes a static report; --baseline cov.json.gz --baseline-rev SHA adds the
 change against an earlier run (lines that lost coverage, coverage of changed lines).
+Repeat both for older runs (newest first): a line then lost coverage only if every baseline
+covered it. --fail-on-shrink exits 1 on lost lines or uncovered changed lines.
 
 Counts of a line are summed over all translation units (headers, templates).
 A line is excluded with a trailing "// LCOV_EXCL_LINE" comment, a region with
@@ -195,10 +197,21 @@ def map_line(hunks, o):
   return o + off
 
 
+def covered_in(fn, rev):
+  # Lines covered in an older baseline, mapped to the current version
+  hunks = diff_hunks(rev) if rev else None
+  out = {}
+  for rel, lines in load_json(fn).items():
+    h = hunks.get(rel, []) if hunks else []
+    out[rel] = set(map_line(h, o) for o, c in lines.items() if c > 0) - {None}
+  return out
+
+
 def compare(args, files):
   # Coverage relative to a baseline (json of an earlier run at --baseline-rev)
-  base = load_json(args.baseline)
-  hunks = diff_hunks(args.baseline_rev) if args.baseline_rev else None
+  revs = (args.baseline_rev or []) + [None] * len(args.baseline)
+  base = load_json(args.baseline[0])
+  hunks = diff_hunks(revs[0]) if revs[0] else None
   r = {"hit": 0, "tot": 0, "files": {}, "lost": {}, "gained": 0, "patch": {}}
   for rel, lines in base.items():
     if rel not in files:
@@ -219,6 +232,13 @@ def compare(args, files):
     r["files"][rel] = (bh, bt)
     r["hit"] += bh
     r["tot"] += bt
+  # Lines that some older baseline missed are flaky, not lost
+  for fn, rev in zip(args.baseline[1:], revs[1:]):
+    cov = covered_in(fn, rev)
+    for rel in list(r["lost"]):
+      r["lost"][rel] = [n for n in r["lost"][rel] if n in cov.get(rel, ())]
+      if not r["lost"][rel]:
+        del r["lost"][rel]
   for rel in r["lost"]:
     r["lost"][rel].sort()
   for rel, hs in (hunks or {}).items():
@@ -418,6 +438,11 @@ def report(args):
     write_markdown(args, rows, cmp)
   if args.html:
     write_html(args, rows, files, cov, cmp)
+  if cmp and args.fail_on_shrink:
+    nlost = sum(map(len, cmp["lost"].values()))
+    nmiss = sum(len(m) for h, m in cmp["patch"].values())
+    if nlost or nmiss:
+      sys.exit("coverage shrank: %d lines lost coverage, %d changed lines uncovered" % (nlost, nmiss))
 
 
 def main():
@@ -435,8 +460,12 @@ def main():
   p.add_argument("--uncovered", help="write uncovered line ranges per file")
   p.add_argument("--json", help="write raw line counts (.json or .json.gz)")
   p.add_argument("--from-json", help="report: read line counts from an earlier --json instead of .gcda")
-  p.add_argument("--baseline", help="compare against the --json of an earlier run")
-  p.add_argument("--baseline-rev", help="git revision of --baseline: maps its lines, gives changed lines")
+  p.add_argument("--baseline", action="append",
+                 help="compare against the --json of an earlier run; repeat for older runs")
+  p.add_argument("--baseline-rev", action="append",
+                 help="git revision of --baseline: maps its lines, gives changed lines")
+  p.add_argument("--fail-on-shrink", action="store_true",
+                 help="exit 1 on lines that lost coverage or uncovered changed lines")
   p.add_argument("--markdown", help="write a Markdown summary (e.g. $GITHUB_STEP_SUMMARY)")
   p.add_argument("--html", help="write a static HTML report into this directory")
   p.add_argument("-j", "--jobs", type=int, default=4)
