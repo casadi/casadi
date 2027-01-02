@@ -619,6 +619,7 @@ Dict OptiNode::user_dict(const MX& m) const {
 }
 
 MX OptiNode::dual(const MX& m) const {
+  if (m.is_empty() && !has_con(m)) return MX(m.size());
   return meta_con(m).dual;
 }
 
@@ -1222,9 +1223,8 @@ void OptiNode::subject_to(const MX& g, const DM& linear_scale, const Dict& optio
   assert_only_opti_nondual(g);
   mark_problem_dirty();
 
-  casadi_assert(!g.is_empty(),    "You passed an empty expression to `subject_to`. "
-                                  "Make sure the number of rows and columns is non-zero. "
-                                  "Got " + g.dim(true) + ".");
+  // An empty constraint constrains nothing
+  if (g.is_empty()) return;
   casadi_assert(g.nnz()>0,        "You passed a fully sparse expression to `subject_to`. "
                                   "Make sure the expression has at least one nonzero. "
                                   "Got " + g.dim(true) + ".");

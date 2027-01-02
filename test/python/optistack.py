@@ -1796,6 +1796,28 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
                 opti.set_initial(x, v)
 
     @requires_nlpsol("ipopt")
+    def test_empty_constraint(self):
+        opti = ca.Opti()
+        x = opti.variable(2)
+        e = opti.variable(0, 1)
+        opti.minimize(ca.sumsqr(x-1))
+        opti.subject_to(x[0] <= 0.5)
+        g = x[0:0] <= 1
+        opti.subject_to(g)
+        opti.subject_to(e >= 0)
+        opti.solver("ipopt", {"print_time": False}, {"print_level": 0, "sb": "yes"})
+        sol = opti.solve()
+        ref = ca.Opti()
+        y = ref.variable(2)
+        ref.minimize(ca.sumsqr(y-1))
+        ref.subject_to(y[0] <= 0.5)
+        ref.solver("ipopt", {"print_time": False}, {"print_level": 0, "sb": "yes"})
+        sol_ref = ref.solve()
+        self.checkarray(sol.value(x), sol_ref.value(y))
+        self.assertEqual(ca.DM(sol.value(opti.dual(g))).shape, (0, 1))
+        self.assertEqual(opti.ng, ref.ng)
+
+    @requires_nlpsol("ipopt")
     def test_to_function_dict(self):
         opti = ca.Opti()
         x = opti.variable()
