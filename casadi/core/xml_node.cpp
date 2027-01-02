@@ -128,11 +128,13 @@ void XmlNode::read(const std::string& str, bool* val) {
 void XmlNode::read(const std::string& str, size_t* val) {
   std::istringstream buffer(str);
   buffer >> *val;
+  casadi_assert(!buffer.fail(), "XmlNode::read: Cannot parse '" + str + "' as size_t.");
 }
 
 void XmlNode::read(const std::string& str, casadi_int* val) {
   std::istringstream buffer(str);
   buffer >> *val;
+  casadi_assert(!buffer.fail(), "XmlNode::read: Cannot parse '" + str + "' as casadi_int.");
 }
 
 // A value of XML Schema's xs:double, which FMI uses for floating-point attributes: a number, or
@@ -156,7 +158,7 @@ void XmlNode::read(const std::string& str, double* val) {
   std::istringstream buffer(str);
   std::string s;
   buffer >> s;
-  read_xs_double(s, val);
+  casadi_assert(read_xs_double(s, val), "XmlNode::read: Cannot parse '" + str + "' as double.");
 }
 
 void XmlNode::read(const std::string& str, std::vector<double>* val) {
