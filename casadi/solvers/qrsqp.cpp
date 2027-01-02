@@ -283,6 +283,7 @@ namespace casadi {
     m->merit_mem = w; w += merit_memsize_;
 
     m->iter_count = -1;
+    m->return_status = "";
   }
 
   int Qrsqp::solve(void* mem) const {
@@ -302,6 +303,8 @@ namespace casadi {
     m->merit_ind = 0;
     m->sigma = 0.;    // NOTE: Move this into the main optimization loop
     m->reg = 0;
+    m->return_status = "";
+    m->success = false;
 
     // Default stepsize
     double t = 0;
@@ -318,7 +321,18 @@ namespace casadi {
       m->res[1] = m->gf;
       m->res[2] = d_nlp->z + nx_;
       m->res[3] = m->Jk;
-      if (calc_function(m, "nlp_jac_fg")) return 1;
+      switch (calc_function(m, "nlp_jac_fg")) {
+        case -1:
+          m->return_status = "Non_Regular_Sensitivities";
+          m->unified_return_status = SOLVER_RET_NAN;
+          print("MESSAGE(qrsqp): No regularity of sensitivities at current point.\n");
+          return 1;
+        case 0:
+          break;
+        default:
+          m->return_status = "Evaluation_Error";
+          return 1;
+      }
 
       // Evaluate the gradient of the Lagrangian
       casadi_copy(m->gf, nx_, m->gLag);
@@ -377,11 +391,22 @@ namespace casadi {
         m->arg[2] = &one;
         m->arg[3] = d_nlp->lam + nx_;
         m->res[0] = m->Bk;
-        if (calc_function(m, "nlp_hess_l")) return 1;
+        switch (calc_function(m, "nlp_hess_l")) {
+          case -1:
+            m->return_status = "Non_Regular_Sensitivities";
+            m->unified_return_status = SOLVER_RET_NAN;
+            print("MESSAGE(qrsqp): No regularity of sensitivities at current point.\n");
+            return 1;
+          case 0:
+            break;
+          default:
+            m->return_status = "Evaluation_Error";
+            return 1;
+        }
 
         // Determining regularization parameter with Gershgorin theorem
         if (regularize_) {
-          m->reg = std::fmin(0, -casadi_lb_eig(Hsp_, m->Bk));
+          m->reg = std::fmax(0., -casadi_lb_eig(Hsp_, m->Bk));
           if (m->reg > 0) casadi_regularize(Hsp_, m->Bk, m->reg);
         }
       } else if (m->iter_count==0) {
@@ -469,6 +494,11 @@ namespace casadi {
           m->res[0] = &fk_cand;
           m->res[1] = m->z_cand + nx_;
           if (calc_function(m, "nlp_fg")) {
+            // Avoid infinite loop when line-search evaluation fails
+            if (ls_iter == max_iter_ls_) {
+              ls_success = false;
+              break;
+            }
             // line-search failed, skip iteration
             t = beta_ * t;
             continue;
@@ -526,7 +556,7 @@ namespace casadi {
                                   casadi_int ls_trials, bool ls_success) const {
     print("%4d %14.6e %9.2e %9.2e %9.2e ", iter, obj, pr_inf, du_inf, dx_norm);
     if (rg>0) {
-      print("%7.2d ", log10(rg));
+      print("%7.2f ", log10(rg));
     } else {
       print("%7s ", "-");
     }
@@ -565,7 +595,7 @@ namespace casadi {
   Dict Qrsqp::get_stats(void* mem) const {
     Dict stats = Nlpsol::get_stats(mem);
     auto m = static_cast<QrsqpMemory*>(mem);
-    stats["return_status"] = m->return_status;
+    stats["return_status"] = m->return_status ? m->return_status : "";
     stats["iter_count"] = m->iter_count;
     return stats;
   }

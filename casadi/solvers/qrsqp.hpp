@@ -74,7 +74,7 @@ namespace casadi {
     size_t merit_ind;
 
     /// Last return status
-    const char* return_status;
+    const char* return_status = "";
 
     /// Iteration count
     int iter_count;
