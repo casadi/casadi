@@ -1930,6 +1930,7 @@ namespace casadi {
       this->auxiliaries << sanitize_source(casadi_max_viol_str, inst);
       break;
     case AUX_SUM_VIOL:
+      add_auxiliary(AUX_FMAX);
       this->auxiliaries << sanitize_source(casadi_sum_viol_str, inst);
       break;
     case AUX_SUM:

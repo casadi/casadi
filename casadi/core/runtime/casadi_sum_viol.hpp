@@ -17,6 +17,17 @@
 //    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
 
+// C-REPLACE "fmax" "casadi_fmax"
+// C-REPLACE "casadi_sv_is_nan<T1>(v)" "(v!=v)"
+// C-REPLACE "casadi_sv_is_nan<T1>(r)" "(r!=r)"
+
+#if defined(__cplusplus)
+template<typename T1>
+inline bool casadi_sv_is_nan(const T1& x) {
+  return casadi_limits<T1>::is_nan(x);
+}
+#endif
+
 // SYMBOL "sum_viol"
 template<typename T1>
 T1 casadi_sum_viol(casadi_int n, const T1* x, const T1* lb, const T1* ub) {
@@ -25,13 +36,22 @@ T1 casadi_sum_viol(casadi_int n, const T1* x, const T1* lb, const T1* ub) {
   const T1 zero = 0;
   r = 0;
   for (i=0; i<n; ++i) {
-    T1 x_i, lb_i, ub_i;
+    T1 x_i, lb_i, ub_i, v;
     x_i = x ? *x++ : zero;
     lb_i = lb ? *lb++ : zero;
     ub_i = ub ? *ub++ : zero;
-    // C-REPLACE "fmax" "casadi_fmax"
-    r += fmax(x_i-ub_i, zero);
-    r += fmax(lb_i-x_i, zero);
+    v = x_i-ub_i;
+    if (casadi_sv_is_nan<T1>(v)) {
+      r += v;
+    } else if (!casadi_sv_is_nan<T1>(r)) {
+      r += fmax(v, zero);
+    }
+    v = lb_i-x_i;
+    if (casadi_sv_is_nan<T1>(v)) {
+      r += v;
+    } else if (!casadi_sv_is_nan<T1>(r)) {
+      r += fmax(v, zero);
+    }
   }
   return r;
 }

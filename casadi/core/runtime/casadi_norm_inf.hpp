@@ -19,12 +19,28 @@
 
 // C-REPLACE "fmax" "casadi_fmax"
 // C-REPLACE "fabs" "casadi_fabs"
+// C-REPLACE "casadi_rt_is_nan<T1>(v)" "(v!=v)"
+// C-REPLACE "casadi_rt_is_nan<T1>(ret)" "(ret!=ret)"
+
+#if defined(__cplusplus)
+template<typename T1>
+inline bool casadi_rt_is_nan(const T1& x) {
+  return casadi_limits<T1>::is_nan(x);
+}
+#endif
 
 // SYMBOL "norm_inf"
 template<typename T1>
 T1 casadi_norm_inf(casadi_int n, const T1* x) {
   casadi_int i;
   T1 ret = 0;
-  for (i=0; i<n; ++i) ret = fmax(ret, fabs(*x++));
+  for (i=0; i<n; ++i) {
+    T1 v = fabs(*x++);
+    if (casadi_rt_is_nan<T1>(v)) {
+      ret = v;
+    } else if (!casadi_rt_is_nan<T1>(ret)) {
+      ret = fmax(ret, v);
+    }
+  }
   return ret;
 }
