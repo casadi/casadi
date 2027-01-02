@@ -167246,7 +167246,7 @@ A slice.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L63
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L48-L49
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L48-L51
 
 >  casadi::Slice::Slice(casadi_int start, casadi_int stop, casadi_int step=1)
 ------------------------------------------------------------------------
@@ -167256,7 +167256,7 @@ A slice.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L63
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L48-L49
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L48-L51
 
 ";
 
@@ -167269,7 +167269,7 @@ Get a vector of indices (nested slice).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L75
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L136-L144
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L144-L154
 
 >  std::vector< casadi_int > casadi::Slice::all(const Slice &outer, casadi_int len) const
 ------------------------------------------------------------------------
@@ -167279,7 +167279,7 @@ Get a vector of indices (nested slice).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L75
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L136-L144
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L144-L154
 
 ";
 
@@ -167292,7 +167292,7 @@ Get number of elements.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L78
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L111-L116
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L119-L124
 ";
 
 %feature("docstring") casadi::Slice::is_empty "
@@ -167302,7 +167302,7 @@ Check if slice is empty.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L81
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L118-L120
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L126-L128
 ";
 
 %feature("docstring") casadi::Slice::is_scalar "
@@ -167312,7 +167312,7 @@ Is the slice a scalar.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L84
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L146-L163
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L156-L174
 ";
 
 %feature("docstring") casadi::Slice::scalar "
@@ -167322,7 +167322,7 @@ Get scalar (if is_scalar).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L87
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L165-L171
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L176-L182
 ";
 
 %feature("docstring") casadi::Slice::apply "
@@ -167332,7 +167332,7 @@ Apply concrete length.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L98
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L70-L95 ";
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L76-L102 ";
 
 %feature("docstring") casadi::Slice::type_name "
 
@@ -167351,7 +167351,7 @@ Print a description of the object.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L110
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L122-L134
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L130-L142
 ";
 
 %feature("docstring") casadi::Slice::get_str "
@@ -167383,7 +167383,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_14
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L127
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L313-L317
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L324-L328
 ";
 
 %feature("docstring") casadi::Slice::deserialize "
@@ -167395,7 +167395,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_15
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L132
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L319-L325
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L330-L336
 ";
 
 
@@ -199942,9 +199942,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/graph_model.cpp#L81-L81
 Check if an index vector can be represented more efficiently as a slice.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L193
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L204
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L193-L223
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L204-L234
 
 >  bool casadi::is_slice(const std::vector< casadi_int > &v, bool ind1=false)
 ------------------------------------------------------------------------
@@ -199952,9 +199952,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L193-L223
 Check if an index vector can be represented more efficiently as a slice.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L193
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L204
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L193-L223
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L204-L234
 
 ";
 
@@ -199965,9 +199965,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L193-L223
 Construct from an index vector (requires is_slice(v) to be true).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L173
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L184
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L173-L191
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L184-L202
 
 >  Slice casadi::to_slice(const std::vector< casadi_int > &v, bool ind1=false)
 ------------------------------------------------------------------------
@@ -199975,9 +199975,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L173-L191
 Construct from an index vector (requires is_slice(v) to be true).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L173
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L184
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L173-L191
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L184-L202
 
 ";
 
@@ -210026,9 +210026,9 @@ Check if an index vector can be represented more efficiently as two nested
 slices.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L225
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L236
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L225-L275
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L236-L286
 ";
 
 %feature("docstring") casadi::IndexReduction::to_slice2 "
@@ -210037,9 +210037,9 @@ Construct nested slices from an index vector (requires is_slice2(v) to be
 true).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L277
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L288
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L277-L310
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L288-L321
 ";
 
 %feature("docstring") casadi::IndexReduction::hash_sparsity "
