@@ -6604,5 +6604,37 @@ class MXtests(casadiTestCase):
         with self.assertRaisesRegex(Exception, "must match dim_a"):
           ca.einstein(X, X, d, [2, 2], [], [-1, -2], [-1, -2], [])
 
+  def test_triangular_solve_multirhs(self):
+    L = ca.DM(ca.Sparsity.lower(3), [2, 3, 7, 5, 11, 13])
+    U = ca.DM(ca.Sparsity.upper(3), [2, 3, 5, 7, 11, 13])
+    Lu = ca.DM(ca.Sparsity.lower(3), [1, 3, 7, 1, 11, 1])
+    Uu = ca.DM(ca.Sparsity.upper(3), [1, 3, 1, 7, 11, 1])
+    Ls = ca.MX.sym("L", ca.Sparsity.lower(3))
+    Us = ca.MX.sym("U", ca.Sparsity.upper(3))
+    for nrhs in [1, 3, 4, 7, 8, 12]:
+      X_true = ca.DM(np.column_stack([np.arange(1, 4) + 0.1 * j for j in range(nrhs)]))
+      Bs = ca.MX.sym("B", 3, nrhs)
+      for name, A_sym, A_val, expr in [
+          ("tril",     Ls, L,  ca.solve(Ls, Bs)),
+          ("triu",     Us, U,  ca.solve(Us, Bs)),
+          ("tril_T",   Ls, L,  ca.solve(Ls.T, Bs)),
+          ("triu_T",   Us, U,  ca.solve(Us.T, Bs)),
+          ("tril_u",   Ls, Lu, ca.solve(Ls, Bs)),
+          ("triu_u",   Us, Uu, ca.solve(Us, Bs)),
+          ("tril_u_T", Ls, Lu, ca.solve(Ls.T, Bs)),
+          ("triu_u_T", Us, Uu, ca.solve(Us.T, Bs)),
+      ]:
+        B_val = (A_val.T if name.endswith("_T") else A_val) @ X_true
+        fn = ca.Function("f_" + name, [A_sym, Bs], [expr])
+        self.checkarray(fn(A_val, B_val), X_true, digits=11)
+      if nrhs in [4, 8]:
+        B_tril = L @ X_true
+        B_triu = U @ X_true
+        fn_all = ca.Function("f_tri_codegen", [Ls, Us, Bs], [
+            ca.solve(Ls, Bs), ca.solve(Us, Bs),
+            ca.solve(Ls.T, Bs), ca.solve(Us.T, Bs),
+        ])
+        self.check_codegen(fn_all, inputs=[L, U, B_triu])
+
 if __name__ == '__main__':
     unittest.main()
