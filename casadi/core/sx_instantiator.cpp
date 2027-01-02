@@ -1251,7 +1251,8 @@ namespace casadi {
   template<>
   SX CASADI_EXPORT SX::taylor(const SX& f, const SX& x,
                 const SX& a, casadi_int order) {
-    casadi_assert_dev(x.is_scalar() && a.is_scalar());
+    casadi_assert(x.is_scalar() && a.is_scalar(),
+      "taylor: x and a must be scalar, got " + x.dim() + " and " + a.dim());
     if (f.nnz()!=f.numel())
       throw CasadiException("taylor: not implemented for sparse matrices");
     SX ff = vec(f.T());

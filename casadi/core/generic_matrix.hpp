@@ -2419,12 +2419,12 @@ namespace casadi {
   MatType GenericMatrix<MatType>::bilin(const MatType& A, const MatType& x,
                                         const MatType& y) {
     // Check/correct x
-    casadi_assert_dev(x.is_vector());
+    casadi_assert(x.is_vector(), "bilin: x must be a vector, got " + x.dim());
     if (!x.is_column()) return bilin(A, x.T(), y);
     if (!x.is_dense()) return bilin(A, densify(x), y);
 
     // Check/correct y
-    casadi_assert_dev(y.is_vector());
+    casadi_assert(y.is_vector(), "bilin: y must be a vector, got " + y.dim());
     if (!y.is_column()) return bilin(A, x, y.T());
     if (!y.is_dense()) return bilin(A, x, densify(y));
 
@@ -2441,17 +2441,17 @@ namespace casadi {
   MatType GenericMatrix<MatType>::rank1(const MatType& A, const MatType& alpha,
                                         const MatType& x, const MatType& y) {
     // Check/correct x
-    casadi_assert_dev(x.is_vector());
+    casadi_assert(x.is_vector(), "rank1: x must be a vector, got " + x.dim());
     if (!x.is_column()) return rank1(A, alpha, x.T(), y);
     if (!x.is_dense()) return rank1(A, alpha, densify(x), y);
 
     // Check/correct y
-    casadi_assert_dev(y.is_vector());
+    casadi_assert(y.is_vector(), "rank1: y must be a vector, got " + y.dim());
     if (!y.is_column()) return rank1(A, alpha, x, y.T());
     if (!y.is_dense()) return rank1(A, alpha, x, densify(y));
 
     // Check alpha, quick return
-    casadi_assert_dev(alpha.is_scalar());
+    casadi_assert(alpha.is_scalar(), "rank1: alpha must be a scalar, got " + alpha.dim());
     if (!alpha.is_dense()) return A;
 
     // Assert dimensions

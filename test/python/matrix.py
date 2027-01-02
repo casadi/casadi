@@ -1564,6 +1564,18 @@ class Matrixtests(casadiTestCase):
           with self.assertInException("argument must be nonempty"):
             f(x)
 
+  def test_user_errors_vector_args(self):
+    for T in [ca.DM, ca.SX, ca.MX]:
+      A = T.ones(2, 2)
+      with self.assertInException("bilin: x must be a vector, got 2x2"):
+        ca.bilin(A, T.ones(2, 2), T.ones(2, 1))
+      with self.assertInException("bilin: y must be a vector, got 0x0"):
+        ca.bilin(A, T.ones(2, 1), T(0, 0))
+      with self.assertInException("rank1: x must be a vector, got 2x2"):
+        ca.rank1(A, T(1), T.ones(2, 2), T.ones(2, 1))
+      with self.assertInException("rank1: alpha must be a scalar, got 2x1"):
+        ca.rank1(A, T.ones(2, 1), T.ones(2, 1), T.ones(2, 1))
+
   def test_split_user_errors(self):
     x = ca.DM.ones(2, 4)
     for offset in [[1, 4], [0, 3, 2, 4]]:

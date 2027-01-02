@@ -667,6 +667,11 @@ class SXtests(casadiTestCase):
     f_out = f.call(f_in)
     self.checkarray(f_out[0],np.array([[x_*a_,a_],[1+a_*x_,0],[1,0]]),"taylor on dense matrices")
 
+  def test_taylor_user_errors(self):
+    x = ca.SX.sym("x", 2)
+    with self.assertInException("taylor: x and a must be scalar, got 2x1 and 1x1"):
+      ca.taylor(ca.sin(x), x)
+
   def test_null(self):
     self.message("Function null")
     x = ca.SX.sym("x")
