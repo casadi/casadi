@@ -1163,6 +1163,10 @@ class Matrixtests(casadiTestCase):
     a.to_file("test.txt")
     b = ca.DM.from_file("test.txt")
     self.checkarray(a,b)
+
+    for s in [(0, 0), (0, 3), (3, 0)]:
+      ca.DM(*s).to_file("test.txt")
+      self.assertEqual(ca.DM.from_file("test.txt").shape, s)
   def test_norm_2(self):
     a = np.array([1,2,3])
     r = np.linalg.norm(a)

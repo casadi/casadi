@@ -246,6 +246,9 @@ namespace casadi {
       // Make enough room to put -3.3e-310
       casadi_int w = std::numeric_limits<double>::digits10 + 9;
 
+      // The grid below cannot represent a zero dimension
+      if (sp.is_empty()) out << "% " << size1 << "x" << size2 << std::endl;
+
       // Loop over rows
       for (casadi_int rr=0; rr<size1; ++rr) {
         // Loop over columns
@@ -286,13 +289,25 @@ namespace casadi {
 
       normalized_setup(stream);
 
+      // Dimensions of an empty matrix, written as a comment
+      casadi_int empty_nrow = 0, empty_ncol = 0;
+
       // Read line-by-line
       while (std::getline(in, line)) {
         // Ignore empty lines
         if (line.empty()) continue;
 
         // Ignore lines with comments
-        if (line[0]=='%' || line[0]=='#' || line[0]=='/') continue;
+        if (line[0]=='%' || line[0]=='#' || line[0]=='/') {
+          std::istringstream dims(line.substr(1));
+          char x;
+          casadi_int r, c;
+          if (dims >> r >> x >> c && x=='x' && r>=0 && c>=0 && (r==0 || c==0)) {
+            empty_nrow = r;
+            empty_ncol = c;
+          }
+          continue;
+        }
 
         // Populate a stream for pulling doubles
         stream.clear();
@@ -343,6 +358,7 @@ namespace casadi {
         first_line = false;
         n_row++;
       }
+      if (n_row==0) return DM(empty_nrow, empty_ncol);
       return DM::triplet(row, col, values, n_row, n_col);
     } else if (format=="mtx") {
       std::string line;
