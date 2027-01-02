@@ -1423,9 +1423,10 @@ class Matrixtests(casadiTestCase):
 
   def test_linspace_nsteps(self):
     for T in [ca.DM, ca.SX, ca.MX]:
-      for n in [0, -1]:
-        with self.assertInException("must be at least 1"):
-          ca.linspace(T(0), T(1), n)
+      with self.assertInException("must be nonnegative"):
+        ca.linspace(T(0), T(1), -1)
+      self.assertEqual(ca.linspace(T(0), T(1), 0).shape, (np.linspace(0, 1, 0).size, 1))
+      self.assertEqual(ca.linspace(T.ones(1, 2), 2*T.ones(1, 2), 0).shape, (0, 2))
 
   def test_linspace_dims(self):
     for T in [ca.DM, ca.SX, ca.MX]:

@@ -1194,8 +1194,8 @@ public class MatrixTest : CasadiTestCase {
   }
 
   public void test_linspace_nsteps() {
-    foreach (long n in new long[] { 0, -1 })
-      assertInException("must be at least 1", () => ca.linspace(ca.DM(0), ca.DM(1), n));
+    assertInException("must be nonnegative", () => ca.linspace(ca.DM(0), ca.DM(1), -1));
+    assertTrue(ca.linspace(ca.DM(0), ca.DM(1), 0).size1() == 0);
   }
 
   public void test_densify_value() {

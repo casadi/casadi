@@ -665,7 +665,7 @@ namespace casadi {
         Returns the column vector [a, a + (b-a)/(nsteps-1), ..., b] with \p nsteps entries,
         the endpoints included. For nsteps == 1 the result is \p b. When \p a and \p b are
         matrices, the \p nsteps intermediate matrices are stacked vertically (vertcat).
-        \p nsteps must be at least 1.
+        For nsteps == 0 the result has no rows.
 
         \snippetdoc generic_matrix.dox L_1bt
 
@@ -2232,7 +2232,7 @@ namespace casadi {
 
   template<typename MatType>
   MatType GenericMatrix<MatType>::linspace(const MatType& a, const MatType& b, casadi_int nsteps) {
-    casadi_assert(nsteps>=1, "linspace: nsteps (" + str(nsteps) + ") must be at least 1");
+    casadi_assert(nsteps>=0, "linspace: nsteps (" + str(nsteps) + ") must be nonnegative");
     // A scalar endpoint takes the shape of the other
     if (a.is_scalar() && !b.is_scalar()) {
       return linspace(repmat(a, b.size1(), b.size2()), b, nsteps);
@@ -2241,6 +2241,7 @@ namespace casadi {
     }
     casadi_assert(a.size()==b.size(), "linspace: a (" + a.dim() + ") and b (" + b.dim()
       + ") must have the same shape");
+    if (nsteps==0) return MatType(0, a.size2());
     std::vector<MatType> ret(nsteps);
     ret[0] = a;
     MatType step = (b-a)/static_cast<MatType>(nsteps-1);

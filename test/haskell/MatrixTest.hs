@@ -720,8 +720,9 @@ tests =
       let x0 = DM.newWith p r
       checkArray (C.apply1 f0 [x0, b0]) (C.apply1 f1 [x0, b0])
   , test "Matrix.test_logsumexp_empty" $ checkArray (C.logsumexp (DM.newWith 0 1) :: DM) (DM.new (-1/0 :: Double))
-  , test "Matrix.test_linspace_nsteps" $
-      forM_ [0, -1] $ \n -> assertThrows "must be at least 1" (return $! (C.linspace (DM.new (0 :: Double)) (DM.new (1 :: Double)) n :: DM))
+  , test "Matrix.test_linspace_nsteps" $ do
+      assertThrows "must be nonnegative" (return $! (C.linspace (DM.new (0 :: Double)) (DM.new (1 :: Double)) (-1) :: DM))
+      assertEqual "shape" (0, 1) (dims (C.linspace (DM.new (0 :: Double)) (DM.new (1 :: Double)) 0 :: DM))
   , test "Matrix.test_densify_value" $
       checkArray (C.densifyWith (DM.newWith (Sparsity.diag 2) (1 :: Double)) (5 :: DM)) (dm [[1, 5], [5, 1]])
   , test "Matrix.test_polyval_sparse" $ do
