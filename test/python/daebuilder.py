@@ -418,6 +418,22 @@ class Daebuildertests(casadiTestCase):
             dae = ca.DaeBuilder("test", directory, {"ignore_time": True})
             self.assertEqual(dae.all("t"), [])
 
+  def test_xml_invalid_double_attribute(self):
+    import tempfile
+    import xml.etree.ElementTree as ET
+    for bad_start in ["not_a_number", ""]:
+      root = ET.Element("fmiModelDescription", fmiVersion="2.0",
+                        modelName="bad", guid="bad", numberOfEventIndicators="0")
+      ET.SubElement(root, "ModelExchange", modelIdentifier="bad")
+      variables = ET.SubElement(root, "ModelVariables")
+      node = ET.SubElement(variables, "ScalarVariable", name="x",
+                          valueReference="0", causality="local", variability="continuous")
+      ET.SubElement(node, "Real", start=bad_start)
+      with tempfile.TemporaryDirectory() as directory:
+        ET.ElementTree(root).write(os.path.join(directory, "modelDescription.xml"))
+        with self.assertRaisesRegex(Exception, "Cannot parse"):
+          ca.DaeBuilder("bad", directory)
+
   @memory_heavy() # FMU has a memleak
   def test_indendent_var(self):
     if os.name!="posix": return
