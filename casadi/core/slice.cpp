@@ -144,11 +144,68 @@ namespace casadi {
   std::vector<casadi_int> Slice::all(const Slice& outer, casadi_int len) const {
     casadi_assert(step!=0, "Slice step must be non-zero.");
     casadi_assert(outer.step!=0, "Outer slice step must be non-zero.");
+
+    casadi_int o_start = outer.start;
+    if (o_start==std::numeric_limits<casadi_int>::min()) {
+      o_start = (outer.step < 0) ? len - 1 : 0;
+    } else if (o_start<0) {
+      o_start += len;
+    }
+    casadi_int o_stop = outer.stop;
+    if (o_stop==std::numeric_limits<casadi_int>::max()) {
+      o_stop = (outer.step < 0) ? -1 : len;
+    } else if (o_stop<0) {
+      o_stop += len;
+    }
+    casadi_assert(o_stop<=len,
+      "Slice (start=" + str(o_start) + ", stop=" + str(o_stop) + ", step=" + str(outer.step)
+      + ") out of bounds with supplied length of " + str(len));
+    casadi_assert(o_start>=0,
+      "Slice (start=" + str(o_start) + ", stop=" + str(o_stop) + ", step=" + str(outer.step)
+      + ") out of bounds with start<0.");
+    casadi_assert(outer.step>0 || o_stop>=-1,
+      "Slice (start=" + str(o_start) + ", stop=" + str(o_stop) + ", step=" + str(outer.step)
+      + ") out of bounds with stop<-1.");
+
+    casadi_int i_start = start;
+    if (i_start==std::numeric_limits<casadi_int>::min()) {
+      i_start = (step < 0) ? len - 1 : 0;
+    } else if (i_start<0) {
+      i_start += len;
+    }
+    casadi_int i_stop = stop;
+    if (i_stop==std::numeric_limits<casadi_int>::max()) {
+      i_stop = (step < 0) ? -1 : len;
+    } else if (i_stop<0) {
+      i_stop += len;
+    }
+    casadi_assert(i_start>=0,
+      "Slice (start=" + str(i_start) + ", stop=" + str(i_stop) + ", step=" + str(step)
+      + ") out of bounds with start<0.");
+    casadi_assert(step>0 || i_stop>=-1,
+      "Slice (start=" + str(i_start) + ", stop=" + str(i_stop) + ", step=" + str(step)
+      + ") out of bounds with stop<-1.");
+
+    if ((o_stop>=o_start && outer.step<0) ||
+        (o_stop<=o_start && outer.step>0)) return std::vector<casadi_int>();
+    if ((i_stop>=i_start && step<0) ||
+        (i_stop<=i_start && step>0)) return std::vector<casadi_int>();
+
+    casadi_int o_diff = o_stop - o_start;
+    casadi_int n_outer = o_diff / outer.step + (o_diff % outer.step != 0);
+    casadi_int i_diff = i_stop - i_start;
+    casadi_int n_inner = i_diff / step + (i_diff % step != 0);
+
     std::vector<casadi_int> ret;
-    for (casadi_int i=outer.start; i!=outer.stop; i+=outer.step) {
-      for (casadi_int j=i+start; j!=i+stop; j+=step) {
+    ret.reserve(static_cast<size_t>(n_outer) * static_cast<size_t>(n_inner));
+    casadi_int base = o_start;
+    for (casadi_int ko=0; ko<n_outer; ++ko) {
+      casadi_int j = base + i_start;
+      for (casadi_int ki=0; ki<n_inner; ++ki) {
         ret.push_back(j);
+        j += step;
       }
+      base += outer.step;
     }
     return ret;
   }
