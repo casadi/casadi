@@ -33,6 +33,7 @@
 #include "serializing_stream.hpp"
 #include "mx_function.hpp"
 #include "sx_function.hpp"
+#include "sparsity_internal.hpp"
 #include "rootfinder_impl.hpp"
 #include "map.hpp"
 #include "mapsum.hpp"
@@ -2242,6 +2243,18 @@ namespace casadi {
       // Best coloring encountered so far (relatively tight upper bound)
       double best_coloring = std::numeric_limits<double>::infinity();
 
+      // Bidirectional coloring, the unidirectional colorings below need to be cheaper
+      if (allow_forward && allow_reverse) {
+        if (verbose_) casadi_message("Bidirectional coloring");
+        AT->bi_coloring(A, D1, D2, std::numeric_limits<casadi_int>::max());
+        if (verbose_) {
+          casadi_message("Bidirectional coloring completed: " + str(D1.size2()) + " forward and "
+                         + str(D2.size2()) + " adjoint directional derivatives needed.");
+        }
+        best_coloring = w*static_cast<double>(D1.size2())
+          + (1-w)*static_cast<double>(D2.size2());
+      }
+
       // Test forward mode first?
       bool test_fwd_first = allow_forward && w*static_cast<double>(A.size1()) <=
         (1-w)*static_cast<double>(A.size2());
@@ -2262,8 +2275,8 @@ namespace casadi {
           bool d = best_coloring>=w*static_cast<double>(A.size1());
           casadi_int max_colorings_to_test =
             d ? A.size1() : static_cast<casadi_int>(floor(best_coloring/w));
-          D1 = AT.uni_coloring(A, max_colorings_to_test);
-          if (D1.is_null()) {
+          Sparsity D = AT.uni_coloring(A, max_colorings_to_test);
+          if (D.is_null()) {
             if (verbose_) {
               casadi_message("Forward mode coloring interrupted (more than "
                              + str(max_colorings_to_test) + " needed).");
@@ -2271,9 +2284,10 @@ namespace casadi {
           } else {
             if (verbose_) {
               casadi_message("Forward mode coloring completed: "
-                             + str(D1.size2()) + " directional derivatives needed ("
+                             + str(D.size2()) + " directional derivatives needed ("
                              + str(A.size1()) + " without coloring).");
             }
+            D1 = D;
             D2 = Sparsity();
             best_coloring = w*static_cast<double>(D1.size2());
           }
@@ -2283,8 +2297,8 @@ namespace casadi {
           casadi_int max_colorings_to_test =
             d ? A.size2() : static_cast<casadi_int>(floor(best_coloring/(1-w)));
 
-          D2 = A.uni_coloring(AT, max_colorings_to_test);
-          if (D2.is_null()) {
+          Sparsity D = A.uni_coloring(AT, max_colorings_to_test);
+          if (D.is_null()) {
             if (verbose_) {
               casadi_message("Adjoint mode coloring interrupted (more than "
                             + str(max_colorings_to_test) + " needed).");
@@ -2292,10 +2306,11 @@ namespace casadi {
           } else {
             if (verbose_) {
               casadi_message("Adjoint mode coloring completed: "
-                             + str(D2.size2()) + " directional derivatives needed ("
+                             + str(D.size2()) + " directional derivatives needed ("
                              + str(A.size2()) + " without coloring).");
             }
             D1 = Sparsity();
+            D2 = D;
             best_coloring = (1-w)*static_cast<double>(D2.size2());
           }
         }

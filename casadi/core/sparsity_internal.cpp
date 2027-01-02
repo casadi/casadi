@@ -3045,6 +3045,187 @@ namespace casadi {
 ;
   }
 
+  // Number of columns of A, in the order ord, to be colored in the other direction
+  static casadi_int bi_coloring_peel(const Sparsity& A, const std::vector<casadi_int>& ord,
+                                     casadi_int& lb) {
+    const casadi_int* colind = A.colind();
+    const casadi_int* row = A.row();
+    // Largest count of peeled columns in a row, a lower bound on their colors
+    std::vector<casadi_int> count(A.size1(), 0);
+    casadi_int m = 0, npeel = 0;
+    lb = ord.empty() ? 0 : colind[ord[0]+1]-colind[ord[0]];
+    for (casadi_int k=1; k<=ord.size(); ++k) {
+      casadi_int c = ord[k-1];
+      for (casadi_int el=colind[c]; el<colind[c+1]; ++el) m = std::max(m, ++count[row[el]]);
+      if (m>=lb) break;
+      casadi_int rest = k<ord.size() ? colind[ord[k]+1]-colind[ord[k]] : 0;
+      // Only at a change of degree
+      if (k<ord.size() && rest==colind[c+1]-colind[c]) continue;
+      if (m+rest<lb) {
+        lb = m+rest;
+        npeel = k;
+      }
+    }
+    return npeel;
+  }
+
+  // Color the columns of A without the peeled rows, then the peeled rows (-1: no seed)
+  static bool bi_coloring_peeled(const Sparsity& A, const Sparsity& AT,
+                                 const std::vector<casadi_int>& ord, casadi_int npeel,
+                                 casadi_int cutoff, std::vector<casadi_int>& color,
+                                 std::vector<casadi_int>& color_peel) {
+    const casadi_int* colind = A.colind();
+    const casadi_int* row = A.row();
+    const casadi_int* AT_colind = AT.colind();
+    const casadi_int* AT_row = AT.row();
+    std::vector<bool> peeled(A.size1(), false);
+    for (casadi_int k=0; k<npeel; ++k) peeled[ord[k]] = true;
+
+    // Greedy coloring of the columns of A, ignoring the peeled rows
+    std::vector<casadi_int> forbidden;
+    color.assign(A.size2(), -1);
+    for (casadi_int i=0; i<A.size2(); ++i) {
+      bool seeded = false;
+      for (casadi_int el=colind[i]; el<colind[i+1]; ++el) {
+        casadi_int c = row[el];
+        if (peeled[c]) continue;
+        seeded = true;
+        for (casadi_int el_prev=AT_colind[c]; el_prev<AT_colind[c+1]; ++el_prev) {
+          casadi_int i_prev = AT_row[el_prev];
+          if (i_prev>=i) break;
+          if (color[i_prev]>=0) forbidden[color[i_prev]] = i;
+        }
+      }
+      if (!seeded) continue;
+      casadi_int color_i = 0;
+      while (color_i<forbidden.size() && forbidden[color_i]==i) color_i++;
+      if (color_i==forbidden.size()) {
+        if (color_i+1>cutoff) return false;
+        forbidden.push_back(-1);
+      }
+      color[i] = color_i;
+    }
+    casadi_int ncolor = forbidden.size();
+    color_peel.assign(A.size1(), -1);
+    if (npeel==0) return true;
+
+    // Entries of the peeled rows that are not alone in their color in the compressed row
+    std::vector<bool> residual(AT.nnz(), false);
+    std::vector<casadi_int> count(ncolor, 0);
+    for (casadi_int k=0; k<npeel; ++k) {
+      casadi_int c = ord[k];
+      for (casadi_int el=AT_colind[c]; el<AT_colind[c+1]; ++el) {
+        if (color[AT_row[el]]>=0) count[color[AT_row[el]]]++;
+      }
+      for (casadi_int el=AT_colind[c]; el<AT_colind[c+1]; ++el) {
+        casadi_int color_el = color[AT_row[el]];
+        residual[el] = color_el<0 || count[color_el]>1;
+      }
+      for (casadi_int el=AT_colind[c]; el<AT_colind[c+1]; ++el) {
+        if (color[AT_row[el]]>=0) count[color[AT_row[el]]] = 0;
+      }
+    }
+
+    // For each column of A: the peeled rows, and if their entry is residual
+    std::vector<casadi_int> p_colind(A.size2()+1, 0), p_row, p_el;
+    for (casadi_int k=0; k<npeel; ++k) {
+      casadi_int c = ord[k];
+      for (casadi_int el=AT_colind[c]; el<AT_colind[c+1]; ++el) p_colind[AT_row[el]+1]++;
+    }
+    for (casadi_int i=0; i<A.size2(); ++i) p_colind[i+1] += p_colind[i];
+    p_row.resize(p_colind.back());
+    p_el.resize(p_colind.back());
+    std::vector<casadi_int> pos(p_colind.begin(), p_colind.end()-1);
+    for (casadi_int k=0; k<npeel; ++k) {
+      casadi_int c = ord[k];
+      for (casadi_int el=AT_colind[c]; el<AT_colind[c+1]; ++el) {
+        casadi_int p = pos[AT_row[el]]++;
+        p_row[p] = c;
+        p_el[p] = el;
+      }
+    }
+
+    // Greedy coloring of the peeled rows, conflicting through residual entries only
+    forbidden.clear();
+    for (casadi_int k=0; k<npeel; ++k) {
+      casadi_int c = ord[k];
+      bool seeded = false;
+      for (casadi_int el=AT_colind[c]; el<AT_colind[c+1]; ++el) {
+        casadi_int i = AT_row[el];
+        seeded = seeded || residual[el];
+        for (casadi_int p=p_colind[i]; p<p_colind[i+1]; ++p) {
+          casadi_int c_prev = p_row[p];
+          if (c_prev==c || color_peel[c_prev]<0) continue;
+          if (residual[el] || residual[p_el[p]]) forbidden[color_peel[c_prev]] = c;
+        }
+      }
+      if (!seeded) continue;
+      casadi_int color_c = 0;
+      while (color_c<forbidden.size() && forbidden[color_c]==c) color_c++;
+      if (color_c==forbidden.size()) {
+        if (ncolor+color_c+1>cutoff) return false;
+        forbidden.push_back(-1);
+      }
+      color_peel[c] = color_c;
+    }
+    return true;
+  }
+
+  // Coloring as a pattern with one column per color, as in uni_coloring
+  static Sparsity bi_coloring_pattern(const std::vector<casadi_int>& color) {
+    std::vector<casadi_int> r, c;
+    for (casadi_int i=0; i<color.size(); ++i) {
+      if (color[i]>=0) {
+        r.push_back(i);
+        c.push_back(color[i]);
+      }
+    }
+    casadi_int ncolor = 0;
+    for (casadi_int e : c) ncolor = std::max(ncolor, e+1);
+    return Sparsity::triplet(color.size(), ncolor, r, c);
+  }
+
+  void SparsityInternal::bi_coloring(const Sparsity& AT, Sparsity& D1, Sparsity& D2,
+                                     casadi_int cutoff) const {
+    Sparsity A = shared_from_this<Sparsity>();
+    D1 = D2 = Sparsity();
+
+    // Dense rows or columns to be colored in the other direction
+    std::vector<casadi_int> ord1 = AT.largest_first(), ord2 = largest_first();
+    casadi_int lb1, lb2;
+    casadi_int npeel1 = bi_coloring_peel(AT, ord1, lb1);
+    casadi_int npeel2 = bi_coloring_peel(A, ord2, lb2);
+
+    // Peeling all rows is the same as peeling no columns
+    bool test1 = true, test2 = true;
+    if (npeel1==size1()) {
+      test1 = false;
+      npeel2 = 0;
+    } else if (npeel2==size2()) {
+      test2 = false;
+      npeel1 = 0;
+    }
+
+    // Test the orientation with the smallest bound first
+    std::vector<casadi_int> color1, color2;
+    for (casadi_int mode=0; mode<2; ++mode) {
+      bool first = (mode==0) == (lb1<=lb2);
+      if (first && test1) {
+        if (bi_coloring_peeled(A, AT, ord1, npeel1, cutoff, color1, color2)) {
+          D1 = bi_coloring_pattern(color1);
+          D2 = bi_coloring_pattern(color2);
+          cutoff = D1.size2()+D2.size2()-1;
+        }
+      } else if (!first && test2) {
+        if (bi_coloring_peeled(AT, A, ord2, npeel2, cutoff, color2, color1)) {
+          D1 = bi_coloring_pattern(color1);
+          D2 = bi_coloring_pattern(color2);
+          cutoff = D1.size2()+D2.size2()-1;
+        }
+      }
+    }
+  }
+
   Sparsity SparsityInternal::star_coloring2(casadi_int ordering, casadi_int cutoff) const {
     casadi_assert(is_symmetric(), "Star coloring requires a symmetric pattern, got "
       + std::string(is_square() ? "a non-symmetric " : "a ") + dim() + " pattern.");

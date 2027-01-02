@@ -724,6 +724,13 @@ namespace casadi {
         \identifier{fn} */
     Sparsity uni_coloring(const Sparsity& AT, casadi_int cutoff) const;
 
+    /** \brief Perform a bidirectional coloring
+
+        Forward colors D1 of the columns and adjoint colors D2 of the rows, such that every
+        nonzero is recovered directly. Null if more than cutoff colors are needed in total
+     */
+    void bi_coloring(const Sparsity& AT, Sparsity& D1, Sparsity& D2, casadi_int cutoff) const;
+
     /** \brief Perform a star coloring
 
      * See description in public class.

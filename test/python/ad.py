@@ -945,6 +945,31 @@ class ADtests(casadiTestCase):
             
             assert J0==J1
 
+  def test_bicoloring(self):
+    self.message("jacobian with dense rows and dense columns")
+    def fishbone(X, n, kind):
+      x = X.sym("x", n)
+      T = X.sym("T")
+      p = X.sym("p", 2)
+      e = [T*ca.sin(x[i]*x[i+1]) + p[0]*x[i]**2 for i in range(n-1)]
+      if kind==1: e += [ca.sumsqr(x)*T, ca.sum1(ca.cos(x))]
+      if kind==2: e = [ca.sin(x[i])*x[i+1] for i in range(n-1)] + [ca.sumsqr(x)]
+      if kind==3: e += [ca.sumsqr(x)*T, x[0]-x[-1]]
+      return ca.vertcat(*e), ca.vertcat(x, T, p)
+    for kind in range(4):
+      for n in [2, 3, 7, 40]:
+        e, w = fishbone(ca.SX, n, kind)
+        ref = ca.Function("ref", [w], [ca.jacobian(e, w, {"allow_reverse": False})])
+        v = ca.DM(numpy.random.default_rng(n).standard_normal(w.shape[0]))
+        for X in [ca.SX, ca.MX]:
+          e, w = fishbone(X, n, kind)
+          J = ca.jacobian(e, w)
+          self.assertTrue(J.sparsity()==ref.sparsity_out(0))
+          self.checkarray(ca.Function("f", [w], [J])(v), ref(v), digits=12)
+    # Unidirectional coloring needs n directions
+    e, w = fishbone(ca.SX, 20000, 1)
+    self.assertEqual(ca.jacobian(e, w).nnz(), 6*20000-3)
+
   def test_transposed_seeds(self):
     self.message("forward/reverse with seeds transposed with respect to the arguments")
     for X in [ca.SX, ca.MX]:
