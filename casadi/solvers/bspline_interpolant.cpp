@@ -146,6 +146,7 @@ namespace casadi {
     Interpolant::init(opts);
 
     casadi_assert(!has_parametric_grid(), "Parametric grid not supported");
+    casadi_assert(batch_x_==1, "batch_x>1 not supported yet");
 
     MX x = MX::sym("x", ndim_, batch_x_);
 

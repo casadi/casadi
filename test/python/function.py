@@ -2327,6 +2327,24 @@ class Functiontests(casadiTestCase):
     self.assertEqual(I.size_out(0), ref.size_out(0))
     self.checkarray(I(1.5, ca.DM(0, 1)), ref(1.5, ca.DM(0, 1)))
 
+  def test_bspline_interpolant_batch_x(self):
+    grid = [[0,0.2,0.5,0.7,1]]
+    for inline in [False, True]:
+      for values in [[0,1,4,9,16], 1]:
+        with self.assertInException("batch_x>1 not supported yet"):
+          ca.interpolant("f","bspline",grid,values,{"batch_x":3,"inline":inline})
+      f = ca.interpolant("f","bspline",grid,[0,1,4,9,16],{"batch_x":1,"inline":inline})
+      self.assertEqual(f.size_in(0),(1,1))
+
+  def test_linear_interpolant_batch_x(self):
+    grid = [[0,1,2]]
+    for inline in [False, True]:
+      for args in [(grid,[0,1,4]), (grid,1), ([3],1)]:
+        with self.assertInException("batch_x>1 not supported yet"):
+          ca.interpolant("f","linear",*args,{"batch_x":3,"inline":inline})
+      f = ca.interpolant("f","linear",grid,[0,1,4],{"batch_x":1,"inline":inline})
+      self.checkarray(f(1.5),ca.DM(2.5))
+
   def test_smooth_linear(self):
     np.random.seed(0)
 

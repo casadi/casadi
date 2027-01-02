@@ -76,6 +76,7 @@ namespace casadi {
   void LinearInterpolant::init(const Dict& opts) {
     // Call the base class initializer
     Interpolant::init(opts);
+    casadi_assert(batch_x_==1, "batch_x>1 not supported yet");
 
     lookup_mode_ = Interpolant::interpret_lookup_mode(lookup_modes_, grid_, offset_);
 
@@ -216,6 +217,9 @@ namespace casadi {
                     const std::vector<double>& values,
                     casadi_int m,
                     const Dict& opts) {
+    casadi_int batch_x = 1;
+    Dict options = extract_from_dict(opts, "batch_x", batch_x);
+    casadi_assert(batch_x==1, "batch_x>1 not supported yet");
 
     // Number of grid points
     casadi_int ndim = offset.size()-1;
@@ -234,7 +238,7 @@ namespace casadi {
       c = MX(DM(values));
     }
 
-    MX f = MX::interpn_linear(vertsplit(g, offset), c, vertsplit(x), opts);
+    MX f = MX::interpn_linear(vertsplit(g, offset), c, vertsplit(x), options);
 
     std::vector<MX> args = {x};
     std::vector<std::string> arg_names = {"x"};
