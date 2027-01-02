@@ -1460,7 +1460,8 @@ class Matrixtests(casadiTestCase):
     self.checkarray(ca.cumsum(x, 1), ref(x)[1])
     t0 = time.time()
     r = ca.cumsum(ca.DM.ones(64000, 3), 0)
-    self.assertLess(time.time() - t0, 1.0)
+    # Headroom for instrumented (coverage) builds; quadratic takes far longer
+    self.assertLess(time.time() - t0, 5.0)
     self.checkarray(r[-1, :], ca.DM([[64000, 64000, 64000]]))
 
   def test_densify_value(self):
