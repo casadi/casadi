@@ -89242,7 +89242,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L491
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2777-L2779
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2788-L2790
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::simplify "
@@ -89252,7 +89252,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L491
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2777-L2779
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2788-L2790
 ";
 
 %feature("docstring") casadi::MatrixCommon::simplify "
@@ -89262,7 +89262,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L491
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2777-L2779
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2788-L2790
 ";
 
 %feature("docstring") casadi::Matrix< double >::transform "
@@ -89272,7 +89272,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L497
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2799-L2802
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2810-L2813
 
 >  std::vector< Matrix< Scalar > > casadi::Matrix< Scalar >::transform(const std::vector< Matrix< Scalar > > &x, const std::vector< std::vector< GenericType > > &passes, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -89282,7 +89282,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L497
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2799-L2802
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2810-L2813
 
 ";
 
@@ -89295,7 +89295,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L497
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2799-L2802
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2810-L2813
 
 >  std::vector< Matrix< Scalar > > casadi::Matrix< Scalar >::transform(const std::vector< Matrix< Scalar > > &x, const std::vector< std::vector< GenericType > > &passes, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -89305,7 +89305,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L497
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2799-L2802
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2810-L2813
 
 ";
 
@@ -89318,7 +89318,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L497
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2799-L2802
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2810-L2813
 
 >  std::vector< Matrix< Scalar > > casadi::Matrix< Scalar >::transform(const std::vector< Matrix< Scalar > > &x, const std::vector< std::vector< GenericType > > &passes, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -89328,7 +89328,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L497
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2799-L2802
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2810-L2813
 
 ";
 
@@ -89341,7 +89341,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L499
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2875-L2878
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2886-L2889
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::jacobian "
@@ -89351,7 +89351,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L499
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2875-L2878
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2886-L2889
 ";
 
 %feature("docstring") casadi::MatrixCommon::jacobian "
@@ -89361,7 +89361,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L499
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2875-L2878
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2886-L2889
 ";
 
 %feature("docstring") casadi::Matrix< double >::jacobian_sparsity "
@@ -89371,7 +89371,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L501
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2934-L2937
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2945-L2948
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::jacobian_sparsity "
@@ -89381,7 +89381,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L501
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2934-L2937
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2945-L2948
 ";
 
 %feature("docstring") casadi::MatrixCommon::jacobian_sparsity "
@@ -89391,7 +89391,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L501
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2934-L2937
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2945-L2948
 ";
 
 %feature("docstring") casadi::Matrix< double >::hessian "
@@ -89401,7 +89401,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L504
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2889-L2895
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2906
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::hessian(const Matrix< Scalar > &f, const Matrix< Scalar > &x, Matrix< Scalar > &g, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -89411,7 +89411,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L504
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2889-L2895
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2906
 
 ";
 
@@ -89424,7 +89424,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L504
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2889-L2895
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2906
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::hessian(const Matrix< Scalar > &f, const Matrix< Scalar > &x, Matrix< Scalar > &g, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -89434,7 +89434,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L504
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2889-L2895
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2906
 
 ";
 
@@ -89447,7 +89447,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L504
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2889-L2895
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2906
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::hessian(const Matrix< Scalar > &f, const Matrix< Scalar > &x, Matrix< Scalar > &g, const Dict &opts=Dict())
 ------------------------------------------------------------------------
@@ -89457,7 +89457,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L504
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2889-L2895
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2906
 
 ";
 
@@ -89470,7 +89470,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L511
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2814-L2819
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2825-L2830
 
 >  std::vector< Matrix< Scalar > > casadi::Matrix< Scalar >::substitute(const std::vector< Matrix< Scalar > > &ex, const std::vector< Matrix< Scalar > > &v, const std::vector< Matrix< Scalar > > &vdef)
 ------------------------------------------------------------------------
@@ -89480,7 +89480,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L511
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2814-L2819
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2825-L2830
 
 ";
 
@@ -89493,7 +89493,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L511
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2814-L2819
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2825-L2830
 
 >  std::vector< Matrix< Scalar > > casadi::Matrix< Scalar >::substitute(const std::vector< Matrix< Scalar > > &ex, const std::vector< Matrix< Scalar > > &v, const std::vector< Matrix< Scalar > > &vdef)
 ------------------------------------------------------------------------
@@ -89503,7 +89503,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L511
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2814-L2819
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2825-L2830
 
 ";
 
@@ -89516,7 +89516,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L511
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2814-L2819
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2825-L2830
 
 >  std::vector< Matrix< Scalar > > casadi::Matrix< Scalar >::substitute(const std::vector< Matrix< Scalar > > &ex, const std::vector< Matrix< Scalar > > &v, const std::vector< Matrix< Scalar > > &vdef)
 ------------------------------------------------------------------------
@@ -89526,7 +89526,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L511
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2814-L2819
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2825-L2830
 
 ";
 
@@ -89539,7 +89539,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L514
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2822-L2827
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2833-L2838
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::substitute_inplace "
@@ -89549,7 +89549,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L514
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2822-L2827
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2833-L2838
 ";
 
 %feature("docstring") casadi::MatrixCommon::substitute_inplace "
@@ -89559,7 +89559,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L514
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2822-L2827
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2833-L2838
 ";
 
 %feature("docstring") casadi::Matrix< double >::pinv "
@@ -89569,7 +89569,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2553-L2556
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2564-L2567
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::pinv(const Matrix< Scalar > &A, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89579,7 +89579,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2553-L2556
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2564-L2567
 
 ";
 
@@ -89592,7 +89592,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2553-L2556
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2564-L2567
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::pinv(const Matrix< Scalar > &A, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89602,7 +89602,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2553-L2556
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2564-L2567
 
 ";
 
@@ -89615,7 +89615,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2553-L2556
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2564-L2567
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::pinv(const Matrix< Scalar > &A, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89625,7 +89625,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L519
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2553-L2556
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2564-L2567
 
 ";
 
@@ -89638,7 +89638,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L521
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2560-L2563
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2571-L2574
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::expm_const "
@@ -89648,7 +89648,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L521
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2560-L2563
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2571-L2574
 ";
 
 %feature("docstring") casadi::MatrixCommon::expm_const "
@@ -89658,7 +89658,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L521
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2560-L2563
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2571-L2574
 ";
 
 %feature("docstring") casadi::Matrix< double >::expm "
@@ -89668,7 +89668,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L522
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2567-L2570
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2578-L2581
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::expm "
@@ -89678,7 +89678,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L522
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2567-L2570
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2578-L2581
 ";
 
 %feature("docstring") casadi::MatrixCommon::expm "
@@ -89688,7 +89688,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L522
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2567-L2570
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2578-L2581
 ";
 
 %feature("docstring") casadi::Matrix< double >::solve "
@@ -89698,7 +89698,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L524
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2522-L2526
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2533-L2537
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::solve(const Matrix< Scalar > &A, const Matrix< Scalar > &b, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89708,7 +89708,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L524
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2522-L2526
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2533-L2537
 
 ";
 
@@ -89721,7 +89721,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L524
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2522-L2526
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2533-L2537
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::solve(const Matrix< Scalar > &A, const Matrix< Scalar > &b, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89731,7 +89731,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L524
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2522-L2526
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2533-L2537
 
 ";
 
@@ -89744,7 +89744,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L524
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2522-L2526
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2533-L2537
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::solve(const Matrix< Scalar > &A, const Matrix< Scalar > &b, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89754,7 +89754,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L524
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2522-L2526
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2533-L2537
 
 ";
 
@@ -89767,7 +89767,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L527
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2536-L2540
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2547-L2551
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::inv(const Matrix< Scalar > &A, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89777,7 +89777,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L527
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2536-L2540
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2547-L2551
 
 ";
 
@@ -89790,7 +89790,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L527
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2536-L2540
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2547-L2551
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::inv(const Matrix< Scalar > &A, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89800,7 +89800,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L527
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2536-L2540
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2547-L2551
 
 ";
 
@@ -89813,7 +89813,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L527
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2536-L2540
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2547-L2551
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::inv(const Matrix< Scalar > &A, const std::string &lsolver, const Dict &opts)
 ------------------------------------------------------------------------
@@ -89823,7 +89823,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L527
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2536-L2540
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2547-L2551
 
 ";
 
@@ -89836,7 +89836,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L530
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2965-L2968
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2976-L2979
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::n_nodes "
@@ -89846,7 +89846,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L530
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2965-L2968
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2976-L2979
 ";
 
 %feature("docstring") casadi::MatrixCommon::n_nodes "
@@ -89856,7 +89856,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L530
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2965-L2968
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2976-L2979
 ";
 
 %feature("docstring") casadi::Matrix< double >::print_operator "
@@ -89866,7 +89866,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L531
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2972-L2976
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2983-L2987
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::print_operator "
@@ -89876,7 +89876,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L531
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2972-L2976
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2983-L2987
 ";
 
 %feature("docstring") casadi::MatrixCommon::print_operator "
@@ -89886,7 +89886,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L531
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2972-L2976
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2983-L2987
 ";
 
 %feature("docstring") casadi::Matrix< double >::extract "
@@ -89896,7 +89896,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L533
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2985-L2988
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2996-L2999
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::extract "
@@ -89906,7 +89906,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L533
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2985-L2988
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2996-L2999
 ";
 
 %feature("docstring") casadi::MatrixCommon::extract "
@@ -89916,7 +89916,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L533
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2985-L2988
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2996-L2999
 ";
 
 %feature("docstring") casadi::Matrix< double >::shared "
@@ -89926,7 +89926,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L535
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2991-L2997
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3002-L3008
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::shared "
@@ -89936,7 +89936,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L535
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2991-L2997
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3002-L3008
 ";
 
 %feature("docstring") casadi::MatrixCommon::shared "
@@ -89946,7 +89946,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L535
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2991-L2997
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3002-L3008
 ";
 
 %feature("docstring") casadi::Matrix< double >::_bilin "
@@ -90016,7 +90016,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L547
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2714-L2719
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2725-L2730
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::if_else "
@@ -90026,7 +90026,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L547
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2714-L2719
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2725-L2730
 ";
 
 %feature("docstring") casadi::MatrixCommon::if_else "
@@ -90036,7 +90036,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L547
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2714-L2719
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2725-L2730
 ";
 
 %feature("docstring") casadi::Matrix< double >::conditional "
@@ -90046,7 +90046,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L551
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2722-L2736
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2733-L2747
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::conditional "
@@ -90056,7 +90056,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L551
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2722-L2736
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2733-L2747
 ";
 
 %feature("docstring") casadi::MatrixCommon::conditional "
@@ -90066,7 +90066,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L551
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2722-L2736
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2733-L2747
 ";
 
 %feature("docstring") casadi::Matrix< double >::depends_on "
@@ -90076,7 +90076,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L555
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2847-L2850
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2858-L2861
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::depends_on "
@@ -90086,7 +90086,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L555
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2847-L2850
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2858-L2861
 ";
 
 %feature("docstring") casadi::MatrixCommon::depends_on "
@@ -90096,7 +90096,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L555
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2847-L2850
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2858-L2861
 ";
 
 %feature("docstring") casadi::Matrix< double >::contains "
@@ -90130,7 +90130,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L557
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2853-L2857
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2864-L2868
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::contains_all "
@@ -90140,7 +90140,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L557
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2853-L2857
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2864-L2868
 ";
 
 %feature("docstring") casadi::MatrixCommon::contains_all "
@@ -90150,7 +90150,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L557
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2853-L2857
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2864-L2868
 ";
 
 %feature("docstring") casadi::Matrix< double >::contains_any "
@@ -90160,7 +90160,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L559
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2860-L2864
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2871-L2875
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::contains_any "
@@ -90170,7 +90170,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L559
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2860-L2864
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2871-L2875
 ";
 
 %feature("docstring") casadi::MatrixCommon::contains_any "
@@ -90180,7 +90180,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L559
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2860-L2864
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2871-L2875
 ";
 
 %feature("docstring") casadi::Matrix< double >::mrdivide "
@@ -90250,7 +90250,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L564
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2979-L2982
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2990-L2993
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::symvar "
@@ -90260,7 +90260,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L564
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2979-L2982
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2990-L2993
 ";
 
 %feature("docstring") casadi::MatrixCommon::symvar "
@@ -90270,7 +90270,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L564
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2979-L2982
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2990-L2993
 ";
 
 %feature("docstring") casadi::Matrix< double >::det "
@@ -90409,7 +90409,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L570
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2219-L2221
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2230-L2232
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::norm_1 "
@@ -90419,7 +90419,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L570
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2219-L2221
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2230-L2232
 ";
 
 %feature("docstring") casadi::MatrixCommon::norm_1 "
@@ -90429,7 +90429,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L570
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2219-L2221
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2230-L2232
 ";
 
 %feature("docstring") casadi::Matrix< double >::norm_2 "
@@ -90439,7 +90439,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2224-L2231
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2235-L2242
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::norm_2 "
@@ -90449,7 +90449,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2224-L2231
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2235-L2242
 ";
 
 %feature("docstring") casadi::MatrixCommon::norm_2 "
@@ -90459,7 +90459,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L571
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2224-L2231
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2235-L2242
 ";
 
 %feature("docstring") casadi::Matrix< double >::norm_fro "
@@ -90469,7 +90469,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L572
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2234-L2236
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2245-L2247
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::norm_fro "
@@ -90479,7 +90479,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L572
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2234-L2236
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2245-L2247
 ";
 
 %feature("docstring") casadi::MatrixCommon::norm_fro "
@@ -90489,7 +90489,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L572
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2234-L2236
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2245-L2247
 ";
 
 %feature("docstring") casadi::Matrix< double >::norm_inf "
@@ -90499,7 +90499,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L573
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2239-L2246
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2250-L2257
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::norm_inf "
@@ -90509,7 +90509,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L573
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2239-L2246
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2250-L2257
 ";
 
 %feature("docstring") casadi::MatrixCommon::norm_inf "
@@ -90519,7 +90519,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L573
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2239-L2246
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2250-L2257
 ";
 
 %feature("docstring") casadi::Matrix< double >::sum2 "
@@ -90589,7 +90589,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L576
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2188-L2196
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2199-L2207
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::dot "
@@ -90599,7 +90599,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L576
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2188-L2196
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2199-L2207
 ";
 
 %feature("docstring") casadi::MatrixCommon::dot "
@@ -90609,7 +90609,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L576
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2188-L2196
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2199-L2207
 ";
 
 %feature("docstring") casadi::Matrix< double >::nullspace "
@@ -90619,7 +90619,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L577
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2371-L2410
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2382-L2421
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::nullspace "
@@ -90629,7 +90629,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L577
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2371-L2410
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2382-L2421
 ";
 
 %feature("docstring") casadi::MatrixCommon::nullspace "
@@ -90639,7 +90639,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L577
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2371-L2410
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2382-L2421
 ";
 
 %feature("docstring") casadi::Matrix< double >::diag "
@@ -90649,7 +90649,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L578
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2582-L2592
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2593-L2603
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::diag "
@@ -90659,7 +90659,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L578
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2582-L2592
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2593-L2603
 ";
 
 %feature("docstring") casadi::MatrixCommon::diag "
@@ -90669,7 +90669,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L578
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2582-L2592
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2593-L2603
 ";
 
 %feature("docstring") casadi::Matrix< double >::unite "
@@ -90679,7 +90679,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L579
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2638-L2662
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2649-L2673
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::unite "
@@ -90689,7 +90689,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L579
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2638-L2662
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2649-L2673
 ";
 
 %feature("docstring") casadi::MatrixCommon::unite "
@@ -90699,7 +90699,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L579
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2638-L2662
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2649-L2673
 ";
 
 %feature("docstring") casadi::Matrix< double >::project "
@@ -90739,7 +90739,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L582
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2665-L2674
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2676-L2685
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::polyval "
@@ -90749,7 +90749,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L582
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2665-L2674
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2676-L2685
 ";
 
 %feature("docstring") casadi::MatrixCommon::polyval "
@@ -90759,7 +90759,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L582
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2665-L2674
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2676-L2685
 ";
 
 %feature("docstring") casadi::Matrix< double >::densify "
@@ -90967,7 +90967,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L599
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2867-L2870
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2878-L2881
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::cse "
@@ -90977,7 +90977,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L599
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2867-L2870
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2878-L2881
 ";
 
 %feature("docstring") casadi::MatrixCommon::cse "
@@ -90987,7 +90987,7 @@ Functions called by friend functions defined for GenericMatrix
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L599
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2867-L2870
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2878-L2881
 ";
 
 %feature("docstring") casadi::Matrix< double >::blockcat "
@@ -91087,7 +91087,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L609
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2130-L2143
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2130-L2154
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::vertcat "
@@ -91097,7 +91097,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L609
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2130-L2143
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2130-L2154
 ";
 
 %feature("docstring") casadi::MatrixCommon::vertcat "
@@ -91107,7 +91107,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L609
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2130-L2143
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2130-L2154
 ";
 
 %feature("docstring") casadi::Matrix< double >::vertsplit "
@@ -91117,7 +91117,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L611
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2147-L2151
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2158-L2162
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::vertsplit "
@@ -91127,7 +91127,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L611
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2147-L2151
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2158-L2162
 ";
 
 %feature("docstring") casadi::MatrixCommon::vertsplit "
@@ -91137,7 +91137,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L611
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2147-L2151
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2158-L2162
 ";
 
 %feature("docstring") casadi::Matrix< double >::diagsplit "
@@ -91147,7 +91147,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L614
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2155-L2185
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2166-L2196
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::diagsplit "
@@ -91157,7 +91157,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L614
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2155-L2185
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2166-L2196
 ";
 
 %feature("docstring") casadi::MatrixCommon::diagsplit "
@@ -91167,7 +91167,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L614
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2155-L2185
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2166-L2196
 ";
 
 %feature("docstring") casadi::Matrix< double >::reshape "
@@ -91276,7 +91276,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L620
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2573-L2579
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2584-L2590
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::kron "
@@ -91286,7 +91286,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L620
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2573-L2579
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2584-L2590
 ";
 
 %feature("docstring") casadi::MatrixCommon::kron "
@@ -91296,7 +91296,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L620
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2573-L2579
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2584-L2590
 ";
 
 %feature("docstring") casadi::Matrix< double >::mtimes "
@@ -91366,7 +91366,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L627
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2830-L2837
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2841-L2848
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::extract_parametric "
@@ -91376,7 +91376,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L627
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2830-L2837
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2841-L2848
 ";
 
 %feature("docstring") casadi::MatrixCommon::extract_parametric "
@@ -91386,7 +91386,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L627
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2830-L2837
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2841-L2848
 ";
 
 %feature("docstring") casadi::Matrix< double >::separate_linear "
@@ -91396,7 +91396,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2840-L2844
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2851-L2855
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::separate_linear "
@@ -91406,7 +91406,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2840-L2844
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2851-L2855
 ";
 
 %feature("docstring") casadi::MatrixCommon::separate_linear "
@@ -91416,7 +91416,7 @@ Functions called by friend functions defined for SparsityInterface
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L633
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2840-L2844
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2851-L2855
 ";
 
 %feature("docstring") casadi::Matrix< double >::sparsify "
@@ -97723,7 +97723,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L660
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2905
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2911-L2916
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::forward "
@@ -97733,7 +97733,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L660
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2905
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2911-L2916
 ";
 
 %feature("docstring") casadi::MatrixCommon::forward "
@@ -97743,7 +97743,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L660
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2900-L2905
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2911-L2916
 ";
 
 %feature("docstring") casadi::Matrix< double >::reverse "
@@ -97753,7 +97753,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L665
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2910-L2915
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2921-L2926
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::reverse "
@@ -97763,7 +97763,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L665
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2910-L2915
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2921-L2926
 ";
 
 %feature("docstring") casadi::MatrixCommon::reverse "
@@ -97773,7 +97773,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L665
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2910-L2915
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2921-L2926
 ";
 
 %feature("docstring") casadi::Matrix< double >::which_depends "
@@ -97783,7 +97783,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2919-L2923
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2930-L2934
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::which_depends "
@@ -97793,7 +97793,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2919-L2923
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2930-L2934
 ";
 
 %feature("docstring") casadi::MatrixCommon::which_depends "
@@ -97803,7 +97803,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L669
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2919-L2923
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2930-L2934
 ";
 
 %feature("docstring") casadi::Matrix< double >::which_jump "
@@ -97813,7 +97813,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L671
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2927-L2930
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2938-L2941
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::which_jump "
@@ -97823,7 +97823,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L671
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2927-L2930
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2938-L2941
 ";
 
 %feature("docstring") casadi::MatrixCommon::which_jump "
@@ -97833,7 +97833,7 @@ Functions called by friend functions defined here
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L671
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2927-L2930
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2938-L2941
 ";
 
 %feature("docstring") casadi::Matrix< double >::taylor "
@@ -111843,7 +111843,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1nb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L704
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2598-L2608
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2609-L2619
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::diagcat "
@@ -111855,7 +111855,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1nb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L704
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2598-L2608
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2609-L2619
 ";
 
 %feature("docstring") casadi::MatrixCommon::diagcat "
@@ -111867,7 +111867,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1nb
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L704
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2598-L2608
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2609-L2619
 ";
 
 %feature("docstring") casadi::Matrix< double >::triplet "
@@ -124255,7 +124255,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ah
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3108-L3111
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3119-L3122
 
 >  void casadi::Matrix< Scalar >::serialize(SerializingStream &s) const
 ------------------------------------------------------------------------
@@ -124271,7 +124271,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ah
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3108-L3111
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3119-L3122
 
 ";
 
@@ -124290,7 +124290,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ah
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3108-L3111
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3119-L3122
 
 >  void casadi::Matrix< Scalar >::serialize(SerializingStream &s) const
 ------------------------------------------------------------------------
@@ -124306,7 +124306,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ah
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3108-L3111
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3119-L3122
 
 ";
 
@@ -124325,7 +124325,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ah
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3108-L3111
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3119-L3122
 
 >  void casadi::Matrix< Scalar >::serialize(SerializingStream &s) const
 ------------------------------------------------------------------------
@@ -124341,7 +124341,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ah
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2055
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3108-L3111
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3119-L3122
 
 ";
 
@@ -130110,7 +130110,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ek
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L708
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2614-L2618
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2625-L2629
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::simplify_ref_count "
@@ -130122,7 +130122,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ek
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L708
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2614-L2618
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2625-L2629
 ";
 
 %feature("docstring") casadi::MatrixCommon::simplify_ref_count "
@@ -130134,7 +130134,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2ek
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L708
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2614-L2618
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2625-L2629
 ";
 
 %feature("docstring") casadi::Matrix< double >::simplify_const_folding "
@@ -130146,7 +130146,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2el
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L713
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2624-L2628
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2635-L2639
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem
@@ -130159,7 +130159,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2el
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L713
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2624-L2628
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2635-L2639
 ";
 
 %feature("docstring") casadi::MatrixCommon::simplify_const_folding "
@@ -130171,7 +130171,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_2el
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L713
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2624-L2628
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L2635-L2639
 ";
 
 %feature("docstring") casadi::Matrix< double >::set_max_depth "
@@ -130739,7 +130739,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L1285
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.dox#L4296
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3066-L3068
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3077-L3079
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::get_input "
@@ -130836,7 +130836,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L1285
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.dox#L4296
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3066-L3068
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3077-L3079
 ";
 
 %feature("docstring") casadi::MatrixCommon::get_input "
@@ -130933,7 +130933,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L1285
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.dox#L4296
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3066-L3068
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3077-L3079
 ";
 
 %feature("docstring") casadi::Matrix< double >::get_free "
@@ -131030,7 +131030,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.dox#L4367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3071-L3073
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3082-L3084
 ";
 
 %feature("docstring") casadi::Matrix< casadi::SXElem >::get_free "
@@ -131127,7 +131127,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.dox#L4367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3071-L3073
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3082-L3084
 ";
 
 %feature("docstring") casadi::MatrixCommon::get_free "
@@ -131224,7 +131224,7 @@ https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L1296
 Examples source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.dox#L4367
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3071-L3073
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3082-L3084
 ";
 
 %feature("docstring") casadi::Matrix< double >::type_name "
@@ -132566,7 +132566,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ag
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3135-L3139
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3146-L3150
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::deserialize(const std::string &s)
 ------------------------------------------------------------------------
@@ -132588,7 +132588,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ag
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3135-L3139
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3146-L3150
 
 ";
 
@@ -132613,7 +132613,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ag
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3135-L3139
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3146-L3150
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::deserialize(const std::string &s)
 ------------------------------------------------------------------------
@@ -132635,7 +132635,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ag
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3135-L3139
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3146-L3150
 
 ";
 
@@ -132660,7 +132660,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ag
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3135-L3139
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3146-L3150
 
 >  Matrix< Scalar > casadi::Matrix< Scalar >::deserialize(const std::string &s)
 ------------------------------------------------------------------------
@@ -132682,7 +132682,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_1ag
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/matrix_decl.hpp#L2048
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3135-L3139
+https://github.com/casadi/casadi/blob/main/casadi/core/matrix_impl.hpp#L3146-L3150
 
 ";
 
@@ -166694,9 +166694,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L56-L56
 Coefficients of the polynomial.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L71
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L72
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L71-L71
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L72-L72
 ";
 
 %feature("docstring") casadi::Polynomial::degree "
@@ -166704,9 +166704,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L71-L71
 Degree of the polynomial.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L74
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L75
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L72-L74
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L76-L78
 ";
 
 %feature("docstring") casadi::Polynomial::scalar "
@@ -166714,9 +166714,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L72-L74
 Get scalar value (error if degree()!=0).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L77
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L78
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L76-L79
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L80-L83
 ";
 
 %feature("docstring") casadi::Polynomial::derivative "
@@ -166724,9 +166724,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L76-L79
 Create a new polynomial for the derivative.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L80
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L81
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L140-L146
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L145-L152
 ";
 
 %feature("docstring") casadi::Polynomial::anti_derivative "
@@ -166734,9 +166734,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L140-L146
 Create a new polynomial for the anti-derivative (primitive function).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L83
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L84
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L148-L155
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L154-L161
 ";
 
 %feature("docstring") casadi::Polynomial::trim "
@@ -166744,9 +166744,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L148-L155
 Remove excess zeros.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L86
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L87
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L133-L138
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L138-L143
 ";
 
 %feature("docstring") casadi::Polynomial::type_name "
@@ -166754,9 +166754,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L133-L138
 Readable name of the class.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L89
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L90
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L89-L89
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L90-L90
 ";
 
 %feature("docstring") casadi::Polynomial::disp "
@@ -166764,9 +166764,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L89-L89
 Print a description of the object.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L92
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.hpp#L93
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L56-L70
+https://github.com/casadi/casadi/blob/main/casadi/core/polynomial.cpp#L56-L74
 ";
 
 
@@ -167269,7 +167269,7 @@ Get a vector of indices (nested slice).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L75
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L144-L154
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L144-L211
 
 >  std::vector< casadi_int > casadi::Slice::all(const Slice &outer, casadi_int len) const
 ------------------------------------------------------------------------
@@ -167279,7 +167279,7 @@ Get a vector of indices (nested slice).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L75
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L144-L154
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L144-L211
 
 ";
 
@@ -167312,7 +167312,7 @@ Is the slice a scalar.
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L84
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L156-L174
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L213-L231
 ";
 
 %feature("docstring") casadi::Slice::scalar "
@@ -167322,7 +167322,7 @@ Get scalar (if is_scalar).
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L87
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L176-L182
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L233-L239
 ";
 
 %feature("docstring") casadi::Slice::apply "
@@ -167383,7 +167383,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_14
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L127
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L324-L328
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L381-L385
 ";
 
 %feature("docstring") casadi::Slice::deserialize "
@@ -167395,7 +167395,7 @@ Extra doc: https://github.com/casadi/casadi/wiki/L_15
 Doc source:
 https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L132
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L330-L336
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L387-L393
 ";
 
 
@@ -199942,9 +199942,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/graph_model.cpp#L81-L81
 Check if an index vector can be represented more efficiently as a slice.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L204
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L261
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L204-L234
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L261-L291
 
 >  bool casadi::is_slice(const std::vector< casadi_int > &v, bool ind1=false)
 ------------------------------------------------------------------------
@@ -199952,9 +199952,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L204-L234
 Check if an index vector can be represented more efficiently as a slice.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L204
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L261
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L204-L234
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L261-L291
 
 ";
 
@@ -199965,9 +199965,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L204-L234
 Construct from an index vector (requires is_slice(v) to be true).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L184
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L241
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L184-L202
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L241-L259
 
 >  Slice casadi::to_slice(const std::vector< casadi_int > &v, bool ind1=false)
 ------------------------------------------------------------------------
@@ -199975,9 +199975,9 @@ https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L184-L202
 Construct from an index vector (requires is_slice(v) to be true).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L184
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L241
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L184-L202
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L241-L259
 
 ";
 
@@ -210026,9 +210026,9 @@ Check if an index vector can be represented more efficiently as two nested
 slices.
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L236
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L293
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L236-L286
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L293-L343
 ";
 
 %feature("docstring") casadi::IndexReduction::to_slice2 "
@@ -210037,9 +210037,9 @@ Construct nested slices from an index vector (requires is_slice2(v) to be
 true).
 
 Doc source:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L288
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.hpp#L345
 Implementation:
-https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L288-L321
+https://github.com/casadi/casadi/blob/main/casadi/core/slice.cpp#L345-L378
 ";
 
 %feature("docstring") casadi::IndexReduction::hash_sparsity "
