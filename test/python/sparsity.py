@@ -690,6 +690,24 @@ class Sparsitytests(casadiTestCase):
     for coloring in [sp.star_coloring(0), sp.star_coloring(1)]:
       self.assertEqual((coloring.shape, coloring.nnz()), ((500, 500), 500))
 
+  def test_star_coloring_hubs(self):
+    self.message("star coloring of a band with dense rows and columns")
+    for n in [2000, 50000]:
+      r = [i for i in range(n) for j in range(n-5, n)]
+      c = [j for i in range(n) for j in range(n-5, n)]
+      sp = ca.Sparsity.banded(n, 5) + ca.Sparsity.triplet(n, n, r+c, c+r)
+      coloring = sp.star_coloring()
+      self.assertEqual(coloring.shape, (n, 16))
+      if n>2000: continue
+      cr, cc = coloring.get_triplet()
+      color = dict(zip(cr, cc))
+      e = list(zip(*sp.get_triplet()))
+      count = {}
+      for (i, j) in e:
+        count[(i, color[j])] = count.get((i, color[j]), 0) + 1
+      for (i, j) in e:
+        self.assertTrue(count[(i, color[j])] == 1 or count[(j, color[i])] == 1)
+
   def test_banded_wide(self):
     self.assertTrue(ca.Sparsity.banded(4, 5) == ca.Sparsity.dense(4, 4))
     self.assertTrue(ca.Sparsity.banded(4, 3) == ca.Sparsity.dense(4, 4))

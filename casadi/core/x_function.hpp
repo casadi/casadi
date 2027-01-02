@@ -519,8 +519,6 @@ namespace casadi {
 
       // Get the sparsity of the Jacobian block
       Sparsity jsp = jac_sparsity(0, 0, true, symmetric).T();
-      const casadi_int* jsp_colind = jsp.colind();
-      const casadi_int* jsp_row = jsp.row();
 
       // Input sparsity
       std::vector<casadi_int> input_col = sparsity_in_.at(iind).get_col();
@@ -544,8 +542,8 @@ namespace casadi {
       // Additions to the jacobian matrix
       std::vector<casadi_int> adds, adds2;
 
-      // Temporary vector
-      std::vector<casadi_int> tmp;
+      // Temporary vectors
+      std::vector<casadi_int> tmp, cnt;
 
       // Progress
       casadi_int progress = -10;
@@ -662,12 +660,11 @@ namespace casadi {
 
         // Evaluate symbolically
         if (!fseed.empty()) {
-          casadi_assert_dev(aseed.empty());
           if (verbose_) casadi_message("Calling 'ad_forward'");
           static_cast<const DerivedType*>(this)->ad_forward(fseed, fsens);
           if (verbose_) casadi_message("Back from 'ad_forward'");
-        } else if (!aseed.empty()) {
-          casadi_assert_dev(fseed.empty());
+        }
+        if (!aseed.empty()) {
           if (verbose_) casadi_message("Calling 'ad_reverse'");
           static_cast<const DerivedType*>(this)->ad_reverse(aseed, asens);
           if (verbose_) casadi_message("Back from 'ad_reverse'");
@@ -680,8 +677,8 @@ namespace casadi {
             continue;
           }
 
-          // If symmetric, see how many times each output appears
-          if (symmetric) {
+          // If symmetric or bidirectional, see how many times each output appears
+          if (symmetric || nadir>0) {
             // Initialize to zero
             tmp.resize(nnz_out(oind));
             std::fill(tmp.begin(), tmp.end(), 0);
@@ -693,8 +690,8 @@ namespace casadi {
               casadi_int c = D1.row(el);
 
               // Propagate dependencies
-              for (casadi_int el_jsp=jsp_colind[c]; el_jsp<jsp_colind[c+1]; ++el_jsp) {
-                tmp[jsp_row[el_jsp]]++;
+              for (casadi_int el_jsp=jsp_trans.colind(c); el_jsp<jsp_trans.colind(c+1); ++el_jsp) {
+                tmp[jsp_trans.row(el_jsp)]++;
               }
             }
           }
@@ -744,7 +741,7 @@ namespace casadi {
                   adds[f_out] = el_out;
                   adds2[f_out] = elJ;
                 }
-              } else {
+              } else if (nadir==0 || tmp[r_out]==1) {
                 // Get the output seed
                 adds[f_out] = elJ;
               }
@@ -795,6 +792,16 @@ namespace casadi {
           sparsity_in_.at(iind).find(nzmap);
           asens[d][iind].sparsity().get_nz(nzmap);
 
+          // If bidirectional, see how many times each input appears
+          if (nfdir>0) {
+            cnt.resize(nnz_in(iind));
+            std::fill(cnt.begin(), cnt.end(), 0);
+            for (casadi_int el = D2.colind(offset_nadir+d); el<D2.colind(offset_nadir+d+1); ++el) {
+              casadi_int r = D2.row(el);
+              for (casadi_int elJ = jsp.colind(r); elJ<jsp.colind(r+1); ++elJ) cnt[jsp.row(elJ)]++;
+            }
+          }
+
           // Collect the (Jacobian nonzero, sensitivity nonzero) assignment pairs
           adds.clear();
           tmp.clear();
@@ -814,6 +821,9 @@ namespace casadi {
               // Get the corresponding adjoint sensitivity nonzero
               casadi_int anz = nzmap[inz];
               if (anz<0) continue;
+
+              // Skip if not alone in its column of the compressed Jacobian
+              if (nfdir>0 && cnt[inz]!=1) continue;
 
               // Queue the assignment
               adds.push_back(elJ);
