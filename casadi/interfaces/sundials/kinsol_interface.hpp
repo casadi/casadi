@@ -76,6 +76,9 @@ namespace casadi {
 
     // Return status
     std::string return_status;
+
+    // Whether a non-finite residual was encountered during the current solve
+    bool nan_or_inf_encountered;
   };
 
   /** \brief \pluginbrief{Rootfinder,kinsol}
