@@ -64,11 +64,19 @@ XmlNode TinyXmlInterface::parse(const std::string& filename) {
 }
 
 void TinyXmlInterface::dump(const std::string& filename, const XmlNode& node) {
+  // Clear any previous document state
+  doc_.Clear();
   // Add encoding declaration
   doc_.InsertEndChild(doc_.NewDeclaration());
   // Export from CasADi representation
   try {
-    export_node(&doc_, node);
+    if (node.name.empty()) {
+      for (const XmlNode& c : node.children) {
+        export_node(&doc_, c);
+      }
+    } else {
+      export_node(&doc_, node);
+    }
   } catch (std::exception& e) {
     casadi_error("Cannot export " + filename + ": " + std::string(e.what()));
   }
@@ -129,18 +137,25 @@ XmlNode TinyXmlInterface::import_node(TiXmlNode* n) {
 }
 
 void TinyXmlInterface::export_node(TiXmlNode* n, const XmlNode& node) {
-    // Loop over children
-    for (const XmlNode& c : node.children) {
-      // Create new node for the child
-      TiXmlElement* tc = doc_.NewElement(c.name.c_str());
-      n->InsertEndChild(tc);
-      // Save all attributes
-      for (auto&& a : c.attributes) {
-        tc->SetAttribute(a.first.c_str(), a.second.c_str());
-      }
-      // Add (grand)children, if any
-      export_node(tc, c);
-    }
+  // Create new element for the node
+  TiXmlElement* elem = doc_.NewElement(node.name.c_str());
+  n->InsertEndChild(elem);
+  // Save all attributes
+  for (auto&& a : node.attributes) {
+    elem->SetAttribute(a.first.c_str(), a.second.c_str());
+  }
+  // Save comment, if any
+  if (!node.comment.empty()) {
+    elem->InsertEndChild(doc_.NewComment(node.comment.c_str()));
+  }
+  // Save text, if any
+  if (!node.text.empty()) {
+    elem->InsertEndChild(doc_.NewText(node.text.c_str()));
+  }
+  // Add children, if any
+  for (const XmlNode& c : node.children) {
+    export_node(elem, c);
+  }
 }
 
 
