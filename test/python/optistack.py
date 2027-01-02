@@ -1816,5 +1816,40 @@ class OptiStacktests(inherit_from):  # pyright: ignore[reportGeneralTypeIssues]
         self.assertEqual(opti.user_dict(x)["tag"], 1)
         self.assertEqual(opti.user_dict(p)["tag"], 1)
 
+    def test_conic_norm_chained(self):
+        # Chained conic norm constraints must not overwrite the shared middle operand
+        for norm_fn in [ca.norm_2, ca.norm_fro]:
+            opti = ca.Opti("conic")
+            x = opti.variable(2)
+            t = opti.variable()
+            c1 = (norm_fn(x) <= t) <= 5
+            c2 = 5 >= (t >= norm_fn(x))
+            c3 = opti.bounded(norm_fn(x), t, 5)
+            ref = ca.diagcat(ca.soc(x, t), 5 - t)
+            f_ref = ca.Function("ref", [x, t], [ref])
+            for c in [c1, c2, c3]:
+                meta = opti.debug.canon_expr(c)
+                self.assertEqual(meta.type, ca.OPTI_PSD)
+                self.assertEqual(meta.canon.sparsity(), ref.sparsity())
+                self.checkarray(ca.Function("f", [x, t], [meta.canon])([3, 4], 2),
+                                f_ref([3, 4], 2))
+
+            # With variable upper bounds, the shared middle operand t is preserved
+            u = opti.variable()
+            y = opti.variable(2)
+            for c_var, expected_tail in [((norm_fn(x) <= t) <= u, u - t),
+                                         ((norm_fn(x) <= t) <= norm_fn(y), norm_fn(y) - t)]:
+                meta_var = opti.debug.canon_expr(c_var)
+                ref_var = ca.diagcat(ca.soc(x, t), expected_tail)
+                self.assertEqual(meta_var.type, ca.OPTI_PSD)
+                self.assertEqual(meta_var.canon.sparsity(), ref_var.sparsity())
+                self.checkarray(
+                    ca.Function("fv", [x, t, u, y], [meta_var.canon])([3, 4], 2, 7, [1, 2]),
+                    ca.Function("rv", [x, t, u, y], [ref_var])([3, 4], 2, 7, [1, 2]))
+
+            # Chaining a vector lower bound with a conic norm upper bound raises a user error
+            with self.assertInException("Cannot chain"):
+                opti.debug.canon_expr(opti.bounded(u, norm_fn(x), 5))
+
 if __name__ == '__main__':
     unittest.main()
