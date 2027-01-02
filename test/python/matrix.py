@@ -1525,6 +1525,12 @@ class Matrixtests(casadiTestCase):
       ca.blockcat([[ca.DM(1), ca.DM(2)], [ca.DM(3)]])
     self.assertEqual(ca.blockcat([[ca.DM(1), ca.DM(2)], [ca.DM.ones(1, 2)]]).shape, (2, 2))
 
+  def test_empty_horizontal_multiple(self):
+    for T in [ca.DM, ca.SX, ca.MX]:
+      for x, y in [((3, 0), (3, 1)), ((0, 0), (0, 1)), ((0, 3), (0, 1)), ((2, 0), (2, 2))]:
+        self.assertEqual((T(*x) + T.ones(*y)).shape, x)
+        self.assertEqual(ca.times(T.ones(*y), T(*x)).shape, x)
+
   def test_repsum_empty(self):
     for T in [ca.DM, ca.SX, ca.MX]:
       for s, n, m in [((0, 0), 1, 1), ((2, 0), 2, 1), ((0, 6), 1, 3), ((4, 0), 2, 1)]:
