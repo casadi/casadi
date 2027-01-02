@@ -3439,10 +3439,16 @@ namespace casadi {
 
         } // 8: end if
 
+      }
+
+      // All neighbors are marked first, so that fewer colors remain to be tested below
+      for (casadi_int w_el=colind[i]; w_el<colind[i+1]; ++w_el) {
+        casadi_int w = row[w_el];
+
         // 9: for each colored vertex x \in N1 (w) do
         for (casadi_int x_el=colind[w]; x_el<colind[w+1]; ++x_el) {
           casadi_int x = row[x_el];
-          if (color[x]==-1) continue;
+          if (color[x]==-1 || forbiddenColors[color[x]]==i) continue;
 
           // 10: if w is not colored then
           if (color[w]==-1) {

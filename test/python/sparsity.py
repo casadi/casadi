@@ -666,6 +666,30 @@ class Sparsitytests(casadiTestCase):
         with self.assertRaisesRegex(Exception, "requires a symmetric pattern"):
           f()
 
+  def test_star_coloring_greedy(self):
+    self.message("star coloring against the plain greedy algorithm, and large dense patterns")
+    rng = random.Random(1)
+    for k in range(300):
+      n, d = rng.randint(1, 9), rng.random()
+      e = set((i, j) for i in range(n) for j in range(n) if rng.random() < d)
+      e |= set((j, i) for (i, j) in e)
+      nb = [sorted(j for (i, j) in e if i==v) for v in range(n)]
+      color = {}
+      for v in range(n):
+        used = set(color[w] for w in nb[v] if w in color)
+        for w in nb[v]:
+          for x in nb[w]:
+            if x in color and (w not in color or any(color.get(y)==color[w] for y in nb[x] if y!=w)):
+              used.add(color[x])
+        color[v] = min(set(range(n)) - used)
+      sp = ca.Sparsity.triplet(n, n, [i for i, _ in e], [j for _, j in e])
+      r, c = sp.star_coloring(0).get_triplet()
+      self.assertEqual(dict(zip(r, c)), color)
+    # The time of star_coloring grew with the fourth power of the size of a dense pattern
+    sp = ca.Sparsity.dense(500, 500)
+    for coloring in [sp.star_coloring(0), sp.star_coloring(1)]:
+      self.assertEqual((coloring.shape, coloring.nnz()), ((500, 500), 500))
+
   def test_banded_wide(self):
     self.assertTrue(ca.Sparsity.banded(4, 5) == ca.Sparsity.dense(4, 4))
     self.assertTrue(ca.Sparsity.banded(4, 3) == ca.Sparsity.dense(4, 4))
