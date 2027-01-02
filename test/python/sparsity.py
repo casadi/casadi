@@ -782,6 +782,11 @@ class Sparsitytests(casadiTestCase):
     with self.assertRaisesRegex(Exception, "than casadi_int can count"):
       ca.reshape(ca.Sparsity(0, 0), -1, 2**63-1)
 
+  def test_nonzeros_empty(self):
+    self.assertEqual(ca.Sparsity.nonzeros(0, 3, []).shape, (0, 3))
+    with self.assertInException("nrow must be >0"):
+      ca.Sparsity.nonzeros(0, 3, [0])
+
   def test_concat_dims_overflow(self):
     # Summed and multiplied dimensions wrapped, e.g. vertcat of four 2**62-by-1 patterns was 0-by-1
     big = ca.Sparsity(2**62, 1)

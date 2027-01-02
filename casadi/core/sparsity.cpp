@@ -1374,7 +1374,7 @@ namespace casadi {
 
   Sparsity Sparsity::nonzeros(casadi_int nrow, casadi_int ncol,
       const std::vector<casadi_int>& nz, bool ind1) {
-    casadi_assert(nrow>0, "nrow must be >0.");
+    casadi_assert(nrow>0 || nz.empty(), "nrow must be >0.");
     std::vector<casadi_int> row(nz.size());
     std::vector<casadi_int> col(nz.size());
     for (casadi_int i=0;i<nz.size();++i) {
