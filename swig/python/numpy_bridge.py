@@ -231,10 +231,10 @@ def _np_reduce_logaddexp(x, axis):
                 if x.shape[1] != 1 else _casadi.vec(x)
         return _casadi.logsumexp(flat)
     if axis in (0, -2):
-        m = _casadi.mmax(x)  # global max (conservative, still stable)
+        m = _casadi.mmax(x) if x.numel() else 0  # global max (conservative, still stable)
         return m + _casadi.log(_casadi.sum1(_casadi.exp(x - m)))
     if axis in (1, -1):
-        m = _casadi.mmax(x)
+        m = _casadi.mmax(x) if x.numel() else 0
         return m + _casadi.log(_casadi.sum2(_casadi.exp(x - m)))
     raise NotImplementedError(
         "axis {0} not supported for logaddexp.reduce".format(axis))

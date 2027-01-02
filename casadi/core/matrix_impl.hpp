@@ -1781,7 +1781,7 @@ namespace casadi {
   // To avoid overloaded function name conflicts
   template<typename Scalar>
   inline Matrix<Scalar> mmin_nonstatic(const Matrix<Scalar> &x) {
-    if (x.is_empty()) return Matrix<Scalar>();
+    casadi_assert(!x.is_empty(), "mmin: argument must be nonempty, got " + x.dim());
     return casadi_mmin(x.ptr(), x.nnz(), x.is_dense());
   }
 
@@ -1793,7 +1793,7 @@ namespace casadi {
   // To avoid overloaded function name conflicts
   template<typename Scalar>
   inline Matrix<Scalar> mmax_nonstatic(const Matrix<Scalar> &x) {
-    if (x.is_empty()) return Matrix<Scalar>();
+    casadi_assert(!x.is_empty(), "mmax: argument must be nonempty, got " + x.dim());
     return casadi_mmax(x.ptr(), x.nnz(), x.is_dense());
   }
 

@@ -4613,19 +4613,12 @@ class MXtests(casadiTestCase):
         self.checkarray(mmin_res, 0)
         self.checkarray(mmax_res, 0)
 
-        x = X.sym("x",ca.Sparsity(2,0))
-        f = mod(ca.Function('f',[x],[ca.mmin(x),ca.mmax(x)]))
-        [mmin_res,mmax_res] = f(ca.DM(2,0))
-
-        self.assertTrue(mmin_res.is_empty())
-        self.assertTrue(mmax_res.is_empty())
-
-        x = X.sym("x",ca.Sparsity(0,0))
-        f = mod(ca.Function('f',[x],[ca.mmin(x),ca.mmax(x)]))
-        [mmin_res,mmax_res] = f(ca.DM(0,0))
-
-        self.assertTrue(mmin_res.is_empty())
-        self.assertTrue(mmax_res.is_empty())
+        for sp in [ca.Sparsity(2,0), ca.Sparsity(0,0)]:
+          x = X.sym("x",sp)
+          with self.assertInException("argument must be nonempty"):
+            ca.mmin(x)
+          with self.assertInException("argument must be nonempty"):
+            ca.mmax(x)
 
     for m in [ca.mmin,ca.mmax]:
       x = ca.MX.sym("X",2)

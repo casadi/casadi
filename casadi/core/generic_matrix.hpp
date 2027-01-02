@@ -1958,7 +1958,7 @@ namespace casadi {
     /** \brief Smallest element in a matrix
 
         Over all entries, structural zeros included (so a sparse matrix with only positive
-        nonzeros has minimum 0). An empty matrix gives an empty 0-by-0 result. For SX a
+        nonzeros has minimum 0). An empty matrix is an error. For SX a
         chain of fmin operations is built; for MX a single node.
 
         \snippetdoc generic_matrix.dox L_1d8

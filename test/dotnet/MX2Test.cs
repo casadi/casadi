@@ -1274,15 +1274,8 @@ public class MX2Test : CasadiTestCase {
     checkarray(r[0], 0);
     checkarray(r[1], 0);
 
-    f = make(ca.Sparsity(2, 0));
-    r = f.call(dms(ca.DM(2, 0)));
-    assertTrue(r[0].is_empty());
-    assertTrue(r[1].is_empty());
-
-    f = make(ca.Sparsity(0, 0));
-    r = f.call(dms(ca.DM(0, 0)));
-    assertTrue(r[0].is_empty());
-    assertTrue(r[1].is_empty());
+    assertInException("argument must be nonempty", () => make(ca.Sparsity(2, 0)));
+    assertInException("argument must be nonempty", () => make(ca.Sparsity(0, 0)));
   }
 
   public void test_mmin() {

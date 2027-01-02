@@ -701,10 +701,10 @@ class ArrayInterface(object):
         return self.max(axis) - self.min(axis)
 
     def all(self, axis=None):
-        return self._reduce_fold(axis, lambda c: mmin(c != 0))
+        return self._reduce_fold(axis, lambda c: mmin(c != 0) if c.numel() else DM(1))
 
     def any(self, axis=None):
-        return self._reduce_fold(axis, lambda c: mmax(c != 0))
+        return self._reduce_fold(axis, lambda c: mmax(c != 0) if c.numel() else DM(0))
 
     def var(self, axis=None, ddof=0):
         # keepdims-internally so the centred residual broadcasts correctly

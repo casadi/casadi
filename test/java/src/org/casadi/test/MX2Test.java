@@ -1365,15 +1365,8 @@ public class MX2Test extends CasadiTestCase {
     checkarray(r.get(0), 0);
     checkarray(r.get(1), 0);
 
-    f = make.apply(new Sparsity(2, 0));
-    r = f.call(dms(new DM(2, 0)));
-    assertTrue(r.get(0).is_empty());
-    assertTrue(r.get(1).is_empty());
-
-    f = make.apply(new Sparsity(0, 0));
-    r = f.call(dms(new DM(0, 0)));
-    assertTrue(r.get(0).is_empty());
-    assertTrue(r.get(1).is_empty());
+    assertInException("argument must be nonempty", () -> make.apply(new Sparsity(2, 0)));
+    assertInException("argument must be nonempty", () -> make.apply(new Sparsity(0, 0)));
   }
 
   @Test

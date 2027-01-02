@@ -1234,12 +1234,12 @@ namespace casadi {
   }
 
   MX MXNode::get_mmin() const {
-    if (sparsity_.is_empty()) return MX();
+    casadi_assert(!sparsity_.is_empty(), "mmin: argument must be nonempty, got " + sparsity_.dim());
     return MX::create(new MMin(shared_from_this<MX>()));
   }
 
   MX MXNode::get_mmax() const {
-    if (sparsity_.is_empty()) return MX();
+    casadi_assert(!sparsity_.is_empty(), "mmax: argument must be nonempty, got " + sparsity_.dim());
     return MX::create(new MMax(shared_from_this<MX>()));
   }
 

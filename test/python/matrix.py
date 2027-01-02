@@ -1550,6 +1550,13 @@ class Matrixtests(casadiTestCase):
       for s, n, m in [((0, 0), 1, 1), ((2, 0), 2, 1), ((0, 6), 1, 3), ((4, 0), 2, 1)]:
         self.assertEqual(ca.repsum(T(*s), n, m).shape, (s[0]//n, s[1]//m))
 
+  def test_mmax_empty(self):
+    for s in [(0, 0), (0, 3), (2, 0)]:
+      for x in [ca.DM(*s), ca.SX.sym("x", *s), ca.MX.sym("x", *s)]:
+        for f in [ca.mmax, ca.mmin]:
+          with self.assertInException("argument must be nonempty"):
+            f(x)
+
   def test_split_user_errors(self):
     x = ca.DM.ones(2, 4)
     for offset in [[1, 4], [0, 3, 2, 4]]:
