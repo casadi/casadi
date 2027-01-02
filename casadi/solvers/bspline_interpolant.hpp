@@ -215,7 +215,7 @@ namespace casadi {
 
           casadi_assert_dev(J.size1()==J.size2());
 
-          M V = M::reshape(values, m_, -1).T();
+          M V = M::reshape(values, m_, J.size1()).T();
           M C_opt = solve(J, V, linear_solver_, linsol_options);
 
           if (!has_parametric_values()) {

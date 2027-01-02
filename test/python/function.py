@@ -2321,6 +2321,12 @@ class Functiontests(casadiTestCase):
       f_s = ca.Function.deserialize(f.serialize())
       self.assertEqual(f_s.is_diff_in(1),diff)
 
+  def test_interpolant_empty_values(self):
+    ref = ca.interpolant("ref", "linear", [[0, 1, 2, 3]], np.zeros(0))
+    I = ca.interpolant("I", "bspline", [[0, 1, 2, 3]], np.zeros(0))
+    self.assertEqual(I.size_out(0), ref.size_out(0))
+    self.checkarray(I(1.5, ca.DM(0, 1)), ref(1.5, ca.DM(0, 1)))
+
   def test_smooth_linear(self):
     np.random.seed(0)
 
