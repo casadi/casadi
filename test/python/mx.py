@@ -1697,6 +1697,25 @@ class MXtests(casadiTestCase):
         self.assertTrue(np.isfinite(result.full()).all())
         self.checkarray(result, ca.DM([0, 1, 1]))
 
+  def test_if_else_scalar_branch_reverse(self):
+    # A matrix condition broadcasts a scalar branch; any nonzero condition selects it
+    def exprs(X):
+      x = X.sym("x", 2)
+      c = ca.repmat(x, 1, 2)
+      return x, [ca.if_else(x, x[0], x[1]), ca.if_else(c, x[0]*x[1], 0),
+                 ca.if_else(x - 1, x[0]**2, 0), ca.if_else(c**2, ca.sin(x[1]), c*x[0])]
+    x_sx, e_sx = exprs(ca.SX)
+    x, e = exprs(ca.MX)
+    for r, r_sx in zip(e, e_sx):
+      f = ca.Function("f", [x], [r])
+      f_ref = ca.Function("f", [x_sx], [r_sx])
+      for v in [[0.6, 1.3], [-2, 0], [1, 3]]:
+        self.checkfunction(f, f_ref, inputs=[v])
+        seed = ca.DM(range(1, r.numel() + 1))
+        g = ca.Function("g", [x], ca.reverse([r], [x], [[ca.reshape(seed, r.shape)]])[0])
+        g_ref = ca.Function("g", [x_sx], ca.reverse([r_sx], [x_sx], [[ca.reshape(seed, r.shape)]])[0])
+        self.checkarray(g(v), g_ref(v))
+
   def test_regression491(self):
     self.message("regression #491")
     u = ca.SX.sym("u")

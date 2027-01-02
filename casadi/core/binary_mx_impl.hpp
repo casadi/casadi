@@ -104,7 +104,7 @@ namespace casadi {
       if (op_ == OP_IF_ELSE_ZERO) {
         // Special case to avoid NaN propagation
         if (!s.is_scalar() && dep(1).is_scalar()) {
-          asens[d][1] += dot(dep(0), s);
+          asens[d][1] += sum(if_else_zero(dep(0), s));
         } else {
           asens[d][1] += if_else_zero(dep(0), s);
         }
