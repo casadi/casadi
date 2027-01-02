@@ -657,8 +657,7 @@ class NLPtests(casadiTestCase):
 
     for Solver, solver_options, aux_options in solvers:
       print("test_wrongdims",Solver,solver_options)
-      with self.assertInException("dense"):
-        solver = ca.nlpsol("mysolver", Solver, nlp, solver_options)
+      solver = ca.nlpsol("mysolver", Solver, nlp, solver_options)
 
     nlp={'x':x, 'f':ca.SX.zeros(0,0),'g':x}
 
@@ -3442,6 +3441,21 @@ class NLPtests(casadiTestCase):
       f.write("\n".join(lines[:4] + [" 5 7 -5"] + lines[5:]))
     with self.assertInException("Invalid variable count -5"):
       ca.NlpBuilder().import_nl("header.nl")
+
+  @requires_nlpsol("ipopt")
+  def test_structural_zero_entries(self):
+    # A sum over an empty vector is a structural zero
+    x = ca.MX.sym("x", 2)
+    p = ca.MX.sym("p", 0)
+    opts = {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"}
+    solver = ca.nlpsol("solver", "ipopt", {"x": x, "p": p, "f": ca.sumsqr(x-1)+ca.sum1(p),
+                       "g": ca.vertcat(x[0], ca.sum1(p))}, opts)
+    ref = ca.nlpsol("ref", "ipopt", {"x": x, "p": p, "f": ca.sumsqr(x-1),
+                    "g": ca.vertcat(x[0], 0*x[1])}, opts)
+    r = solver(lbg=[-5, -1], ubg=[0.5, 1])
+    r_ref = ref(lbg=[-5, -1], ubg=[0.5, 1])
+    for k in ["x", "f", "g", "lam_g", "lam_x"]:
+      self.checkarray(r[k], r_ref[k], digits=8)
 
   def test_thread_map_reuses_solver_memory(self):
     # The ipopt journal held a pointer to the thread_local casadi::uout() of the thread that

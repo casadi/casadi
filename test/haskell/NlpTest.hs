@@ -298,7 +298,7 @@ tests =
       forM_ solvers $ \s -> do
         assertThrows "dense vector" (evaluate (solverFor s (nlpSX [("x", x), ("f", -x0), ("g", C.diag x)])))
         assertThrows "dense vector" (evaluate (solverFor s (nlpSX [("x", x), ("f", -x0), ("g", C.mtimes x (C.transpose x))])))
-        assertThrows "dense" (evaluate (solverFor s (nlpSX [("x", x), ("f", SX.newWith 1 1), ("g", x)])))
+        _ <- evaluate (solverFor s (nlpSX [("x", x), ("f", SX.newWith 1 1), ("g", x)]))
         _ <- evaluate (solverFor s (nlpSX [("x", x), ("f", SX.zerosWith 0 0), ("g", x)]))
         _ <- evaluate (solverFor s (nlpSX [("x", x), ("g", x)]))
         ok

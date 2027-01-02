@@ -660,7 +660,7 @@ public class NlpTest : CasadiTestCase {
     nlp = sxnlp("x", x, "f", -x[0], "g", ca.mtimes(x, x.T));
     foreach (S s in solvers) assertInException("dense vector", () => ca.nlpsol("mysolver", s.name, nlp, s.opts));
     nlp = sxnlp("x", x, "f", ca.SX(1, 1), "g", x);
-    foreach (S s in solvers) assertInException("dense", () => ca.nlpsol("mysolver", s.name, nlp, s.opts));
+    foreach (S s in solvers) ca.nlpsol("mysolver", s.name, nlp, s.opts);
     nlp = sxnlp("x", x, "f", SX.zeros(0, 0), "g", x);
     foreach (S s in solvers) ca.nlpsol("mysolver", s.name, nlp, s.opts);
     nlp = sxnlp("x", x, "g", x);

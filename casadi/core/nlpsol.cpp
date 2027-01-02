@@ -68,7 +68,7 @@ namespace casadi {
       X x = get_from_dict(nlp, "x", X(0, 1));
       X p = get_from_dict(nlp, "p", X(0, 1));
       X f = get_from_dict(nlp, "f", X(0));
-      X g = get_from_dict(nlp, "g", X(0, 1));
+      X g = densify(get_from_dict(nlp, "g", X(0, 1)));
 
       if (g.size1()>0 || g.size2()>0) {
         // Dimension checks
@@ -214,6 +214,9 @@ namespace casadi {
     }
     if (nl_out[NL_F].is_empty()) nl_out[NL_F] = 0;
     if (nl_out[NL_G].is_empty()) nl_out[NL_G] = XType(0, 1);
+    // Structural zeros, e.g. a sum over an empty vector, are still entries
+    nl_out[NL_F] = densify(nl_out[NL_F]);
+    nl_out[NL_G] = densify(nl_out[NL_G]);
 
     // Options for the oracle
     Dict oracle_options;

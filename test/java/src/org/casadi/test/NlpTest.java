@@ -796,10 +796,7 @@ public class NlpTest extends CasadiTestCase {
       assertInException("dense vector", () -> ca.nlpsol("mysolver", s.name, n, s.opts));
     }
     nlp = sxnlp("x", x, "f", new SX(1, 1), "g", x);
-    for (S s : solvers) {
-      Map<String, SX> n = nlp;
-      assertInException("dense", () -> ca.nlpsol("mysolver", s.name, n, s.opts));
-    }
+    for (S s : solvers) ca.nlpsol("mysolver", s.name, nlp, s.opts);
     nlp = sxnlp("x", x, "f", SX.zeros(0, 0), "g", x);
     for (S s : solvers) ca.nlpsol("mysolver", s.name, nlp, s.opts);
     nlp = sxnlp("x", x, "g", x);
