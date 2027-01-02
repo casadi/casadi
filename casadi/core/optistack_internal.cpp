@@ -1108,25 +1108,31 @@ MetaCon OptiNode::canon_expr(const MX& expr, const DM& linear_scale) const {
 
     bool type_known = false;
     for (casadi_int j=0;j<args.size()-1;++j) {
-      MX e = args[j]-args[j+1];
+      MX lhs = args[j];
+      MX rhs = args[j+1];
+      MX e = lhs-rhs;
       if (problem_type_=="conic") {
-        if (args[j].op()==OP_NORMF || args[j].op()==OP_NORM2) {
-          args[j] = -soc(args[j].dep(), args[j+1]);
-          args[j+1] = 0;
-          e = args[j]-args[j+1];
+        if (lhs.op()==OP_NORMF || lhs.op()==OP_NORM2) {
+          lhs = -soc(lhs.dep(), rhs);
+          rhs = 0;
+          e = lhs-rhs;
         }
       }
       if (e.is_vector()) {
         // g1(x,p) <= g2(x,p)
-        ret.push_back(e);
-        casadi_assert_dev(!type_known || con.type==OPTI_GENERIC_INEQUALITY);
-        type_known = true;
-        con.type = OPTI_GENERIC_INEQUALITY;
-        con.flipped = flipped;
+        if (type_known && con.type==OPTI_PSD) {
+          // Scalar/vector inequality chained with a PSD/SOC constraint: rhs - lhs >= 0
+          ret.push_back(rhs-lhs);
+        } else {
+          ret.push_back(e);
+          type_known = true;
+          con.type = OPTI_GENERIC_INEQUALITY;
+          con.flipped = flipped;
+        }
       } else {
         // A(x,p) >= b(p)
-        MX a = args[j+1];
-        MX b = args[j];
+        MX a = rhs;
+        MX b = lhs;
         e = a-b;
 
         casadi_assert(e.size1()==e.size2(),
@@ -1135,8 +1141,9 @@ MetaCon OptiNode::canon_expr(const MX& expr, const DM& linear_scale) const {
         if (b.is_scalar()) b*= MX::eye(e.size1());
         e = a-b;
 
+        casadi_assert(!type_known || con.type==OPTI_PSD,
+          "Cannot chain second-order cone or matrix inequality with a vector inequality.");
         ret.push_back(e);
-        casadi_assert_dev(!type_known || con.type==OPTI_PSD);
         type_known = true;
         con.type = OPTI_PSD;
       }
